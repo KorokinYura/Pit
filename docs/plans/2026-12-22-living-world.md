@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost accepted by Yura; Tasks 2 and 3 next. M3 (water) is an outline, detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost accepted by Yura; Tasks 2 and 3 next. M3 (water) is detailed with Yura (2026-12-24) and starts when M2 and Plan 06 M8 are merged.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
-**Architecture:** Presentation only, except the one flag that makes a water tile block (M3). A sprite shader shifts a plant's pixels by whole art pixels; how much each pixel moves is painted in a second texture that comes with the sprite (a **sway mask**), so the painted maps, their sorting, the fade over units and the hover stay as they are. One class, `Wind`, runs the clock and the gusts for every material that uses them.
+**Architecture:** Presentation only, except deep water, which stops feet and not shots (M3). A sprite shader shifts a plant's pixels by whole art pixels; how much each pixel moves is painted in a second texture that comes with the sprite (a **sway mask**), so the painted maps, their sorting, the fade over units and the hover stay as they are. One class, `Wind`, runs the clock and the gusts for every material that uses them.
 
 **Tech Stack:** Unity 6.6, URP 2D (HLSL), Tilemaps, VContainer 1.19, Unity Test Framework; art: Python 3 + Pillow in the cloud (`art/`, `docs/architecture/art-pipeline.md`, skill `pit-pixel-art`).
 
@@ -38,7 +38,7 @@
 |---|---|---|
 | M1: wind | `living-world-m1-wind` | Every tree, bush, flower and tuft on the field and in the village sways in travelling gusts |
 | M2: meadow grass | `living-world-m2-meadows` | Knee-high and waist-high meadows on the field and a wheat field in the village that part under whoever walks there |
-| M3: water | `living-world-m3-water` | Ponds on the field and in the village with ripples, glints, foam and reeds |
+| M3: water | `living-world-m3-water` | Ponds on the field and in the village and a stream with a bridge and fords: ripples, glints, foam, reeds, splashes under the feet |
 
 ## Global Constraints
 
@@ -266,12 +266,93 @@ Marks lie on the ground layer, under the grass, so aiming and a path in a meadow
 
 **To watch (Review Focus of M2):** (1) aiming and path lines in the grass (Task 6); (2) rats, loot and bodies in waist-high grass; (3) the camera panning or jumping to another group: no ghost of an old press; (4) a crowd in one meadow: speed; (5) a paused and a sped-up game: the grass rises in the same real time.
 
-## M3: water (outline)
+## M3: water
 
-- `MapTile` gets a flag that its ground tile blocks; `MapReader` counts such a cell as blocked (the bake's rule and `docs/design/world-and-locations.md` change together). Water blends into the shore on the dual grid like the other ground; its blend tilemap is drawn with a water shader: depth tones, ripples from two moving noise layers, glints, foam that breathes along the shore, rings now and then.
-- `Wind.CreateMaterial` copies only the plants' material, and `GroundBlend` gives its tilemaps the painted `Ground`'s: the water's shader needs a way through both (M1's review).
-- What of the water sorts on the units' layer (the reeds) uses this same shader and variant (`Pit/Plant`), for the same reason as M2's blades.
-- Reeds are a `Decor` tile with a sway mask. The shore as a map edge comes with this milestone too (Yura, 2026-12-22: the visual pass M3 draws only forest and wall edges): an edge asset whose ground is this water (`MapEdgeAsset`, visual pass M3 Task 2).
-- The field and the village are repainted by hand for the ponds. The field stays one walkable region, no zone or road loses a cell, no passage narrows to one cell; the village's walk spots stay linked.
-- A skill aimed at a place (Fireball) and clicked past its reach on a cell nobody can stand on is refused, "No way there." (`ManualOrders.TryWalkToUse`). With ponds that would be common, and a place past the reach is never red: the character should then walk to the nearest cell the place is in reach from.
-- **To ask before it starts:** whether water may block as a ground tile (Yura's rule of 2026-12-07: what blocks is painted on the wall layer); where the ponds lie; whether a stream with a bridge is wanted; whether arrows fly over water (they do unless Plan 06 M5 decided otherwise); whether fish ripple the water; how the ponds fit under the limit of blocked cells: a pond counts as blocked, the field stands at about 14.7 % and `ShippedFieldTests.MostBlockedShare` (15 %) leaves about 113 cells, so Yura chooses between raising it, counting water apart and thinning the forest.
+**Decided by Yura (2026-12-24, 01:50, on ten questions with samples):** the look of the samples; different waters may have different colors, above all in different locations; two ponds on the field and one by the village's mill with a jetty, as on the maps; deep water is a ground tile that blocks (an exception to his rule of 2026-12-07 that what blocks is on the wall layer); arrows and the fireball fly over it; a fireball aimed at a far place on water walks up to it; a stream with a bridge in one place and, in another, shallow water that characters wade through; rare rings of fish; the shore as a map edge waits for the first location by water. From his notes: whoever walks in shallow water splashes. The limit of blocked cells was never his: it is the builder's to set.
+
+**Shown to him, the builder's calls (his to change):** two fords, one on each side of the bridge, so a group never has to queue at the bridge and the longest way round grows by 18 cells; wading costs no speed; the ponds marsh green, the stream bluer.
+
+The samples (project files, outside the repo): `/mnt/project-files/living-world/m3/` (`index.html` runs in a browser; `src/template.html` holds the water's formulas and colors, `src/bake.py` the shore, the bed of the ford and the cells, `src/deck.py` the bridge and the jetty; `field-map.png`, `village-map.png`; `src/ponds.json`: every cell).
+
+**How it is drawn:** a water's cells are taken off the drawn `Ground` (their `Under` lies there instead) and each water, a group of touching cells of one look, becomes one mesh on the ground layer: one draw. Its shader reads a small baked picture of the water (how near the shore, how shallow) and makes everything else from noise and the clock: the shore's frayed line, the earth bank under the far shore, the tones by depth, ripples, glints, breathing foam, the rings. So nothing of it costs script time in a frame, and shapes stay free of the grid as the meadows' do. Flat things on the water (the bridge's deck, the jetty, lily pads) lie above it on the ground layer; what stands (reeds, the bridge's rails) stays on `Decor` among the units.
+
+**Constraints of this milestone:**
+- It starts when M2 is merged and Plan 06 M8 too: M8's charge changes `CollisionLayers` and `ShotLine`, and its knockback and charge must treat deep water as a wall for the body. If M8 is late, Tasks 3 and 4 (drawing) go first.
+- Entering the field has about 7 ms left under its 150 ms (143 at M2's Task 4 before the soil's removal; measure first): baking the field's three waters stays under 3 ms, in Burst jobs.
+- The brawl beside and in the stream stays under `FrameCeilingMs`.
+- The drawing speed plan's M2 (`2026-12-24-drawing-speed.md`) waits for the same two merges and changes the ground's drawing too (`GroundBlend`, the tile atlas). The two agree before either starts on `GroundBlend` or `MapView`; the water tiles stay out of the atlas (their cells are not drawn as tiles).
+- The balance of enemies near the water isn't tuned.
+
+### Task 1: deep and shallow water in the simulation
+
+**Reviewers:** architecture, design, performance
+**Read:** design world-and-locations.md, combat.md (Bows, A clear line; Knockback; Charge in skills.md); guidelines movement, content, systems, testing; architecture maps.md (the map bake)
+
+**Files:** `Scripts/ContentAssets/MapTile.cs`, create `WaterDepth.cs`; `Scripts/Authoring/MapReader.cs`, `MapCells.cs`, `ContentAssetConverter.cs`; `Scripts/Sim/Content/` (`LocationDefinition`, `LocationBlob`, `LocationContentBuilder.cs`), `Physics/CollisionLayers.cs`, `Locations/LocationBootstrapSystem.cs`, `Navigation/PathSmoother.cs`; what M8 added that asks for a clear way; tests `MapReaderTests.cs`, `ContentBlobTests.cs`, `MovementTests.cs`, the shot line's and the charge's fixtures.
+
+**Interfaces:**
+- `enum WaterDepth { None, Deep, Shallow, Covered }`, field `MapTile.Water`, only on the `Ground` layer (the bake refuses it elsewhere). `Deep` blocks its cell. `Shallow` and `Covered` are walkable; `Covered` is the water under a bridge or a jetty: it looks deep and nobody gets wet there. So a bridge needs no rule of its own.
+- `MapCells.BlockedCells` holds the deep cells too; `MapCells.WaterCells` lists the deep ones without a wall tile. `LocationBlob.IsWater` (a `BlobArray<bool>` beside `Walkable`): true where only water blocks.
+- `CollisionLayers.Water`, a layer beside `Wall`: units collide with both; `ShotLine` asks for `Wall` alone; `PathSmoother` and every question whether a **body** fits through (M8's charge) ask for `Wall | Water`. `CreateWalls` makes its runs per kind, so a run never holds both.
+
+- [ ] **Step 1: failing tests:** `Read_DeepWater_Blocks`, `Read_ShallowAndCovered_Walkable`, `Read_WaterOnAnotherLayer_Throws`, `Read_WallOnDeepWater_IsNoWater`; a unit ordered across deep water goes round, one pushed or crowded against it stays out; a path isn't straightened over it; a bow shoots across it and not through a tree beside it; an enemy on the far shore is a target for a bow and not for a sword that has no way; a knockback stops at it, a charge across it is refused; a path leads through shallow and covered cells at the usual speed; the sim's hash for a map without water is as before.
+- [ ] **Step 2:** implement. **Step 3:** affected tests green, `world-and-locations.md` (Planned: water), `combat.md` (A clear line), `guidelines/movement.md`, `maps.md`; commit `feat: deep water stops feet, not shots`.
+
+### Task 2: aiming at the water
+
+**Reviewers:** architecture, design
+**Read:** design interface-and-graphics.md (Controls); guidelines requests, systems, testing
+**Files:** `Scripts/Sim/AI/ManualOrders.cs`, `Navigation/NavGridView.cs`; tests `AimedUseTests.cs`, `TargetAimingTests.cs`.
+
+A place on deep water within reach is a good one already after Task 1. Past the reach `TryWalkToUse` refuses every cell nobody can stand on, "No way there.". Now, when the place is water (`NavGridView.IsWater`), the character walks toward the nearest cell of its own region from which the place is in reach, and uses the skill as soon as it is in reach with a clear line, as for any place. Nothing in reach from any cell it can get to: refused as today. A place on a wall, a tree or a rock stays refused.
+
+- [ ] **Failing tests first:** `FarPlaceOnWater_WalksUpAndUses`, `PlaceInTheMiddleOfAWideWater_Refused`, `FarPlaceOnTree_StillRefused`, `NearestShoreIsCutOff_TakesOneItCanReach`, `NewOrder_CancelsTheWalk`. The search is bounded by the reach and allocates nothing.
+- [ ] Docs (`interface-and-graphics.md`, Controls; `guidelines/requests.md`); commit `feat: a fireball aimed at far water walks up to it`.
+
+### Task 3: the water's surface
+
+**Reviewers:** architecture, performance, design
+**Read:** design interface-and-graphics.md; architecture maps.md, art-pipeline.md; guidelines views-and-maps, structure, testing, performance-tests; Unity's pages on URP 2D lit HLSL shaders and `Texture2D.GetPixelData` for the locked version
+
+**Files:** create `Scripts/ContentAssets/WaterLook.cs`, `Scripts/Presentation/Map/WaterSurface.cs` with its jobs, `Water.shader`; modify `MapTile.cs`, `MapView.cs`, `Wind.cs`, `MeadowStrips.cs` or `IsBare`'s doc, `PresentationConfig.cs`, `PresentationInstaller.cs`; content `Art/Placeholders/Tiles/water_*_tile.asset` on the `Placeholders` palette, two looks in `Content/`; art `art/field/water.py` (the ford's bed, a tiling picture; the tiles' painting sprites); tests `WaterSurfaceTests.cs`, `WaterShaderTests.cs`, `MapViewTests.cs`, `LocationMapsTests.cs`, `MainSceneTests.cs`.
+
+**Interfaces:**
+- `WaterLook` (a ScriptableObject, menu `Pit/Content/Water Look`): eight tones from the darkest to the lightest, the glint's and the foam's color, the ripples' speed, how clear the shallows are. `MapTile.WaterLook`, required with `Water`; `MapTile.Under` is required there too. A new location's water is a new look and its three tiles, no code. Shipped looks: `marsh` and `lake`, the sample's first two rows of `TONES`; mountain and cave wait for their locations.
+- `sealed class WaterSurface`, `Draw(LocationMap)` before `GroundBlend.Draw`, and `Clear()`, as `MeadowStrips`. It finds the waters (touching cells of one look, at any depth), puts `Under` in their cells, bakes one texture a map (8 texels a cell, only as large as the waters' bounds, two channels: the softened share of water around the point, the share of shallow) and builds a mesh a water over its cells and one cell around, for the bank. A shore follows the same rule as a meadow's edge: a softened share plus noise passes one half (`WaterEdge`, `PresentationConfig`), never past a cell that isn't touched by the water.
+- `PresentationConfig.WaterOrder` on the ground layer above `TuftOrder` and below the new `FlatOrder` (Task 4), both below `EdgeShadeOrder`: the darkness past the outline lies over the water too. `MainSceneTests.GroundLayerOrders_InSequence_NoneShared` gets both.
+- `Pit/Water` includes `Wind.hlsl` for the noise and the clock (`Wind.CreateWaterMaterial(WaterLook)`, written to by `Sync` as the others): ripples run faster in a stronger wind, stand nearly still in a calm. All moves by whole art pixels. The rings of fish come from a hash of the clock and a coarse grid, none in shallow water, their pace a `PresentationConfig` field; no script runs for them.
+- `IsBare` on every water tile, so a meadow never frays onto it; no tuft, bush or loose decor is painted on it.
+
+- [ ] **Step 1: failing tests:** a map without water makes no object and no texture; each water one mesh, two looks that touch are two; the cells get their `Under`, the prefab stays as painted; the shore passes within a cell of the painted one and never into a cell without a water beside it; a corner is rounded; two draws are alike; `Clear` destroys mesh, texture and material; the shader: deep water shows only the look's colors, the shallows let the bed through, the picture at the clock's wrap is the same, a calm wind still gives a picture; the steady frame allocates nothing.
+- [ ] **Step 2:** implement against a test map; entering the field with the final number of cells; a screen full of water on the graphics card and the frame with and without it in turn. A picture beside the sample's, looked at before the commit.
+- [ ] **Step 3:** docs (`maps.md`, `views-and-maps.md`: the ground layer's orders, one mesh a water; `art-pipeline.md`); commit `feat: water with ripples, foam and a bank`.
+
+### Task 4: ponds, the stream, the bridge and the jetty
+
+**Reviewers:** design, performance, architecture
+**Read:** design world-and-locations.md; architecture maps.md, art-pipeline.md; guidelines views-and-maps, testing
+
+**Files:** art `art/field/water.py` → reeds (3 with sway masks), lily pads (4), the bridge's deck and its rail pieces, the jetty, on the branch `living-world-m3-water-art`; `MapTile.cs`, `MapView.cs` or a small `FlatDecor.cs`; `field_map.prefab`, `hub_map.prefab`; tests `ShippedFieldTests.cs`, `LocationMapsTests.cs`; `ScreenshotTour.cs`.
+
+**Interfaces:** `MapTile.Flat` (`Sprite?`, a `Decor` tile): drawn in play on the ground layer at `FlatOrder`, over the water and under paths, loot, shadows and units; the tile's own sprite, when it has one, stays on `Decor`. The bridge's deck and the jetty are one such tile each, placed on the middle cell; the rails are `Decor` pieces, one a cell, on the deep cells beside the bridge.
+
+- [ ] **The field:** pond 1 by the road around (94, 78), about 98 cells (two cells to the left of the sample's, or a passage one cell wide is left by the wood at its right); pond 2 around (51, 113), about 176; the stream between the rats' zones and the first two meadows from forest to forest, its ends under the trees of the border; the bridge where the road crosses it, as wide as the road; the fords at x − y about −31 and 30, some 10 cells long. Reeds in clumps along the shores, not at the fords or before a walker's way; lilies in the ponds.
+- [ ] **The village:** the pond around (16, 56) between the mill and the forest, 56 cells, with the jetty from its near shore; a walk spot at the jetty's end linked to one on the shore, so walkers go out on it.
+- [ ] **Failing tests first:** `ShippedField_Water`: the count of deep cells in a range, no spawn zone, road or meadow loses a cell, the field is one region, no passage one cell wide (the rule for wide enemies), every road cell across the stream `Covered`; from the entry's side to the far side a path is found within `MovementRules.MaxSearchNodes` from the places where the way round is longest; `MostBlockedShare` 0.17 (15.9 % by calculation); the village's walk spots linked, none in water; every deck lies on `Covered` cells only and every `Covered` cell under a deck.
+- [ ] Painted with a throwaway script and a fixed seed from the sample's cells, then looked at in the tour. Entering the field, the brawl beside the stream, `BigFieldTests` (more search around the water) in turn with `main`.
+- [ ] Docs (`world-and-locations.md`: Planned: water becomes built); commit `feat: ponds, a stream with a bridge and fords`.
+
+### Task 5: wading
+
+**Reviewers:** architecture, performance, design
+**Read:** design interface-and-graphics.md (Hit effects); architecture presentation-units-and-world.md; guidelines presentation-rules, testing
+**Files:** create `Scripts/Presentation/Map/WaterSteps.cs`; modify `PresentationLoop.cs`, `PresentationConfig.cs`, `PresentationInstaller.cs`; art `art/field/water.py` (a splash and a ring around the feet, in gray, tinted by the look's foam); tests `WaterStepsTests.cs`, `PresentationLoopTests.cs`; `ScreenshotTour.cs`.
+
+`sealed class WaterSteps`, `Sync(float now)` after `HitReactions` moved the views and beside `GrassPress`: whoever is drawn on a shallow cell (units and the village's walkers, all by where they are drawn) has a pooled ring of water around its feet, drawn just before it, that covers the lowest `WadeDepth` art pixels, and its shadow is hidden; every `SplashStride` of its way it starts a pooled one-shot splash, smaller for beasts (`GrassTallUnit` tells them apart). Standing still: the ring, no splash. A body or loot lying in the shallows is drawn as on the ground. At most `SplashMax` at once.
+
+- [ ] **Failing tests first:** on shallow ground a ring, on the shore none, on the bridge none; a splash per stride and none while standing; the pause stops them; a change of the location clears all; a dying unit's ring goes; the steady frame allocates nothing.
+- [ ] The brawl standing in a ford against the one beside it. The tour gets the ponds, the bridge, the ford with people and rats, the jetty; the film a walk through the ford. Docs; commit `feat: splashes and wet feet in the shallows`.
+
+**Milestone end:** as M2's.
+
+**To watch (Review Focus of M3):** (1) an enemy across the water while a bow shoots it: it comes round, by bridge or ford, and doesn't stand at the shore; (2) a crowd at the bridge: nobody is pushed into the water or stuck in its corner; (3) loot and bodies: nothing falls where nobody can pick it up (a killed enemy lies where it stood; a knockback ends on land); (4) the click on water with no skill: the group walks to the nearest shore or the order is refused as for any blocked cell, unchanged.
