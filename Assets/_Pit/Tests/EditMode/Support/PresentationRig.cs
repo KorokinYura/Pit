@@ -42,11 +42,14 @@ namespace Pit.Tests.Support
         /// <summary>The material the maps' plants are drawn with.</summary>
         public const string PlantMaterialPath = "Assets/_Pit/Presentation/Plant.mat";
 
-        /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
+        /// <summary>The shader of the shipped material for the ground inside an aimed area, an unlit sprite one.</summary>
         public const string UnlitShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
 
         /// <summary>The shader of the shipped material for what no tall grass covers.</summary>
         public const string MarkShader = "Pit/GroundMark";
+
+        /// <summary>The shader of the shipped material for an area that landed on the ground.</summary>
+        public const string GroundAreaShader = "Pit/GroundArea";
 
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
@@ -197,6 +200,7 @@ namespace Pit.Tests.Support
             Config.PathSelectedColor = new Color(1f, 0.85f, 0.5f, 0.85f);
             Config.PathShadowColor = new Color(0.05f, 0.05f, 0.03f, 0.4f);
             Config.AimFillMaterial = Track(new Material(Shader.Find(UnlitShader)));
+            Config.GroundAreaMaterial = Track(new Material(Shader.Find(GroundAreaShader)));
             // An asset, so not destroyed with the rig.
             Config.PathGoalSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PathGoalPath);
             Config.AimFillColor = new Color(1f, 0.8f, 0.4f, 0.2f);

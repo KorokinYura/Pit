@@ -304,8 +304,10 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial, a landed area with GroundAreaMaterial, so tall grass covers neither those lines nor the area's edge.")]
         public int AimOrder;
+        [Tooltip("Draws a landed area that lies on the ground. Tall grass, though it is drawn later and over it, never covers what is at least as opaque as the material's Cut: the area's edge. The fainter rest lies under the grass (GroundArea.shader).")]
+        public Material GroundAreaMaterial = null!;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
         [Tooltip("Width of that outline, in art pixels of the unit's sheet; rounded up to whole screen pixels, so it is never thinner than that.")]

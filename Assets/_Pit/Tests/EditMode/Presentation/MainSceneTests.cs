@@ -471,6 +471,9 @@ namespace Pit.Tests.Presentation
             Assert.That(config.MarkLineMaterial.shader.name, Is.EqualTo(PresentationRig.MarkShader));
             Assert.That(config.AimFillMaterial, Is.Not.Null);
             Assert.That(config.AimFillMaterial.shader.name, Is.EqualTo(PresentationRig.UnlitShader), "the ground an aimed skill would hit cuts nothing");
+            Assert.That(config.GroundAreaMaterial, Is.Not.Null);
+            Assert.That(config.GroundAreaMaterial.shader.name, Is.EqualTo(PresentationRig.GroundAreaShader));
+            Assert.That(config.GroundAreaMaterial.GetFloat("_Cut"), Is.GreaterThan(0.22f).And.LessThan(0.38f), "between the alphas of the taunt wave's inner band and of its edge in the last frame");
             var renderer = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Renderer2D.asset");
             using var asset = new SerializedObject(renderer);
             Assert.That(asset.FindProperty("m_UseDepthStencilBuffer").boolValue, Is.True, "Depth/Stencil Buffer");
@@ -490,9 +493,9 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The shipped path look is the art manifest's pathLine (art px at 64 per unit), drawn with an unlit sprite material,
-        /// and its goal ring is the manifest's path_goal, imported as a map sprite: 64 pixels per unit, point filter, no
-        /// compression, no mipmaps, its pivot on the ring's center.
+        /// The shipped path look is the art manifest's pathLine (art px at 64 per unit), and its goal ring is the manifest's
+        /// path_goal, imported as a map sprite: 64 pixels per unit, point filter, no compression, no mipmaps, its pivot on the
+        /// ring's center.
         /// </summary>
         [Test]
         public void PathLook_MatchesManifestPathLine_GoalSpriteImported()

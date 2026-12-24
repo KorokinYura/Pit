@@ -18,6 +18,7 @@ using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 // Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
 using Is = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Presentation
 {
@@ -402,16 +403,18 @@ namespace Pit.Tests.Presentation
             AssertOnGround(wave);
         }
 
-        /// <summary>The same object draws a wave on the ground and a ring over the units, whichever came first.</summary>
+        /// <summary>The same object draws a wave on the ground and a ring over the units, each with its own material, whichever came first.</summary>
         [TestCase(true)]
         [TestCase(false)]
-        public void PooledView_ItsOwnLayerEachTime(bool isGroundFirst)
+        public void PooledView_ItsOwnLayerAndMaterialEachTime(bool isGroundFirst)
         {
             var first = ShowArea(isGroundFirst ? _taunt : _bladeStorm);
             var second = ShowArea(isGroundFirst ? _bladeStorm : _taunt);
             Assert.That(second.View, Is.SameAs(first.View), "precondition: the same view");
             Assert.That((first.Layer, first.Order), Is.EqualTo(PlaceOf(isGroundFirst)));
             Assert.That((second.Layer, second.Order), Is.EqualTo(PlaceOf(!isGroundFirst)));
+            Assert.That(first.Material, Is.SameAs(MaterialOf(isGroundFirst)));
+            Assert.That(second.Material, Is.SameAs(MaterialOf(!isGroundFirst)));
         }
 
         /// <summary>A shot that bursts where its lost target last was, its shooter gone too: the burst is seen all the same.</summary>
@@ -908,13 +911,13 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>The area landed in a new tick, how it was drawn, and gone again: its view is back in the pool.</summary>
-        private (SpriteRenderer View, string Layer, int Order) ShowArea(ContentId skill)
+        private (SpriteRenderer View, string Layer, int Order, Material Material) ShowArea(ContentId skill)
         {
             _sim.Tick();
             var area = AddArea(skill, _heroPlace);
             Draw(Step);
             var view = Single(_rig.Assets.AreaClip(skill)!);
-            var shown = (view, view.sortingLayerName, view.sortingOrder);
+            var shown = (view, view.sortingLayerName, view.sortingOrder, view.sharedMaterial);
             _sim.EntityManager.DestroyEntity(area);
             Draw(10f);
             Assert.That(_effects.ActiveCount, Is.Zero, "precondition: over");
@@ -926,9 +929,29 @@ namespace Pit.Tests.Presentation
             return isOnGround ? (_rig.Config.GroundLayer, _rig.Config.AimOrder) : (_rig.Config.OverlayLayer, _rig.Config.HitEffectOrder + 1);
         }
 
+        /// <summary>What an effect is drawn with: one over the units with the material a sprite renderer comes with.</summary>
+        private Material MaterialOf(bool isOnGround)
+        {
+            if (isOnGround)
+            {
+                return _rig.Config.GroundAreaMaterial;
+            }
+
+            var plain = new GameObject("Plain");
+            try
+            {
+                return plain.AddComponent<SpriteRenderer>().sharedMaterial;
+            }
+            finally
+            {
+                Object.DestroyImmediate(plain);
+            }
+        }
+
         private void AssertOnGround(SpriteRenderer effect)
         {
             Assert.That((effect.sortingLayerName, effect.sortingOrder), Is.EqualTo(PlaceOf(true)));
+            Assert.That(effect.sharedMaterial, Is.SameAs(MaterialOf(true)), "seen in tall grass");
         }
 
         private HitEffects CreateEffects()

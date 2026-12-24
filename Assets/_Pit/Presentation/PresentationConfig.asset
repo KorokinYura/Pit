@@ -206,6 +206,7 @@ MonoBehaviour:
   AimClickGuard: 0.25
   AimSegments: 64
   AimOrder: 13
+  GroundAreaMaterial: {fileID: 2100000, guid: 3f1456cb4a8a4faab97653dc1c5f7f2c, type: 2}
   TargetOutlineColor: {r: 1, g: 0.8392157, b: 0.2509804, a: 1}
   TargetOutlineWidth: 1
   RaiseNameOffset: 0.35

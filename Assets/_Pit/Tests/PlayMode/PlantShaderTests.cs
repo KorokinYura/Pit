@@ -117,6 +117,16 @@ namespace Pit.Tests.PlayMode
             item.transform.position = (_tiles.FootOf(0) + new Vector2(0f, 8f)) / TilePhotographs.TexelsPerUnit;
 
             SetWind(0f, 0f, 0f);
+            var tiles = _tiles.Tilemap.GetComponent<TilemapRenderer>();
+            tiles.enabled = false;
+            var alone = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+            tiles.enabled = true;
+            item.enabled = false;
+            var bush = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+            item.enabled = true;
+            int under = alone.Pixels.Where((pixel, i) => pixel.a > 0.99f && bush.Pixels[i].a > 0.99f).Count();
+            Assert.That(under, Is.GreaterThan(1000), "precondition: the item lies under the bush");
+
             var asIs = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
             var drawn = _tiles.Photograph(_plant, CleanScale);
 
