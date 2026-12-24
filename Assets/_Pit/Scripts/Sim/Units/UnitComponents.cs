@@ -88,6 +88,7 @@ namespace Pit.Sim.Units
         /// <summary>
         /// What each hit of its damage over time takes, with its strength already in: counted from the source's attack when it
         /// landed (EffectRules.CalculateHitDamage), so nothing the source does later changes it. 0 for one without hits.
+        /// Of two applications of one effect the one with more stays (ExclusiveEffects).
         /// </summary>
         public int HitDamage;
         // Two bytes each: with four, an enemy's chunk holds fewer than sixteen (dots-guidelines, Components: the chunk budget).

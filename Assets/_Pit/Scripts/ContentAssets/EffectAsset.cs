@@ -31,10 +31,10 @@ namespace Pit.ContentAssets
         public int DurationTicks = 1;
         public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
         [Min(0)]
-        [Tooltip("Damage over time: percent of its source's physical attack each hit takes, past defense. The attack is the one the effect landed with. 0: none.")]
+        [Tooltip("Damage over time: percent of its source's physical attack each hit takes, past defense. The attack is the one the effect landed with. 0: none. Only on a debuff.")]
         public int HitAttackPercent;
         [Min(0)]
-        [Tooltip("The same of its source's magic attack; a hit takes both parts.")]
+        [Tooltip("The same of its source's magic attack; a hit takes both parts. Only on a debuff.")]
         public int HitMagicAttackPercent;
         [Min(1)]
         [Tooltip("Ticks between two hits of the damage over time, counted by the game's clock, the same for everyone. The duration must be a multiple of it, so every application makes the same number of hits. Read only with one of the two percents.")]

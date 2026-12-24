@@ -303,7 +303,7 @@ namespace Pit.Sim.Content
         /// <summary>0: endless, which a toggle's effect is and no other.</summary>
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
-        /// <summary>Damage over time: percent of its source's physical attack each hit takes; 0: none of it.</summary>
+        /// <summary>Damage over time, a debuff's only: percent of its source's physical attack each hit takes; 0: none of it.</summary>
         public int HitAttackPercent;
         /// <summary>The same of its source's magic attack.</summary>
         public int HitMagicAttackPercent;

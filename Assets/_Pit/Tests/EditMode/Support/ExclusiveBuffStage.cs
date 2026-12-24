@@ -19,7 +19,7 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>Puts the effect on the unit as if applied (its source the unit itself unless given).</summary>
-        public void AddEffect(Entity unit, string effectKey, int level, int powerPercent = 100, int remainingTicks = 10000, Entity source = default)
+        public void AddEffect(Entity unit, string effectKey, int level, int powerPercent = 100, int remainingTicks = 10000, Entity source = default, int hitDamage = 0)
         {
             var effect = new ActiveEffect
             {
@@ -28,6 +28,7 @@ namespace Pit.Tests.Support
                 Level = level,
                 PowerPercent = powerPercent,
                 RemainingTicks = remainingTicks,
+                HitDamage = hitDamage,
             };
             _sim.EntityManager.GetBuffer<ActiveEffect>(unit).Add(effect);
         }

@@ -335,6 +335,48 @@ namespace Pit.Tests.Effects
             Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(94));
         }
 
+        /// <summary>The stronger damage over time stays, poison's as bleeding's (BleedingTests): 30% of 10 is 3, of 20 it is 6.</summary>
+        [Test]
+        public void Poison_StrongerOfLowerLevel_Replaces()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, Poison, 1000, level: 2, attack: 10);
+            sim.Tick();
+
+            RequestEffect(sim, target, Poison, 1000, level: 1, attack: 20);
+            sim.Tick();
+
+            var held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
+            Assert.That((held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((1, 6, 50)));
+        }
+
+        /// <summary>
+        /// Only damage over time is compared by its damage (BleedingTests): a debuff without it goes by its level, however
+        /// hard its source hits.
+        /// </summary>
+        [Test]
+        public void DebuffWithoutDamage_GoesByLevel()
+        {
+            const string slow = "slow_fx";
+            var content = new TestContent().Create();
+            content.Effects.Add(new EffectDefinition { Key = slow, IsDebuff = true, DurationTicks = 50 });
+            using var sim = new SimTestWorld(content);
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, slow, 1000, level: 2);
+            sim.Tick();
+
+            RequestEffect(sim, target, slow, 1000, level: 1, attack: 1000);
+            sim.Tick();
+            var held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
+            Assert.That((held.Level, held.RemainingTicks), Is.EqualTo((2, 49)), "a lower level is refused");
+
+            RequestEffect(sim, target, slow, 1000, level: 3, attack: 1);
+            sim.Tick();
+            held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
+            Assert.That((held.Level, held.RemainingTicks), Is.EqualTo((3, 50)), "a higher one replaces");
+        }
+
         /// <summary>
         /// A refresh at another power replaces the effect's modifiers with the new power's, never adds them to the old ones;
         /// the effect takes the new level and power. A lower level is refused instead (ExclusiveEffectsTests).

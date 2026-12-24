@@ -475,6 +475,18 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'poison'"));
         }
 
+        /// <summary>Only a debuff deals damage over time: a use that is a buff and nothing more is refused by level, not by damage.</summary>
+        [TestCase(40, 0)]
+        [TestCase(0, 40)]
+        public void Build_BuffWithDamageOverTime_Throws(int attackPercent, int magicPercent)
+        {
+            var definitions = new TestContent().Create();
+            var cry = definitions.Effects.Find(effect => effect.Key == "battle_cry_fx");
+            (cry.HitAttackPercent, cry.HitMagicAttackPercent, cry.HitIntervalTicks) = (attackPercent, magicPercent, 10);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'battle_cry_fx'").And.Message.Contains("must be a debuff"));
+        }
+
         [Test]
         public void Build_BadCritStats_Throws()
         {

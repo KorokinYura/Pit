@@ -8,36 +8,49 @@ namespace Pit.Sim.Effects
     /// The exclusive buffs rule, the one place of it (Plan 06 M3): an effect is exclusive with itself and with every effect
     /// of its group (EffectBlob.GroupId), so a unit holds at most one of them, its rival for a new application. A new
     /// application replaces the rival when its level is higher, or equal and the time it would get is at least the rival's
-    /// time left; otherwise it is refused, so at an equal level the longer one stays (Yura, 2026-12-22). A stun is landed by
-    /// another rule (ApplyEffectSystem). ApplyEffectSystem lands by it, the swing start and hand use refuse a buff nobody
-    /// would take by it (SkillHits.CollectStartTargets), and autobattle wants a buff by it. It walks the unit's few active
-    /// effects and allocates nothing. Stateless; call it through default.
+    /// time left; otherwise it is refused, so at an equal level the longer one stays (Yura, 2026-12-22). Damage over time goes
+    /// by its damage instead (Yura, 2026-12-24, for bleeding): of two applications of one effect the one that takes more a
+    /// second stays, whatever their levels and times, and an equal one replaces. A stun is landed by another rule
+    /// (ApplyEffectSystem).
+    /// ApplyEffectSystem lands by it, the swing start and hand use refuse a buff nobody would take by it
+    /// (SkillHits.CollectStartTargets), and autobattle wants a buff by it. It walks the unit's few active effects and
+    /// allocates nothing. Stateless; call it through default.
     /// </summary>
     public readonly struct ExclusiveEffects
     {
         /// <summary>
-        /// Whether the unit would take <paramref name="effectId"/> at <paramref name="level"/>: false when it holds the
-        /// same effect, or an effect of the same group, at a higher level, or at the same level with more time left than
-        /// the new one's.
+        /// Whether the unit would take <paramref name="effectId"/>, an effect without damage over time, at
+        /// <paramref name="level"/>: false when it holds the same effect, or an effect of the same group, at a higher level, or
+        /// at the same level with more time left than the new one's.
         /// </summary>
         /// <param name="ticks">The time the new one would get: its EffectBlob.FullTicks, a debuff's shortened by the resistance.</param>
         public bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, int ticks, ref ContentBlob content)
         {
-            return WouldTake(effects, effectId, level, ticks, ref content, out _);
+            return WouldTake(effects, effectId, level, ticks, 0, ref content, out _);
         }
 
         /// <summary>
-        /// The same, with the index of the rival it would replace (IndexOfRival; -1 with none), for the system that lands it.
+        /// The same for any effect but a stun, with the index of the rival it would replace (IndexOfRival; -1 with none), for
+        /// the system that lands it. Damage over time is refused only by a higher ActiveEffect.HitDamage: only debuffs have it and
+        /// only buffs have groups (a content bake refuses others), so its rival is the same effect, whose interval is the same,
+        /// and more a hit is more a second.
         /// </summary>
-        public bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, int ticks, ref ContentBlob content, out int rival)
+        /// <param name="hitDamage">What each hit of the new one would take (EffectRules.CalculateHitDamage); 0 without damage over time.</param>
+        public bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, int ticks, int hitDamage, ref ContentBlob content, out int rival)
         {
             rival = IndexOfRival(effects, effectId, ref content);
-            if (rival < 0 || effects[rival].Level < level)
+            if (rival < 0)
             {
                 return true;
             }
 
-            return effects[rival].Level == level && effects[rival].RemainingTicks <= ticks;
+            var held = effects[rival];
+            if (hitDamage > 0)
+            {
+                return held.HitDamage <= hitDamage;
+            }
+
+            return held.Level < level || (held.Level == level && held.RemainingTicks <= ticks);
         }
 
         /// <summary>

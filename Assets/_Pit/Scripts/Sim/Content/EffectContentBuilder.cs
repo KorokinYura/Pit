@@ -196,6 +196,20 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>
+        /// Only a debuff deals damage over time: whether a unit takes it is decided by its damage, while a use that is a buff and
+        /// nothing more is refused at its start by its level (ExclusiveEffects). Runs after
+        /// <see cref="SkillContentBuilder.RejectBadToggles"/>, which says more about a toggle.
+        /// </summary>
+        public void RejectBuffsWithHits(ContentDefinitions definitions)
+        {
+            var hitting = definitions.Effects.Find(effect => effect.HasHits && !effect.IsDebuff);
+            if (hitting != null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{hitting.Key}' deals damage over time, so it must be a debuff.");
+            }
+        }
+
         private bool IsTaunting(SkillDefinition skill, List<EffectDefinition> effects)
         {
             return !string.IsNullOrEmpty(skill.Effect) && effects.Exists(effect => effect.Key == skill.Effect && effect.IsTaunt);

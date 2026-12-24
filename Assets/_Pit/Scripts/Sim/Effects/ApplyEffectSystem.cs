@@ -18,12 +18,13 @@ namespace Pit.Sim.Effects
     /// An effect lands at the request's level and power: its stat modifiers are its asset's scaled by the power
     /// (EffectRules.ScaleModifier). Exclusive effects (ExclusiveEffects): a request the target would not take (it holds the
     /// same effect, or one of its group, at a higher level, or at the same level with more time left than the new one would
-    /// get) is dropped before any roll is drawn for it; otherwise it replaces that rival with its modifiers, in its place on
-    /// the unit (a refresh of the same effect: its source, time, level and power become the request's; a refresh at the same
-    /// power keeps its modifiers untouched), and a request without a rival adds the effect and its modifiers. Either marks
-    /// the stats dirty when modifiers changed. A stun (EffectBlob.IsStun) lands without a roll and whatever its level: it
-    /// replaces the one held, with the longer of the two times left; it enables the target's Stunned and breaks off its swing
-    /// or charge (ActionBreaker), whose cooldown and mana stay spent. None lands on an enemy that is EnemyBlob.IsControlImmune.
+    /// get; for damage over time, the same effect with more damage) is dropped before any roll is drawn for it; otherwise it
+    /// replaces that rival with its modifiers, in its place on the unit (a refresh of the same effect: its source, time, level
+    /// and power become the request's; a refresh at the same power keeps its modifiers untouched), and a request without a
+    /// rival adds the effect and its modifiers. Either marks the stats dirty when modifiers changed. A stun
+    /// (EffectBlob.IsStun) lands without a roll and whatever its level: it replaces the one held, with the longer of the two
+    /// times left; it enables the target's Stunned and breaks off its swing or charge (ActionBreaker), whose cooldown
+    /// and mana stay spent. None lands on an enemy that is EnemyBlob.IsControlImmune.
     /// Requests are handled in a stable order (see OrderRequests) so rolls are deterministic, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup), OrderFirst = true)]
@@ -91,6 +92,7 @@ namespace Pit.Sim.Effects
                     continue;
                 }
 
+                int hitDamage = rules.CalculateHitDamage(request.Attack, effect.HitAttackPercent, request.MagicAttack, effect.HitMagicAttackPercent, request.PowerPercent);
                 var held = heldEffects[target];
                 int rival;
                 if (effect.IsStun)
@@ -98,7 +100,7 @@ namespace Pit.Sim.Effects
                     rival = default(ExclusiveEffects).IndexOfRival(held, effect.Id, ref content.Value);
                     ticks = rival >= 0 ? math.max(held[rival].RemainingTicks, ticks) : ticks;
                 }
-                else if (!default(ExclusiveEffects).WouldTake(held, effect.Id, request.Level, ticks, ref content.Value, out rival))
+                else if (!default(ExclusiveEffects).WouldTake(held, effect.Id, request.Level, ticks, hitDamage, ref content.Value, out rival))
                 {
                     continue;
                 }
@@ -127,7 +129,7 @@ namespace Pit.Sim.Effects
                     Level = request.Level,
                     AppliedTick = tick,
                     PowerPercent = request.PowerPercent,
-                    HitDamage = rules.CalculateHitDamage(request.Attack, effect.HitAttackPercent, request.MagicAttack, effect.HitMagicAttackPercent, request.PowerPercent),
+                    HitDamage = hitDamage,
                 };
                 var replacedId = default(ContentId);
                 if (rival >= 0)

@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -157,24 +158,190 @@ namespace Pit.Tests.Effects
             Assert.That(HitsOverTime(sim, WholeTicks).Select(hit => (hit.Source, hit.Amount)), Is.EqualTo(Enumerable.Repeat((archers[1], HeavyDamage), 6)));
         }
 
-        /// <summary>The rule of levels holds for it as for any effect, however hard its archer hits.</summary>
+        /// <summary>
+        /// The one with more damage a second stays (Yura, 2026-12-24), whatever the levels: 40% of 10 at 120% is 4, of 15 it is 6.
+        /// </summary>
         [Test]
-        public void LowerLevel_Refused()
+        public void Weaker_OfHigherLevel_Refused_HeldRunsOn()
+        {
+            using var sim = NewSim(Bleeds());
+            var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archers[0], attack: 15);
+            sim.Tick(25);
+            int left = EffectOn(sim, rat, Bleeding).RemainingTicks;
+
+            LandBleeding(sim, rat, archers[1], attack: 10, level: 3, powerPercent: 120);
+
+            var held = EffectsOn(sim, rat).Single();
+            Assert.That((held.Source, held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((archers[0], 1, LightDamage, left - 1)));
+        }
+
+        /// <summary>A refused one takes no roll from the requests after it, though its own chance is below 100%.</summary>
+        [Test]
+        public void Weaker_Refused_NoRollDrawn()
+        {
+            using var sim = NewSim(Bleeds());
+            var archer = Archers(sim, BleedingContent.LightBow).Single();
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archer, attack: 15);
+            uint random = RandomState(sim);
+
+            LandBleeding(sim, rat, archer, attack: 10, level: 3, powerPercent: 120, chancePermille: 500);
+
+            Assert.That(RandomState(sim), Is.EqualTo(random));
+        }
+
+        /// <summary>One that lands at another strength has the stats recalculated; a refused one doesn't.</summary>
+        [Test]
+        public void Weaker_Refused_StatsNotDirty()
+        {
+            using var sim = NewSim(Bleeds());
+            var archer = Archers(sim, BleedingContent.LightBow).Single();
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archer, attack: 15);
+            sim.Tick();
+            // Held, the system leaves the mark for the test to see.
+            sim.DisableSystem<RecalculateStatsSystem>();
+            Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(rat), Is.False, "precondition");
+
+            LandBleeding(sim, rat, archer, attack: 10, level: 3, powerPercent: 120);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(rat), Is.False);
+        }
+
+        /// <summary>40% of 15 at 120% is 7, of 25 it is 10.</summary>
+        [Test]
+        public void Stronger_OfLowerLevel_ReplacesAndStartsAnew()
         {
             using var sim = NewSim(Bleeds());
             var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.HeavyBow);
-            sim.SetKnownLevel(archers[0], Shoot, 2);
             var rat = Rats(sim, At(0f, 2f)).Single();
-            LandShot(sim, archers[0], rat);
-            int lost = Lost(sim, rat);
+            LandBleeding(sim, rat, archers[0], attack: 15, level: 3, powerPercent: 120);
+            sim.Tick(25);
 
-            Use(sim, archers[1], Shoot, rat);
-            sim.Tick(5);
+            LandBleeding(sim, rat, archers[1], attack: 25);
 
-            Assert.That(Lost(sim, rat) - lost, Is.GreaterThanOrEqualTo(25), "precondition: the second arrow landed");
             var held = EffectsOn(sim, rat).Single();
-            Assert.That((held.Source, held.Level), Is.EqualTo((archers[0], 2)));
-            Assert.That(HitsOverTime(sim, 10).Single().Amount, Is.EqualTo(LightDamage), "40% of 15 at 110%, rounded down");
+            Assert.That((held.Source, held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((archers[1], 1, HeavyDamage, BleedingContent.BleedingTicks)));
+        }
+
+        /// <summary>40% of 25 at 120% and of 30 are both 12.</summary>
+        [Test]
+        public void Equal_OfLowerLevel_StartsAnew_TakesTheSource()
+        {
+            using var sim = NewSim(Bleeds());
+            var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archers[0], attack: 25, level: 3, powerPercent: 120);
+            sim.Tick(25);
+
+            LandBleeding(sim, rat, archers[1], attack: 30);
+
+            var held = EffectsOn(sim, rat).Single();
+            Assert.That((held.Source, held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((archers[1], 1, 12, BleedingContent.BleedingTicks)));
+        }
+
+        /// <summary>A resistance gained meanwhile leaves the new one half its time, less than the held one has left: it replaces it still.</summary>
+        [Test]
+        public void Equal_ShorterThanWhatIsLeft_StillReplaces()
+        {
+            using var sim = NewSim(Bleeds());
+            var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archers[0], attack: 15);
+            Resist(sim, rat, 50);
+            Assert.That(EffectOn(sim, rat, Bleeding).RemainingTicks, Is.GreaterThan(BleedingContent.BleedingTicks / 2), "precondition");
+
+            LandBleeding(sim, rat, archers[1], attack: 15);
+
+            var held = EffectsOn(sim, rat).Single();
+            Assert.That((held.Source, held.RemainingTicks), Is.EqualTo((archers[1], BleedingContent.BleedingTicks / 2)));
+        }
+
+        /// <summary>40% of 16 is 6.4 and of 15 it is 6: a hit of either takes 6, so they are equal and the later one replaces.</summary>
+        [Test]
+        public void SameDamageAfterRounding_IsEqual()
+        {
+            using var sim = NewSim(Bleeds());
+            var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archers[0], attack: 16);
+
+            LandBleeding(sim, rat, archers[1], attack: 15);
+
+            var held = EffectsOn(sim, rat).Single();
+            Assert.That((held.Source, held.HitDamage), Is.EqualTo((archers[1], LightDamage)));
+        }
+
+        /// <summary>A dead archer's bleeding keeps off a living one's weaker one, and the kill it makes is nobody's.</summary>
+        [Test]
+        public void Weaker_HeldOneOfDeadSource_Refused_KillIsNobodys()
+        {
+            using var sim = NewSim(Bleeds());
+            var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archers[0], attack: 25);
+            sim.RequestDamage(archers[0], 1_000_000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(archers[0]), Is.True, "precondition");
+
+            LandBleeding(sim, rat, archers[1], attack: 15, level: 3);
+            sim.EntityManager.SetComponentData(rat, new Health { Current = HeavyDamage });
+            HitsOverTime(sim, 10, out var deaths);
+
+            Assert.That(deaths.Select(death => (death.Victim, death.Killer)), Is.EqualTo(new[] { (rat, Entity.Null) }));
+        }
+
+        /// <summary>
+        /// Requests of one tick are handled in the order of their sources' ids: the strongest stays whether its archer's comes
+        /// first or last, and whichever request was made first. The weaker one has the higher level.
+        /// </summary>
+        [Test]
+        public void SameTick_StrongestStays([Values] bool strongerIsFirstArcher, [Values] bool reverse)
+        {
+            using var sim = NewSim(Bleeds());
+            var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            var stronger = archers[strongerIsFirstArcher ? 0 : 1];
+            var weaker = archers[strongerIsFirstArcher ? 1 : 0];
+
+            if (reverse)
+            {
+                RequestBleeding(sim, rat, weaker, attack: 15, level: 3, powerPercent: 120);
+                RequestBleeding(sim, rat, stronger, attack: 25);
+            }
+            else
+            {
+                RequestBleeding(sim, rat, stronger, attack: 25);
+                RequestBleeding(sim, rat, weaker, attack: 15, level: 3, powerPercent: 120);
+            }
+
+            sim.Tick();
+
+            var held = EffectsOn(sim, rat).Single();
+            Assert.That((held.Source, held.Level, held.HitDamage), Is.EqualTo((stronger, 1, HeavyDamage)));
+        }
+
+        /// <summary>Of equal ones in one tick the last handled is the source, whichever request was made first.</summary>
+        [Test]
+        public void SameTick_Equal_LastArcherIsTheSource([Values] bool reverse)
+        {
+            using var sim = NewSim(Bleeds());
+            var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
+            var rat = Rats(sim, At(0f, 2f)).Single();
+
+            foreach (var archer in reverse ? archers.Reverse() : archers)
+            {
+                // The first archer's has the higher level: 40% of 25 at 120% and of 30 are both 12.
+                bool isFirst = archer == archers[0];
+                RequestBleeding(sim, rat, archer, attack: isFirst ? 25 : 30, level: isFirst ? 3 : 1, powerPercent: isFirst ? 120 : 100);
+            }
+
+            sim.Tick();
+
+            var held = EffectsOn(sim, rat).Single();
+            Assert.That((held.Source, held.HitDamage), Is.EqualTo((archers[1], 12)));
         }
 
         [Test]
@@ -270,6 +437,19 @@ namespace Pit.Tests.Effects
         private int AttackOf(SimTestWorld sim, Entity unit)
         {
             return sim.EntityManager.GetComponentData<FinalStats>(unit).Value.Attack;
+        }
+
+        /// <summary>Requests a bleeding for the next tick, as an arrow that left with this attack at this level and strength would.</summary>
+        private void RequestBleeding(SimTestWorld sim, Entity target, Entity source, int attack, int level = 1, int powerPercent = 100, int chancePermille = 1000)
+        {
+            sim.Queue(new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(Bleeding), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent, Attack = attack });
+        }
+
+        /// <summary>The same, handled in the tick this runs.</summary>
+        private void LandBleeding(SimTestWorld sim, Entity target, Entity source, int attack, int level = 1, int powerPercent = 100, int chancePermille = 1000)
+        {
+            RequestBleeding(sim, target, source, attack, level, powerPercent, chancePermille);
+            sim.Tick();
         }
 
         /// <summary>One shot, up to the tick its arrow leaves the target bleeding from this archer.</summary>
