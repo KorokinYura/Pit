@@ -127,7 +127,7 @@ namespace Pit.Tests.Support
             Selection.Sync();
             Roster.Read();
             Walkers.Sync(_now);
-            Camera.Sync();
+            Camera.Sync(0f);
         }
 
         /// <summary>The walker of a character; fails when it has none.</summary>

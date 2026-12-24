@@ -1,4 +1,5 @@
 using Pit.ContentAssets;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
@@ -431,6 +432,8 @@ namespace Pit.Presentation
         public float ZoomStep;
         [Tooltip("How far the camera moves per pixel of a middle-button drag: 1 keeps the ground under the cursor.")]
         public float PanSpeed;
+        [Tooltip("How long the camera glides to another character in the same place, and back to the selected one after a pan.")]
+        public GlideTimes CameraGlide;
         [Tooltip("How long the view shakes after a crit of one of the player's characters, with that setting on (seconds of real time).")]
         [Min(0f)]
         public float ShakeSeconds;
@@ -446,7 +449,7 @@ namespace Pit.Presentation
         public FadeTimes VillageFade;
         [Tooltip("The fade between two locations (a group watched elsewhere). Both times 0: no fade.")]
         public FadeTimes LocationFade;
-        [Tooltip("The most one frame moves a fade (seconds): a longer frame, as the one a new map is built in, moves it by this much, so the fade is seen. While all frames are longer, a fade takes longer.")]
+        [Tooltip("The most one frame moves a fade or a glide of the camera (seconds): a longer frame, as the one a new map is built in, moves it by this much, so it is seen. While all frames are longer, it takes longer.")]
         [Min(0.001f)]
         public float MaxFadeStep = 0.034f;
 

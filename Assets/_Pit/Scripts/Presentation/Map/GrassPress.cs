@@ -84,7 +84,7 @@ namespace Pit.Presentation.Map
                 Forget();
             }
 
-            var screen = NextScreen();
+            var screen = _scene.NextScreenRect(_watched.Changed);
             float highest = _meadows.HighestIn(screen);
             if (highest <= 0f)
             {
@@ -157,34 +157,6 @@ namespace Pit.Presentation.Map
             {
                 _buffers.Upload(_numbers.AsArray());
             }
-        }
-
-        /// <summary>
-        /// What the camera will show at the end of this frame, or more: it moves only then, from where it is some of the way to its
-        /// target, or all of it, and takes its new zoom. On a new map it jumps to the target.
-        /// </summary>
-        private Rect NextScreen()
-        {
-            var screen = _scene.ScreenRect();
-            float zoomOut = _scene.FollowCamera.Lens.OrthographicSize / _scene.Camera.orthographicSize;
-            if (zoomOut > 1f)
-            {
-                var center = screen.center;
-                screen.size *= zoomOut;
-                screen.center = center;
-            }
-
-            Vector2 target = _scene.ViewRoot.InverseTransformPoint(_scene.CameraTarget.position);
-            if (_watched.Changed)
-            {
-                screen.center = target;
-                return screen;
-            }
-
-            // Never more than half a screen in one frame.
-            var most = screen.size * 0.5f;
-            var way = Vector2.Max(Vector2.Min(target - screen.center, most), -most);
-            return Rect.MinMaxRect(screen.xMin + Mathf.Min(way.x, 0f), screen.yMin + Mathf.Min(way.y, 0f), screen.xMax + Mathf.Max(way.x, 0f), screen.yMax + Mathf.Max(way.y, 0f));
         }
 
         /// <summary>All grass stands, and who is there when there is a meadow again has pressed it at once.</summary>

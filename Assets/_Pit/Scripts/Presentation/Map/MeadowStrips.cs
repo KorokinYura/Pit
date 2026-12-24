@@ -117,12 +117,9 @@ namespace Pit.Presentation.Map
                 }
             }
 
-            var screen = _scene.ScreenRect();
-            if (_isNew)
-            {
-                screen.center = _scene.ViewRoot.InverseTransformPoint(_scene.CameraTarget.position);
-                _isNew = false;
-            }
+            // Where the camera goes in this frame: a gliding one shows many cells more at its end.
+            var screen = _scene.NextScreenRect(_isNew);
+            _isNew = false;
 
             _hasWaited = isTickFrame && !_hasWaited;
             if (!BuildOnScreen(screen) && !_hasWaited)

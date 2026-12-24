@@ -488,7 +488,7 @@ namespace Pit.Tests.Presentation
             _clock.Observe(_now);
             _units.Sync(_now);
             _selection.Sync();
-            _camera.Sync();
+            _camera.Sync(0f);
         }
 
         private SentCommand[] Sent(SentCommandKind kind)

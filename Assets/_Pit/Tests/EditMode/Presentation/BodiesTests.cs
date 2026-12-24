@@ -717,7 +717,7 @@ namespace Pit.Tests.Presentation
         private void SyncFollow(Selection selection, CameraRig camera)
         {
             selection.Sync();
-            camera.Sync();
+            camera.Sync(0f);
         }
 
         private void StepHero(float2 step, int ticks)

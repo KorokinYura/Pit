@@ -225,9 +225,7 @@ namespace Pit.Tests.Presentation
             maps.Paint(map.Decor, new int2(14, 14), maps.CreateMeadowTile("grass_tile", 70, 22));
             var meadows = container.Resolve<MeadowStrips>();
             meadows.Draw(map);
-            rig.Scene.Camera.transform.position = new Vector3(0f, 0f, -10f);
-            rig.Scene.Camera.orthographicSize = 5f;
-            rig.Scene.CameraTarget.position = Vector3.zero;
+            rig.PlaceCamera(Vector2.zero, 5f);
 
             sim.Tick();
             loop.LateTick();
@@ -284,7 +282,7 @@ namespace Pit.Tests.Presentation
 
             var meadows = container.Resolve<MeadowStrips>();
             meadows.Draw(map);
-            rig.Scene.Camera.transform.position = rig.Scene.CameraTarget.position;
+            rig.PlaceCamera(rig.Scene.CameraTarget.position, rig.Scene.Camera.orthographicSize);
             loop.LateTick();
             loop.LateTick();
 

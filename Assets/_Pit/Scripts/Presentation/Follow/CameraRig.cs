@@ -17,7 +17,8 @@ namespace Pit.Presentation.Follow
     /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
     /// pans. Entering a location follows again; while nobody can be followed there (a wiped-out group), the target is at
     /// the group's first drawn body, or at the location's entry without one. Either way the picture is on the new target
-    /// at once: the last map's coordinates mean nothing on this one.
+    /// at once: the last map's coordinates mean nothing on this one. Inside one place the camera never jumps to a character: from
+    /// where it looks it glides there (<see cref="PresentationConfig.CameraGlide"/>), however following it came about.
     /// </summary>
     public sealed class CameraRig
     {
@@ -29,6 +30,12 @@ namespace Pit.Presentation.Follow
         private readonly IsoProjection _projection;
         private readonly ContentAssetIndex _assets;
         private Entity _followed;
+        // Whom the target was on as of the last frame; none while the camera is free or nobody can be followed.
+        private Entity _trailed;
+        // The glide to that character: the way there was at its start, from the character back to the camera, and its time.
+        private Vector3 _way;
+        private float _glideSeconds;
+        private float _glideTime;
         private bool _isInHub;
         // The watched location's index as of the last frame; -1 when it was none.
         private int _locationIndex = -1;
@@ -60,17 +67,26 @@ namespace Pit.Presentation.Follow
         /// Call after <see cref="UnitViews.Sync"/> and <see cref="Selection.Sync"/> of the same frame. A change of the
         /// selected character or of the watched location makes the camera follow again.
         /// </summary>
-        public void Sync()
+        /// <param name="unscaledDeltaTime">Real time: a glide is as long at any game speed and in a paused game.</param>
+        public void Sync(float unscaledDeltaTime)
         {
             bool isNewPlace = _watched.IsHub ? !_isInHub : _watched.IsLocation && _watched.Index != _locationIndex;
-            if (_watched.Changed && isNewPlace)
+            bool isEntering = _watched.Changed && isNewPlace;
+            if (isEntering)
             {
                 EnterMap();
             }
             else if (_watched.Changed)
             {
                 // The same map baked again, perhaps smaller.
-                MoveTo(KeepOverMap(_scene.CameraTarget.position, 0f));
+                var target = _scene.CameraTarget.position;
+                var kept = KeepOverMap(target, 0f);
+                if (kept != target)
+                {
+                    MoveTo(kept);
+                    // A glide's way was from elsewhere: whoever is followed is glided to from here.
+                    _trailed = Entity.Null;
+                }
             }
 
             if (!_watched.IsHub && _isInHub)
@@ -85,6 +101,7 @@ namespace Pit.Presentation.Follow
             {
                 // Nothing is followed in the village; a selection made there isn't a change once it is left.
                 _followed = _selection.Selected;
+                _trailed = Entity.Null;
                 return;
             }
 
@@ -96,17 +113,27 @@ namespace Pit.Presentation.Follow
 
             if (!IsFollowing || !_units.TryGetViewPosition(_selection.Selected, out var viewPosition))
             {
+                // Whoever is followed next is glided to from where the camera is then.
+                _trailed = Entity.Null;
                 return;
             }
 
             // Views are placed in the view root's space; the target is a world-space transform.
-            _scene.CameraTarget.position = _scene.ViewRoot.TransformPoint(viewPosition);
+            var place = _scene.ViewRoot.TransformPoint(viewPosition);
+            if (_trailed != _followed)
+            {
+                _trailed = _followed;
+                StartGlide(place, isEntering);
+            }
+
+            Trail(place, unscaledDeltaTime);
         }
 
         /// <summary>
         /// Moves the camera against a drag of the pointer, so the ground under it follows it (1:1 at a
         /// <see cref="PresentationConfig.PanSpeed"/> of 1), no farther than the drawn map's edges, and stops following.
-        /// From past an edge, where a followed character may stand, it starts without a jump.
+        /// From past an edge, where a followed character may stand, it starts without a jump. A glide ends with it; what the camera
+        /// trailed of a walking character's steps it still catches up, damped, as in a pan away from one it followed.
         /// </summary>
         public void Pan(Vector2 screenDelta)
         {
@@ -123,6 +150,7 @@ namespace Pit.Presentation.Follow
             var start = _scene.CameraTarget.position;
             MoveTo(KeepOverMap(start - worldDelta * _config.PanSpeed, PastMap(start)));
             IsFollowing = false;
+            _trailed = Entity.Null;
         }
 
         /// <summary>Follows the selected character again; nothing in the hub view.</summary>
@@ -178,6 +206,53 @@ namespace Pit.Presentation.Follow
         }
 
         /// <summary>
+        /// The camera goes to a character it wasn't on: from where it looks now, also in the middle of another glide or while it
+        /// still trails somebody who walks. Not on a map just entered, where it is cut to.
+        /// </summary>
+        private void StartGlide(Vector3 place, bool isCut)
+        {
+            _glideTime = 0f;
+            _glideSeconds = 0f;
+            if (isCut)
+            {
+                return;
+            }
+
+            // Without the shake, which is put on after this position.
+            var from = _scene.FollowCamera.State.RawPosition;
+            // The camera stands off the ground plane, its target on it.
+            from.z = place.z;
+            _way = from - place;
+            _glideSeconds = _config.CameraGlide.SecondsFor(math.distance(ToLocal(from), ToLocal(place)));
+        }
+
+        /// <summary>
+        /// Puts the target on the followed character, or on the rest of the way to it. The character's own steps are damped by the
+        /// follow camera in a glide as they are after it, and only the way that gets shorter is a warp: so the glide ends where the
+        /// following goes on, with nothing left to catch up.
+        /// </summary>
+        private void Trail(Vector3 place, float unscaledDeltaTime)
+        {
+            var target = _scene.CameraTarget;
+            if (_glideTime >= _glideSeconds)
+            {
+                target.position = place;
+                return;
+            }
+
+            target.position = place + _way * WayLeft();
+            // The frames a far glide starts with may be long ones: the camera would jump over what is to be seen.
+            _glideTime += Mathf.Min(unscaledDeltaTime, _config.MaxFadeStep);
+            MoveTo(place + _way * WayLeft());
+        }
+
+        /// <summary>The share of the glide's way still to go: 1 at its start, 0 at its end, slow at both.</summary>
+        private float WayLeft()
+        {
+            return Mathf.SmoothStep(1f, 0f, _glideTime / _glideSeconds);
+        }
+
+        /// <summary>
         /// Another map is drawn: the target starts at a body of the watched group, else at the map's entry (always in the
         /// hub view, where no body is drawn); a character to follow takes it on in the same frame. The follow camera's next
         /// update centers on the target. Not a warp, which would keep the way the camera still had to go on the last map.
@@ -188,6 +263,8 @@ namespace Pit.Presentation.Follow
                 ? _scene.ViewRoot.TransformPoint(bodyPosition)
                 : ToWorld(_watched.Entry);
             _scene.FollowCamera.CancelDamping();
+            // Also with the same character in the new place: no way there begins on the last map.
+            _trailed = Entity.Null;
             IsFollowing = !_watched.IsHub;
         }
 

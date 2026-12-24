@@ -166,6 +166,47 @@ namespace Pit.Tests.Presentation
             AssertBuilt(new MeadowMeshes(map).Near, new int2(48, 48));
         }
 
+        /// <summary>A step of a glide or a pan moves the follow camera at once, also by more than a screen: the grass is there with it.</summary>
+        [Test]
+        public void CameraMovedFar_MeadowItWillShow_BuiltAtOnce()
+        {
+            var map = PaintMeadowsAround();
+            _meadows.Draw(map);
+            LookAt(new float2(28f, 28f), _rig.Config.MinZoom);
+            _meadows.Sync(true);
+            Assert.That(new MeadowMeshes(map).Count, Is.Zero, "precondition: no meadow on the screen");
+            var target = _rig.Scene.CameraTarget;
+            var step = WorldOf(new float2(43.5f, 15.5f)) - target.position;
+            Assert.That(step.x, Is.GreaterThan(_rig.Scene.ScreenRect().width), "precondition: by more than a screen");
+
+            target.position += step;
+            _rig.Scene.FollowCamera.OnTargetObjectWarped(target, step);
+            _meadows.Sync(false);
+
+            var built = new MeadowMeshes(map);
+            AssertBuilt(built.Near, new int2(42, 14));
+            Assert.That(built.Wide, Is.Empty);
+        }
+
+        /// <summary>The way the camera goes damped, too: the grass it may show at the end of the frame is there.</summary>
+        [Test]
+        public void CameraAboutToMove_MeadowItWillShow_BuiltAtOnce()
+        {
+            var map = PaintMeadowsAround();
+            _meadows.Draw(map);
+            LookAt(new float2(28f, 28f), NearZoom);
+            // Draws the new map, and nothing ahead.
+            _meadows.Sync(true);
+            Assert.That(new MeadowMeshes(map).Count, Is.Zero, "precondition: no meadow on the screen");
+
+            _rig.Scene.CameraTarget.position = WorldOf(new float2(36f, 20f));
+            _meadows.Sync(false);
+
+            var built = new MeadowMeshes(map);
+            AssertBuilt(built.Near, new int2(42, 14));
+            Assert.That(built.Wide, Is.Empty);
+        }
+
         /// <summary>Whoever sees a meadow sees its grass; nobody sees the other band height yet, nor what lies beside the screen.</summary>
         [Test]
         public void MeadowsOnScreen_BuiltAtOnce_InTheShownHeightOnly()
@@ -778,10 +819,7 @@ namespace Pit.Tests.Presentation
         /// <summary>The camera stands over a place of the map, its target too.</summary>
         private void LookAt(float2 place, float zoom)
         {
-            var world = WorldOf(place);
-            _rig.Scene.CameraTarget.position = world;
-            _rig.Scene.Camera.transform.position = world + new Vector3(0f, 0f, -10f);
-            _rig.Scene.Camera.orthographicSize = zoom;
+            _rig.PlaceCamera(WorldOf(place), zoom);
             _rig.Scene.Camera.aspect = 4f / 3f;
         }
 

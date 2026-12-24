@@ -758,6 +758,17 @@ namespace Pit.Tests.Presentation
             Assert.That(config.MaxFadeStep, Is.GreaterThan(1f / 30f).And.LessThan(0.05f));
         }
 
+        /// <summary>The camera is with another character well before a player would wait for it.</summary>
+        [Test]
+        public void CameraGlide_ShippedValuesAreSane()
+        {
+            var glide = new ShippedPresentation().LoadConfig().CameraGlide;
+
+            Assert.That(glide.NearSeconds, Is.InRange(0.1f, 0.5f));
+            Assert.That(glide.FarSeconds, Is.InRange(glide.NearSeconds, 1f));
+            Assert.That(glide.FarDistance, Is.GreaterThan(10f));
+        }
+
         [Test]
         public void Config_InCombatSeconds_Set()
         {

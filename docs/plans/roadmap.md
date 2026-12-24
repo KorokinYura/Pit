@@ -106,7 +106,6 @@ From M1 (2026-12-24, `2026-12-24-drawing-speed.md`): what its milestone review f
 
 Found by the whole-PR review (2026-12-24), none of it wrong today:
 
-- **What the screen shows at the end of this frame** is worked out in two places, `GrassPress.NextScreen` (counts the next zoom and the camera's way) and `MeadowStrips.Sync` (takes the present screen). One method of one class should answer it before a third user comes, M3's water at the latest.
 - **The entry's margin:** the switch into the field keeps under `EntryCeilingMs` (150 ms) at the field's entry, but with the group in the meadow around (64, 84) at `MaxZoom` it takes 10 ms more than before the meadows, 147.6 ms on average and once 162.4 (2026-12-24, `measurements.md`), and no test enters there. The built game takes about half as long. M3 needs this margin for its ponds: plan it with a budget.
 - **`VillageTests` hardly sees the village's grass:** its picture looks over (31, 28), the meadow and the wheat lie at or past the screen's edge. A stop over them, or a printed count of strips, would tell.
 - **The grass's vertex stage asks for the press eight times a clump** (two ends for each of four corners), each time over the whole bin. Nothing to do while the graphics card has room; a dense pack in one meadow is the worst case.

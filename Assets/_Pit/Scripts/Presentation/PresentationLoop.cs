@@ -141,7 +141,8 @@ namespace Pit.Presentation
             _roster.Read();
             // The hub view's walkers, from the roster just read.
             _walkers.Sync(now);
-            _camera.Sync();
+            // Unscaled: the camera glides to another character as long at any game speed, and in a paused game.
+            _camera.Sync(Time.unscaledDeltaTime);
             // After the camera's target is in its place: on a new map the camera jumps there in this frame, and the grass is there with it.
             _meadows.Sync(_clock.IsNewTick);
             // On the grass just built, under all that is drawn by now, bodies and walkers too, and where the target says the camera

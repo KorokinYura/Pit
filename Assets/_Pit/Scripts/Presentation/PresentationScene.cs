@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Pit.Presentation
 {
     /// <summary>
-    /// The scene objects presentation draws into. References only: the presentation classes get it injected and do the work.
+    /// The scene objects presentation draws into, and what of the scene the camera shows, now and at the end of the frame. Holds
+    /// nothing else: the presentation classes get it injected and do the work.
     /// </summary>
     public sealed class PresentationScene : MonoBehaviour
     {
@@ -33,6 +34,29 @@ namespace Pit.Presentation
             Vector2 middle = ViewRoot.InverseTransformPoint(Camera.transform.position);
             Vector2 half = ViewRoot.InverseTransformVector(new Vector3(halfHeight * Camera.aspect, halfHeight, 0f));
             return new Rect(middle - half, 2f * half);
+        }
+
+        /// <summary>
+        /// What the camera will show at the end of this frame, or more, in the view root's space: it moves only then, and takes its new
+        /// zoom. For what must be there when it is first seen. Whatever moved the follow camera with its target (a pan, a step of a
+        /// glide) is in it whole, however far; of the way it still trails its target, which it goes damped, half a screen.
+        /// </summary>
+        /// <param name="isNewMap">The camera jumps to its target on a new map.</param>
+        public Rect NextScreenRect(bool isNewMap)
+        {
+            var size = ScreenRect().size * Mathf.Max(FollowCamera.Lens.OrthographicSize / Camera.orthographicSize, 1f);
+            var half = size * 0.5f;
+            Vector2 target = ViewRoot.InverseTransformPoint(CameraTarget.position);
+            if (isNewMap)
+            {
+                return new Rect(target - half, size);
+            }
+
+            Vector2 place = ViewRoot.InverseTransformPoint(FollowCamera.State.RawPosition);
+            var next = place + Vector2.Max(Vector2.Min(target - place, half), -half);
+            var min = Vector2.Min(place, next) - half;
+            var max = Vector2.Max(place, next) + half;
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
     }
 }

@@ -509,6 +509,17 @@ namespace Pit.Tests.Support
             return streaks;
         }
 
+        /// <summary>The camera stands over a place of the world at a zoom, the follow camera and its target with it, as after a frame of the game.</summary>
+        public void PlaceCamera(Vector2 world, float zoom)
+        {
+            var place = new Vector3(world.x, world.y, -10f);
+            Scene.Camera.transform.position = place;
+            Scene.Camera.orthographicSize = zoom;
+            Scene.FollowCamera.Lens.OrthographicSize = zoom;
+            Scene.FollowCamera.ForceCameraPosition(place, Quaternion.identity);
+            Scene.CameraTarget.position = world;
+        }
+
         public void Dispose()
         {
             SortedSpriteMaterial.Dispose();

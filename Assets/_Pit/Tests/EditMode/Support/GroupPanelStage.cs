@@ -305,7 +305,7 @@ namespace Pit.Tests.Support
             ManaEdits.Send(Clock.Tick);
             SearchEdits.Send(Clock.Tick);
             Selection.Sync();
-            Camera.Sync();
+            Camera.Sync(0f);
             Roster.Read();
             Quests.Read();
             Reorders.Sync();

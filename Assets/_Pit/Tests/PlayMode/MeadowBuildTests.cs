@@ -35,7 +35,6 @@ namespace Pit.Tests.PlayMode
         private const int StepFrames = 24;
         // A wheel turned fast: the next notch comes before all is built.
         private const int NotchFrames = 4;
-        private const float CameraDistance = 10f;
 
         // Where a group's arrival builds the most cells of meadow at once, by the boxes of the meadows a 16:9 screen touches: at MaxZoom
         // and at DefaultZoom.
@@ -99,7 +98,7 @@ namespace Pit.Tests.PlayMode
                     LookAt(map.Decor.GetCellCenterWorld(cells[cells.Count / 2]), viewZoom);
                     // The ground there is drawn before, so the next frame has only the grass more.
                     Render();
-                    _scene.Camera.orthographicSize = NarrowZoom;
+                    _painter.SetZoom(_scene, NarrowZoom);
                     int before = root.childCount;
                     double build = Time(() => _strips!.Sync(false));
                     if (root.childCount == before)
@@ -107,7 +106,7 @@ namespace Pit.Tests.PlayMode
                         continue;
                     }
 
-                    _scene.Camera.orthographicSize = viewZoom;
+                    _painter.SetZoom(_scene, viewZoom);
                     double first = Time(Render);
                     built.Add(cells);
                     builds.Add(build);
@@ -299,9 +298,7 @@ namespace Pit.Tests.PlayMode
 
         private void LookAt(Vector3 place, float zoom)
         {
-            _scene.CameraTarget.position = place;
-            _scene.Camera.transform.position = place + CameraDistance * Vector3.back;
-            _scene.Camera.orthographicSize = zoom;
+            _painter.LookAt(_scene, place, zoom);
         }
 
         private void Render()

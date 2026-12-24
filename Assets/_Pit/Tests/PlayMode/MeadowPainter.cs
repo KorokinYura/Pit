@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Unity.Cinemachine;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -14,6 +15,8 @@ namespace Pit.Tests.PlayMode
     /// </summary>
     public sealed class MeadowPainter
     {
+        private const float CameraDistance = 10f;
+
         /// <summary>A tile of a painted map's decor by its name.</summary>
         public MapTile FindTile(LocationMap painted, string name)
         {
@@ -33,13 +36,35 @@ namespace Pit.Tests.PlayMode
             camera.transform.SetParent(scene.transform, false);
             camera.enabled = false;
             camera.orthographic = true;
-            camera.orthographicSize = zoom;
             scene.Camera = camera;
             scene.ViewRoot = new GameObject("Views").transform;
             scene.ViewRoot.SetParent(scene.transform, false);
             scene.CameraTarget = new GameObject("Target").transform;
             scene.CameraTarget.SetParent(scene.transform, false);
+            // Never switched on: the game's own camera would go where this one is.
+            var follow = new GameObject("FollowCamera");
+            follow.SetActive(false);
+            follow.transform.SetParent(scene.transform, false);
+            scene.FollowCamera = follow.AddComponent<CinemachineCamera>();
+            scene.FollowCamera.Follow = scene.CameraTarget;
+            LookAt(scene, Vector3.zero, zoom);
             return scene;
+        }
+
+        /// <summary>The camera of such a scene over a place at a zoom, the follow camera and its target with it, as after a frame of the game.</summary>
+        public void LookAt(PresentationScene scene, Vector3 place, float zoom)
+        {
+            scene.CameraTarget.position = place;
+            scene.Camera.transform.position = place + CameraDistance * Vector3.back;
+            scene.FollowCamera.ForceCameraPosition(scene.Camera.transform.position, Quaternion.identity);
+            SetZoom(scene, zoom);
+        }
+
+        /// <summary>The camera of such a scene stays where it is, at another zoom.</summary>
+        public void SetZoom(PresentationScene scene, float zoom)
+        {
+            scene.Camera.orthographicSize = zoom;
+            scene.FollowCamera.Lens.OrthographicSize = zoom;
         }
 
         /// <summary>Strips of their own, for a map the game doesn't draw or one whose meadows are painted by a test.</summary>
