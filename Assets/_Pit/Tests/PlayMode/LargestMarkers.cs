@@ -22,13 +22,18 @@ namespace Pit.Tests.PlayMode
             var largest = Enumerable.Range(0, names.Count).Where(marker => !names[marker].StartsWith("Gfx.WaitFor", StringComparison.Ordinal))
                 .Select(marker => (Marker: marker, Tick: Readings(ticks, marker, markerMs))).Where(marker => marker.Tick.Known.Count > 0)
                 .OrderByDescending(marker => marker.Tick.Average).Take(Shown)
-                .Select(marker => FormattableString.Invariant($"{Label(names[marker.Marker])} {marker.Tick.Average:F2} ms ({Readings(others, marker.Marker, markerMs).Average:F2}){marker.Tick.Note}"));
+                .Select(marker => FormattableString.Invariant($"{Label(names[marker.Marker])} {marker.Tick.Average:F2} ms ({Other(Readings(others, marker.Marker, markerMs))}){marker.Tick.Note}"));
             return $"the largest markers of a tick frame, on average, with another frame's average in brackets (one can lie in another, so don't add them up; * on worker threads or summed over all threads): {string.Join(", ", largest)}";
         }
 
         private MarkerReadings Readings(List<int> frames, int marker, Func<int, int, double> markerMs)
         {
             return new MarkerReadings(frames.Select(frame => (double?)markerMs(frame, marker)));
+        }
+
+        private string Other(MarkerReadings readings)
+        {
+            return readings.Known.Count > 0 ? FormattableString.Invariant($"{readings.Average:F2}{readings.Note}") : $"none{readings.Note}";
         }
 
         private string Label(string name)

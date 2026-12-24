@@ -250,7 +250,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(_changedManaTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "its mana bars changed in the tick frames");
             var tickMs = frames.TickFrameMs();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, zoomed to {_camera!.orthographicSize} (DefaultZoom), {_game.Living(watched.Index).Length} living units, every warrior's health and mana changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderReadings.Average:F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, zoomed to {_camera!.orthographicSize} (DefaultZoom), {_game.Living(watched.Index).Length} living units, every warrior's health and mana changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderReadings.Average:F2} ms (average){frames.RenderReadings.Note}; the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
             yield return MeasureSettings(container);
             yield return MeasureCharacterWindows(container);
             yield return MeasurePaths(container);

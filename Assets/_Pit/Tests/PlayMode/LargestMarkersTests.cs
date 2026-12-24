@@ -31,6 +31,29 @@ namespace Pit.Tests.PlayMode
         }
 
         [Test]
+        public void ABrokenReadingOfAnotherFrame_IsNotedInItsBrackets()
+        {
+            const double broken = long.MinValue / 1e6;
+            var isTickFrame = new[] { true, false, false };
+
+            string summary = new LargestMarkers().Summary(isTickFrame, new[] { "Half" }, (frame, _) => frame == 1 ? broken : 2.0);
+
+            Assert.That(summary, Is.EqualTo(Lead + "Half 2.00 ms (2.00 (1 frames with a broken reading left out))"));
+        }
+
+        [Test]
+        public void NoOtherFrameKnown_SaysNone()
+        {
+            const double broken = long.MinValue / 1e6;
+
+            string withoutFrames = new LargestMarkers().Summary(new[] { true }, new[] { "Half" }, (_, _) => 2.0);
+            string allBroken = new LargestMarkers().Summary(_isTickFrame, new[] { "Half" }, (frame, _) => _isTickFrame[frame] ? 2.0 : broken);
+
+            Assert.That(withoutFrames, Is.EqualTo(Lead + "Half 2.00 ms (none)"));
+            Assert.That(allBroken, Is.EqualTo(Lead + "Half 2.00 ms (none (1 frames with a broken reading left out))"));
+        }
+
+        [Test]
         public void TwentyFiveAtMost()
         {
             var names = Enumerable.Range(0, 30).Select(i => $"M{i}").ToArray();
