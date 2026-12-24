@@ -74,30 +74,69 @@ namespace Pit.Tests.PlayMode
             });
         }
 
-        /// <summary>It lies on the ground, where any blade would be drawn over it: none reaches it. Loot lies on fields only, which have no wheat.</summary>
+        /// <summary>It lies on the ground, where any blade would be drawn over it: none is.</summary>
         [UnityTest]
-        public IEnumerator ItemInAMeadow_IsNotCovered([Values("meadow_grass_tile", "meadow_grass_high_tile")] string tile, [Values(false, true)] bool isWide)
+        public IEnumerator ItemInAMeadow_IsNotCovered([Values("meadow_grass_tile", "meadow_grass_high_tile", "wheat_tile")] string tile, [Values(false, true)] bool isWide)
         {
-            yield return Photograph(tile, isWide, ItemHeight, (pressers, place) => new[] { pressers.Under(default, ItemAt(place)) }, (drawn, place, offset) =>
+            yield return Photograph(tile, isWide, ItemHeight, (pressers, place) => new[] { pressers.Lying(default, ItemAt(place)) }, (drawn, place, offset) =>
             {
-                Assert.That(ShareSeen(drawn, place, 0, ItemHeight), Is.GreaterThan(0.97f), $"{offset} up the strip");
+                Assert.That(ShareSeen(drawn, place, 0, ItemHeight), Is.EqualTo(1f), $"{offset} up the strip");
             }, isOnGround: true);
         }
 
-        /// <summary>
-        /// Only over the icon itself no blade is drawn: past a small margin around it the grass lies as around a body, with no bare
-        /// ground to speak of and no wall behind.
-        /// </summary>
+        /// <summary>One death scatters its loot that close, so a clump reaches over two or three icons at once: no blade is drawn on any of them.</summary>
         [UnityTest]
-        public IEnumerator ItemInAMeadow_GrassAroundItOnlyLies([Values("meadow_grass_tile", "meadow_grass_high_tile")] string tile, [Values(false, true)] bool isWide)
+        public IEnumerator ItemsCloseTogether_NoneIsCovered([Values("meadow_grass_tile", "meadow_grass_high_tile")] string tile, [Values(2, 3)] int count)
         {
-            const int apart = 24;
-            float body = 0f;
-            float item = 0f;
-            yield return Photograph(tile, isWide, ItemHeight, (pressers, place) => new[] { pressers.Lying(default, ItemAt(place)) }, (drawn, place, offset) => body += BareAround(drawn, place, apart), isOnGround: true);
-            yield return Photograph(tile, isWide, ItemHeight, (pressers, place) => new[] { pressers.Under(default, ItemAt(place)) }, (drawn, place, offset) => item += BareAround(drawn, place, apart), isOnGround: true, isStanding: true);
+            // From a clump's lower left, of which the places below go through many.
+            var apart = new[] { new Vector2Int(12, -6), new Vector2Int(6, 14), new Vector2Int(18, 14) };
+            yield return StandMeadow(tile, false);
+            var items = apart.Take(count).Select(_ => CreateUnit(_config, ItemHeight, isOnGround: true)).ToList();
+            using var pressed = new PressedByHand(_config);
+            var pressers = _game.Container.Resolve<GrassPressers>();
+            for (int step = 0; step < 8; step++)
+            {
+                var places = apart.Take(count).Select(way => Middle + new Vector2Int(5 * step % 16, 3 * step) + way).ToList();
+                var feet = places.Select(place => (Vector2)(_tiles.FootOf(0) + place) / TilePhotographs.TexelsPerUnit).ToList();
+                for (int i = 0; i < count; i++)
+                {
+                    items[i].transform.position = (Vector3)feet[i];
+                }
 
-            Assert.That(item / 8f, Is.LessThan(body / 8f + 0.02f), "bare ground around an item, against that around a body as large");
+                pressed.Press(feet.Select(foot => pressers.Lying(default, ItemAt(foot))).ToArray());
+
+                var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+
+                for (int i = 0; i < count; i++)
+                {
+                    Assert.That(ShareSeen(drawn, places[i], 0, ItemHeight), Is.EqualTo(1f), $"item {i} at step {step}");
+                }
+            }
+        }
+
+        /// <summary>Only the icon's own pixels are free of grass, not what is clear in it or all but clear: every other blade is as without it.</summary>
+        [UnityTest]
+        public IEnumerator ItemInAMeadow_CutsOnlyItsOwnShape([Values("meadow_grass_tile", "meadow_grass_high_tile", "wheat_tile")] string tile)
+        {
+            yield return StandMeadow(tile, false);
+            var item = CreateUnit(_config, ItemHeight, isOnGround: true);
+            var texture = item.sprite.texture;
+            texture.filterMode = FilterMode.Point;
+            texture.SetPixels(0, 0, 8, ItemHeight, Enumerable.Repeat(Color.clear, 8 * ItemHeight).ToArray());
+            texture.SetPixels(8, 0, 4, ItemHeight, Enumerable.Repeat(new Color(1f, 1f, 1f, 0.05f), 4 * ItemHeight).ToArray());
+            texture.Apply();
+            using var pressed = new PressedByHand(_config);
+            var place = Middle + new Vector2Int(3, 10);
+            var foot = (Vector2)(_tiles.FootOf(0) + place) / TilePhotographs.TexelsPerUnit;
+            item.transform.position = (Vector3)foot;
+            pressed.Press(new[] { _game.Container.Resolve<GrassPressers>().Lying(default, ItemAt(foot)) });
+            var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+            item.enabled = false;
+            var without = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+
+            var differ = Enumerable.Range(0, drawn.Pixels.Length).Where(i => !_tiles.IsNear(drawn.Pixels[i], without.Pixels[i], TilePhotographs.Same)).ToList();
+            Assert.That(differ.All(i => IsWhite(drawn.Pixels[i])), Is.True, "nothing else has changed");
+            Assert.That(differ, Has.Count.EqualTo((int)((UnitWidth - 12) * ItemHeight * CleanScale * CleanScale)), "the whole icon");
         }
 
         /// <summary>Whoever stands just before an item covers it as everywhere, and is seen as well as without it.</summary>
@@ -119,7 +158,7 @@ namespace Pit.Tests.PlayMode
             var itemFoot = foot + new Vector2(0f, (float)before / TilePhotographs.TexelsPerUnit);
             unit.transform.position = (Vector3)foot;
             item.transform.position = (Vector3)itemFoot;
-            pressed.Press(new[] { pressers.Standing(default, look, foot), pressers.Under(default, ItemAt(itemFoot)) });
+            pressed.Press(new[] { pressers.Standing(default, look, foot), pressers.Lying(default, ItemAt(itemFoot)) });
 
             var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
 
@@ -130,14 +169,9 @@ namespace Pit.Tests.PlayMode
         /// <summary>
         /// A figure at eight places up a strip in the middle of a meadow, the grass pressed as the game presses it there: a picture of each.
         /// </summary>
-        /// <param name="isStanding">The meadow stands already, from a call before.</param>
-        private IEnumerator Photograph(string tile, bool isWide, int height, Func<GrassPressers, float2, PressStamp[]> press, Action<TilePhotographs.Picture, Vector2Int, int> check, bool isOnGround = false, bool isStanding = false)
+        private IEnumerator Photograph(string tile, bool isWide, int height, Func<GrassPressers, float2, PressStamp[]> press, Action<TilePhotographs.Picture, Vector2Int, int> check, bool isOnGround = false)
         {
-            if (!isStanding)
-            {
-                yield return StandMeadow(tile, isWide);
-            }
-
+            yield return StandMeadow(tile, isWide);
             var unit = CreateUnit(_config, height, isOnGround);
             using var pressed = new PressedByHand(_config);
             var pressers = _game.Container.Resolve<GrassPressers>();
@@ -234,7 +268,7 @@ namespace Pit.Tests.PlayMode
             return created.AddComponent<Tilemap>();
         }
 
-        /// <summary>A plain white figure sorted as a unit's body is.</summary>
+        /// <summary>A plain white figure sorted and drawn as a unit's body is, or as an item's icon.</summary>
         private SpriteRenderer CreateUnit(PresentationConfig config, int height, bool isOnGround = false)
         {
             var texture = _tiles.Track(new Texture2D(UnitWidth, height));
@@ -245,32 +279,8 @@ namespace Pit.Tests.PlayMode
             unit.sprite = _tiles.Track(Sprite.Create(texture, new Rect(0f, 0f, UnitWidth, height), new Vector2(0.5f, 0f), TilePhotographs.TexelsPerUnit));
             unit.spriteSortPoint = SpriteSortPoint.Pivot;
             unit.sortingLayerName = isOnGround ? config.GroundLayer : config.UnitLayer;
-            unit.sharedMaterial = _tiles.SpriteLit;
+            unit.sharedMaterial = isOnGround ? config.MarkMaterial : _tiles.SpriteLit;
             return unit;
-        }
-
-        /// <summary>The share of bare ground around an item's icon, from a margin of 4 texels on to so many from it.</summary>
-        private float BareAround(TilePhotographs.Picture drawn, Vector2Int foot, int apart)
-        {
-            const int margin = 4;
-            var pivot = Vector2Int.RoundToInt(_tiles.Tilemap.GetSprite(_tiles.Cells[0]).pivot);
-            int bare = 0;
-            int all = 0;
-            for (int y = -apart; y < ItemHeight + apart; y++)
-            {
-                for (int x = -UnitWidth / 2 - apart; x < UnitWidth / 2 + apart; x++)
-                {
-                    if (y >= -margin && y < ItemHeight + margin && x >= -UnitWidth / 2 - margin && x < UnitWidth / 2 + margin)
-                    {
-                        continue;
-                    }
-
-                    all++;
-                    bare += drawn.At(0, pivot.x + foot.x + x, pivot.y + foot.y + y).a < 0.01f ? 1 : 0;
-                }
-            }
-
-            return (float)bare / all;
         }
 
         /// <summary>How much of the figure between two heights is seen; no grass is as blue as it is red.</summary>
@@ -283,11 +293,16 @@ namespace Pit.Tests.PlayMode
                 for (int x = -UnitWidth / 2; x < UnitWidth / 2; x++)
                 {
                     var color = drawn.At(0, pivot.x + foot.x + x, pivot.y + foot.y + y);
-                    seen += color.a > 0.99f && Mathf.Abs(color.r - color.b) < 0.02f && color.r > 0.3f ? 1 : 0;
+                    seen += IsWhite(color) ? 1 : 0;
                 }
             }
 
             return (float)seen / ((to - from) * UnitWidth);
+        }
+
+        private bool IsWhite(Color color)
+        {
+            return color.a > 0.99f && Mathf.Abs(color.r - color.b) < 0.02f && color.r > 0.3f;
         }
     }
 }

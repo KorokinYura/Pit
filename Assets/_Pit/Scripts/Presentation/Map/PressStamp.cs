@@ -25,14 +25,5 @@ namespace Pit.Presentation.Map
 
         /// <summary>The share of its height a blade loses.</summary>
         public float Loss;
-
-        /// <summary>
-        /// Half the size of the place over the foot in which nothing of a blade is drawn, wherever it roots, for what lies under all grass;
-        /// 0 for none. Its corners are round.
-        /// </summary>
-        public float2 Bare;
-
-        /// <summary>How far above the foot the middle of the bare place is.</summary>
-        public float BareAbove;
     }
 }

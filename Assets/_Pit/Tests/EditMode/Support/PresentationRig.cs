@@ -45,6 +45,9 @@ namespace Pit.Tests.Support
         /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
         public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
 
+        /// <summary>The shader of the shipped material for what no tall grass covers.</summary>
+        public const string MarkShader = "Pit/GroundMark";
+
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
 
@@ -149,7 +152,6 @@ namespace Pit.Tests.Support
             Config.GrassPressEdge = 0.5f;
             Config.GrassPressLean = 0.4f;
             Config.GrassPressRoots = 0.5f;
-            Config.GrassBareAround = 0.01f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
@@ -171,6 +173,7 @@ namespace Pit.Tests.Support
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
+            Config.MarkMaterial = Track(new Material(Shader.Find(MarkShader)));
             Config.LootOrder = 2;
             Config.LootLabelMax = 5;
             Config.LootLabelSize = 0.25f;

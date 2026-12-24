@@ -103,6 +103,26 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>Only the tall grass leaves out what lies on the ground: a bush covers an item as ever.</summary>
+        [UnityTest]
+        public IEnumerator Prop_CoversAMarkOnTheGround()
+        {
+            yield return Stand("bush_tile");
+            var config = _game.Container.Resolve<PresentationConfig>();
+            var item = _tiles.Track(new GameObject("Item")).AddComponent<SpriteRenderer>();
+            _tiles.Show(item.gameObject);
+            item.sprite = config.LootSprite;
+            item.sharedMaterial = config.MarkMaterial;
+            item.sortingLayerName = config.GroundLayer;
+            item.transform.position = (_tiles.FootOf(0) + new Vector2(0f, 8f)) / TilePhotographs.TexelsPerUnit;
+
+            SetWind(0f, 0f, 0f);
+            var asIs = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+            var drawn = _tiles.Photograph(_plant, CleanScale);
+
+            AssertSame(drawn, asIs, "over the item too");
+        }
+
         [UnityTest]
         public IEnumerator Wind_MovesTheCrown_NotTheFoot()
         {

@@ -31,28 +31,6 @@ namespace Pit.Tests.Support
             return PressAt(root, height).y;
         }
 
-        /// <summary>Whether nothing of a blade that roots in the place's bin is drawn there: Plant.shader's IsBare, not rounded to whole texels.</summary>
-        public bool IsBareAt(float2 place)
-        {
-            int bin = BinOf(place);
-            int header = _window.Bins.x * _window.Bins.y + 1;
-            var from = (place - _window.Low) * _config.ArtPixelsPerUnit;
-            for (uint i = _numbers[bin]; i < _numbers[bin + 1]; i++)
-            {
-                int at = header + BinStamps.PlaceNumbers * (int)i;
-                uint foot = _numbers[at];
-                uint bare = _numbers[at + 3];
-                float down = (_numbers[at + 2] & 0xffff) / 65535f;
-                var way = (from - new float2(foot & 0xffff, foot >> 16) / 8f - new float2(0f, (bare >> 16 & 0xff) / 2f)) / (new float2(bare & 0xff, bare >> 8 & 0xff) / 2f * down);
-                if (bare != 0 && math.csum(way * way * way * way) < 1f)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private float2 PressAt(float2 root, float height)
         {
             if (!_window.Contains(root))

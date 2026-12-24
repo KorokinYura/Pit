@@ -460,6 +460,18 @@ namespace Pit.Tests.Presentation
             Assert.That(config.AimClickGuard, Is.InRange(0.2f, 0.4f), "as long as a double click, too short to be in the way");
         }
 
+        /// <summary>What lies on the ground has the shader the tall grass leaves out, which needs a stencil.</summary>
+        [Test]
+        public void MarkMaterial_CutsTheTallGrass()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.MarkMaterial, Is.Not.Null);
+            Assert.That(config.MarkMaterial.shader.name, Is.EqualTo(PresentationRig.MarkShader));
+            var renderer = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Renderer2D.asset");
+            using var asset = new SerializedObject(renderer);
+            Assert.That(asset.FindProperty("m_UseDepthStencilBuffer").boolValue, Is.True, "Depth/Stencil Buffer");
+        }
+
         /// <summary>The shipped outline of the body a click would raise: yellow and thin, its name just over the body.</summary>
         [Test]
         public void RaiseLook_FilledIn()

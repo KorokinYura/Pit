@@ -25,6 +25,7 @@ namespace Pit.Presentation.Map
         private readonly int _maskId = Shader.PropertyToID(MaskName);
         private readonly int _frameId = Shader.PropertyToID("_SpriteFrame");
         private readonly int _grassId = Shader.PropertyToID("_Grass");
+        private readonly int _overMarksId = Shader.PropertyToID("_OverMarks");
         private readonly int _leanId = Shader.PropertyToID("_GrassLean");
         // PlantMaterial first, then what CreateMaterial and CreateGrassMaterial made and nobody has released.
         private readonly List<Material> _materials = new List<Material>();
@@ -108,6 +109,8 @@ namespace Pit.Presentation.Map
             var material = new Material(_config.PlantMaterial) { name = sheet.name, mainTexture = sheet };
             material.SetFloat(_grassId, 1f);
             material.SetFloat(_leanId, _config.GrassLean);
+            // Drawn over the ground, not over what GroundMark.shader drew on it.
+            material.SetFloat(_overMarksId, 0f);
             Write(material);
             _materials.Add(material);
             return material;

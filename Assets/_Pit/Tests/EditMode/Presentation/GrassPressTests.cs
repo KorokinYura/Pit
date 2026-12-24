@@ -118,43 +118,18 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Item_PressesFlatAndClearsItsPlace_GrassRisesOncePicked()
+        public void Item_PressesFlat_GrassRisesOncePicked()
         {
             var place = new float2(6.5f, 9.5f);
             var item = _sim.DropItem("rat_tail", 1, "field", place);
             Draw();
             Assert.That(LossAt(place), Is.EqualTo(_rig.Config.GrassFlat).Within(0.05f));
-            Assert.That(Read().IsBareAt(ViewOf(place)), Is.True);
 
             _sim.EntityManager.DestroyEntity(item);
             Draw();
             Draw(_rig.Config.GrassHoldSeconds + _rig.Config.GrassRiseSeconds + 0.01f);
 
             Assert.That(LossAt(place), Is.Zero);
-        }
-
-        /// <summary>An item lies on the ground, under all grass: over its whole icon no blade is drawn, and past a small margin they are.</summary>
-        [Test]
-        public void Item_OnlyItsIconIsBare()
-        {
-            var item = _sim.DropItem("rat_tail", 1, "field", new float2(6.5f, 9.5f));
-            Draw();
-            Assert.That(_loot.TryGetIconRect(item, out var icon), Is.True);
-            float margin = 0.25f * icon.width;
-
-            // The texels' middles: a corner itself lies between them.
-            foreach (float x in new[] { icon.xMin + 0.008f, icon.center.x, icon.xMax - 0.008f })
-            {
-                foreach (float y in new[] { icon.yMin + 0.008f, icon.center.y, icon.yMax - 0.008f })
-                {
-                    Assert.That(Read().IsBareAt(new float2(x, y)), Is.True, $"({x}, {y}) of {icon}");
-                }
-            }
-
-            foreach (var outside in new[] { new float2(icon.xMin - margin, icon.center.y), new float2(icon.xMax + margin, icon.center.y), new float2(icon.center.x, icon.yMin - margin), new float2(icon.center.x, icon.yMax + margin) })
-            {
-                Assert.That(Read().IsBareAt(outside), Is.False, $"{outside} outside {icon}");
-            }
         }
 
         [Test]

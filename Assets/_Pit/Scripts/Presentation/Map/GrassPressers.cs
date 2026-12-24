@@ -13,7 +13,7 @@ namespace Pit.Presentation.Map
     /// Who presses the tall grass: every drawn unit and walker of the village at its feet, and loot, bodies and corpses
     /// along their whole picture. Whoever is drawn lower than <see cref="PresentationConfig.GrassTallUnit"/>, and all that
     /// lies, presses it flat and also as far toward the viewer as the blades there are high, or they would cover it; the grass
-    /// covers the others' legs. Loot, which is drawn below all grass, does the same, and over its icon no blade is drawn. Reads the views only.
+    /// covers the others' legs. Reads the views only.
     /// </summary>
     public sealed class GrassPressers
     {
@@ -63,7 +63,7 @@ namespace Pit.Presentation.Map
 
             foreach (var pair in _loot)
             {
-                Add(Under(new StampKey(StampSource.Loot, pair.Key), pair.Value.IconRect));
+                Add(Lying(new StampKey(StampSource.Loot, pair.Key), pair.Value.IconRect));
             }
 
             if (_walkers.IsShown)
@@ -122,7 +122,7 @@ namespace Pit.Presentation.Map
             };
         }
 
-        /// <summary>The stamp of a body, from the lowest pixels of its picture up to past its highest: grass that stands among them would cover it.</summary>
+        /// <summary>The stamp of a body or an item, from the lowest pixels of its picture up to past its highest: grass that stands among them would cover it.</summary>
         internal PressStamp Lying(StampKey key, Rect picture)
         {
             return new PressStamp
@@ -135,16 +135,6 @@ namespace Pit.Presentation.Map
                 Blades = 1f,
                 Loss = _config.GrassFlat,
             };
-        }
-
-        /// <summary>The stamp of what lies on the ground, under all grass and all units: as a body's, and over the picture itself no blade is drawn.</summary>
-        internal PressStamp Under(StampKey key, Rect picture)
-        {
-            var stamp = Lying(key, picture);
-            // So its round corners (Plant.shader's IsBare, a curve of the fourth power) go through the picture's.
-            stamp.Bare = (float2)picture.size * (0.5f * math.sqrt(math.SQRT2)) + _config.GrassBareAround;
-            stamp.BareAbove = picture.height * 0.5f;
-            return stamp;
         }
     }
 }

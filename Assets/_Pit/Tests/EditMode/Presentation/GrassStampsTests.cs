@@ -214,7 +214,7 @@ namespace Pit.Tests.Presentation
             Assert.That(Read().LossAt(waist, Blade), Is.LessThan(0.1f), "low blades there don't cover it");
         }
 
-        /// <summary>As wide as a skill's area.</summary>
+        /// <summary>Wider than any body.</summary>
         [Test]
         public void WidePatch_KeepsItsReach()
         {

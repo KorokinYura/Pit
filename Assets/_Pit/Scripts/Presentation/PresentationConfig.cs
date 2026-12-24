@@ -175,9 +175,6 @@ namespace Pit.Presentation
         [Tooltip("The share of a clump's picture, from its dark roots up, that blades all the way down don't show, or a dent would look like a hole.")]
         [Range(0f, 0.9f)]
         public float GrassPressRoots;
-        [Tooltip("Over an item's icon and so far (units) past its corners, a little more past its sides, nothing of a blade is drawn: the icon lies under all grass.")]
-        [Range(0f, 0.2f)]
-        public float GrassBareAround;
 
         [Header("Past the map")]
         [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (a tile's color may reach the screen as a byte per channel in linear color).")]
@@ -231,6 +228,8 @@ namespace Pit.Presentation
         public float LootSize;
         [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
         public string GroundLayer = null!;
+        [Tooltip("Draws what the tall grass, though it is drawn later and over it, never covers: a ground item's icon (GroundMark.shader).")]
+        public Material MarkMaterial = null!;
         [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap and of its blend tilemaps in play (one order above the Ground's per blending tile on the map), so no floor tile or blend covers an item.")]
         public int LootOrder;
         [Tooltip("The most names of ground items shown at once: those nearest to the middle of the screen.")]

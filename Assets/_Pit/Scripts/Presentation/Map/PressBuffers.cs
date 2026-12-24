@@ -13,7 +13,8 @@ namespace Pit.Presentation.Map
     {
         /// <summary>
         /// The numbers a buffer holds, 256 KB: almost three times the 23,331 measured in a brawl of 50 among 250 units, 235 items and
-        /// 10 bodies in the field's third meadow at the farthest zoom (2026-12-24).
+        /// 10 bodies in the field's third meadow at the farthest zoom (2026-12-24, with four numbers a stamp in a bin; now they are
+        /// <see cref="BinStamps.PlaceNumbers"/>).
         /// </summary>
         public const int MostNumbers = 1 << 16;
 

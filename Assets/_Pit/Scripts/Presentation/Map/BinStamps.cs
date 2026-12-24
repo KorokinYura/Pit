@@ -14,8 +14,8 @@ namespace Pit.Presentation.Map
     [BurstCompile]
     internal struct BinStamps : IJob
     {
-        /// <summary>The numbers of a stamp in a bin: its foot; its reach and loss; how far down it is and its share of the blades; its bare place.</summary>
-        public const int PlaceNumbers = 4;
+        /// <summary>The numbers of a stamp in a bin: its foot; its reach and loss; how far down it is and its share of the blades.</summary>
+        public const int PlaceNumbers = 3;
 
         /// <summary>The farthest a stamp may reach to a side (art pixels), but for the blades' own height: farther is cut off.</summary>
         public const float MostReach = 255f / ReachSteps;
@@ -85,7 +85,6 @@ namespace Pit.Presentation.Map
                         Numbers[at] = packed.x;
                         Numbers[at + 1] = packed.y;
                         Numbers[at + 2] = packed.z;
-                        Numbers[at + 3] = packed.w;
                     }
                 }
             }
@@ -130,7 +129,7 @@ namespace Pit.Presentation.Map
             return (math.max((int2)low, 0), math.min((int2)high, Window.Bins - 1));
         }
 
-        private uint4 Pack(in PressedStamp pressed)
+        private uint3 Pack(in PressedStamp pressed)
         {
             var stamp = pressed.Stamp;
             var foot = (uint2)math.clamp(math.round((stamp.Foot - Window.Low) * PixelsPerUnit * FootSteps), 0f, 65535f);
@@ -138,8 +137,7 @@ namespace Pit.Presentation.Map
             uint loss = (uint)math.round(math.saturate(stamp.Loss) * 255f);
             uint down = (uint)math.round(math.saturate(pressed.Pressed) * 65535f);
             uint blades = (uint)math.round(math.saturate(stamp.Blades) * 255f);
-            var bare = (uint3)math.clamp(math.round(new float3(stamp.Bare, stamp.BareAbove) * PixelsPerUnit * ReachSteps), 0f, 255f);
-            return new uint4(foot.x | foot.y << 16, reach.x | reach.y << 8 | reach.z << 16 | loss << 24, down | blades << 16, bare.x | bare.y << 8 | bare.z << 16);
+            return new uint3(foot.x | foot.y << 16, reach.x | reach.y << 8 | reach.z << 16 | loss << 24, down | blades << 16);
         }
 
         private struct NearestFirst : IComparer<PressedStamp>
