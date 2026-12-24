@@ -22,6 +22,7 @@ namespace Pit.Tests.Presentation
         private const int GroundOrder = 5;
 
         private TestMaps _maps = null!;
+        private readonly GroundTiles _ground = new GroundTiles();
         private GroundBlend _blend = null!;
         private MapTile _grass = null!;
         private MapTile _dirtGrass = null!;
@@ -53,7 +54,7 @@ namespace Pit.Tests.Presentation
             var map = GrassMap(4);
             PaintRoad(map, new int2(1, 1), new int2(2, 1), new int2(1, 2), new int2(2, 2));
 
-            _blend.Draw(map);
+            Draw(map);
 
             // Corner (i, j): bit 0 cell (i, j), bit 1 (i + 1, j), bit 2 (i, j + 1), bit 3 (i + 1, j + 1).
             var expected = new Dictionary<Vector3Int, int>
@@ -77,7 +78,7 @@ namespace Pit.Tests.Presentation
             var map = GrassMap(3);
             PaintRoad(map, new int2(1, 1));
 
-            _blend.Draw(map);
+            Draw(map);
 
             var layer = Layer(map, _road);
             var grid = map.GetComponent<Grid>();
@@ -101,7 +102,7 @@ namespace Pit.Tests.Presentation
             PaintRoad(map, new int2(0, 0), new int2(1, 0));
             PaintDirt(map, new int2(2, 2));
 
-            _blend.Draw(map);
+            Draw(map);
 
             Assert.That(map.Ground.GetTile(new Vector3Int(0, 0, 0)), Is.SameAs(_grass), "road over its Under");
             Assert.That(map.Ground.GetTile(new Vector3Int(1, 0, 0)), Is.SameAs(_grass), "road over its Under");
@@ -120,7 +121,7 @@ namespace Pit.Tests.Presentation
             PaintDirt(map, new int2(2, 2));
             map.Ground.SetTile(new Vector3Int(3, 0, 0), mud);
 
-            _blend.Draw(map);
+            Draw(map);
 
             var ground = map.Ground.GetComponent<TilemapRenderer>();
             // Low BlendOrder first, then by name: dirt (20), mud (20), road (30).
@@ -145,7 +146,7 @@ namespace Pit.Tests.Presentation
             var map = GrassMap(3);
             PaintRoad(map, new int2(0, 0), new int2(2, 2));
 
-            Assert.DoesNotThrow(() => _blend.Draw(map));
+            Assert.DoesNotThrow(() => Draw(map));
 
             var layer = Layer(map, _road);
             var drawn = Drawn(layer);
@@ -167,7 +168,7 @@ namespace Pit.Tests.Presentation
             var map = GrassMap(3);
             int children = map.transform.childCount;
 
-            _blend.Draw(map);
+            Draw(map);
 
             Assert.That(map.transform.childCount, Is.EqualTo(children), "no blend tilemap");
             Assert.That(map.GetComponentsInChildren<Tilemap>().Length, Is.EqualTo(4));
@@ -180,7 +181,7 @@ namespace Pit.Tests.Presentation
         {
             var first = GrassMap(4);
             PaintRoad(first, new int2(1, 1));
-            _blend.Draw(first);
+            Draw(first);
             var firstTile = Layer(first, _road).GetTile(new Vector3Int(1, 1, 0));
             Assert.That(firstTile != null, Is.True);
             // A smaller map after a bigger one.
@@ -188,7 +189,7 @@ namespace Pit.Tests.Presentation
             PaintRoad(second, new int2(1, 1));
 
             _blend.Clear();
-            _blend.Draw(second);
+            Draw(second);
 
             Assert.That(firstTile == null, Is.True, "the first map's runtime tiles are destroyed");
             Assert.That(Layer(second, _road).GetSprite(new Vector3Int(1, 1, 0)), Is.SameAs(_road.Blend[0b0001]), "the second map's are alive");
@@ -207,7 +208,7 @@ namespace Pit.Tests.Presentation
             PaintRoad(map, new int2(1, 1));
             PaintDirt(map, new int2(2, 1));
 
-            _blend.Draw(map);
+            Draw(map);
 
             var expected = new Dictionary<MapTile, Dictionary<Vector3Int, int>>
             {
@@ -260,7 +261,7 @@ namespace Pit.Tests.Presentation
                     map = GrassMap(3);
                     map.Ground.SetTile(new Vector3Int(0, 0, 0), fewSprites);
                     map.Ground.SetTile(new Vector3Int(2, 2, 0), noUnder);
-                    _blend.Draw(map);
+                    Draw(map);
                 }
 
                 Assert.That(map.transform.Find("Blend " + fewSprites.name), Is.Null, "no blend for a partial set");
@@ -275,6 +276,14 @@ namespace Pit.Tests.Presentation
             {
                 Application.logMessageReceived -= Collect;
             }
+        }
+
+        /// <summary>As the map view does.</summary>
+        private void Draw(LocationMap map)
+        {
+            _ground.Read(map.Ground);
+            _blend.Draw(map, _ground);
+            _ground.Write();
         }
 
         /// <summary>A size × size grass map whose Ground renders on the Ground layer at <see cref="GroundOrder"/>.</summary>

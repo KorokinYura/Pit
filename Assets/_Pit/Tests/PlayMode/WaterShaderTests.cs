@@ -283,7 +283,10 @@ namespace Pit.Tests.PlayMode
             // Its middle on the picture's: whole texels, as the game's maps lie.
             var middle = _tiles.FootOf(0) + new Vector2(0f, MiddleY - FootY);
             _root.position = (Vector3)(middle / TilePhotographs.TexelsPerUnit) - grid.CellToLocal(new Vector3Int(First + 4, First + 4, 0));
-            _surface!.Draw(map);
+            var tiles = new GroundTiles();
+            tiles.Read(map.Ground);
+            _surface!.Draw(map, tiles);
+            tiles.Write();
             _surface.Finish();
             var renderer = _root.GetComponentInChildren<MeshRenderer>();
             _tiles.Show(renderer.gameObject);

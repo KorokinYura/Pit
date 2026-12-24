@@ -18,8 +18,8 @@ namespace Pit.Presentation.Map
     /// blend sprite of the corner mask: bit 0 cell (i, j) holds the tile, bit 1 (i + 1, j), bit 2 (i, j + 1), bit 3
     /// (i + 1, j + 1); a cell off the map does not. One pass over the Ground's cells ORs each blending cell's bit into the
     /// four corners around it, in its tile's mask array (corners from one below the Ground's bounds to their last cell);
-    /// then every corner with a mask above 0 is set in one SetTiles per blend tilemap, and every Ground cell holding a
-    /// blending tile gets its Under (one SetTiles), so only the drawn instance changes. A blend tilemap's tiles are runtime
+    /// then every corner with a mask above 0 is set in one SetTiles per blend tilemap. Every Ground cell holding a blending tile
+    /// gets its Under in the <see cref="GroundTiles"/>, so only the drawn instance changes. A blend tilemap's tiles are runtime
     /// <see cref="Tile"/>s, one per mask it draws, made for the drawn map and destroyed through <see cref="ViewDestroyer"/>
     /// by <see cref="Clear"/>. A ground tile with a partial blend set (Blend neither empty nor 16 sprites, or Blend without
     /// an Under) is drawn as painted, with one warning naming it. Painting (the prefab) shows the plain tiles.
@@ -36,11 +36,7 @@ namespace Pit.Presentation.Map
         private readonly HashSet<MapTile> _warned = new HashSet<MapTile>();
         private readonly List<Tile> _runtimeTiles = new List<Tile>();
         private readonly Tile?[] _maskTiles = new Tile?[MaskCount];
-        // The drawn Ground's cells, row by row (x first); only grows.
-        private TileBase[] _cells = Array.Empty<TileBase>();
-        // Each cell's blend layer (its index in _blendTiles), or -1; only grows.
-        private int[] _cellLayers = Array.Empty<int>();
-        // Each blend layer's corner masks, layer after layer, corner (x, y) of the block at (y + 1) * (width + 1) + x + 1;
+        // Each blend layer's corner masks, layer after layer, corner (x, y) of the Ground at (y + 1) * (width + 1) + x + 1;
         // only grows.
         private byte[] _masks = Array.Empty<byte>();
         // Each blend layer's corners with a mask above 0.
@@ -52,40 +48,27 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Blends <paramref name="map"/>, a drawn instance (never a prefab): call once, right after instantiating it, after
-        /// <see cref="Clear"/> of the map before.
+        /// Blends <paramref name="map"/>, a drawn instance (never a prefab), whose Ground holds <paramref name="ground"/>, and puts
+        /// each blending tile's Under in its place there: call once, after <see cref="Clear"/> of the map before.
         /// </summary>
-        public void Draw(LocationMap map)
+        public void Draw(LocationMap map, GroundTiles ground)
         {
             using var scope = _drawMarker.Auto();
-            var ground = map.Ground;
-            var bounds = ground.cellBounds;
-            if (bounds.size.x <= 0 || bounds.size.y <= 0)
+            FindBlendTiles(ground);
+            if (_blendTiles.Count == 0)
             {
                 return;
             }
 
-            var block = new BoundsInt(new Vector3Int(bounds.xMin, bounds.yMin, 0), new Vector3Int(bounds.size.x, bounds.size.y, 1));
-            int cellCount = block.size.x * block.size.y;
-            Grow(ref _cells, cellCount);
-            Grow(ref _cellLayers, cellCount);
-            ground.GetTilesBlockNonAlloc(block, _cells);
-            FindBlendTiles(cellCount);
-            if (_blendTiles.Count > 0)
+            MarkCorners(ground);
+            map.Ground.TryGetComponent<TilemapRenderer>(out var groundRenderer);
+            for (int i = 0; i < _blendTiles.Count; i++)
             {
-                int blendCells = MarkCorners(block);
-                ground.TryGetComponent<TilemapRenderer>(out var groundRenderer);
-                for (int i = 0; i < _blendTiles.Count; i++)
-                {
-                    var layer = CreateLayer(map.transform, _blendTiles[i].name, groundRenderer, i + 1);
-                    FillCorners(layer, i, block);
-                }
-
-                PutUnder(ground, block, blendCells);
+                var layer = CreateLayer(map.transform, _blendTiles[i].name, groundRenderer, i + 1);
+                FillCorners(layer, i, ground);
             }
 
             // The tiles are assets; no reason to keep them referenced.
-            Array.Clear(_cells, 0, cellCount);
             _blendTiles.Clear();
         }
 
@@ -100,29 +83,23 @@ namespace Pit.Presentation.Map
             _runtimeTiles.Clear();
         }
 
-        private void FindBlendTiles(int cellCount)
+        private void FindBlendTiles(GroundTiles ground)
         {
             _blendTiles.Clear();
-            TileBase? last = null;
-            for (int i = 0; i < cellCount; i++)
+            foreach (var used in ground.Used)
             {
-                var cell = _cells[i];
-                if (cell == null || ReferenceEquals(cell, last))
+                if (used is not MapTile tile || tile.Blend.Length == 0)
                 {
                     continue;
                 }
 
-                last = cell;
-                if (cell is MapTile tile && tile.Blend.Length > 0 && !_blendTiles.Contains(tile))
+                if (Blends(tile))
                 {
-                    if (Blends(tile))
-                    {
-                        _blendTiles.Add(tile);
-                    }
-                    else if (_warned.Add(tile))
-                    {
-                        Debug.LogWarning($"Ground tile '{tile.name}' has a partial blend set ({tile.Blend.Length} Blend sprites of {MaskCount}{(tile.Under == null ? ", no Under" : "")}); it is drawn as painted, without blending.");
-                    }
+                    _blendTiles.Add(tile);
+                }
+                else if (_warned.Add(tile))
+                {
+                    Debug.LogWarning($"Ground tile '{tile.name}' has a partial blend set ({tile.Blend.Length} Blend sprites of {MaskCount}{(tile.Under == null ? ", no Under" : "")}); it is drawn as painted, without blending.");
                 }
             }
 
@@ -135,51 +112,47 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// One pass over the block's cells: each cell holding a blending tile ORs its bit into the four corners around it in
+        /// One pass over the Ground's cells: each cell holding a blending tile ORs its bit into the four corners around it in
         /// its layer's masks (bit 0 of the corner (x, y), bit 1 of (x - 1, y), bit 2 of (x, y - 1), bit 3 of (x - 1, y - 1)),
-        /// counting each layer's corners above 0. Returns the number of blending cells.
+        /// counting each layer's corners above 0, and gets the tile's Under.
         /// </summary>
-        private int MarkCorners(BoundsInt block)
+        private void MarkCorners(GroundTiles ground)
         {
-            int width = block.size.x;
-            int cellCount = width * block.size.y;
+            var tiles = ground.Tiles;
+            int width = ground.Size.x;
             int cornerWidth = width + 1;
-            int cornerCount = cornerWidth * (block.size.y + 1);
+            int cornerCount = cornerWidth * (ground.Size.y + 1);
             int layers = _blendTiles.Count;
             Grow(ref _masks, cornerCount * layers);
             Array.Clear(_masks, 0, cornerCount * layers);
             Grow(ref _cornerCounts, layers);
             Array.Clear(_cornerCounts, 0, layers);
-            int blendCells = 0;
             TileBase? lastTile = null;
             int lastLayer = -1;
-            for (int i = 0; i < cellCount; i++)
+            for (int i = 0; i < tiles.Length; i++)
             {
-                var cell = _cells[i];
+                var cell = tiles[i];
                 if (!ReferenceEquals(cell, lastTile))
                 {
                     lastTile = cell;
                     lastLayer = cell is MapTile tile ? _blendTiles.IndexOf(tile) : -1;
                 }
 
-                _cellLayers[i] = lastLayer;
                 if (lastLayer < 0)
                 {
                     continue;
                 }
 
-                blendCells++;
+                ground.Replace(i, _blendTiles[lastLayer].Under!);
                 int x = i % width;
                 int y = i / width;
-                // The corner (x, y) of the block; (x - 1, y) is one before it, (x, y - 1) a corner row before.
+                // The corner (x, y) of the Ground; (x - 1, y) is one before it, (x, y - 1) a corner row before.
                 int corner = lastLayer * cornerCount + (y + 1) * cornerWidth + x + 1;
                 Mark(corner, 1, lastLayer);
                 Mark(corner - 1, 2, lastLayer);
                 Mark(corner - cornerWidth, 4, lastLayer);
                 Mark(corner - cornerWidth - 1, 8, lastLayer);
             }
-
-            return blendCells;
         }
 
         private void Mark(int corner, int bit, int layer)
@@ -216,12 +189,12 @@ namespace Pit.Presentation.Map
             return layer;
         }
 
-        /// <summary>Sets every corner of the layer's masks above 0 (the block's corners and one row and column below), in one SetTiles.</summary>
-        private void FillCorners(Tilemap layer, int layerIndex, BoundsInt block)
+        /// <summary>Sets every corner of the layer's masks above 0 (the Ground's corners and one row and column below), in one SetTiles.</summary>
+        private void FillCorners(Tilemap layer, int layerIndex, GroundTiles ground)
         {
             var tile = _blendTiles[layerIndex];
-            int cornerWidth = block.size.x + 1;
-            int cornerCount = cornerWidth * (block.size.y + 1);
+            int cornerWidth = ground.Size.x + 1;
+            int cornerCount = cornerWidth * (ground.Size.y + 1);
             int first = layerIndex * cornerCount;
             var positions = new Vector3Int[_cornerCounts[layerIndex]];
             var tiles = new TileBase[positions.Length];
@@ -235,7 +208,7 @@ namespace Pit.Presentation.Map
                 }
 
                 // Corner index (y + 1) * cornerWidth + x + 1, x and y from -1.
-                positions[filled] = new Vector3Int(block.xMin + corner % cornerWidth - 1, block.yMin + corner / cornerWidth - 1, 0);
+                positions[filled] = new Vector3Int(ground.Start.x + corner % cornerWidth - 1, ground.Start.y + corner / cornerWidth - 1, 0);
                 var maskTile = _maskTiles[mask];
                 if (maskTile == null)
                 {
@@ -250,28 +223,6 @@ namespace Pit.Presentation.Map
 
             layer.SetTiles(positions, tiles);
             Array.Clear(_maskTiles, 0, MaskCount);
-        }
-
-        /// <summary>Puts every blending tile's Under in its cells, in one SetTiles.</summary>
-        private void PutUnder(Tilemap ground, BoundsInt block, int blendCells)
-        {
-            int width = block.size.x;
-            int cellCount = width * block.size.y;
-            var positions = new Vector3Int[blendCells];
-            var tiles = new TileBase[blendCells];
-            int filled = 0;
-            for (int i = 0; i < cellCount; i++)
-            {
-                int layer = _cellLayers[i];
-                if (layer >= 0)
-                {
-                    positions[filled] = new Vector3Int(block.xMin + i % width, block.yMin + i / width, 0);
-                    tiles[filled] = _blendTiles[layer].Under!;
-                    filled++;
-                }
-            }
-
-            ground.SetTiles(positions, tiles);
         }
 
         private Tile CreateTile(Sprite sprite)

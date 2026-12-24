@@ -31,6 +31,7 @@ namespace Pit.Tests.Presentation
         private TestMaps _maps = null!;
         private PresentationConfig _config = null!;
         private Wind _wind = null!;
+        private readonly GroundTiles _ground = new GroundTiles();
         private WaterCells _cells = null!;
         private WaterSurface _surface = null!;
         private WaterLook _marsh = null!;
@@ -113,6 +114,39 @@ namespace Pit.Tests.Presentation
                     Assert.That(map.Ground.GetTile(new Vector3Int(x, y, 0)), Is.SameAs(isWater ? _bed : _maps.GroundTile), $"({x}, {y})");
                 }
             }
+        }
+
+        /// <summary>Who takes the tiles next, as the blend does, finds the ground under the water in them.</summary>
+        [Test]
+        public void Draw_TheTilesReadHoldTheUnders()
+        {
+            var map = _maps.Create(_size);
+            Fill(map, _deep, new int2(4, 4), new int2(7, 7));
+            _ground.Read(map.Ground);
+
+            _surface.Draw(map, _ground);
+
+            for (int i = 0; i < _ground.Tiles.Length; i++)
+            {
+                bool isWater = math.all(_ground.CellAt(i) >= 4 & _ground.CellAt(i) <= 7);
+                Assert.That(_ground.Tiles[i], Is.SameAs(isWater ? _bed : _maps.GroundTile), _ground.CellAt(i).ToString());
+            }
+        }
+
+        /// <summary>The map is read once for all: with water or without, only the tiles read before count, not what the map holds since.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Draw_DoesNotReadTheMapAgain(bool hasWater)
+        {
+            var map = _maps.Create(_size);
+            var water = _maps.Create(_size);
+            Fill(water, _deep, new int2(4, 4), new int2(7, 7));
+            _ground.Read((hasWater ? water : map).Ground);
+
+            _surface.Draw(hasWater ? map : water, _ground);
+            _surface.Finish();
+
+            Assert.That((hasWater ? map : water).transform.Find(Waters) != null, Is.EqualTo(hasWater));
         }
 
         /// <summary>A diamond for each cell of the water and each one beside it, at a corner too; they lie where the grid has them.</summary>
@@ -259,7 +293,9 @@ namespace Pit.Tests.Presentation
         {
             var map = _maps.Create(_size);
             Fill(map, _deep, new int2(4, 4), new int2(7, 7));
-            _surface.Draw(map);
+            _ground.Read(map.Ground);
+            _surface.Draw(map, _ground);
+            _ground.Write();
             var picture = DrawnOn(map).Single().sharedMaterial.GetTexture("_Baked");
 
             _surface.Clear();
@@ -380,10 +416,12 @@ namespace Pit.Tests.Presentation
             Assert.That(last, Is.Zero, "far from the ford");
         }
 
-        /// <summary>As the map view does, the blend in between.</summary>
+        /// <summary>As the map view does, without the blend.</summary>
         private void Draw(LocationMap map)
         {
-            _surface.Draw(map);
+            _ground.Read(map.Ground);
+            _surface.Draw(map, _ground);
+            _ground.Write();
             _surface.Finish();
         }
 
@@ -416,7 +454,9 @@ namespace Pit.Tests.Presentation
         /// <summary>The looks of the waters that a cell belongs to.</summary>
         private List<string> OwnersOf(int2 cell)
         {
-            return Enumerable.Range(0, _cells.Waters.Count).Where(water => _cells.IsOf(water, cell)).Select(water => _cells.Waters[water].Look.name).ToList();
+            using var numbers = _cells.CopyNumbers(Allocator.Temp);
+            int number = numbers[cell.y * _size.x + cell.x];
+            return Enumerable.Range(0, _cells.Waters.Count).Where(water => water + 1 == number).Select(water => _cells.Waters[water].Look.name).ToList();
         }
 
         /// <summary>A map of the test's size with a rectangle of deep water, its bank around it.</summary>

@@ -5,6 +5,7 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Profiling;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
 namespace Pit.Presentation.Map
@@ -20,7 +21,7 @@ namespace Pit.Presentation.Map
     public sealed class WaterSurface
     {
         private const string ObjectName = "Waters";
-        private const int Corners = 4;
+        private const MeshUpdateFlags MeshFlags = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
 
         private readonly PresentationConfig _config;
         private readonly WaterCells _cells;
@@ -29,8 +30,9 @@ namespace Pit.Presentation.Map
         // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
         private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.WaterSurface.Draw");
         private readonly ProfilerMarker _findMarker = new ProfilerMarker("Pit.WaterSurface.Find");
-        private readonly ProfilerMarker _undersMarker = new ProfilerMarker("Pit.WaterSurface.PutUnders");
+        private readonly ProfilerMarker _bakeMarker = new ProfilerMarker("Pit.WaterSurface.Bake");
         private readonly ProfilerMarker _meshMarker = new ProfilerMarker("Pit.WaterSurface.Mesh");
+        private readonly ProfilerMarker _objectsMarker = new ProfilerMarker("Pit.WaterSurface.Objects");
         private readonly ProfilerMarker _finishMarker = new ProfilerMarker("Pit.WaterSurface.Finish");
         private readonly ProfilerMarker _waitMarker = new ProfilerMarker("Pit.WaterSurface.Wait");
         private readonly VertexAttributeDescriptor[] _layout = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3) };
@@ -38,9 +40,11 @@ namespace Pit.Presentation.Map
         private readonly List<Texture2D> _pictures = new List<Texture2D>();
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly List<Material> _materials = new List<Material>();
-        // Until Finish: the jobs that bake the pictures, and the cells they read.
+        // Until Finish: the jobs that bake the pictures and build the meshes, the cells they read, and the meshes' memory.
         private JobHandle _baking;
         private NativeArray<WaterCellKind> _kinds;
+        private NativeArray<int> _numbers;
+        private Mesh.MeshDataArray _built;
 
         public WaterSurface(PresentationConfig config, WaterCells cells, Wind wind, ViewDestroyer destroyer)
         {
@@ -51,38 +55,29 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Takes the waters of <paramref name="map"/>, a drawn instance (never a prefab), off its Ground: call once, after what
-        /// reads the bare ground (<see cref="MeadowStrips"/>) and before the ground blends (<see cref="GroundBlend"/>), so what
-        /// lies under the water does too. The pictures are still being baked when it returns: call <see cref="Finish"/> in the
-        /// same frame, and leave the time between to other work. The waters of the map before go.
+        /// Draws the waters of <paramref name="map"/>, a drawn instance (never a prefab), and puts what lies under them in their
+        /// place in <paramref name="ground"/>, its tiles: call once. The pictures and the meshes are still being made when it returns:
+        /// call <see cref="Finish"/> in the same frame, and leave the time between to other work. The waters of the map before go.
         /// </summary>
-        public void Draw(LocationMap map)
+        public void Draw(LocationMap map, GroundTiles ground)
         {
             using var scope = _drawMarker.Auto();
             Clear();
-            if (!Find(map))
+            if (!Find(ground))
             {
                 return;
             }
 
-            _kinds = _cells.CopyKinds(Allocator.TempJob);
-            for (int i = 0; i < _cells.Waters.Count; i++)
-            {
-                _baking = JobHandle.CombineDependencies(_baking, Bake(_cells.Waters[i]));
-            }
-
+            _cells.PutUnders(ground);
+            StartBaking();
+            StartMeshes();
+            AddWaters(map);
             JobHandle.ScheduleBatchedJobs();
-            PutUnders(map);
-            var root = CreateObject(ObjectName, map.transform);
-            for (int i = 0; i < _cells.Waters.Count; i++)
-            {
-                AddWater(i, root);
-            }
         }
 
         /// <summary>
-        /// Waits for the pictures of <see cref="Draw"/> and hands them to the graphics card: before the frame is drawn, as late as
-        /// it may be. Does nothing on a map without water.
+        /// Waits for the pictures and the meshes of <see cref="Draw"/> and hands them to the graphics card: before the frame is
+        /// drawn, as late as it may be. Does nothing on a map without water.
         /// </summary>
         public void Finish()
         {
@@ -92,7 +87,15 @@ namespace Pit.Presentation.Map
             }
 
             using var scope = _finishMarker.Auto();
-            CompleteBaking();
+            Complete();
+            Mesh.ApplyAndDisposeWritableMeshData(_built, _meshes, MeshFlags);
+            LetGo();
+            foreach (var mesh in _meshes)
+            {
+                // Never changed again: only the graphics card keeps it.
+                mesh.UploadMeshData(true);
+            }
+
             foreach (var picture in _pictures)
             {
                 // Never read again: only the graphics card keeps it.
@@ -111,8 +114,14 @@ namespace Pit.Presentation.Map
         /// <summary>Destroys the drawn map's meshes and pictures and gives the materials back; the objects go with the map.</summary>
         public void Clear()
         {
-            // The jobs write into the pictures.
-            CompleteBaking();
+            if (_kinds.IsCreated)
+            {
+                // The jobs write into the pictures, and nobody will take the meshes.
+                Complete();
+                _built.Dispose();
+                LetGo();
+            }
+
             foreach (var mesh in _meshes)
             {
                 _destroyer.Destroy(mesh);
@@ -134,36 +143,44 @@ namespace Pit.Presentation.Map
             _cells.Clear();
         }
 
-        private bool Find(LocationMap map)
+        private bool Find(GroundTiles ground)
         {
             using var scope = _findMarker.Auto();
-            return _cells.Find(map);
+            return _cells.Find(ground);
         }
 
-        private void PutUnders(LocationMap map)
+        private void StartBaking()
         {
-            using var scope = _undersMarker.Auto();
-            _cells.PutUnders(map);
-        }
-
-        private void CompleteBaking()
-        {
-            if (!_kinds.IsCreated)
+            using var scope = _bakeMarker.Auto();
+            _kinds = _cells.CopyKinds(Allocator.TempJob);
+            foreach (var water in _cells.Waters)
             {
-                return;
+                _baking = JobHandle.CombineDependencies(_baking, Bake(water));
             }
+        }
 
+        private void Complete()
+        {
             using var scope = _waitMarker.Auto();
             _baking.Complete();
-            _baking = default;
-            _kinds.Dispose();
         }
 
-        /// <summary>Starts baking a water's picture, one row of its cells after the other; nothing may touch it until <see cref="CompleteBaking"/>.</summary>
+        /// <summary>Of what the jobs worked with; their meshes' memory went before.</summary>
+        private void LetGo()
+        {
+            _baking = default;
+            _built = default;
+            _kinds.Dispose();
+            _numbers.Dispose();
+        }
+
+        /// <summary>Starts baking a water's picture, one row of its cells after the other; nothing may touch it until <see cref="Complete"/>.</summary>
         private JobHandle Bake(Water water)
         {
             var size = water.End - water.First;
-            var picture = new Texture2D(size.x * BakeWater.CellTexels, size.y * BakeWater.CellTexels, TextureFormat.RG16, false, true, true)
+            // Nothing to hand to the graphics card before the bake is done.
+            const TextureCreationFlags flags = TextureCreationFlags.DontInitializePixels | TextureCreationFlags.DontUploadUponCreate;
+            var picture = new Texture2D(size.x * BakeWater.CellTexels, size.y * BakeWater.CellTexels, GraphicsFormat.R8G8_UNorm, flags)
             {
                 name = water.Look.name,
                 filterMode = FilterMode.Bilinear,
@@ -182,15 +199,24 @@ namespace Pit.Presentation.Map
             }.Schedule(size.y, 1);
         }
 
+        private void AddWaters(LocationMap map)
+        {
+            using var scope = _objectsMarker.Auto();
+            var root = CreateObject(ObjectName, map.transform);
+            for (int i = 0; i < _cells.Waters.Count; i++)
+            {
+                AddWater(i, root);
+            }
+        }
+
         private void AddWater(int index, GameObject root)
         {
             var water = _cells.Waters[index];
-            var mesh = CreateMesh(index, water);
             var size = water.End - water.First;
             var material = _wind.CreateWaterMaterial(water.Look, _pictures[index], new Vector4(water.First.x, water.First.y, 1f / size.x, 1f / size.y));
             _materials.Add(material);
             var surface = CreateObject(water.Look.name, root.transform);
-            surface.AddComponent<MeshFilter>().sharedMesh = mesh;
+            surface.AddComponent<MeshFilter>().sharedMesh = _meshes[index];
             var renderer = surface.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -202,64 +228,39 @@ namespace Pit.Presentation.Map
             renderer.sortingOrder = _config.WaterOrder;
         }
 
-        /// <summary>A diamond for each cell of a water and its bank. The shader finds a point's place in the picture by itself.</summary>
-        private Mesh CreateMesh(int index, Water water)
+        /// <summary>Starts building the waters' meshes, a job each; they are empty until <see cref="Finish"/>.</summary>
+        private void StartMeshes()
         {
             using var scope = _meshMarker.Auto();
-            float pixelsPerUnit = _config.ArtPixelsPerUnit;
-            var data = Mesh.AllocateWritableMeshData(1);
-            var written = data[0];
-            int indexCount = water.CellCount * 6;
-            written.SetVertexBufferParams(water.CellCount * Corners, _layout);
-            written.SetIndexBufferParams(indexCount, IndexFormat.UInt32);
-            var corners = written.GetVertexData<float3>();
-            var indices = written.GetIndexData<uint>();
-            int diamond = 0;
-            for (int y = water.First.y; y < water.End.y; y++)
+            _numbers = _cells.CopyNumbers(Allocator.TempJob);
+            _built = Mesh.AllocateWritableMeshData(_cells.Waters.Count);
+            for (int i = 0; i < _cells.Waters.Count; i++)
             {
-                for (int x = water.First.x; x < water.End.x; x++)
+                var water = _cells.Waters[i];
+                int cornerCount = water.CellCount * BuildWaterMesh.Corners;
+                int indexCount = water.CellCount * BuildWaterMesh.Indices;
+                var data = _built[i];
+                data.SetVertexBufferParams(cornerCount, _layout);
+                data.SetIndexBufferParams(indexCount, IndexFormat.UInt32);
+                data.subMeshCount = 1;
+                data.SetSubMesh(0, new SubMeshDescriptor(0, indexCount) { vertexCount = cornerCount }, MeshFlags);
+                var build = new BuildWaterMesh
                 {
-                    if (_cells.IsOf(index, new int2(x, y)))
-                    {
-                        AddDiamond(corners, indices, diamond++, new int2(x, y), pixelsPerUnit);
-                    }
-                }
+                    Numbers = _numbers,
+                    Start = _cells.Start,
+                    Width = _cells.Size.x,
+                    Number = i + 1,
+                    First = water.First,
+                    End = water.End,
+                    PixelsPerUnit = _config.ArtPixelsPerUnit,
+                    Places = data.GetVertexData<float3>(),
+                    Order = data.GetIndexData<uint>(),
+                };
+                _baking = JobHandle.CombineDependencies(_baking, build.Schedule());
+                var low = new float3(build.PlaceOf(new int2(water.First.x, water.End.y)).x, build.PlaceOf(water.First).y, 0f);
+                var high = new float3(build.PlaceOf(new int2(water.End.x, water.First.y)).x, build.PlaceOf(water.End).y, 0f);
+                _meshes.Add(new Mesh { name = water.Look.name, bounds = new Bounds((low + high) * 0.5f, high - low) });
             }
-
-            const MeshUpdateFlags flags = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
-            written.subMeshCount = 1;
-            written.SetSubMesh(0, new SubMeshDescriptor(0, indexCount) { vertexCount = water.CellCount * Corners }, flags);
-            var mesh = new Mesh { name = water.Look.name };
-            _meshes.Add(mesh);
-            Mesh.ApplyAndDisposeWritableMeshData(data, mesh, flags);
-            var low = new float3(PlaceOf(new int2(water.First.x, water.End.y), pixelsPerUnit).x, PlaceOf(water.First, pixelsPerUnit).y, 0f);
-            var high = new float3(PlaceOf(new int2(water.End.x, water.First.y), pixelsPerUnit).x, PlaceOf(water.End, pixelsPerUnit).y, 0f);
-            mesh.bounds = new Bounds((low + high) * 0.5f, high - low);
-            // Never changed again: only the graphics card keeps it.
-            mesh.UploadMeshData(true);
-            return mesh;
-        }
-
-        private void AddDiamond(NativeArray<float3> corners, NativeArray<uint> indices, int diamond, int2 cell, float pixelsPerUnit)
-        {
-            int corner = diamond * Corners;
-            corners[corner] = PlaceOf(cell, pixelsPerUnit);
-            corners[corner + 1] = PlaceOf(cell + new int2(0, 1), pixelsPerUnit);
-            corners[corner + 2] = PlaceOf(cell + 1, pixelsPerUnit);
-            corners[corner + 3] = PlaceOf(cell + new int2(1, 0), pixelsPerUnit);
-            int index = diamond * 6;
-            indices[index] = (uint)corner;
-            indices[index + 1] = (uint)corner + 1;
-            indices[index + 2] = (uint)corner + 2;
-            indices[index + 3] = (uint)corner;
-            indices[index + 4] = (uint)corner + 2;
-            indices[index + 5] = (uint)corner + 3;
-        }
-
-        /// <summary>Where a cell's lowest corner lies on the map (units).</summary>
-        private float3 PlaceOf(int2 cell, float pixelsPerUnit)
-        {
-            return new float3((cell.x - cell.y) * PlaceClumps.CellAside, (cell.x + cell.y) * PlaceClumps.CellAbove, 0f) / pixelsPerUnit;
         }
 
         private GameObject CreateObject(string name, Transform parent)

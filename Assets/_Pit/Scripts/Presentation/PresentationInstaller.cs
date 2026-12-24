@@ -51,6 +51,7 @@ namespace Pit.Presentation
             builder.Register<ViewDestroyer>(Lifetime.Singleton);
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
+            builder.Register<GroundTiles>(Lifetime.Singleton);
             builder.Register<GroundBlend>(Lifetime.Singleton);
             builder.Register<EdgeShade>(Lifetime.Singleton);
             builder.Register<EdgeWalls>(Lifetime.Singleton);

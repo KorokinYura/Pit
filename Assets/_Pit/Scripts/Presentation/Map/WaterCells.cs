@@ -18,20 +18,16 @@ namespace Pit.Presentation.Map
         private readonly List<Water> _waters = new List<Water>();
         // The waters' own cells, one water after the other.
         private readonly List<int> _found = new List<int>();
+        // The map's cells of water, row by row.
+        private readonly List<int> _marked = new List<int>();
         // Found cells whose neighbors are still to be looked at.
         private readonly Stack<int> _open = new Stack<int>();
         // The map's water tiles that can't be drawn as water.
         private readonly List<MapTile> _warned = new List<MapTile>();
-        // The different tiles of a drawn Ground, in no order; only grows.
-        private TileBase?[] _used = Array.Empty<TileBase?>();
-        // The drawn Ground's cells, row by row (x first): their tiles, what they are, and the number of the water each belongs to, 0
-        // for none. These arrays only grow.
-        private TileBase?[] _ground = Array.Empty<TileBase?>();
+        // The drawn Ground's cells, row by row (x first): what they are, and the number of the water each belongs to, 0 for none.
+        // These arrays only grow.
         private WaterCellKind[] _kinds = Array.Empty<WaterCellKind>();
         private int[] _numbers = Array.Empty<int>();
-        // The water's cells and what lies under them, as many as the map has (SetTiles takes whole arrays); kept for the same map's next visit.
-        private Vector3Int[] _cells = Array.Empty<Vector3Int>();
-        private TileBase[] _unders = Array.Empty<TileBase>();
 
         /// <summary>The waters found, the lowest cell's first.</summary>
         internal IReadOnlyList<Water> Waters => _waters;
@@ -43,65 +39,58 @@ namespace Pit.Presentation.Map
         internal int2 Size { get; private set; }
 
         /// <summary>
-        /// Looks for the waters of a map as it is painted, their cells still on its Ground, in place of those of the map before;
-        /// false when it has none. A water tile that lacks a look or an <see cref="MapTile.Under"/> that doesn't blend stays as
+        /// Looks for the waters of a drawn map's Ground in place of those of the map before; false when it has none. The ground is
+        /// left as it is (<see cref="PutUnders"/>). A water tile that lacks a look or an <see cref="MapTile.Under"/> that doesn't blend stays as
         /// painted, with a warning.
         /// </summary>
-        internal bool Find(LocationMap map)
+        internal bool Find(GroundTiles ground)
         {
             Clear();
-            if (!HasWaterTile(map))
+            if (!HasWaterTile(ground))
             {
                 return false;
             }
 
-            var bounds = map.Ground.cellBounds;
-            var block = new BoundsInt(bounds.xMin, bounds.yMin, 0, bounds.size.x, bounds.size.y, 1);
-            int cellCount = block.size.x * block.size.y;
-            Grow(ref _ground, cellCount);
-            map.Ground.GetTilesBlockNonAlloc(block, _ground);
-            Start = new int2(block.xMin, block.yMin);
-            Size = new int2(block.size.x, block.size.y);
-            if (MarkWater(cellCount))
+            Start = ground.Start;
+            Size = ground.Size;
+            if (MarkWater(ground.Tiles))
             {
-                for (int i = 0; i < cellCount; i++)
+                foreach (int index in _marked)
                 {
-                    if (_kinds[i] != WaterCellKind.Dry && _numbers[i] == 0)
+                    if (_numbers[index] == 0)
                     {
-                        AddWater(i);
+                        AddWater(ground, index);
                     }
                 }
 
-                ReadUnders();
                 // The nearer cells first: a side is nearer than a corner.
                 AddBanks(false);
                 AddBanks(true);
             }
 
-            // The tiles are assets; no reason to keep them referenced.
-            Array.Clear(_ground, 0, cellCount);
             _warned.Clear();
             return _waters.Count > 0;
         }
 
-        /// <summary>Puts what lies under the found water on the map's Ground, in place of the water's tiles.</summary>
-        internal void PutUnders(LocationMap map)
+        /// <summary>Puts what lies under the found water in the place of its tiles.</summary>
+        internal void PutUnders(GroundTiles ground)
         {
-            map.Ground.SetTiles(_cells, _unders);
+            foreach (int index in _found)
+            {
+                ground.Replace(index, ((MapTile)ground.Tiles[index]!).Under!);
+            }
         }
 
         /// <summary>What each cell of the drawn Ground is, row by row, for a job; the caller disposes it.</summary>
         internal NativeArray<WaterCellKind> CopyKinds(Allocator allocator)
         {
-            var kinds = new NativeArray<WaterCellKind>(Size.x * Size.y, allocator, NativeArrayOptions.UninitializedMemory);
-            NativeArray<WaterCellKind>.Copy(_kinds, kinds, kinds.Length);
-            return kinds;
+            return Copy(_kinds, allocator);
         }
 
-        /// <summary>Whether a cell belongs to a water, the one at an index of <see cref="Waters"/>, or to its bank.</summary>
-        internal bool IsOf(int water, int2 cell)
+        /// <summary>The number of the water each cell belongs to, its place in <see cref="Waters"/> and one more, 0 for none; as <see cref="CopyKinds"/>.</summary>
+        internal NativeArray<int> CopyNumbers(Allocator allocator)
         {
-            return IsInside(cell) && _numbers[IndexOf(cell)] == water + 1;
+            return Copy(_numbers, allocator);
         }
 
         /// <summary>Whether a cell of the drawn map is shallow water, waded through, and how that looks.</summary>
@@ -126,45 +115,46 @@ namespace Pit.Presentation.Map
             Size = default;
         }
 
-        /// <summary>Whether any of the few different tiles of the Ground is water: a dry map's cells are never read.</summary>
-        private bool HasWaterTile(LocationMap map)
+        /// <summary>Whether any of the few different tiles of the Ground is water: a dry map's cells are never gone over.</summary>
+        private bool HasWaterTile(GroundTiles ground)
         {
-            Grow(ref _used, map.Ground.GetUsedTilesCount());
-            int count = map.Ground.GetUsedTilesNonAlloc(_used);
-            bool hasWater = false;
-            for (int i = 0; i < count; i++)
+            foreach (var used in ground.Used)
             {
-                hasWater |= _used[i] is MapTile tile && tile.Water != WaterDepth.None;
+                if (used is MapTile tile && tile.Water != WaterDepth.None)
+                {
+                    return true;
+                }
             }
 
-            Array.Clear(_used, 0, count);
-            return hasWater;
+            return false;
         }
 
         /// <summary>Marks the cells of water by their depth; false when none can be drawn.</summary>
-        private bool MarkWater(int cellCount)
+        private bool MarkWater(ReadOnlySpan<TileBase?> tiles)
         {
-            Grow(ref _kinds, cellCount);
-            Grow(ref _numbers, cellCount);
-            Array.Clear(_kinds, 0, cellCount);
-            Array.Clear(_numbers, 0, cellCount);
-            bool hasWater = false;
+            Grow(ref _kinds, tiles.Length);
+            Grow(ref _numbers, tiles.Length);
+            Array.Clear(_numbers, 0, tiles.Length);
+            _marked.Clear();
             TileBase? last = null;
             var lastKind = WaterCellKind.Dry;
-            for (int i = 0; i < cellCount; i++)
+            for (int i = 0; i < tiles.Length; i++)
             {
                 // Most cells have their neighbor's tile.
-                if (!ReferenceEquals(_ground[i], last))
+                if (!ReferenceEquals(tiles[i], last))
                 {
-                    last = _ground[i];
+                    last = tiles[i];
                     lastKind = KindOf(last);
                 }
 
                 _kinds[i] = lastKind;
-                hasWater |= lastKind != WaterCellKind.Dry;
+                if (lastKind != WaterCellKind.Dry)
+                {
+                    _marked.Add(i);
+                }
             }
 
-            return hasWater;
+            return _marked.Count > 0;
         }
 
         private WaterCellKind KindOf(TileBase? ground)
@@ -194,9 +184,9 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>The water of a cell: all cells of its look that touch each other, also at a corner.</summary>
-        private void AddWater(int start)
+        private void AddWater(GroundTiles ground, int start)
         {
-            var look = LookAt(start);
+            var look = LookAt(ground, start);
             int number = _waters.Count + 1;
             var water = new Water { Look = look, First = int.MaxValue, End = int.MinValue };
             Take(start);
@@ -212,7 +202,7 @@ namespace Pit.Presentation.Map
                     for (int nearX = math.max(x - 1, 0); nearX <= math.min(x + 1, Size.x - 1); nearX++)
                     {
                         int near = nearY * Size.x + nearX;
-                        if (_numbers[near] == 0 && _kinds[near] != WaterCellKind.Dry && ReferenceEquals(LookAt(near), look))
+                        if (_numbers[near] == 0 && _kinds[near] != WaterCellKind.Dry && ReferenceEquals(LookAt(ground, near), look))
                         {
                             Take(near);
                         }
@@ -263,26 +253,9 @@ namespace Pit.Presentation.Map
             water.CellCount++;
         }
 
-        private void ReadUnders()
+        private WaterLook LookAt(GroundTiles ground, int index)
         {
-            if (_cells.Length != _found.Count)
-            {
-                _cells = new Vector3Int[_found.Count];
-                _unders = new TileBase[_found.Count];
-            }
-
-            for (int i = 0; i < _found.Count; i++)
-            {
-                int index = _found[i];
-                var cell = CellAt(index);
-                _cells[i] = new Vector3Int(cell.x, cell.y, 0);
-                _unders[i] = ((MapTile)_ground[index]!).Under!;
-            }
-        }
-
-        private WaterLook LookAt(int index)
-        {
-            return ((MapTile)_ground[index]!).WaterLook!;
+            return ((MapTile)ground.Tiles[index]!).WaterLook!;
         }
 
         private int2 CellAt(int index)
@@ -298,6 +271,13 @@ namespace Pit.Presentation.Map
         private bool IsInside(int2 cell)
         {
             return math.all(cell >= Start & cell < Start + Size);
+        }
+
+        private NativeArray<T> Copy<T>(T[] cells, Allocator allocator) where T : struct
+        {
+            var copy = new NativeArray<T>(Size.x * Size.y, allocator, NativeArrayOptions.UninitializedMemory);
+            NativeArray<T>.Copy(cells, copy, copy.Length);
+            return copy;
         }
 
         private void Grow<T>(ref T[] array, int count)

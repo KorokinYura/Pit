@@ -29,6 +29,7 @@ namespace Pit.Presentation.Map
         private readonly ContentAssetIndex _assets;
         private readonly ViewDestroyer _destroyer;
         private readonly MapSurroundings _surroundings;
+        private readonly GroundTiles _ground;
         private readonly GroundBlend _blend;
         private readonly TuftMesh _tufts;
         private readonly MeadowStrips _meadows;
@@ -37,13 +38,14 @@ namespace Pit.Presentation.Map
         private readonly Wind _wind;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundBlend blend, TuftMesh tufts, MeadowStrips meadows, WaterSurface waters, PropIndex props, Wind wind)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundTiles ground, GroundBlend blend, TuftMesh tufts, MeadowStrips meadows, WaterSurface waters, PropIndex props, Wind wind)
         {
             _watched = watched;
             _scene = scene;
             _assets = assets;
             _destroyer = destroyer;
             _surroundings = surroundings;
+            _ground = ground;
             _blend = blend;
             _tufts = tufts;
             _meadows = meadows;
@@ -83,9 +85,12 @@ namespace Pit.Presentation.Map
                 _surroundings.Draw(Instance, asset);
                 // After the surroundings, whose tint on Decor the clumps take over; before the blend, which blends the soil of what is sown.
                 _meadows.Draw(Instance);
-                // After the meadows, whose edges keep off the water's cells; before the blend, which blends the ground put under the water.
-                _waters.Draw(Instance);
-                _blend.Draw(Instance);
+                // From here to the write nothing but the waters and the blend changes the Ground, and only here. After the meadows, whose
+                // edges keep off the water's cells, and which put soil under what is sown.
+                _ground.Read(Instance.Ground);
+                _waters.Draw(Instance, _ground);
+                _blend.Draw(Instance, _ground);
+                _ground.Write();
                 // The waters' pictures were baked beside the blend.
                 _waters.Finish();
                 var walls = Instance.Walls;
