@@ -43,7 +43,10 @@ namespace Pit.Tests.Support
         public const string PlantMaterialPath = "Assets/_Pit/Presentation/Plant.mat";
 
         /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
-        public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
+        public const string UnlitShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
+
+        /// <summary>The shader of the shipped material for what no tall grass covers.</summary>
+        public const string MarkShader = "Pit/GroundMark";
 
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
@@ -137,10 +140,22 @@ namespace Pit.Tests.Support
             Config.SownEdge = new MeadowEdge { Reach = 0.75f, PatchNoise = 0.08f, OwnNoise = 0.04f, EdgeHeight = 0.85f };
             Config.HighGrassShare = 0.9f;
             Config.GrassBesideHigh = 1.1f;
+            Config.GrassPressSpeed = 10f;
+            Config.GrassHoldSeconds = 0.2f;
+            Config.GrassRiseSeconds = 0.4f;
+            Config.GrassPressed = 0.6f;
+            Config.GrassFlat = 0.8f;
+            Config.GrassTallUnit = 0.7f;
+            Config.GrassPressAside = 0.2f;
+            Config.GrassPressBehind = 0.2f;
+            Config.GrassPressBefore = 0.15f;
+            Config.GrassPressEdge = 0.5f;
+            Config.GrassPressLean = 0.4f;
+            Config.GrassPressRoots = 0.5f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
-            Config.EdgeShadeMaterial = Track(new Material(Shader.Find(PathShader)));
+            Config.EdgeShadeMaterial = Track(new Material(Shader.Find(UnlitShader)));
             Config.EdgeShadeOrder = -2;
             Config.EdgeWallsOrder = -1;
             Config.RoadGapDepth = 7;
@@ -158,6 +173,8 @@ namespace Pit.Tests.Support
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
+            Config.MarkMaterial = Track(new Material(Shader.Find(MarkShader)));
+            Config.MarkLineMaterial = Track(new Material(Shader.Find(MarkShader)));
             Config.LootOrder = 2;
             Config.LootLabelMax = 5;
             Config.LootLabelSize = 0.25f;
@@ -179,7 +196,7 @@ namespace Pit.Tests.Support
             Config.PathColor = new Color(0.9f, 0.9f, 0.7f, 0.85f);
             Config.PathSelectedColor = new Color(1f, 0.85f, 0.5f, 0.85f);
             Config.PathShadowColor = new Color(0.05f, 0.05f, 0.03f, 0.4f);
-            Config.PathMaterial = Track(new Material(Shader.Find(PathShader)));
+            Config.AimFillMaterial = Track(new Material(Shader.Find(UnlitShader)));
             // An asset, so not destroyed with the rig.
             Config.PathGoalSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PathGoalPath);
             Config.AimFillColor = new Color(1f, 0.8f, 0.4f, 0.2f);

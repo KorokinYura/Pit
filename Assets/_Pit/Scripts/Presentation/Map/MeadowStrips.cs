@@ -25,8 +25,8 @@ namespace Pit.Presentation.Map
     /// </summary>
     public sealed class MeadowStrips
     {
-        // Not in the config: they follow the cells. A line of cells (x + y the same) lies CellAbove over the last one, so a band
-        // starts or, in every other wide one, has its middle where what stands in the middle of a cell has its foot.
+        // Not in the config: they follow the cells. A line of cells (x + y the same) lies CellAbove over the last one, so what stands
+        // in the middle of a cell has its foot where a band starts or, in a wide one, also in its middle.
         private const int NearBand = PlaceClumps.CellAbove;
         private const int WideBand = 2 * PlaceClumps.CellAbove;
         // The most Wind.hlsl's WindBend gives.
@@ -125,6 +125,21 @@ namespace Pit.Presentation.Map
             {
                 BuildNext(screen);
             }
+        }
+
+        /// <summary>The height of the highest blades of the meadows an area of the view root's space touches (units); 0 without one there.</summary>
+        public float HighestIn(Rect area)
+        {
+            float highest = 0f;
+            foreach (var meadow in _meadows)
+            {
+                if (meadow.Highest > highest && meadow.View.Overlaps(area))
+                {
+                    highest = meadow.Highest;
+                }
+            }
+
+            return highest;
         }
 
         /// <summary>Destroys the drawn map's meshes and gives the material back; the objects go with the map.</summary>
@@ -301,7 +316,7 @@ namespace Pit.Presentation.Map
                 Layout = layout,
                 PixelsPerUnit = _config.ArtPixelsPerUnit,
                 Highest = highest,
-                FarthestLean = highest * _config.GrassLean * MostBend,
+                FarthestLean = highest * math.max(_config.GrassLean * MostBend, _config.GrassPressLean),
                 Meshes = data,
                 Bounds = bounds,
             }.Schedule(strips.Length, 4).Complete();

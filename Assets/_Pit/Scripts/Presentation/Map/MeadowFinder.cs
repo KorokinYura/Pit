@@ -148,7 +148,7 @@ namespace Pit.Presentation.Map
             // At an edge the cells within reach of the farthest foot count.
             var edge = low.IsSown ? _config.SownEdge : _config.GrassEdge;
             int margin = (int)math.ceil(math.max(edge.Reach, _config.HighGrassEdge.Reach));
-            var meadow = new Meadow(first, past, margin, ViewOf(map, first, past), edge, low, ReferenceEquals(high, low) ? null : high);
+            var meadow = new Meadow(first, past, margin, ViewOf(map, first, past), HighestOf(high), edge, low, ReferenceEquals(high, low) ? null : high);
             FillCells(meadow, map, block, number);
             return meadow;
         }
@@ -191,6 +191,17 @@ namespace Pit.Presentation.Map
         private int NumberAt(BoundsInt block, Vector3Int cell)
         {
             return block.Contains(cell) ? _numbers[(cell.y - block.yMin) * block.size.x + cell.x - block.xMin] : 0;
+        }
+
+        private float HighestOf(MapTile tile)
+        {
+            float highest = 0f;
+            foreach (var clump in tile.Clumps)
+            {
+                highest = math.max(highest, clump.rect.height);
+            }
+
+            return highest * _config.GrassBesideHigh / _config.ArtPixelsPerUnit;
         }
 
         private float HeightOf(MapTile tile)

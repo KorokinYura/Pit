@@ -46,7 +46,7 @@ namespace Pit.Tests.Presentation
             _config.RoadGapDepth = 7;
             _config.RoadGapAside = 2;
             _config.RoadGapOnMap = 8;
-            _config.EdgeShadeMaterial = new Material(Shader.Find(PresentationRig.PathShader));
+            _config.EdgeShadeMaterial = new Material(Shader.Find(PresentationRig.UnlitShader));
             _created.Add(_config.EdgeShadeMaterial);
             _surroundings = new MapSurroundings(_config, new EdgeShade(_config, new ViewDestroyer()), new EdgeWalls(_config));
             _ground = _maps.CreateTile("edge_ground_tile", MapLayer.Ground);

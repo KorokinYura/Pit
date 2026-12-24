@@ -17,9 +17,11 @@ namespace Pit.Presentation.Map
     {
         // A row of a clump is moved by whole pixels, its quad by parts of one: with one more on each side no pixel is lost.
         private const int Spare = 1;
-        // How far below the middle of its band a strip is sorted, in pixels. In the middle of a high band stand the feet of
-        // everything in the middle of its cell, and on an exact tie the order is anyone's: so the grass is before it.
-        private const float SortBelow = 0.25f;
+        // Where a strip is sorted in its band: a quarter of the band and this far (pixels) below the far edge, so a near one in its
+        // middle and a wide one above it. The grass that roots higher up is drawn over whom it stands behind, and pressing it down
+        // helps against that; whoever stands higher up has the grass at its feet drawn behind it, and nothing helps against that.
+        // No whole number: on an exact tie with a foot in the middle of a cell the order is anyone's.
+        private const float SortBelow = 4.25f;
 
         [ReadOnly] public NativeArray<MeadowClump> Clumps;
 
@@ -60,8 +62,9 @@ namespace Pit.Presentation.Map
                 AddQuad(corners, indices, i, clump);
             }
 
-            float middle = strip.Bottom + strip.Height * 0.5f - SortBelow;
-            float above = strip.Bottom + strip.Height + Highest - middle;
+            float middle = strip.Bottom + strip.Height * 0.75f - SortBelow;
+            // The bounds reach as far down as up: past the band's near edge.
+            float above = math.max(strip.Bottom + strip.Height + Highest - middle, strip.Height);
             var center = new float3((left + right) * 0.5f, middle, 0f) / PixelsPerUnit;
             var size = new float3(right - left, 2f * above, 0f) / PixelsPerUnit;
             Bounds[index] = new Bounds(center, size);

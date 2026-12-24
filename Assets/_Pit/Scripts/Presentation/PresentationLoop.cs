@@ -48,9 +48,10 @@ namespace Pit.Presentation
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
         private readonly MeadowStrips _meadows;
+        private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, MeadowStrips meadows, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -81,6 +82,7 @@ namespace Pit.Presentation
             _walkers = walkers;
             _camera = camera;
             _meadows = meadows;
+            _press = press;
             _shake = shake;
         }
 
@@ -134,6 +136,9 @@ namespace Pit.Presentation
             _camera.Sync();
             // After the camera's target is in its place: on a new map the camera jumps there in this frame, and the grass is there with it.
             _meadows.Sync();
+            // On the grass just built, under all that is drawn by now, bodies and walkers too, and where the target says the camera
+            // will be. Unscaled: trodden grass rises in a paused game.
+            _press.Sync(Time.unscaledDeltaTime);
             // The tick's crits on the drawn picture, over the camera's own place; real time, so it ends in a paused game.
             _shake.Sync(Time.unscaledTime);
         }

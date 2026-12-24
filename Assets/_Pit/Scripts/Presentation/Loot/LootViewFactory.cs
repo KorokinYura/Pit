@@ -25,6 +25,8 @@ namespace Pit.Presentation.Loot
             root.transform.SetParent(_scene.ViewRoot, false);
             var icon = new GameObject("Icon").AddComponent<SpriteRenderer>();
             icon.transform.SetParent(root.transform, false);
+            // No blade of tall grass is drawn over it.
+            icon.sharedMaterial = _config.MarkMaterial;
             icon.sortingLayerName = _config.GroundLayer;
             icon.sortingOrder = _config.LootOrder;
             icon.spriteSortPoint = SpriteSortPoint.Pivot;

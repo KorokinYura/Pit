@@ -131,6 +131,8 @@ namespace Pit.Tests.PlayMode
         private const int GrassSettleFrames = 5;
         // Of each side, at each of the two zooms: fewer than usual, or the case takes too long.
         private const int GrassTickFrames = 200;
+        // The case has two sets of frames more than the others and may outlast the default three minutes on a busy PC.
+        private const int InGrassTimeoutMs = 600000;
 
         private readonly GameScenes _game = new GameScenes();
         // Cells this close to the screen's edge (a share of its size) are left out of the spawn and walk cells, so a body
@@ -291,9 +293,10 @@ namespace Pit.Tests.PlayMode
         /// field's, on the screen's left and right (<see cref="PlantedMeadows"/>): frames with all the grass on the screen, the field's
         /// own too, and without any, in turn, at MaxZoom, where the strips are wide, and at the farthest zoom
         /// of the near ones, where the most of those are on the screen (some of the brawl is past it there); then the brawl's
-        /// frames with it at MaxZoom. Printed only.
+        /// frames with it at MaxZoom. The grass gives way under the brawl (<see cref="GrassPress"/>), and its cost is in the frames
+        /// with grass. Printed only.
         /// </summary>
-        [UnityTest]
+        [UnityTest, Timeout(InGrassTimeoutMs)]
         public IEnumerator WallDenseMap_50Hitting_InGrass_Printed()
         {
             return Measure(Crowd.Humanoids, null, isBrawl: true, isInGrass: true);
