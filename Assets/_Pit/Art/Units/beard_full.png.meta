@@ -586,6 +586,248 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: beard_full_shoot_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a58e4ed8d7b3dd04eb4955c856a072ae
+      internalID: 1329498268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_shoot_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82c60c96eb7395244a885079ba7b1a69
+      internalID: 419990137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_shoot_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16af53777ced9064eb658df690a1fbf9
+      internalID: 998053989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_shoot_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c7ea00601ce58e43a34fa2c6d5227e1
+      internalID: 1491861353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_shoot_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8be9f6549f640249a776c207773433e
+      internalID: -1788386886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_cast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 578be0a6264cc7c4d9b37750176b7106
+      internalID: -1819997805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_cast_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afe8c9febebc74c41b5450b710a142b8
+      internalID: 1001483813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d510ac39bf02b84fbed548b798b3d58
+      internalID: 927142172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52609d699620d2a4fa6bfb0b7aa06ef1
+      internalID: 810449212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_cast_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f46f4fa33bd5f0342acf1ce7ddcb06ac
+      internalID: 1188629623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_full_cast_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02887a4042d35fb4198ab0d3d10e4f06
+      internalID: -1788067460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -605,6 +847,12 @@ TextureImporter:
       beard_full_attack_2: 1654596819
       beard_full_attack_3: 1377351245
       beard_full_attack_4: 1827239363
+      beard_full_cast_0: -1819997805
+      beard_full_cast_1: 1001483813
+      beard_full_cast_2: 927142172
+      beard_full_cast_3: 810449212
+      beard_full_cast_4: 1188629623
+      beard_full_cast_5: -1788067460
       beard_full_die_0: -58384013
       beard_full_die_1: 1909091024
       beard_full_die_2: 938624716
@@ -613,6 +861,11 @@ TextureImporter:
       beard_full_idle_1: 709242342
       beard_full_idle_2: 363447631
       beard_full_idle_3: -1189365216
+      beard_full_shoot_0: 1329498268
+      beard_full_shoot_1: 419990137
+      beard_full_shoot_2: 998053989
+      beard_full_shoot_3: 1491861353
+      beard_full_shoot_4: -1788386886
       beard_full_walk_0: 274191097
       beard_full_walk_1: 877990709
       beard_full_walk_2: 1434043612

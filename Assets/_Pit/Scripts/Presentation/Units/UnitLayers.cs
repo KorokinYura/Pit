@@ -193,7 +193,7 @@ namespace Pit.Presentation.Units
             bool isShown = gear.Clips != null;
             view.LayerClips[layer] = gear.Clips;
             view.LayerTints[layer] = gear.Tint;
-            renderer.color = gear.Tint;
+            renderer.color = gear.Tint * view.HolderTint;
             renderer.enabled = isShown;
             if (!isShown)
             {

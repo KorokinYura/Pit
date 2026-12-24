@@ -97,7 +97,7 @@ namespace Pit.Save
             int classIndex = content.FindClass(classId);
             foreach (var known in entities.GetBuffer<KnownSkill>(character, true))
             {
-                if (classIndex < 0 || !IsClassSkill(ref content.Classes[classIndex], known.SkillId))
+                if (classIndex < 0 || !content.Classes[classIndex].HasStartingSkill(known.SkillId))
                 {
                     records.Add(known.SkillId.Value);
                 }
@@ -114,19 +114,6 @@ namespace Pit.Save
                     records.Add(new SkillLevelRecord { Skill = skill.SkillId.Value, Level = skill.Level });
                 }
             }
-        }
-
-        private bool IsClassSkill(ref ClassBlob characterClass, ContentId skillId)
-        {
-            for (int s = 0; s < characterClass.SkillIds.Length; s++)
-            {
-                if (characterClass.SkillIds[s] == skillId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private void WriteItemSlots(EntityManager entities, DynamicBuffer<InventorySlot> slots, List<ItemSlotRecord> records)

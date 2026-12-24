@@ -586,6 +586,248 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hair_short_shoot_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0e39a91ed0c780439b40020cbb9ec03
+      internalID: 868423971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_shoot_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bb94275f9b68ee4a867b979ac9d24ec
+      internalID: -479795013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_shoot_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fade76bb0b4dfe4aa971a1373335ff6
+      internalID: -501981703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_shoot_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de18a4f8f0cd81747b3e5d835da86595
+      internalID: 1179901296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_shoot_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c33fa74a8e9cfb49bd3975b9756d9e9
+      internalID: -1017835781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_cast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35fe816823a112a47b6adb4d524338d8
+      internalID: 1612036699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_cast_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8195741454cb1b741add20432e5644a0
+      internalID: -869715462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a6c497dbe1c56344916bad263826c7d
+      internalID: -636253144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54b079a116f53234e8c188c6d1cad591
+      internalID: -1392487541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_cast_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd7f909e5ee76f74f90e4f114067ac01
+      internalID: -643808727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_cast_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d837f7888bdb1e74d9fb283e127643ab
+      internalID: -186123807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -605,6 +847,12 @@ TextureImporter:
       hair_short_attack_2: -919193280
       hair_short_attack_3: 2103717726
       hair_short_attack_4: 327588141
+      hair_short_cast_0: 1612036699
+      hair_short_cast_1: -869715462
+      hair_short_cast_2: -636253144
+      hair_short_cast_3: -1392487541
+      hair_short_cast_4: -643808727
+      hair_short_cast_5: -186123807
       hair_short_die_0: 2142657312
       hair_short_die_1: 325620464
       hair_short_die_2: -131250947
@@ -613,6 +861,11 @@ TextureImporter:
       hair_short_idle_1: 1683469641
       hair_short_idle_2: 2109782203
       hair_short_idle_3: -510556605
+      hair_short_shoot_0: 868423971
+      hair_short_shoot_1: -479795013
+      hair_short_shoot_2: -501981703
+      hair_short_shoot_3: 1179901296
+      hair_short_shoot_4: -1017835781
       hair_short_walk_0: -1918905429
       hair_short_walk_1: -710501071
       hair_short_walk_2: -737710718

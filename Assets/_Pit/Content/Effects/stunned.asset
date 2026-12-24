@@ -37,7 +37,8 @@ MonoBehaviour:
   IsDebuff: 1
   DurationTicks: 15
   Modifiers: []
-  DamagePerHit: 0
+  HitAttackPercent: 0
+  HitMagicAttackPercent: 0
   HitIntervalTicks: 10
   ExclusiveGroup: 
   IsTaunt: 0

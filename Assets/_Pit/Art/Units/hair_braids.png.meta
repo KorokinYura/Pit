@@ -529,6 +529,248 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hair_braids_shoot_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c95b37f22a6685f45b7b000ab0d856f5
+      internalID: 860457964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_shoot_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c09835a9584890042818080c5ab8ad72
+      internalID: -1993948738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_shoot_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16832f0f7e70b9245ad0e4710adc0e2e
+      internalID: 843169115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_shoot_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22882255bf58e9c45b09a70d59af8790
+      internalID: -1750604403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_shoot_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dcf3e109c9ecf940920a153b3476e52
+      internalID: -1045029308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_cast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c2180a6530e3424587ce86cfd9feb1a
+      internalID: -57239917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_cast_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38c8cf0366ea70f4f8b8605f68c056c1
+      internalID: 1711299804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0612d0e6a59343d4885e3a85d3059609
+      internalID: 1973087375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3536ce097a8f72b4ca88d029422ebf4b
+      internalID: -2042788504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_cast_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2a4a3fc2eee24e459c534d2e6c5fcf2
+      internalID: 1735642969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_cast_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e72a33d4b53e12d449c7bbc74f28b5f1
+      internalID: -1836429603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -548,6 +790,12 @@ TextureImporter:
       hair_braids_attack_2: -1195330433
       hair_braids_attack_3: -17391941
       hair_braids_attack_4: 1858408610
+      hair_braids_cast_0: -57239917
+      hair_braids_cast_1: 1711299804
+      hair_braids_cast_2: 1973087375
+      hair_braids_cast_3: -2042788504
+      hair_braids_cast_4: 1735642969
+      hair_braids_cast_5: -1836429603
       hair_braids_die_0: 1749841494
       hair_braids_die_1: -2114534025
       hair_braids_die_2: -538115016
@@ -556,6 +804,11 @@ TextureImporter:
       hair_braids_idle_1: -2073971360
       hair_braids_idle_2: 734491369
       hair_braids_idle_3: -745357639
+      hair_braids_shoot_0: 860457964
+      hair_braids_shoot_1: -1993948738
+      hair_braids_shoot_2: 843169115
+      hair_braids_shoot_3: -1750604403
+      hair_braids_shoot_4: -1045029308
       hair_braids_walk_0: 1640552776
       hair_braids_walk_1: -2140157239
       hair_braids_walk_2: -141616840

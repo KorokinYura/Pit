@@ -459,16 +459,32 @@ namespace Pit.Tests.Content
         /// Damage over time needs an interval, and a duration that is a multiple of it, so every application makes the same
         /// number of hits.
         /// </summary>
-        [TestCase(-1, 10, 50)]
-        [TestCase(3, 0, 50)]
-        [TestCase(3, -10, 50)]
-        [TestCase(3, 30, 50)]
-        public void Build_BadDamageOverTime_Throws(int damagePerHit, int hitIntervalTicks, int durationTicks)
+        [TestCase(-1, 0, 10, 50)]
+        [TestCase(0, -1, 10, 50)]
+        [TestCase(30, -1, 10, 50)]
+        [TestCase(30, 0, 0, 50)]
+        [TestCase(0, 30, 0, 50)]
+        [TestCase(30, 0, -10, 50)]
+        [TestCase(30, 0, 30, 50)]
+        [TestCase(0, 30, 30, 50)]
+        public void Build_BadDamageOverTime_Throws(int attackPercent, int magicPercent, int hitIntervalTicks, int durationTicks)
         {
             var definitions = new TestContent().Create();
             var poison = definitions.Effects.Find(effect => effect.Key == "poison");
-            (poison.DamagePerHit, poison.HitIntervalTicks, poison.DurationTicks) = (damagePerHit, hitIntervalTicks, durationTicks);
+            (poison.HitAttackPercent, poison.HitMagicAttackPercent, poison.HitIntervalTicks, poison.DurationTicks) = (attackPercent, magicPercent, hitIntervalTicks, durationTicks);
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'poison'"));
+        }
+
+        /// <summary>Only a debuff deals damage over time: a use that is a buff and nothing more is refused by level, not by damage.</summary>
+        [TestCase(40, 0)]
+        [TestCase(0, 40)]
+        public void Build_BuffWithDamageOverTime_Throws(int attackPercent, int magicPercent)
+        {
+            var definitions = new TestContent().Create();
+            var cry = definitions.Effects.Find(effect => effect.Key == "battle_cry_fx");
+            (cry.HitAttackPercent, cry.HitMagicAttackPercent, cry.HitIntervalTicks) = (attackPercent, magicPercent, 10);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'battle_cry_fx'").And.Message.Contains("must be a debuff"));
         }
 
         [Test]
@@ -538,6 +554,23 @@ namespace Pit.Tests.Content
             foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("DamageDealt"), key);
+            }
+        }
+
+        /// <summary>A shot's magic part is given by an effect, a passive or an item: nobody is born with it.</summary>
+        [Test]
+        public void Build_BaseShotMagic_Throws()
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.ShotMagic = 10;
+            var onGrowth = new TestContent().Create();
+            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.ShotMagic = 1;
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.ShotMagic = 10;
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("ShotMagic"), key);
             }
         }
 
@@ -1900,6 +1933,29 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rage_potion"));
         }
 
+        /// <summary>An effect on a unit holds its level and strength in two bytes each (ActiveEffect.MaxStrength), so no content goes above.</summary>
+        [Test]
+        public void Build_EffectAboveWhatAUnitHolds_Throws([Values] bool isItem)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(WithStrength(ActiveEffect.MaxStrength)).Dispose(), Throws.Nothing);
+            Assert.That(() => new ContentBlobBuilder().Build(WithStrength(ActiveEffect.MaxStrength + 1)), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(isItem ? "rage_potion" : "battle_cry"));
+
+            ContentDefinitions WithStrength(int strength)
+            {
+                var definitions = new TestContent().Create();
+                if (isItem)
+                {
+                    definitions.Items.Find(item => item.Key == "rage_potion").EffectPriority = strength;
+                }
+                else
+                {
+                    Skill(definitions, "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 4, CooldownTicks = 150, EffectPowerPercent = strength });
+                }
+
+                return definitions;
+            }
+        }
+
         /// <summary>A group is baked as the id of its name; an effect without one has none. An item's priority is baked as set, 1 by default.</summary>
         [Test]
         public void Build_EffectGroups_Baked()
@@ -2405,6 +2461,8 @@ namespace Pit.Tests.Content
                 ((guard, d) => Effect(d, ToggleContent.GuardEffect).DurationTicks = 10, toggle),
                 ((guard, d) => Effect(d, ToggleContent.GuardEffect).IsDebuff = true, toggle),
                 ((guard, d) => Effect(d, ToggleContent.GuardEffect).ExclusiveGroup = "defense", toggle),
+                ((guard, d) => (Effect(d, ToggleContent.GuardEffect).HitAttackPercent, Effect(d, ToggleContent.GuardEffect).HitIntervalTicks) = (40, 10), toggle),
+                ((guard, d) => (Effect(d, ToggleContent.GuardEffect).HitMagicAttackPercent, Effect(d, ToggleContent.GuardEffect).HitIntervalTicks) = (40, 10), toggle),
                 ((guard, d) => Skill(d, "battle_cry").Effect = ToggleContent.GuardEffect, effect),
                 ((guard, d) => Skill(d, ToggleContent.BladeFocus).Effect = ToggleContent.GuardEffect, effect),
                 ((guard, d) => Skill(d, "whirlwind").ToggleGroup = ToggleContent.Group, "'whirlwind'"),

@@ -529,6 +529,248 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_shoot_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45e72bcbcddfc0c4a89d422bef1bcf49
+      internalID: 272539508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_shoot_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9c38dfc2ca8fdb4e98e7667b8b59fee
+      internalID: 250442659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_shoot_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0f417a6f0788af4e9f9bff962ccd011
+      internalID: 108033389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_shoot_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8845aeca476fb91448101bd7cfa54bce
+      internalID: -2115507276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_shoot_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3bbb77a152631243adc6c31b2d06081
+      internalID: 18032419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_cast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71e09d579ebe73649aaee9d3032f324b
+      internalID: 716323047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_cast_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fc4ccadf05d4f84a8e5c327b53d9d8e
+      internalID: 592573437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c2955d0cd314364e8942da5b3503760
+      internalID: 1550042351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5068a3d350abf0a4c8aef4c4cd6a8dd9
+      internalID: -532499260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_cast_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ed3dcf4902563d4f9a242902e608189
+      internalID: 610409930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_cast_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d06f39218bbdb145904b85e7e58d1e5
+      internalID: -2081626772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -548,6 +790,12 @@ TextureImporter:
       hair_shaggy_attack_2: 1000887573
       hair_shaggy_attack_3: -284059752
       hair_shaggy_attack_4: -373060264
+      hair_shaggy_cast_0: 716323047
+      hair_shaggy_cast_1: 592573437
+      hair_shaggy_cast_2: 1550042351
+      hair_shaggy_cast_3: -532499260
+      hair_shaggy_cast_4: 610409930
+      hair_shaggy_cast_5: -2081626772
       hair_shaggy_die_0: -1598697991
       hair_shaggy_die_1: 959672573
       hair_shaggy_die_2: 614079415
@@ -556,6 +804,11 @@ TextureImporter:
       hair_shaggy_idle_1: -1226224473
       hair_shaggy_idle_2: -767228855
       hair_shaggy_idle_3: 1158768800
+      hair_shaggy_shoot_0: 272539508
+      hair_shaggy_shoot_1: 250442659
+      hair_shaggy_shoot_2: 108033389
+      hair_shaggy_shoot_3: -2115507276
+      hair_shaggy_shoot_4: 18032419
       hair_shaggy_walk_0: -1343658733
       hair_shaggy_walk_1: -1682796084
       hair_shaggy_walk_2: 1613427676

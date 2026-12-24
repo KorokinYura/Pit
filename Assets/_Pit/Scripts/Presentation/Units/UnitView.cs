@@ -102,6 +102,9 @@ namespace Pit.Presentation.Units
         /// <summary>The body's color as last styled (its look's tint, times a character's skin tone); a corpse fades from it.</summary>
         public Color BodyTint { get; set; }
 
+        /// <summary>What the body's and every layer's colors are multiplied by, for an effect the unit holds; white for none.</summary>
+        public Color HolderTint { get; set; } = Color.white;
+
         /// <summary>
         /// The trail its swing leaves, as last styled: a character's main hand's, else its off hand's; an enemy's own.
         /// </summary>
@@ -137,13 +140,13 @@ namespace Pit.Presentation.Units
         /// <summary>When a body that gets up stands, in the presentation's (scaled) seconds; null while it only lies or falls.</summary>
         public float? StandsAt { get; set; }
 
-        /// <summary>The start tick of the swing whose attack clip it played last; null when none since it was taken, or when it was cancelled.</summary>
+        /// <summary>The start tick of the swing whose clip it played last; null when none since it was taken, or when it was cancelled.</summary>
         public uint? SwingStart { get; set; }
 
         /// <summary>The tick that swing lands in: a swing that is gone on a tick before this one was cancelled.</summary>
         public uint SwingImpact { get; set; }
 
-        /// <summary>Seconds from that swing's start to its impact, when the attack clip shows its hit frame.</summary>
+        /// <summary>Seconds from that swing's start to its impact, when the clip shows its hit frame.</summary>
         public float SecondsToImpact { get; set; }
 
         /// <summary>That swing goes on from a landed hit of the same use, whose hit frame it shows first.</summary>

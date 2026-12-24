@@ -83,7 +83,7 @@ namespace Pit.UI.GroupPanel
                 default(RawText).Append(body, description).Append('\n');
             }
 
-            AddLine(body, _facts.Effect(_drawn.Id, _drawn.PowerPercent));
+            AddLine(body, _facts.Effect(_drawn.Id, _drawn.PowerPercent, _drawn.HitDamage));
             if (_drawn.IsEndless)
             {
                 body.Append("While switched on");

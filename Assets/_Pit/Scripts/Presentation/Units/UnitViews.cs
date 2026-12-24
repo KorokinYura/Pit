@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Pit.ContentAssets;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
@@ -24,11 +25,12 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
-    /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
-    /// its target), a shadow at its feet and, when <see cref="GameSettings.HealthBars"/> or
-    /// <see cref="FieldDetails.IsShown"/> asks for it, a health bar, and the sign of an effect it holds
-    /// (<see cref="UnitMarks"/>). A stunned unit's body stands still, and so does that of one a knockback carries
-    /// (<see cref="UnitAnimator.Freeze"/>); a charging one faces its target and runs (<see cref="UnitAnimator.Charge"/>).
+    /// with its class's or enemy's look, facing where it moves and playing idle or walk, a clip per swing in the motion its
+    /// skill names (<see cref="SkillAsset.Motion"/>; facing its target), a shadow at its feet and, when
+    /// <see cref="GameSettings.HealthBars"/> or <see cref="FieldDetails.IsShown"/> asks for it, a health bar, and the sign and
+    /// the tint of an effect it holds (<see cref="UnitMarks"/>, <see cref="EffectAsset.HolderTint"/>). A stunned unit's body
+    /// stands still, and so does that of one a knockback carries (<see cref="UnitAnimator.Freeze"/>); a charging one faces its
+    /// target and runs (<see cref="UnitAnimator.Charge"/>).
     /// A unit gets a view when it appears and loses it when it leaves the query (dead, destroyed, moved away, or the watched
     /// location changed); views are keyed by <see cref="Entity"/>, so a reused entity index is a new view. A unit whose death a
     /// frame sees keeps its view as a corpse (<see cref="Corpses"/>); a character that leaves a body is drawn by
@@ -329,7 +331,7 @@ namespace Pit.Presentation.Units
                     }
                     else if (isTick)
                     {
-                        bool isSwingGone = !isSwinging && view.Clip == UnitClip.Attack;
+                        bool isSwingGone = !isSwinging && _animator.IsSwing(view.Clip);
                         // A push doesn't say when it came, so one first drawn after the blow was due holds the blow's clip.
                         bool isGoneBeforeImpact = isSwingGone && _clock.Tick < view.SwingImpact;
                         if ((isGoneBeforeImpact && isPushed) || (isSwingGone && isStunned && hasSwing && hasEffects && IsBroken(swings[i], effects[i])))
@@ -386,7 +388,9 @@ namespace Pit.Presentation.Units
                     // Effects change only in ticks. A view just taken may still show the sign of the unit before.
                     if (isTick)
                     {
-                        _marks.Show(view, hasEffects ? effects[i] : default);
+                        var held = hasEffects ? effects[i] : default;
+                        _marks.Show(view, held);
+                        _factory.ShowHolderTint(view, HolderTintOf(held));
                     }
 
                     _marks.Play(view, now);
@@ -395,6 +399,26 @@ namespace Pit.Presentation.Units
                     _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));
                 }
             }
+        }
+
+        /// <summary>
+        /// The tint of the first effect in the buffer's order that has one, the oldest; unlike a sign
+        /// (<see cref="UnitMarks"/>) a stun's has no precedence. White without one.
+        /// </summary>
+        /// <param name="effects">Not created for a unit that can hold none.</param>
+        private Color HolderTintOf(DynamicBuffer<ActiveEffect> effects)
+        {
+            int count = effects.IsCreated ? effects.Length : 0;
+            for (int i = 0; i < count; i++)
+            {
+                var tint = _assets.HolderTint(effects[i].EffectId);
+                if (tint != Color.white)
+                {
+                    return tint;
+                }
+            }
+
+            return Color.white;
         }
 
         /// <summary>
@@ -446,7 +470,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A swing seen for the first time: the attack clip from the swing's start (seconds of ticks already past), facing
+        /// A swing seen for the first time: the clip of its skill's motion from the swing's start (seconds of ticks already past), facing
         /// the target's newest position, a dead member's body for a skill that raises it (none for a swing without a target, or
         /// with one gone: the facing is kept), or along the swing's direction (a cone's, wherever its target went between two
         /// hits, or toward the place it was aimed at).
@@ -456,7 +480,7 @@ namespace Pit.Presentation.Units
             var toTarget = swing.Direction.Equals(float2.zero) ? WayTo(swing.Target, position, axes) : axes.ToView(swing.Direction);
             float secondsToImpact = _clock.SecondsOf(swing.ImpactTick - swing.StartTick);
             float elapsed = _clock.SecondsOf(_clock.Tick - swing.StartTick);
-            _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now);
+            _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now, _assets.Motion(swing.SkillId));
         }
 
         /// <summary>The screen move from a unit's newest position to its target's, a fallen character's body's; zero for a target that is gone.</summary>

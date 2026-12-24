@@ -41,6 +41,8 @@ namespace Pit.Sim.Stats
         public int DamageDealt;
         /// <summary>Percent; see <see cref="StatType.Resistance"/>.</summary>
         public int Resistance;
+        /// <summary>Percent; see <see cref="StatType.ShotMagic"/>; only final stats have it, as <see cref="ShotRange"/>.</summary>
+        public int ShotMagic;
 
         public int Get(StatType stat)
         {
@@ -67,6 +69,7 @@ namespace Pit.Sim.Stats
                 case StatType.ShotRange: return ShotRange;
                 case StatType.DamageDealt: return DamageDealt;
                 case StatType.Resistance: return Resistance;
+                case StatType.ShotMagic: return ShotMagic;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -96,6 +99,7 @@ namespace Pit.Sim.Stats
                 case StatType.ShotRange: ShotRange = value; break;
                 case StatType.DamageDealt: DamageDealt = value; break;
                 case StatType.Resistance: Resistance = value; break;
+                case StatType.ShotMagic: ShotMagic = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -122,7 +126,8 @@ namespace Pit.Sim.Stats
                 && ManaRegen == other.ManaRegen
                 && ShotRange == other.ShotRange
                 && DamageDealt == other.DamageDealt
-                && Resistance == other.Resistance;
+                && Resistance == other.Resistance
+                && ShotMagic == other.ShotMagic;
         }
 
         public override bool Equals(object obj)

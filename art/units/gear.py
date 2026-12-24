@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from draw import Material, capsule, ellipse, polygon, dilate, erode
+from draw import Material, W, capsule, ellipse, polygon, dilate, erode
 from local import Frame
 
 GREEN = Material((112, 132, 88), (84, 104, 68), (62, 78, 52), (42, 54, 38), grain=0.12)
@@ -168,12 +168,14 @@ MAIN_ANGLE = {
     "walk": [-18 + 6 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
     "attack": [-8, 14, 160, 170, -22],
     "die": [-15, 90, -90, -90],
+    "cast": [-10, -10, -14, -8, -8, -6],
 }
 OFF_ANGLE = {
     "idle": [18, 18, 18, 18],
     "walk": [18 - 6 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
     "attack": [18, 18, 12, 12, 18],
     "die": [15, -30, -90, -90],
+    "cast": [34, 58, 60, 10, 12, 18],   # gathered across the chest, below the face
 }
 
 
@@ -197,13 +199,21 @@ SWORDS = {
 }
 
 
+OFF_HAND_MAX_X = 34.0   # a far arm thrown out keeps what it holds nearer, so a guard or a tip stays inside the frame
+
+
+def _fist(pose, off_hand):
+    """Where the hand holds its item: the near hand, or the far one for the off hand."""
+    return (min(pose.hand_f[0], OFF_HAND_MAX_X), pose.hand_f[1]) if off_hand else pose.hand_n
+
+
 def draw_sword(canvas, pose, clip, i, seed, key="iron_sword", off_hand=False):
     """A one-handed sword: grip in the fist, a crossguard, the blade. Main hand: the near hand; off hand: the far one."""
     blade_look = SWORDS[key]
     steel = blade_look.steel or STEEL
     length = blade_look.length
     dx, dy = _dir((OFF_ANGLE if off_hand else MAIN_ANGLE)[clip][i])
-    hand = pose.hand_f if off_hand else pose.hand_n
+    hand = _fist(pose, off_hand)
     hx, hy = hand[0], hand[1] + 0.4
     px, py = -dy, dx
     at = lambda t, s=0.0: (hx + dx * t + px * s, hy + dy * t + py * s)
@@ -246,22 +256,39 @@ STAFF_MAIN_ANGLE = {
     "walk": [-12 + 6 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
     "attack": [-6, 2, 20, 10, -14],
     "die": [-14, 90, -90, -90],
+    "cast": [-14, -6, -2, 4, 2, -10],
 }
 STAFF_OFF_ANGLE = {
     "idle": [12, 12, 12, 12],
     "walk": [12 - 6 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
     "attack": [12, 12, 8, 8, 12],
     "die": [14, -30, -90, -90],
+    "cast": [30, 58, 60, 6, 8, 12],
 }
 # Lying, the staff rests a little higher than the fist, so its crystal stays inside the frame.
 STAFF_LYING_LIFT = 2.4
+
+
+# How strongly the tip of a staff or a wand lights up in the frames of a cast: held up, thrown out (the hit), held.
+SPELL_GLOW = {2: 1, 3: 2, 4: 1}
+COLD_LIGHT = ((236, 246, 255), (150, 196, 255))
+WARM_LIGHT = ((255, 250, 220), (255, 214, 110))
+
+
+def glow(canvas, tip, power, light):
+    """A lit core over the tip and short rays round it, longer with more power."""
+    x, y = tip
+    canvas.rgba[ellipse(x, y, 0.9 + power * 0.5, 0.9 + power * 0.5)] = (*light[0], 255)
+    for angle in np.arange(8) * math.pi / 4:
+        for far in np.arange(2.8, 2.8 + power * 1.2, 0.8):
+            canvas.rgba[int(y + math.sin(angle) * far), int(x + math.cos(angle) * far)] = (*light[1], 255)
 
 
 def draw_staff(canvas, pose, clip, i, seed, off_hand=False):
     """The one-handed wooden staff: a slightly crooked ash stick held at its middle, a leather wrap in the fist, a small
     dull crystal in a cleft at its top."""
     dx, dy = _dir((STAFF_OFF_ANGLE if off_hand else STAFF_MAIN_ANGLE)[clip][i])
-    hand = pose.hand_f if off_hand else pose.hand_n
+    hand = _fist(pose, off_hand)
     hx, hy = hand[0], hand[1] + 0.4 - (STAFF_LYING_LIFT if pose.lying > 0.9 else 0.0)
     px, py = -dy, dx
     at = lambda t, s=0.0: (hx + dx * t + px * s, hy + dy * t + py * s)
@@ -273,6 +300,8 @@ def draw_staff(canvas, pose, clip, i, seed, off_hand=False):
     canvas.finish()
     if pose.lying == 0:   # the fist (the body's, or its glove) closes over the staff: a gap lets it show
         canvas.cut(ellipse(hand[0], hand[1] + 0.4, 2.3, 1.9))
+    if clip == "cast" and i in SPELL_GLOW and not off_hand:
+        glow(canvas, at(15.6), SPELL_GLOW[i], COLD_LIGHT)
 
 
 BIRCH = Material((226, 206, 174), (188, 162, 126), (142, 114, 86), (92, 70, 54), grain=0.08)
@@ -282,7 +311,7 @@ GOLDEN_BEAD = Material((255, 246, 196), (244, 206, 112), (206, 150, 60), (150, 1
 def draw_wand(canvas, pose, clip, i, seed, off_hand=False):
     """The wooden wand: a short pale twig held at its end as a sword is, a golden bead at its tip in a curled shoot."""
     dx, dy = _dir((OFF_ANGLE if off_hand else MAIN_ANGLE)[clip][i])
-    hand = pose.hand_f if off_hand else pose.hand_n
+    hand = _fist(pose, off_hand)
     hx, hy = hand[0], hand[1] + 0.4
     px, py = -dy, dx
     at = lambda t, s=0.0: (hx + dx * t + px * s, hy + dy * t + py * s)
@@ -291,11 +320,16 @@ def draw_wand(canvas, pose, clip, i, seed, off_hand=False):
     canvas.part(ellipse(*at(11.6), 1.7, 1.7), GOLDEN_BEAD, seed + 2)
     canvas.part(capsule([at(9.4, -0.3), at(11.0, -2.2), at(13.4, -1.6)], 0.5), BIRCH, seed + 3, outline=False)
     canvas.finish()
+    if clip == "cast" and i in SPELL_GLOW and not off_hand:
+        glow(canvas, at(11.6), SPELL_GLOW[i], WARM_LIGHT)
+
+
+SHIELD_MAX_X = W - 8.6   # the same for a shield, whose rim is wide
 
 
 def draw_shield(canvas, pose, clip, i, seed):
     """A round wooden shield on the far arm, in front of the body: planks, an iron rim and boss."""
-    cx, cy = pose.hand_f[0] + 0.6, pose.hand_f[1] - 2.0
+    cx, cy = min(pose.hand_f[0] + 0.6, SHIELD_MAX_X), pose.hand_f[1] - 2.0
     if pose.lying > 0.5:
         cx, cy = pose.hand_f[0], pose.hand_f[1] + 1.0  # still on the arm, lying across the body
     disc = ellipse(cx, cy, 6.4, 6.8)

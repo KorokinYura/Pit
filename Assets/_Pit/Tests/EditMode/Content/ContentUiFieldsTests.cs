@@ -109,6 +109,7 @@ namespace Pit.Tests.Content
         public void EveryStatType_InShippedStatLines()
         {
             var lines = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).StatLines;
+            var tooltipOnlyPercents = new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic };
 
             Assert.That(lines.Select(line => line.Stat), Is.EquivalentTo(Enum.GetValues(typeof(StatType))));
             foreach (var line in lines)
@@ -119,10 +120,10 @@ namespace Pit.Tests.Content
                 Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
                 bool isRegeneration = line.Stat == StatType.HpRegen || line.Stat == StatType.ManaRegen;
                 Assert.That(line.Format == StatFormat.PerInterval, Is.EqualTo(isRegeneration), line.Stat.ToString());
-                bool isPercent = line.Stat.ToString().EndsWith("Speed") || line.Stat.ToString().EndsWith("Power") || line.Stat == StatType.DamageDealt || line.Stat == StatType.Resistance;
+                bool isPercent = line.Stat.ToString().EndsWith("Speed") || line.Stat.ToString().EndsWith("Power") || tooltipOnlyPercents.Contains(line.Stat);
                 Assert.That(line.Format == StatFormat.Percent, Is.EqualTo(isPercent), line.Stat.ToString());
                 Assert.That(line.Format == StatFormat.Tiles, Is.EqualTo(line.Stat == StatType.ShotRange), line.Stat.ToString());
-                Assert.That(line.IsInTooltipsOnly, Is.EqualTo(line.Stat == StatType.DamageDealt || line.Stat == StatType.Resistance), line.Stat.ToString());
+                Assert.That(line.IsInTooltipsOnly, Is.EqualTo(tooltipOnlyPercents.Contains(line.Stat)), line.Stat.ToString());
             }
         }
 
@@ -152,6 +153,7 @@ namespace Pit.Tests.Content
             Assert.That(words, Is.EquivalentTo(new[]
             {
                 ("bow_shot", "Shoots an arrow"), ("power_shot", "Shoots an arrow"), ("arcane_arrow", "Shoots an arrow"), ("bandit_shot", "Shoots an arrow"),
+                ("serrated_arrow", "Shoots an arrow"), ("hobbling_shot", "Shoots an arrow"), ("frost_arrow", "Shoots an arrow"), ("bursting_arrow", "Shoots an arrow"),
                 ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"), ("holy_bolt", "Shoots a bolt of light"),
             }));
         }
@@ -211,7 +213,7 @@ namespace Pit.Tests.Content
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
             Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
-            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
         }
 
         /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
@@ -394,6 +396,7 @@ namespace Pit.Tests.Content
                 skill.AreaClip = new SpriteClip();
                 skill.ConeClips = Array.Empty<SpriteClip>();
                 skill.IsAreaOnGround = false;
+                skill.Motion = SwingMotion.Strike;
             }
 
             foreach (var location in bare.OfType<LocationAsset>())
@@ -415,6 +418,7 @@ namespace Pit.Tests.Content
                 effect.TickClip = new SpriteClip();
                 effect.Mark = null;
                 effect.MarkClip = new SpriteClip();
+                effect.HolderTint = Color.white;
             }
 
             foreach (var quest in bare.OfType<QuestAsset>())

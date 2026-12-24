@@ -8,7 +8,10 @@ import math
 from dataclasses import dataclass, replace
 
 CLIPS = [("idle", 4), ("walk", 6), ("attack", 5), ("die", 4)]
+# The motions only a character makes (Plan 07 M1): shooting a bow and casting a spell. An enemy's one attack is its own.
+SKILL_CLIPS = [("shoot", 5), ("cast", 6)]
 ATTACK_HIT_FRAME = 2
+HIT_FRAMES = {"attack": ATTACK_HIT_FRAME, "shoot": 2, "cast": 3}
 
 
 @dataclass(frozen=True)
@@ -95,6 +98,35 @@ def attack(i):
     return replace(p, elbow_n=arm[0], hand_n=arm[1])
 
 
+def shoot(i):
+    """Five frames, the bow in the far hand: raised with the string half drawn, drawn to the cheek, let go on the hit frame,
+    lowered, back to rest."""
+    near_elbow, near_hand, far_elbow, far_hand = [
+        ((11.0, 39.0), (19.6, 38.6), (29.0, 38.6), (31.0, 41.4)),   # raised, the string half drawn
+        ((7.4, 35.6), (16.6, 34.6), (30.4, 34.6), (35.4, 34.6)),    # full draw
+        ((7.0, 36.6), (12.2, 31.6), (30.4, 34.6), (35.4, 34.6)),    # let go: the hand springs back
+        ((9.4, 39.0), (13.4, 40.6), (30.6, 36.6), (35.0, 38.0)),    # the bow sinks
+        ((11.8, 40.0), (12.0, 45.4), (29.6, 39.4), (31.4, 44.0)),   # back to rest
+    ][i]
+    p = replace(stand(), elbow_n=near_elbow, hand_n=near_hand, elbow_f=far_elbow, hand_f=far_hand)
+    return p.moved([0, -1, -1, 0, 0][i], 0, "head", "neck", "shoulder_n", "shoulder_f")
+
+
+def cast(i):
+    """Six frames: the near (weapon) hand gathers and lifts, the free far hand is thrown out toward the target on the hit
+    frame, held there, both back to rest."""
+    near_elbow, near_hand, far_elbow, far_hand, lean, sink = [
+        ((11.4, 39.4), (12.4, 43.4), (28.6, 39.6), (25.0, 43.4), 0, 1),    # gather
+        ((8.8, 37.0), (9.4, 34.6), (28.0, 39.0), (23.4, 38.4), -1, 0),     # lift
+        ((7.6, 34.0), (8.8, 30.4), (27.4, 38.6), (22.0, 36.0), -1, 0),     # held up beside the head
+        ((8.2, 33.2), (9.6, 29.4), (31.6, 34.4), (37.0, 32.8), 1, 0),      # hit: the free hand thrown out
+        ((8.6, 34.4), (10.0, 31.4), (31.2, 35.4), (36.2, 34.6), 1, 0),     # held
+        ((11.0, 39.0), (11.0, 42.4), (29.4, 39.4), (31.0, 43.4), 0, 0),    # back to rest
+    ][i]
+    p = replace(stand(), elbow_n=near_elbow, hand_n=near_hand, elbow_f=far_elbow, hand_f=far_hand)
+    return p.moved(lean, sink, "head", "neck", "shoulder_n", "shoulder_f")
+
+
 def die(i):
     """Four frames: knees give, the body tips back, lies on the ground (head to screen left)."""
     if i == 0:
@@ -124,7 +156,7 @@ def _narrow(p, k=0.74, dx=1.8):
     return replace(p, **{n: (20.5 + dx + (getattr(p, n)[0] - 20.5) * k, getattr(p, n)[1]) for n in JOINTS})
 
 
-POSES = {"idle": idle, "walk": walk, "attack": attack, "die": die}
+POSES = {"idle": idle, "walk": walk, "attack": attack, "die": die, "shoot": shoot, "cast": cast}
 
 
 def frames(clips=CLIPS):

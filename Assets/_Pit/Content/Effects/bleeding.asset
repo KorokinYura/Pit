@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3177d6cecb202842ae08a03c209b652, type: 3}
+  m_Name: bleeding
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
+  DisplayName: Bleeding
+  Description: An open wound that takes health every second.
+  Icon: {fileID: 21300000, guid: d0a77005b0a0c2540b35a264f35c13ab, type: 3}
+  TickClip:
+    Frames:
+    - {fileID: 8344740937980804128, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 827361036592994766, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: -3536089490519222457, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 2671467913873401697, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 6788983659311853594, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 1208806727567380673, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: -8432827958941951139, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 8026910953656229478, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 5162224718545878785, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: -4320957621052708679, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: -3355670134043404526, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 2288387610194978877, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: 119827774, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: -1868614552, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: -1358849631, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    - {fileID: -949425085, guid: 06151f704913b18499e0f20bfced09d8, type: 3}
+    FramesPerSecond: 20
+  Mark: {fileID: 0}
+  MarkClip:
+    Frames: []
+    FramesPerSecond: 8
+  IsDebuff: 1
+  DurationTicks: 60
+  Modifiers: []
+  HitAttackPercent: 40
+  HitMagicAttackPercent: 0
+  HitIntervalTicks: 10
+  ExclusiveGroup: 
+  IsTaunt: 0
+  IsStun: 0

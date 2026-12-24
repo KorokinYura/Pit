@@ -331,6 +331,28 @@ namespace Pit.Tests.Support
             SortedSpriteMaterial = new SortedSpriteMaterial(Config, Destroyer);
         }
 
+        /// <summary>
+        /// A look that shoots and casts: the fallback's clips and tint with a clip of its own for each, both of another length
+        /// and hit frame than its strike's.
+        /// </summary>
+        public BodyLook CreateShootingLook()
+        {
+            var look = Config.FallbackLook;
+            return new BodyLook
+            {
+                Idle = look.Idle,
+                Walk = look.Walk,
+                Attack = look.Attack,
+                AttackHitFrame = look.AttackHitFrame,
+                Die = look.Die,
+                Shoot = CreateClip(5),
+                ShootHitFrame = 3,
+                Cast = CreateClip(6),
+                CastHitFrame = 4,
+                Tint = look.Tint,
+            };
+        }
+
         public PresentationScene Scene { get; }
 
         public PresentationConfig Config { get; }

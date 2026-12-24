@@ -118,6 +118,7 @@ namespace Pit.Sim.Content
                 _effects.RejectBadTaunts(definitions);
                 _skills.RejectBadToggles(definitions);
                 _effects.RejectDebuffsOnFriends(definitions);
+                _effects.RejectBuffsWithHits(definitions);
                 _skills.RejectBadFixedSkills(definitions);
                 _skills.RejectBadUpgrades(definitions, ids);
                 _skills.RejectRaiseBelowLearning(definitions);

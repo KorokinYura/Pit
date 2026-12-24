@@ -17,7 +17,7 @@ namespace Pit.Presentation.Hits
     /// hit: a star and blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at
     /// its feet, all the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
     /// (<see cref="UnitView.Trail"/>) at its own feet, as it faces, one for all it hit in the tick, but none for a
-    /// projectile's hit: no swing landed it. An area that landed, also one that hurt nobody: its skill's clip in its middle
+    /// projectile's hit, which no swing landed, nor for a hit of one drawn as it shoots or casts. An area that landed, also one that hurt nobody: its skill's clip in its middle
     /// on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a cone's for the way it points on the screen
     /// (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that landed it, so that attacker has no other. A
     /// crit has its own star and blood, and one crit makes the whole trail a crit's. A hit of a damage over time: only its
@@ -211,7 +211,8 @@ namespace Pit.Presentation.Hits
 
             foreach (var (attacker, isCritical) in _swings)
             {
-                if (_units.TryGetDrawn(attacker, out var view) && TrailOf(view.Trail, isCritical) is { } clip)
+                // Drawn as a shot or a cast, no weapon is swung.
+                if (_units.TryGetDrawn(attacker, out var view) && view.Clip != UnitClip.Shoot && view.Clip != UnitClip.Cast && TrailOf(view.Trail, isCritical) is { } clip)
                 {
                     ShowLight(clip, view.Position, _facing.IsMirrored(view.Facing), LightStep, now);
                 }

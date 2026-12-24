@@ -14,21 +14,25 @@ namespace Pit.Presentation.Roster
         /// <summary>A toggle's: it lasts while its toggle works (ActiveEffect.Endless).</summary>
         public readonly bool IsEndless;
 
-        /// <summary>Its strength on the unit: a percent of its asset's modifiers and damage over time (ActiveEffect.PowerPercent).</summary>
+        /// <summary>Its strength on the unit: a percent of its asset's modifiers (ActiveEffect.PowerPercent).</summary>
         public readonly int PowerPercent;
 
-        public RosterEffect(ContentId id, bool isDebuff, int secondsLeft, int powerPercent, bool isEndless)
+        /// <summary>What each hit of its damage over time takes (ActiveEffect.HitDamage); 0 without one.</summary>
+        public readonly int HitDamage;
+
+        public RosterEffect(ContentId id, bool isDebuff, int secondsLeft, int powerPercent, int hitDamage, bool isEndless)
         {
             Id = id;
             IsDebuff = isDebuff;
             SecondsLeft = secondsLeft;
             PowerPercent = powerPercent;
+            HitDamage = hitDamage;
             IsEndless = isEndless;
         }
 
         public bool Equals(RosterEffect other)
         {
-            return Id == other.Id && IsDebuff == other.IsDebuff && SecondsLeft == other.SecondsLeft && PowerPercent == other.PowerPercent && IsEndless == other.IsEndless;
+            return Id == other.Id && IsDebuff == other.IsDebuff && SecondsLeft == other.SecondsLeft && PowerPercent == other.PowerPercent && HitDamage == other.HitDamage && IsEndless == other.IsEndless;
         }
 
         public override bool Equals(object? obj)
@@ -38,7 +42,7 @@ namespace Pit.Presentation.Roster
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, IsDebuff, SecondsLeft, PowerPercent, IsEndless);
+            return HashCode.Combine(Id, IsDebuff, SecondsLeft, PowerPercent, HitDamage, IsEndless);
         }
     }
 }

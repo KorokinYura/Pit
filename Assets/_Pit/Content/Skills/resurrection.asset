@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: Calls a dead member of the group back to life where the body lies.
   Icon: {fileID: 21300000, guid: 24a8866a69d4b8e478192e39a8763bab, type: 3}
   Category: 30
+  Motion: 20
   Target: 60
   Range: 5
   CooldownTicks: 600

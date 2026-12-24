@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: A weak spell that costs no mana, for while nobody needs healing.
   Icon: {fileID: 21300000, guid: db7a151c987d84542bcef037d8965551, type: 3}
   Category: 20
+  Motion: 20
   Target: 10
   Range: 5
   CooldownTicks: 15

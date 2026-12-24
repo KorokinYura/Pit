@@ -192,7 +192,7 @@ namespace Pit.UI.Skills
             }
         }
 
-        /// <summary>The class's skills not known yet, then the known ones below their maximum level, each in its order.</summary>
+        /// <summary>The class's skills not known yet, then the known ones below their maximum level, each in the snapshot's order.</summary>
         private void DrawRows(SkillsSnapshot skills)
         {
             _rowCount = 0;

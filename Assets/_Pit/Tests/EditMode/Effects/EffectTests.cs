@@ -38,6 +38,35 @@ namespace Pit.Tests.Effects
             Assert.That(rules.CalculateLandChancePermille(500, 100), Is.EqualTo(250));
         }
 
+        /// <summary>The percents of both attacks together, then the power, rounded down once at the end.</summary>
+        [TestCase(15, 40, 0, 0, 100, 6)]
+        [TestCase(15, 40, 0, 0, 120, 7)]
+        [TestCase(100, 0, 8, 50, 100, 4)]
+        [TestCase(15, 30, 9, 50, 100, 9)]
+        [TestCase(16, 0, 16, 0, 100, 0)]
+        public void HitDamage_PercentsOfBothAttacks_ThenPower(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent, int expected)
+        {
+            Assert.That(new TestConfig().CreateEffectRules().CalculateHitDamage(attack, attackPercent, magicAttack, magicPercent, powerPercent), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void HitDamage_TinyAttack_AtLeastOne()
+        {
+            var rules = new TestConfig().CreateEffectRules();
+
+            Assert.That(rules.CalculateHitDamage(1, 40, 0, 0, 100), Is.EqualTo(1));
+            Assert.That(rules.CalculateHitDamage(0, 0, 0, 40, 100), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void HitDamage_HugeAttack_NoOverflow()
+        {
+            var rules = new TestConfig().CreateEffectRules();
+
+            Assert.That(rules.CalculateHitDamage(1_000_000_000, 40, 1_000_000_000, 40, 200), Is.EqualTo(1_600_000_000));
+            Assert.That(rules.CalculateHitDamage(int.MaxValue, 200, int.MaxValue, 200, 200), Is.EqualTo(int.MaxValue), "no more than a health holds");
+        }
+
         [TestCase(0u, 10, true)]
         [TestCase(9u, 10, false)]
         [TestCase(10u, 10, true)]
@@ -171,7 +200,7 @@ namespace Pit.Tests.Effects
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = 3, RemainingTicks = 50 });
 
             sim.Tick(9);
             Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(100));
@@ -254,6 +283,42 @@ namespace Pit.Tests.Effects
             Assert.That(rules.ScaleByPower(3, 125), Is.EqualTo(3));
         }
 
+        /// <summary>The rat king's poison as it ships: its bite's effect takes from its 16 attack what it always did.</summary>
+        [Test]
+        public void RatKingPoison_SameDamageAsBefore()
+        {
+            var content = new ShippedContent().Create();
+            int attack = content.Enemies.Find(enemy => enemy.Key == "rat_king").Stats.Attack;
+            using var sim = new SimTestWorld(content);
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, Poison, 1000, attack: attack);
+
+            var hits = HitsWithin(sim, target, 70);
+
+            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { 8, 8 }));
+        }
+
+        /// <summary>
+        /// Applications of one level and strength in the same tick land by their attacks whatever order their requests were
+        /// made in, so the damage left is the same one.
+        /// </summary>
+        [Test]
+        public void SameTick_OtherAttacks_SameDamageLeft([Values] bool isMagic, [Values] bool reverse)
+        {
+            var content = new TestContent().Create();
+            content.Effects.Find(effect => effect.Key == Poison).HitMagicAttackPercent = 30;
+            using var sim = new SimTestWorld(content);
+            var target = CreateTarget(sim);
+            foreach (int more in reverse ? new[] { 10, 0 } : new[] { 0, 10 })
+            {
+                RequestEffect(sim, target, Poison, 1000, attack: isMagic ? 10 : 10 + more, magicAttack: isMagic ? 10 + more : 10);
+            }
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single().HitDamage, Is.EqualTo(9), "30% of 10 and of 20");
+        }
+
         /// <summary>A debuff's damage over time scales with its power too: poison's 3 at 200% hits for 6.</summary>
         [Test]
         public void Debuff_PowerScalesDamageOverTime()
@@ -268,6 +333,48 @@ namespace Pit.Tests.Effects
             sim.Tick(10);
 
             Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(94));
+        }
+
+        /// <summary>The stronger damage over time stays, poison's as bleeding's (BleedingTests): 30% of 10 is 3, of 20 it is 6.</summary>
+        [Test]
+        public void Poison_StrongerOfLowerLevel_Replaces()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, Poison, 1000, level: 2, attack: 10);
+            sim.Tick();
+
+            RequestEffect(sim, target, Poison, 1000, level: 1, attack: 20);
+            sim.Tick();
+
+            var held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
+            Assert.That((held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((1, 6, 50)));
+        }
+
+        /// <summary>
+        /// Only damage over time is compared by its damage (BleedingTests): a debuff without it goes by its level, however
+        /// hard its source hits.
+        /// </summary>
+        [Test]
+        public void DebuffWithoutDamage_GoesByLevel()
+        {
+            const string slow = "slow_fx";
+            var content = new TestContent().Create();
+            content.Effects.Add(new EffectDefinition { Key = slow, IsDebuff = true, DurationTicks = 50 });
+            using var sim = new SimTestWorld(content);
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, slow, 1000, level: 2);
+            sim.Tick();
+
+            RequestEffect(sim, target, slow, 1000, level: 1, attack: 1000);
+            sim.Tick();
+            var held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
+            Assert.That((held.Level, held.RemainingTicks), Is.EqualTo((2, 49)), "a lower level is refused");
+
+            RequestEffect(sim, target, slow, 1000, level: 3, attack: 1);
+            sim.Tick();
+            held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
+            Assert.That((held.Level, held.RemainingTicks), Is.EqualTo((3, 50)), "a higher one replaces");
         }
 
         /// <summary>
@@ -339,7 +446,7 @@ namespace Pit.Tests.Effects
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = 3, RemainingTicks = 50 });
             sim.EntityManager.SetComponentEnabled<Dead>(target, true);
 
             sim.Tick(20);
@@ -430,7 +537,7 @@ namespace Pit.Tests.Effects
         /// </summary>
         private void AddPoison(SimTestWorld sim, Entity target, Entity source)
         {
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, Source = source, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = 3, Source = source, RemainingTicks = 50 });
             sim.EntityManager.SetComponentData(target, new LastDamagedBy { Source = source });
         }
 
@@ -516,18 +623,18 @@ namespace Pit.Tests.Effects
             return target;
         }
 
-        private void RequestEffect(SimTestWorld sim, Entity target, string effectKey, int chancePermille, Entity source = default, int level = 1, int powerPercent = 100)
+        private void RequestEffect(SimTestWorld sim, Entity target, string effectKey, int chancePermille, Entity source = default, int level = 1, int powerPercent = 100, int attack = 10, int magicAttack = 0)
         {
             var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent });
+            sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent, Attack = attack, MagicAttack = magicAttack });
         }
 
-        /// <summary>The test content with a poison that takes 8 every 30 ticks for 60.</summary>
+        /// <summary>The test content with a poison that takes 80% of attack every 30 ticks for 60.</summary>
         private ContentDefinitions SlowPoison()
         {
             var content = new TestContent().Create();
             var poison = content.Effects.Find(effect => effect.Key == Poison);
-            (poison.DamagePerHit, poison.HitIntervalTicks, poison.DurationTicks) = (8, 30, 60);
+            (poison.HitAttackPercent, poison.HitIntervalTicks, poison.DurationTicks) = (80, 30, 60);
             return content;
         }
 

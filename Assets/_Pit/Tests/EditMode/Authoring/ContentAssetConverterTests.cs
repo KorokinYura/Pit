@@ -300,14 +300,16 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSkills_KeepTheirKind()
         {
+            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind" };
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
-                // A skill whose only damage part is magic is a magic skill (Plan 06 M2 Task 4), and so is one that raises the dead
-                // or heals by magic attack (Plan 06 M7), and the mage's push, which deals nothing (M8); every other shipped one is physical.
-                bool isMagic = (skill.MagicDamagePercent > 0 && skill.DamagePercent == 0) || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || skill.name == "force_wave";
+                // A skill with a magic damage part is a magic skill (Plan 06 M2 Task 4), the arcane archer's shots with both parts
+                // too (Plan 07 M1), and so is one that raises the dead or heals by magic attack (Plan 06 M7), and those listed,
+                // which deal nothing themselves: the mage's push (M8) and the arcane archer's own; every other shipped one is physical.
+                bool isMagic = skill.MagicDamagePercent > 0 || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || harmless.Contains(skill.name);
                 Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;
             }
@@ -330,7 +332,7 @@ namespace Pit.Tests.Authoring
             Assert.That(count, Is.GreaterThan(0));
         }
 
-        /// <summary>The shipped skills are all Physical (0, the default), so they cannot prove the rename keeps old data; this one is Magic under the old key.</summary>
+        /// <summary>The shipped skills are all written with the new key, so they cannot prove the rename keeps old data; this one is Magic (not the default) under the old key.</summary>
         [Test]
         public void SkillAsset_OldDamageKindKey_LoadsAsKind()
         {
@@ -394,11 +396,11 @@ namespace Pit.Tests.Authoring
         public void Convert_DamageOverTime()
         {
             var poison = Create<EffectAsset>("poison");
-            (poison.DurationTicks, poison.DamagePerHit, poison.HitIntervalTicks) = (60, 8, 30);
+            (poison.DurationTicks, poison.HitAttackPercent, poison.HitMagicAttackPercent, poison.HitIntervalTicks) = (60, 50, 20, 30);
 
             var effect = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { poison }).Effects[0];
 
-            Assert.That((effect.DurationTicks, effect.DamagePerHit, effect.HitIntervalTicks), Is.EqualTo((60, 8, 30)));
+            Assert.That((effect.DurationTicks, effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks), Is.EqualTo((60, 50, 20, 30)));
         }
 
         [Test]

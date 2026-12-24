@@ -255,6 +255,9 @@ namespace Pit.Presentation
         /// <summary>Whether the clip of the skill's area lies on the ground, under the units (<see cref="SkillAsset.IsAreaOnGround"/>); false for an unknown id.</summary>
         public bool IsAreaOnGround(ContentId id) => _skills.TryGetValue(id, out var skill) && skill.IsAreaOnGround;
 
+        /// <summary>How a character that uses the skill moves (<see cref="SkillAsset.Motion"/>); a strike for an unknown id.</summary>
+        public SwingMotion Motion(ContentId id) => _skills.TryGetValue(id, out var skill) ? skill.Motion : SwingMotion.Strike;
+
         /// <summary>
         /// The clip a cone of the skill plays that points this way; null as for <see cref="AreaClip"/>, and for a skill with
         /// clips for some of the ways only.
@@ -285,6 +288,9 @@ namespace Pit.Presentation
 
         /// <summary>Whether it is a stun, whose sign shows before every other; false for an unknown id.</summary>
         public bool IsStun(ContentId id) => _effects.TryGetValue(id, out var effect) && effect.IsStun;
+
+        /// <summary>What the colors of whoever holds the effect are multiplied by (<see cref="EffectAsset.HolderTint"/>); white, none, for an unknown id.</summary>
+        public Color HolderTint(ContentId id) => _effects.TryGetValue(id, out var effect) ? effect.HolderTint : Color.white;
 
         /// <summary>The item's display name; without one its key, for an unknown id the id, with one warning per item id.</summary>
         public string ItemName(ContentId id)

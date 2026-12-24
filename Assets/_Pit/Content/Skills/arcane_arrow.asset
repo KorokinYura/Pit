@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: arcane_arrow
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Arcane arrow
-  Description: A shot of pure magic at one enemy.
+  Description: An arrow charged with magic at one enemy.
   Icon: {fileID: 21300000, guid: 3007b12128a064146bb7c47e652191d2, type: 3}
   Category: 20
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 80
   ManaCost: 10
-  DamagePercent: 0
-  MagicDamagePercent: 300
+  DamagePercent: 200
+  MagicDamagePercent: 150
   Kind: 10
   ImpactTicks: 4
   ProjectileSpeed: 12
@@ -39,7 +40,7 @@ MonoBehaviour:
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
-  Weapons: 128
+  Weapons: 192
   Armors: 0
   Raises:
   - Level: 4
@@ -48,8 +49,8 @@ MonoBehaviour:
     CooldownTicks: 80
     ManaCost: 10
     ManaDrain: 0
-    DamagePercent: 0
-    MagicDamagePercent: 330
+    DamagePercent: 220
+    MagicDamagePercent: 165
     HealPercent: 0
     HealAmount: 0
     ManaPercent: 0
@@ -61,8 +62,8 @@ MonoBehaviour:
     CooldownTicks: 80
     ManaCost: 10
     ManaDrain: 0
-    DamagePercent: 0
-    MagicDamagePercent: 360
+    DamagePercent: 240
+    MagicDamagePercent: 180
     HealPercent: 0
     HealAmount: 0
     ManaPercent: 0

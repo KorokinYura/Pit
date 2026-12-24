@@ -17,7 +17,7 @@ namespace Pit.Presentation.Units
     /// the unit views' set: no longer a unit's view (not in <see cref="UnitViews.Visible"/>, so it can't be picked), it
     /// plays die where the unit fell, its health bar and shadow hidden, lies
     /// <see cref="PresentationConfig.CorpseSeconds"/>, fades over <see cref="PresentationConfig.CorpseFadeSeconds"/> and
-    /// goes back to the pool whole (its tint, material and shadow back). A recoil ends as the unit falls.
+    /// goes back to the pool whole (its tint, material and shadow back). A recoil and the tint of a held effect end as the unit falls.
     /// An enemy draws no gear, so nothing here touches <see cref="UnitLayers"/>.
     /// A corpse reads nothing from the world; a death in a tick no frame saw leaves none, and a change of the watched
     /// location releases every corpse. Reads the world only: the death events, through a read-only query, and each

@@ -75,6 +75,7 @@ namespace Pit.Sim.Stats
                 ShotRange = Apply(baseStats.ShotRange, flat.ShotRange, percent.ShotRange, 0),
                 DamageDealt = Apply(baseStats.DamageDealt, flat.DamageDealt, percent.DamageDealt, MinDamageDealt),
                 Resistance = math.min(MaxResistance, Apply(baseStats.Resistance, flat.Resistance, percent.Resistance, 0)),
+                ShotMagic = Apply(baseStats.ShotMagic, flat.ShotMagic, percent.ShotMagic, 0),
             };
         }
 

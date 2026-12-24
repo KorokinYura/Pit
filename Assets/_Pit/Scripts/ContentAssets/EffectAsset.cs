@@ -21,6 +21,9 @@ namespace Pit.ContentAssets
         public Sprite? Mark;
         [Tooltip("A sign that moves, in place of a still one: loops over the head as long as the effect is held, placed and chosen as Mark is. An effect has one of the two at most. Empty: none. Presentation only.")]
         public SpriteClip MarkClip = new SpriteClip();
+        [Tooltip("Multiplies the colors of the body and gear of every unit that holds the effect; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one); a stun's has no precedence. A channel above 1 brightens, so that a tint need not darken. White: none. Presentation only.")]
+        [ColorUsage(false, true)]
+        public Color HolderTint = Color.white;
         [Header("Rules")]
         public bool IsDebuff;
         [Min(0)]
@@ -28,10 +31,13 @@ namespace Pit.ContentAssets
         public int DurationTicks = 1;
         public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
         [Min(0)]
-        [Tooltip("Damage over time: health each hit takes, past defense. 0: none.")]
-        public int DamagePerHit;
+        [Tooltip("Damage over time: percent of its source's physical attack each hit takes, past defense. The attack is the one the effect landed with. 0: none. Only on a debuff.")]
+        public int HitAttackPercent;
+        [Min(0)]
+        [Tooltip("The same of its source's magic attack; a hit takes both parts. Only on a debuff.")]
+        public int HitMagicAttackPercent;
         [Min(1)]
-        [Tooltip("Ticks between two hits of the damage over time, counted by the game's clock, the same for everyone. The duration must be a multiple of it, so every application makes the same number of hits. Read only with DamagePerHit.")]
+        [Tooltip("Ticks between two hits of the damage over time, counted by the game's clock, the same for everyone. The duration must be a multiple of it, so every application makes the same number of hits. Read only with one of the two percents.")]
         public int HitIntervalTicks = 10;
         [Tooltip("The exclusive group of a buff: of a group, a unit holds one effect at a time, and a new one replaces it only at a higher level, or at an equal level when it lasts at least as long as the time left on the held one. Empty: none (the effect is still exclusive with itself). Never on a debuff.")]
         public string ExclusiveGroup = "";

@@ -1,17 +1,17 @@
 # Classes
 
-The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first versions of the archer, the elemental mage and the healer: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
+The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first versions of the elemental mage and the healer: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
 
 ## Shared rules
 
 - **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
 - **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so the healer's Heal and Resurrection lose the wand they need today, and a wand only makes the heal stronger through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
-- **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Planned). **[Yura, 2026-12-24]**
+- **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Shooting and casting). **[Yura, 2026-12-24; built, Plan 07 M1]**
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. Opening classes step by step can be decided with Plan 09. **[Yura, 2026-12-24]**
 - **New items**, only what the classes lack, all sold in the general store: a one-handed axe, a two-handed sword, a spear, a two-handed staff and a plain heavy body armor. **[builder]** All of the starting rank, since the shaman and the Guardian start with theirs. No magic bow of the starting rank: the lowest one, the shipped `rune_bow`, is a rank higher. **[Yura, 2026-12-24]**
 - **Keys.** **[builder]** Shipped class and skill keys never change. New class keys: `arcane_archer`, `shaman`, `runekeeper`, `guardian`.
-- A character that already knows a skill its class no longer teaches keeps it. **[Yura, 2026-12-24]** (Arcane arrow of an archer, the taunt of a warrior.)
+- A character that already knows a skill its class no longer teaches keeps it. **[Yura, 2026-12-24]** (Arcane arrow of an archer, the taunt of a warrior.) **[builder; built]** It keeps it on its bar, sees it in the skills window after its class's skills and can still raise it. This holds for a learned skill only: a save leaves out the skills the class gives at the hire, so one that a class later drops from its hire skills is lost with the next load, unless the save is migrated. A skill its class now gives at the hire it knows after the load, but its bar stays as it was.
 
 ## The classes
 
@@ -19,22 +19,22 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 
 ### Archer (`archer`)
 
-Physical; a physical bow; light armor; a starter class.
+Physical; a physical bow; light armor; a starter class. **Built** (Plan 07 M1), with all it knows and learns below; it was a first version in Plan 06.
 
-- From the hire: Power shot (built) and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk).
+- From the hire: Power shot and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk, not its attacks), both looped on a new archer's bar.
 - Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
-- Learned, passive: Eagle eye and Bursting shot (built), **Light step** (`light_step`: all three crit chances, in light armor).
+- Learned, passive: Eagle eye, Bursting shot and **Light step** (`light_step`: all three crit chances, in light armor).
 - **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its shots need a physical bow, as Power shot does; Hunter's zeal needs none. The arrows of the rain fall from above: they need no clear line, and Eagle eye, which lengthens shots, does not lengthen it.
 
 ### Arcane archer (`arcane_archer`, the planned magic archer)
 
-Hybrid; any bow, best a magic one; light armor.
+Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (Plan 07 M1), with all it knows and learns below.
 
 - **It starts with the plain Short bow**; a magic bow comes later. **[Yura, 2026-12-24]** So its skills work with any bow, and a magic bow makes them stronger through its magic attack. Otherwise a new one could use no skill until it buys a magic bow. This replaces "with a magic bow only" for Arcane arrow.
-- From the hire: Arcane arrow (built, moves here from the archer; now counts from both attacks) and **Frost arrow** (`frost_arrow`: both attacks, slows its target's walk and attacks).
-- Learned, active: **Enchanted arrows** (`enchanted_arrows`: a toggle; while it works a basic shot also carries a share of the magic attack; drains mana as the warrior's stances do), **Bursting arrow** (`bursting_arrow`: both attacks, bursts on everyone in a circle).
-- Learned, passive: Eagle eye (built, shared with the archer), **Arcane string** (`arcane_string`: more magic attack with any bow in hand), **Clear mind** (`clear_mind`: more mana in light armor).
-- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its arrows are magic skills: they use the magic crit and the cast speed. Enchanted arrows fly the plain arrow; the buff's icon and the numbers tell. Hobbling shot's slow and Frost arrow's are two effects, so on one target they add up, down to the floor every slow has (`MinSpeedPercent`). An archer that already learned Arcane arrow gets the new one, with any bow.
+- From the hire: Arcane arrow (the archer's until Plan 07; counts from both attacks) and **Frost arrow** (`frost_arrow`: both attacks, slows its target's walk and attacks), both looped on a new arcane archer's bar.
+- Learned, active: **Enchanted arrows** (`enchanted_arrows`: a toggle for any bow; while it works a basic shot also carries a share of the magic attack; drains mana as the warrior's stances do), **Bursting arrow** (`bursting_arrow`: both attacks, bursts on everyone in a circle).
+- Learned, passive: Eagle eye (shared with the archer), **Arcane string** (`arcane_string`: more magic attack with any bow in hand), **Clear mind** (`clear_mind`: more mana in light armor).
+- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its arrows are magic skills: they use the magic crit and the cast speed. Enchanted arrows fly the plain arrow; the buff's icon and the numbers tell. Hobbling shot's slow and Frost arrow's are two effects, so on one target they add up, down to the floor every slow has (`MinSpeedPercent`). An archer that already learned Arcane arrow has the new one, with any bow.
 
 ### Elemental mage (`elemental_mage`)
 

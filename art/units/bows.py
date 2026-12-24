@@ -1,4 +1,5 @@
-"""Bows (Plan 06 M5): one drawing for the characters' gear sheets and for the bandit archer.
+"""Bows (Plan 06 M5): one drawing for the characters' gear sheets and for the bandit archer. A character too holds the bow in
+the far hand, in every clip (Plan 07 M1), so the near hand can draw the string.
 
 A bow is held at its grip; "up" runs along its upper limb, "forward" is where it shoots, so the string hangs on the
 other side. The string is a bare light line with no outline: outlined, it would be as thick as a limb.
@@ -7,7 +8,7 @@ import math
 
 import numpy as np
 
-from draw import Material, capsule
+from draw import Material, capsule, ellipse, polygon
 
 YEW = Material((186, 138, 84), (150, 104, 60), (114, 76, 44), (78, 50, 30), grain=0.10)
 WRAP = Material((120, 80, 48), (92, 60, 36), (68, 44, 26), (46, 30, 18), grain=0.0)
@@ -31,18 +32,21 @@ BOWS = {
     "rune_bow": Bow(12.8, 7.4, 1.9, DUSKWOOD, SILVER, MOONLIGHT, is_runic=True),
 }
 
-# The bow's upper limb per frame in the main hand (degrees: 0 points up, 90 to screen right). The rig's strike moves
-# the hand; the bow stays upright in it, so on the hit frame it is thrust out toward the target.
-MAIN_ANGLE = {
-    "idle": [-8, -8, -8, -8],
-    "walk": [-8 + 6 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
-    "attack": [4, 6, 4, 14, -8],
-    "die": [-10, 96, 90, 90],
+# The bow's upper limb per frame in the far hand (degrees: 0 points up, 90 to screen right).
+ANGLE = {
+    "idle": [10, 10, 10, 10],
+    "walk": [10 - 4 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
+    "attack": [10, 10, 14, 14, 10],
+    "die": [16, 96, 90, 90],
+    "shoot": [24, 0, 0, 10, 10],
+    "cast": [30, 60, 62, 8, 8, 10],   # across the chest while the hand gathers, so it leaves the face free
 }
-# How far the grip sits from the fist's center in some frames, so the string and the limbs stay inside the frame:
-# drawn back beside the head, and lying on the ground.
-GRIP_SHIFT = {("attack", 0): (2.6, 0), ("attack", 1): (2.6, 0), ("die", 0): (0.8, 0), ("die", 1): (4.0, -1.0),
-              ("die", 2): (1.9, -1.8), ("die", 3): (1.9, -1.8)}
+# How far the grip of a bow on the ground sits from the near fist's center, so the string and the limbs stay inside the frame.
+LYING_SHIFT = {1: (4.0, -1.0), 2: (1.9, -1.8), 3: (1.9, -1.8)}
+# The frames of a shot in which the near hand holds the string, and how much deeper the limbs curve in them.
+BEND = {0: 0.6, 1: 1.8}
+ARROW = 20.5   # the arrow's length on the string: a little shorter than in flight, so its head stays in the frame
+SHAFT, STEEL = (176, 132, 82), (214, 220, 226)
 
 
 def axes(deg):
@@ -99,7 +103,29 @@ def line(points, canvas):
     return m
 
 
+def draw_arrow(canvas, nock, deg):
+    """The arrow on the string, its end at the drawing hand."""
+    _, (fx, fy) = axes(deg)
+    at = lambda t, s=0.0: (nock[0] + fx * t - fy * s, nock[1] + fy * t + fx * s)
+    canvas.rgba[line([at(0.0), at(ARROW - 2)], canvas)] = (*SHAFT, 255)
+    canvas.rgba[polygon([at(ARROW), at(ARROW - 3.2, -1.5), at(ARROW - 3.2, 1.5)])] = (*STEEL, 255)
+
+
+def draw_lying(canvas, pose, i, seed, key):
+    """The bow of a fallen archer, under the near hand."""
+    dx, dy = LYING_SHIFT[i]
+    draw_bow(canvas, (pose.hand_n[0] + dx, pose.hand_n[1] + 0.4 + dy), ANGLE["die"][i], seed, key)
+
+
 def draw_held(canvas, pose, clip, i, seed, key):
-    """The bow in a character's main hand, through the rig's shared clips."""
-    dx, dy = GRIP_SHIFT.get((clip, i), (0, 0))
-    draw_bow(canvas, (pose.hand_n[0] + dx, pose.hand_n[1] + 0.4 + dy), MAIN_ANGLE[clip][i], seed, key)
+    """The bow in a character's far hand, through the rig's clips; while the near hand holds the string, the arrow lies on
+    it. The fist on the grip is left open, so the hand or the glove under this layer closes over the bow."""
+    if pose.lying > 0.0:
+        draw_lying(canvas, pose, i, seed, key)
+        return
+    grip, deg = (pose.hand_f[0], pose.hand_f[1] + 0.4), ANGLE[clip][i]
+    bend = BEND.get(i) if clip == "shoot" else None
+    draw_bow(canvas, grip, deg, seed, key, pull=pose.hand_n if bend else None, bend=bend or 0.0)
+    if bend:
+        draw_arrow(canvas, pose.hand_n, deg)
+    canvas.cut(ellipse(grip[0] - 0.4, grip[1], 1.9, 1.7))

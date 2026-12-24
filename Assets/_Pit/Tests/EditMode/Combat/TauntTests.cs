@@ -364,7 +364,7 @@ namespace Pit.Tests.Combat
             using var sim = NewTauntSim();
             var tank = Hire(sim, Arena, ("tank", Center)).Single();
             var rat = Rats(sim, At(0f, 3.5f)).Single();
-            sim.EntityManager.GetBuffer<ActiveEffect>(tank).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, Source = rat, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(tank).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = rat, RemainingTicks = 50 });
             Use(sim, tank, Taunt, rat);
             sim.Tick();
 

@@ -157,11 +157,11 @@ namespace Pit.Tests.Integration
 
         /// <summary>
         /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an
-        /// effect's level, strength, source (whom a taunted enemy attacks, M7) and landing tick, a stun, a push and a charge (M8),
+        /// effect's level, strength, damage of a hit, source (whom a taunted enemy attacks, M7) and landing tick, a stun, a push and a charge (M8),
         /// a swing's level, and its direction, hits left, extra area and aim (M6).
         /// </summary>
         [Test]
-        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerSourceAndLanding_Stun_Push_Charge_SwingLevelDirectionHitsAreaAndAim()
+        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerHitSourceAndLanding_Stun_Push_Charge_SwingLevelDirectionHitsAreaAndAim()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -176,6 +176,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "toggle asleep", () => entities.GetBuffer<ActiveToggle>(hero).ElementAt(0).IsAsleep = true);
             AssertChangesHash(sim, "effect level", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Level = 2));
             AssertChangesHash(sim, "effect power", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.PowerPercent = 150));
+            AssertChangesHash(sim, "effect hit damage", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.HitDamage = 3));
             AssertChangesHash(sim, "effect source", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Source = other));
             AssertChangesHash(sim, "effect's landing", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.AppliedTick = 1));
             AssertChangesHash(sim, "stunned", () => entities.SetComponentEnabled<Stunned>(hero, true));

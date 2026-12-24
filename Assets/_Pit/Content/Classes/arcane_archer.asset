@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de68149687796c94ca5ca64405685419, type: 3}
+  m_Name: arcane_archer
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ClassAsset
+  DisplayName: Arcane archer
+  Icon: {fileID: 21300000, guid: 1edabe6b18e4b3f43b761fc9448bea4c, type: 3}
+  IsStarter: 0
+  BaseStats:
+    MaxHp: 75
+    Attack: 11
+    Defense: 2
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 50
+    BasicCritPower: 200
+    PhysicalCritChance: 50
+    PhysicalCritPower: 200
+    MagicCritChance: 50
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 14
+    MagicDefense: 0
+    MaxMana: 110
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+  GrowthPerLevel:
+    MaxHp: 7
+    Attack: 1
+    Defense: 1
+    DebuffResist: 0
+    AttackSpeed: 0
+    MoveSpeed: 0
+    BasicCritChance: 0
+    BasicCritPower: 0
+    PhysicalCritChance: 0
+    PhysicalCritPower: 0
+    MagicCritChance: 0
+    MagicCritPower: 0
+    CastSpeed: 0
+    MagicAttack: 2
+    MagicDefense: 0
+    MaxMana: 5
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+  BodyRadius: 0.3
+  Look:
+    Idle:
+      Frames:
+      - {fileID: -1396468760, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1397312736, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1519443969, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1524265153, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 4
+    Walk:
+      Frames:
+      - {fileID: 1041517830, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1201600162, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1441803965, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 641280153, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -760679289, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1571916438, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
+    Attack:
+      Frames:
+      - {fileID: 780766539, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 474327829, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1355612569, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1612171706, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -825537039, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: -1366632801, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -492928212, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1004867683, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1441826487, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 8
+    Shoot:
+      Frames:
+      - {fileID: -2085138338, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -94709620, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -68562835, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1206811277, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1148287107, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
+    Cast:
+      Frames:
+      - {fileID: -168154463, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1669875133, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1642157952, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1009698453, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1208826921, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -239094450, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
+    AttackHitFrame: 2
+    ShootHitFrame: 2
+    CastHitFrame: 3
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+  BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
+  Skills:
+  - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
+  - {fileID: 11400000, guid: ae153047bb8dc6145a21e37d9168c536, type: 2}
+  - {fileID: 11400000, guid: 3d92f5b84e1a47c0b9a68e2f07d51c36, type: 2}
+  Learnable:
+  - Skill: {fileID: 11400000, guid: e6780b1dc35f4a92880d9f4ab7c21e53, type: 2}
+    Level: 2
+    GoldCost: 400
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 9a9b2d296c861b945acff8472f64b6c2, type: 2}
+    Level: 3
+    GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 6b85fdf68826409386488d46233192b6, type: 2}
+    Level: 3
+    GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 5b0fd3a7296e4c1893e7a2c4f8106bd5, type: 2}
+    Level: 4
+    GoldCost: 400
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 94c7e21a0fd84b36ae5519bc6d3f7082, type: 2}
+    Level: 5
+    GoldCost: 800
+    Book: {fileID: 0}
+  StartingGear:
+  - {fileID: 11400000, guid: 8254cad717adb184682ed25640731ccf, type: 2}
+  - {fileID: 11400000, guid: 11fd53e655da435d83ef7d2d3d54aac7, type: 2}

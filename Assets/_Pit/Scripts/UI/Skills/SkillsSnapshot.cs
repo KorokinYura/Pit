@@ -4,7 +4,10 @@ using Unity.Collections;
 
 namespace Pit.UI.Skills
 {
-    /// <summary>The skills of one character's class, as its window lists them. <see cref="SkillsReader"/> fills it in place.</summary>
+    /// <summary>
+    /// The skills of one character's class and the others it knows, as its window lists them. <see cref="SkillsReader"/> fills it
+    /// in place.
+    /// </summary>
     public sealed class SkillsSnapshot
     {
         private readonly List<SkillRow> _rows = new List<SkillRow>();
@@ -16,7 +19,10 @@ namespace Pit.UI.Skills
         /// <summary>What the character brings to its skills, for their names and tooltips.</summary>
         public SkillUser User { get; private set; }
 
-        /// <summary>The starting skills, then those to learn, in the class's order.</summary>
+        /// <summary>
+        /// The class's starting skills, then those it can learn, in its order; last the known ones it doesn't teach, in the order
+        /// learned.
+        /// </summary>
         public IReadOnlyList<SkillRow> Rows => _rows;
 
         /// <summary>Returns whether anything differs from before, as the other setters do.</summary>

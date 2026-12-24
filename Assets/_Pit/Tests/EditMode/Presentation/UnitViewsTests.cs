@@ -39,6 +39,7 @@ namespace Pit.Tests.Presentation
         // A skill of two hits, this many ticks apart.
         private const string Twin = "twin";
         private const int HitInterval = 3;
+        private const int ChilledTicks = 20;
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -53,6 +54,8 @@ namespace Pit.Tests.Presentation
         {
             var content = new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
             content.Skills.Add(new SkillDefinition { Key = Twin, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
+            // Drawn with the shipped effect's tint.
+            content.Effects.Add(new EffectDefinition { Key = ArcaneArcherContent.Chilled, IsDebuff = true, DurationTicks = ChilledTicks });
             _sim = new SimTestWorld(content);
             _sim.DisableDecisions();
             _rig = new PresentationRig();
@@ -727,6 +730,191 @@ namespace Pit.Tests.Presentation
             {
                 Object.DestroyImmediate(catalog);
             }
+        }
+
+        /// <summary>
+        /// Whoever is chilled is drawn bluish, its gear and a piece put on meanwhile too, and in its own colors again once the
+        /// effect ran out.
+        /// </summary>
+        [Test]
+        public void Chilled_Bluish_ThenPlain()
+        {
+            _sim.Equip(_hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var view = ViewFor(_hero);
+            var sword = view.Renderers[(int)UnitLayer.MainHand];
+            var cap = view.Renderers[(int)UnitLayer.Helmet];
+            var plainBody = view.Body.color;
+            var plainSword = sword.color;
+            Assert.That(sword.enabled, Is.True, "precondition: the sword is drawn");
+            var tint = _rig.Assets.HolderTint(new ContentId(ArcaneArcherContent.Chilled));
+            Assert.That(tint.b, Is.GreaterThan(tint.r), "bluish");
+
+            _sim.LandEffect(_hero, ArcaneArcherContent.Chilled);
+            DrawAtAlpha(1f);
+
+            Assert.That(view.Body.color, Is.EqualTo(plainBody * tint));
+            Assert.That(sword.color, Is.EqualTo(plainSword * tint));
+
+            _sim.Tick();
+            _sim.Equip(_hero, "leather_cap", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(cap.enabled, Is.True, "precondition: the cap is drawn");
+            Assert.That(cap.color, Is.EqualTo(view.LayerTints[(int)UnitLayer.Helmet] * tint), "put on meanwhile");
+
+            _sim.Tick(ChilledTicks);
+            DrawAtAlpha(1f);
+
+            Assert.That(view.Body.color, Is.EqualTo(plainBody));
+            Assert.That(sword.color, Is.EqualTo(plainSword));
+            Assert.That(cap.color, Is.EqualTo(view.LayerTints[(int)UnitLayer.Helmet]));
+        }
+
+        /// <summary>Written only when it changes: a drawn frame or a new tick under the same effect writes no color.</summary>
+        [Test]
+        public void ChilledSteady_WritesNoColor()
+        {
+            _sim.LandEffect(_hero, ArcaneArcherContent.Chilled);
+            DrawAtAlpha(1f);
+            var body = ViewFor(_hero).Body;
+            body.color = Color.magenta;
+
+            DrawAtAlpha(0.5f);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(body.color, Is.EqualTo(Color.magenta));
+        }
+
+        /// <summary>A new tick under the effect, once drawn, makes no garbage.</summary>
+        [Test]
+        public void ChilledNewTick_AllocatesNothing()
+        {
+            _sim.LandEffect(_hero, ArcaneArcherContent.Chilled);
+            DrawAtAlpha(1f);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(ViewFor(_hero).HolderTint, Is.Not.EqualTo(Color.white), "precondition: bluish");
+
+            _sim.Tick();
+            _now += 1f;
+            _frame.Observe(_now);
+
+            Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>A layer with nothing on it gets no color; the gear that comes to it later is drawn in the effect's.</summary>
+        [Test]
+        public void HiddenLayer_TintedWhenShown()
+        {
+            DrawAtAlpha(1f);
+            var view = ViewFor(_hero);
+            var cap = view.Renderers[(int)UnitLayer.Helmet];
+            Assert.That(cap.enabled, Is.False, "precondition: a bare head");
+            cap.color = Color.magenta;
+
+            _sim.LandEffect(_hero, ArcaneArcherContent.Chilled);
+            DrawAtAlpha(1f);
+            Assert.That(view.HolderTint, Is.Not.EqualTo(Color.white), "precondition: bluish");
+            Assert.That(cap.color, Is.EqualTo(Color.magenta), "nothing to color");
+
+            _sim.Tick();
+            _sim.Equip(_hero, "leather_cap", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(cap.enabled, Is.True, "precondition: the cap is drawn");
+            Assert.That(cap.color, Is.EqualTo(view.LayerTints[(int)UnitLayer.Helmet] * view.HolderTint));
+        }
+
+        /// <summary>Of two effects that tint, the one that came first; when it is over, the other's.</summary>
+        [Test]
+        public void TwoTints_OldestShows()
+        {
+            var chilled = CreateTint(ArcaneArcherContent.Chilled, new Color(0.5f, 0.75f, 1f));
+            var poison = CreateTint("poison", new Color(0.5f, 1f, 0.5f));
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.AddRange(_rig.Catalog.Assets.FindAll(asset => asset is not EffectAsset));
+            catalog.Assets.Add(chilled);
+            catalog.Assets.Add(poison);
+            try
+            {
+                using var views = CreateViews(new ContentAssetIndex(catalog));
+                _sim.LandEffect(_hero, ArcaneArcherContent.Chilled);
+                _sim.LandEffect(_hero, "poison");
+
+                AssertTint(views, chilled.HolderTint, "the older");
+
+                _sim.Tick(ChilledTicks);
+                AssertTint(views, poison.HolderTint, "the one left");
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(chilled);
+                Object.DestroyImmediate(poison);
+            }
+        }
+
+        [Test]
+        public void ChilledDies_CorpsePlain()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.LandEffect(rat, ArcaneArcherContent.Chilled);
+            DrawAtAlpha(1f);
+            var look = ShippedEnemy("rat").Look;
+            var view = ViewFor(rat);
+            Assert.That(view.Body.color, Is.Not.EqualTo(look.Tint), "precondition: bluish");
+
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+            Assert.That(view.Body.color, Is.EqualTo(look.Tint));
+        }
+
+        /// <summary>A view that goes to its pool without a corpse, from a chilled rat to a sound one.</summary>
+        [Test]
+        public void PooledView_NoTintLeft()
+        {
+            _sim.Teleport(_hero, new float2(2.5f, 2.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.LandEffect(rat, ArcaneArcherContent.Chilled);
+            DrawAtAlpha(1f);
+            var pooled = ViewFor(rat);
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick(2);
+            DrawAtAlpha(1f);
+            Assert.That(pooled.Body.color, Is.EqualTo(ShippedEnemy("rat").Look.Tint), "plain in the pool");
+
+            var other = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(other), Is.SameAs(pooled), "precondition: the newcomer took the pooled view");
+            Assert.That(pooled.Body.color, Is.EqualTo(ShippedEnemy("rat").Look.Tint));
+        }
+
+        /// <summary>The swing's skill says the motion: the same hero shoots with one and strikes with another.</summary>
+        [Test]
+        public void Swing_MotionOfItsSkill()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 4, skill: "bow_shot");
+            DrawAtAlpha(0f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Shoot));
+
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, false);
+            _sim.Tick();
+            DrawAtAlpha(0f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "a cancelled shot ends as a strike does");
+
+            StartSwing(_hero, rat, impactTicks: 4);
+            DrawAtAlpha(0f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
         }
 
         [Test]
@@ -1937,6 +2125,24 @@ namespace Pit.Tests.Presentation
                 _sim.Tick();
                 DrawAtAlpha(0.5f);
             }
+        }
+
+        private EffectAsset CreateTint(string key, Color tint)
+        {
+            var effect = ScriptableObject.CreateInstance<EffectAsset>();
+            effect.name = key;
+            effect.HolderTint = tint;
+            return effect;
+        }
+
+        /// <summary>Draws the newest tick in a view set of its own and checks the hero's body there.</summary>
+        private void AssertTint(UnitViews views, Color tint, string label)
+        {
+            _now += 1f;
+            _frame.Observe(_now);
+            views.Sync(_now + TickSeconds);
+            Assert.That(views.TryGetView(_hero, out var view), Is.True);
+            Assert.That(view!.Body.color, Is.EqualTo(view.BodyTint * tint), label);
         }
 
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>

@@ -376,6 +376,7 @@ namespace Pit.Tests.Support
                 Add(effect.RemainingTicks);
                 Add(effect.Level);
                 Add(effect.PowerPercent);
+                Add(effect.HitDamage);
                 Add(IdOf(sim, effect.Source));
                 Add((ulong)effect.AppliedTick);
             }

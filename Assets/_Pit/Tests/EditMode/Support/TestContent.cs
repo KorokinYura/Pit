@@ -182,7 +182,7 @@ namespace Pit.Tests.Support
                 DurationTicks = 200,
                 Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 30 } },
             });
-            content.Effects.Add(new EffectDefinition { Key = "poison", IsDebuff = true, DurationTicks = 50, DamagePerHit = 3, HitIntervalTicks = 10 });
+            content.Effects.Add(new EffectDefinition { Key = "poison", IsDebuff = true, DurationTicks = 50, HitAttackPercent = 30, HitIntervalTicks = 10 });
         }
 
         private void AddEnemies(ContentDefinitions content)

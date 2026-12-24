@@ -13,7 +13,7 @@ namespace Pit.Sim.Effects
 {
     /// <summary>
     /// Advances the active effects of living units: once per its interval (EffectRules.IsHitTick) an effect with damage over
-    /// time requests a hit's damage scaled by the effect's power (EffectRules.ScaleByPower), credited to the effect's source only while
+    /// time requests the hit's damage it landed with (ActiveEffect.HitDamage), credited to the effect's source only while
     /// that source is a living unit in the ticking unit's location (otherwise the hit has no source, so its kill
     /// credits nobody); ActiveEffect.Source itself never changes, so a source that comes back is credited again. An
     /// effect that runs out is removed together with its stat modifiers; an endless one (ActiveEffect.Endless, a toggle's) is
@@ -86,7 +86,7 @@ namespace Pit.Sim.Effects
                     continue;
                 }
 
-                int damage = index >= 0 ? DamageOn(tick, ref content.Value.Effects[index], effect.PowerPercent, rules) : 0;
+                int damage = index >= 0 ? DamageOn(tick, ref content.Value.Effects[index], effect.HitDamage, rules) : 0;
                 if (damage > 0)
                 {
                     var request = commands.CreateEntity(_damageArchetype);
@@ -129,11 +129,10 @@ namespace Pit.Sim.Effects
             return false;
         }
 
-        /// <summary>What an effect takes on this tick at a strength; 0 between its hits and for one without damage over time.</summary>
-        private int DamageOn(uint tick, ref EffectBlob entry, int powerPercent, in EffectRules rules)
+        /// <summary>What an effect takes on this tick; 0 between its hits and for one without damage over time.</summary>
+        private int DamageOn(uint tick, ref EffectBlob entry, int hitDamage, in EffectRules rules)
         {
-            bool isHit = entry.DamagePerHit > 0 && rules.IsHitTick(tick, entry.HitIntervalTicks);
-            return isHit ? rules.ScaleByPower(entry.DamagePerHit, powerPercent) : 0;
+            return entry.HasHits && rules.IsHitTick(tick, entry.HitIntervalTicks) ? hitDamage : 0;
         }
 
         /// <summary>The effect at the index leaves the unit together with its modifiers.</summary>

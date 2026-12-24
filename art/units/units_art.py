@@ -1,7 +1,7 @@
 """Writes the humanoid unit sheets (bodies, hair, beards, gear, villagers' outfits) and units.manifest.json.
 
-Usage: python3 -I units_art.py <art root> [clips]   (writes <art root>/Units/; clips = idle,walk for a sample)
-Every sheet: one row per clip (front only; the left side is the mirror), frames at 2x the art grid
+Usage: python3 -I units_art.py <art root>   (writes <art root>/Units/)
+Every sheet: one row per clip it needs (clips_of; front only, the left side is the mirror), frames at 2x the art grid
 (82x132 sheet pixels at 128 PPU), pivot at the feet (bottom center). Seeded and reproducible.
 """
 import json
@@ -89,7 +89,7 @@ SHEETS = {
     "long_sword": ("MainHand", _sword("long_sword", 63)),
     "long_sword_offhand": ("OffHand", _sword("long_sword", 63, True)),
     "great_axe": ("MainHand", lambda c, p, cut, clip, i: gear.draw_axe(c, p, clip, i, 64)),
-    # Plan 06 M5: bows, two-handed, drawn in the main hand like the great axe.
+    # Plan 06 M5: bows, two-handed, drawn over the main hand's layer but held in the far hand (Plan 07 M1).
     "short_bow": ("MainHand", _bow("short_bow", 65)),
     "rune_bow": ("MainHand", _bow("rune_bow", 66)),
     # Plan 06 M6: the elemental mage's one-handed staff.
@@ -135,7 +135,7 @@ APPEARANCE = {
     "skinTones": {"skin_light": [240, 196, 164], "skin_fair": [226, 172, 134], "skin_tan": [196, 140, 100],
                   "skin_dark": [140, 96, 70]},
 }
-FRAME_RATES = {"idle": 4, "walk": 10, "attack": 10, "die": 8}
+FRAME_RATES = {"idle": 4, "walk": 10, "attack": 10, "die": 8, "shoot": 10, "cast": 10}
 
 # Rows above the helmet cut from every frame, so the health bar placed above the frame's top sits over the head.
 TOP = 8
@@ -169,33 +169,44 @@ def frame(sheet, clip, i, pose):
     return canvas
 
 
-def write(art_root, clips=tuple(rig.CLIPS)):
+def clips_of(sheet):
+    """The clips drawn for a sheet: a villager neither shoots nor casts, and only a bow is held while shooting."""
+    if sheet in villager.PIECES:
+        return rig.CLIPS
+    is_held = SHEETS[sheet][0] in ("MainHand", "OffHand") and sheet not in bows.BOWS
+    return rig.CLIPS + [(clip, count) for clip, count in rig.SKILL_CLIPS if not (is_held and clip == "shoot")]
+
+
+def write(art_root):
     out = Path(art_root) / "Units"
     out.mkdir(parents=True, exist_ok=True)
     fw, fh = W * SCALE, (H - TOP) * SCALE
     cell_w, cell_h = fw + PAD, fh + PAD
-    width = max(n for _, n in clips) * cell_w
-    height = len(clips) * cell_h
     manifest = {"pixelsPerUnit": 128, "frameSize": [fw, fh], "pivot": [0.5, 0.0], "filter": "point",
-                "attackHitFrame": rig.ATTACK_HIT_FRAME, "clips": {c: n for c, n in clips},
+                "attackHitFrame": rig.ATTACK_HIT_FRAME, "hitFrames": rig.HIT_FRAMES,
+                "clips": dict(rig.CLIPS + rig.SKILL_CLIPS),
                 "frameRates": FRAME_RATES, "layerOrder": STACK, "items": ITEMS, "appearance": APPEARANCE,
                 "villagers": villager.VILLAGERS, "sheets": {}}
     clipped = []
     for sheet, (layer, _) in SHEETS.items():
-        im = Image.new("RGBA", (width, height))
+        clips = clips_of(sheet)
+        height = len(clips) * cell_h
+        im = Image.new("RGBA", (max(n for _, n in clips) * cell_w, height))
         rects = []
         for row, (clip, count) in enumerate(clips):
+            # The first clips' rows stay at the bottom and the later ones stack on top of them: rectangles are counted from
+            # the bottom, so a new clip leaves every slice of the sheet where it was.
+            y = (row + len(clips) - len(rig.CLIPS) if row < len(rig.CLIPS) else len(clips) - 1 - row) * cell_h
             for i in range(count):
-                pose = rig.POSES[clip](i)
-                x, y = i * cell_w, row * cell_h
-                canvas = frame(sheet, clip, i, pose)
+                x = i * cell_w
+                canvas = frame(sheet, clip, i, rig.POSES[clip](i))
                 if _touches_edge(canvas.mask):
                     clipped.append(f"{sheet} {clip} {i}")
                 im.alpha_composite(canvas.image().crop((0, TOP * SCALE, fw, H * SCALE)), (x, y))
                 rects.append({"name": f"{sheet}_{clip}_{i}", "clip": clip, "index": i, "x": x,
                               "y": height - y - fh, "width": fw, "height": fh})
         im.save(out / f"{sheet}.png")
-        manifest["sheets"][sheet] = {"layer": layer, "frames": rects}
+        manifest["sheets"][sheet] = {"layer": layer, "clips": [clip for clip, _ in clips], "frames": rects}
     (out / "units.manifest.json").write_text(json.dumps(manifest, indent=1), newline="\n")
     for c in clipped:
         print("touches the frame edge:", c)
@@ -206,5 +217,4 @@ def _touches_edge(mask):
 
 
 if __name__ == "__main__":
-    names = sys.argv[2].split(",") if len(sys.argv) > 2 else [c for c, _ in rig.CLIPS]
-    write(sys.argv[1], [(c, n) for c, n in rig.CLIPS if c in names])
+    write(sys.argv[1])

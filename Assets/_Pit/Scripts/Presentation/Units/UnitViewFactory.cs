@@ -9,8 +9,8 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Builds unit views under the view root, styles them for a look, places a view that stands still (a corpse, a
-    /// fallen character's body), shows or hides what only a standing one has (its bar, an effect's sign) and writes a hit's
-    /// flash and recoil. A body is drawn at its sprites' own size (pivot at the feet); health bar sizes are in screen tiles,
+    /// fallen character's body), shows or hides what only a standing one has (its bar, an effect's sign), and writes a held effect's
+    /// tint and a hit's flash and recoil. A body is drawn at its sprites' own size (pivot at the feet); health bar sizes are in screen tiles,
     /// one screen tile being the width of a grid cell.
     /// </summary>
     public sealed class UnitViewFactory
@@ -112,7 +112,7 @@ namespace Pit.Presentation.Units
         {
             if (view.BodyTint != tint || view.Look == null)
             {
-                view.Body.color = tint;
+                view.Body.color = tint * view.HolderTint;
                 view.BodyTint = tint;
             }
 
@@ -229,6 +229,30 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
+        /// Multiplies the colors of the body and of every shown gear layer by <paramref name="tint"/> (white: their own); written
+        /// only when it changes. A hidden layer gets it when gear comes to it (<see cref="UnitLayers"/>). A flash, which the
+        /// material draws, plays over it.
+        /// </summary>
+        public void ShowHolderTint(UnitView view, Color tint)
+        {
+            if (view.HolderTint == tint)
+            {
+                return;
+            }
+
+            view.HolderTint = tint;
+            view.Body.color = view.BodyTint * tint;
+            for (int layer = 0; layer < view.LayerClips.Length; layer++)
+            {
+                // Null for a hidden layer, and for the body.
+                if (view.LayerClips[layer] != null)
+                {
+                    view.Renderers[layer].color = view.LayerTints[layer] * tint;
+                }
+            }
+        }
+
+        /// <summary>
         /// Draws the layers <paramref name="offset"/> from the feet (the view's space); what is not a layer stays: the bar,
         /// the shadow, the sort point and the pick area. Written only when it changes.
         /// </summary>
@@ -244,8 +268,9 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline and the water around its
-        /// feet. The one place that does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next starts clean.
+        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline, the tint of an effect and the water
+        /// around its feet. The one place that does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next
+        /// starts clean.
         /// </summary>
         public void ResetReaction(UnitView view)
         {
@@ -254,6 +279,7 @@ namespace Pit.Presentation.Units
             view.RecoilPlace = Vector2.zero;
             ShowMaterial(view, view.OwnMaterial);
             ShowOffset(view, Vector2.zero);
+            ShowHolderTint(view, Color.white);
             view.Outline?.Hide();
             LeaveWater(view);
         }

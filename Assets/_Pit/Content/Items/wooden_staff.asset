@@ -63,6 +63,18 @@ MonoBehaviour:
         - {fileID: 169918436, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
         - {fileID: 1074591017, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
         FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
+        Frames:
+        - {fileID: -687905470, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -700627180, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1945083921, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1195962483, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1998992784, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1974581619, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        FramesPerSecond: 10
     OffHand:
       Idle:
         Frames:
@@ -95,6 +107,18 @@ MonoBehaviour:
         - {fileID: -1674011612, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
         - {fileID: 432856141, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
         FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
+        Frames:
+        - {fileID: -855113629, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -1265045342, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -2053742342, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -1531485283, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 1664379723, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 1310706453, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        FramesPerSecond: 10
     Over:
       Idle:
         Frames: []
@@ -106,6 +130,12 @@ MonoBehaviour:
         Frames: []
         FramesPerSecond: 8
       Die:
+        Frames: []
+        FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
         Frames: []
         FramesPerSecond: 8
     Tint: {r: 1, g: 1, b: 1, a: 1}
