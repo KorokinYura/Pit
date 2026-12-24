@@ -225,11 +225,12 @@ namespace Pit.Tests.Presentation
         public void VillageWalkers_PressAtTheirFeet()
         {
             using var stage = new VillageStage();
+            stage.Sim.Hire("a", "warrior");
             stage.ShowHub();
             stage.Draw();
-            Assert.That(stage.Walkers.Walkers, Is.Not.Empty, "precondition");
-            using var loot = new LootViews(stage.Sim.World, stage.Watched, stage.Frame.Projection, new LootViewFactory(stage.Rig.Scene, stage.Rig.Config), stage.Rig.Assets, stage.Rig.Destroyer);
-            var pressers = new GrassPressers(stage.Frame.Units, stage.Frame.Bodies, loot, stage.Walkers, new SpriteFigures(), stage.Rig.Config);
+            Assert.That(stage.Walkers.Walkers.Select(walker => walker.IsVillager), Is.SupersetOf(new[] { true, false }), "precondition: villagers and a character");
+            using var loot = CreateLoot(stage);
+            var pressers = CreatePressers(stage, loot);
             using var stamps = new NativeList<PressStamp>(Allocator.Temp);
 
             pressers.Gather(new PressWindow(-60f, 60f), stamps);
@@ -239,6 +240,20 @@ namespace Pit.Tests.Presentation
             Assert.That(pressed.Select(stamp => (Vector2)stamp.Foot), Is.EquivalentTo(feet));
             Assert.That(pressed.Select(stamp => stamp.Key), Is.Unique);
             Assert.That(pressed.Select(stamp => stamp.Loss), Has.All.EqualTo(stage.Rig.Config.GrassPressed));
+        }
+
+        /// <summary>A villager's number is its place in the hub's list, a character's that of its entity; with one stamp for both, one of the two would stand in upright grass.</summary>
+        [Test]
+        public void VillagerAndCharacterWithTheSameNumber_StampsOfTheirOwn()
+        {
+            using var stage = new VillageStage();
+            stage.ShowHub();
+            using var loot = CreateLoot(stage);
+            var pressers = CreatePressers(stage, loot);
+            var villager = stage.Walkers.Walkers.First(walker => walker.IsVillager);
+            var character = new Walker(new Entity { Index = villager.Index, Version = 1 }, null, villager.Index, villager.View);
+
+            Assert.That(pressers.KeyOf(character), Is.Not.EqualTo(pressers.KeyOf(villager)));
         }
 
         [Test]
@@ -445,14 +460,24 @@ namespace Pit.Tests.Presentation
             using var stage = new VillageStage();
             stage.ShowHub();
             stage.Draw();
-            using var loot = new LootViews(stage.Sim.World, stage.Watched, stage.Frame.Projection, new LootViewFactory(stage.Rig.Scene, stage.Rig.Config), stage.Rig.Assets, stage.Rig.Destroyer);
-            var pressers = new GrassPressers(stage.Frame.Units, stage.Frame.Bodies, loot, stage.Walkers, new SpriteFigures(), stage.Rig.Config);
+            using var loot = CreateLoot(stage);
+            var pressers = CreatePressers(stage, loot);
             using var stamps = new NativeList<PressStamp>(512, Allocator.Persistent);
             pressers.Gather(new PressWindow(-60f, 60f), stamps);
             Assert.That(stamps.Length, Is.GreaterThan(0), "precondition: walkers");
             stamps.Clear();
 
             Assert.That(() => pressers.Gather(new PressWindow(-60f, 60f), stamps), Is.Not.AllocatingGCMemory());
+        }
+
+        private LootViews CreateLoot(VillageStage stage)
+        {
+            return new LootViews(stage.Sim.World, stage.Watched, stage.Frame.Projection, new LootViewFactory(stage.Rig.Scene, stage.Rig.Config), stage.Rig.Assets, stage.Rig.Destroyer);
+        }
+
+        private GrassPressers CreatePressers(VillageStage stage, LootViews loot)
+        {
+            return new GrassPressers(stage.Frame.Units, stage.Frame.Bodies, loot, stage.Walkers, new SpriteFigures(), stage.Rig.Config);
         }
 
         private void AssertOnlyUnitsPress()

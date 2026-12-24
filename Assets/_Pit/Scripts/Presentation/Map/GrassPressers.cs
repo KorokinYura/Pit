@@ -71,7 +71,7 @@ namespace Pit.Presentation.Map
                 var walkers = _walkers.Walkers;
                 for (int i = 0; i < walkers.Count; i++)
                 {
-                    AddStanding(new StampKey(StampSource.Walker, walkers[i].Index), walkers[i].View);
+                    AddStanding(KeyOf(walkers[i]), walkers[i].View);
                 }
             }
 
@@ -99,6 +99,12 @@ namespace Pit.Presentation.Map
                     stamps.Add(stamp);
                 }
             }
+        }
+
+        /// <summary>A villager is known by its place in the hub's list, a character by its entity: the numbers of the two may be the same.</summary>
+        internal StampKey KeyOf(Walker walker)
+        {
+            return walker.IsVillager ? new StampKey(StampSource.Villager, walker.Index) : new StampKey(StampSource.Walker, walker.Character);
         }
 
         /// <summary>The stamp of somebody on its feet.</summary>
