@@ -1874,6 +1874,7 @@ namespace Pit.Tests.UI
             yield return config.TooltipPrefab.gameObject;
             yield return config.GroupPanelPrefab.gameObject;
             yield return config.TopBarPrefab.gameObject;
+            yield return config.StatisticsPrefab.gameObject;
             yield return config.DragIconPrefab.gameObject;
             yield return config.ItemCardPrefab.gameObject;
             yield return config.ConfirmDialogPrefab.gameObject;

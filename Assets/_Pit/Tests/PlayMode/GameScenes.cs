@@ -21,6 +21,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.UI.BottomBar;
 using Pit.UI.Windowing;
@@ -251,6 +252,24 @@ namespace Pit.Tests.PlayMode
             Assert.That(isAnyFilled, Is.True, "the hero's starting skills are on the bar");
             Assert.That(bar.Slots.Any(slot => slot.HasLight), Is.True, "a looped slot's light");
             Assert.That(bar.Switch.HasLight, Is.True, "the autobattle switch's light");
+        }
+
+        /// <summary>
+        /// Gives a group's living members their full health, as a setup step between measurements: a lone hero that fights on
+        /// for a whole fixture, and on into the next one, may die in it.
+        /// </summary>
+        public void RestoreHealth(Entity group)
+        {
+            var entityManager = World.EntityManager;
+            var members = entityManager.GetBuffer<GroupMemberEntry>(group, true);
+            for (int i = 0; i < members.Length; i++)
+            {
+                var member = members[i].Character;
+                if (!entityManager.IsComponentEnabled<Fallen>(member))
+                {
+                    entityManager.SetComponentData(member, new Health { Current = entityManager.GetComponentData<FinalStats>(member).Value.MaxHp });
+                }
+            }
         }
 
         /// <summary>Whether a group has a member that is not fallen.</summary>

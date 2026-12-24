@@ -26,7 +26,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Aiming at enemies and allies | **done** (2026-12-23, PR #88): a skill used by hand on one enemy, and the heal, is pressed first, then the target under the cursor is outlined and clicked; the same slot pressed again does nothing, and the game never picks for the player (`2026-12-23-target-aiming.md`, after the body a click would raise) |
 | Walking up to a skill's target | **done** (2026-12-23, PR #89): a skill used by hand on a target out of its reach makes the character walk up and use it there, any new order cancels it; the target under the cursor is outlined and clicked near or far; a heal and a raising also take a member's entry on the group panel; an area aimed at a point past the reach is walked up to as well, round an obstacle too (`2026-12-23-skill-walk-to-target.md`, 6 of 6 tasks) |
 | Main review fixes (after Plan 06) | done (`2026-12-24-main-review-fixes.md`; PR #95) |
-| 07 — classes | plan written with Yura's answers (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee), M1 detailed, its art on now; no code before 06 and its review fixes are merged |
+| 07 — classes | **in progress** (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee): M1 done (PR #97: the archer's full set, the arcane archer, bleeding, damage over time from the attack, the motions of shooting and casting); next M2 (magic), detailed with Yura before it starts |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
 | Drawing speed | **done** (2026-12-24), beside 06 and the living world, in a third clone: `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93); M3 done (fewer path searches, Task 7; PR #96); M2 done (a probe of what glow, particles, weather and night would cost: all of it together fits; PR #99); the merged unit layers, the ground and the atlas postponed (Tech debt below; Yura, 2026-12-24) |
@@ -49,9 +49,9 @@ Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in it
 
 ### Plan 07 — classes
 
-Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each detailed with Yura before it starts (M1 is, the others are outlines with a "To ask" list):
+Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each detailed with Yura before it starts (M2 to M4 are outlines with a "To ask" list):
 
-1. M1 ranged: the archer, the arcane archer, damage over time from the attack, the shooting and casting motions.
+1. M1 ranged: the archer, the arcane archer, damage over time from the attack, the shooting and casting motions (done, 2026-12-24, PR #97).
 2. M2 magic: the elemental mage (with ice spikes), the shaman.
 3. M3 support: the healer, the Runekeeper (the buffer).
 4. M4 melee: the warrior by weapon, the Guardian (the tank), block, parry and counter.
@@ -165,6 +165,7 @@ Found by the whole-`main` review of 2026-12-19 (`2026-12-19-main-review-fixes.md
 - `DismantlePage` fixes a line's crystals when the line is listed, so they go stale if the content changes while it is listed (an editor re-bake only).
 - The quests and settings windows over the drawn field are not timed: the village sets time them over the hub view, the group panel's sets open neither.
 - No stress crowd has quests taken, so `QuestProgressSystem`'s work and its early-out are not loaded by the tick tests.
+- `VillageTests`' other sets assert "the field kept fighting" by the living units of any side, so they pass with a dead hero: `HasLivingMember` would say it, with `GameScenes.RestoreHealth` before each set. `ScreenshotTour.HealWatchedGroup` can go through `RestoreHealth` too (Plan 07 M1).
 - No test ties a real `SaveSession` load to the readers that wait for it (`RosterReader`, `BottomBarReader`): their tests finish `LoadStatus` by hand.
 
 ### Tech debt from the Agent tooling plan

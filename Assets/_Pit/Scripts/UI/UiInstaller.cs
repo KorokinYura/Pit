@@ -15,6 +15,7 @@ using Pit.UI.Settings;
 using Pit.UI.Shop;
 using Pit.UI.Skills;
 using Pit.UI.Stash;
+using Pit.UI.Statistics;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.TopBar;
@@ -113,6 +114,9 @@ namespace Pit.UI
             builder.Register<GroupPanelController>(Lifetime.Singleton);
             builder.Register(CreateTopBar, Lifetime.Singleton);
             builder.Register<TopBarController>(Lifetime.Singleton);
+            builder.Register<IGameCounters, ProfilerCounters>(Lifetime.Singleton);
+            builder.Register(CreateStatistics, Lifetime.Singleton);
+            builder.Register<StatisticsController>(Lifetime.Singleton);
             builder.Register<BuildingWindows>(Lifetime.Singleton);
             builder.Register(CreateBuildingTip, Lifetime.Singleton);
             // Presentation is built without the UI too (the DevTools scene, its tests), so the UI adds its opener to it.
@@ -181,6 +185,15 @@ namespace Pit.UI
             owner.layer = _canvas.gameObject.layer;
             owner.transform.SetParent(_canvas.transform, false);
             return new BuildingTip(resolver.Resolve<HoveredBuilding>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
+        }
+
+        private StatisticsView CreateStatistics(IObjectResolver resolver)
+        {
+            var statistics = Object.Instantiate(_config.StatisticsPrefab, _canvas.transform, false);
+            // Under every window.
+            statistics.transform.SetAsFirstSibling();
+            statistics.Attach(_config);
+            return statistics;
         }
 
         private TopBarView CreateTopBar(IObjectResolver resolver)

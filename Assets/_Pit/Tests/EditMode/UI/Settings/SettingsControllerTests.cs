@@ -71,7 +71,7 @@ namespace Pit.Tests.UI.Settings
                 string path = Path.Combine(directory, "settings.json");
                 var defaults = new SettingsDefaults(TestSettings.Make());
                 var lines = Catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ToList();
-                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(10), "five switches, three choices, two steppers");
+                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(11), "five switches, four choices, two steppers");
                 for (int index = 0; index < lines.Count; index++)
                 {
                     var kind = lines[index].Kind;
@@ -140,13 +140,14 @@ namespace Pit.Tests.UI.Settings
             built.ShowHelmets = false;
             built.Wind = WindChoice.Strong;
             built.Window = WindowMode.Windowed;
+            built.Statistics = StatisticsDisplay.Details;
             built.AutosaveMinutes = 0;
             var catalog = new SettingsCatalog(TestSettings.Make(), new SettingsDefaults(built), _stage.Screen);
             var lines = catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).Where(line => line.Kind != SettingsLineKind.Note);
 
             Assert.That(lines.Select(line => (line.Label, line.Default)), Is.EqualTo(new[]
             {
-                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Screen shake", 1), ("Path display", 2), ("Health bars", 1), ("Helmets", 0), ("Window mode", 1), ("Autosave", 3), ("Wind", 3),
+                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Screen shake", 1), ("Path display", 2), ("Health bars", 1), ("Helmets", 0), ("Window mode", 1), ("Statistics", 2), ("Autosave", 3), ("Wind", 3),
             }));
             Assert.That(catalog.Categories.Select(category => category.IsDefault), Has.All.False, "the live settings are the shipped ones");
         }
@@ -249,6 +250,39 @@ namespace Pit.Tests.UI.Settings
             Assert.That(_stage.Settings.ShowHelmets, Is.False);
             AssertLook(line.Switch, false);
             Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.ShowHelmets), Is.EqualTo(new[] { false }));
+        }
+
+        /// <summary>Under the window mode: Off, FPS, Details, Off by default, each saved at once, and Reset puts Off back.</summary>
+        [Test]
+        public void Statistics_InScreen_OffFpsDetails_SavedAndReset()
+        {
+            Assert.That(Catalog.Categories[1].Sections.Select(section => section.Title), Is.EqualTo(new[] { "Window", "Performance" }));
+            var view = Open();
+            view.Categories[1].onClick.Invoke();
+            _stage.Refresh();
+            var line = Line(view, "Statistics");
+            Assert.That(line.ChoiceLabels.Select(label => label.text), Is.EqualTo(new[] { "Off", "FPS", "Details" }));
+            Assert.That(line.Choices.Select(choice => choice.IsChosen), Is.EqualTo(new[] { true, false, false }), "Off by default");
+            Assert.That(view.Reset.interactable, Is.False);
+            foreach (var label in line.ChoiceLabels.Append(line.Label))
+            {
+                Assert.That(label.GetPreferredValues(label.text).x, Is.LessThanOrEqualTo(label.rectTransform.rect.width), label.text);
+            }
+
+            _stage.Hover(line.Tip);
+            Assert.That(_stage.Tooltip.Description.text, Does.StartWith("In the top right corner"));
+
+            line.Choices[1].onClick.Invoke();
+            Assert.That(_stage.Settings.Statistics, Is.EqualTo(StatisticsDisplay.Fps), "before the next frame");
+            _stage.Refresh();
+            line.Choices[2].onClick.Invoke();
+            _stage.Refresh();
+            view.Reset.onClick.Invoke();
+            _stage.Refresh();
+
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.Statistics), Is.EqualTo(new[] { StatisticsDisplay.Fps, StatisticsDisplay.Details, StatisticsDisplay.Off }));
+            Assert.That(line.Choices.Select(choice => choice.IsChosen), Is.EqualTo(new[] { true, false, false }));
+            Assert.That(view.Reset.interactable, Is.False);
         }
 
         /// <summary>The autosave stepper goes over the choices then Off, both ways round.</summary>

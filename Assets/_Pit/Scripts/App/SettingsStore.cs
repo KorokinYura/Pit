@@ -92,6 +92,15 @@ namespace Pit.App
                 kept = Add(kept, $"Window {record.Window}");
             }
 
+            if (Enum.IsDefined(typeof(StatisticsDisplay), record.Statistics))
+            {
+                settings.Statistics = (StatisticsDisplay)record.Statistics;
+            }
+            else
+            {
+                kept = Add(kept, $"Statistics {record.Statistics}");
+            }
+
             if (settings.IsAutosaveChoice(record.AutosaveMinutes))
             {
                 settings.AutosaveMinutes = record.AutosaveMinutes;
@@ -146,6 +155,7 @@ namespace Pit.App
             public bool ShakeOnCrit;
             public int Wind;
             public int Window;
+            public int Statistics;
             public int AutosaveMinutes;
 
             public SettingsRecord(GameSettings settings)
@@ -159,6 +169,7 @@ namespace Pit.App
                 ShakeOnCrit = settings.ShakeOnCrit;
                 Wind = (int)settings.Wind;
                 Window = (int)settings.Window;
+                Statistics = (int)settings.Statistics;
                 AutosaveMinutes = settings.AutosaveMinutes;
             }
         }
