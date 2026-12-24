@@ -9,7 +9,10 @@ namespace Pit.Sim.Movement
     {
         /// <summary>World units per second at MoveSpeed 100.</summary>
         public float BaseMoveSpeed;
-        /// <summary>A moving unit replans its path once this many ticks have passed since the last plan.</summary>
+        /// <summary>
+        /// A moving unit checks its path every this many ticks (PathState.RepathTick), and searches again when its target moved
+        /// a little, it is stuck or, on a complete path, a wall is in the way; a failed search is tried again after as many.
+        /// </summary>
         public int RepathIntervalTicks;
         /// <summary>How close counts as reached, both for waypoints and for the stop point.</summary>
         public float WaypointReachDistance;
@@ -32,8 +35,8 @@ namespace Pit.Sim.Movement
         /// </summary>
         public int MaxSearchNodes;
         /// <summary>
-        /// A unit on a partial path whose way left along it shrank by less than this since the last RepathTick made no
-        /// progress (held against a wall or blocked) and searches again; a progressing one is not searched at RepathTick.
+        /// A unit whose way left along its path shrank by less than this since the last RepathTick made no progress (held
+        /// against a wall or blocked) and searches again.
         /// </summary>
         public float StuckDistance;
 
@@ -47,10 +50,10 @@ namespace Pit.Sim.Movement
         public float ChargeStopDistance;
 
         /// <summary>
-        /// True when the way left along a partial path shrank by less than <see cref="StuckDistance"/> from
+        /// True when the way left along a path shrank by less than <see cref="StuckDistance"/> from
         /// <paramref name="lastRemaining"/> (the last progress check) to <paramref name="remaining"/>: no progress.
         /// </summary>
-        public bool IsStuck(float lastRemaining, float remaining)
+        public readonly bool IsStuck(float lastRemaining, float remaining)
         {
             return lastRemaining - remaining < StuckDistance;
         }
