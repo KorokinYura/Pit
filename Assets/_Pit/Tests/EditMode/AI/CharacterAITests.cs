@@ -533,25 +533,27 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The same for a skill tied to a kind of bow (M5): with the Short bow the archer passes over Arcane arrow, looped before
-        /// Power shot, and shoots on; with the Rune bow in its hands it is the other way round.
+        /// The same for a skill tied to a kind of bow (M5): with the Rune bow in its hands the archer passes over Power shot, looped
+        /// before Arcane arrow, which any bow shoots, and shoots on; with the Short bow it uses both.
         /// </summary>
         [Test]
         public void Autobattle_SkipsUnusableLoopedSkill_UsesNext_BowSkills()
         {
             using var sim = NewShootingRange(out var archer);
             sim.SetKnownLevel(archer, ArcherContent.ArcaneArrow, 1);
-            sim.PutOnBar(archer, 0, ArcherContent.ArcaneArrow, isLooped: true);
-            sim.PutOnBar(archer, 1, ArcherContent.PowerShot, isLooped: true);
-            sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
-
-            var withShortBow = sim.SkillsSwung(archer, 100);
+            sim.PutOnBar(archer, 0, ArcherContent.PowerShot, isLooped: true);
+            sim.PutOnBar(archer, 1, ArcherContent.ArcaneArrow, isLooped: true);
             sim.Equip(archer, BowContent.RuneBow, 0);
             sim.Tick();
-            var withRuneBow = sim.SkillsSwung(archer, 100);
+            sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
 
-            Assert.That(withShortBow, Has.Member(Id(ArcherContent.PowerShot)).And.Member(Id(BowContent.Shot)).And.No.Member(Id(ArcherContent.ArcaneArrow)));
+            var withRuneBow = sim.SkillsSwung(archer, 100);
+            sim.Equip(archer, BowContent.ShortBow, 0);
+            sim.Tick();
+            var withShortBow = sim.SkillsSwung(archer, 100);
+
             Assert.That(withRuneBow, Has.Member(Id(ArcherContent.ArcaneArrow)).And.Member(Id(BowContent.Shot)).And.No.Member(Id(ArcherContent.PowerShot)));
+            Assert.That(withShortBow, Has.Member(Id(ArcherContent.PowerShot)).And.Member(Id(ArcherContent.ArcaneArrow)).And.Member(Id(BowContent.Shot)));
         }
 
         /// <summary>

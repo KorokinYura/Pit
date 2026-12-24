@@ -40,6 +40,24 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>
+        /// The shipped content as it was before Plan 07 where Arcane arrow is concerned: the archer learns it and does not know
+        /// Hobbling shot, and it needs a magic bow.
+        /// </summary>
+        public ContentDefinitions CreateOld()
+        {
+            var content = new ShippedContent().Create();
+            var archer = content.Classes.Find(characterClass => characterClass.Key == Archer);
+            if (!archer.Skills.Remove(HobblingShot))
+            {
+                throw new InvalidOperationException($"{Archer} doesn't start with {HobblingShot}.");
+            }
+
+            archer.Learnable.Add(new LearnableSkillDefinition { Skill = ArcaneArrow, Level = 2, GoldCost = 500 });
+            content.Skills.Find(skill => skill.Key == ArcaneArrow).Weapons = WeaponType.MagicBow;
+            return content;
+        }
+
         private void Take<T>(List<T> into, List<T> from, Func<T, string> keyOf, params string[] keys)
         {
             foreach (string key in keys)

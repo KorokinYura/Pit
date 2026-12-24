@@ -1348,10 +1348,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero as a character of the content's first class that starts with a weapon that shoots (the archer, Plan 06 M5
-        /// Task 6), knowing all its class can learn and a shot of another bow: in the skills window a shot its bow allows is
-        /// lit, with the range the character has, and one tied to another bow is dimmed, with the bow it needs in the warning
-        /// color. The hero is put back after.
+        /// The hero as an archer (<see cref="BecomeArcher"/>), a magic bow in its hands: in the skills window the shot any bow
+        /// allows is lit, with the range the character has, and one tied to a physical bow is dimmed, with the bow it needs in
+        /// the warning color. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator ArcherSkills()
@@ -1359,6 +1358,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             BecomeArcher(hero);
+            ArmWith(hero, WeaponType.MagicBow);
             var (usable, unusable) = ShotsOf(hero);
             yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
@@ -1380,7 +1380,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The same hero in a fight, the camera as close as it goes: by hand it shoots the toughest of one of every enemy, first
-        /// with the shot its starting bow allows, then, with the bow the other shot needs in its hands, with that one. By hand
+        /// with the shot its magic bow allows, then, with the bow the other shot needs in its hands, with that one. By hand
         /// and at enemies of its own, which stand still, so the field's stay for the later stops: a shooter never walks on to
         /// new ones. All is put back after.
         /// </summary>
@@ -1390,6 +1390,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             BecomeArcher(hero);
+            ArmWith(hero, WeaponType.MagicBow);
             ZoomIn();
             var (usable, unusable) = ShotsOf(hero);
             var target = Toughest(LineUpEnemies(hero));
@@ -2210,14 +2211,14 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero as a character of the first class that starts with a weapon that shoots (<see cref="Become"/>), one from an old
-        /// save: it also knows a shot of another bow, which its class doesn't teach.
+        /// The hero as a character of the first class that starts with a shot for a physical bow alone (<see cref="Become"/>), one
+        /// from an old save: it also knows a plain shot for any bow, which its class doesn't teach.
         /// </summary>
         private void BecomeArcher(Entity hero)
         {
-            Become(hero, StartsWithBow, "a class that starts with a weapon that shoots");
+            Become(hero, StartsWithPhysicalShot, "a class that starts with a shot for a physical bow alone");
             var entityManager = _game.World.EntityManager;
-            var shot = FirstSkill(IsShotOfMagicBow, "a shot for a magic bow alone");
+            var shot = FirstSkill(IsPlainShotOfAnyBow, "a plain shot for any bow");
             entityManager.GetBuffer<KnownSkill>(hero).Add(new KnownSkill { SkillId = shot, Level = 1 });
             var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
             int place = 0;
@@ -2229,9 +2230,9 @@ namespace Pit.Tests.PlayMode
             bar[place] = new SkillBarSlot { SkillId = shot, IsLooped = true };
         }
 
-        private bool IsShotOfMagicBow(ref SkillBlob skill)
+        private bool IsPlainShotOfAnyBow(ref SkillBlob skill)
         {
-            return skill.IsShot && skill.Weapons == WeaponType.MagicBow;
+            return skill.IsShot && skill.Weapons == (WeaponType.PhysicalBow | WeaponType.MagicBow) && skill.AreaRadius == 0f && skill.EffectId.IsNone;
         }
 
         /// <summary>Alt goes down and stays so, longer than a tap, so letting go leaves nothing switched on: the field's details are shown.</summary>
@@ -2516,11 +2517,12 @@ namespace Pit.Tests.PlayMode
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
         }
 
-        private bool StartsWithBow(ref ContentBlob content, ref ClassBlob characterClass)
+        private bool StartsWithPhysicalShot(ref ContentBlob content, ref ClassBlob characterClass)
         {
-            for (int i = 0; i < characterClass.StartingGear.Length; i++)
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
             {
-                if (!content.Items[content.FindItem(characterClass.StartingGear[i].ItemId)].BasicAttackSkillId.IsNone)
+                ref var skill = ref content.Skills[content.FindSkill(characterClass.SkillIds[i])];
+                if (skill.IsShot && skill.Weapons == WeaponType.PhysicalBow)
                 {
                     return true;
                 }
@@ -2698,13 +2700,20 @@ namespace Pit.Tests.PlayMode
             return (usable, unusable);
         }
 
-        /// <summary>A setup shortcut: the first weapon by rank that meets the skill's needs in the hero's hands; whoever changed the gear first puts it back.</summary>
+        /// <summary>A setup shortcut: the first weapon by rank that meets the skill's needs in the hero's hands (<see cref="ArmWith"/>).</summary>
         private void ArmFor(Entity hero, ContentId skill)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ArmWith(hero, content.Skills[content.FindSkill(skill)].Weapons);
+        }
+
+        /// <summary>A setup shortcut: the first weapon by rank of the needed types in the hero's hands; whoever changed the gear first puts it back.</summary>
+        private void ArmWith(Entity hero, WeaponType needed)
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
-            var needed = content.Skills[content.FindSkill(skill)].Weapons;
             int best = -1;
             for (int i = 0; i < content.Items.Length; i++)
             {
@@ -2714,7 +2723,7 @@ namespace Pit.Tests.PlayMode
                 }
             }
 
-            Assert.That(best, Is.GreaterThanOrEqualTo(0), "a weapon that meets the skill's needs");
+            Assert.That(best, Is.GreaterThanOrEqualTo(0), "a weapon of the needed types");
             Arm(entityManager.GetBuffer<EquipmentSlot>(hero), content.Items[best].Id);
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
         }

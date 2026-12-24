@@ -198,6 +198,44 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
+        /// <summary>
+        /// The arcane archer's row, the last, with its own icon and no starter's mark; chosen, its numbers and the bow and the
+        /// armor it starts with, for the same gold as a warrior.
+        /// </summary>
+        [Test]
+        public void OffersArcaneArcher_ForOnePrice()
+        {
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new GroupPanelStage(hasWindows: true, content: new ShippedContent().Create());
+            Sim.Hire("Mira", "warrior");
+            var economy = Sim.GetSingleton<EconomyRules>();
+            economy.HireCost = 1500;
+            economy.FreeHires = 0;
+            Sim.SetSingleton(economy);
+            Sim.Gold = 1500;
+            Frame();
+            var view = Open();
+            _stage.Click(Row(view, new ContentId("warrior")).Button);
+            Frame();
+            string price = view.Gold.text;
+            Assert.That(price, Is.EqualTo("1,500"), "precondition: a warrior's price");
+
+            view.ClassScroll.content.anchoredPosition = new Vector2(0f, 2f * view.ClassPitch);
+            Frame();
+            var arcane = Row(view, new ContentId(ArcaneArcherContent.ArcaneArcher));
+            Assert.That((arcane.Name.text, arcane.Icon.sprite.name), Is.EqualTo(("Arcane archer", ArcaneArcherContent.ArcaneArcher)));
+            Assert.That(arcane.Starter.gameObject.activeSelf, Is.False);
+            _stage.Click(arcane.Button);
+            Frame();
+
+            Assert.That(view.Headers[1].text, Is.EqualTo("Arcane archer, level 1"));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "75", "11", "2", "14", "0" }));
+            Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(BowContent.ShortBow), Item(ArcherContent.LeatherArmor) }));
+            Assert.That(view.Gold.text, Is.EqualTo(price));
+            Assert.That(view.Hire.interactable, Is.True);
+        }
+
         /// <summary>The healer's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the wand and the armor it starts with.</summary>
         [Test]
         public void Tavern_ListsHealer()

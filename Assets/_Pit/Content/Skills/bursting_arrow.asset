@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: bursting_arrow
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Bursting arrow
+  Description: An arcane arrow that bursts and hurts every enemy near its target.
+  Icon: {fileID: 21300000, guid: 3a76028214ab03646a840c74f2528add, type: 3}
+  Category: 20
+  Target: 10
+  Range: 6
+  CooldownTicks: 100
+  ManaCost: 15
+  DamagePercent: 100
+  MagicDamagePercent: 150
+  Kind: 10
+  ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 12
+  ProjectileSprite: {fileID: 21300000, guid: 05ae8ff8fa2dfb84c84a32fa03d0674b, type: 3}
+  ShotText: Shoots an arrow
+  AreaRadius: 1.5
+  AreaClip:
+    Frames:
+    - {fileID: 8914496892191013931, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    - {fileID: 8323595054959834830, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    - {fileID: 1266815762609499025, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    - {fileID: 6813043850668226078, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    - {fileID: -4416904939484622568, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    - {fileID: -1645951032545978129, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    - {fileID: 5404157879362919893, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    - {fileID: -1914045775497828505, guid: 87c35c82edb155c4cb052e8a88400cbd, type: 3}
+    FramesPerSecond: 20
+  IsAreaOnGround: 0
+  ConeClips: []
+  ConeAngle: 0
+  MaxTargets: 0
+  Effect: {fileID: 0}
+  EffectChancePermille: 1000
+  HealPercent: 0
+  HealAmount: 0
+  ManaPercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 192
+  Armors: 0
+  Raises:
+  - Level: 8
+    GoldCost: 400
+    Book: {fileID: 0}
+    CooldownTicks: 100
+    ManaCost: 15
+    ManaDrain: 0
+    DamagePercent: 110
+    MagicDamagePercent: 165
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 11
+    GoldCost: 1000
+    Book: {fileID: 0}
+    CooldownTicks: 100
+    ManaCost: 15
+    ManaDrain: 0
+    DamagePercent: 120
+    MagicDamagePercent: 180
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

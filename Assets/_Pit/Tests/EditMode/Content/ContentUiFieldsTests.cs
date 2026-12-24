@@ -152,7 +152,7 @@ namespace Pit.Tests.Content
             Assert.That(words, Is.EquivalentTo(new[]
             {
                 ("bow_shot", "Shoots an arrow"), ("power_shot", "Shoots an arrow"), ("arcane_arrow", "Shoots an arrow"), ("bandit_shot", "Shoots an arrow"),
-                ("serrated_arrow", "Shoots an arrow"), ("hobbling_shot", "Shoots an arrow"),
+                ("serrated_arrow", "Shoots an arrow"), ("hobbling_shot", "Shoots an arrow"), ("frost_arrow", "Shoots an arrow"), ("bursting_arrow", "Shoots an arrow"),
                 ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"), ("holy_bolt", "Shoots a bolt of light"),
             }));
         }
@@ -212,7 +212,7 @@ namespace Pit.Tests.Content
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
             Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
-            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
         }
 
         /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>

@@ -78,6 +78,7 @@ Kept from the older lists and not yet placed in a plan: monster tiers (design: c
 **After the content (not a task of the content plan):** the balance pass below.
 
 - Balance pass, measured with the headless balance report (`tools/run-balance-report.ps1`). Yura (2026-12-06): not critical now, tuned over time. The first report (Plan 03) shows levelling far too fast (a solo warrior goes from level 1 to 14 in 2 hours in the field, about 23k experience per hour: the `XpBase` curve is too flat for rats giving 20 experience on a 10 s respawn), a hire paid from about 25 minutes of gold (about 5 minutes with the loot sold), gear and level changing the results by only about 5% because respawn timers cap the kills, and 6–11 deaths per hour.
+- For the balance pass (Plan 07 M1): with a physical bow the arcane archer's Arcane arrow is weaker than the archer's Power shot, and a hybrid's hit pays both defenses.
 
 ## Tech debt
 

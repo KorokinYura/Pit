@@ -258,18 +258,15 @@ namespace Pit.Tests.Integration
 
         /// <summary>
         /// An archer saved while its class still taught Arcane arrow and knew Power shot alone from the hire: it keeps the arrow,
-        /// whose needs a magic bow meets, can raise it, and knows Hobbling shot too, which the player puts on the bar.
+        /// whose needs its Short bow meets now, can raise it, and knows Hobbling shot too, which the player puts on the bar. Its
+        /// use in a fight: ArcaneArcherTests.OldArcher_UsesArcaneArrow_WithShortBow.
         /// </summary>
         [Test]
         public void OldArcher_KeepsArcaneArrow()
         {
-            var old = new ShippedContent().Create();
-            var oldClass = old.Classes.Find(characterClass => characterClass.Key == ArcherContent.Archer);
-            Assert.That(oldClass.Skills.Remove(ArcherContent.HobblingShot), Is.True, "precondition");
-            oldClass.Learnable.Add(new LearnableSkillDefinition { Skill = ArcherContent.ArcaneArrow, Level = 2, GoldCost = 500 });
             SaveGame save;
             (ContentId Skill, bool IsLooped)[] savedBar;
-            using (var original = new SimTestWorld(old, decisions: false))
+            using (var original = new SimTestWorld(new ArcherContent().CreateOld(), decisions: false))
             {
                 var hired = original.Hire("archer", ArcherContent.Archer);
                 original.SetLevel(hired, 4);
@@ -288,8 +285,7 @@ namespace Pit.Tests.Integration
             var archer = sim.FindCharacter("archer");
             Assert.That((sim.KnownLevel(archer, ArcherContent.PowerShot), sim.KnownLevel(archer, ArcherContent.HobblingShot), sim.KnownLevel(archer, ArcherContent.ArcaneArrow)), Is.EqualTo((1, 1, 1)));
             Assert.That(BarOf(sim, archer), Is.EqualTo(savedBar), "its bar is as it was");
-            sim.Equip(archer, BowContent.RuneBow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
-            Assert.That(sim.AreRequirementsMet(archer, ArcherContent.ArcaneArrow), Is.True, "with a magic bow");
+            Assert.That(sim.AreRequirementsMet(archer, ArcherContent.ArcaneArrow), Is.True, "with the Short bow it holds");
             sim.Gold = 400;
             sim.Raise(archer, ArcherContent.ArcaneArrow);
             Assert.That((sim.KnownLevel(archer, ArcherContent.ArcaneArrow), sim.Gold), Is.EqualTo((2, 0L)), "raised, though its class no longer teaches it");
