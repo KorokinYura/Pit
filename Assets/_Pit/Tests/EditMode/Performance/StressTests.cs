@@ -1232,9 +1232,10 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// All on one screen at MaxZoom with gaps between them, as many as can behind a wall of their own, on the field's screen
         /// with most trees over such places, so the trees over them change as they walk: 250, and about as many as the whole field holds.
+        /// That screen lies by the field's side, so some of them stand under trees past the map too.
         /// </summary>
-        [TestCase(250, 320, 4200)]
-        [TestCase(120, 320, 4400)]
+        [TestCase(250, 540, 9200)]
+        [TestCase(120, 540, 9200)]
         public void PropFade_UnitsSpreadOverOneScreen_UnderCeiling(int count, int faded, int writes)
         {
             var run = MeasurePropFade("spread over the field's screen with most trees over the places behind walls", count, (frame, rig) => StandingSpreadOnFullestScreen(frame, rig, count));
