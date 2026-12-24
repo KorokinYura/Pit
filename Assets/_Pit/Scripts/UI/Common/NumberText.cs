@@ -71,6 +71,13 @@ namespace Pit.UI.Common
             return size % 10 != 0 ? text.Append('.').Append(Digit(size % 10)) : text;
         }
 
+        /// <summary>A number of tenths with its decimal always, as "0.0" writes it, for a number that changes in place: 25 is 2.5, 150 is 15.0.</summary>
+        public StringBuilder AppendOneDecimal(StringBuilder text, long tenths)
+        {
+            ulong size = SizeOf(tenths);
+            return AppendDigits(AppendSign(text, tenths), size / 10).Append('.').Append(Digit(size % 10));
+        }
+
         /// <summary>A number of hundredths with at most two decimals, as "0.##" writes it: 50 is 0.5, 125 is 1.25, 200 is 2.</summary>
         public StringBuilder AppendHundredths(StringBuilder text, long hundredths)
         {

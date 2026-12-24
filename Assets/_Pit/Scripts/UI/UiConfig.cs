@@ -4,6 +4,7 @@ using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Statistics;
 using Pit.UI.TopBar;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
@@ -156,6 +157,18 @@ namespace Pit.UI
         [Header("Top bar")]
         [Tooltip("The gold, the characters and the settings gear, at the top of the screen, under every window.")]
         public TopBarView TopBarPrefab = null!;
+
+        [Header("Statistics")]
+        [Tooltip("The frame rate and the statistics in the top right corner, under every window.")]
+        public StatisticsView StatisticsPrefab = null!;
+        [Tooltip("The mean frame time is over this many seconds, and the numbers are written this often.")]
+        [Min(0.1f)]
+        public float StatisticsRefreshSeconds = 0.5f;
+        [Tooltip("The worst frame is the slowest of this many last seconds.")]
+        [Min(0.1f)]
+        public float StatisticsWorstSeconds = 3f;
+        [Tooltip("Behind the graph of the frame times; translucent.")]
+        public Color StatisticsGroundColor = new Color(0.03529412f, 0.02745098f, 0.078431375f, 0.6f);
 
         [Header("Tooltip")]
         [Tooltip("A longer text wraps.")]

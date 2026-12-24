@@ -26,7 +26,7 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 | [interface-bars-and-panels.md](interface-bars-and-panels.md) | The bottom bar, the top bar, the group panel, the groups window |
 | [interface-character-windows.md](interface-character-windows.md) | The inventory, skills, stats and enhancement windows |
 | [interface-village-windows.md](interface-village-windows.md) | The stash, shop, quests, forge and tavern windows (the character editor: Hire and Appearance) |
-| [interface-settings-and-debug.md](interface-settings-and-debug.md) | The settings window (top bar gear or `Esc`), the save message, the path line (Off, Selected or All), the debug panel |
+| [interface-settings-and-debug.md](interface-settings-and-debug.md) | The settings window (top bar gear or `Esc`), the statistics in the corner, the save message, the path line (Off, Selected or All), the debug panel |
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the start of a new game and the tutorial chain |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |

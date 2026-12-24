@@ -28,6 +28,7 @@ using Pit.UI.Settings;
 using Pit.UI.Shop;
 using Pit.UI.Skills;
 using Pit.UI.Stash;
+using Pit.UI.Statistics;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.TopBar;
@@ -109,6 +110,10 @@ namespace Pit.Tests.Support
                 }
 
                 TopBarController = new TopBarController(TopBar, Roster, Windows, Controls, Keys);
+                Units = units;
+                Statistics = Object.Instantiate(Ui.Config.StatisticsPrefab, Ui.Canvas.transform, false);
+                Statistics.Attach(Ui.Config);
+                StatisticsController = new StatisticsController(Statistics, Ui.Config, Settings, Counters, Watched, units, Screen, Load, new ViewDestroyer());
                 Controller = new GroupPanelController(View, Roster, Quests, Watched, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
             }
             catch
@@ -161,6 +166,16 @@ namespace Pit.Tests.Support
         public TopBarView TopBar { get; } = null!;
 
         public TopBarController TopBarController { get; } = null!;
+
+        /// <summary>The watched location's drawn units; a test syncs them.</summary>
+        public UnitViews Units { get; } = null!;
+
+        public StatisticsView Statistics { get; } = null!;
+
+        /// <summary>Refreshed by the tests of it and by <see cref="CreateLoop"/>'s frames only.</summary>
+        public StatisticsController StatisticsController { get; } = null!;
+
+        public FakeCounters Counters { get; } = new FakeCounters();
 
         public KeyNames Keys { get; } = new KeyNames();
 
@@ -303,7 +318,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip);
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController);
         }
 
         /// <summary>The tavern opened by a new game, over this stage's load, roster, view, windows and save notices.</summary>
@@ -420,6 +435,7 @@ namespace Pit.Tests.Support
                 Controls.Dispose();
             }
 
+            StatisticsController?.Dispose();
             Windows?.Dispose();
             StashOrder?.Dispose();
             Ui?.Dispose();

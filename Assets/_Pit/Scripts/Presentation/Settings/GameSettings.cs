@@ -49,6 +49,9 @@ namespace Pit.Presentation.Settings
 
         public WindowMode Window { get; set; } = WindowMode.Fullscreen;
 
+        /// <summary>The frame rate and more in the screen's corner; off until the player asks for it.</summary>
+        public StatisticsDisplay Statistics { get; set; } = StatisticsDisplay.Off;
+
         /// <summary>Minutes of real time between autosaves; 0 is Off. A value that is not a choice is ignored.</summary>
         public int AutosaveMinutes
         {
