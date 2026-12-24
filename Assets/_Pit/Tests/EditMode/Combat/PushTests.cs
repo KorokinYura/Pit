@@ -99,20 +99,17 @@ namespace Pit.Tests.Combat
                 content.Locations.Find(location => location.Key == Arena).BlockedCells.Add(new int2(8, 5));
             }
 
-            using var sim = NewSim(content);
-            var hero = Hero(sim);
-            float wall = isTree ? 8f : ArenaSize;
-            sim.Teleport(hero, new float2(wall - 2.2f, 5.5f));
-            var rat = Rats(sim, new float2(wall - 1f, 5.5f)).Single();
+            AssertPushStopsBefore(content, isTree ? 8f : ArenaSize);
+        }
 
-            Use(sim, hero, Wave, rat);
-            for (int i = 0; i < PushContent.WaveTicks + 3; i++)
-            {
-                sim.Tick();
-                Assert.That(sim.LocalPosition(rat).x, Is.LessThan(wall - BodySize + Slop), $"tick {i}");
-            }
+        /// <summary>A pond one tile wide: the pushed one doesn't fly over it to the free ground behind.</summary>
+        [Test]
+        public void Push_AtWater_StopsBeforeIt()
+        {
+            var content = PushingContent();
+            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == Arena), new int2(8, 5));
 
-            Assert.That(sim.LocalPosition(rat).x, Is.GreaterThan(wall - BodySize - 0.1f), "it flew up to it");
+            AssertPushStopsBefore(content, 8f);
         }
 
         [Test]
@@ -569,6 +566,24 @@ namespace Pit.Tests.Combat
 
             Assert.That((pushed.Heroes > 20, pushed.Rats > 20), Is.EqualTo((true, true)), $"precondition: both sides push, {pushed}");
             return new SimStateHasher().Hash(sim);
+        }
+
+        /// <summary>The wave pushes a rat a tile from what blocks the hero's row at this x: it flies up to it and no farther.</summary>
+        private void AssertPushStopsBefore(ContentDefinitions content, float wall)
+        {
+            using var sim = NewSim(content);
+            var hero = Hero(sim);
+            sim.Teleport(hero, new float2(wall - 2.2f, 5.5f));
+            var rat = Rats(sim, new float2(wall - 1f, 5.5f)).Single();
+
+            Use(sim, hero, Wave, rat);
+            for (int i = 0; i < PushContent.WaveTicks + 3; i++)
+            {
+                sim.Tick();
+                Assert.That(sim.LocalPosition(rat).x, Is.LessThan(wall - BodySize + Slop), $"tick {i}");
+            }
+
+            Assert.That(sim.LocalPosition(rat).x, Is.GreaterThan(wall - BodySize - 0.1f), "it flew up to it");
         }
 
         /// <summary>The rat, which resists or is immune, bites the hero in spite of the hero's wave and stays where it is.</summary>

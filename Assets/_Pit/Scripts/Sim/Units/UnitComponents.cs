@@ -34,6 +34,11 @@ namespace Pit.Sim.Units
     {
     }
 
+    /// <summary>
+    /// When a skill the unit has used is ready again; at most one entry a skill. Eight lie in the chunk, half of the default, for
+    /// the chunk budget: an enemy has fewer skills, a character that used more keeps them outside the chunk.
+    /// </summary>
+    [InternalBufferCapacity(8)]
     public struct SkillCooldown : IBufferElementData
     {
         public ContentId SkillId;
@@ -145,7 +150,10 @@ namespace Pit.Sim.Units
         NoMana = 90,
         /// <summary>The skill is a toggle: it is switched on and off (SwitchToggleRequest), never used.</summary>
         IsToggle = 100,
-        /// <summary>A shot or a charge at a target in range, but a wall, a tree or another blocked cell is in the way (ShotLine).</summary>
+        /// <summary>
+        /// A shot or a charge at a target in range, but something is in the way (ShotLine): a wall, a tree or whatever else is on the
+        /// wall layer, for a charge deep water too.
+        /// </summary>
         NoClearLine = 110,
         /// <summary>The user is stunned (Stunned): it uses nothing until the stun runs out.</summary>
         Stunned = 120,

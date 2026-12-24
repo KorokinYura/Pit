@@ -18,20 +18,13 @@ namespace Pit.Presentation.Map
     /// grass behind it. The bands are cut by the height on the screen, not by lines of cells: neighboring lines overlap in
     /// height, and a farther row would cover a nearer one.
     /// Once per drawn map <see cref="Draw"/> takes the cells off Decor and puts the soil of what is sown on Ground; the prefab stays as painted.
-    /// Meshes are made when a meadow first comes near the screen (<see cref="Sync"/>), for each of the two band heights
-    /// (<see cref="PresentationConfig.GrassWideZoom"/>) by itself, and stay until the map goes. All share one material
+    /// A band's mesh is made when it first comes near the screen (<see cref="Sync"/>), for each of the two band heights
+    /// (<see cref="PresentationConfig.GrassWideZoom"/>) by itself, and stays until the map goes. All share one material
     /// (<see cref="Wind.CreateGrassMaterial"/>). Which cells are a meadow: <see cref="MeadowFinder"/>; where clumps stand and how
     /// high: <see cref="PlaceClumps"/>.
     /// </summary>
     public sealed class MeadowStrips
     {
-        // Not in the config: they follow the cells. A line of cells (x + y the same) lies CellAbove over the last one, so what stands
-        // in the middle of a cell has its foot where a band starts or, in a wide one, also in its middle.
-        private const int NearBand = PlaceClumps.CellAbove;
-        private const int WideBand = 2 * PlaceClumps.CellAbove;
-        // The most Wind.hlsl's WindBend gives.
-        private const float MostBend = 2f;
-
         private readonly PresentationConfig _config;
         private readonly PresentationScene _scene;
         private readonly Wind _wind;
@@ -68,6 +61,9 @@ namespace Pit.Presentation.Map
             _destroyer = destroyer;
         }
 
+        /// <summary>Whether the last <see cref="Sync"/> found nothing left to build, on the screen or near it (for tests).</summary>
+        internal bool IsSettled { get; private set; }
+
         /// <summary>
         /// Takes the meadows of <paramref name="map"/>, a drawn instance (never a prefab), off its Decor: call once, after what
         /// darkens Decor's tiles past the outline (<see cref="MapSurroundings"/>) and before the ground blends
@@ -94,20 +90,21 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Shows the strips of the camera's zoom. A meadow on the screen gets them at once; what lies within a screen of it is built
-        /// ahead, one meadow in one band height a frame, in the height shown now before the other one, the nearest first. On a
-        /// new map the screen is the one around the camera's target, where it jumps in this frame. Call every frame, after the
-        /// target has moved. Allocates nothing when nothing is built.
+        /// Shows the strips of the camera's zoom. The bands with grass on the screen are built at once; those within a screen of it
+        /// ahead, a few of one meadow a frame (<see cref="PresentationConfig.GrassAheadBands"/>), in the height shown now before the
+        /// other one, the nearest first. The screen is the one at the frame's end (<see cref="PresentationScene.NextScreenRect"/>).
+        /// Call every frame, after the camera's target and zoom are the frame's. Allocates nothing when nothing is built.
         /// </summary>
         /// <param name="isTickFrame">The simulation ticked in this frame. Such frames are the longest ones: nothing is built ahead in one, but never twice in a row.</param>
         public void Sync(bool isTickFrame)
         {
             if (_meadows.Count == 0)
             {
+                IsSettled = true;
                 return;
             }
 
-            bool isWide = _scene.Camera.orthographicSize >= _config.GrassWideZoom;
+            bool isWide = _scene.FollowCamera.Lens.OrthographicSize >= _config.GrassWideZoom;
             if (isWide != _isWide)
             {
                 _isWide = isWide;
@@ -118,14 +115,20 @@ namespace Pit.Presentation.Map
             }
 
             // Where the camera goes in this frame: a gliding one shows many cells more at its end.
-            var screen = _scene.NextScreenRect(_isNew);
+            var screen = _scene.NextScreenRect(_isNew, Time.deltaTime);
             _isNew = false;
-
+            // The camera's shake may go over from one side to the other.
+            float shake = 2f * _config.ShakePixels / _config.ArtPixelsPerUnit;
+            screen.min -= shake * Vector2.one;
+            screen.max += shake * Vector2.one;
             _hasWaited = isTickFrame && !_hasWaited;
-            if (!BuildOnScreen(screen) && !_hasWaited)
+            bool hasBuilt = BuildOnScreen(screen);
+            if (!hasBuilt && !_hasWaited)
             {
-                BuildNext(screen);
+                hasBuilt = BuildNext(screen, _isWide) || BuildNext(screen, !_isWide);
             }
+
+            IsSettled = !hasBuilt && !_hasWaited;
         }
 
         /// <summary>The height of the highest blades of the meadows an area of the view root's space touches (units); 0 without one there.</summary>
@@ -179,9 +182,17 @@ namespace Pit.Presentation.Map
             bool isBuilt = false;
             foreach (var meadow in _meadows)
             {
-                if (!meadow.IsBuilt(_isWide) && meadow.View.Overlaps(screen))
+                var bands = meadow.BandsOf(_isWide);
+                // Its cells are only looked at when something is missing, so a steady frame costs nothing.
+                if (!meadow.TryFindRows(screen, out int firstRow, out int endRow) || !bands.TryFindMissing(firstRow, endRow, out _, out _)
+                    || !meadow.TryNarrow(screen, ref firstRow, ref endRow))
                 {
-                    Build(meadow, _isWide);
+                    continue;
+                }
+
+                while (bands.TryFindMissing(firstRow, endRow, out int first, out int end))
+                {
+                    Build(meadow, bands, first, end);
                     isBuilt = true;
                 }
             }
@@ -189,59 +200,73 @@ namespace Pit.Presentation.Map
             return isBuilt;
         }
 
-        /// <summary>Builds the next of what may be shown soon: a meadow within a screen of the screen, in one band height.</summary>
-        private void BuildNext(Rect screen)
+        /// <summary>
+        /// Builds the next of what may be shown soon: a few bands of one height of one meadow within a screen of the screen, those
+        /// nearest to it of all; false when none is missing there.
+        /// </summary>
+        private bool BuildNext(Rect screen, bool isWide)
         {
             var around = new Rect(screen.min - screen.size, 3f * screen.size);
             Meadow? next = null;
-            bool isNextShown = false;
-            float nextDistance = 0f;
+            int nextFirst = 0;
+            int nextEnd = 0;
+            float nextDistance = float.MaxValue;
             foreach (var meadow in _meadows)
             {
-                bool isShownMissing = !meadow.IsBuilt(_isWide);
-                if ((!isShownMissing && meadow.IsBuilt(!_isWide)) || !meadow.View.Overlaps(around))
+                if (!meadow.TryFindRows(around, out int firstRow, out int endRow))
                 {
                     continue;
                 }
 
-                float distance = SquareDistance(meadow.View, screen.center);
-                if (next == null || (isShownMissing && !isNextShown) || (isShownMissing == isNextShown && distance < nextDistance))
+                // From the row in the screen's middle on.
+                float rows = (screen.center.y - meadow.View.yMin) / meadow.View.height * (meadow.EndRow - meadow.FirstRow);
+                var bands = meadow.BandsOf(isWide);
+                if (!bands.TryFindNearest(firstRow, endRow, meadow.FirstRow + (int)math.floor(rows), _config.GrassAheadBands, out int first, out int end))
+                {
+                    continue;
+                }
+
+                float distance = SquareGap(meadow.ViewOf(bands, first, end), screen);
+                if (distance < nextDistance)
                 {
                     next = meadow;
-                    isNextShown = isShownMissing;
+                    nextFirst = first;
+                    nextEnd = end;
                     nextDistance = distance;
                 }
             }
 
-            if (next != null)
+            if (next == null)
             {
-                Build(next, isNextShown ? _isWide : !_isWide);
+                return false;
             }
+
+            Build(next, next.BandsOf(isWide), nextFirst, nextEnd);
+            return true;
         }
 
-        private float SquareDistance(Rect rect, Vector2 point)
+        /// <summary>The square of the distance between two rectangles; 0 when they touch.</summary>
+        private float SquareGap(Rect one, Rect other)
         {
-            return (Vector2.Min(Vector2.Max(point, rect.min), rect.max) - point).sqrMagnitude;
+            return Vector2.Max(Vector2.Max(one.min - other.max, other.min - one.max), Vector2.zero).sqrMagnitude;
         }
 
         /// <summary>
-        /// Makes a meadow's strips of one band height. The clumps are placed anew for the other one rather than kept in
-        /// memory until then.
+        /// Makes the strips of some of a meadow's bands that follow each other. Only their clumps are placed: where one stands doesn't
+        /// depend on the others. For the other band height they are placed anew rather than kept in memory until then.
         /// </summary>
-        private void Build(Meadow meadow, bool isWide)
+        private void Build(Meadow meadow, MeadowBands bands, int firstBand, int endBand)
         {
             using var scope = _buildMarker.Auto();
             var lowSprites = meadow.Low.Clumps;
             var highSprites = meadow.High != null ? meadow.High.Clumps : Array.Empty<Sprite>();
             using var sprites = new NativeArray<int4>(lowSprites.Length + highSprites.Length, Allocator.TempJob);
             using var heights = new NativeArray<int>(sprites.Length, Allocator.TempJob);
-            int highest = ReadSprites(lowSprites, sprites, heights, 0);
-            highest = math.max(highest, ReadSprites(highSprites, sprites, heights, lowSprites.Length));
+            ReadSprites(lowSprites, sprites, heights, 0);
+            ReadSprites(highSprites, sprites, heights, lowSprites.Length);
 
-            // A cell's lowest corner is a line of cells above the map's origin for each cell on either axis.
-            const int rowsPerLine = PlaceClumps.CellAbove / PlaceClumps.RowHeight;
-            int bottomRow = (meadow.First.x + meadow.First.y) * rowsPerLine;
-            int topRow = (meadow.End.x + meadow.End.y) * rowsPerLine - 1;
+            int bottomRow = math.max(meadow.FirstRow, firstBand * bands.Rows);
+            int topRow = math.min(meadow.EndRow, endBand * bands.Rows) - 1;
             using var cells = new NativeArray<MeadowCell>(meadow.Cells, Allocator.TempJob);
             using var clumps = new NativeList<MeadowClump>(4096, Allocator.TempJob);
             using var rowStarts = new NativeArray<int>(topRow - bottomRow + 2, Allocator.TempJob);
@@ -265,42 +290,43 @@ namespace Pit.Presentation.Map
             }.Run();
 
             using var strips = new NativeList<MeadowStrip>(64, Allocator.TempJob);
-            AddStrips(strips, rowStarts, topRow, bottomRow, isWide ? WideBand : NearBand);
-            int firstMesh = _meshes.Count;
-            CreateMeshes(strips.AsArray(), clumps.AsArray(), sprites, highest * _config.GrassBesideHigh);
+            AddStrips(strips, rowStarts, topRow, bottomRow, bands.Height);
+            bands.MarkBuilt(firstBand, endBand);
+            // At the frayed edge a band may have no clump.
+            if (strips.Length == 0)
+            {
+                return;
+            }
 
+            int firstMesh = _meshes.Count;
+            CreateMeshes(strips.AsArray(), clumps.AsArray(), sprites, meadow);
             if (meadow.Root == null)
             {
                 meadow.Root = CreateObject("Meadow", _root!).transform;
             }
 
-            var built = CreateStrips(isWide ? "Wide" : "Near", meadow.Root, firstMesh, isWide == _isWide);
-            if (isWide)
+            if (bands.Root == null)
             {
-                meadow.Wide = built;
+                bands.Root = CreateObject(bands.Name, meadow.Root);
+                // First of all: switched off later, every renderer would have been added to the scene and taken out again.
+                bands.Root.SetActive(bands == meadow.BandsOf(_isWide));
             }
-            else
-            {
-                meadow.Near = built;
-            }
+
+            CreateStrips(bands.Root.transform, firstMesh);
         }
 
-        /// <summary>Writes a kind's sprites from an index on; returns the height of the highest.</summary>
-        private int ReadSprites(Sprite[] clumps, NativeArray<int4> sprites, NativeArray<int> heights, int start)
+        /// <summary>Writes a kind's sprites from an index on.</summary>
+        private void ReadSprites(Sprite[] clumps, NativeArray<int4> sprites, NativeArray<int> heights, int start)
         {
-            int highest = 0;
             for (int i = 0; i < clumps.Length; i++)
             {
                 var rect = clumps[i].rect;
                 sprites[start + i] = new int4((int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
                 heights[start + i] = (int)rect.height;
-                highest = math.max(highest, heights[start + i]);
             }
-
-            return highest;
         }
 
-        /// <summary>The bands of one height that have clumps. They start at multiples of it over the whole map, so the meadows' bands are the same.</summary>
+        /// <summary>The bands of one height in some rows that have clumps.</summary>
         private void AddStrips(NativeList<MeadowStrip> strips, NativeArray<int> rowStarts, int topRow, int bottomRow, int height)
         {
             int rows = height / PlaceClumps.RowHeight;
@@ -315,7 +341,7 @@ namespace Pit.Presentation.Map
             }
         }
 
-        private void CreateMeshes(NativeArray<MeadowStrip> strips, NativeArray<MeadowClump> clumps, NativeArray<int4> sprites, float highest)
+        private void CreateMeshes(NativeArray<MeadowStrip> strips, NativeArray<MeadowClump> clumps, NativeArray<int4> sprites, Meadow meadow)
         {
             using var layout = new NativeArray<VertexAttributeDescriptor>(_layout, Allocator.TempJob);
             using var bounds = new NativeArray<Bounds>(strips.Length, Allocator.TempJob);
@@ -327,8 +353,8 @@ namespace Pit.Presentation.Map
                 Strips = strips,
                 Layout = layout,
                 PixelsPerUnit = _config.ArtPixelsPerUnit,
-                Highest = highest,
-                FarthestLean = highest * math.max(_config.GrassLean * MostBend, _config.GrassPressLean),
+                Highest = meadow.Highest * _config.ArtPixelsPerUnit,
+                Aside = meadow.Aside * _config.ArtPixelsPerUnit,
                 Meshes = data,
                 Bounds = bounds,
             }.Schedule(strips.Length, 4).Complete();
@@ -348,14 +374,11 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>The objects of the meshes from one on.</summary>
-        private GameObject CreateStrips(string name, Transform parent, int firstMesh, bool isShown)
+        private void CreateStrips(Transform parent, int firstMesh)
         {
-            var strips = CreateObject(name, parent);
-            // First of all: switched off later, every renderer would have been added to the scene and taken out again.
-            strips.SetActive(isShown);
             for (int i = firstMesh; i < _meshes.Count; i++)
             {
-                var strip = CreateObject("Strip", strips.transform);
+                var strip = CreateObject("Strip", parent);
                 strip.AddComponent<MeshFilter>().sharedMesh = _meshes[i];
                 var renderer = strip.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = _material;
@@ -366,8 +389,6 @@ namespace Pit.Presentation.Map
                 renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
                 renderer.sortingLayerName = _config.UnitLayer;
             }
-
-            return strips;
         }
 
         private GameObject CreateObject(string name, Transform parent)

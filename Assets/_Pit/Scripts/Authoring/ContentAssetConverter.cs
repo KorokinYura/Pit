@@ -370,6 +370,7 @@ namespace Pit.Authoring
                 Key = asset.name,
                 Size = cells.Size,
                 BlockedCells = new List<int2>(cells.BlockedCells),
+                DeepWaterCells = new List<int2>(cells.DeepWaterCells),
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
             };

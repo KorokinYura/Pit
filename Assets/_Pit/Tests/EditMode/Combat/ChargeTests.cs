@@ -136,6 +136,21 @@ namespace Pit.Tests.Combat
             AssertNotStarted(sim, hero, SkillUseResult.NoClearLine);
         }
 
+        /// <summary>Deep water on the straight way: a shot would fly over it, feet don't.</summary>
+        [Test]
+        public void Charge_AcrossWater_Refused()
+        {
+            using var sim = NewSim(WithWater(ChargingContent(), new int2(4, 5)));
+            var hero = Runner(sim);
+            var rat = Rats(sim, Ahead(5f)).Single();
+
+            Use(sim, hero, Charge, rat);
+
+            var line = new ShotLine(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld);
+            Assert.That(line.IsClear(sim.ToWorld(Arena, _start), sim.ToWorld(Arena, Ahead(5f))), Is.True, "precondition: a shot would fly");
+            AssertNotStarted(sim, hero, SkillUseResult.NoClearLine);
+        }
+
         /// <summary>A shot would fly past the tree's corner; a body 0.3 in radius doesn't fit.</summary>
         [Test]
         public void CornerCutsBody_RayClear_Refused()
@@ -201,22 +216,14 @@ namespace Pit.Tests.Combat
         [Test]
         public void TargetBehindWall_EndsInTime()
         {
-            using var sim = NewSim(WithWall(ChargingContent()));
-            var (hero, rat) = Charging(sim, 3.4f);
-            sim.Tick();
-            sim.Teleport(rat, new float2(9.5f, 5.5f));
+            AssertHeldUntilTimeRunsOut(WithWall(ChargingContent()));
+        }
 
-            for (int tick = 2; tick < 8; tick++)
-            {
-                sim.Tick();
-                Assert.That(IsCharging(sim, hero), Is.True, $"tick {tick}");
-                Assert.That(sim.LocalPosition(hero).x, Is.LessThan(8f - BodySize + Slop), $"tick {tick}");
-            }
-
-            sim.Tick();
-
-            Assert.That((IsCharging(sim, hero), IsSwinging(sim, hero)), Is.EqualTo((false, false)), "4 ticks, twice");
-            AssertStandsWithoutHit(sim, hero, rat);
+        /// <summary>The same with deep water: the runner stops at the shore.</summary>
+        [Test]
+        public void TargetWalksBehindWater_BodyStops()
+        {
+            AssertHeldUntilTimeRunsOut(WithWater(ChargingContent(), Column(8)));
         }
 
         [Test]
@@ -626,6 +633,45 @@ namespace Pit.Tests.Combat
             AssertStartedAndLands(sim, hero, rat);
         }
 
+        /// <summary>
+        /// Past the range, with a pond or a grove of the same cells on the straight way: it walks round it, through the range with
+        /// the way still blocked, and charges once its body fits through.
+        /// </summary>
+        [Test]
+        public void ByHand_FarBehindWaterOrTrees_WalksRoundThenCharges([Values] bool isWater)
+        {
+            var blocked = (from x in new[] { 4, 5 } from y in new[] { 4, 5, 6 } select new int2(x, y)).ToArray();
+            var content = ChargingContent();
+            if (isWater)
+            {
+                WithWater(content, blocked);
+            }
+            else
+            {
+                content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(blocked);
+            }
+
+            using var sim = OrdersSim(content);
+            var hero = OrderedRunner(sim);
+            var rat = Rats(sim, Ahead(7.2f)).Single();
+            sim.Tick();
+            ChargeByHand(sim, hero, rat);
+            Assert.That(OrderOf(sim, hero).IsWalkingToUse, Is.True, "precondition: out of range");
+
+            bool wasHeldInRange = false;
+            for (int tick = 0; tick < 100 && !IsCharging(sim, hero); tick++)
+            {
+                wasHeldInRange |= OrderOf(sim, hero).IsWayBlocked;
+                sim.Tick();
+                var cell = (int2)math.floor(sim.LocalPosition(hero));
+                Assert.That(blocked, Has.No.Member(cell), $"tick {tick}");
+            }
+
+            Assert.That(wasHeldInRange, Is.True, "in range it walked on, the way blocked");
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertStartedAndLands(sim, hero, rat);
+        }
+
         [Test]
         public void NoSwordOrAxe_Refused()
         {
@@ -700,12 +746,24 @@ namespace Pit.Tests.Combat
         /// <summary>The arena's column 8 walled off from edge to edge.</summary>
         private ContentDefinitions WithWall(ContentDefinitions content)
         {
-            for (int y = 0; y < (int)ArenaSize; y++)
+            foreach (var cell in Column(8))
             {
-                WithTree(content, new int2(8, y));
+                WithTree(content, cell);
             }
 
             return content;
+        }
+
+        private ContentDefinitions WithWater(ContentDefinitions content, params int2[] cells)
+        {
+            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == Arena), cells);
+            return content;
+        }
+
+        /// <summary>The arena's cells of this column, from edge to edge.</summary>
+        private int2[] Column(int x)
+        {
+            return Enumerable.Range(0, (int)ArenaSize).Select(y => new int2(x, y)).ToArray();
         }
 
         /// <summary>The point on the runner's row this far ahead of it, from edge to edge.</summary>
@@ -809,6 +867,27 @@ namespace Pit.Tests.Combat
             Assert.That(EdgeGap(sim, hero, rat), Is.InRange(distance - 0.3f, distance + 0.01f));
         }
 
+        /// <summary>In a world whose column 8 is blocked, the target is suddenly behind it; the charge is held up there for 4 ticks, twice.</summary>
+        private void AssertHeldUntilTimeRunsOut(ContentDefinitions content)
+        {
+            using var sim = NewSim(content);
+            var (hero, rat) = Charging(sim, 3.4f);
+            sim.Tick();
+            sim.Teleport(rat, new float2(9.5f, 5.5f));
+
+            for (int tick = 2; tick < 8; tick++)
+            {
+                sim.Tick();
+                Assert.That(IsCharging(sim, hero), Is.True, $"tick {tick}");
+                Assert.That(sim.LocalPosition(hero).x, Is.LessThan(8f - BodySize + Slop), $"tick {tick}");
+            }
+
+            sim.Tick();
+
+            Assert.That((IsCharging(sim, hero), IsSwinging(sim, hero)), Is.EqualTo((false, false)), "4 ticks, twice");
+            AssertStandsWithoutHit(sim, hero, rat);
+        }
+
         private void AssertStartedAndLands(SimTestWorld sim, Entity hero, Entity rat)
         {
             Assert.That((Result(sim, hero), IsCharging(sim, hero)), Is.EqualTo((SkillUseResult.Used, true)));
@@ -858,7 +937,7 @@ namespace Pit.Tests.Combat
         private bool CollidesWithUnits(SimTestWorld sim, Entity unit)
         {
             var filter = sim.EntityManager.GetComponentData<PhysicsCollider>(unit).Value.Value.GetCollisionFilter();
-            Assert.That((filter.BelongsTo, filter.CollidesWith & CollisionLayers.Wall), Is.EqualTo((CollisionLayers.Player, CollisionLayers.Wall)), "always its team's, and stopped by walls");
+            Assert.That((filter.BelongsTo, filter.CollidesWith & CollisionLayers.StopsBodies), Is.EqualTo((CollisionLayers.Player, CollisionLayers.StopsBodies)), "always its team's, and stopped by walls and water");
             return (filter.CollidesWith & (CollisionLayers.Player | CollisionLayers.Enemy)) != 0;
         }
 

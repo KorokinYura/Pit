@@ -51,6 +51,7 @@ namespace Pit.Presentation
             builder.Register<ViewDestroyer>(Lifetime.Singleton);
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
+            builder.Register<GroundTiles>(Lifetime.Singleton);
             builder.Register<GroundBlend>(Lifetime.Singleton);
             builder.Register<EdgeShade>(Lifetime.Singleton);
             builder.Register<EdgeWalls>(Lifetime.Singleton);
@@ -62,8 +63,11 @@ namespace Pit.Presentation
             builder.Register<Wind>(Lifetime.Singleton);
             builder.Register<SortedSpriteMaterial>(Lifetime.Singleton);
             builder.Register<TuftMesh>(Lifetime.Singleton);
+            builder.Register<FlatDecor>(Lifetime.Singleton);
             builder.Register<MeadowFinder>(Lifetime.Singleton);
             builder.Register<MeadowStrips>(Lifetime.Singleton);
+            builder.Register<WaterCells>(Lifetime.Singleton);
+            builder.Register<WaterSurface>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<ICameraRenderer, CameraRenderer>(Lifetime.Singleton);
             builder.Register<FieldCurtain>(Lifetime.Singleton);
@@ -117,6 +121,9 @@ namespace Pit.Presentation
             builder.Register<PointerBlockers>(Lifetime.Singleton).AsSelf().As<IPointerOverUi>();
             builder.Register<WorldPointer>(Lifetime.Singleton);
             builder.Register<HubWalkers>(Lifetime.Singleton);
+            // Who is on its feet, for the grass and the water under them.
+            builder.Register<Standers>(Lifetime.Singleton);
+            builder.Register<WaterSteps>(Lifetime.Singleton);
             builder.Register<GrassPressers>(Lifetime.Singleton);
             builder.Register<GrassPress>(Lifetime.Singleton);
             builder.Register<HubPointer>(Lifetime.Singleton);

@@ -8,6 +8,7 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
 using Pit.Sim.Content;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
@@ -17,7 +18,7 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// What the field's meadows cost when they are made: on entry, where the map is searched for them, when each is built, and in
+    /// What the field's meadows cost when they are made: on entry, where the map is searched for them, when their bands are built, and in
     /// the first frame drawn after it, where the strips it shows go to the graphics card. Printed only. The copy of the
     /// field lies over the map the game draws, so a frame's own time isn't the game's: compare it with the steady one beside it.
     /// </summary>
@@ -29,15 +30,19 @@ namespace Pit.Tests.PlayMode
         private const int Height = 1080;
         private const int Rounds = 20;
         private const int ViewRounds = 5;
-        // So little is seen that only the meadow under the camera is near.
-        private const float NarrowZoom = 0.1f;
-        // More than the field's meadows have band heights, so the last frames are steady ones.
         private const int StepFrames = 24;
+        // More than it takes to build ahead all that lies near any place, a few bands at a time.
+        private const int SettleSyncs = 1000;
+        // The pan over a meadow: as fast as a character walks, at 60 frames a second, one in six with a tick.
+        private const float PanCellsPerSecond = 4f;
+        // On both axes at once: straight up the screen.
+        private const float PanStep = PanCellsPerSecond / 60f / 1.4142f;
+        private const int PanTickFrames = 6;
         // A wheel turned fast: the next notch comes before all is built.
         private const int NotchFrames = 4;
 
-        // Where a group's arrival builds the most cells of meadow at once, by the boxes of the meadows a 16:9 screen touches: at MaxZoom
-        // and at DefaultZoom.
+        // Where a group's arrival built the most cells of meadow at once while whole meadows were built, by their boxes on a 16:9 screen:
+        // at MaxZoom and at DefaultZoom. Kept, so that times compare.
         private readonly Vector3Int _mostBuiltFar = new Vector3Int(64, 84, 0);
         private readonly Vector3Int _mostBuiltNear = new Vector3Int(100, 148, 0);
         private readonly GameScenes _game = new GameScenes();
@@ -67,8 +72,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Each meadow in the near band height, the dearer one: it has twice the strips. One whose box reaches over the middle of
-        /// another (the parts of a meadow a road runs through) is built with it, and their time is one, printed for the first.
+        /// The bands on a screen over each meadow, one after the other, in the near height, the dearer one: it has twice the strips.
+        /// What the screen shows of others is built with it, so a meadow seen before has few bands left: the strips built are printed too.
         /// </summary>
         [UnityTest]
         public IEnumerator FieldMeadows_Build_Printed()
@@ -79,8 +84,8 @@ namespace Pit.Tests.PlayMode
             var drawMs = new List<double>();
             var buildMs = new List<double[]>();
             var uploadMs = new List<double[]>();
-            // The meadows a build was for, the same in every round.
-            var built = new List<List<Vector3Int>>();
+            // How many strips each build made, the same in every round.
+            var built = new List<int>();
             int stripCount = 0;
             // The first round compiles the jobs and is not counted.
             for (int round = 0; round <= Rounds; round++)
@@ -98,22 +103,14 @@ namespace Pit.Tests.PlayMode
                     LookAt(map.Decor.GetCellCenterWorld(cells[cells.Count / 2]), viewZoom);
                     // The ground there is drawn before, so the next frame has only the grass more.
                     Render();
-                    _painter.SetZoom(_scene, NarrowZoom);
-                    int before = root.childCount;
-                    double build = Time(() => _strips!.Sync(false));
-                    if (root.childCount == before)
-                    {
-                        continue;
-                    }
-
-                    _painter.SetZoom(_scene, viewZoom);
+                    int before = CountStrips(root);
+                    builds.Add(Time(() => _strips!.Sync(false)));
+                    built.Add(CountStrips(root) - before);
                     double first = Time(Render);
-                    built.Add(cells);
-                    builds.Add(build);
                     uploads.Add(first - Time(Render));
                 }
 
-                Assert.That(root.childCount, Is.EqualTo(_meadows.Count), "every meadow is built");
+                Assert.That(root.childCount, Is.EqualTo(_meadows.Count), "every meadow has strips");
 
                 if (round > 0)
                 {
@@ -122,7 +119,7 @@ namespace Pit.Tests.PlayMode
                     uploadMs.Add(uploads.ToArray());
                 }
 
-                // Those of the height built here: a Sync that finds nothing missing builds the other one ahead, hidden.
+                // Those of the near height: a Sync that finds nothing missing on the screen may build some of the other one ahead, hidden.
                 stripCount = root.GetComponentsInChildren<MeshRenderer>().Length;
                 _strips!.Clear();
                 Object.Destroy(map.gameObject);
@@ -132,7 +129,7 @@ namespace Pit.Tests.PlayMode
             var each = Medians(buildMs);
             var eachUpload = Medians(uploadMs);
             int dearest = each.IndexOf(each.Max());
-            TestContext.WriteLine($"[Perf] the field's {_meadows.Count} meadows in {each.Count} builds, {_meadows.Sum(cells => cells.Count)} cells, {stripCount} near strips, medians of {Rounds} rounds: found on entry in {Median(drawMs):F2} ms (worst {drawMs.Max():F2}); each built, and the first frame drawn with it longer than the next: {string.Join(", ", built.Select((cells, i) => $"{Name(cells)} {each[i]:F2} and {eachUpload[i]:F2} ms"))}; the dearest, {Name(built[dearest])}, {each[dearest]:F2} ms (worst {buildMs.Max(builds => builds.Max()):F2}) and {eachUpload[dearest]:F2} ms (worst {uploadMs.Max(uploads => uploads.Max()):F2})");
+            TestContext.WriteLine($"[Perf] the field's {_meadows.Count} meadows, {_meadows.Sum(cells => cells.Count)} cells, {stripCount} near strips built, medians of {Rounds} rounds: found on entry in {Median(drawMs):F2} ms (worst {drawMs.Max():F2}); the bands on a screen at zoom {viewZoom} over each built, and the first frame drawn with them longer than the next: {string.Join(", ", _meadows.Select((cells, i) => $"{Name(cells)} {built[i]} strips {each[i]:F2} and {eachUpload[i]:F2} ms"))}; the dearest, {Name(_meadows[dearest])}, {each[dearest]:F2} ms (worst {buildMs.Max(builds => builds.Max()):F2}) and {eachUpload[dearest]:F2} ms (worst {uploadMs.Max(uploads => uploads.Max()):F2})");
         }
 
         /// <summary>
@@ -160,19 +157,19 @@ namespace Pit.Tests.PlayMode
                 foreach (float zoom in new[] { _config.DefaultZoom, _config.MaxZoom })
                 {
                     yield return DrawAnew(map);
-                    yield return Watch($"the field entered at zoom {zoom}", places[0], zoom, StepFrames);
+                    yield return Watch($"the field entered at zoom {zoom}", places[0], zoom, StepFrames, true);
                 }
 
                 foreach (var (cell, zoom) in new[] { (_mostBuiltFar, _config.MaxZoom), (_mostBuiltNear, _config.DefaultZoom) })
                 {
                     yield return DrawAnew(map);
-                    yield return Watch($"the field entered over ({cell.x}, {cell.y}) at zoom {zoom}", map.Decor.GetCellCenterWorld(cell), zoom, StepFrames);
+                    yield return Watch($"the field entered over ({cell.x}, {cell.y}) at zoom {zoom}", map.Decor.GetCellCenterWorld(cell), zoom, StepFrames, true);
                 }
 
                 for (int i = 0; i < places.Count; i++)
                 {
                     yield return DrawAnew(map);
-                    yield return Watch("settling", places[i], _config.MinZoom, StepFrames);
+                    yield return Watch("settling", places[i], _config.MinZoom, StepFrames, true);
                     for (float zoom = _config.MinZoom + _config.ZoomStep; zoom <= _config.MaxZoom; zoom += _config.ZoomStep)
                     {
                         yield return Watch($"notch out to {zoom} over {(i == 0 ? "the entry" : $"meadow {i}")}", places[i], zoom, NotchFrames);
@@ -183,9 +180,9 @@ namespace Pit.Tests.PlayMode
                 float near = _config.GrassWideZoom - _config.ZoomStep;
                 yield return DrawAnew(map);
                 yield return Watch("settling", largest, near, 1);
-                yield return Watch("the first switch to the wide strips", largest, _config.GrassWideZoom, StepFrames);
-                yield return Watch("the switch back", largest, near, StepFrames);
-                yield return Watch("the repeated switch", largest, _config.GrassWideZoom, StepFrames);
+                yield return Watch("the first switch to the wide strips", largest, _config.GrassWideZoom, StepFrames, true);
+                yield return Watch("the switch back", largest, near, StepFrames, true);
+                yield return Watch("the repeated switch", largest, _config.GrassWideZoom, StepFrames, true);
                 _strips!.Clear();
                 Object.Destroy(map.gameObject);
                 yield return null;
@@ -201,6 +198,100 @@ namespace Pit.Tests.PlayMode
             // Over the notch's own cheapest frame: the farther out, the dearer every frame is.
             var worst = notches.OrderByDescending(notch => Median(notch.Value.Select(step => step.WorstOverCheapestMs))).First();
             TestContext.WriteLine($"[Perf] the worst of {notches.Count} notches out, {Median(worst.Value.Select(step => step.WorstOverCheapestMs)):F2} ms over its cheapest frame: {Describe(worst.Key, worst.Value)}");
+        }
+
+        /// <summary>
+        /// The camera goes over the largest meadow as fast as a character walks, up the screen, at the default and at the farthest
+        /// zoom: what the strips take in the worst frame, the garbage they make, and in how many frames a band had come into
+        /// sight before it was built ahead.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LargestMeadow_PannedOver_Printed()
+        {
+            yield return SetUpScene();
+            var cells = _meadows.OrderByDescending(meadow => meadow.Count).First();
+            foreach (float zoom in new[] { _config.DefaultZoom, _config.MaxZoom })
+            {
+                var map = CreateMap();
+                yield return null;
+
+                _strips!.Draw(map);
+                // Along x = y, from a screen before the meadow to its far end.
+                var middle = cells[cells.Count / 2];
+                int half = cells.Max(cell => Math.Abs(cell.x + cell.y - middle.x - middle.y)) / 2 + 1;
+                var step = map.Decor.GetCellCenterWorld(middle + new Vector3Int(1, 1, 0)) - map.Decor.GetCellCenterWorld(middle);
+                float before = half + 2f * zoom / step.y;
+                var from = map.Decor.GetCellCenterWorld(middle) - before * step;
+                LookAt(from, zoom);
+                SettleStrips();
+                yield return null;
+
+                float way = before + half;
+                int frames = 0;
+                var known = new HashSet<MeshRenderer>(StripsOf(map));
+                int late = 0;
+                for (int frame = 0; frame * PanStep < way; frame++, frames++)
+                {
+                    // The target goes first and the camera last, as in the game.
+                    var place = from + frame * PanStep * step;
+                    _scene.CameraTarget.position = place;
+                    _strips!.Sync(frame % PanTickFrames == 0);
+                    LookAt(place, zoom);
+                    var planes = GeometryUtility.CalculateFrustumPlanes(_scene.Camera);
+                    var built = StripsOf(map).Where(known.Add).ToList();
+                    late += built.Any(strip => strip.gameObject.activeInHierarchy && GeometryUtility.TestPlanesAABB(planes, strip.bounds)) ? 1 : 0;
+                }
+
+                // Once more, timed, with nothing else in the frames: the counting above takes time and makes garbage of its own.
+                _strips.Clear();
+                yield return DrawAnew(map);
+                LookAt(from, zoom);
+                SettleStrips();
+                var buildMs = new List<double>(frames);
+                var garbage = new List<long>(frames);
+                using (var allocated = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame"))
+                {
+                    yield return null;
+                    for (int frame = 0; frame < frames; frame++)
+                    {
+                        var place = from + frame * PanStep * step;
+                        _scene.CameraTarget.position = place;
+                        long start = Stopwatch.GetTimestamp();
+                        _strips.Sync(frame % PanTickFrames == 0);
+                        buildMs.Add((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency);
+                        LookAt(place, zoom);
+                        yield return null;
+                        // The frame that has ended.
+                        garbage.Add(allocated.LastValue);
+                    }
+                }
+
+                // What the game and the test runner make in every frame.
+                long others = garbage.Min();
+                TestContext.WriteLine($"[Perf] a pan over the largest meadow, {Name(cells)}, at zoom {zoom}, {PanCellsPerSecond} cells a second: {buildMs.Count} frames, {buildMs.Count(ms => ms > 0.05)} of them building; the strips' part {buildMs.Average():F3} ms on average, worst {buildMs.Max():F2} ms; a band already in sight built in {late} frames; garbage over the cheapest frame's {others / 1024.0:F1} KB: {garbage.Average(bytes => bytes - others) / 1024.0:F1} KB on average, worst {(garbage.Max() - others) / 1024.0:F1} KB");
+                Assert.That(StripsOf(map), Is.Not.Empty, "the pan went over grass");
+                _strips.Clear();
+                Object.Destroy(map.gameObject);
+                yield return null;
+            }
+        }
+
+        private MeshRenderer[] StripsOf(LocationMap map)
+        {
+            return map.GetComponentsInChildren<MeshRenderer>(true).Where(renderer => renderer.name == "Strip").ToArray();
+        }
+
+        /// <summary>Builds all that is near the camera, whatever it takes.</summary>
+        private void SettleStrips()
+        {
+            int syncs = 0;
+            do
+            {
+                _strips!.Sync(false);
+                syncs++;
+            }
+            while (!_strips.IsSettled && syncs < SettleSyncs);
+            Assert.That(_strips.IsSettled, Is.True, "all near the camera is built");
         }
 
         private IEnumerator SetUpScene()
@@ -275,13 +366,23 @@ namespace Pit.Tests.PlayMode
             return cells;
         }
 
-        /// <summary>Some frames of the camera over a place, as the game has them: the meadows, then the picture.</summary>
-        private IEnumerator Watch(string label, Vector3 place, float zoom, int frames)
+        /// <summary>
+        /// Some frames of the camera over a place, as the game has them: the meadows, then the picture. When it settles, all that is
+        /// still built ahead there is built before the last one, untimed, so that one is a steady frame.
+        /// </summary>
+        private IEnumerator Watch(string label, Vector3 place, float zoom, int frames, bool settles = false)
         {
             LookAt(place, zoom);
             var step = new Step();
             for (int frame = 0; frame < frames; frame++)
             {
+                if (settles && frame == frames - 1)
+                {
+                    SettleStrips();
+                    // The frame that did this isn't one of those timed.
+                    yield return null;
+                }
+
                 step.BuildMs.Add(Time(() => _strips!.Sync(false)));
                 step.RenderMs.Add(Time(Render));
                 yield return null;
@@ -308,7 +409,13 @@ namespace Pit.Tests.PlayMode
 
         private string Describe(string label, List<Step> steps)
         {
-            return $"{label}, medians of {steps.Count} rounds: first frame built {Median(steps.Select(step => step.BuildMs[0])):F2} ms and rendered {Median(steps.Select(step => step.RenderMs[0])):F2} ms, the whole frame {Median(steps.Select(step => step.FrameMs[0])):F2} ms; the worst of its {steps[0].BuildMs.Count} frames built and rendered {Median(steps.Select(step => step.WorstMs)):F2} ms (worst round {steps.Max(step => step.WorstMs):F2}), the whole frame {Median(steps.Select(step => step.FrameMs.Max())):F2} ms; built in all {Median(steps.Select(step => step.BuildMs.Sum())):F2} ms; the last frame built and rendered {Median(steps.Select(step => step.BuildMs[^1] + step.RenderMs[^1])):F2} ms, the whole frame {Median(steps.Select(step => step.FrameMs[^1])):F2} ms";
+            return $"{label}, medians of {steps.Count} rounds: first frame built {Median(steps.Select(step => step.BuildMs[0])):F2} ms and rendered {Median(steps.Select(step => step.RenderMs[0])):F2} ms, the whole frame {Median(steps.Select(step => step.FrameMs[0])):F2} ms; the worst of its {steps[0].BuildMs.Count} frames built and rendered {Median(steps.Select(step => step.WorstMs)):F2} ms (worst round {steps.Max(step => step.WorstMs):F2}), the whole frame {Median(steps.Select(step => step.FrameMs.Max())):F2} ms; built in these frames {Median(steps.Select(step => step.BuildMs.Sum())):F2} ms; the last frame built and rendered {Median(steps.Select(step => step.BuildMs[^1] + step.RenderMs[^1])):F2} ms, the whole frame {Median(steps.Select(step => step.FrameMs[^1])):F2} ms";
+        }
+
+        /// <summary>The strips made so far, shown or not.</summary>
+        private int CountStrips(Transform root)
+        {
+            return root.GetComponentsInChildren<MeshRenderer>(true).Length;
         }
 
         private double Time(Action action)

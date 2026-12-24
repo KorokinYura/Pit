@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Units;
-using Pit.Presentation.Village;
 using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine;
@@ -10,43 +8,39 @@ using UnityEngine;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// Who presses the tall grass: every drawn unit and walker of the village at its feet, and loot, bodies and corpses
+    /// Who presses the tall grass: every drawn unit and walker of the village at its feet (<see cref="Standers"/>), and loot, bodies and corpses
     /// along their whole picture. Whoever is drawn lower than <see cref="PresentationConfig.GrassTallUnit"/>, and all that
     /// lies, presses it flat and also as far toward the viewer as the blades there are high, or they would cover it; the grass
     /// covers the others' legs. Reads the views only.
     /// </summary>
     public sealed class GrassPressers
     {
+        private readonly Standers _standers;
         private readonly UnitViews _units;
         private readonly Bodies _bodies;
         private readonly LootViews _loot;
-        private readonly HubWalkers _walkers;
         private readonly SpriteFigures _figures;
         private readonly PresentationConfig _config;
-        // Half of a standing body's width and whether it is a tall one, read once for each look.
-        private readonly Dictionary<BodyLook, (float HalfWidth, bool IsTall)> _looks = new Dictionary<BodyLook, (float, bool)>();
 
-        public GrassPressers(UnitViews units, Bodies bodies, LootViews loot, HubWalkers walkers, SpriteFigures figures, PresentationConfig config)
+        public GrassPressers(Standers standers, UnitViews units, Bodies bodies, LootViews loot, SpriteFigures figures, PresentationConfig config)
         {
+            _standers = standers;
             _units = units;
             _bodies = bodies;
             _loot = loot;
-            _walkers = walkers;
             _figures = figures;
             _config = config;
         }
 
-        /// <summary>Adds a stamp for each whose foot is in the window. Call when all of them are drawn where they are in this frame.</summary>
+        /// <summary>Adds a stamp for each whose foot is in the window. Call after <see cref="Standers.Sync"/>, when all of them are drawn where they are in this frame.</summary>
         internal void Gather(PressWindow window, NativeList<PressStamp> stamps)
         {
             // By index: a foreach over a read-only list allocates.
-            var units = _units.Visible;
-            for (int i = 0; i < units.Count; i++)
+            var standers = _standers.All;
+            for (int i = 0; i < standers.Count; i++)
             {
-                if (_units.TryGetView(units[i].Entity, out var view))
-                {
-                    AddStanding(new StampKey(StampSource.Unit, units[i].Entity), view);
-                }
+                var stander = standers[i];
+                Add(Standing(stander.Key, stander.View.Look!, ((float3)stander.View.Position).xy));
             }
 
             var corpses = _units.Corpses;
@@ -64,23 +58,6 @@ namespace Pit.Presentation.Map
             foreach (var pair in _loot)
             {
                 Add(Lying(new StampKey(StampSource.Loot, pair.Key), pair.Value.IconRect));
-            }
-
-            if (_walkers.IsShown)
-            {
-                var walkers = _walkers.Walkers;
-                for (int i = 0; i < walkers.Count; i++)
-                {
-                    AddStanding(new StampKey(StampSource.Walker, walkers[i].Index), walkers[i].View);
-                }
-            }
-
-            void AddStanding(StampKey key, UnitView view)
-            {
-                if (view.Look != null)
-                {
-                    Add(Standing(key, view.Look, ((float3)view.Position).xy));
-                }
             }
 
             void AddLying(StampKey key, UnitView view)
@@ -104,12 +81,7 @@ namespace Pit.Presentation.Map
         /// <summary>The stamp of somebody on its feet.</summary>
         internal PressStamp Standing(StampKey key, BodyLook look, float2 feet)
         {
-            if (!_looks.TryGetValue(look, out var body))
-            {
-                body = (look.ShadowWidth * 0.5f, _figures.BoundsOf(look.Idle.Frames[0]).yMax >= _config.GrassTallUnit);
-                _looks.Add(look, body);
-            }
-
+            var body = _standers.BodyOf(look);
             return new PressStamp
             {
                 Key = key,

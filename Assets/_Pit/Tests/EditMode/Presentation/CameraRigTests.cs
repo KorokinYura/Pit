@@ -1062,7 +1062,7 @@ namespace Pit.Tests.Presentation
             _units.Sync(_now + alpha * 0.1f);
             _selection.Sync();
             _camera.Sync(_frame);
-            _screenAhead = _rig.Scene.NextScreenRect(_watched.Changed);
+            _screenAhead = _rig.Scene.NextScreenRect(_watched.Changed, FrameSeconds * _speed);
             _rig.Scene.FollowCamera.InternalUpdateCameraState(Vector3.up, FrameSeconds * _speed);
         }
     }

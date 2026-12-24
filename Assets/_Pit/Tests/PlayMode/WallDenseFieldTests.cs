@@ -61,7 +61,10 @@ namespace Pit.Tests.PlayMode
     /// bandits (one sheet each) for the rest instead of rats.
     /// Two more cases have that crowd, walking and with a brawl in it, on the field's fullest screen with the forest past its
     /// border, printed without a ceiling and without the details below.
-    /// Another has the brawl in tall grass, and frames with and without the grass in turn.
+    /// The brawl under the ceilings has a screen of its own, the fullest without water; by the pond, on the others' screen, it is
+    /// printed only (Yura, 2026-12-24).
+    /// Another has the brawl in tall grass, and frames with and without the grass in turn; one more has it in a ford, and frames in
+    /// which the same water is waded through and walked on in turn.
     /// While it is measured <see cref="ArrowCount"/> arrows fly among the units of every crowd, each on to another unit before
     /// it would land, so they hurt nobody; the hits of a brawl are requests of their own.
     /// After the measured frames the rats' and the plain humanoids' case strews the screen with items and holds left Alt
@@ -100,7 +103,7 @@ namespace Pit.Tests.PlayMode
         private const int DropsPerName = 4;
         // No item lies this close (cells) to the hero, so its bag stays as it was.
         private const float DropsClearOfHero = 5f;
-        // The fixed cell's screen holds at least this share of the wall and decor tiles of the field's fullest one.
+        // The fixed cell's screen holds at least this share of the wall and decor tiles of the field's fullest one, a dry one's of the fullest without water.
         private const float LeastPropShare = 0.95f;
         // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
@@ -132,6 +135,8 @@ namespace Pit.Tests.PlayMode
         private const int GrassTickFrames = 200;
         // The case has two sets of frames more than the others and may outlast the default three minutes on a busy PC.
         private const int InGrassTimeoutMs = 600000;
+        // After the ford is drawn anew nothing is measured until the splashes of the turn before are over and so much longer (seconds).
+        private const float FordSettleMargin = 0.3f;
 
         private readonly GameScenes _game = new GameScenes();
         // Cells this close to the screen's edge (a share of its size) are left out of the spawn and walk cells, so a body
@@ -167,12 +172,14 @@ namespace Pit.Tests.PlayMode
         private readonly int _width;
         private readonly int _height;
         private readonly int2 _middle;
+        private readonly int2 _dryMiddle;
         private float _timeScale;
         private bool _decisionsOff;
         private int _locationIndex = -1;
         private CameraRig? _rig;
         private Camera? _camera;
         private PlantedMeadows? _meadows;
+        private PlantedFord? _ford;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
         // The wind a test found, as the zoom.
@@ -188,6 +195,9 @@ namespace Pit.Tests.PlayMode
             _height = height;
             // The fullest screens of the field as it was before its meadows (living world M2), at 4:3 and at 16:9.
             _middle = 3 * width == 4 * height ? new int2(64, 104) : new int2(60, 108);
+            // The fullest screens that show no water. No dry one is as full: at 16:9 it holds 372 wall and 389 decor tiles against
+            // 403 and 435, about 91 %, at 4:3 289 and 330 against 371 and 343, about 87 %.
+            _dryMiddle = 3 * width == 4 * height ? new int2(105, 40) : new int2(128, 52);
         }
 
         [SetUp]
@@ -202,6 +212,8 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = _timeScale;
             _meadows?.Dispose();
             _meadows = null;
+            _ford?.Dispose();
+            _ford = null;
             if (_windBefore is { } windBefore)
             {
                 _game.SetWind(windBefore);
@@ -268,16 +280,29 @@ namespace Pit.Tests.PlayMode
         /// The humanoid crowd with 50 of its units, spread among the others and half of them characters in full gear, hitting
         /// each other at every swing: flashes, recoils, trails, stars, blood, dust and numbers all the time, under the crowd's
         /// own ceilings. Prints the same crowd's frames before the first hit, with the time of each part beside the brawl's, and
-        /// the frame in which all 50 are hit at once (see <see cref="PrintFirstHits"/>).
+        /// the frame in which all 50 are hit at once (see <see cref="PrintFirstHits"/>). On the fullest screen without water: until
+        /// 2026-12-24 it stood by the field's far pond, where <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/> is now. This screen
+        /// is lighter (its fixed cell's comment), so its times don't compare with those of before, and a lower one is no gain.
         /// </summary>
         [UnityTest]
         public IEnumerator WallDenseMap_50Hitting_FrameUnderCeiling()
         {
-            return Measure(Crowd.Humanoids, HumanoidTickFrameP99CeilingMs, isBrawl: true);
+            return Measure(Crowd.Humanoids, HumanoidTickFrameP99CeilingMs, isBrawl: true, isDry: true);
         }
 
         /// <summary>
-        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/>, then the same brawl with every bandit taunted, so
+        /// The same brawl by the field's far pond, on the screen the other crowds have, fuller of props than any dry one. Printed only:
+        /// since the pond is there its tick frames are over <see cref="FrameCeilingMs"/> in most runs at 1920×1080 (measurements.md), and
+        /// Yura chose to watch it without a ceiling (2026-12-24).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WallDenseMap_50Hitting_ByThePond_Printed()
+        {
+            return Measure(Crowd.Humanoids, null, isBrawl: true);
+        }
+
+        /// <summary>
+        /// The brawl of <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/>, then the same brawl with every bandit taunted, so
         /// a sign over 200 heads (Plan 06 M7). Prints both sets of frames, their draw calls and the time of each part, without a
         /// ceiling; that every bandit has its sign in every measured frame is asserted.
         /// </summary>
@@ -288,8 +313,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/> in two planted meadows, each larger than any of the
-        /// field's, on the screen's left and right (<see cref="PlantedMeadows"/>): frames with all the grass on the screen, the field's
+        /// The brawl of <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/> in two planted meadows, each larger than any of the
+        /// field's, one up the screen and one on its right (<see cref="PlantedMeadows"/>): frames with all the grass on the screen, the field's
         /// own too, and without any, in turn, at MaxZoom, where the strips are wide, and at the farthest zoom
         /// of the near ones, where the most of those are on the screen (some of the brawl is past it there); then the brawl's
         /// frames with it at MaxZoom. The game's own press works on all that grass (<see cref="GrassPress"/>) and rests while there is
@@ -299,6 +324,21 @@ namespace Pit.Tests.PlayMode
         public IEnumerator WallDenseMap_50Hitting_InGrass_Printed()
         {
             return Measure(Crowd.Humanoids, null, isBrawl: true, isInGrass: true);
+        }
+
+        /// <summary>
+        /// The brawl of <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/> with the whole screen under water
+        /// (<see cref="PlantedFord"/>): frames in which all 250 wade and splash, and frames in which the same water is covered, as under
+        /// a bridge, and nobody does, in turn; first the frame in which they all wade for the first time. The times are only
+        /// printed. What the difference says and what not: it is the net cost of the wading (<see cref="WaterSteps"/>), the shadows
+        /// and the hits' dust it takes away already off; the graphics card also draws another water, since covered cells have no
+        /// bed to see, so the camera render's part is not the wading's alone; 250 waders are far more than a ford ever holds; and
+        /// the splashes stop at <see cref="PresentationConfig.SplashMax"/>. The brawl's own frames after the turns are on covered water.
+        /// </summary>
+        [UnityTest, Timeout(InGrassTimeoutMs)]
+        public IEnumerator WallDenseMap_50Hitting_InAFord_Printed()
+        {
+            return Measure(Crowd.Humanoids, null, isBrawl: true, isInFord: true);
         }
 
         /// <summary>
@@ -314,7 +354,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/> on the screen of
+        /// The brawl of <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/> on the screen of
         /// <see cref="FieldBorder_250Humanoids_Printed"/>, with its arrows. Printed only as well; that enough units react and
         /// enough effects are drawn is asserted.
         /// </summary>
@@ -325,9 +365,11 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <param name="tickFrameP99CeilingMs">Null: no ceiling holds the times, they are only printed.</param>
+        /// <param name="isDry">On the fullest screen without water, not on the fullest of all.</param>
         /// <param name="hasSigns">Of a brawl: every bandit is taunted, after a set of frames in which none is.</param>
         /// <param name="isInGrass">Of a brawl: it is in two planted meadows, after frames with all the grass and without any in turn.</param>
-        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool hasSigns = false, bool isInGrass = false)
+        /// <param name="isInFord">Of a brawl: water is all over the screen, after frames in which it is waded through and walked on in turn.</param>
+        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool isDry = false, bool hasSigns = false, bool isInGrass = false, bool isInFord = false)
         {
             if (!_game.UsesScratchSave())
             {
@@ -376,7 +418,7 @@ namespace Pit.Tests.PlayMode
             var reachable = WalkableCells(grid, characterCell);
             var offsets = view.CellOffsets();
             var border = new BorderScenery(map, _game.Outline(), grid.Size, _game.Tufts());
-            var middle = isAtBorder ? border.FullestCell(offsets) : ManyProps(map, reachable, grid.Size, offsets);
+            var middle = isAtBorder ? border.FullestCell(offsets) : ManyProps(map, reachable, grid.Size, offsets, isDry);
             view.LookAt((float2)middle + 0.5f);
             yield return view.Settle(() => frames.Next(false));
 
@@ -402,6 +444,7 @@ namespace Pit.Tests.PlayMode
             int walls = CountTiles(map.Walls, screen);
             int decor = CountTiles(map.Decor, screen);
             int tufts = _game.Tufts().CountOn(screen);
+            yield return _game.SettleMeadows();
 
             var projectiles = container.Resolve<ProjectileViews>();
             int fewestArrows = int.MaxValue;
@@ -440,6 +483,12 @@ namespace Pit.Tests.PlayMode
                     KeepArrowsFlying(entityManager, ref random);
                     return frames.Next(false);
                 }
+            }
+
+            if (isInFord)
+            {
+                _ford = new PlantedFord(map, _game.PaintedMap(), middle, container.Resolve<WaterSurface>());
+                yield return PrintFordInTurns(cells, grid, _ford);
             }
 
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
@@ -556,7 +605,7 @@ namespace Pit.Tests.PlayMode
 
             string PartsOf(List<int> measured)
             {
-                var markers = new[] { "Pit.UnitViews.Sync", "Pit.ProjectileViews.Sync", "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Pit.GrassPress.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
+                var markers = new[] { "Pit.UnitViews.Sync", "Pit.ProjectileViews.Sync", "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Pit.GrassPress.Sync", "Pit.Standers.Sync", "Pit.WaterSteps.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
                 var times = markers.Select(name =>
                 {
                     var readings = new MarkerReadings(measured.Select(i => (double?)frames.MarkerMsAt(i, name)));
@@ -583,7 +632,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The crowd's frames before any hit, walking as it does in the brawl, then the frame in which all of the brawl's units
-        /// are hit at once, the first hits of the run, and the one that renders them: a flash, a trail and a star each, which
+        /// are hit at once, the first hits of this case, and the one that renders them: a flash, a trail and a star each, which
         /// reach the debris' limit, so no blood or dust.
         /// </summary>
         private IEnumerator PrintFirstHits(List<int2> cells, NavGridView grid, HitReactions reactions, HitEffects effects)
@@ -646,6 +695,107 @@ namespace Pit.Tests.PlayMode
 
             TestContext.WriteLine($"[Perf] the brawl without signs at {_width}x{_height} pixels: {plain.TickSplit()}; {plain.Counters()}; {Parts(plain)}");
             Assert.That(CountSigns(units), Is.Zero, "nobody is taunted yet");
+        }
+
+        /// <summary>
+        /// The brawl with all the water on the screen waded through and walked on in turns of <see cref="GrassTurnFrames"/> frames. It
+        /// leaves the water covered.
+        /// </summary>
+        private IEnumerator PrintFordInTurns(List<int2> cells, NavGridView grid, PlantedFord ford)
+        {
+            var entityManager = _game.World.EntityManager;
+            var random = new Random(5);
+            var steps = _game.Container.Resolve<WaterSteps>();
+            var effects = _game.Container.Resolve<HitEffects>();
+            var splash = _game.Container.Resolve<PresentationConfig>().Splash;
+            float settleSeconds = splash.Frames.Length / splash.FramesPerSecond + FordSettleMargin;
+            ford.Fill(WaterDepth.Covered);
+            yield return PrintFirstWading(entityManager, random, ford, steps);
+            using var wading = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
+            using var dry = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
+            var splashes = new List<int>();
+            var wadingEffects = new List<int>();
+            var dryEffects = new List<int>();
+            int fewestWading = int.MaxValue;
+            int mostDryWading = 0;
+            int mostDrySplashes = 0;
+            bool isWaded = true;
+            int turnFrames = 0;
+            // On the splashes' own clock.
+            float settled = Time.time + settleSeconds;
+            for (int frame = 0; frame < WarmUpFrames || wading.NeedsTickFrames() || dry.NeedsTickFrames(); frame++)
+            {
+                if (frame % OrderFrames == 0)
+                {
+                    OrderWalks(entityManager, cells, grid, ref random);
+                }
+
+                if (turnFrames == GrassTurnFrames)
+                {
+                    isWaded = !isWaded;
+                    ford.Fill(isWaded ? WaterDepth.Shallow : WaterDepth.Covered);
+                    turnFrames = 0;
+                    settled = Time.time + settleSeconds;
+                }
+
+                bool isMeasured = frame >= WarmUpFrames && Time.time >= settled;
+                turnFrames += isMeasured ? 1 : 0;
+                KeepArrowsFlying(entityManager, ref random);
+                HitInTurns(entityManager);
+                yield return (isWaded ? wading : dry).Next(isMeasured);
+                if (!isMeasured)
+                {
+                    continue;
+                }
+
+                (isWaded ? wadingEffects : dryEffects).Add(effects.ActiveCount);
+                if (isWaded)
+                {
+                    fewestWading = Mathf.Min(fewestWading, steps.WadingCount);
+                    splashes.Add(steps.SplashCount);
+                }
+                else
+                {
+                    mostDryWading = Mathf.Max(mostDryWading, steps.WadingCount);
+                    mostDrySplashes = Mathf.Max(mostDrySplashes, steps.SplashCount);
+                }
+            }
+
+            ford.Fill(WaterDepth.Covered);
+            TestContext.WriteLine($"[Perf] the brawl in a ford of {ford.CellCount} cells at {_width}x{_height} pixels, {fewestWading}+ units wading, {splashes.Average():F0} splashes at once (most {splashes.Max()}), {wadingEffects.Average():F0} hit effects: {wading.TickSplit()}; {wading.Counters()}; {Parts(wading)}");
+            TestContext.WriteLine($"[Perf] and on the same water covered, with {dryEffects.Average():F0} hit effects: {dry.TickSplit()}; {dry.Counters()}; {Parts(dry)}");
+            TestContext.WriteLine($"[Perf] the wading takes, less the shadows and the dust it takes away, {wading.TickFrameMs().Average() - dry.TickFrameMs().Average():F2} ms of a tick frame, {wading.OtherFrameMs().Average() - dry.OtherFrameMs().Average():F2} ms of another, {wading.RenderReadings.Average - dry.RenderReadings.Average:F2} ms of the camera render; draw calls {wading.DrawCalls.Average():F0} with it and {dry.DrawCalls.Average():F0} without, SetPass calls {wading.SetPassCalls.Average():F0} and {dry.SetPassCalls.Average():F0}; the brawl's frames below are on the covered water");
+            Assert.That(fewestWading, Is.GreaterThan(UnitCount / 2), "the crowd wades");
+            Assert.That(splashes.Max(), Is.GreaterThan(0), "and splashes");
+            Assert.That((mostDryWading, mostDrySplashes), Is.EqualTo((0, 0)), "nobody wades on covered water, and no splash of the turn before is left");
+        }
+
+        /// <summary>The frame in which the whole crowd wades for the first time, when each view gets its patch and ring; the water is drawn anew in it too, so the marker tells what the wading takes.</summary>
+        private IEnumerator PrintFirstWading(EntityManager entityManager, Random random, PlantedFord ford, WaterSteps steps)
+        {
+            const string Marker = "Pit.WaterSteps.Sync";
+            using var first = new RenderedFrames(_game, _camera!, _width, _height, FirstHitFrames);
+            // Whoever stood in the field's own ford has dried.
+            for (int frame = 0; frame < WarmUpFrames; frame++)
+            {
+                KeepArrowsFlying(entityManager, ref random);
+                yield return first.Next(false);
+            }
+
+            Assert.That(steps.WadingCount, Is.Zero, "nobody wades yet");
+            ford.Fill(WaterDepth.Shallow);
+            int shown = -1;
+            while (steps.WadingCount == 0)
+            {
+                KeepArrowsFlying(entityManager, ref random);
+                yield return first.Next(true);
+                shown++;
+            }
+
+            int waders = steps.WadingCount;
+            KeepArrowsFlying(entityManager, ref random);
+            yield return first.Next(true);
+            TestContext.WriteLine($"[Perf] the first wading, {waders} units at once at {_width}x{_height} pixels: {Marker} {first.MarkerMsAt(shown, Marker):F2} ms, in the next frame {first.MarkerMsAt(shown + 1, Marker):F2} ms; the frame, with the water drawn anew, {first.FrameMs[shown]:F2} ms, the next one {first.FrameMs[shown + 1]:F2} ms");
         }
 
         /// <summary>
@@ -897,8 +1047,13 @@ namespace Pit.Tests.PlayMode
         /// (the sprites drawn one by one: the short tufts are not among them) as the fullest one over a reachable cell, every
         /// fourth on each axis.
         /// </summary>
-        private int2 ManyProps(LocationMap map, List<int2> reachable, int2 size, List<int2> offsets)
+        /// <param name="isDry">The fixed cell and the fullest one are those of the screens that show no water.</param>
+        private int2 ManyProps(LocationMap map, List<int2> reachable, int2 size, List<int2> offsets, bool isDry)
         {
+            var middle = isDry ? _dryMiddle : _middle;
+            // The drawn map has other tiles where its waters are.
+            var ground = _game.PaintedMap().Ground;
+            var waters = new bool[size.x, size.y];
             var props = new bool[size.x, size.y];
             for (int y = 0; y < size.y; y++)
             {
@@ -906,21 +1061,28 @@ namespace Pit.Tests.PlayMode
                 {
                     var tile = new Vector3Int(x, y, 0);
                     props[x, y] = map.Walls.HasTile(tile) || map.Decor.HasTile(tile);
+                    waters[x, y] = ground.GetTile<MapTile>(tile) is { } painted && painted.Water != WaterDepth.None;
                 }
             }
 
             var low = new int2(offsets.Min(offset => offset.x), offsets.Min(offset => offset.y));
             var high = new int2(offsets.Max(offset => offset.x), offsets.Max(offset => offset.y));
-            Assert.That(IsOnMap(_middle), Is.True, $"the whole screen over {_middle} is on the map");
-            int count = Count(_middle);
-            var fullest = reachable.Where(cell => cell.x % 4 == 0 && cell.y % 4 == 0 && IsOnMap(cell)).OrderByDescending(Count).First();
+            Assert.That(IsOnMap(middle), Is.True, $"the whole screen over {middle} is on the map");
+            Assert.That(!isDry || IsDry(middle), Is.True, $"the screen over {middle} shows no water");
+            int count = Count(middle);
+            var fullest = reachable.Where(cell => cell.x % 4 == 0 && cell.y % 4 == 0 && IsOnMap(cell) && (!isDry || IsDry(cell))).OrderByDescending(Count).First();
             int most = Count(fullest);
-            Assert.That(count, Is.GreaterThanOrEqualTo(LeastPropShare * most), $"the screen over {_middle} is no longer among the field's fullest: it holds {count} wall and decor tiles, the one over {fullest} {most}. Put {fullest} into this fixture's constructor and measure what the times are compared with over that cell too");
-            return _middle;
+            Assert.That(count, Is.GreaterThanOrEqualTo(LeastPropShare * most), $"the screen over {middle} is no longer among the field's fullest{(isDry ? " without water" : string.Empty)}: it holds {count} wall and decor tiles, the one over {fullest} {most}. Put {fullest} into this fixture's constructor and measure what the times are compared with over that cell too");
+            return middle;
 
             bool IsOnMap(int2 cell)
             {
                 return math.all(cell + low >= 0) && math.all(cell + high < size);
+            }
+
+            bool IsDry(int2 cell)
+            {
+                return !offsets.Any(offset => waters[cell.x + offset.x, cell.y + offset.y]);
             }
 
             int Count(int2 cell)

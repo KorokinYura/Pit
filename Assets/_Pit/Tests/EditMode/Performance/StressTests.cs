@@ -146,6 +146,12 @@ namespace Pit.Tests.Performance
         private const string IdleTaunters = "the same crowd that never taunts";
         // More cells in one path request than a walled crowd location has: a way around the camp.
         private const int LongWayCells = 900;
+        /// <summary>
+        /// What a rat's search round the stream closes on average at least, of 152 to 214 cells by calculation, and the share of a round's rats
+        /// that must be across at its end: the last may still wait behind the others.
+        /// </summary>
+        private const int StreamWayCells = 150;
+        private const float LeastArrivedShare = 0.5f;
 
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
@@ -752,6 +758,44 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// The big field with a full rat zone provoked from the far shore of its stream (<see cref="ZoneRoundTheStream"/>): all 14
+        /// rats search the way round in one tick (asserted) and crowd over the bridge, every round again; the four groups fight on.
+        /// Under the same ceilings, with the path requests, the slowest ticks and one wave printed. Not the big field's worst tick:
+        /// the walkers of <see cref="BigField_FourGroups_TickUnderCeiling"/> close several times as many cells in one. Then a round,
+        /// only printed, whose shooter walks along its shore, so the rats search anew each time it is off by RetargetDistance.
+        /// </summary>
+        [Test]
+        public void BigField_ZoneRoundTheStream_TickUnderCeiling()
+        {
+            using var run = new BigFieldRun(zoneRoundTheStream: true);
+            run.Run(WarmUpTicks);
+            run.RememberExperience();
+
+            var ticks = run.Measure(MeasuredTicks);
+
+            var zone = run.RoundTheStream!;
+            TestContext.WriteLine($"[Stress] big field, a zone provoked from across the stream ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(zone.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; {zone.Describe()}");
+            TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
+            TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {zone.DescribeTick(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   one wave, {zone.DescribeWave(ticks.Ms, ticks.Searches)}");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            foreach (int wave in zone.Waves)
+            {
+                Assert.That(ticks.Searches[wave].Searches, Is.GreaterThanOrEqualTo(zone.RatCount), $"all rats search in tick {wave}");
+                Assert.That(ticks.Searches[wave].ClosedCells, Is.GreaterThan(zone.RatCount * StreamWayCells), $"their ways round the stream in tick {wave}");
+            }
+
+            Assert.That(zone.Walking, Is.GreaterThan(zone.RatCount * MeasuredTicks / 4), "rats on their way");
+            Assert.That(zone.FewestArrived, Is.GreaterThan(zone.RatCount * LeastArrivedShare), "rats that got round it");
+            run.AssertFightersFoughtThroughout();
+
+            zone.BeginWalkingRound();
+            var walking = run.Measure(ZoneRoundTheStream.RoundTicks);
+            TestContext.WriteLine($"[Stress]   a round with a shooter that walks along the shore: {walking.Describe(zone.DescribeTick(walking.SlowestFirst[0]))}; {walking.DescribeSearches(SlowestTicks)}; {zone.Describe()}");
+        }
+
+        /// <summary>
         /// The same field, measured system by system: the path searches per tick (searches, closed cells, partial and failed
         /// paths; average and most), where the tick's time goes (average and the worst tick), and what partial paths do to a
         /// long order: each walker put on one of the walkers' cells by the field's corners and ordered once to the one
@@ -1187,13 +1231,14 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// All on one screen at MaxZoom with gaps between them, as many as can behind a wall of their own, on the field's screen
-        /// with most such places, so the trees over them change as they walk: 250, and about as many as the whole field holds.
+        /// with most trees over such places, so the trees over them change as they walk: 250, and about as many as the whole field holds.
+        /// That screen lies by the field's side, so some of them stand under trees past the map too.
         /// </summary>
-        [TestCase(250, 320, 4200)]
-        [TestCase(120, 320, 4400)]
+        [TestCase(250, 540, 9200)]
+        [TestCase(120, 540, 9200)]
         public void PropFade_UnitsSpreadOverOneScreen_UnderCeiling(int count, int faded, int writes)
         {
-            var run = MeasurePropFade("spread over the field's screen with most walls to stand behind", count, (frame, rig) => StandingSpreadOnFullestScreen(frame, rig, count));
+            var run = MeasurePropFade("spread over the field's screen with most trees over the places behind walls", count, (frame, rig) => StandingSpreadOnFullestScreen(frame, rig, count));
 
             Assert.That(run.FewestOnScreen, Is.EqualTo(count), "all on the screen");
             AssertPropFade(run, faded, writes);
@@ -1202,7 +1247,7 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// All 250 on one screen at MaxZoom by the field's low side, with gaps between them, on the free cells with most props over
         /// a body: many props to find and many of them changing at once. The packed rows have more to find but change fewer; the
-        /// screen with most walls to stand behind has less of both.
+        /// screen with most trees over the places behind walls has fewer to find but changes more.
         /// </summary>
         [Test]
         public void PropFade_250UnitsUnderMostPropsByTheEdge_UnderCeiling()
@@ -1668,7 +1713,7 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
 
             var frameMs = new List<double>();
             var tickFrameMs = new List<double>();
@@ -1798,7 +1843,7 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
 
             var frameMs = new List<double>();
             var tickFrameMs = new List<double>();
@@ -1930,8 +1975,8 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
-            var trails = new MoveTrails(sim.World, watched, clock, views, projection, effects, rig.Config);
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
+            var trails = new MoveTrails(sim.World, watched, clock, views, projection, effects, rig.Waters, rig.Config);
 
             var frameMs = new List<double>();
             var tickFrameMs = new List<double>();
@@ -2640,12 +2685,13 @@ namespace Pit.Tests.Performance
             var tiles = new TileBase[tileCount];
             tileCount = walls.GetTilesRangeNonAlloc(bounds.min, end, cells, tiles);
             var outline = FieldOutline(size);
+            var deepWater = FieldDeepWater();
             var free = new List<float2>();
             for (int i = 0; i < tileCount; i++)
             {
                 var behind = cells[i] + new Vector3Int(1, 1, 0);
                 var wall = new float2(cells[i].x + 0.5f, cells[i].y + 0.5f);
-                if (outline.Distance(wall) < 0f && outline.Distance(wall + 1f) < 0f && !walls.HasTile(behind))
+                if (outline.Distance(wall) < 0f && outline.Distance(wall + 1f) < 0f && !walls.HasTile(behind) && !deepWater.Contains(new int2(behind.x, behind.y)))
                 {
                     free.Add(wall + 1f);
                 }
@@ -2667,9 +2713,9 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// Points the camera at the screen of the field with most places behind walls, two cells or more apart, where a unit stays
-        /// on the screen through its walk (of the screens over every tenth cell), and gives <paramref name="count"/> of them. If it
-        /// has fewer, the rest stand on its other free cells, as far apart.
+        /// Points the camera at the screen of the field with most props over the places behind walls, each prop once; the places lie
+        /// two cells or more apart, where a unit stays on the screen through its walk (of the screens over every tenth cell). Gives
+        /// <paramref name="count"/> of them. If it has fewer, the rest stand on its other free cells, as far apart.
         /// </summary>
         private float2[] StandingSpreadOnFullestScreen(PresentationFrame frame, PresentationRig rig, int count)
         {
@@ -2679,6 +2725,9 @@ namespace Pit.Tests.Performance
             var behindWalls = PlacesBehindWalls(walls, size);
             var fullest = new List<float2>();
             var middle = float2.zero;
+            var over = new List<int>();
+            var covering = new HashSet<int>();
+            int mostProps = 0;
             for (int y = stride; y < size.y; y += stride)
             {
                 for (int x = stride; x < size.x; x += stride)
@@ -2686,8 +2735,16 @@ namespace Pit.Tests.Performance
                     PointCamera(frame, rig, new float2(x, y));
                     var places = new List<float2>();
                     AddApart(places, behindWalls, frame, rig.Scene.ScreenRect());
-                    if (places.Count > fullest.Count)
+                    covering.Clear();
+                    foreach (var place in places)
                     {
+                        FindPropsOverRat(frame, rig, place, over);
+                        covering.UnionWith(over);
+                    }
+
+                    if (covering.Count > mostProps)
+                    {
+                        mostProps = covering.Count;
                         fullest = places;
                         middle = new float2(x, y);
                     }
@@ -2705,7 +2762,7 @@ namespace Pit.Tests.Performance
                 fullest.AddRange(rest);
             }
 
-            TestContext.WriteLine($"[Stress] prop fade, the fullest screen is over {middle}: {ownWalls} of {count} units behind a wall of their own");
+            TestContext.WriteLine($"[Stress] prop fade, the fullest screen is over {middle}: {ownWalls} of {count} units behind a wall of their own, {mostProps} props over those places");
             return SpreadOver(fullest, count);
         }
 
@@ -2715,7 +2772,6 @@ namespace Pit.Tests.Performance
         /// </summary>
         private float2[] StandingUnderMostProps(PresentationFrame frame, PresentationRig rig, int count)
         {
-            var body = rig.Looks.PickBoundsOf(rig.Looks.ForEnemy(new ContentId("rat")));
             var over = new List<int>();
             var ranked = FreePlaces(frame.Map.Instance!.Walls, frame.Watched.Size).OrderByDescending(PropsOver).ToList();
             var places = new List<float2>();
@@ -2725,24 +2781,32 @@ namespace Pit.Tests.Performance
 
             int PropsOver(float2 place)
             {
-                UnityEngine.Vector2 feet = frame.Projection.ToView(place);
-                over.Clear();
-                frame.Props.FindCovering(new UnityEngine.Rect(feet + body.position, body.size), feet, over);
+                FindPropsOverRat(frame, rig, place, over);
                 return over.Count;
             }
         }
 
-        /// <summary>The field's cells within its outline with no Walls tile, by row; cell centers, in local positions.</summary>
+        /// <summary>Puts into <paramref name="over"/> the props over a rat standing at <paramref name="place"/>.</summary>
+        private void FindPropsOverRat(PresentationFrame frame, PresentationRig rig, float2 place, List<int> over)
+        {
+            var body = rig.Looks.PickBoundsOf(rig.Looks.ForEnemy(new ContentId("rat")));
+            UnityEngine.Vector2 feet = frame.Projection.ToView(place);
+            over.Clear();
+            frame.Props.FindCovering(new UnityEngine.Rect(feet + body.position, body.size), feet, over);
+        }
+
+        /// <summary>The field's cells within its outline with no Walls tile and no deep water, by row; cell centers, in local positions.</summary>
         private List<float2> FreePlaces(Tilemap walls, int2 size)
         {
             var outline = FieldOutline(size);
+            var deepWater = FieldDeepWater();
             var free = new List<float2>();
             for (int y = 0; y < size.y; y++)
             {
                 for (int x = 0; x < size.x; x++)
                 {
                     var place = new float2(x + 0.5f, y + 0.5f);
-                    if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)))
+                    if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)) && !deepWater.Contains(new int2(x, y)))
                     {
                         free.Add(place);
                     }
@@ -2836,12 +2900,13 @@ namespace Pit.Tests.Performance
         private float2[] StandingByLowSide(Tilemap walls, float middle, int count)
         {
             const int reach = 30;
+            var deepWater = FieldDeepWater();
             var standing = new List<float2>();
             for (int y = 0; standing.Count < count; y++)
             {
                 for (int x = (int)middle - reach; x < (int)middle + reach && standing.Count < count; x++)
                 {
-                    if (!walls.HasTile(new Vector3Int(x, y, 0)))
+                    if (!walls.HasTile(new Vector3Int(x, y, 0)) && !deepWater.Contains(new int2(x, y)))
                     {
                         standing.Add(new float2(x + 0.5f, y + 0.5f));
                     }
@@ -2856,8 +2921,19 @@ namespace Pit.Tests.Performance
         /// <summary>The outline of the shipped field, on a map of this size.</summary>
         private MapOutline FieldOutline(int2 size)
         {
-            var field = (LocationAsset)new ShippedContent().LoadCatalog().Assets.Find(asset => asset is LocationAsset && asset.name == "field");
-            return field.Edges.OutlineOf(size);
+            return FieldAsset().Edges.OutlineOf(size);
+        }
+
+        /// <summary>The shipped field's cells of deep water, from the painted map: the drawn one's Ground has lost them.</summary>
+        private HashSet<int2> FieldDeepWater()
+        {
+            var field = FieldAsset();
+            return new MapReader().Read(field.Map!, field.name, field.SpawnZones.Select(zone => zone.Tile!).ToArray(), isHub: false).DeepWaterCells.ToHashSet();
+        }
+
+        private LocationAsset FieldAsset()
+        {
+            return (LocationAsset)new ShippedContent().LoadCatalog().Assets.Find(asset => asset is LocationAsset && asset.name == "field");
         }
 
         private int CountOnScreen(UnitViews views, UnityEngine.Rect screen)
@@ -3251,6 +3327,7 @@ namespace Pit.Tests.Performance
             private readonly string[] _stances = { "berserker_stance", "guard_stance" };
             private readonly int _costlySkillMana;
             private readonly LongWaysRound? _longWays;
+            private readonly ZoneRoundTheStream? _roundTheStream;
             private readonly PathRequestReasons? _reasons;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
@@ -3273,7 +3350,8 @@ namespace Pit.Tests.Performance
             /// The walkers taunt at the bandit camp's fence instead of walking, and the last group raises its dead member across it
             /// instead of fighting (<see cref="LongWaysRound"/>).
             /// </param>
-            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false)
+            /// <param name="zoneRoundTheStream">The walkers provoke a rat zone from across the stream instead of walking (<see cref="ZoneRoundTheStream"/>).</param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -3377,6 +3455,11 @@ namespace Pit.Tests.Performance
                         _fighters = _fighters.Take(fighting).ToArray();
                     }
 
+                    if (zoneRoundTheStream)
+                    {
+                        _roundTheStream = new ZoneRoundTheStream(_sim, _walkers);
+                    }
+
                     _xp = new XpTotals(_sim.GetSingleton<LevelingRules>());
                     var rules = _sim.GetSingleton<MovementRules>();
                     MaxSearchNodes = rules.MaxSearchNodes;
@@ -3404,6 +3487,9 @@ namespace Pit.Tests.Performance
 
             /// <summary>What went on at the bandit camp's fence; null unless the run was made for it.</summary>
             public LongWaysRound? LongWays => _longWays;
+
+            /// <summary>What went on by the stream; null unless the run was made for it.</summary>
+            public ZoneRoundTheStream? RoundTheStream => _roundTheStream;
 
             public double SpawnTickMs { get; }
 
@@ -3480,6 +3566,7 @@ namespace Pit.Tests.Performance
                     _sim.Tick();
                     _reasons?.Count(_sim);
                     _longWays?.Look(isCounted: false);
+                    _roundTheStream?.Look(isCounted: false);
                 }
             }
 
@@ -3533,6 +3620,7 @@ namespace Pit.Tests.Performance
                     CountMana(mana);
                     CountStances();
                     _longWays?.Look(isCounted: true);
+                    _roundTheStream?.Look(isCounted: true);
                     if (split != null)
                     {
                         splits!.Add(split);
@@ -3741,6 +3829,12 @@ namespace Pit.Tests.Performance
                     return;
                 }
 
+                if (_roundTheStream != null)
+                {
+                    _roundTheStream.Step();
+                    return;
+                }
+
                 if (_tick % OrderIntervalTicks == 0)
                 {
                     foreach (var walker in _walkers)
@@ -3772,8 +3866,8 @@ namespace Pit.Tests.Performance
             }
 
             /// <summary>
-            /// The middle of the cell two before a blocked one along x, the nearest such place to the field's middle: free from five
-            /// cells before it to the one after it, and so are the rows beside it.
+            /// The middle of the cell two before a wall (a blocked cell, but not deep water) along x, the nearest such place to the
+            /// field's middle: free from five cells before it to the one after it, and so are the rows beside it.
             /// </summary>
             private float2 OpenSideOfAWall(LocationDefinition field)
             {
@@ -3782,6 +3876,7 @@ namespace Pit.Tests.Performance
                 bool IsFree(int2 cell) => math.all(cell >= 0) && math.all(cell < field.Size) && !blocked.Contains(cell);
                 bool IsOpen(int2 cell) => Enumerable.Range(-OpenCells, OpenCells + 2).All(x => Enumerable.Range(-1, 3).All(y => IsFree(cell + new int2(x, y))));
                 return (float2)field.BlockedCells
+                    .Except(field.DeepWaterCells)
                     .Select(wall => wall - new int2(2, 0))
                     .Where(IsOpen)
                     .OrderBy(cell => math.distancesq((float2)cell, (float2)field.Size / 2f))

@@ -150,6 +150,34 @@ namespace Pit.Tests.Support
 
         public void PaintDecor(LocationMap map, int2 cell) => Paint(map.Decor, cell, DecorTile);
 
+        /// <summary>A ground tile of water, as deep as said; play draws it only with a look and what lies under it.</summary>
+        public MapTile CreateWaterTile(string name, WaterDepth depth, WaterLook? look = null, MapTile? under = null)
+        {
+            var tile = CreateTile(name, MapLayer.Ground);
+            tile.Water = depth;
+            tile.WaterLook = look;
+            tile.Under = under;
+            tile.IsBare = true;
+            return tile;
+        }
+
+        /// <summary>A look of clear blue tones from dark to light, unlike any ground's, with a white glint and a red foam.</summary>
+        public WaterLook CreateWaterLook(string name)
+        {
+            var look = ScriptableObject.CreateInstance<WaterLook>();
+            look.name = name;
+            for (int i = 0; i < look.Tones.Length; i++)
+            {
+                look.Tones[i] = new Color(0f, 0.1f * i, 0.3f + 0.1f * i);
+            }
+
+            look.Glint = Color.white;
+            look.Foam = Color.red;
+            look.Clearness = 0.4f;
+            _created.Add(look);
+            return look;
+        }
+
         /// <summary>A zone tile, as zone_01_tile … zone_16_tile of the Zones palette.</summary>
         public MapTile CreateZoneTile(string name) => CreateTile(name, MapLayer.Zones);
 

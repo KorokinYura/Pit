@@ -46,7 +46,7 @@ namespace Pit.Tests.Performance
             using var transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
             using var radii = query.ToComponentDataArray<BodyRadius>(Allocator.Temp);
             var maps = Maps(sim);
-            // Asked for walls alone, which stand still, so the last tick's world does.
+            // Asked for walls and water alone, which stand still, so the last tick's world does.
             var smoother = new PathSmoother(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, default(CollisionLayers));
             var requests = default(Requests);
             var byTarget = new Dictionary<float2, int>();

@@ -7,6 +7,7 @@ namespace Pit.Presentation.Map
         Corpse,
         Body,
         Loot,
+        Villager,
         Walker,
     }
 }

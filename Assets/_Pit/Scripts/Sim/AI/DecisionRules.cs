@@ -12,6 +12,11 @@ namespace Pit.Sim.AI
         /// the last hit, then it walks home; at least 1.
         /// </summary>
         public int RetaliationTicks;
+        /// <summary>
+        /// An enemy keeps after a target it would lose, for this many ticks since it last held that one with deep water on the
+        /// straight line between them (RoundWaterTarget), so that it gets round the water; at least 1.
+        /// </summary>
+        public int WaterChaseTicks;
         /// <summary>A new character's SearchRadius (edge distance).</summary>
         public float DefaultSearchRadius;
         /// <summary>

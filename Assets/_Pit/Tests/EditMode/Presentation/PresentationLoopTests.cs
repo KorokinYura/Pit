@@ -13,6 +13,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Projectiles;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -260,6 +261,71 @@ namespace Pit.Tests.Presentation
             Assert.That(drawn.Near.Concat(drawn.Wide).SelectMany(strip => strip.Clumps).Any(clump => clump.Cell == cell), Is.True, "the grass is built there");
             var press = container.Resolve<GrassPress>();
             Assert.That(new PressedGrass(press.Numbers, rig.Config).LossAt(feet, 22f / 64f), Is.EqualTo(rig.Config.GrassPressed).Within(0.01f), "and pressed");
+        }
+
+        /// <summary>The map, the unit views, who stands, then the water: a hero that comes to the shipped field's ford wades in the frame that first draws it.</summary>
+        [Test]
+        public void Loop_HeroInTheFord_WadesInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var (hero, rat) = SendHeroToRat(sim);
+            sim.Teleport(hero, MiddleOfFord(rig));
+
+            LoopOf(container).LateTick();
+
+            var units = container.Resolve<UnitViews>();
+            Assert.That(units.TryGetView(hero, out var wading) && units.TryGetView(rat, out _), Is.True, "precondition: drawn");
+            Assert.That((wading!.Wade?.IsShown, wading.Shadow.enabled), Is.EqualTo(((bool?)true, false)));
+            Assert.That(container.Resolve<WaterSteps>().WadingCount, Is.EqualTo(1), "the rat stands ashore");
+        }
+
+        /// <summary>Behind the fade the units are in the new place before its map is: they are dry until it is drawn, and wade in the frame that draws it.</summary>
+        [Test]
+        public void Loop_HeroInTheFordBehindTheFade_WadesOnceTheMapIsDrawn()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var waters = container.Resolve<WaterSurface>();
+            var steps = container.Resolve<WaterSteps>();
+            sim.Tick();
+            loop.LateTick();
+            rig.Config.VillageFade = new FadeTimes { OutSeconds = 0f, InSeconds = 100f };
+            var (hero, _) = SendHeroToRat(sim);
+            sim.Teleport(hero, MiddleOfFord(rig));
+
+            loop.LateTick();
+
+            Assert.That(container.Resolve<MapView>().IsAwaited, Is.True, "precondition: the first black frame");
+            var units = container.Resolve<UnitViews>();
+            Assert.That(units.TryGetView(hero, out var view), Is.True, "precondition: the hero is drawn already");
+            Assert.That((waters.HasShallow, steps.WadingCount, view!.Shadow.enabled), Is.EqualTo((false, 0, true)));
+
+            loop.LateTick();
+
+            Assert.That((waters.HasShallow, steps.WadingCount), Is.EqualTo((true, 1)));
+            Assert.That(units.TryGetView(hero, out var wading), Is.True);
+            Assert.That((wading!.Wade?.IsShown, wading.Shadow.enabled), Is.EqualTo(((bool?)true, false)));
+        }
+
+        /// <summary>Who stands is read after the walkers are drawn: the village's are among them in the first frame that has them.</summary>
+        [Test]
+        public void Loop_VillageWalkers_StandInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            sim.Hire("hero", "warrior");
+            sim.Tick();
+
+            LoopOf(container).LateTick();
+
+            var walkers = container.Resolve<HubWalkers>().Walkers;
+            Assert.That(walkers, Is.Not.Empty, "precondition: the hub is drawn");
+            Assert.That(container.Resolve<Standers>().All.Select(stander => stander.View), Is.EquivalentTo(walkers.Select(walker => walker.View)));
         }
 
         [Test]
@@ -705,6 +771,24 @@ namespace Pit.Tests.Presentation
             var rat = sim.SpawnEnemy("rat", "field", new float2(12.5f, 12.5f));
             sim.Tick();
             return (hero, rat);
+        }
+
+        /// <summary>The middle of the shipped field's ford: under the far shore nobody has a ring.</summary>
+        private float2 MiddleOfFord(PresentationRig rig)
+        {
+            var ground = rig.Catalog.Assets.OfType<LocationAsset>().Single(location => location.name == "field").Map!.Ground;
+            var ford = new List<Vector3Int>();
+            foreach (var cell in ground.cellBounds.allPositionsWithin)
+            {
+                if (ground.GetTile(cell) is MapTile { Water: WaterDepth.Shallow })
+                {
+                    ford.Add(cell);
+                }
+            }
+
+            Assert.That(ford, Is.Not.Empty, "precondition: the field has a ford");
+            var middle = ford.OrderByDescending(cell => ford.Count(other => (other - cell).sqrMagnitude <= 9)).First();
+            return new float2(middle.x + 0.5f, middle.y + 0.5f);
         }
 
         /// <summary>The highest cell on the screen, of those the shipped field's tall grass has all around them, so nothing of its edge is missing there.</summary>

@@ -36,7 +36,7 @@ namespace Pit.Tests.Combat
 
         /// <summary>
         /// Every cell of a shipped map that no path crosses stops a line over it, whatever stands there: a house, a tree, a
-        /// boulder, a fence.
+        /// boulder, a fence. Only deep water doesn't.
         /// </summary>
         [Test]
         public void Line_WallTreeFence_Blocked()
@@ -49,7 +49,8 @@ namespace Pit.Tests.Combat
             foreach (var location in assets.OfType<LocationAsset>())
             {
                 var walls = location.Map!.Walls;
-                foreach (var cell in content.Locations.Find(definition => definition.Key == location.name).BlockedCells)
+                var read = content.Locations.Find(definition => definition.Key == location.name);
+                foreach (var cell in read.BlockedCells.Except(read.DeepWaterCells))
                 {
                     var tile = walls.GetTile(new UnityEngine.Vector3Int(cell.x, cell.y, 0));
                     string kind = tile == null ? "no ground" : tile.name;
@@ -133,6 +134,77 @@ namespace Pit.Tests.Combat
 
             Assert.That(clear, Is.GreaterThan(30), "precondition");
             Assert.That(closed, Is.GreaterThan(30), "precondition");
+        }
+
+        /// <summary>A wall and a pond of one length in one world, whichever comes first: only the wall stops a line.</summary>
+        [TestCase(1, 4)]
+        [TestCase(4, 1)]
+        public void Line_WallAndWaterOfOneLength_OnlyTheWallStops(int wallRow, int waterRow)
+        {
+            var content = ShotContent(new int2(4, wallRow), new int2(5, wallRow));
+            AddDeepWater(content, new int2(4, waterRow), new int2(5, waterRow));
+            using var sim = NewSim(content);
+            sim.Tick(2);
+
+            Assert.That(IsClear(sim, new float2(1.5f, wallRow + 0.5f), new float2(7.5f, wallRow + 0.5f)), Is.False, "the wall");
+            Assert.That(IsClear(sim, new float2(1.5f, waterRow + 0.5f), new float2(7.5f, waterRow + 0.5f)), Is.True, "the water");
+        }
+
+        [Test]
+        public void Shot_AcrossWater_NotThroughTheTreeBesideIt()
+        {
+            var content = ShotContent(new int2(4, 4));
+            AddDeepWater(content, Column(4, 0, 3));
+            using var sim = NewSim(content);
+            var hero = Solo(sim);
+            var overWater = sim.SpawnEnemy("rat", Arena, Far);
+            var behindTree = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 6.5f));
+
+            sim.OrderSkill(hero, Shoot, behindTree);
+            sim.Tick();
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.NoClearLine));
+
+            sim.OrderSkill(hero, Shoot, overWater);
+            sim.Tick();
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.Used));
+            sim.Tick(10);
+            Assert.That(IsHurt(sim, overWater), Is.True);
+        }
+
+        /// <summary>Water splits the arena: an enemy on the other shore is shot from where the hero stands.</summary>
+        [Test]
+        public void FarShore_NoWay_ShotAtOnce()
+        {
+            var content = ShotContent();
+            AddDeepWater(content, Column(4, 0, ArenaSize - 1));
+            using var sim = NewAutobattle(content);
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, Far);
+
+            sim.Tick(20);
+
+            Assert.That(IsHurt(sim, rat), Is.True);
+            AssertAt(sim, hero, Entry);
+        }
+
+        /// <summary>The same enemy is no target for a sword, which has no way there.</summary>
+        [Test]
+        public void FarShore_NoWay_NoTargetForASword()
+        {
+            var content = ShotContent();
+            AddDeepWater(content, Column(4, 0, ArenaSize - 1));
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, Far);
+
+            for (int i = 0; i < 20; i++)
+            {
+                sim.Tick();
+                Assert.That(IsWalking(sim, hero), Is.False, $"tick {i}: there is no way to it");
+            }
+
+            Assert.That(IsHurt(sim, rat), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PathFailed, Is.False, "and none is searched for");
         }
 
         [Test]
@@ -459,7 +531,11 @@ namespace Pit.Tests.Combat
         /// <summary>A world in which only the characters decide, the warrior's basic attack and only skill being shoot.</summary>
         private SimTestWorld NewAutobattle(params int2[] blocked)
         {
-            var content = ShotContent(blocked);
+            return NewAutobattle(ShotContent(blocked));
+        }
+
+        private SimTestWorld NewAutobattle(ContentDefinitions content)
+        {
             var warrior = content.Classes.Find(c => c.Key == "warrior");
             warrior.BasicAttackSkill = Shoot;
             warrior.Skills = new List<string> { Shoot };
@@ -473,6 +549,11 @@ namespace Pit.Tests.Combat
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 100_000;
             content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(blocked);
             return content;
+        }
+
+        private void AddDeepWater(ContentDefinitions content, params int2[] cells)
+        {
+            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == Arena), cells);
         }
 
         private SkillDefinition Skill(ContentDefinitions content, string key)

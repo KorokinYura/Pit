@@ -126,6 +126,7 @@ namespace Pit.Sim.AI
                 Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
                 ReachDistance = movement.WaypointReachDistance,
+                RepathIntervalTicks = movement.RepathIntervalTicks,
                 RetargetDistance = movement.RetargetDistance,
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,

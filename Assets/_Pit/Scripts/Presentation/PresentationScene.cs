@@ -37,12 +37,15 @@ namespace Pit.Presentation
         }
 
         /// <summary>
-        /// What the camera will show at the end of this frame, or more, in the view root's space: it moves only then, and takes its new
-        /// zoom. For what must be there when it is first seen. Whatever moved the follow camera with its target (a pan, a step of a
-        /// glide) is in it whole, however far; of the way it still trails its target, which it goes damped, half a screen.
+        /// What the camera will show at the end of this frame, or more, in the view root's space, for whoever must be ready for it; ask
+        /// once <see cref="CameraTarget"/> and the zoom are the frame's. The camera moves only then, and takes its new zoom. Whatever
+        /// moved the follow camera with its target (a pan, a step of a glide) is in it whole, however far; of the way it still trails
+        /// its target, as much as its damping lets it go in the frame, and at least half a screen. The shake
+        /// (<see cref="CameraOffset"/>) is not in it. Allocates nothing.
         /// </summary>
-        /// <param name="isNewMap">The camera jumps to its target on a new map.</param>
-        public Rect NextScreenRect(bool isNewMap)
+        /// <param name="isNewMap">Another map is drawn: the camera jumps to its target.</param>
+        /// <param name="deltaTime">The frame's seconds as the follow camera counts them: scaled ones.</param>
+        public Rect NextScreenRect(bool isNewMap, float deltaTime)
         {
             var size = ScreenRect().size * Mathf.Max(FollowCamera.Lens.OrthographicSize / Camera.orthographicSize, 1f);
             var half = size * 0.5f;
@@ -53,10 +56,20 @@ namespace Pit.Presentation
             }
 
             Vector2 place = ViewRoot.InverseTransformPoint(FollowCamera.State.RawPosition);
-            var next = place + Vector2.Max(Vector2.Min(target - place, half), -half);
+            var way = target - place;
+            var most = Vector2.Max(half, DampedWay(way, deltaTime));
+            var next = place + Vector2.Max(Vector2.Min(way, most), -most);
             var min = Vector2.Min(place, next) - half;
             var max = Vector2.Max(place, next) + half;
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        /// <summary>How far, on each axis, the follow camera goes of a way in some seconds.</summary>
+        private Vector2 DampedWay(Vector2 way, float deltaTime)
+        {
+            var composer = FollowCamera.GetCinemachineComponent(CinemachineCore.Stage.Body) as CinemachinePositionComposer;
+            var length = new Vector3(Mathf.Abs(way.x), Mathf.Abs(way.y), 0f);
+            return composer != null ? Damper.Damp(length, composer.Damping, deltaTime) : Vector2.zero;
         }
     }
 }

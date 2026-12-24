@@ -324,6 +324,51 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>A flat in full darkness goes with the ground, under the shade; what stands on Decor there is taken off the map.</summary>
+        [Test]
+        public void DrawnMap_FlatPastTheOutline_StaysUnderTheShade()
+        {
+            var size = new int2(80, 80);
+            using var maps = new TestMaps();
+            var painted = maps.Create(size);
+            var pads = maps.CreateTile("pads_tile", MapLayer.Decor, 64);
+            pads.Flat = pads.sprite;
+            // The left corner's cells lie far past the field's rounded outline, in its full darkness.
+            var corner = new Vector3Int(0, size.y - 1, 0);
+            var beside = new Vector3Int(1, size.y - 1, 0);
+            painted.Decor.SetTile(corner, pads);
+            painted.Decor.SetTile(beside, maps.CreateTile("bush_tile", MapLayer.Decor, 64));
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            ContentCatalog? catalog = null;
+            MapView? view = null;
+            try
+            {
+                location.name = "field";
+                location.Map = painted;
+                location.Edges = Asset("field").Edges;
+                catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+                catalog.Assets.Add(location);
+                view = _rig.CreateMapView(_sim, _watched, _props, new ContentAssetIndex(catalog));
+                SendAndWatch("a", "field");
+                _watched.Refresh();
+                view.Sync();
+
+                var drawn = view.Instance!;
+                Assert.That(drawn.Decor.HasTile(beside), Is.False, "precondition: full darkness");
+                var layer = drawn.transform.Find("Flats");
+                Assert.That(layer != null, Is.True, "the flat is drawn");
+                var flats = layer!.GetComponent<Tilemap>();
+                Assert.That(flats.GetSprite(corner), Is.SameAs(pads.Flat));
+                Assert.That(flats.GetColor(corner), Is.EqualTo(Color.white));
+            }
+            finally
+            {
+                view?.Dispose();
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(location);
+            }
+        }
+
         /// <summary>
         /// What grows in clumps leaves the drawn Decor for strips, built by the first frame near them, the soil of what is sown blending into the
         /// ground around; the prefab stays as painted. It gets Decor's tint past the outline, since nothing shades it there.
@@ -358,6 +403,7 @@ namespace Pit.Tests.Presentation
                 view.Sync();
                 // The whole map on the screen, in the near strips.
                 _rig.Scene.Camera.orthographicSize = 20f;
+                _rig.Scene.FollowCamera.Lens.OrthographicSize = 20f;
                 _rig.Config.GrassWideZoom = 30f;
                 _rig.Meadows.Sync(false);
 
@@ -376,6 +422,74 @@ namespace Pit.Tests.Presentation
                 view = null;
 
                 Assert.That(mesh == null, Is.True, "the strips go with the map");
+            }
+            finally
+            {
+                view?.Dispose();
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(location);
+            }
+        }
+
+        /// <summary>
+        /// A pond leaves the drawn Ground: what lies under it is in its cells and the ground around blends into that; a meadow beside
+        /// it keeps off it. The prefab stays as painted, and nothing of the pond is left after the visit.
+        /// </summary>
+        [Test]
+        public void DrawnMap_WaterOnItsUnder_GoesWithTheMap()
+        {
+            using var maps = new TestMaps();
+            var painted = maps.Create(new int2(40, 40));
+            var deep = maps.CreateWaterTile("water_tile", WaterDepth.Deep, maps.CreateWaterLook("pond"), maps.GroundTile);
+            var road = maps.CreateBlendTile("road_tile", maps.GroundTile, 10);
+            var grass = maps.CreateMeadowTile("grass_tile", 0, 31);
+            for (int y = 18; y <= 22; y++)
+            {
+                for (int x = 18; x <= 22; x++)
+                {
+                    painted.Ground.SetTile(new Vector3Int(x, y, 0), deep);
+                    painted.Decor.SetTile(new Vector3Int(x + 5, y, 0), grass);
+                }
+
+                painted.Ground.SetTile(new Vector3Int(17, y, 0), road);
+            }
+
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            ContentCatalog? catalog = null;
+            MapView? view = null;
+            try
+            {
+                location.name = "field";
+                location.Map = painted;
+                location.Edges = Asset("field").Edges;
+                catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+                catalog.Assets.Add(location);
+                view = _rig.CreateMapView(_sim, _watched, _props, new ContentAssetIndex(catalog));
+                SendAndWatch("a", "field");
+                _watched.Refresh();
+                view.Sync();
+                _rig.Scene.Camera.orthographicSize = 20f;
+                _rig.Scene.FollowCamera.Lens.OrthographicSize = 20f;
+                _rig.Config.GrassWideZoom = 30f;
+                _rig.Meadows.Sync(false);
+
+                var drawn = view.Instance!;
+                var cell = new Vector3Int(20, 20, 0);
+                Assert.That(drawn.Ground.GetTile(cell), Is.SameAs(maps.GroundTile));
+                Assert.That(painted.Ground.GetTile(cell), Is.SameAs(deep), "the prefab stays as painted");
+                Assert.That(drawn.transform.Find("Blend road_tile").GetComponent<Tilemap>().HasTile(new Vector3Int(17, 20, 0)), Is.True, "the road blends into what lies under the water");
+                Assert.That(new MeadowMeshes(drawn).Clumps.Select(clump => clump.Cell.x), Is.Not.Empty.And.All.GreaterThan(22), "the meadow keeps off the water");
+                Assert.That(_rig.Waters.TryGetShallow(new int2(20, 20), out _), Is.False);
+                var water = drawn.transform.Find("Waters").GetComponentInChildren<MeshRenderer>();
+                var material = water.sharedMaterial;
+                var picture = material.GetTexture("_Baked");
+                var mesh = water.GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(picture != null && mesh != null, Is.True, "precondition");
+
+                view.Dispose();
+                view = null;
+
+                Assert.That(material == null && picture == null && mesh == null, Is.True, "the water goes with the map");
             }
             finally
             {
@@ -470,6 +584,32 @@ namespace Pit.Tests.Presentation
                 var layer = drawn.transform.Find("Blend " + name);
                 Assert.That(layer != null && layer.GetComponent<Tilemap>().GetTile(cell) != null, Is.True, $"{name} at {cell}: blended");
             }
+        }
+
+        /// <summary>The bridge's deck and the lily pads leave Decor for the ground, the rails stay; the prefab keeps what is painted.</summary>
+        [Test]
+        public void DrawnMap_WhatLiesFlatIsOnTheGround()
+        {
+            SendAndWatch("a", "field");
+
+            Draw();
+
+            var painted = Asset("field").Map!.Decor;
+            var drawn = _map.Instance!;
+            var flats = drawn.transform.Find("Flats");
+            Assert.That(flats != null, Is.True, "the flats are drawn");
+            int count = 0;
+            foreach (var cell in painted.cellBounds.allPositionsWithin)
+            {
+                if (painted.GetTile(cell) is MapTile tile && tile.Flat != null)
+                {
+                    count++;
+                    Assert.That(flats!.GetComponent<Tilemap>().GetSprite(cell), Is.SameAs(tile.Flat), $"{tile.name} at {cell}");
+                    Assert.That(drawn.Decor.GetTile(cell), Is.SameAs(tile.sprite == tile.Flat ? null : tile), $"{tile.name} at {cell}: only a rail stands");
+                }
+            }
+
+            Assert.That(count, Is.GreaterThan(22), "precondition: the bridge and lily pads");
         }
 
         /// <summary>
@@ -684,6 +824,27 @@ namespace Pit.Tests.Presentation
 
             Draw();
             Assert.That(_map.Instance, Is.SameAs(drawn), "drawn once");
+        }
+
+        /// <summary>The units are in the new place while its map is awaited: the last one's shallows must not be under them.</summary>
+        [Test]
+        public void Held_LastMapsWatersGone_NewOnesWithTheMap()
+        {
+            var inField = SendAndWatch("a", "field");
+            Draw();
+            Assert.That(_rig.Waters.HasShallow, Is.True, "precondition: the field has a ford");
+
+            SendAndWatch("b", "cellar");
+            Draw(isHeld: true);
+            Assert.That(_rig.Waters.HasShallow, Is.False);
+
+            _sim.Observe(inField);
+            _sim.Tick();
+            Draw(isHeld: true);
+            Assert.That(_rig.Waters.HasShallow, Is.False, "not before its map");
+
+            Draw();
+            Assert.That(_rig.Waters.HasShallow, Is.True);
         }
 
         [Test]

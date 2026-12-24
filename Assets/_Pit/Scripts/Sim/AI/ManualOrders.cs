@@ -19,6 +19,9 @@ namespace Pit.Sim.AI
     /// </summary>
     internal struct ManualOrders
     {
+        /// <summary>IsStandReached: far longer than letting a file of walkers pass takes, which is about a second: 20 ticks, 2 s, as shipped.</summary>
+        private const int StandStillIntervals = 4;
+
         /// <summary>
         /// Spread: a manually controlled character that follows its orders (IsFollowingOrders) and is ordered to attack a
         /// living enemy of this location claims that enemy for its group before anyone decides, as an autobattle pick
@@ -173,7 +176,9 @@ namespace Pit.Sim.AI
         /// nothing: the one named would not take the buff, or no path leads there. That is known at once from the map's connected
         /// regions; where they say nothing (a search out of its budget) the second failed search in a row says it, since the
         /// target may move and the first may have been bad luck. A point where nobody can stand stays there, so that is no way at
-        /// once too. Units don't count for a path, so one that stands in the way fails none. No path is
+        /// once too, but for one on deep water: to it, and to a point across deep water, the walk goes to a shore the skill reaches
+        /// it from (TryFindStand), chosen once, as it starts; with none, or there without being able to use it, that is no way
+        /// either. Units don't count for a path, so one that stands in the way fails none. No path is
         /// NoWayThere, but for a charge in range whose way is blocked NoClearWay.
         /// </summary>
         /// <param name="start">Why it can't be used from here: out of range, or its line or way blocked.</param>
@@ -195,11 +200,20 @@ namespace Pit.Sim.AI
                 reach = reach.FromCenterOf(body);
             }
 
-            bool isUnwalkable = aim.IsPlace && !map.IsWalkable(map.ToCell(aim.Place));
+            bool isStarting = !order.IsWalkingToUse;
+            if (isStarting && !TryChooseStand(character, ref order, aim, ref skill, level, map, ref context))
+            {
+                reason = HandUseRefusal.NoWayThere;
+                return false;
+            }
+
+            bool isStandReached = order.HasUseStand && !isStarting && IsStandReached(character, ref order, ref context);
+            bool isNowhere = !order.HasUseStand
+                && ((aim.IsPlace && !map.IsWalkable(map.ToCell(aim.Place))) || IsCutOff(body.Position, targetBody.Position, map));
             // A search counts only once this walk began: the last one may have been for an order.
             bool hasJustFailed = order.IsWalkingToUse && context.HasWalkJustFailed(character, out _);
             bool hasFailedBefore = order.UseWalk == UseWalk.SearchFailed;
-            if (isUnwalkable || IsCutOff(body.Position, targetBody.Position, map) || (hasJustFailed && hasFailedBefore))
+            if (isStandReached || isNowhere || (hasJustFailed && hasFailedBefore))
             {
                 if (order.IsWayBlocked && skill.IsCharge)
                 {
@@ -222,8 +236,101 @@ namespace Pit.Sim.AI
             }
 
             context.ManualOrders[character] = order;
-            context.Approach(character, targetBody, reach, true);
+            if (order.HasUseStand)
+            {
+                context.Move(character, order.UseStand, 0f);
+            }
+            else
+            {
+                context.Approach(character, targetBody, reach, true);
+            }
+
             return true;
+        }
+
+        /// <summary>
+        /// As the walk starts: for a place on or across deep water the shore to use the skill from (TryFindStand) goes into the
+        /// order. False when there is none; true as well for a use that needs none.
+        /// </summary>
+        private bool TryChooseStand(Entity character, ref ManualOrder order, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context)
+        {
+            if (!aim.IsPlace || !IsOnOrAcrossWater(context.Body(character).Position, aim.Place, map))
+            {
+                return true;
+            }
+
+            order.HasUseStand = TryFindStand(character, aim, ref skill, level, map, ref context, out order.UseStand);
+            return order.HasUseStand;
+        }
+
+        /// <summary>
+        /// The walk to the order's stand is over: the character is there, or it covers the stand and has stood still for
+        /// StandStillIntervals repath intervals (somebody holds its center for good). A shorter stop is no end, unlike a move
+        /// order's (HasArrived): a walker also stands still while it lets another one pass. Counts the ticks in the order.
+        /// They are ticks in a row: whoever is held from its way in between (a swing, a push) begins anew.
+        /// </summary>
+        private bool IsStandReached(Entity character, ref ManualOrder order, ref DecisionContext context)
+        {
+            if (context.Paths[character].IsHeld)
+            {
+                // Whoever was busy comes by here in its first free tick: movement held it in the tick before.
+                order.StandStillTicks = 0;
+                return false;
+            }
+
+            if (math.distance(context.Body(character).Position, order.UseStand) <= context.ReachDistance)
+            {
+                return true;
+            }
+
+            order.StandStillTicks = HasArrived(character, order.UseStand, ref context) ? order.StandStillTicks + 1 : 0;
+            return order.StandStillTicks >= StandStillIntervals * context.RepathIntervalTicks;
+        }
+
+        /// <summary>
+        /// The point is on deep water, or on ground one can stand on with deep water on the straight line there. One on a wall or
+        /// outside the map is neither.
+        /// </summary>
+        private bool IsOnOrAcrossWater(float2 from, float2 point, in NavGridView map)
+        {
+            var cell = map.ToCell(point);
+            return map.IsDeepWater(cell) || (map.IsWalkable(cell) && map.IsDeepWaterBetween(from, point));
+        }
+
+        /// <summary>
+        /// Where to use the skill at the place from: of the cells the character can walk to whose center has the place in reach, with
+        /// ReachDistance to spare as a walk may end that far from it, and for a shot a clear line, the one nearest to the character,
+        /// as the crow flies (of equally near ones the first, row-major). It looks only at the cells within reach of the place, and
+        /// casts a ray only for one nearer than the best so far.
+        /// </summary>
+        private bool TryFindStand(Entity character, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out float2 stand)
+        {
+            stand = default;
+            float range = context.ReachOf(character, ref skill, level).Range - context.ReachDistance;
+            var user = context.Body(character).Position;
+            var start = map.ToCell(user);
+            var low = math.max(map.ToCell(aim.Place - range), int2.zero);
+            var high = math.min(map.ToCell(aim.Place + range), map.Size - 1);
+            float nearest = float.MaxValue;
+            for (int y = low.y; y <= high.y; y++)
+            {
+                for (int x = low.x; x <= high.x; x++)
+                {
+                    var cell = new int2(x, y);
+                    var center = map.ToWorld(cell);
+                    float distance = math.distance(user, center);
+                    if (distance < nearest
+                        && math.distance(center, aim.Place) <= range
+                        && map.AreConnected(start, cell)
+                        && aim.IsLineClear(center, ref skill, context.Line))
+                    {
+                        nearest = distance;
+                        stand = center;
+                    }
+                }
+            }
+
+            return nearest < float.MaxValue;
         }
 
         /// <summary>Both stand on walkable cells of regions that no path joins (NavGridView.AreConnected).</summary>
@@ -379,15 +486,9 @@ namespace Pit.Sim.AI
         /// <summary>Walks to the ordered point; the order ends on arrival, when stuck covering it, or when no path leads there.</summary>
         private void FollowMoveOrder(Entity character, float2 position, ref DecisionContext context)
         {
-            // A body stuck while covering the point also counts: the exact spot may be too close to a wall to stand on.
-            // One held from its way (PathState.IsHeld) stands still too, or flies over the point, and goes on after that.
             var path = context.Paths[character];
-            var body = context.Body(character);
-            float distance = math.distance(body.Position, position);
-            bool isStuck = math.length(context.Velocities[character].Linear) < context.ReachDistance;
-            bool arrived = !path.IsHeld && (distance <= context.ReachDistance || (distance <= body.Radius && isStuck));
             bool unreachable = path.PathFailed && math.distance(path.PlannedTarget, position) <= context.ReachDistance;
-            if (arrived || unreachable)
+            if (HasArrived(character, position, ref context) || unreachable)
             {
                 context.EndOrder(character);
                 context.MoveIntents.SetComponentEnabled(character, false);
@@ -395,6 +496,19 @@ namespace Pit.Sim.AI
             }
 
             context.Move(character, position, 0f);
+        }
+
+        /// <summary>
+        /// The walk to the point is over. A body stuck while covering the point also counts: the exact spot may be too close to a
+        /// wall to stand on. One held from its way (PathState.IsHeld) stands still too, or flies over the point, and goes on after
+        /// that. Not asked in the tick a walk starts: a body that covers the point has not moved yet, as if it were stuck.
+        /// </summary>
+        private bool HasArrived(Entity character, float2 position, ref DecisionContext context)
+        {
+            var body = context.Body(character);
+            float distance = math.distance(body.Position, position);
+            bool isStuck = math.length(context.Velocities[character].Linear) < context.ReachDistance;
+            return !context.Paths[character].IsHeld && (distance <= context.ReachDistance || (distance <= body.Radius && isStuck));
         }
 
         private bool IsLivingEnemyHere(Entity character, Entity target, ref DecisionContext context)

@@ -11,19 +11,19 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// A meadow larger than any of the field's, with a waist-high patch, twice on the map the game draws, on the left and on the right of a
+    /// A meadow larger than any of the field's, with a waist-high patch, twice on the map the game draws, above and on the right of a
     /// cell: at MaxZoom on a 16:9 screen more grass than the field shows anywhere. They take the map's decor there and are drawn by the
     /// game's own strips together with the map's meadows, so the game presses all of them (<see cref="GrassPress"/>). While they are
     /// hidden the game knows of no meadow and presses nothing. <see cref="Dispose"/> gives everything back.
     /// </summary>
     public sealed class PlantedMeadows : IDisposable
     {
-        // More than all the meadows here have band heights: a sync builds at most one of those ahead.
-        private const int EnoughSyncs = 32;
+        // More than building all that is near the screen takes, a few bands a sync.
+        private const int EnoughSyncs = 1000;
 
         private readonly int2 _half = new int2(12, 11);
-        // Straight along the screen, a gap of some cells between the two.
-        private readonly int2[] _middles = { new int2(-10, 10), new int2(10, -10) };
+        // One up the screen and a little to the left, where the screens by the field's far pond are dry: the pond lies on their left. One on the right.
+        private readonly int2[] _middles = { new int2(8, 13), new int2(10, -10) };
         private readonly LocationMap _map;
         private readonly MeadowStrips _strips;
         // The tiles of the map's own meadows as painted, and of all: drawing takes them off the map every time.
@@ -53,8 +53,8 @@ namespace Pit.Tests.PlayMode
                 map.Decor.SetTiles(_own, true);
                 foreach (var aside in _middles)
                 {
-                    CellCount += painter.PaintPatch(map, low, middle + aside, _half);
-                    painter.PaintPatch(map, high, middle + aside, new int2(4, 3));
+                    CellCount += painter.PaintPatch(map, painted, low, middle + aside, _half);
+                    painter.PaintPatch(map, painted, high, middle + aside, new int2(4, 3));
                 }
 
                 _all = MeadowTilesOf(map);
@@ -90,11 +90,14 @@ namespace Pit.Tests.PlayMode
             }
 
             Draw(_all);
-            for (int i = 0; i < EnoughSyncs; i++)
+            int syncs = 0;
+            do
             {
                 _strips.Sync(false);
+                syncs++;
             }
-
+            while (!_strips.IsSettled && syncs < EnoughSyncs);
+            Assert.That(_strips.IsSettled, Is.True, "all near the screen is built");
             _isShown = true;
         }
 

@@ -399,6 +399,9 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HitDebrisMax, Is.GreaterThan(0).And.LessThan(config.HitEffectMax), "the trails and stars are the last to go missing");
             Assert.That(config.HitEffectPrewarm, Is.InRange(1, config.HitEffectMax), "no more are ever drawn");
             Assert.That(config.ChargeClipSpeed, Is.GreaterThan(1f), "a charge runs faster than a walk");
+            Assert.That(config.SplashStride, Is.GreaterThan(0f).And.LessThan(config.SnapDistance), "a longer way in one frame is a jump");
+            Assert.That(config.SplashMax, Is.GreaterThan(0));
+            Assert.That(config.WadeReturnSeconds, Is.GreaterThan(0f), "or the ring flickers along a far shore");
         }
 
         /// <summary>
@@ -429,6 +432,8 @@ namespace Pit.Tests.Presentation
             var orders = new (string Name, int Order)[]
             {
                 ("tufts", config.TuftOrder),
+                ("waters", config.WaterOrder),
+                ("what lies flat on the water", config.FlatOrder),
                 ("darkness past the map", config.EdgeShadeOrder),
                 ("a hall's walls", config.EdgeWallsOrder),
                 ("paths", config.PathOrder),

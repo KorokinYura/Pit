@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 814351110b6055e46be7b0594d12203c, type: 3}
+  m_Name: lake
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.WaterLook
+  Tones:
+  - {r: 0.101960786, g: 0.16470589, b: 0.2, a: 1}
+  - {r: 0.12941177, g: 0.21176471, b: 0.25490198, a: 1}
+  - {r: 0.16078432, g: 0.2627451, b: 0.30980393, a: 1}
+  - {r: 0.2, g: 0.31764707, b: 0.3647059, a: 1}
+  - {r: 0.2509804, g: 0.38431373, b: 0.41960785, a: 1}
+  - {r: 0.32156864, g: 0.45490196, b: 0.4745098, a: 1}
+  - {r: 0.40392157, g: 0.5411765, b: 0.5372549, a: 1}
+  - {r: 0.5254902, g: 0.64705884, b: 0.62352943, a: 1}
+  Glint: {r: 0.8117647, g: 0.8862745, b: 0.85490197, a: 1}
+  Foam: {r: 0.7058824, g: 0.7882353, b: 0.7411765, a: 1}
+  RippleSpeed: 1
+  Clearness: 0.38

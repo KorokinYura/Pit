@@ -84,7 +84,7 @@ namespace Pit.Presentation.Map
                 Forget();
             }
 
-            var screen = _scene.NextScreenRect(_watched.Changed);
+            var screen = _scene.NextScreenRect(_watched.Changed, Time.deltaTime);
             float highest = _meadows.HighestIn(screen);
             if (highest <= 0f)
             {

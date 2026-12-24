@@ -48,12 +48,14 @@ namespace Pit.Presentation
         private readonly AimShape _aimShape;
         private readonly RosterReader _roster;
         private readonly HubWalkers _walkers;
+        private readonly Standers _standers;
+        private readonly WaterSteps _steps;
         private readonly CameraRig _camera;
         private readonly MeadowStrips _meadows;
         private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -84,6 +86,8 @@ namespace Pit.Presentation
             _aimShape = aimShape;
             _roster = roster;
             _walkers = walkers;
+            _standers = standers;
+            _steps = steps;
             _camera = camera;
             _meadows = meadows;
             _press = press;
@@ -141,6 +145,10 @@ namespace Pit.Presentation
             _roster.Read();
             // The hub view's walkers, from the roster just read.
             _walkers.Sync(now);
+            // Who is on its feet, now that all are in their places: read once, for the water here and the grass below.
+            _standers.Sync();
+            // On the map drawn above; scaled, so in a paused game nothing splashes.
+            _steps.Sync(now);
             // Unscaled: the camera glides to another character as long at any game speed, and in a paused game.
             _camera.Sync(Time.unscaledDeltaTime);
             // After the camera's target is in its place: on a new map the camera jumps there in this frame, and the grass is there with it.

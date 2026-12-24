@@ -57,12 +57,6 @@ namespace Pit.Tests.PlayMode
             scene.CameraTarget.position = place;
             scene.Camera.transform.position = place + CameraDistance * Vector3.back;
             scene.FollowCamera.ForceCameraPosition(scene.Camera.transform.position, Quaternion.identity);
-            SetZoom(scene, zoom);
-        }
-
-        /// <summary>The camera of such a scene stays where it is, at another zoom.</summary>
-        public void SetZoom(PresentationScene scene, float zoom)
-        {
             scene.Camera.orthographicSize = zoom;
             scene.FollowCamera.Lens.OrthographicSize = zoom;
         }
@@ -73,8 +67,9 @@ namespace Pit.Tests.PlayMode
             return new MeadowStrips(config, scene, wind, new MeadowFinder(config, scene), new ViewDestroyer());
         }
 
-        /// <summary>An oval patch of a tile on the cells of the map where nothing blocks; returns how many.</summary>
-        public int PaintPatch(LocationMap map, TileBase tile, int2 middle, int2 half)
+        /// <summary>An oval patch of a tile on the cells of the drawn map where nothing blocks; returns how many.</summary>
+        /// <param name="painted">The same map as it is painted: the drawn one has lost its waters.</param>
+        public int PaintPatch(LocationMap map, LocationMap painted, TileBase tile, int2 middle, int2 half)
         {
             int cells = 0;
             for (int y = -half.y; y <= half.y; y++)
@@ -82,7 +77,7 @@ namespace Pit.Tests.PlayMode
                 for (int x = -half.x; x <= half.x; x++)
                 {
                     var cell = new Vector3Int(middle.x + x, middle.y + y, 0);
-                    if (math.length(new float2(x, y) / ((float2)half + 0.5f)) < 1f && map.Ground.HasTile(cell) && !map.Walls.HasTile(cell))
+                    if (math.length(new float2(x, y) / ((float2)half + 0.5f)) < 1f && painted.Ground.GetTile(cell) is MapTile { Water: WaterDepth.None } && !map.Walls.HasTile(cell))
                     {
                         cells++;
                         map.Decor.SetTile(cell, tile);

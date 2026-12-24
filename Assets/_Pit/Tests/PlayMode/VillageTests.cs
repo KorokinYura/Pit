@@ -227,6 +227,8 @@ namespace Pit.Tests.PlayMode
             yield return SettleCamera(frames);
             PanTo(rig, scene, config, projection, _square);
             yield return SettleCamera(frames);
+            // Or the measured frames build strips ahead.
+            yield return _game.SettleMeadows();
             var screen = OnScreenCells(scene, projection, watched.Size);
             int walls = screen.Count(cell => map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)));
             int decor = screen.Count(cell => map.Decor.HasTile(new Vector3Int(cell.x, cell.y, 0)));

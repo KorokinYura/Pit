@@ -16,7 +16,7 @@ namespace Pit.Presentation.Map
     internal struct FillStrips : IJobParallelFor
     {
         // A row of a clump is moved by whole pixels, its quad by parts of one: with one more on each side no pixel is lost.
-        private const int Spare = 1;
+        public const int Spare = 1;
         // Where a strip is sorted in its band: a quarter of the band and this far (pixels) below the far edge, so a near one in its
         // middle and a wide one above it. The grass that roots higher up is drawn over whom it stands behind, and pressing it down
         // helps against that; whoever stands higher up has the grass at its feet drawn behind it, and nothing helps against that.
@@ -33,11 +33,11 @@ namespace Pit.Presentation.Map
         [ReadOnly] public NativeArray<VertexAttributeDescriptor> Layout;
         public float PixelsPerUnit;
 
-        /// <summary>The height of the highest clump, and how far the wind may move its tip.</summary>
+        /// <summary>The height of the highest clump, and how far aside from its foot one may be drawn (<see cref="Meadow.Aside"/>).</summary>
         public float Highest;
 
         /// <inheritdoc cref="Highest"/>
-        public float FarthestLean;
+        public float Aside;
         public Mesh.MeshDataArray Meshes;
 
         /// <summary>Each mesh's bounds: around everything the wind may do, their middle where the strip is sorted.</summary>
@@ -56,9 +56,8 @@ namespace Pit.Presentation.Map
             for (int i = 0; i < strip.Count; i++)
             {
                 var clump = Clumps[strip.First + i];
-                float aside = Sprites[clump.Sprite].z * 0.5f + Spare + FarthestLean;
-                left = math.min(left, clump.Foot.x - aside);
-                right = math.max(right, clump.Foot.x + aside);
+                left = math.min(left, clump.Foot.x - Aside);
+                right = math.max(right, clump.Foot.x + Aside);
                 AddQuad(corners, indices, i, clump);
             }
 

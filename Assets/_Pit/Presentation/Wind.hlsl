@@ -1,6 +1,6 @@
-// The wind, shared by the shaders of everything it moves (now the plants): the gusts that travel over the map to the
-// right, and how far they bend what stands at a place. A shader puts WIND_PROPERTIES into its UnityPerMaterial and declares
-// them in its Properties.
+// The wind, shared by the shaders of everything it moves: the gusts that travel over the map to the right, and how far they bend
+// what stands at a place (the plants); the water takes only the noise, the clock and the strength. A shader puts
+// WIND_PROPERTIES into its UnityPerMaterial and declares them in its Properties.
 // Every speed is a whole number of WIND_TURN, and the gusts repeat after WIND_CELLS of their cells, so the clock can start
 // again after 2 pi / WIND_TURN seconds, and the flow after WIND_CELLS * _WindGustSize.x tiles, without a jump. Wind.cs does
 // that, with the same two numbers (Turn, Cells): change them in both places.
@@ -26,7 +26,7 @@ static const float GustScale = 1.7;
 static const float GustFloor = 0.45;
 // The bend: the push of a gust, and two slow sways on top of it, the first one running along x. At strength 1 it stays
 // within the 2 to the right and 0.6 to the left that the sway masks are drawn for (BEND_RIGHT, BEND_LEFT in art/field/wind.py).
-// MeadowStrips.MostBend, by which the grass strips' bounds make room for the lean, is the larger of the two: change it with them.
+// MeadowFinder.MostBend, by which the grass strips' bounds make room for the lean, is the larger of the two: change it with them.
 static const float GustPush = 1.15;
 static const float QuickSway = 0.28;
 static const float QuickTurns = 23;

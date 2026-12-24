@@ -60,6 +60,7 @@ namespace Pit.Tests.PlayMode
         private ProfilerRecorder _drawCalls;
         private ProfilerRecorder _setPassCalls;
         private ProfilerRecorder _vertices;
+        private ProfilerRecorder _garbage;
         private readonly List<(string Name, ProfilerRecorder Recorder)> _markers = new List<(string, ProfilerRecorder)>();
         // The per-frame lists and marker times are allocated up front, so the bookkeeping of a measured frame allocates nothing.
         private readonly int _capacity;
@@ -88,6 +89,7 @@ namespace Pit.Tests.PlayMode
             DrawCalls = new List<long>(capacity);
             SetPassCalls = new List<long>(capacity);
             Vertices = new List<long>(capacity);
+            GarbageBytes = new List<long>(capacity);
             IsTickFrame = new List<bool>(capacity);
             _clock = game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             _lastTick = ReadTick();
@@ -97,6 +99,7 @@ namespace Pit.Tests.PlayMode
             _drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             _setPassCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             _vertices = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Vertices Count");
+            _garbage = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             var available = new List<ProfilerRecorderHandle>();
             ProfilerRecorderHandle.GetAvailable(available);
             foreach (var handle in available)
@@ -139,6 +142,9 @@ namespace Pit.Tests.PlayMode
         public List<long> SetPassCalls { get; }
 
         public List<long> Vertices { get; }
+
+        /// <summary>The managed memory each frame allocated.</summary>
+        public List<long> GarbageBytes { get; }
 
         /// <summary>
         /// Per measured frame, whether the simulation ticked in it. Valid only for a set whose <see cref="Next"/> runs every
@@ -189,6 +195,7 @@ namespace Pit.Tests.PlayMode
             DrawCalls.Add(_drawCalls.LastValue);
             SetPassCalls.Add(_setPassCalls.LastValue);
             Vertices.Add(_vertices.LastValue);
+            GarbageBytes.Add(_garbage.LastValue);
             for (int i = 0; i < _markers.Count; i++)
             {
                 _markerMs[_recorded * _markers.Count + i] = (float)(_markers[i].Recorder.LastValue / 1e6);
@@ -333,6 +340,12 @@ namespace Pit.Tests.PlayMode
             }));
         }
 
+        /// <summary>The managed memory the slowest measured frame allocated, for the printout.</summary>
+        public string WorstFrameGarbage()
+        {
+            return $"garbage {GarbageBytes[FrameMs.IndexOf(FrameMs.Max())] / 1024.0:F1} KB";
+        }
+
         /// <summary>The same for the slowest measured frame the simulation ticked in.</summary>
         public string SlowestTickFrameSplit()
         {
@@ -361,6 +374,7 @@ namespace Pit.Tests.PlayMode
             _drawCalls.Dispose();
             _setPassCalls.Dispose();
             _vertices.Dispose();
+            _garbage.Dispose();
             if (_target != null)
             {
                 _target.Release();
