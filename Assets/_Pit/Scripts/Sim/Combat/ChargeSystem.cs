@@ -104,8 +104,7 @@ namespace Pit.Sim.Combat
         private bool IsOver(Entity unit, in Charge charge, ref ContentBlob content, in StepContext step, out Swing blow)
         {
             blow = default;
-            int skillIndex = content.FindSkill(charge.SkillId);
-            if (charge.IsCancelled || skillIndex < 0 || !step.Living.IsAliveInLocationOf(charge.Target, unit))
+            if (charge.IsCancelled || !charge.HasTarget(unit, ref content, step.Living, out int skillIndex))
             {
                 return true;
             }

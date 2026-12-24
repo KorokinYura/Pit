@@ -577,7 +577,7 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public ContentId LootTableId;
         public float AggroRange;
-        /// <summary>No stun lands on it (ApplyEffectSystem); other debuffs do.</summary>
+        /// <summary>No stun lands on it (ApplyEffectSystem) and nothing pushes it (ApplyPushSystem); other debuffs land.</summary>
         public bool IsControlImmune;
 
         ContentId IContentEntry.Id => Id;

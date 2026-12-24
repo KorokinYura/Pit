@@ -13,8 +13,8 @@ namespace Pit.Sim.Combat
     /// all ask it, so a new condition on using a skill goes here and never into a caller. What switches and works a toggle
     /// asks its requirements part alone (AreRequirementsMet). It only reads; what it reads is current, also when the asking
     /// system wrote it earlier in the same update through a lookup of its own.
-    /// Not asked here: whether the unit swings and whether the skill exists (the callers), and whether the skill reaches a
-    /// target (SkillHits). A system creates it in OnCreate and updates it at the start of every OnUpdate; pass it by ref.
+    /// Not asked here: whether the unit is busy (BusyUnits) and whether the skill exists (the callers), and whether the skill
+    /// reaches a target (SkillHits). A system creates it in OnCreate and updates it at the start of every OnUpdate; pass it by ref.
     /// </summary>
     public struct SkillUsability
     {
@@ -81,16 +81,11 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Check of a plain skill as if it were ready: None when nothing but its cooldown can refuse it now, so a user that waits
-        /// will get to use it; a stunned one gets to use nothing now.
+        /// Check of a plain skill as if it were ready and the user free: None when nothing but its cooldown or a stun can refuse it
+        /// now. Both pass by themselves, so a user that waits will get to use it; whether it can now, Check alone says.
         /// </summary>
         public SkillUseResult CheckBesidesCooldown(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
         {
-            if (_stunned.Contains(user))
-            {
-                return SkillUseResult.Stunned;
-            }
-
             var lasting = CheckLasting(user, ref skill, content);
             return lasting != SkillUseResult.None ? lasting : CheckPassing(user, ref skill);
         }

@@ -27,7 +27,7 @@ namespace Pit.ContentAssets
         public int GoldMax;
         public LootTableAsset? LootTable;
         public float AggroRange;
-        [Tooltip("A boss's: no stun lands on it. Poison, taunts and other debuffs still do, by its DebuffResist and Resistance.")]
+        [Tooltip("A boss's: no stun lands on it and nothing pushes it. Poison, taunts and other debuffs still land, by its DebuffResist and Resistance.")]
         public bool IsControlImmune;
     }
 }

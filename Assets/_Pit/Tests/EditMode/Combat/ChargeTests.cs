@@ -254,6 +254,35 @@ namespace Pit.Tests.Combat
             AssertStandsWithoutHit(sim, hero, rat);
         }
 
+        /// <summary>The stun or the push lands in the very tick the charge arrives in, right after its blow has started.</summary>
+        [Test]
+        public void ControlLandsAsItArrives_NoHit([Values] bool isPush)
+        {
+            int arrival = TicksToArrive(5f);
+            using var sim = NewSim(ChargingContent());
+            var (hero, rat) = Charging(sim, 5f);
+            sim.Tick(arrival - 1);
+            Assert.That((IsCharging(sim, hero), IsSwinging(sim, hero)), Is.EqualTo((true, false)), "precondition: a tick before it arrives");
+            if (isPush)
+            {
+                Push(sim, hero, 1f);
+            }
+            else
+            {
+                Request(sim, hero, Stun);
+            }
+
+            sim.Tick();
+
+            var blow = sim.EntityManager.GetComponentData<Swing>(hero);
+            Assert.That((blow.SkillId, blow.StartTick), Is.EqualTo((new ContentId(Charge), sim.CurrentTick)), "precondition: the blow started now");
+            Assert.That((sim.EntityManager.IsComponentEnabled<Push>(hero), IsStunned(sim, hero)), Is.EqualTo((isPush, !isPush)), "precondition: it landed");
+            Assert.That((IsCharging(sim, hero), IsSwinging(sim, hero), CollidesWithUnits(sim, hero)), Is.EqualTo((false, false, true)));
+            sim.Tick(PushContent.WaveTicks);
+            AssertStandsWithoutHit(sim, hero, rat);
+            Assert.That(CollidesWithUnits(sim, hero), Is.True);
+        }
+
         /// <summary>It walks where it was sent from the order's own tick on, at its own pace.</summary>
         [Test]
         public void MoveOrder_Ends_CooldownSpent()
@@ -370,6 +399,8 @@ namespace Pit.Tests.Combat
             }
 
             Assert.That((IsSwinging(sim, hero), closest < -0.2f), Is.EqualTo((true, true)), "precondition: it arrived, over one of them");
+            // Read after the arrival's own physics step, which has already parted them a part of the way.
+            Assert.That(crowd.Min(rat => EdgeGap(sim, hero, rat)), Is.LessThan(-0.05f), "precondition: they still overlap once it has arrived");
             for (int tick = 0; tick < LongEnough; tick++)
             {
                 sim.Tick();
@@ -758,6 +789,14 @@ namespace Pit.Tests.Combat
             }
 
             throw new AssertionException("The charge never arrived.");
+        }
+
+        /// <summary>The same for a charge at a rat this far ahead, in a world of its own.</summary>
+        private int TicksToArrive(float distance)
+        {
+            using var sim = NewSim(ChargingContent());
+            var (hero, _) = Charging(sim, distance);
+            return TicksUntilSwing(sim, hero);
         }
 
         /// <summary>The charge starts at this distance or a step of the walk nearer, in this tick or one after.</summary>

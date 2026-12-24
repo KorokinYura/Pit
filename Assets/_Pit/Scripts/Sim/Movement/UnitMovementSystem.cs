@@ -210,7 +210,8 @@ namespace Pit.Sim.Movement
 
             if (isHeld)
             {
-                bool isCharging = _busy.TryGetCharge(unit, out var charge) && !_stunned.Contains(unit);
+                // A stun has broken the charge off as it landed (ActionBreaker), so whoever still charges isn't stunned.
+                bool isCharging = _busy.TryGetCharge(unit, out var charge);
                 SetVelocity(unit, isCharging ? CalculateChargeVelocity(unit, charge, step) : float2.zero);
                 return;
             }
@@ -326,8 +327,7 @@ namespace Pit.Sim.Movement
         private float2 CalculateChargeVelocity(Entity unit, in Charge charge, in StepContext step)
         {
             ref var content = ref step.Content.Value;
-            int skillIndex = content.FindSkill(charge.SkillId);
-            if (skillIndex < 0 || !step.Living.IsAliveInLocationOf(charge.Target, unit))
+            if (!charge.HasTarget(unit, ref content, step.Living, out int skillIndex))
             {
                 return float2.zero;
             }

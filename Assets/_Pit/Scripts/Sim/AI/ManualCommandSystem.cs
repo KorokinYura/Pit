@@ -17,9 +17,9 @@ namespace Pit.Sim.AI
     /// waiting hand use), skill-bar slots used by hand and move and attack orders only for a manually controlled character of
     /// the observed group that is in a location; anything else is rejected. An accepted move order breaks off the character's
     /// swing or charge (ActionBreaker; its cooldown stays spent); an attack order or a mode change does not. A slot use is kept
-    /// in the ManualOrder beside the move or attack order until CharacterDecisionSystem uses it: in the same tick, when the
-    /// character's swing is over, or when it has walked up to the one the player named; an order that comes meanwhile takes the
-    /// walk away (SetOrder). Mode changes are applied first, then slot uses, then orders, so all can arrive in the same tick.
+    /// in the ManualOrder beside the move or attack order until CharacterDecisionSystem uses it: in the same tick, for a busy
+    /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
+    /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then slot uses, then orders, so all can arrive in the same tick.
     /// Each kind is handled in character PersistentId order, then by its content, so entity indices never decide anything: of
     /// several mode changes or orders of a kind for one character in one tick the last in that order stays, of several slot
     /// uses the first (ApplySlotUses).

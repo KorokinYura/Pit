@@ -38,8 +38,7 @@ namespace Pit.Sim.AI
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body).
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
     /// a clear line.
-    /// A swinging or pushed character (BusyUnits) gets no ActionIntent, potions included, until its swing has landed or the push
-    /// is over.
+    /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
     [UpdateAfter(typeof(EnemyDecisionSystem))]

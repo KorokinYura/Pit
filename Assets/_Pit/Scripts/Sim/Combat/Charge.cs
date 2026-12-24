@@ -1,4 +1,5 @@
 using Pit.Sim.Content;
+using Pit.Sim.Units;
 using Unity.Entities;
 
 namespace Pit.Sim.Combat
@@ -20,5 +21,16 @@ namespace Pit.Sim.Combat
         /// next update.
         /// </summary>
         public bool IsCancelled;
+
+        /// <summary>
+        /// Whether <paramref name="unit"/>, whose charge this is, still has somebody to run at: the skill exists and the target
+        /// lives in the unit's location. One broken off is not asked about here.
+        /// </summary>
+        /// <param name="skillIndex">The skill's place in the content; negative when it is gone.</param>
+        public readonly bool HasTarget(Entity unit, ref ContentBlob content, in LivingUnits living, out int skillIndex)
+        {
+            skillIndex = content.FindSkill(SkillId);
+            return skillIndex >= 0 && living.IsAliveInLocationOf(Target, unit);
+        }
     }
 }

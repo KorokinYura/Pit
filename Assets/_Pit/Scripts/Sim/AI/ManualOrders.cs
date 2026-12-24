@@ -91,8 +91,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The skill-bar slot used by hand that waits in the order: once the character neither swings nor is pushed
-        /// (BusyUnits), its skill (an item's use skill) is used at the place the player pointed at (an aimed skill:
+        /// The skill-bar slot used by hand that waits in the order: a busy character (BusyUnits) keeps it waiting; once it is
+        /// free, its skill (an item's use skill) is used at the place the player pointed at (an aimed skill:
         /// SkillBlob.IsAimed; with nobody needed there), on the living enemy or ally the player named
         /// (SkillBlob.TakesNamedUnit), on the dead member it named, or, for a skill that goes at once, on the target
         /// HandUseTarget picks. Whoever the player named is binding; a use that names nothing for a skill that needs it never

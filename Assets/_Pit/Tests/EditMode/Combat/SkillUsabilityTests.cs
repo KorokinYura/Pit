@@ -250,7 +250,10 @@ namespace Pit.Tests.Combat
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.OnCooldown), "precondition");
         }
 
-        /// <summary>Before every other refusal, for a character and an enemy; a stance's requirements are not asked about it.</summary>
+        /// <summary>
+        /// Before every other refusal, for a character and an enemy; a stance's requirements are not asked about it, nor is what
+        /// the character could use once the stun and the cooldown are over.
+        /// </summary>
         [Test]
         public void Check_Stunned_First()
         {
@@ -263,7 +266,8 @@ namespace Pit.Tests.Combat
 
             var usability = Usability(sim);
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.Stunned), "with no weapon, cooling down");
-            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.Stunned));
+            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet));
+            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, "battle_cry"), Is.EqualTo(SkillUseResult.None));
             Assert.That(Check(sim, ref usability, hero, Skill, Item), Is.EqualTo(SkillUseResult.Stunned), "without the item");
             Assert.That(Check(sim, ref usability, rat, "bite"), Is.EqualTo(SkillUseResult.Stunned));
             Assert.That(sim.AreRequirementsMet(hero, Skill), Is.True);

@@ -331,7 +331,7 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public string? LootTable;
         public float AggroRange;
-        /// <summary>No stun lands on it; other debuffs do.</summary>
+        /// <summary>No stun lands on it and nothing pushes it; other debuffs land.</summary>
         public bool IsControlImmune;
     }
 

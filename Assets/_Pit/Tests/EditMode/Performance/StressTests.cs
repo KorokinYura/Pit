@@ -119,6 +119,8 @@ namespace Pit.Tests.Performance
         private const int FewestChargeBlows = 51;
         private const int FewestGroupCharges = 180;
         private const int FewestGroupChargeBlows = 112;
+        // About half of the gain the test prints (1820 on 2026-12-24).
+        private const long FewestGroupExperience = 910;
         // Cells on a side of the location the chargers fight in: its 192 rats stand 3.8 apart, farther than the charge's minimum.
         private const int ChargeFieldSize = 60;
 
@@ -533,6 +535,8 @@ namespace Pit.Tests.Performance
 
             Print("1 crowded location with force waves", run, millisecondsPerTick);
             TestContext.WriteLine($"[Stress]   waves {run.AreaHits.Areas.Sum()}; {run.Pushes.Describe()}");
+            // Whoever a wave threw back searches a way again, many in one tick.
+            PrintRequests(run);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestForceWaves), "waves landed");
             Assert.That(run.Pushes.Started.Sum(), Is.GreaterThan(FewestPushes), "pushes started");
@@ -583,6 +587,7 @@ namespace Pit.Tests.Performance
             Print($"by system: 1 walled location, one group of {OneGroupMembers} chargers (jobs completed after each system, so slower than a plain tick)", bySystem, slowerMillisecondsPerTick);
             TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Charging(average, MeasuredTicks)}");
             TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}; of it {Charging(slow, slowest.Length)}");
+            TestContext.WriteLine($"[Stress]   experience gained by the group: {run.ExperienceGainedIn(0)}, in the run split by system {bySystem.ExperienceGainedIn(0)}");
 
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestGroupCharges), "charges started");
@@ -590,7 +595,7 @@ namespace Pit.Tests.Performance
             foreach (var crowd in new[] { run, bySystem })
             {
                 crowd.AssertTanksSurvived();
-                Assert.That(crowd.ExperienceGainedIn(0), Is.GreaterThan(0), "the group kept killing");
+                Assert.That(crowd.ExperienceGainedIn(0), Is.GreaterThan(FewestGroupExperience), "the group kept killing");
             }
         }
 
@@ -1005,7 +1010,9 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The same crowd with every living enemy taunted in every measured frame, so a sign over each of their heads
         /// (asserted), under the same ceiling. They are all taunted at once in the middle of the warm-up: the first frame of that
-        /// tick makes every view's sign, printed and held under the worst frame's ceiling.
+        /// tick makes every view's sign, printed and held under the worst frame's ceiling. To tell why it is slow, a second view set
+        /// shows its first signs a tick later, printed only: by then the code is compiled, so a frame as slow as the first is not
+        /// the compilation's; both are printed with the garbage collections around them.
         /// </summary>
         [Test]
         public void SyncViews_FightingCrowd_AllTaunted_UnderCeiling()
@@ -1056,6 +1063,12 @@ namespace Pit.Tests.Performance
             int fewestLiving = int.MaxValue;
             double firstSignsMs = 0.0;
             int firstSigns = 0;
+            string signsCost = string.Empty;
+            // The second view set's own: a tick is new to a clock only once.
+            var secondClock = new TickClock(sim.World);
+            // Fresh until its first sync: it has no view yet.
+            using var secondViews = CreateViews(sim, rig, watched, secondClock, new IsoProjection(rig.Scene), out var secondBodies);
+            using var ownedSecondBodies = secondBodies;
             int fewestSigns = int.MaxValue;
             int mostUnsigned = 0;
             for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
@@ -1068,8 +1081,29 @@ namespace Pit.Tests.Performance
 
                 if (tick == firstTauntedTick)
                 {
+                    int collections = GC.CollectionCount(0);
                     firstSignsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+                    signsCost = $"collections {collections} before and {GC.CollectionCount(0)} after it";
                     firstSigns = CountSigns(views);
+
+                    if (isTaunted)
+                    {
+                        // The second set draws everyone without a sign first, so its next frame, too, makes nothing but the signs.
+                        ClearTaunts(sim, "crowd0");
+                        SyncAt(watched, secondClock, secondViews, frame * frameSeconds);
+                        Assert.That(CountSigns(secondViews), Is.Zero, "precondition: the second view set has no sign yet");
+                        TauntEveryEnemy(sim, "crowd0", characters);
+                    }
+                }
+                else if (isTaunted && tick == firstTauntedTick + 1)
+                {
+                    // The next tick's first frame, before the measured set's own.
+                    int collections = GC.CollectionCount(0);
+                    double secondSignsMs = SyncAt(watched, secondClock, secondViews, frame * frameSeconds);
+                    signsCost += $"; a second view set's, {CountSigns(secondViews)} at once, {secondSignsMs:F3} ms, collections {collections} before and {GC.CollectionCount(0)} after it";
+                    // Its views gone before the measured frames; disposing it again at the end does nothing.
+                    secondViews.Dispose();
+                    secondBodies.Dispose();
                 }
 
                 for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++)
@@ -1091,7 +1125,7 @@ namespace Pit.Tests.Performance
             double millisecondsPerSync = frameMs.Average();
             double worstMs = frameMs.Max();
             double attackShare = (double)attackViews / frameMs.Count;
-            TestContext.WriteLine($"[Stress] fighting crowd, {characterCount} geared warriors and {enemyCount} rats, AI on ({FramesPerSecond} frames per second, {frameMs.Count} frames; {fewestLiving}+ living views, up to {mostCorpses} corpses on top, {attackShare:F1} views in the attack clip per frame on average, {fewestSigns}+ signs over heads): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms{(isTaunted ? $"; the frame that first showed the signs, {firstSigns} at once, {firstSignsMs:F3} ms (ceiling {ViewSyncWorstCeilingMs} ms)" : string.Empty)}");
+            TestContext.WriteLine($"[Stress] fighting crowd, {characterCount} geared warriors and {enemyCount} rats, AI on ({FramesPerSecond} frames per second, {frameMs.Count} frames; {fewestLiving}+ living views, up to {mostCorpses} corpses on top, {attackShare:F1} views in the attack clip per frame on average, {fewestSigns}+ signs over heads): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms{(isTaunted ? $"; the frame that first showed the signs, {firstSigns} at once, {firstSignsMs:F3} ms (ceiling {ViewSyncWorstCeilingMs} ms), {signsCost}" : string.Empty)}");
             Assert.That(attackShare, Is.GreaterThan(1.0), "swings play in the measured frames");
             Assert.That(mostCorpses, Is.GreaterThan(0), "units die and lie as corpses in the measured frames");
             if (isTaunted)
@@ -1951,6 +1985,8 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] views and trails of {pairCount} pushed and {pairCount} charging units (up to {mostActive} effects on screen), {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per sync of both, worst {frameMs.Max():F3} ms; the {tickFrameMs.Count} frames with a new tick: {tickFrameMs.Average():F3} ms; the first frame (creates the views) {firstFrameMs:F3} ms");
             Assert.That(mostActive, Is.LessThan(unreachedMax), "no trail was left out");
             Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+            // Only about one frame in six has a new tick, so the average alone could hide what those cost.
+            Assert.That(frameMs.Max(), Is.LessThan(ViewSyncWorstCeilingMs), "the worst frame");
 
             // Rows of warriors and of rats in turn, clear of each other to and fro.
             float2 PlaceOf(int pair, bool isRat) => new float2(2.5f + 2.5f * (pair % columns), 2.5f + 5f * (pair / columns) + (isRat ? 2.5f : 0f));
@@ -2525,15 +2561,29 @@ namespace Pit.Tests.Performance
                 // Not the entity's index, which differs from run to run.
                 var taunter = taunters[(int)(sim.EntityManager.GetComponentData<PersistentId>(unit).Value % (ulong)taunters.Length)];
                 var effects = sim.EntityManager.GetBuffer<ActiveEffect>(unit);
-                for (int i = effects.Length - 1; i >= 0; i--)
-                {
-                    if (effects[i].EffectId == taunted)
-                    {
-                        effects.RemoveAt(i);
-                    }
-                }
-
+                RemoveTaunt(effects);
                 effects.Add(new ActiveEffect { EffectId = taunted, Source = taunter, RemainingTicks = TauntContent.DurationTicks, Level = 1, PowerPercent = 100, AppliedTick = sim.CurrentTick });
+            }
+        }
+
+        /// <summary>Takes the taunt off everyone in the location.</summary>
+        private void ClearTaunts(SimTestWorld sim, string locationKey)
+        {
+            foreach (var unit in UnitsIn(sim, locationKey))
+            {
+                RemoveTaunt(sim.EntityManager.GetBuffer<ActiveEffect>(unit));
+            }
+        }
+
+        private void RemoveTaunt(DynamicBuffer<ActiveEffect> effects)
+        {
+            var taunted = new ContentId(TauntContent.Taunted);
+            for (int i = effects.Length - 1; i >= 0; i--)
+            {
+                if (effects[i].EffectId == taunted)
+                {
+                    effects.RemoveAt(i);
+                }
             }
         }
 

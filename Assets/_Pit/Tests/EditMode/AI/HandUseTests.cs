@@ -5,6 +5,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -1886,6 +1887,37 @@ namespace Pit.Tests.AI
             sim.Tick(StunContent.StunnedTicks + 5);
             AssertNotUsed(sim, hero, skill);
             Assert.That(math.distance(sim.LocalPosition(hero), _behindTree), Is.GreaterThan(3f), "nor does it walk on");
+        }
+
+        /// <summary>Unlike a stun, a push that lands on the walk to the target only holds the use up.</summary>
+        [Test]
+        public void WalkingUse_PushLands_GoesOnAfter()
+        {
+            using var sim = HandUseWorld(ShotContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ShootContent.Shoot);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+            Assert.That(OrderOf(sim, hero).IsWalkingToUse, Is.True, "precondition: it walks to its target");
+
+            // Away from the target, the tree still between the two.
+            sim.Queue(new PushRequest { Target = hero, Direction = new float2(-1f, 0f), Distance = 1f });
+            sim.Tick();
+            float x = sim.LocalPosition(hero).x;
+            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(hero), Is.True, "precondition: pushed");
+            for (int tick = 0; tick < 10 && sim.EntityManager.IsComponentEnabled<Push>(hero); tick++)
+            {
+                sim.Tick();
+                Assert.That(IsWaiting(sim, hero), Is.True, $"the use stays, tick {tick}");
+                Assert.That(Rejections(sim), Is.Empty, $"tick {tick}");
+            }
+
+            Assert.That(sim.LocalPosition(hero).x, Is.LessThan(x - 0.5f), "precondition: thrown back");
+            AssertNotUsed(sim, hero, ShootContent.Shoot);
+            WalkUntilUsed(sim, hero, ShootContent.Shoot, sim.EntityManager.GetComponentData<Mana>(hero).Current);
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
         }
 
         [Test]

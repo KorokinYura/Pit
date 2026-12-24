@@ -804,6 +804,51 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The hero as a character of the content's first class that can learn a charge, on manual control, with an enemy nearer than
+        /// the charge can start from: the slot aimed and the enemy clicked, the words of the refusal over the bar. Staged as
+        /// <see cref="ChargeOnTheWay"/>, with the interface drawn; the hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ChargeTooClose()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsCharge, "a class that can learn a charge");
+            var charge = FirstSkill(IsCharge, "a charge");
+            // The class may start without a weapon.
+            ArmFor(hero, charge);
+            yield return StageFight(hero);
+            ZoomIn();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            TakeOrders(hero);
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(1.1f, 0f)) })[0];
+            // The new one is drawn, and the physics knows it.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            Assert.That(bar.Rejection.activeInHierarchy, Is.False, "nothing is refused yet");
+
+            yield return PointAtUnit(hero, charge, enemy);
+            // The hero alone acts, by the player's click.
+            _game.SetDecisions(true);
+            _game.SetEnemyDecisions(false);
+            Assert.That(container.Resolve<AimedStrike>().TryStrike(ScreenPointOf(enemy)), Is.True, "the click is the aiming's");
+            yield return WaitUntil(() => bar.Rejection.activeInHierarchy, "the use is refused");
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            Assert.That(bar.Rejection.activeInHierarchy, Is.True, "still said");
+            Assert.That(bar.RejectionText.text, Is.EqualTo(HandUseRefusal.TooClose));
+            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.False, "nobody charges");
+            Shoot("90-too-close");
+        }
+
+        /// <summary>
         /// The content's first skill that pushes everyone around away, just landed among enemies a push moves, staged as
         /// <see cref="ChargeOnTheWay"/>: dust on the ground behind each.
         /// </summary>
@@ -2375,10 +2420,19 @@ namespace Pit.Tests.PlayMode
         /// <summary>It can learn the content's first taunt.</summary>
         private bool LearnsTaunt(ref ContentBlob content, ref ClassBlob characterClass)
         {
-            var taunt = TauntSkill();
+            return CanLearn(ref characterClass, TauntSkill());
+        }
+
+        private bool LearnsCharge(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            return CanLearn(ref characterClass, FirstSkill(IsCharge, "a charge"));
+        }
+
+        private bool CanLearn(ref ClassBlob characterClass, ContentId skill)
+        {
             for (int i = 0; i < characterClass.Learnable.Length; i++)
             {
-                if (characterClass.Learnable[i].SkillId == taunt)
+                if (characterClass.Learnable[i].SkillId == skill)
                 {
                     return true;
                 }
