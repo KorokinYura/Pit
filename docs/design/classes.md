@@ -5,7 +5,7 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 ## Shared rules
 
 - **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
-- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** **[builder, to confirm with Yura]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so the healer's Heal and Resurrection lose the wand they need today, and a wand only makes the heal stronger through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
+- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so the healer's Heal and Resurrection lose the wand they need today, and a wand only makes the heal stronger through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
 - **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Planned). **[Yura, 2026-12-24]**
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. Opening classes step by step can be decided with Plan 09. **[Yura, 2026-12-24]**
@@ -21,16 +21,20 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 
 Physical; a physical bow; light armor; a starter class.
 
-- Active: Power shot (built), **Rain of arrows** (an area), **Serrated arrow** (bleeding), **Hobbling shot** (slows), **Hunter's zeal** (own attack speed).
-- Passive: Eagle eye (built), Bursting shot (built), **Light step** (crit chances, in light armor).
+- From the hire: Power shot (built) and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk).
+- Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
+- Learned, passive: Eagle eye and Bursting shot (built), **Light step** (`light_step`: all three crit chances, in light armor).
+- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan. **[builder]** Its shots need a physical bow, as Power shot does; Hunter's zeal needs none. The arrows of the rain fall from above: they need no clear line, and Eagle eye, which lengthens shots, does not lengthen it.
 
 ### Arcane archer (`arcane_archer`, the planned magic archer)
 
 Hybrid; a magic bow; light armor.
 
-- **It starts with the plain Short bow**; a magic bow comes later. **[Yura, 2026-12-24]** **[builder, to confirm with Yura before the first milestone]** So its skills work with any bow, and a magic bow makes them stronger through its magic attack. Otherwise a new one could use no skill until it buys a magic bow. This replaces "with a magic bow only" for Arcane arrow.
-- Active: Arcane arrow (built, moves here from the archer, and takes both attacks), **Frost arrow** (slows), **Bursting arrow** (an area), **Enchanted arrows** (a toggle: basic shots carry magic damage too, drains mana).
-- Passive: Eagle eye (built, shared with the archer), two of its own.
+- **It starts with the plain Short bow**; a magic bow comes later. **[Yura, 2026-12-24]** So its skills work with any bow, and a magic bow makes them stronger through its magic attack. Otherwise a new one could use no skill until it buys a magic bow. This replaces "with a magic bow only" for Arcane arrow.
+- From the hire: Arcane arrow (built, moves here from the archer; now counts from both attacks) and **Frost arrow** (`frost_arrow`: both attacks, slows its target's walk and attacks).
+- Learned, active: **Enchanted arrows** (`enchanted_arrows`: a toggle; while it works a basic shot also carries a share of the magic attack; drains mana as the warrior's stances do), **Bursting arrow** (`bursting_arrow`: both attacks, bursts on everyone in a circle).
+- Learned, passive: Eagle eye (built, shared with the archer), **Arcane string** (`arcane_string`: more magic attack with any bow in hand), **Clear mind** (`clear_mind`: more mana in light armor).
+- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan. **[builder]** Its arrows are magic skills: they use the magic crit and the cast speed. An archer that already learned Arcane arrow gets the new one, with any bow.
 
 ### Elemental mage (`elemental_mage`)
 
@@ -75,7 +79,7 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 - **[builder]** Today each of these three built skills works with any sword or axe. A warrior that knows one keeps it, and with another weapon it is dimmed and its tooltip names what it needs, as for any skill.
 - Any of its weapons: Blade storm (built), Charge (Plan 06 M8). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
 - Dual wield stays at level 5 for 1000 gold, without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
-- **[builder, to confirm with Yura]** It starts with the Rusty sword besides the leather armor: today it starts without a weapon, so it could use none of its blows until it buys one.
+- **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor: today it starts without a weapon, so it could use none of its blows until it buys one.
 - It no longer teaches the taunt: that is the Guardian's.
 
 ### Guardian (`guardian`, the planned tank)
