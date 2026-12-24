@@ -17,6 +17,7 @@ import icons_p06m4  # noqa: E402
 import icons_p06m5  # noqa: E402
 import icons_p06m6  # noqa: E402
 import icons_p06m7  # noqa: E402
+import icons_p06m8  # noqa: E402
 import kit  # noqa: E402
 import kit_m2  # noqa: E402
 import kit_m3  # noqa: E402
@@ -51,7 +52,8 @@ SKILL_ROLES = {"slash": "attack", "battle_cry": "buff", "second_wind": "buff", "
                "power_shot": "attack", "arcane_arrow": "attack", "eagle_eye": "passive",
                "double_strike": "attack", "second_spin": "passive", "bursting_shot": "passive", "fireball": "attack",
                "blade_storm": "attack", "cleave": "attack", "spark": "attack",
-               "taunt": "attack", "heal": "buff", "resurrection": "buff", "holy_bolt": "attack"}
+               "taunt": "attack", "heal": "buff", "resurrection": "buff", "holy_bolt": "attack",
+               "charge": "attack", "force_wave": "attack"}
 # EquipmentSlotKind -> its empty slot's silhouette (the two ring and the two earring slots share theirs).
 EQUIP_SLOTS = {"MainHand": "slot_equip_main_hand", "OffHand": "slot_equip_off_hand", "Helmet": "slot_equip_helmet",
                "Armor": "slot_equip_armor", "Gloves": "slot_equip_gloves", "Boots": "slot_equip_boots",
@@ -829,7 +831,8 @@ def write(out):
     os.makedirs(f"{out}/Icons/Effects", exist_ok=True)
     os.makedirs(f"{out}/Icons/Classes", exist_ok=True)
     effects = {**dict.fromkeys(kit_m2.EFFECTS, kit_m2.effect_icon), **dict.fromkeys(kit_p06m4.EFFECTS, kit_p06m4.effect_icon),
-               **dict.fromkeys(icons_p06m7.EFFECTS, icons_p06m7.effect_icon)}
+               **dict.fromkeys(icons_p06m7.EFFECTS, icons_p06m7.effect_icon),
+               **dict.fromkeys(icons_p06m8.EFFECTS, icons_p06m8.effect_icon)}
     for key, draw in effects.items():
         path = f"Icons/Effects/{key}.png"
         draw(key).image().save(f"{out}/{path}")
@@ -840,7 +843,7 @@ def write(out):
         draw().image().save(f"{out}/{path}")
         icon_map["classes"][key] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
     for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS}, "Items"),
-                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS}, "Skills")):
+                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS}, "Skills")):
         for key, draw in table.items():
             path = f"Icons/{folder}/{key}.png"
             draw().image().save(f"{out}/{path}")
@@ -849,9 +852,9 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 24,
+        "version": 25,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7)",
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8)",
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,

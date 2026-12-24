@@ -330,7 +330,8 @@ namespace Pit.Sim.Content
     {
         public ContentId Id;
         public SkillTarget Target;
-        public float Range;
+        /// <summary>The nearest edge distance to the target a use may start from, on every level; 0: none (SkillReach.IsTooClose).</summary>
+        public float MinRange;
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
@@ -367,6 +368,10 @@ namespace Pit.Sim.Content
         public int ExtraHits;
         /// <summary>An upgrade: tiles added to the upgraded skill's <see cref="AreaRadius"/>.</summary>
         public float ExtraAreaRadius;
+        /// <summary>Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none (PushRequest).</summary>
+        public float PushDistance;
+        /// <summary>Tiles a second its user runs at the target before the blow; 0: the blow starts at once (<see cref="IsCharge"/>).</summary>
+        public float ChargeSpeed;
         /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
@@ -382,6 +387,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
+
+        /// <summary>Its use runs the user at the target (Pit.Sim.Combat.Charge), and the blow starts on arrival.</summary>
+        public bool IsCharge => ChargeSpeed > 0f;
 
         /// <summary><see cref="AreaRadius"/> with what a use's upgrades add (SkillBonus.AreaRadius, Swing.ExtraAreaRadius).</summary>
         public float AreaRadiusWith(float extraAreaRadius)
@@ -477,6 +485,8 @@ namespace Pit.Sim.Content
     /// <summary>A skill's values on one level.</summary>
     public struct SkillLevelBlob
     {
+        /// <summary>Edge distance in tiles, before a shot's ShotRange (CombatRules.ReachOf).</summary>
+        public float Range;
         public int CooldownTicks;
         /// <summary>Mana a use costs, taken at its swing's start (SkillExecutionSystem); 0: free.</summary>
         public int ManaCost;
@@ -545,6 +555,8 @@ namespace Pit.Sim.Content
         public ContentId GroupId;
         /// <summary>Who has it attacks only its source while it holds (TauntRule).</summary>
         public bool IsTaunt;
+        /// <summary>Who has it can do nothing (Stunned).</summary>
+        public bool IsStun;
 
         /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>
         public int FullTicks => DurationTicks == 0 ? ActiveEffect.Endless : DurationTicks;
@@ -565,6 +577,8 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public ContentId LootTableId;
         public float AggroRange;
+        /// <summary>No stun lands on it (ApplyEffectSystem) and nothing pushes it (ApplyPushSystem); other debuffs land.</summary>
+        public bool IsControlImmune;
 
         ContentId IContentEntry.Id => Id;
     }

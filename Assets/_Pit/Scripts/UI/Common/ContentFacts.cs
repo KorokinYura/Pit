@@ -48,8 +48,8 @@ namespace Pit.UI.Common
         private readonly Dictionary<ContentId, LevelTexts> _levels = new Dictionary<ContentId, LevelTexts>();
         // A skill's text with a character's shot range and upgrades in it: written when first asked for, then kept.
         private readonly Dictionary<(ContentId Skill, int Level, bool LacksMana, int ShotRange, SkillBonus Bonus), string> _usersSkills = new Dictionary<(ContentId Skill, int Level, bool LacksMana, int ShotRange, SkillBonus Bonus), string>();
-        // The next level's lines with a character's extra hits in them, by the level it knows: likewise.
-        private readonly Dictionary<(ContentId Skill, int Level, int ExtraHits), string> _usersNext = new Dictionary<(ContentId Skill, int Level, int ExtraHits), string>();
+        // The next level's lines with a character's shot range and extra hits in them, by the level it knows: likewise.
+        private readonly Dictionary<(ContentId Skill, int Level, int ShotRange, int ExtraHits), string> _usersNext = new Dictionary<(ContentId Skill, int Level, int ShotRange, int ExtraHits), string>();
         // Each effect's modifiers and damage over time, kept from the blob for the texts at other strengths.
         private readonly Dictionary<ContentId, EffectValues> _effectValues = new Dictionary<ContentId, EffectValues>();
         // An effect's text at a strength other than its own, by ScaledKey: written when first asked for, then kept.
@@ -150,12 +150,13 @@ namespace Pit.UI.Common
         public string SkillLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Titles[texts.IndexOf(level)] : string.Empty;
 
         /// <summary>
-        /// "Next level:" and the next level's lines that differ from this level's (no reach or aiming, an effect without its
-        /// duration and chance, a cooldown only when it changes); "Maximum level" on the last; empty for a skill of one level and an
+        /// "Next level:" and the next level's lines that differ from this level's (no aiming, an effect without its duration and
+        /// chance, a reach or a cooldown only when it changes); "Maximum level" on the last; empty for a skill of one level and an
         /// unknown one.
         /// </summary>
         /// <param name="bonus">As <see cref="Skill"/> takes it: its extra hits stand in the damage line.</param>
-        public string NextLevel(ContentId skill, int level, SkillBonus bonus = default)
+        /// <param name="shotRange">As <see cref="Skill"/> takes it.</param>
+        public string NextLevel(ContentId skill, int level, SkillBonus bonus = default, int shotRange = 0)
         {
             if (!_levels.TryGetValue(skill, out var texts))
             {
@@ -164,7 +165,8 @@ namespace Pit.UI.Common
 
             int index = texts.IndexOf(level);
             bool isLast = index == texts.Next.Length - 1;
-            return bonus.Hits != 0 && !isLast ? UsersNext(skill, index + 1, bonus, texts.Next[index]) : texts.Next[index];
+            int range = texts.IsShot ? shotRange : 0;
+            return (bonus.Hits != 0 || range != 0) && !isLast ? UsersNext(skill, index + 1, range, bonus, texts.Next[index]) : texts.Next[index];
         }
 
         /// <summary>What using an item gives; empty for an item without a use skill.</summary>
@@ -261,10 +263,10 @@ namespace Pit.UI.Common
         }
 
         /// <param name="level">The level the character knows, below the last.</param>
-        /// <param name="own">The lines with the skill's own hits, said while the content is missing.</param>
-        private string UsersNext(ContentId skill, int level, SkillBonus bonus, string own)
+        /// <param name="own">The lines with the skill's own range and hits, said while the content is missing.</param>
+        private string UsersNext(ContentId skill, int level, int shotRange, SkillBonus bonus, string own)
         {
-            var key = (skill, level, bonus.Hits);
+            var key = (skill, level, shotRange, bonus.Hits);
             if (_usersNext.TryGetValue(key, out string text))
             {
                 return text;
@@ -275,7 +277,7 @@ namespace Pit.UI.Common
                 return own;
             }
 
-            text = NextLevelOf(ref content.Value, ref content.Value.Skills[index], level + 1, bonus);
+            text = NextLevelOf(ref content.Value, ref content.Value.Skills[index], level + 1, shotRange, bonus);
             _usersNext[key] = text;
             return text;
         }
@@ -323,7 +325,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerHit, effect.HitIntervalTicks, effect.IsTaunt);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerHit, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun);
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -385,7 +387,7 @@ namespace Pit.UI.Common
             }
 
             number.AppendWhole(_text, level.DamagePercent).Append("% of physical attack, range ");
-            number.AppendTenths(_text, (long)math.round(shot.Range * 10f)).Append(", every ");
+            number.AppendTenths(_text, (long)math.round(level.Range * 10f)).Append(", every ");
             AppendSeconds(_text, level.CooldownTicks);
             return _text.ToString();
         }
@@ -475,16 +477,16 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// "Next level:", then the level's lines that differ from the previous level's, each written without what no level
-        /// changes (the reach, an effect's duration and chance). A raise keeps its skill's shape (the bake refuses one that
-        /// doesn't), so the two levels' lines stand in the same order.
+        /// changes (an effect's duration and chance). A raise keeps its skill's shape (the bake refuses one that doesn't), so the
+        /// two levels' lines stand in the same order.
         /// </summary>
-        private string NextLevelOf(ref ContentBlob blob, ref SkillBlob skill, int level, SkillBonus bonus = default)
+        private string NextLevelOf(ref ContentBlob blob, ref SkillBlob skill, int level, int shotRange = 0, SkillBonus bonus = default)
         {
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level - 1, isUse: false, isWhole: false, bonus: bonus);
+            AppendLevel(ref blob, ref skill, level - 1, isUse: false, isWhole: false, shotRange: shotRange, bonus: bonus);
             string[] current = _text.ToString().Split('\n');
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isUse: false, isWhole: false, bonus: bonus);
+            AppendLevel(ref blob, ref skill, level, isUse: false, isWhole: false, shotRange: shotRange, bonus: bonus);
             string[] next = _text.ToString().Split('\n');
             _text.Clear();
             _text.Append("Next level:");
@@ -532,14 +534,15 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
-        /// deal it), heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed by hand, then for
-        /// a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
+        /// What a level gives, a line each: a charge's run, a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
+        /// deal it), how far it pushes, heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed
+        /// by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
+        /// modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="isWhole">
-        /// With what no level changes: a shot's words, an area, several hits without damage, the range or radius, that it is
-        /// aimed, that a toggle stays on, and an effect's duration and chance. False for a next level's lines.
+        /// With what no level changes: a charge's run, a shot's words, an area, several hits without damage, a push, that it is aimed, that a
+        /// toggle stays on, and an effect's duration and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
@@ -548,6 +551,11 @@ namespace Pit.UI.Common
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;
+            if (isWhole && !isUse && skill.IsCharge)
+            {
+                NewLine().Append("Rushes at the enemy");
+            }
+
             string shotWords = isWhole && !isUse && skill.IsShot ? _assets.ShotText(skill.Id) : string.Empty;
             if (shotWords.Length > 0)
             {
@@ -566,6 +574,11 @@ namespace Pit.UI.Common
             else if (isWhole && !isUse && hits > 1)
             {
                 AppendHits(hits);
+            }
+
+            if (isWhole && skill.PushDistance > 0f)
+            {
+                default(NumberText).AppendTenths(NewLine().Append("Pushes "), (long)math.round(skill.PushDistance * 10f)).Append(" away");
             }
 
             if (level.Heals)
@@ -590,10 +603,10 @@ namespace Pit.UI.Common
             }
 
             // The user of what raises the dead goes to the body, so a consumable names that range too.
-            if (isWhole && (!isUse || skill.Target == SkillTarget.FallenAlly))
+            if (!isUse || skill.Target == SkillTarget.FallenAlly)
             {
-                AppendReach(ref skill, shotRange);
-                if (IsAimedByHand(ref skill))
+                AppendReach(ref skill, levelNumber, shotRange);
+                if (isWhole && IsAimedByHand(ref skill))
                 {
                     NewLine().Append("Aimed with the mouse");
                 }
@@ -778,14 +791,18 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it taunts, each modifier and the damage over time ("3 damage per second", "8 damage every 3 s") at a strength
+        /// That it stuns or taunts, each modifier and the damage over time ("3 damage per second", "8 damage every 3 s") at a strength
         /// (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent)
         {
             var rules = _rules;
             int start = _text.Length;
-            if (effect.IsTaunt)
+            if (effect.IsStun)
+            {
+                _text.Append("Can't do anything");
+            }
+            else if (effect.IsTaunt)
             {
                 _text.Append("Attacks only the taunter");
             }
@@ -840,9 +857,9 @@ namespace Pit.UI.Common
             return !skill.IsPassive && !skill.IsBasicAttack && (skill.IsAimed || skill.TakesNamedUnit || skill.Target == SkillTarget.FallenAlly);
         }
 
-        /// <summary>"Range 0.5" for an enemy or an ally, "Radius 20" for the group, nothing for oneself; how far, as the simulation reaches.</summary>
+        /// <summary>"Range 0.5" for an enemy or an ally, "Range 2 to 6" with a minimum, "Radius 20" for the group, nothing for oneself; how far, as the simulation reaches.</summary>
         /// <param name="shotRange">The user's, in tenths of a tile: only a shot has it.</param>
-        private void AppendReach(ref SkillBlob skill, int shotRange)
+        private void AppendReach(ref SkillBlob skill, int level, int shotRange)
         {
             if (skill.IsPassive || skill.Target == SkillTarget.Self)
             {
@@ -850,8 +867,13 @@ namespace Pit.UI.Common
             }
 
             NewLine().Append(skill.Target == SkillTarget.Group || skill.Target == SkillTarget.EnemiesAround ? "Radius " : "Range ");
-            float range = _combat.ReachOf(ref skill, new StatBlock { ShotRange = shotRange }).Range;
-            default(NumberText).AppendTenths(_text, (long)math.round(range * 10f));
+            var reach = _combat.ReachOf(ref skill, level, new StatBlock { ShotRange = shotRange });
+            if (reach.MinRange > 0f)
+            {
+                default(NumberText).AppendTenths(_text, (long)math.round(reach.MinRange * 10f)).Append(" to ");
+            }
+
+            default(NumberText).AppendTenths(_text, (long)math.round(reach.Range * 10f));
             if (skill.Target == SkillTarget.EnemiesInCone)
             {
                 default(NumberText).AppendWhole(_text.Append(", "), skill.ConeAngle).Append(" degrees wide");
@@ -941,13 +963,15 @@ namespace Pit.UI.Common
             public readonly int DamagePerHit;
             public readonly int HitIntervalTicks;
             public readonly bool IsTaunt;
+            public readonly bool IsStun;
 
-            public EffectValues(StatModifier[] modifiers, int damagePerHit, int hitIntervalTicks, bool isTaunt)
+            public EffectValues(StatModifier[] modifiers, int damagePerHit, int hitIntervalTicks, bool isTaunt, bool isStun)
             {
                 Modifiers = modifiers;
                 DamagePerHit = damagePerHit;
                 HitIntervalTicks = hitIntervalTicks;
                 IsTaunt = isTaunt;
+                IsStun = isStun;
             }
         }
 

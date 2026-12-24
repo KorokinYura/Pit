@@ -5,9 +5,11 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
+using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
@@ -330,7 +332,7 @@ namespace Pit.Tests.Support
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
         /// and the fractions its regeneration keeps, exact
-        /// position, effects (with their level, strength and source), swing (enabled, skill, target's PersistentId, start and impact
+        /// position, effects (with their level, strength and source), stun, push (enabled, velocity, end tick), swing (enabled, skill, target's PersistentId, start and impact
         /// ticks, level, direction, hits left, extra area, aim) and manual order, with the aim of its waiting use, of
         /// a unit in a location.
         /// </summary>
@@ -372,8 +374,14 @@ namespace Pit.Tests.Support
                 Add(effect.Level);
                 Add(effect.PowerPercent);
                 Add(IdOf(sim, effect.Source));
+                Add((ulong)effect.AppliedTick);
             }
 
+            Add(entities.IsComponentEnabled<Stunned>(unit) ? 1 : 0);
+            var push = entities.GetComponentData<Push>(unit);
+            Add(entities.IsComponentEnabled<Push>(unit) ? 1 : 0);
+            AddPosition(push.Velocity);
+            Add((ulong)push.EndTick);
             var swing = entities.GetComponentData<Swing>(unit);
             Add(entities.IsComponentEnabled<Swing>(unit) ? 1 : 0);
             Add(swing.SkillId.Value);
@@ -396,6 +404,14 @@ namespace Pit.Tests.Support
                 Add(order.UseItemId.Value);
                 AddAim(sim, order.UseAim);
                 Add((int)order.UseWalk);
+                Add(order.IsWayBlocked ? 1 : 0);
+                var charge = entities.GetComponentData<Charge>(unit);
+                Add(entities.IsComponentEnabled<Charge>(unit) ? 1 : 0);
+                Add(IdOf(sim, charge.Target));
+                Add(charge.SkillId.Value);
+                Add(charge.Level);
+                Add((ulong)charge.EndTick);
+                Add(charge.IsCancelled ? 1 : 0);
             }
         }
 

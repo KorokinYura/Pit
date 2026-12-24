@@ -240,6 +240,32 @@ namespace Pit.Tests.Presentation
             Assert.That(Stage.Shape.IsShown, Is.True);
         }
 
+        /// <summary>The ring and a cone are as far as the skill reaches at the level the character knows (Plan 06 M8).</summary>
+        [Test]
+        public void ReachOfTheKnownLevel([Values(1, 2)] int level)
+        {
+            const float farther = 4.5f;
+            _made = new AimingStage(content =>
+            {
+                foreach (string key in new[] { "arrow", AreaContent.Sweep })
+                {
+                    var skill = content.Skills.Find(candidate => candidate.Key == key);
+                    skill.Raises.Add(new SkillLevelDefinition { Range = farther, CooldownTicks = skill.CooldownTicks, DamagePercent = skill.DamagePercent });
+                }
+            });
+            Stage.Sim.SetKnownLevel(Stage.Hero, "arrow", level);
+            Stage.Sim.SetKnownLevel(Stage.Hero, AreaContent.Sweep, level);
+            float radius = Stage.Sim.EntityManager.GetComponentData<BodyRadius>(Stage.Hero).Value;
+
+            Stage.Press(AimingStage.Arrow);
+            Stage.Draw();
+            AssertCircle(Ring(), Stage.Center, radius + (level == 2 ? farther : AimingStage.ShotRange));
+
+            Stage.Aim(AimingStage.Cone, Stage.Center + new float2(1f, 0f));
+            float reach = Outline().Max(point => math.distance(point, Stage.Center));
+            Assert.That(reach, Is.EqualTo(radius + (level == 2 ? farther : AreaContent.SweepRange)).Within(0.01f));
+        }
+
         private float RangeOf(int slot)
         {
             return slot switch

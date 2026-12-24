@@ -306,6 +306,38 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
         }
 
+        /// <summary>
+        /// The same for a charge, used from 2 to 6 away (Plan 06 M8), at a rat beside the warrior: it is passed over and not even
+        /// tried, and nobody steps back for it. At a rat 4.4 away it goes first.
+        /// </summary>
+        [Test]
+        public void Autobattle_SkipsUnusableLoopedSkill_UsesNext_TooClose([Values] bool isTooClose)
+        {
+            const string charge = ChargeContent.Charge;
+            var content = new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            sim.DisableSystem<CharacterDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            sim.PutOnBar(hero, 0, charge, isLooped: true);
+            sim.PutOnBar(hero, 1, "battle_cry", isLooped: true);
+            sim.SpawnEnemy("rat", "arena", new float2(isTooClose ? 2.5f : 6.5f, 1.5f));
+            sim.Tick();
+            var place = sim.LocalPosition(hero);
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            var swings = sim.SkillsSwung(hero, 60);
+
+            Assert.That(swings, Has.Member(Id("battle_cry")).And.Member(Id("slash")));
+            Assert.That(swings[0], Is.EqualTo(Id(isTooClose ? "battle_cry" : charge)));
+            Assert.That(swings, isTooClose ? Has.No.Member(Id(charge)) : Has.Member(Id(charge)));
+            if (isTooClose)
+            {
+                Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).SkillId, Is.Not.EqualTo(Id(charge)), "not even tried");
+                Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.1f), "it stands");
+            }
+        }
+
         /// <summary>A looped area skill (Plan 06 M6) waits until the target is within its reach: it isn't swung at nobody on the way.</summary>
         [Test]
         public void Autobattle_AreaSkill_NobodyInRadius_WalksOn()

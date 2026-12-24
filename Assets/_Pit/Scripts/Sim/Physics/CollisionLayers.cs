@@ -3,7 +3,8 @@ using Unity.Physics;
 namespace Pit.Sim.Physics
 {
     /// <summary>
-    /// Collision layers and filters. Walls collide with units; units collide with walls and with all units.
+    /// Collision layers and filters. Walls collide with units; units collide with walls and with all units, but for one on its
+    /// charge, which passes through units.
     /// <c>default(CollisionLayers)</c> is enough to build filters.
     /// </summary>
     public struct CollisionLayers
@@ -12,6 +13,12 @@ namespace Pit.Sim.Physics
         public const uint Player = 1u << 1;
         public const uint Enemy = 1u << 2;
 
+        /// <summary>
+        /// The layers no unit's body passes, on its charge either: what a unit collides with besides units, what a path's segments
+        /// (PathSmoother) and a charge's way (ShotLine.IsWayClear) keep clear of. What stops a shot is a question of its own.
+        /// </summary>
+        public const uint StopsBodies = Wall;
+
         private const uint Units = Player | Enemy;
 
         public CollisionFilter ForWall()
@@ -19,10 +26,11 @@ namespace Pit.Sim.Physics
             return new CollisionFilter { BelongsTo = Wall, CollidesWith = Units };
         }
 
-        public CollisionFilter ForUnit(TeamKind team)
+        /// <param name="onlyWalls">The body passes through units; queries for its team still find it.</param>
+        public CollisionFilter ForUnit(TeamKind team, bool onlyWalls)
         {
             var layer = team == TeamKind.Players ? Player : Enemy;
-            return new CollisionFilter { BelongsTo = layer, CollidesWith = Wall | Units };
+            return new CollisionFilter { BelongsTo = layer, CollidesWith = onlyWalls ? StopsBodies : StopsBodies | Units };
         }
 
         /// <summary>The layer of the units a team fights.</summary>

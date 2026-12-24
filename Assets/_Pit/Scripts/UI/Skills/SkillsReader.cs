@@ -51,17 +51,18 @@ namespace Pit.UI.Skills
 
             var skills = Snapshot.Value;
             var user = default(SkillUseCheck).UserOf(_entityManager, _character, _assets, ref content.Blob.Value);
-            // Taken once per read: every row asks it.
+            // Each taken once per read: every row asks them.
             var known = _entityManager.GetBuffer<KnownSkill>(_character, true);
+            bool isStunned = default(SkillUseCheck).IsStunned(_entityManager, _character);
             // No short circuit: each is read.
-            bool isChanged = skills.SetOwner(character.Name, character.IsDead) | skills.SetUser(user) | ReadRows(skills, character, user.Gear, known, content.Blob);
+            bool isChanged = skills.SetOwner(character.Name, character.IsDead) | skills.SetUser(user) | ReadRows(skills, character, user.Gear, isStunned, known, content.Blob);
             if (isChanged)
             {
                 Snapshot.Set(skills);
             }
         }
 
-        private bool ReadRows(SkillsSnapshot skills, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
+        private bool ReadRows(SkillsSnapshot skills, in RosterCharacter character, GearTypes gear, bool isStunned, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
             int classIndex = content.Value.FindClass(character.ClassId);
             if (classIndex < 0)
@@ -81,24 +82,24 @@ namespace Pit.UI.Skills
                 }
 
                 var row = default(KnownLevels).IndexOf(known, skill) >= 0
-                    ? ReadKnown(skill, character, gear, known, content)
+                    ? ReadKnown(skill, character, gear, isStunned, known, content)
                     : new SkillRow(skill, IsPassive(skill, ref content.Value));
                 isChanged |= skills.SetRow(count++, row);
             }
 
             for (int i = 0; i < characterClass.Learnable.Length; i++)
             {
-                isChanged |= skills.SetRow(count++, ReadLearnable(characterClass.Learnable[i], character, gear, known, content));
+                isChanged |= skills.SetRow(count++, ReadLearnable(characterClass.Learnable[i], character, gear, isStunned, known, content));
             }
 
             return isChanged | skills.EndRowsAt(count);
         }
 
-        private SkillRow ReadLearnable(in LearnableSkillBlob learnable, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
+        private SkillRow ReadLearnable(in LearnableSkillBlob learnable, in RosterCharacter character, GearTypes gear, bool isStunned, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
             if (default(KnownLevels).IndexOf(known, learnable.SkillId) >= 0)
             {
-                return ReadKnown(learnable.SkillId, character, gear, known, content);
+                return ReadKnown(learnable.SkillId, character, gear, isStunned, known, content);
             }
 
             CountBooks(learnable.Needs.BookItemId, content, out int books, out int stashed);
@@ -106,17 +107,18 @@ namespace Pit.UI.Skills
         }
 
         /// <summary>A known skill at its level, with its next level's needs below the maximum; one the content lacks at level 1 of 1.</summary>
-        private SkillRow ReadKnown(ContentId skillId, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
+        private SkillRow ReadKnown(ContentId skillId, in RosterCharacter character, GearTypes gear, bool isStunned, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
             int index = content.Value.FindSkill(skillId);
             if (index < 0)
             {
-                return new SkillRow(skillId, false, AvailabilityOf(skillId, 1, character, gear, ref content.Value), 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
+                return new SkillRow(skillId, false, AvailabilityOf(skillId, 1, character, gear, ref content.Value), false, 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
             }
 
             ref var skill = ref content.Value.Skills[index];
             int level = default(KnownLevels).LevelIn(known, ref skill);
             var availability = AvailabilityOf(skillId, level, character, gear, ref content.Value);
+            bool isHeld = default(SkillUseCheck).IsHeldByStun(ref content.Value, skillId, isStunned);
             // A copy of plain values; at the maximum the maximum's own, which the row doesn't read.
             var next = skill.AtLevel(level + 1).Needs;
             int books = 0;
@@ -126,7 +128,7 @@ namespace Pit.UI.Skills
                 CountBooks(next.BookItemId, content, out books, out stashed);
             }
 
-            return new SkillRow(skillId, skill.IsPassive, availability, level, skill.MaxLevel, next, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
+            return new SkillRow(skillId, skill.IsPassive, availability, isHeld, level, skill.MaxLevel, next, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
         }
 
         /// <summary>How many of a needed book the character has and, in the hub, the stash; none for no book.</summary>

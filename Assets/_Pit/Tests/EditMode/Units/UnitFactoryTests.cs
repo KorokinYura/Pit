@@ -6,6 +6,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -83,7 +84,8 @@ namespace Pit.Tests.Units
                 commands.Playback(entities);
                 commands.Dispose();
 
-                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen) }));
+                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen), typeof(Charge) }));
+                Assert.That(entities.IsComponentEnabled<Charge>(character), Is.False);
                 Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
                 Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
@@ -96,9 +98,9 @@ namespace Pit.Tests.Units
             }
         }
 
-        /// <summary>The team decides who has mana and regenerates, not the maximum it is given.</summary>
+        /// <summary>The team decides who has mana, regenerates and charges, not the maximum it is given.</summary>
         [Test]
-        public void Enemy_HasNoMana()
+        public void Enemy_HasNoManaNorCharge()
         {
             using var world = new World("UnitFactory");
             var entities = world.EntityManager;
@@ -113,6 +115,7 @@ namespace Pit.Tests.Units
 
                 Assert.That(entities.HasComponent<Mana>(enemy), Is.False);
                 Assert.That(entities.HasComponent<HealthRegen>(enemy), Is.False);
+                Assert.That(entities.HasComponent<Charge>(enemy), Is.False, "no enemy charges");
             }
             finally
             {
@@ -152,7 +155,8 @@ namespace Pit.Tests.Units
                 typeof(LocationId), typeof(LocalTransform), typeof(PhysicsCollider), typeof(PhysicsVelocity), typeof(PhysicsMass),
                 typeof(PhysicsDamping), typeof(PhysicsGravityFactor), typeof(PhysicsWorldIndex), typeof(Team), typeof(BodyRadius),
                 typeof(HomePosition), typeof(Health), typeof(LastDamagedBy), typeof(Dead), typeof(MoveIntent), typeof(PathState),
-                typeof(PathWaypoint), typeof(ActionIntent), typeof(ActiveEffect), typeof(LastSkillResult), typeof(Swing),
+                typeof(PathWaypoint), typeof(ActionIntent), typeof(ActiveEffect), typeof(LastSkillResult), typeof(Swing), typeof(Stunned),
+                typeof(Push),
             };
         }
 
@@ -190,6 +194,8 @@ namespace Pit.Tests.Units
             Assert.That(entities.GetBuffer<ActiveEffect>(unit).Length, Is.EqualTo(0));
             Assert.That(entities.GetComponentData<LastSkillResult>(unit), Is.EqualTo(new LastSkillResult()));
             Assert.That(entities.IsComponentEnabled<Swing>(unit), Is.False);
+            Assert.That(entities.IsComponentEnabled<Stunned>(unit), Is.False);
+            Assert.That(entities.IsComponentEnabled<Push>(unit), Is.False);
             Assert.That(entities.GetComponentData<Swing>(unit), Is.EqualTo(new Swing()));
         }
     }

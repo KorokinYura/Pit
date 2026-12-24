@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
@@ -13,7 +14,7 @@ using Unity.Transforms;
 namespace Pit.Sim.Loot
 {
     /// <summary>
-    /// Living characters pick up ground items whose position is within PickupRadius of their body's edge, as much as
+    /// Living characters that are not stunned pick up ground items whose position is within PickupRadius of their body's edge, as much as
     /// their inventory takes; the rest stays on the ground with the same despawn tick. Per location in registry order,
     /// characters and items by PersistentId, so who gets what is deterministic.
     /// </summary>
@@ -29,7 +30,7 @@ namespace Pit.Sim.Loot
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId>()
                 .WithAllRW<InventorySlot>()
-                .WithDisabled<Dead>()
+                .WithDisabled<Dead, Stunned>()
                 .Build();
             _items = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
             state.RequireForUpdate(_characters);

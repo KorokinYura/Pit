@@ -511,6 +511,8 @@ namespace Pit.Tests.Effects
             sim.EntityManager.AddComponentData(target, new LastDamagedBy { Source = Entity.Null });
             sim.EntityManager.AddComponent<Dead>(target);
             sim.EntityManager.SetComponentEnabled<Dead>(target, false);
+            sim.EntityManager.AddComponent<Stunned>(target);
+            sim.EntityManager.SetComponentEnabled<Stunned>(target, false);
             return target;
         }
 

@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// The clips <see cref="HitEffects"/> plays, each complete and drawn for a blow to the right. A damage over time's own
-    /// clip is on its effect (<see cref="EffectAsset.TickClip"/>).
+    /// The clips <see cref="HitEffects"/> plays, each complete and drawn for a blow to the right, and those
+    /// <see cref="Units.MoveTrails"/> leaves on the ground. A damage over time's own clip is on its effect
+    /// (<see cref="EffectAsset.TickClip"/>).
     /// </summary>
     [Serializable]
     public sealed class HitEffectClips
@@ -33,5 +34,9 @@ namespace Pit.Presentation.Hits
         public SpriteClip Heal = new SpriteClip();
         [Tooltip("The light over a dead member's body as it starts to get up, pivot at the place the body lies at; about as long as SimConfig.RiseTicks.")]
         public SpriteClip Rise = new SpriteClip();
+        [Tooltip("The streaks of light behind each step of a charge, pivot at the feet where the step ends. One for each drawn way on the screen, as a cone's clips (SkillAsset.ConeClips): straight up, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. A sheet is drawn for a step of one tile: it fits while a charging skill's ChargeSpeed is the simulation's TicksPerSecond.")]
+        public SpriteClip[] ChargeStreaks = Array.Empty<SpriteClip>();
+        [Tooltip("The dust at each step of a unit that is knocked back, pivot at its feet.")]
+        public SpriteClip PushDust = new SpriteClip();
     }
 }

@@ -20,6 +20,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -86,6 +87,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>Whether a stop's hero becomes a character of this class.</summary>
         private delegate bool ClassChoice(ref ContentBlob content, ref ClassBlob characterClass);
+
+        private delegate bool SkillChoice(ref SkillBlob skill);
 
         private readonly GameScenes _game = new GameScenes();
         private SimulatedKeyboard? _keyboard;
@@ -713,6 +716,167 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             Assert.That(MarksOver(pack), Is.GreaterThan(pack.Count / 2), "signs over the pack");
             Shoot("66-taunted-pack");
+        }
+
+        /// <summary>
+        /// The hero and an enemy of each kind a stun lands on, all stunned by the content's first stun, staged as <see cref="Areas"/>
+        /// and as close as the camera goes: the stars over their heads, over a wounded enemy's health bar. Then the same with the
+        /// canvas: the hero's slots are dimmed.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator StunnedUnits()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var entityManager = _game.World.EntityManager;
+            var (stun, kinds) = StunAndItsKinds();
+            var places = new (int Kind, float2 Offset)[kinds.Count];
+            for (int i = 0; i < places.Length; i++)
+            {
+                // To the right and the left of the hero in turn.
+                places[i] = (kinds[i], OnScreen(1.3f * (i / 2 + 1) * (i % 2 == 0 ? 1 : -1), 0f));
+            }
+
+            var units = new List<Entity>(SpawnEnemies(hero, places)) { hero };
+            entityManager.SetComponentData(units[0], new Health { Current = math.max(1, MaxHpOf(units[0]) / 2) });
+            yield return _game.NextTick();
+            foreach (var unit in units)
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = unit, EffectId = stun, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            }
+
+            yield return _game.NextTick();
+            yield return Step(BlowSeconds);
+            Assert.That(MarksOver(units), Is.EqualTo(units.Count), "stars over each");
+            Shoot("93-stunned");
+
+            _game.Container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            Assert.That(bar.Slots, Has.Some.Matches<SlotView>(slot => slot.Dim.enabled), "the hero's slots are dimmed");
+            Shoot("94-stunned-bar");
+
+            // Longer than the stun, so the next stop's hero is free.
+            yield return Step(2f * ClearSeconds);
+            Assert.That(MarksOver(units), Is.Zero, "free again");
+        }
+
+        /// <summary>
+        /// The hero halfway on the content's first charge, at an enemy to the right, staged as <see cref="Areas"/> and as close as
+        /// the camera goes: streaks of light on the ground behind it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ChargeOnTheWay()
+        {
+            const int StepsDrawn = 3;
+            const int MostTicks = 30;
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var entityManager = _game.World.EntityManager;
+            var charge = FirstSkill(IsCharge, "a charge");
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(3f, 0f)) })[0];
+            // The new one is drawn, and the physics knows it.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            uint tick = clock.GetSingleton<SimClock>().Tick;
+            entityManager.SetComponentData(hero, new Charge { Target = enemy, SkillId = charge, Level = 1, EndTick = tick + MostTicks });
+            entityManager.SetComponentEnabled<Charge>(hero, true);
+            for (int i = 0; i < StepsDrawn; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(BlowSeconds);
+            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.True, "still on the way");
+            var streaks = _game.Container.Resolve<PresentationConfig>().HitEffects.ChargeStreaks;
+            Assert.That(IsDrawn(streaks[(SkillAsset.DrawnConeWays - 1) / 2]), Is.True, "the streaks of a way to the right");
+            Shoot("95-charge");
+
+            // To its end, so the next stop's hero has its usual body.
+            for (int i = 0; i < MostTicks && (entityManager.IsComponentEnabled<Charge>(hero) || entityManager.IsComponentEnabled<Swing>(hero)); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.False, "the charge is over");
+        }
+
+        /// <summary>
+        /// The hero as a character of the content's first class that can learn a charge, on manual control, with an enemy nearer than
+        /// the charge can start from: the slot aimed and the enemy clicked, the words of the refusal over the bar. Staged as
+        /// <see cref="ChargeOnTheWay"/>, with the interface drawn; the hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ChargeTooClose()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsCharge, "a class that can learn a charge");
+            var charge = FirstSkill(IsCharge, "a charge");
+            // The class may start without a weapon.
+            ArmFor(hero, charge);
+            yield return StageFight(hero);
+            ZoomIn();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            TakeOrders(hero);
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(1.1f, 0f)) })[0];
+            // The new one is drawn, and the physics knows it.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            Assert.That(bar.Rejection.activeInHierarchy, Is.False, "nothing is refused yet");
+
+            yield return PointAtUnit(hero, charge, enemy);
+            // The hero alone acts, by the player's click.
+            _game.SetDecisions(true);
+            _game.SetEnemyDecisions(false);
+            Assert.That(container.Resolve<AimedStrike>().TryStrike(ScreenPointOf(enemy)), Is.True, "the click is the aiming's");
+            yield return WaitUntil(() => bar.Rejection.activeInHierarchy, "the use is refused");
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            Assert.That(bar.Rejection.activeInHierarchy, Is.True, "still said");
+            Assert.That(bar.RejectionText.text, Is.EqualTo(HandUseRefusal.TooClose));
+            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.False, "nobody charges");
+            Shoot("97-too-close");
+        }
+
+        /// <summary>
+        /// The content's first skill that pushes everyone around away, just landed among enemies a push moves, staged as
+        /// <see cref="ChargeOnTheWay"/>: dust on the ground behind each.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PushedAway()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var (_, kinds) = StunAndItsKinds();
+            var places = RingOfEnemies(1.35f);
+            for (int i = 0; i < places.Length; i++)
+            {
+                places[i].Kind = kinds[i % kinds.Count];
+            }
+
+            var ring = SpawnSturdyEnemies(hero, places);
+            yield return LandArea(hero, new Swing { SkillId = FirstSkill(PushesAround, "a skill that pushes everyone around away"), Target = ring[0] });
+            // The first two steps of the push.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Step(BlowSeconds);
+            Assert.That(IsDrawn(_game.Container.Resolve<PresentationConfig>().HitEffects.PushDust), Is.True, "the dust");
+            Shoot("96-pushed-away");
         }
 
         /// <summary>
@@ -2376,10 +2540,19 @@ namespace Pit.Tests.PlayMode
         /// <summary>It can learn the content's first taunt.</summary>
         private bool LearnsTaunt(ref ContentBlob content, ref ClassBlob characterClass)
         {
-            var taunt = TauntSkill();
+            return CanLearn(ref characterClass, TauntSkill());
+        }
+
+        private bool LearnsCharge(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            return CanLearn(ref characterClass, FirstSkill(IsCharge, "a charge"));
+        }
+
+        private bool CanLearn(ref ClassBlob characterClass, ContentId skill)
+        {
             for (int i = 0; i < characterClass.Learnable.Length; i++)
             {
-                if (characterClass.Learnable[i].SkillId == taunt)
+                if (characterClass.Learnable[i].SkillId == skill)
                 {
                     return true;
                 }
@@ -2459,7 +2632,7 @@ namespace Pit.Tests.PlayMode
         {
             using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
-            return content.Skills[content.FindSkill(skill)].Range;
+            return content.Skills[content.FindSkill(skill)].AtLevel(1).Range;
         }
 
         /// <summary>The first shot with an area of its own that the hero knows.</summary>
@@ -3383,6 +3556,59 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.Fail("a taunt");
+            return default;
+        }
+
+        /// <summary>The content's first skill that is such a one.</summary>
+        private ContentId FirstSkill(SkillChoice isWanted, string wanted)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var skills = ref query.GetSingleton<ContentDatabase>().Blob.Value.Skills;
+            for (int i = 0; i < skills.Length; i++)
+            {
+                if (isWanted(ref skills[i]))
+                {
+                    return skills[i].Id;
+                }
+            }
+
+            Assert.Fail(wanted);
+            return default;
+        }
+
+        private bool IsCharge(ref SkillBlob skill)
+        {
+            return skill.IsCharge;
+        }
+
+        private bool PushesAround(ref SkillBlob skill)
+        {
+            return skill.Target == SkillTarget.EnemiesAround && skill.PushDistance > 0f;
+        }
+
+        /// <summary>The content's first stun, and the kinds of enemies, by their index, that it lands on.</summary>
+        private (ContentId Stun, List<int> Kinds) StunAndItsKinds()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var kinds = new List<int>();
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                if (!content.Enemies[i].IsControlImmune)
+                {
+                    kinds.Add(i);
+                }
+            }
+
+            for (int i = 0; i < content.Effects.Length; i++)
+            {
+                if (content.Effects[i].IsStun)
+                {
+                    return (content.Effects[i].Id, kinds);
+                }
+            }
+
+            Assert.Fail("a stun");
             return default;
         }
 

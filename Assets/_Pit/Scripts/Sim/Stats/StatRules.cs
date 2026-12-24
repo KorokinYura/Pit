@@ -24,6 +24,9 @@ namespace Pit.Sim.Stats
         /// <summary>DamageDealt takes at most all of a hit's damage.</summary>
         public const int MinDamageDealt = -100;
 
+        /// <summary>Percent: at this Resistance no control or debuff lands at all.</summary>
+        public const int MaxResistance = 100;
+
         /// <summary>
         /// MaxHp never drops to 0: health is clamped to MaxHp, so a MaxHp of 0 would kill the unit with no damage and
         /// credit the kill to whoever hit it last.
@@ -31,9 +34,10 @@ namespace Pit.Sim.Stats
         public const int MinMaxHp = 1;
 
         /// <summary>
-        /// Per stat: (base + sum of flat) * (100 + sum of percent) / 100, never below 0 (MaxHp: 1, so modifiers alone
-        /// never kill; speeds: MinSpeedPercent; crit powers: MinCritPower; DamageDealt: MinDamageDealt); crit chances never above
-        /// MaxCritChance. The regenerations have no base: they start from their share of the final maximum (<see cref="ApplyRegen"/>).
+        /// Per stat: (base + sum of flat) * (100 + sum of percent) / 100, never below 0 (MaxHp: 1, so modifiers alone never
+        /// kill; speeds: MinSpeedPercent; crit powers: MinCritPower; DamageDealt: MinDamageDealt); crit chances never above
+        /// MaxCritChance, Resistance never above MaxResistance. The regenerations have no base: they start from their share
+        /// of the final maximum (<see cref="ApplyRegen"/>).
         /// </summary>
         public StatBlock CalculateFinalStats(in StatBlock baseStats, DynamicBuffer<StatModifier> modifiers)
         {
@@ -70,6 +74,7 @@ namespace Pit.Sim.Stats
                 ManaRegen = ApplyRegen(maxMana, ManaRegenPermille, flat.ManaRegen, percent.ManaRegen),
                 ShotRange = Apply(baseStats.ShotRange, flat.ShotRange, percent.ShotRange, 0),
                 DamageDealt = Apply(baseStats.DamageDealt, flat.DamageDealt, percent.DamageDealt, MinDamageDealt),
+                Resistance = math.min(MaxResistance, Apply(baseStats.Resistance, flat.Resistance, percent.Resistance, 0)),
             };
         }
 

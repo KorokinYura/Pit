@@ -8,6 +8,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -507,6 +508,12 @@ namespace Pit.Tests.Support
         {
             EntityManager.GetBuffer<StatModifier>(unit).Add(new StatModifier { Stat = stat, Flat = flat });
             EntityManager.SetComponentEnabled<StatsDirty>(unit, true);
+        }
+
+        /// <summary>An effect that lands on the unit for sure, at level 1, in the tick this runs.</summary>
+        public void LandEffect(Entity target, string effectKey)
+        {
+            Request(new ApplyEffectRequest { Target = target, EffectId = new ContentId(effectKey), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
         }
 
         /// <summary>

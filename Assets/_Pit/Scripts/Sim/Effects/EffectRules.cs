@@ -1,5 +1,7 @@
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Effects
 {
@@ -32,6 +34,42 @@ namespace Pit.Sim.Effects
         public int CalculateLandChancePermille(int chancePermille, int debuffResist)
         {
             return chancePermille * HalfChanceResist / (HalfChanceResist + debuffResist);
+        }
+
+        /// <summary>
+        /// The time of a control or a debuff on a unit with this <paramref name="resistance"/> (StatBlock.Resistance, 0…100): that
+        /// percent less, rounded down; an endless one stays endless.
+        /// </summary>
+        public int ShortenedTicks(int fullTicks, int resistance)
+        {
+            return fullTicks == ActiveEffect.Endless ? fullTicks : (int)((long)fullTicks * (StatRules.MaxResistance - resistance) / 100);
+        }
+
+        /// <summary>
+        /// ShortenedTicks of damage over time, by whole hits: the nearest multiple of its interval, a half up, and at least one
+        /// below the full resistance. Its hits come by the clock (IsHitTick), so only a multiple makes the same number of them
+        /// whenever it lands.
+        /// </summary>
+        public int ShortenedHitTicks(int fullTicks, int intervalTicks, int resistance)
+        {
+            if (fullTicks == ActiveEffect.Endless)
+            {
+                return fullTicks;
+            }
+
+            if (resistance >= StatRules.MaxResistance)
+            {
+                return 0;
+            }
+
+            long hits = ((long)fullTicks * (StatRules.MaxResistance - resistance) + 50L * intervalTicks) / (100L * intervalTicks);
+            return (int)math.max(1L, hits) * intervalTicks;
+        }
+
+        /// <summary>The way a unit with this <paramref name="resistance"/> is knocked back: that percent less.</summary>
+        public float ShortenedDistance(float distance, int resistance)
+        {
+            return distance * (StatRules.MaxResistance - resistance) / 100f;
         }
 
         /// <summary>

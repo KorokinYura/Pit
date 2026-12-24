@@ -27,7 +27,7 @@ namespace Pit.Tests.UI
         public void CreateStage()
         {
             // Whirlwind tied to swords and axes, as shipped; the heroes hold none. It and Second wind cost mana.
-            var content = new TestContent().CreateWithBoundWhirlwind();
+            var content = new StunContent().Add(new TestContent().CreateWithBoundWhirlwind());
             content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
             content.Skills.Find(skill => skill.Key == "second_wind").ManaCost = 20;
             _stage = new BottomBarStage(heroes: 2, content: content);
@@ -188,6 +188,22 @@ namespace Pit.Tests.UI
             _stage.Click(_stage.View.Slots[0]);
 
             AssertUsed((0, "whirlwind", null));
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>The seconds aren't what holds it back first: the simulation refuses it with "Stunned.".</summary>
+        [Test]
+        public void CoolingSkill_Stunned_AsksAnyway_SaysNoSeconds()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            _stage.Sim.LandEffect(_stage.Hero, StunContent.Stunned);
+            SetReady("battle_cry", 100);
+            _stage.Refresh();
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertUsed((0, "battle_cry", null));
             Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
         }
 

@@ -27,8 +27,8 @@ namespace Pit.Sim.AI
     /// fallen since and can be got at in the same way. With a target the enemy uses the first enemy-targeted skill that
     /// covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack covers it
     /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
-    /// covers the target, for a shot in range with its line blocked on toward the target; a swinging enemy (Swing enabled)
-    /// gets no ActionIntent until its swing has landed. Without a target it walks back home.
+    /// covers the target, for a shot in range with its line blocked on toward the target; a swinging or pushed enemy
+    /// (BusyUnits) gets no ActionIntent until its swing has landed or the push is over. Without a target it walks back home.
     /// Every enemy's EnemyTarget is set to its target, or Entity.Null without one, every tick. Enemies are processed
     /// per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
@@ -38,6 +38,7 @@ namespace Pit.Sim.AI
     {
         private EntityQuery _enemies;
         private SkillUsability _usability;
+        private BusyUnits _busy;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -51,6 +52,7 @@ namespace Pit.Sim.AI
                 .WithDisabled<Dead>()
                 .Build();
             _usability = new SkillUsability(ref state);
+            _busy = new BusyUnits(ref state);
             state.RequireForUpdate(_enemies);
             state.RequireForUpdate<DecisionRules>();
             state.RequireForUpdate<CombatRules>();
@@ -67,6 +69,7 @@ namespace Pit.Sim.AI
             // Main-thread reads of bodies and of the previous tick's physics world.
             state.CompleteDependency();
             _usability.Update(ref state);
+            _busy.Update(ref state);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -93,7 +96,7 @@ namespace Pit.Sim.AI
                 Usability = _usability,
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
-                Swings = SystemAPI.GetComponentLookup<Swing>(true),
+                Busy = _busy,
                 Targets = SystemAPI.GetComponentLookup<EnemyTarget>(),
                 Sensed = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
@@ -151,7 +154,7 @@ namespace Pit.Sim.AI
             if (TryPickSkill(enemy, ref definition, body, targetBody, ref context, out var skillId))
             {
                 context.MoveIntents.SetComponentEnabled(enemy, false);
-                if (!context.Swings.IsComponentEnabled(enemy))
+                if (!context.Busy.IsBusy(enemy))
                 {
                     context.ActionIntents[enemy] = new ActionIntent { SkillId = skillId, Target = target };
                     context.ActionIntents.SetComponentEnabled(enemy, true);
@@ -181,7 +184,7 @@ namespace Pit.Sim.AI
         {
             var body = context.Body(enemy);
             var startCell = map.ToCell(body.Position);
-            if (context.Taunts.TryGetTaunter(enemy, context.Tick, out target)
+            if (context.Taunts.TryGetTaunter(enemy, out target)
                 && CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
             {
                 return true;
@@ -292,7 +295,7 @@ namespace Pit.Sim.AI
             public SkillUsability Usability;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
-            public ComponentLookup<Swing> Swings;
+            public BusyUnits Busy;
             public ComponentLookup<EnemyTarget> Targets;
             /// <summary>Scratch list for sensor results, reused by every enemy.</summary>
             public NativeList<SensedUnit> Sensed;
@@ -302,10 +305,10 @@ namespace Pit.Sim.AI
                 return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
             }
 
-            /// <summary>How far the skill reaches in this enemy's hands (CombatRules.ReachOf with its final stats).</summary>
+            /// <summary>How far the skill reaches in this enemy's hands, at level 1 as all of an enemy's (CombatRules.ReachOf with its final stats).</summary>
             public SkillReach ReachOf(Entity unit, ref SkillBlob skill)
             {
-                return Combat.ReachOf(ref skill, Stats.GetRefRO(unit).ValueRO.Value);
+                return Combat.ReachOf(ref skill, 1, Stats.GetRefRO(unit).ValueRO.Value);
             }
 
             public void Move(Entity unit, float2 targetPosition, float stopDistance)

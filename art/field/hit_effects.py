@@ -1,6 +1,8 @@
 """The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust, the heal and a poison tick, in frames;
 the area effects (Plan 06 M6): Blade storm's ring, Cleave's sweep nine ways, the arrow that bursts and the burst of fire;
-the taunt's wave and the mark over whom it holds, the light a dead member rises in (Plan 06 M7).
+the taunt's wave and the mark over whom it holds, the light a dead member rises in (Plan 06 M7);
+the stars over a stunned unit, the streaks behind a charge nine ways, the dust behind a pushed unit and the force wave's ring
+(Plan 06 M8).
 
 Usage: python3 -I hit_effects.py <art root>   (writes into <art root>/Hits/ with hits.manifest.json; art/build.py runs
 every set)
@@ -9,7 +11,8 @@ Each effect is one sheet, its frames left to right (and in rows from the top whe
 drawn for a blow to the right (the game mirrors it). The pivot is the
 attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison, the center of
 the ground circle for an area, the feet of the one who sweeps for Cleave, which is drawn for the way it goes and not only
-to the right, the place of the body for the light, and the lowest point of the mark.
+to the right, the place of the body for the light, and the lowest point of the mark and the stars. The streaks too are drawn for the
+way of the run; their pivot is the runner's feet, as the pushed one's for its dust.
 """
 import json
 import os
@@ -42,6 +45,12 @@ ANGER = ((255, 188, 140), (214, 58, 40), (104, 22, 24))
 # The light of a resurrection, from its brightest to its dullest.
 HOLY = ((255, 255, 240), (255, 240, 176), (240, 202, 104), (176, 130, 58))
 OUTLINE = (26, 14, 16)
+# The light a charge leaves, from its core to its far end.
+GLEAM = ((255, 255, 246), (255, 242, 186), (232, 200, 122))
+# The dust a pushed unit ploughs up: lit, body, underside, clods.
+EARTH = ((206, 180, 136), (168, 138, 98), (120, 94, 66), (74, 54, 40))
+# Pressed air: its bright rim, its body, its shade over the grass.
+AIR = ((248, 254, 255), (186, 222, 240), (96, 146, 178))
 SMOKE = ((104, 88, 76), (76, 62, 54), (52, 42, 38))
 # Where the blade's arc stands at each frame (degrees, clockwise from the right; -90 is up) and how much of its width is left.
 SWEEP = ((-85, 45, 1.0), (-30, 62, 0.7), (18, 66, 0.4))
@@ -536,6 +545,166 @@ def rise():
     return sheet
 
 
+STAR_NEAR = """
+....o....
+...oWo...
+ooooWYooo
+oWWWYYYyo
+.oWYYYyo.
+..oYYYo..
+.oWYyYyo.
+.oYyoyyo.
+..oo.oo..
+"""
+STAR_SIDE = """
+...o...
+..oWo..
+ooWYYoo
+oWYYYyo
+.oYYyo.
+.oYoyo.
+..o.o..
+"""
+STAR_FAR = """
+..o..
+.oWo.
+oYYyo
+.yoy.
+..o..
+"""
+
+
+def stars():
+    """The sign over a stunned unit: three yellow stars that circle over its head, lying flat like the ground's circles: the
+    near ones larger and in front, the far ones small and dull. The frames make a loop: a third of a turn, where the next
+    star stands in the first one's place."""
+    frames, around = 12, 3
+    shapes = [[row for row in art.strip().split("\n")] for art in (STAR_FAR, STAR_SIDE, STAR_NEAR)]
+    colors = {"o": OUTLINE, "W": (255, 250, 190), "Y": (255, 214, 62), "y": (222, 142, 32)}
+    dull = {"o": OUTLINE, "W": (240, 214, 120), "Y": (212, 164, 50), "y": (160, 104, 34)}
+    sheet = Sheet(frames, 39, 19, (19, 0))
+    for i in range(frames):
+        ways = [2 * np.pi * (k + i / frames) / around for k in range(around)]
+        for way in sorted(ways, key=lambda way: -np.sin(way)):   # the far ones first; clockwise seen from above
+            depth = -np.sin(way)
+            size = 2 if depth > 0.3 else 1 if depth > -0.45 else 0
+            x, y = 14 * np.cos(way), 9 - 4.6 * depth
+            art, palette = shapes[size], colors if size else dull
+            for row, line in enumerate(art):
+                for col, key in enumerate(line):
+                    if key in palette:
+                        sheet.put(i, round(x) + col - len(line) // 2, round(y) + len(art) // 2 - row, palette[key])
+    return sheet
+
+
+def streak(way):
+    """What a charging warrior leaves behind at every step: thin streaks of light as high as the body that ran through, drawn out
+    along the way it runs (numbered as Cleave's: 0 straight up, then every 22.5 degrees clockwise). They end at the
+    runner's place and burn away from their far ends."""
+    frames = 6
+    screen = np.radians(90 - 22.5 * way)
+    along = np.array((np.cos(screen), np.sin(screen)))
+    across = np.array((-along[1], along[0]))
+    # One step of the run, a tile over the ground, as long as it looks this way.
+    step = 1 / np.hypot(along[0] / TILE[0], along[1] / TILE[1])
+    middle, half = np.array((0, 21)), np.array((8, 19))   # the body: its middle over the feet, half its width and height
+    reach = np.abs(across) @ half
+    count = round(3 + reach / 3)
+    sheet = Sheet(frames, 180, 160, (90, 70))
+    x, y = sheet.ground()
+    place = np.stack((x + 0.5 - middle[0], y + 0.5 - middle[1]), axis=-1)
+    forward, side = place @ along, place @ across
+    rng = np.random.default_rng(100 + way)
+    for k in range(count):
+        lane = ((k + rng.uniform(0.25, 0.75)) / count * 2 - 1) * reach
+        head = rng.uniform(-0.25, 0.2) * step
+        length = step * rng.uniform(1.0, 1.7)
+        thick = 1.5 if k % 3 == 1 else 0.85
+        for i in range(frames):
+            left = (1, 1, 0.82, 0.6, 0.38, 0.2)[i]
+            t = (forward - (head - length * left)) / (length * left)   # 0 at the far end, 1 at the runner
+            wide = np.maximum(thick * np.clip(t * 1.5, 0, 1) * (1 if i < 3 else 0.7), 0.5)
+            line = (t > 0) & (t <= 1) & (np.abs(side - lane) < wide)
+            fade = (0.95, 0.95, 0.85, 0.7, 0.5, 0.3)[i]
+            sheet.paint(i, line, GLEAM[2], 0.55 * fade)
+            sheet.paint(i, line & (t > 0.3), GLEAM[1], 0.8 * fade)
+            sheet.paint(i, line & (t > 0.55) & (np.abs(side - lane) < max(thick * 0.6, 0.5)), GLEAM[0], fade)
+    return sheet.cropped()
+
+
+def puff():
+    """What a pushed unit leaves behind at every step: brown dust that its heels plough out of the ground: a low bank of small
+    billows, thin enough to see the grass through, that spreads to both sides and falls apart in grains, and clods thrown up."""
+    frames, width, height, ground = 10, 76, 36, 9
+    sheet = Sheet(frames, width, height, (width // 2, ground))
+    rng = np.random.default_rng(103)
+    # Each billow: where it starts from the feet, its size, its first frame, how it drifts to the side and up.
+    spots = np.linspace(-13, 13, 15)
+    billows = [(px + rng.uniform(-1.5, 1.5), rng.uniform(-3, 4), rng.uniform(3.4, 5.4), k % 3, px * 0.09, rng.uniform(0.2, 0.8))
+               for k, px in enumerate(spots)]
+    x, y = sheet.ground()
+    grain = rng.permutation(np.arange(width * height)).reshape(height, width) / (width * height)
+    for age in range(frames):
+        thick, light = np.zeros((height, width)), np.full((height, width), -9.0)
+        for bx, by, size, start, drift, lift in billows:
+            t = age - start
+            if t < 0:
+                continue
+            radius = size * min(0.6 + 0.2 * t, 1.25)
+            dx = (x + 0.5 - bx - drift * t) / radius
+            dy = (y + 0.5 - by - lift * t) / (radius * 0.75)
+            bulge = np.clip(1 - dx * dx - dy * dy, 0, 1)
+            thick += bulge * (1 - t / (frames + 1))
+            light = np.where(bulge > 0, np.maximum(light, -0.45 * dx + 0.7 * dy), light)
+        gone = np.clip((age - 2) / 7, 0, 1)
+        body = thick > 0.06 + gone * 0.3 + grain * (0.25 + 0.75 * gone)
+        for low, high, color in ((-10, 0.1, EARTH[2]), (0.1, 0.55, EARTH[1]), (0.55, 9, EARTH[0])):
+            tone = body & (light >= low) & (light < high)
+            sheet.paint(age, tone, color, 0.5 - 0.12 * gone)
+            sheet.paint(age, tone & (thick > 0.5), color, 0.82 - 0.2 * gone)
+    for k in range(12):
+        px, speed, lift, start = rng.uniform(-9, 9), rng.uniform(-2.0, 2.0), rng.uniform(3.0, 4.8), int(k % 3)
+        for t in range(frames - start):
+            up = 2 + lift * t - 0.62 * t * t
+            if up < -3:
+                break
+            for ox in range(2 if k % 2 and t < 5 else 1):
+                sheet.put(start + t, px + speed * t + ox, up, EARTH[3])
+                sheet.put(start + t, px + speed * t + ox, up + 1, EARTH[1])
+    return sheet
+
+
+def force():
+    """The force wave: pressed air that leaps outward over the ground: one clean, thin ring that dies at the edge of the circle,
+    and the straight strokes it drags behind it, long at first and short at the edge. Pale and even, where the taunt's wave
+    is red, ragged and full of dust."""
+    fronts = (0.75, 1.35, 1.78, 2.06, 2.22, 2.3, 2.3)
+    sheet = Sheet(len(fronts), 2 * 108, 2 * 56, (108, 56), columns=2)
+    x, y = sheet.ground()
+    gx, gy = (x + 0.5) / TILE[0], (y + 0.5) / TILE[1]
+    r, angle = np.hypot(gx, gy), np.arctan2(gy, gx)
+    rng = np.random.default_rng(107)
+    swell = turns(rng, (2, 3, 5), angle)
+    count = 44
+    strokes = [((k + rng.uniform(-0.3, 0.3)) * 2 * np.pi / count, rng.uniform(0.35, 1.0), k % 3 == 0) for k in range(count)]
+    for i, front in enumerate(fronts):
+        late = i / (len(fronts) - 1)
+        fade = (1, 1, 1, 0.95, 0.8, 0.55, 0.28)[i]
+        trail = 1.15 * (1 - 0.72 * late) * min(front, 1)
+        for reach, alpha in ((1, 0.12), (0.55, 0.14)):   # the air behind the front, denser toward it
+            sheet.paint(i, (r < front) & (r > front - reach * trail), AIR[1], alpha * fade)
+        for way, share, is_broad in strokes:
+            off = np.abs((angle - way + np.pi) % (2 * np.pi) - np.pi) * r   # tiles to the side of the stroke
+            back = (front - r) / (trail * share)   # 0 at the front, 1 at the stroke's far end
+            line = (back > 0) & (back < 1) & (off < (0.034 if is_broad else 0.016) * (1.3 - back))
+            sheet.paint(i, line, AIR[0] if is_broad else AIR[1], 0.85 * fade)
+        thick = (0.24 - 0.12 * late) * (1 + 0.35 * swell)
+        depth = (front - r) / thick
+        for low, high, color, alpha in ((0, 0.42, AIR[0], 1), (0.42, 0.75, AIR[1], 0.95), (0.75, 1, AIR[2], 0.8)):
+            sheet.paint(i, (depth >= low) & (depth < high), color, fade * alpha)
+    return sheet
+
+
 def sheets():
     return {
         "trail": trail(38, 8, SWEEP, STEEL),
@@ -557,6 +726,10 @@ def sheets():
         "taunt_wave": wave(),
         "taunt_mark": mark(),
         "rise": rise(),
+        "stun_stars": stars(),
+        **{f"charge_streak_{way}": streak(way) for way in range(9)},
+        "push_dust": puff(),
+        "force_wave_ring": force(),
     }
 
 

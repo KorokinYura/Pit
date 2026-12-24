@@ -18,8 +18,8 @@ namespace Pit.Sim.AI
     /// </summary>
     internal struct RaiseTargets
     {
-        /// <summary>One whose body lies in the skill's range, whether an enemy is near or not.</summary>
-        public bool TryFindInRange(Entity character, ref SkillBlob skill, ref DecisionContext context, out Entity member)
+        /// <summary>One whose body lies in the skill's range at <paramref name="level"/>, whether an enemy is near or not.</summary>
+        public bool TryFindInRange(Entity character, ref SkillBlob skill, int level, ref DecisionContext context, out Entity member)
         {
             member = Entity.Null;
             var group = context.GroupMembers[character].Group;
@@ -28,7 +28,7 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            var reach = context.ReachOf(character, ref skill);
+            var reach = context.ReachOf(character, ref skill, level);
             var body = context.Body(character);
             var members = context.GroupEntries[group];
             for (int i = 0; i < members.Length; i++)

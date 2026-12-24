@@ -5,6 +5,7 @@ using System.Globalization;
 using Pit.Sim.AI;
 using Pit.Sim.Stats;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Content
 {
@@ -31,7 +32,7 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.Target = definition.Target;
-                entry.Range = definition.Range;
+                entry.MinRange = definition.MinRange;
                 entry.Kind = definition.Kind;
                 entry.ImpactTicks = definition.ImpactTicks;
                 entry.HitCount = definition.HitCount;
@@ -51,6 +52,8 @@ namespace Pit.Sim.Content
                 entry.UpgradedSkillId = _keys.ResolveOptional(definition.UpgradedSkill, ids.Skills, "skill", definition.Key);
                 entry.ExtraHits = definition.ExtraHits;
                 entry.ExtraAreaRadius = definition.ExtraAreaRadius;
+                entry.PushDistance = definition.PushDistance;
+                entry.ChargeSpeed = definition.ChargeSpeed;
                 entry.Weapons = definition.Weapons;
                 entry.Armors = definition.Armors;
                 RejectBadRequirements(definition);
@@ -77,9 +80,9 @@ namespace Pit.Sim.Content
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
                 bool damagesFriends = first.Damages && !definition.IsUsedOnEnemies;
-                if (!(definition.Range >= 0f) || damagesFriends)
+                if (damagesFriends)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs Range ≥ 0, and only a skill used on enemies deals damage.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' deals damage, but only a skill used on enemies does.");
                 }
 
                 // A Group skill reaches the members within its Range, so without one it would reach only its user.
@@ -97,6 +100,9 @@ namespace Pit.Sim.Content
                 RejectBadProjectileSpeed(definition);
                 RejectBadArea(definition, entry.IsBasicAttack);
                 RejectBadHits(definition, entry.IsBasicAttack);
+                RejectBadPush(definition);
+                RejectBadChargeSpeed(definition, entry.IsBasicAttack);
+                RejectBadMinRange(definition, entry.IsBasicAttack);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
             }
         }
@@ -143,8 +149,6 @@ namespace Pit.Sim.Content
         /// An area radius is finite and ≥ 0, and above 0 only on a skill used on one enemy, around which it reaches; a cap
         /// needs an area to cap. A skill on every enemy around or in a cone reaches them within its Range, so it needs one, and
         /// a cone alone has an angle, a half circle at most. A basic attack has no area, and a passive is never used.
-        /// One with a radius is aimed at a point, and its Range counts from the user's center (SkillReach.FromCenterOf), so it
-        /// holds the widest body a character may have: below that no point would ever be in reach, and a use would wait forever.
         /// </summary>
         private void RejectBadArea(SkillDefinition definition, bool isBasicAttack)
         {
@@ -153,11 +157,6 @@ namespace Pit.Sim.Content
             if (!float.IsFinite(radius) || radius < 0f || (radius > 0f && !(isUsed && definition.Target == SkillTarget.Enemy)))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has AreaRadius {radius.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack and a skill whose Target is not Enemy.");
-            }
-
-            if (radius > 0f && !(definition.Range >= ContentBlobBuilder.MaxNarrowBodyRadius))
-            {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has Range {definition.Range.ToString(CultureInfo.InvariantCulture)}; with an AreaRadius it must be at least {ContentBlobBuilder.MaxNarrowBodyRadius.ToString(CultureInfo.InvariantCulture)}, since it counts from its user's center.");
             }
 
             if (definition.IsAreaFromUser && !(isUsed && definition.Range > 0f))
@@ -199,6 +198,73 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
+        /// A push distance is finite and ≥ 0, and above 0 only on an active skill used on enemies that is no toggle: every hit
+        /// pushes every target, and nobody pushes friends.
+        /// </summary>
+        private void RejectBadPush(SkillDefinition definition)
+        {
+            float distance = definition.PushDistance;
+            bool canPush = definition.IsUsedOnEnemies && !definition.IsPassive && !definition.IsToggle;
+            if (!float.IsFinite(distance) || distance < 0f || (distance > 0f && !canPush))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has PushDistance {distance.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle and a skill not used on enemies.");
+            }
+        }
+
+        /// <summary>
+        /// A charge speed is finite and ≥ 0, and above 0 only on an active skill with one blow at one chosen enemy that is no
+        /// toggle and nobody's basic attack: its user runs to that one, and the blow is all that comes after.
+        /// </summary>
+        private void RejectBadChargeSpeed(SkillDefinition definition, bool isBasicAttack)
+        {
+            float speed = definition.ChargeSpeed;
+            bool isOneBlow = definition.Target == SkillTarget.Enemy && definition.AreaRadius == 0f && definition.ProjectileSpeed == 0f && definition.HitCount == 1;
+            bool canCharge = isOneBlow && !definition.IsPassive && !definition.IsToggle && !isBasicAttack;
+            if (!float.IsFinite(speed) || speed < 0f || (speed > 0f && !canCharge))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ChargeSpeed {speed.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack, a skill with an AreaRadius, a ProjectileSpeed or a HitCount above 1 and a skill whose Target is not Enemy.");
+            }
+        }
+
+        /// <summary>
+        /// A minimum range is finite and ≥ 0, and above 0 only on an active skill used on one chosen enemy that is no toggle and
+        /// nobody's basic attack: nobody steps back, so whoever attacks with it would stand beside its target forever. That it is
+        /// below every level's range RejectBadRange asks.
+        /// </summary>
+        private void RejectBadMinRange(SkillDefinition definition, bool isBasicAttack)
+        {
+            float minRange = definition.MinRange;
+            bool isOnOneEnemy = definition.Target == SkillTarget.Enemy && !(definition.AreaRadius > 0f) && !definition.IsPassive && !definition.IsToggle && !isBasicAttack;
+            if (!float.IsFinite(minRange) || minRange < 0f || (minRange > 0f && !isOnOneEnemy))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has MinRange {minRange.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack, a skill with an AreaRadius and a skill whose Target is not Enemy.");
+            }
+        }
+
+        /// <summary>
+        /// One check for every level, level 1 included: its range is never negative and lies above the skill's MinRange. A skill
+        /// with an AreaRadius is aimed at a point, and its range counts from the user's center (SkillReach.FromCenterOf), so it
+        /// holds the widest body a character may have: below that no point would ever be in reach, and a use would wait forever.
+        /// </summary>
+        /// <param name="range">The level's own (RangeOf).</param>
+        private void RejectBadRange(SkillDefinition definition, float range, int level)
+        {
+            bool holdsBody = !(definition.AreaRadius > 0f) || range >= ContentBlobBuilder.MaxNarrowBodyRadius;
+            bool isAboveMin = !(definition.MinRange > 0f) || range > definition.MinRange;
+            if (!(range >= 0f) || !holdsBody || !isAboveMin)
+            {
+                string name = level == 1 ? $"'{definition.Key}'" : $"'{definition.Key}' level {level}";
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill {name} has Range {range.ToString(CultureInfo.InvariantCulture)}; it must be ≥ 0, above its MinRange {definition.MinRange.ToString(CultureInfo.InvariantCulture)}, and with an AreaRadius at least {ContentBlobBuilder.MaxNarrowBodyRadius.ToString(CultureInfo.InvariantCulture)}, since it counts from its user's center.");
+            }
+        }
+
+        /// <summary>The range a level has: its own, or level 1's when it names none (0).</summary>
+        private float RangeOf(SkillDefinition definition, SkillLevelDefinition level)
+        {
+            return level.Range == 0f ? definition.Range : level.Range;
+        }
+
+        /// <summary>
         /// Bakes level 1 from the skill's own fields (effect power 100, no needs: learning's are on the class), then each
         /// raise as the next level, checked against level 1's shape and the previous level's needs.
         /// </summary>
@@ -211,13 +277,16 @@ namespace Pit.Sim.Content
             }
 
             var levels = builder.Allocate(ref entry.Levels, 1 + definition.Raises.Count);
-            BuildLevel(ref builder, ref levels[0], first, default, entry.Id);
+            RejectBadRange(definition, definition.Range, 1);
+            BuildLevel(ref builder, ref levels[0], first, definition.Range, default, entry.Id);
             var previous = first;
             int previousLevel = 1;
             for (int r = 0; r < definition.Raises.Count; r++)
             {
                 var raise = definition.Raises[r];
                 int level = r + 2;
+                float range = RangeOf(definition, raise);
+                RejectBadRange(definition, range, level);
                 RejectBadLevelNumbers(definition.Key, raise, level, previousLevel);
                 RejectBadManaCost(definition, raise, level);
                 RejectChangedShape(definition, first, raise, level);
@@ -229,7 +298,7 @@ namespace Pit.Sim.Content
                 }
 
                 var needs = new SkillNeedsBlob { Level = raise.Level, GoldCost = raise.GoldCost, BookItemId = bookId };
-                BuildLevel(ref builder, ref levels[r + 1], raise, needs, entry.Id);
+                BuildLevel(ref builder, ref levels[r + 1], raise, range, needs, entry.Id);
                 previous = raise;
                 previousLevel = raise.Level;
             }
@@ -287,14 +356,17 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): a damage percent,
-        /// the heal, the mana restore, the revive percent, the effect's strength, the cooldown or a passive modifier's flat or
-        /// percent part, so the tooltip's "Next level:" always lists something. The mana cost doesn't count (M4): a raise that
-        /// only costs more or less gives nothing; a toggle's drain is a cost too.
+        /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): the range in whole
+        /// tenths, as the tooltip writes it (a passive and a Self skill show none), a damage percent, the heal, the mana restore,
+        /// the revive percent, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
+        /// "Next level:" always lists something. The mana cost doesn't count (M4): a raise that only costs more or less gives
+        /// nothing; a toggle's drain is a cost too.
         /// </summary>
         private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
         {
-            bool isChanged = raise.CooldownTicks != previous.CooldownTicks
+            bool hasReach = !definition.IsPassive && definition.Target != SkillTarget.Self;
+            bool isChanged = (hasReach && math.round(RangeOf(definition, raise) * 10f) != math.round(RangeOf(definition, previous) * 10f))
+                || raise.CooldownTicks != previous.CooldownTicks
                 || raise.DamagePercent != previous.DamagePercent
                 || raise.MagicDamagePercent != previous.MagicDamagePercent
                 || raise.HealPercent != previous.HealPercent
@@ -311,12 +383,13 @@ namespace Pit.Sim.Content
 
             if (!isChanged)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the mana restore, the revive percent, the effect power, the cooldown or a passive modifier.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change the range, a damage percent, the heal, the mana restore, the revive percent, the effect power, the cooldown or a passive modifier.");
             }
         }
 
-        private void BuildLevel(ref BlobBuilder builder, ref SkillLevelBlob level, SkillLevelDefinition definition, SkillNeedsBlob needs, ContentId skillId)
+        private void BuildLevel(ref BlobBuilder builder, ref SkillLevelBlob level, SkillLevelDefinition definition, float range, SkillNeedsBlob needs, ContentId skillId)
         {
+            level.Range = range;
             level.CooldownTicks = definition.CooldownTicks;
             level.ManaCost = definition.ManaCost;
             level.ManaDrain = definition.ManaDrain;
@@ -344,9 +417,10 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
-        /// group (Yura, 2026-12-21, Plan 06 M3) and only a debuff may taunt. A duration of 0 is an endless effect, whose use RejectBadToggles checks.
-        /// Damage over time has an interval of at least a tick and a duration that is a multiple of it: its hits come by the
-        /// clock (EffectRules.IsHitTick), and only so does every application make the same number of them.
+        /// group (Yura, 2026-12-21, Plan 06 M3) and only a debuff may taunt or stun, never both: a stunned enemy attacks
+        /// nobody. A duration of 0 is an endless effect, whose use RejectBadToggles checks. Damage over time has an interval
+        /// of at least a tick and a duration that is a multiple of it: its hits come by the clock (EffectRules.IsHitTick),
+        /// and only so does every application make the same number of them.
         /// </summary>
         public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
         {
@@ -377,6 +451,11 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a taunt, so it must be a debuff: it turns an enemy.");
                 }
 
+                if (definition.IsStun && (!definition.IsDebuff || definition.IsTaunt))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a stun, so it must be a debuff and no taunt: a stunned unit attacks nobody.");
+                }
+
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;
@@ -384,6 +463,7 @@ namespace Pit.Sim.Content
                 entry.DamagePerHit = definition.DamagePerHit;
                 entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.IsTaunt = definition.IsTaunt;
+                entry.IsStun = definition.IsStun;
                 entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
@@ -484,7 +564,8 @@ namespace Pit.Sim.Content
         /// attack (a character can always swing, and it keeps one level), an item's (M5: the bow that names it is in hand), a
         /// consumable's use skill (a potion works in any hands; its values are its level 1) and an enemy's basic attack and
         /// skills (enemies hold nothing, count as level 1 and have no mana). Of them only a consumable's may raise a dead member
-        /// (M7): a basic attack is a blow, and an enemy has no group. An unknown key is left to the reference checks.
+        /// (M7): a basic attack is a blow, and an enemy has no group. None is a charge (M8): an enemy has no Charge, and a
+        /// consumable's use is instant. An unknown key is left to the reference checks.
         /// </summary>
         public void RejectBadFixedSkills(ContentDefinitions definitions)
         {
@@ -543,13 +624,19 @@ namespace Pit.Sim.Content
         /// <summary>
         /// Only an active skill used on enemies that is no toggle and nobody's basic attack is upgraded: with extra hits only one
         /// that has a time between them, and with every upgrade it has it lands at most MaxHitCount; with extra area only one
-        /// used on one enemy, since the size of an area from the user is the skill's Range.
+        /// used on one enemy, since the size of an area from the user is the skill's Range. A charge ends in one blow at one enemy,
+        /// so nothing upgrades it.
         /// </summary>
         private void RejectBadUpgradedSkill(SkillDefinition upgrade, SkillDefinition upgraded, List<SkillDefinition> skills, KnownIds ids)
         {
             if (!upgraded.IsUsedOnEnemies || upgraded.IsPassive || upgraded.IsToggle || ids.BasicAttacks.Contains(new ContentId(upgraded.Key)))
             {
                 throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' upgrades '{upgraded.Key}'; only an active skill used on enemies that is no toggle and nobody's basic attack has upgrades.");
+            }
+
+            if (upgraded.ChargeSpeed > 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' upgrades '{upgraded.Key}', a charge (ChargeSpeed above 0), which strikes one enemy once.");
             }
 
             if (upgrade.ExtraHits > 0 && upgraded.HitIntervalTicks < 1)
@@ -643,6 +730,11 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't be a toggle.");
             }
 
+            if (skill != null && skill.ChargeSpeed > 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't charge: it has ChargeSpeed {skill.ChargeSpeed.ToString(CultureInfo.InvariantCulture)}.");
+            }
+
             if (skill != null && skill.Target == SkillTarget.FallenAlly && !canRevive)
             {
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't raise a dead member: its Target is FallenAlly.");
@@ -682,6 +774,21 @@ namespace Pit.Sim.Content
                 if (!effect.IsDebuff)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': a buff's effect always applies; EffectChancePermille must be 1000.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A stun lands without a roll, so a skill that stuns must carry EffectChancePermille 1000: nothing would read another.
+        /// Runs after the effects are resolved, so every effect key is known.
+        /// </summary>
+        public void RejectChancyStuns(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (skill.EffectChancePermille < 1000 && definitions.Effects.Exists(effect => effect.IsStun && effect.Key == skill.Effect))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': its effect '{skill.Effect}' is a stun, which always lands; EffectChancePermille must be 1000.");
                 }
             }
         }

@@ -16,19 +16,21 @@ using Unity.Transforms;
 namespace Pit.Sim.Combat
 {
     /// <summary>
-    /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging gets Swinging; otherwise
-    /// SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
-    /// SkillHits whether the skill reaches a target now (self, an enemy or ally in range, with a clear line there for a
-    /// shot, any enemy around or in the cone toward the intent's target, whose direction the swing keeps, or the user's
-    /// group in its location; a use at a place, ActionIntent.Aim, needs nobody, a shot only a clear line there) and, for a
-    /// buff and nothing more, whether any of them would take it (StrongerEffectActive when none would: exclusive buffs),
-    /// before any cooldown, mana or item is spent. A usable intent starts the cooldown, takes the skill's mana cost (not
-    /// given back when the hit is wasted; a user without mana, an enemy, pays none), uses up one item and enables the user's
-    /// Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or
-    /// CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it. The swing counts at the level
-    /// SkillLevels gives when it starts (the item's EffectPriority for an intent with an item, whose use skill has one level):
-    /// the cooldown and the cost are that level's, and Swing.Level keeps it for the impact. What the user's upgrades add to
-    /// the skill is asked then too (SkillUpgrades) and kept in Swing.HitsLeft and Swing.ExtraAreaRadius.
+    /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging, charging or pushed (BusyUnits)
+    /// gets Swinging; otherwise SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
+    /// SkillHits whether the skill reaches a target now (self, an enemy or ally in range, no nearer than the skill's MinRange
+    /// (TooClose) and with a clear line there for a shot, any enemy around or in the cone toward the intent's target, whose
+    /// direction the swing keeps, or the user's group in its location; a use at a place, ActionIntent.Aim, needs nobody, a shot
+    /// only a clear line there) and, for a buff and nothing more, whether any of them would take it (StrongerEffectActive when
+    /// none would: exclusive buffs), before any cooldown, mana or item is spent. A usable intent starts the cooldown, takes the
+    /// skill's mana cost (not given back when the hit is wasted; a user without mana, an enemy, pays none), uses up one item and
+    /// enables the user's Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed (basic attack,
+    /// Physical) or CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it. The swing counts at the
+    /// level SkillLevels gives when it starts (the item's EffectPriority for an intent with an item, whose use skill has one
+    /// level): the cooldown and the cost are that level's, and Swing.Level keeps it for the impact. What the user's upgrades add
+    /// to the skill is asked then too (SkillUpgrades) and kept in Swing.HitsLeft and Swing.ExtraAreaRadius.
+    /// A charge (SkillBlob.IsCharge) needs a way its user's body fits through, spends the same, and enables the user's Charge
+    /// instead of the Swing: ChargeSystem starts the blow on arrival.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -44,6 +46,8 @@ namespace Pit.Sim.Combat
         private ComponentLookup<ActionIntent> _actionIntents;
         private ComponentLookup<LastSkillResult> _lastResults;
         private ComponentLookup<Swing> _swings;
+        private ComponentLookup<Charge> _charges;
+        private BusyUnits _busy;
         private ComponentLookup<Mana> _mana;
         private BufferLookup<SkillCooldown> _cooldowns;
         private BufferLookup<InventorySlot> _inventories;
@@ -75,6 +79,8 @@ namespace Pit.Sim.Combat
             _actionIntents = state.GetComponentLookup<ActionIntent>();
             _lastResults = state.GetComponentLookup<LastSkillResult>();
             _swings = state.GetComponentLookup<Swing>();
+            _charges = state.GetComponentLookup<Charge>();
+            _busy = new BusyUnits(ref state);
             _mana = state.GetComponentLookup<Mana>();
             _cooldowns = state.GetBufferLookup<SkillCooldown>();
             _inventories = state.GetBufferLookup<InventorySlot>();
@@ -94,6 +100,7 @@ namespace Pit.Sim.Combat
             var rules = SystemAPI.GetSingleton<CombatRules>();
             var regen = SystemAPI.GetSingleton<RegenRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
+            float deltaTime = SystemAPI.Time.DeltaTime;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             var line = new ShotLine(collisionWorld);
@@ -112,7 +119,7 @@ namespace Pit.Sim.Combat
             {
                 var user = users[i];
                 var intent = _actionIntents[user];
-                var result = Use(user, intent, content, rules, regen, line, sensor, tick, ref targets);
+                var result = Use(user, intent, content, rules, regen, line, sensor, tick, deltaTime, ref targets);
                 _lastResults[user] = new LastSkillResult { Value = result, SkillId = intent.SkillId };
                 _actionIntents.SetComponentEnabled(user, false);
             }
@@ -128,6 +135,8 @@ namespace Pit.Sim.Combat
             _actionIntents.Update(ref state);
             _lastResults.Update(ref state);
             _swings.Update(ref state);
+            _charges.Update(ref state);
+            _busy.Update(ref state);
             _mana.Update(ref state);
             _cooldowns.Update(ref state);
             _inventories.Update(ref state);
@@ -137,9 +146,9 @@ namespace Pit.Sim.Combat
             _hits.Update(ref state);
         }
 
-        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in RegenRules regen, in ShotLine line, UnitSensor sensor, uint tick, ref NativeList<Entity> targets)
+        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in RegenRules regen, in ShotLine line, UnitSensor sensor, uint tick, float deltaTime, ref NativeList<Entity> targets)
         {
-            if (_swings.IsComponentEnabled(user))
+            if (_busy.IsBusy(user))
             {
                 return SkillUseResult.Swinging;
             }
@@ -172,6 +181,19 @@ namespace Pit.Sim.Combat
             if (usesItem)
             {
                 new InventoryEditor(_inventories[user], content).TryRemove(intent.ItemId, 1);
+            }
+
+            if (skill.IsCharge)
+            {
+                _charges[user] = new Charge
+                {
+                    Target = intent.Target,
+                    SkillId = skill.Id,
+                    Level = level,
+                    EndTick = tick + (uint)rules.CalculateChargeTicks(_hits.EdgeDistanceBetween(user, intent.Target), skill.ChargeSpeed, deltaTime),
+                };
+                _charges.SetComponentEnabled(user, true);
+                return SkillUseResult.Used;
             }
 
             // A consumable stays instant; an attack's swing is timed by attack speed, a magic skill's cast by cast speed.

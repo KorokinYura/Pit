@@ -68,16 +68,17 @@ namespace Pit.Tests.UI
 
         /// <summary>A line for tooltips only has no row (Plan 06 M7), and the rows after it keep their own stats.</summary>
         [Test]
-        public void StatsWindow_NoDamageDealtRow()
+        public void StatsWindow_NoRowForTooltipsOnlyStats()
         {
             var lines = _stage.Ui.Config.StatLines;
-            Assert.That(lines.Count(line => line.Stat == StatType.DamageDealt && line.IsInTooltipsOnly), Is.EqualTo(1), "precondition: shipped so");
+            var hidden = lines.Where(line => line.IsInTooltipsOnly).ToArray();
+            Assert.That(hidden.Select(line => line.Stat), Is.EquivalentTo(new[] { StatType.DamageDealt, StatType.Resistance }), "precondition: shipped so");
             _stage.Ui.Config.StatLines = lines.OrderBy(line => !line.IsInTooltipsOnly).ToArray();
 
             var view = Open(_hero);
 
-            Assert.That(view.Rows.Select(row => row.Name.text), Has.No.Member(lines.Single(line => line.IsInTooltipsOnly).Name));
-            Assert.That(view.Rows, Has.Count.EqualTo(lines.Length - 1));
+            Assert.That(view.Rows.Select(row => row.Name.text), Has.None.Matches<string>(name => hidden.Any(line => line.Name == name)));
+            Assert.That(view.Rows, Has.Count.EqualTo(lines.Length - hidden.Length));
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
             Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo(stats.MaxHp.ToString()));
             Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo($"{stats.AttackSpeed}%"));

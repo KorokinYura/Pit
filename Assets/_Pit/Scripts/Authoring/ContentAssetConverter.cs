@@ -170,6 +170,7 @@ namespace Pit.Authoring
                 Key = asset.name,
                 Target = asset.Target,
                 Range = asset.Range,
+                MinRange = asset.MinRange,
                 CooldownTicks = asset.CooldownTicks,
                 ManaCost = asset.ManaCost,
                 IsToggle = asset.IsToggle,
@@ -199,6 +200,8 @@ namespace Pit.Authoring
                 UpgradedSkill = asset.UpgradedSkill != null ? asset.UpgradedSkill.name : null,
                 ExtraHits = asset.ExtraHits,
                 ExtraAreaRadius = asset.ExtraAreaRadius,
+                PushDistance = asset.PushDistance,
+                ChargeSpeed = asset.ChargeSpeed,
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
                 Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition
@@ -206,6 +209,7 @@ namespace Pit.Authoring
                     Level = raise.Level,
                     GoldCost = raise.GoldCost,
                     Book = raise.Book != null ? raise.Book.name : null,
+                    Range = raise.Range,
                     CooldownTicks = raise.CooldownTicks,
                     ManaCost = raise.ManaCost,
                     ManaDrain = raise.ManaDrain,
@@ -224,6 +228,11 @@ namespace Pit.Authoring
 
         private EffectDefinition ToDefinition(EffectAsset asset)
         {
+            if (asset.Mark != null && asset.MarkClip.Frames.Length > 0)
+            {
+                throw new ArgumentException($"Effect '{asset.name}' has both a Mark and a MarkClip: one sign stands over a head.", nameof(asset));
+            }
+
             return new EffectDefinition
             {
                 Key = asset.name,
@@ -234,6 +243,7 @@ namespace Pit.Authoring
                 HitIntervalTicks = asset.HitIntervalTicks,
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
                 IsTaunt = asset.IsTaunt,
+                IsStun = asset.IsStun,
             };
         }
 
@@ -277,6 +287,7 @@ namespace Pit.Authoring
                 GoldMax = asset.GoldMax,
                 LootTable = asset.LootTable != null ? asset.LootTable.name : null,
                 AggroRange = asset.AggroRange,
+                IsControlImmune = asset.IsControlImmune,
             };
         }
 

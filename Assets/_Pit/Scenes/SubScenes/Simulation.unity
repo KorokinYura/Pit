@@ -173,6 +173,7 @@ MonoBehaviour:
   DefaultManaThresholdPercent: 30
   MaxActiveQuests: 5
   RejoinDelayTicks: 0
+  RiseTicks: 10
   HandOverDistance: 2
   GroundItemDespawnTicks: 600
   LootSafeRadius: 5
@@ -193,6 +194,8 @@ MonoBehaviour:
   RetargetDistance: 0.5
   YieldDistance: 0.1
   SensorMargin: 1
+  PushSpeed: 8
+  ChargeStopDistance: 0.4
   FormationGap: 0.2
   MaxSearchNodes: 8000
   StuckDistance: 0.05

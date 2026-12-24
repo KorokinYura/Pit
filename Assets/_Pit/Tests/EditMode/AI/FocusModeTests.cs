@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -210,6 +211,39 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, member, target), Is.LessThanOrEqualTo(0.5f), "the member beside the same enemy");
             Assert.That(sim.SkillsSwung(member, 30), Does.Contain(new ContentId("slash")));
             Assert.That(sim.EntityManager.GetComponentData<Health>(nearMember).Current, Is.EqualTo(100_000), "nobody's target");
+        }
+
+        /// <summary>
+        /// The enemy that attacks the leader stands beyond the leader's search distance, within reach of its looped skill alone,
+        /// and another one near. A stun changes neither the leader's target nor the group's.
+        /// </summary>
+        [Test]
+        public void Focus_LeaderHoldsBack_Stunned_TargetStays()
+        {
+            var content = new StunContent().Add(new TestContent().Create());
+            content.Skills.Find(skill => skill.Key == "whirlwind").Range = 5f;
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 100_000;
+            using var sim = FocusWorld(content);
+            var (leader, member) = Pair(sim, "arena");
+            sim.PutOnBar(leader, 1, "whirlwind", isLooped: true);
+            sim.SetBasicAttackUse(leader, true);
+            sim.SetSearchRadius(leader, 3f);
+            sim.Teleport(leader, new float2(1.5f, 1.5f));
+            sim.Teleport(member, new float2(6.5f, 1.5f));
+            // 4.4 from the leader's edge.
+            var attacker = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            sim.EntityManager.SetComponentData(attacker, new EnemyTarget { Value = leader });
+            // 2.4 from the leader's edge, farther than its basic attack reaches.
+            sim.SpawnEnemy("rat", "arena", new float2(4.5f, 1.5f));
+            sim.LandEffect(leader, StunContent.Stunned);
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(leader), Is.False, "precondition: it stands, the attacker in reach");
+            Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, attacker)), "precondition: the group's target");
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Stunned>(leader), Is.True, "precondition");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(leader), Is.False, "it means to go to nobody else");
+            Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, attacker)), "the group's target stays");
         }
 
         private float EdgeDistance(SimTestWorld sim, Entity unit, Entity other)

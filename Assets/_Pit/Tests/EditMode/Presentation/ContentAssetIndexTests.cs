@@ -381,6 +381,27 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>As a tick's clip.</summary>
+        [Test]
+        public void EffectMarkClip_HalfFilled_NoneWithOneWarning_EmptySilent()
+        {
+            var broken = Create<EffectAsset>("dazed");
+            broken.MarkClip = new SpriteClip { Frames = new Sprite[] { null! } };
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(broken);
+            catalog.Assets.Add(Create<EffectAsset>("rage"));
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.EffectMarkClip(new ContentId("rage")), Is.Null);
+            Assert.That(index.EffectMarkClip(new ContentId("no_such_effect")), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("'dazed'.*MarkClip"));
+            Assert.That(index.EffectMarkClip(new ContentId("dazed")), Is.Null);
+            Assert.That(index.EffectMarkClip(new ContentId("dazed")), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+        }
+
         /// <summary>A half-filled clip is a mistake to be told of; an effect without one, or an unknown id, is not.</summary>
         [Test]
         public void TickClip_HalfFilled_NoneWithOneWarning_EmptySilent()

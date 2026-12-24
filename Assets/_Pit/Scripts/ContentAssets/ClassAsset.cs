@@ -14,7 +14,7 @@ namespace Pit.ContentAssets
         public Sprite? Icon;
         [Tooltip("Self-sufficient solo; only a starter class can be picked for the first character.")]
         public bool IsStarter;
-        [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double). MaxMana can't be negative. HpRegen and ManaRegen stay 0: a regeneration comes from the config's share of the maximum. ShotRange and DamageDealt stay 0: they come from modifiers.")]
+        [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double). MaxMana can't be negative. HpRegen and ManaRegen stay 0: a regeneration comes from the config's share of the maximum. ShotRange and DamageDealt stay 0: they come from modifiers. Resistance is percent; with the growth and the modifiers it counts as 0 to 100.")]
         public StatBlock BaseStats = new StatBlock
         {
             AttackSpeed = 100,
