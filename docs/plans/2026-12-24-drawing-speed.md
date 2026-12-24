@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura agreed to the order and to start (2026-12-24). M1 is detailed and next. M2 and M3 are outlines and wait for Plan 06 M8 and Living world M2 to merge: those were under way when this plan was made and change the same files.
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93, not merged yet). M2 and M3 are outlines and wait for Yura's choice of what remains of them (under M2) and for Plan 06 M8 and Living world M2 to merge: those were under way when this plan was made and change the same files.
 
 **Goal:** know how fast the built game is, and make the biggest brawl cheaper to draw before more content is laid on top: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
@@ -41,7 +41,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 | Milestone | Branch | What Yura sees |
 |---|---|---|
 | M1: the built game measured | `drawing-speed-m1-player` | The frame times of the built game (a development build, so a little slower than a release) beside the editor's, and no hitch at the first hits |
-| M2: cheaper drawing | `drawing-speed-m2-draws` | The same picture, the biggest brawl nearer to 12 ms; what glow, particles and weather would cost |
+| M2: cheaper drawing | `drawing-speed-m2-draws` | The same picture, more spare time in the biggest brawl, if Yura keeps these tasks; what glow, particles and weather would cost |
 | M3: fewer path searches | `drawing-speed-m3-paths` | Large fights with archers without spikes. One task, a PR of its own because it changes movement and nothing that is drawn |
 
 ## Review focus
@@ -109,7 +109,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 
 Starts after Plan 06 M8 (it changes `UnitView`, `UnitViews`, `UnitViewFactory`) and Living world M2 (it changes the ground and the grass) are merged. Detailed then, with Task 2's numbers, after asking Yura.
 
-Task 2 met the 12 ms aim in the built game (the brawl's tick frames 7.45 and 7.35 ms on average, 15.79 and 16.03 in the harness; `measurements.md`, the drawing worst case); Yura decides which tasks of M2 and M3 remain.
+**[builder]** The built game meets the 12 ms aim (Task 2; the harness, where the aim was set, still reads about as before; `measurements.md`, the drawing worst case). The main thread limits the frame, and drawing is only a part of its work, so Tasks 4 and 5 are the ones in question. Task 6 is still needed before the effects are built, since only it shows whether they fit. M3 has a reason of its own, the slow ticks. Yura decides what remains; the tasks stay unchanged until then.
 
 Before its first measurement `WallDenseFieldTests` gives its walk orders by tick, not every 120 frames (`OrderFrames`): faster frames now bring more orders per tick, which hides part of a drawing gain.
 
@@ -133,6 +133,7 @@ Before its first measurement `WallDenseFieldTests` gives its walk orders by tick
 - Weather, in the same brawl: heavy rain and a blizzard (the most particles), fog and cloud shadows (layers over the whole screen, so the graphics card's time is measured too), each alone, and the worst pair at night together with the glowing gear. Weather particles live around the camera, so their number depends on the screen and not on the map, and they have a cap of their own: a storm must not take the particles away from the gear, nor the other way round.
 - Night decides how glow is drawn: glowing gear and fireflies must shine through the darkness, while units, numbers and the health bars stay readable. So the probe compares a dark layer with the glow drawn above it with URP's 2D lights, and Yura sees a picture of both.
 - The result: numbers, one recommended way, and the design document updated with what Yura picks. The effects themselves are not built here.
+- If the chosen way changes the render target's format or its anti-aliasing, `HitPipelines` must be recorded again (`docs/architecture/presentation-units-and-world.md`).
 
 ## M3: fewer path searches (outline)
 

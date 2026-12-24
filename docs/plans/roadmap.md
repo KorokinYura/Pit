@@ -29,7 +29,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | 07 — classes | plan written with Yura's answers (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee), M1 detailed, its art on now; no code before 06 and its review fixes are merged |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
-| Drawing speed (with the map tile atlas and the humanoid crowd's draw cost) | **in progress** beside 06 and the living world, in a third clone (Yura, 2026-12-24): `2026-12-24-drawing-speed.md`, 3 milestones: M1 the built game measured and no hitch at the first hits, next; M2 cheaper drawing and M3 fewer path searches, both after Plan 06 M8 and Living world M2 are merged |
+| Drawing speed (with the map tile atlas and the humanoid crowd's draw cost) | **in progress** beside 06 and the living world, in a third clone (Yura, 2026-12-24): `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93, not merged yet); M2 cheaper drawing and M3 fewer path searches wait for Yura's choice of what remains of them, and for Plan 06 M8 and Living world M2 to merge |
 | Second layer | later |
 | Final version (Yura's ideas of 2026-12-07) | ideas, not planned yet |
 
@@ -97,10 +97,10 @@ Found by reviews and deferred, grouped by the review that found it (or, in the f
 
 ### Tech debt from the drawing speed plan
 
-Found by the milestone review of M1 (2026-12-24, `2026-12-24-drawing-speed.md`) and deferred.
+From M1 (2026-12-24, `2026-12-24-drawing-speed.md`): what its milestone review found and deferred, and a proposal that came from its numbers.
 
 - The brawl's "units flash" floor (`WallDenseFieldTests`, `BrawlFewestReacting`) takes the lowest count over all measured frames, so one stall of about 0.3 s turns it red (it happened in two runs on a busy PC). Leave out the frames with more than one tick, or print the worst frame's ticks.
-- Proposed, not decided (Yura): move the rendered frame ceilings to the built game, since the harness's frames are about twice as long (`measurements.md`, the drawing worst case). The cost: a build of a few minutes for each run, Yura's PC, every ceiling set anew, and no comparison with the older entries.
+- **[builder]** Proposed, Yura decides: move the rendered frame ceilings to the built game, since the harness's frames are about twice as long and its brawl is close to its ceiling (`measurements.md`, the drawing worst case). The cost: a build of a few minutes for each run, Yura's PC, every ceiling set anew, and no comparison with the older entries.
 
 ### Tech debt from the Plan 03 review
 
