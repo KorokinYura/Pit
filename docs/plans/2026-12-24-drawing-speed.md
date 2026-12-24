@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is done (2026-12-24, PR #96). M2 (Task 6, the probe) is done (2026-12-24, PR #NN): the planned effects fit into the frame; the numbers and the way to draw each are in `docs/architecture/measurements.md`, "What the planned effects cost". Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt), so the plan is done.
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is done (2026-12-24, PR #96). M2 (Task 6, the probe) is done (2026-12-24, PR #99): the planned effects fit into the frame; the numbers and the way to draw each are in `docs/architecture/measurements.md`, "What the planned effects cost". Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt), so the plan is done.
 
 **Goal:** know how fast the built game is, and keep the biggest brawl fast enough for what comes on top of it: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
