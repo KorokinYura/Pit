@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -46,6 +47,7 @@ namespace Pit.Tests.PlayMode
     {
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
+        private const string PrewarmMarker = "Pit.HitPrewarm.Start";
         private const float LoadSeconds = 10f;
         private const float RecallSeconds = 30f;
         private const float EntrySeconds = 30f;
@@ -70,11 +72,33 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Whether this is a built player (tools/run-player-speed.ps1), whose camera draws to the window in every frame, and
+        /// not play mode in a batchmode editor, where only a test draws.
+        /// </summary>
+        public bool DrawsToWindow => !Application.isEditor;
+
+        /// <summary>
+        /// For a set of frames measured in a player, whose window has one size: ignores the test unless the player was
+        /// started for this size (-screen-width and -screen-height), and fails it when the window came out another.
+        /// </summary>
+        public void RequireWindow(int width, int height)
+        {
+            var commandLine = new CommandLine(Environment.GetCommandLineArgs());
+            if (commandLine.ValueAfter("-screen-width") != Argument(width) || commandLine.ValueAfter("-screen-height") != Argument(height))
+            {
+                Assert.Ignore($"This player was not started for {width}x{height}: run it with tools/run-player-speed.ps1 -Width {width} -Height {height}.");
+            }
+
+            Assert.That((Screen.width, Screen.height), Is.EqualTo((width, height)), "the window has the size it was started for (a window larger than the screen is cut)");
+        }
+
+        /// <summary>
         /// Loads the scenes, or keeps them when an earlier test of the run loaded them: play mode, and so the world, lasts
         /// the whole run.
         /// </summary>
         public IEnumerator Load()
         {
+            using var prewarm = new FirstMarkerRun(PrewarmMarker);
             if (!SceneManager.GetSceneByPath(MainScenePath).isLoaded)
             {
                 yield return SceneManager.LoadSceneAsync(MainScenePath, LoadSceneMode.Additive);
@@ -98,6 +122,10 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(simConfig.IsEmpty, Is.False, $"the simulation subscene was not loaded within {LoadSeconds} s");
             Assert.That(_scope, Is.Not.Null, $"the DevTools scope was not built within {LoadSeconds} s");
+            if (prewarm.Ms is { } ms)
+            {
+                TestContext.WriteLine($"[Perf] {PrewarmMarker} {ms:F2} ms, once, while the scenes loaded");
+            }
         }
 
         /// <summary>
@@ -468,6 +496,11 @@ namespace Pit.Tests.PlayMode
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllBytes(path, image.EncodeToPNG());
             return path;
+        }
+
+        private string Argument(int value)
+        {
+            return value.ToString(CultureInfo.InvariantCulture);
         }
 
         private DevToolsLifetimeScope? FindScope()

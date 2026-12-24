@@ -375,7 +375,6 @@ namespace Pit.Tests.PlayMode
             var projectiles = container.Resolve<ProjectileViews>();
             int fewestArrows = int.MaxValue;
             LaunchArrows(entityManager, ref random);
-            var renderMs = frames.RenderMs;
             var reactions = container.Resolve<HitReactions>();
             var effects = container.Resolve<HitEffects>();
             int fewestReacting = int.MaxValue;
@@ -440,7 +439,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; at least {fewestArrows} arrows in the air; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; at least {fewestArrows} arrows in the air; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
             if (isAtBorder)
             {
@@ -450,6 +449,7 @@ namespace Pit.Tests.PlayMode
             if (isBrawl)
             {
                 TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame");
+                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units: {frames.LargestTickMarkers()}");
             }
 
             if (hasSigns)
@@ -508,8 +508,13 @@ namespace Pit.Tests.PlayMode
             string PartsOf(List<int> measured)
             {
                 var markers = new[] { "Pit.UnitViews.Sync", "Pit.ProjectileViews.Sync", "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
-                var times = markers.Select(name => $"{name} {measured.Average(i => frames.MarkerMsAt(i, name)):F3} ms (worst {measured.Max(i => frames.MarkerMsAt(i, name)):F3})");
-                return $"{string.Join(", ", times)}, the camera render {measured.Average(i => frames.RenderMs[i]):F2} ms (worst {measured.Max(i => frames.RenderMs[i]):F2})";
+                var times = markers.Select(name =>
+                {
+                    var readings = new MarkerReadings(measured.Select(i => (double?)frames.MarkerMsAt(i, name)));
+                    return $"{name} {readings.Average:F3} ms (worst {readings.Worst:F3}){readings.Note}";
+                });
+                var render = new MarkerReadings(measured.Select(i => (double?)frames.RenderMs[i]));
+                return $"{string.Join(", ", times)}, the camera render {render.Average:F2} ms (worst {render.Worst:F2}){render.Note}";
             }
         }
 
@@ -724,7 +729,7 @@ namespace Pit.Tests.PlayMode
             layouts = labels.Layouts - layouts;
             int names = labels.Count;
             int left = _dropped.Count(entityManager.Exists);
-            TestContext.WriteLine($"[Perf] the same screen at {_width}x{_height} pixels with the details on (left Alt held), {dropped} items dropped on it: {names} names and {bars} health bars of {views} views ({barsBefore} without Alt); the frame that shows them {first.FrameMs[0]:F2} ms, the next one, the first to render them, {first.FrameMs[1]:F2} ms (camera render {first.RenderMs[1]:F2} ms); {first.FrameSplit("the frame that shows them", 0)}; then held, {held.FrameMs.Count} frames with {layouts} layouts of the names ({left} of the items still on the ground): {held.TickSplit()}; of it the camera render {held.RenderMs.Average():F2} ms (average), worst {held.RenderMs.Max():F2} ms; {held.Counters()}");
+            TestContext.WriteLine($"[Perf] the same screen at {_width}x{_height} pixels with the details on (left Alt held), {dropped} items dropped on it: {names} names and {bars} health bars of {views} views ({barsBefore} without Alt); the frame that shows them {first.FrameMs[0]:F2} ms, the next one, the first to render them, {first.FrameMs[1]:F2} ms (camera render {first.RenderMs[1]:F2} ms); {first.FrameSplit("the frame that shows them", 0)}; then held, {held.FrameMs.Count} frames with {layouts} layouts of the names ({left} of the items still on the ground): {held.TickSplit()}; of it the camera render {held.RenderReadings.Average:F2} ms (average), worst {held.RenderReadings.Worst:F2} ms{held.RenderReadings.Note}; {held.Counters()}");
             Assert.That(bars, Is.EqualTo(views), "every view shows its health bar");
             Assert.That(names, Is.EqualTo(mostNames), "every name allowed is still shown");
 

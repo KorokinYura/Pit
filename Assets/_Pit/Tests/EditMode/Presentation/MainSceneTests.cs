@@ -19,6 +19,7 @@ using UnityEditor.U2D;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 using UnityEngine.U2D;
@@ -31,6 +32,8 @@ namespace Pit.Tests.Presentation
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
         private const string ArtFolder = "Assets/_Pit/Art/Placeholders/";
+        // The stress case of the numbers' speed test (HitNumbers_150Active).
+        private const int MostNumbersAtOnce = 150;
 
         [Test]
         public void MainScene_PresentationWired()
@@ -358,6 +361,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.NumberSeconds, Is.GreaterThan(0f));
             Assert.That(config.NumberHoldShare, Is.GreaterThan(0f).And.LessThan(1f), "a number is undimmed for a while, then fades");
+            Assert.That(config.HitNumberPrewarm, Is.GreaterThanOrEqualTo(MostNumbersAtOnce), "enough for the stress case");
         }
 
         /// <summary>The shipped flash and recoil of one who is hit: short, dying away, each kind in a color of its own.</summary>
@@ -391,6 +395,23 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HitEffectOrder + 2, Is.LessThan(0), "the stars, the topmost, too are below the health bars");
             Assert.That(config.HitHeightShare, Is.GreaterThan(0f).And.LessThan(1f), "on the body");
             Assert.That(config.HitDebrisMax, Is.GreaterThan(0).And.LessThan(config.HitEffectMax), "the trails and stars are the last to go missing");
+            Assert.That(config.HitEffectPrewarm, Is.InRange(1, config.HitEffectMax), "no more are ever drawn");
+        }
+
+        /// <summary>
+        /// The recorded states are of the two shaders the first hits bring, and of the graphics the game is built for. That they
+        /// are the ones it draws with shows only in a player (docs/architecture/presentation-units-and-world.md).
+        /// </summary>
+        [Test]
+        public void HitPipelines_AreOfTheNumbersAndTheFlash()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.HitPipelines, Is.SameAs(AssetDatabase.LoadAssetAtPath<GraphicsStateCollection>(PresentationRig.HitPipelinesPath)));
+            var variants = new List<GraphicsStateCollection.ShaderVariant>();
+            config.HitPipelines.GetVariants(variants);
+            Assert.That(variants.Select(variant => variant.shader), Is.EquivalentTo(new[] { config.NumberShader, config.FlashShader }));
+            Assert.That(config.HitPipelines.totalGraphicsStateCount, Is.EqualTo(2));
+            Assert.That(config.HitPipelines.graphicsDeviceType, Is.EqualTo(GraphicsDeviceType.Direct3D12));
         }
 
         /// <summary>
