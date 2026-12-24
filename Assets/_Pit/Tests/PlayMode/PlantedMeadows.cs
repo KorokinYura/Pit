@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// A meadow larger than any of the field's, with a waist-high patch, twice on the map the game draws, on the left and on the right of a
+    /// A meadow larger than any of the field's, with a waist-high patch, twice on the map the game draws, above and on the right of a
     /// cell: at MaxZoom on a 16:9 screen more grass than the field shows anywhere. They take the map's decor there and are drawn by the
     /// game's own strips together with the map's meadows, so the game presses all of them (<see cref="GrassPress"/>). While they are
     /// hidden the game knows of no meadow and presses nothing. <see cref="Dispose"/> gives everything back.
@@ -22,8 +22,8 @@ namespace Pit.Tests.PlayMode
         private const int EnoughSyncs = 1000;
 
         private readonly int2 _half = new int2(12, 11);
-        // Straight along the screen, a gap of some cells between the two.
-        private readonly int2[] _middles = { new int2(-10, 10), new int2(10, -10) };
+        // One up the screen and a little to the left, where the brawl's places are dry: on their left lies the field's far pond. One on the right.
+        private readonly int2[] _middles = { new int2(8, 13), new int2(10, -10) };
         private readonly LocationMap _map;
         private readonly MeadowStrips _strips;
         // The tiles of the map's own meadows as painted, and of all: drawing takes them off the map every time.

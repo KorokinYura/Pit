@@ -541,6 +541,32 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The bridge's deck and the lily pads leave Decor for the ground, the rails stay; the prefab keeps what is painted.</summary>
+        [Test]
+        public void DrawnMap_WhatLiesFlatIsOnTheGround()
+        {
+            SendAndWatch("a", "field");
+
+            Draw();
+
+            var painted = Asset("field").Map!.Decor;
+            var drawn = _map.Instance!;
+            var flats = drawn.transform.Find("Flats");
+            Assert.That(flats != null, Is.True, "the flats are drawn");
+            int count = 0;
+            foreach (var cell in painted.cellBounds.allPositionsWithin)
+            {
+                if (painted.GetTile(cell) is MapTile tile && tile.Flat != null)
+                {
+                    count++;
+                    Assert.That(flats!.GetComponent<Tilemap>().GetSprite(cell), Is.SameAs(tile.Flat), $"{tile.name} at {cell}");
+                    Assert.That(drawn.Decor.GetTile(cell), Is.SameAs(tile.sprite == tile.Flat ? null : tile), $"{tile.name} at {cell}: only a rail stands");
+                }
+            }
+
+            Assert.That(count, Is.GreaterThan(22), "precondition: the bridge and lily pads");
+        }
+
         /// <summary>
         /// The ground past the map is on the drawn Ground when it blends: one blend runs over the map's last row and the strip's
         /// first, so there is no seam along the map's edge.

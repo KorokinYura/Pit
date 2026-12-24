@@ -361,7 +361,7 @@ namespace Pit.Tests.Support
         public MapView CreateMapView(SimTestWorld sim, WatchedLocation watched, PropIndex props, ContentAssetIndex? assets = null)
         {
             var surroundings = new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config));
-            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundTiles(), new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), Meadows, Waters, props, Wind);
+            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundTiles(), new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), new FlatDecor(Config, Destroyer), Meadows, Waters, props, Wind);
         }
 
         /// <summary>

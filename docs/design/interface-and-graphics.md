@@ -112,16 +112,17 @@ Decided on interactive mocks (`docs/plans/2026-12-22-living-world.md`, M2). Only
 
 ## Water **[Yura, 2026-12-22]**
 
-The surface is drawn (Living world M3); no map has water yet. Decided on the same mock as the wind. This is about the drawing only: no path, speed, range, sight or roll depends on how the water looks. What deep and shallow water do in the game: see world, Water.
+Built (Living world M3): the field's two ponds and its stream, the village's pond. Decided on the same mock as the wind. This is about the drawing only: no path, speed, range, sight or roll depends on how the water looks. What deep and shallow water do in the game: see world, Water.
 
 - Moving ripples and glints, foam along the shore, now and then the rings of a fish (only a look). **[Yura]** **[builder]** The rings come on deep water only, off the shore (`WaterRings`). It all moves by whole art pixels, as in the wind.
 - **[builder]** It runs on real time, so it also moves while the game is paused and never races in a fast one, as the wind. The ripples run slowly in a calm (`WaterCalmSpeed`) and faster the harder the wind blows (`WaterWindSpeed`; both in `PresentationConfig`).
-- Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own (`WaterLook`): one marsh green, for the field's ponds, one bluer, for a stream and the village's pond. Two that touch meet in a hard line, so no map has that.
+- Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own (`WaterLook`): one marsh green, for the field's ponds, one bluer, for the stream and the village's pond. Two that touch meet in a hard line, so no map has that.
 - **[builder]** The far shore shows a low bank of earth (`BankHeight`), the near one hides its own; the ground around is trodden and wet. Through the shallows the stony bed shows.
+
+- Reeds that sway in the same wind, and lily pads. **[Yura]** **[builder]** The reeds stand among the units, so whoever is behind them is partly hidden: on the shore farther from the viewer, where they would hide who stands on it, there are few, in short clumps. Lily pads, the deck of the bridge and the jetty's planks lie flat over the water, under everything that stands or lies there; the bridge's rails stand, and hide whoever is behind them.
 
 ### Planned: water **[Yura, 2026-12-22]**
 
-- Ponds, a stream with a bridge and fords on the maps (what can be walked: see world, Water), reeds that sway in the same wind, lily pads. **[Yura]** **[builder]** The field's ponds are marsh green, the stream and the village's pond are bluer.
 - Whoever walks through the shallows splashes. **[Yura, 2026-12-24]** **[builder]** Whoever wades has its feet under water with a ring around them and no shadow; loot and bodies lie there as on the ground.
 
 ## The crit's shake

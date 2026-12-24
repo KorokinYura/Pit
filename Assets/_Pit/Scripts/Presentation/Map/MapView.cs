@@ -18,7 +18,8 @@ namespace Pit.Presentation.Map
     /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
     /// tiles (those with a blend set, see maps.md) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
     /// Its Walls and Decor are drawn with the <see cref="Wind"/>'s material, so their plants sway; Decor's short tufts of grass are
-    /// drawn together, in one mesh (<see cref="TuftMesh"/>), its tall grass and wheat in strips (<see cref="MeadowStrips"/>). Its waters are
+    /// drawn together, in one mesh (<see cref="TuftMesh"/>), its tall grass and wheat in strips (<see cref="MeadowStrips"/>), and what
+    /// lies flat, a bridge's deck or lily pads, on the ground (<see cref="FlatDecor"/>). Its waters are
     /// taken off its Ground and drawn as one mesh each (<see cref="WaterSurface"/>).
     /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
@@ -32,13 +33,14 @@ namespace Pit.Presentation.Map
         private readonly GroundTiles _ground;
         private readonly GroundBlend _blend;
         private readonly TuftMesh _tufts;
+        private readonly FlatDecor _flats;
         private readonly MeadowStrips _meadows;
         private readonly WaterSurface _waters;
         private readonly PropIndex _props;
         private readonly Wind _wind;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundTiles ground, GroundBlend blend, TuftMesh tufts, MeadowStrips meadows, WaterSurface waters, PropIndex props, Wind wind)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundTiles ground, GroundBlend blend, TuftMesh tufts, FlatDecor flats, MeadowStrips meadows, WaterSurface waters, PropIndex props, Wind wind)
         {
             _watched = watched;
             _scene = scene;
@@ -48,6 +50,7 @@ namespace Pit.Presentation.Map
             _ground = ground;
             _blend = blend;
             _tufts = tufts;
+            _flats = flats;
             _meadows = meadows;
             _waters = waters;
             _props = props;
@@ -79,8 +82,9 @@ namespace Pit.Presentation.Map
                 HideZones(Instance);
                 Sway(Instance.Walls);
                 Sway(Instance.Decor);
-                // Before the surroundings: the tufts lie under the shade past the outline, which darkens them already, so they must not get Decor's tint too.
+                // Before the surroundings: the tufts and what lies flat are under the shade past the outline, which darkens them already, so they must not get Decor's tint too.
                 _tufts.Draw(Instance);
+                _flats.Draw(Instance);
                 // Before the blend, so the ground past the map blends into the map's.
                 _surroundings.Draw(Instance, asset);
                 // After the surroundings, whose tint on Decor the clumps take over; before the blend, which blends the soil of what is sown.
@@ -134,6 +138,7 @@ namespace Pit.Presentation.Map
             _surroundings.Clear();
             _blend.Clear();
             _tufts.Clear();
+            _flats.Clear();
             _meadows.Clear();
             _waters.Clear();
             _props.Clear();

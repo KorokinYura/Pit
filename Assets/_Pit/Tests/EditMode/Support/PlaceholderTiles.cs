@@ -12,6 +12,7 @@ namespace Pit.Tests.Support
         public const string Folder = "Assets/_Pit/Art/Placeholders/Tiles/";
         /// <summary>The waist-high one of <see cref="Meadow"/>.</summary>
         public const string HighMeadow = "meadow_grass_high_tile";
+        public const string Road = "road_tile";
         // The short tufts of grass (Living world Task 4) cover this share of a map's walkable plain grass.
         public const float LeastTuftShare = 0.12f;
         public const float MostTuftShare = 0.2f;
@@ -37,6 +38,7 @@ namespace Pit.Tests.Support
         {
             "bush_tile", "stone_tile", "pebbles_tile", "flowers_red_tile", "flowers_yellow_tile", "tall_grass_tile", "mushrooms_tile",
             "fern_tile", "branch_tile", "grass_tuft_a_tile", "grass_tuft_b_tile", "grass_tuft_c_tile",
+            "reeds_a_tile", "reeds_b_tile", "reeds_c_tile",
         };
 
         /// <summary>The plain grass: the only ground the short tufts stand on.</summary>
@@ -58,6 +60,18 @@ namespace Pit.Tests.Support
             "water_lake_deep_tile", "water_lake_shallow_tile", "water_lake_covered_tile",
         };
 
+        /// <summary>What grows in deep water, along its shores.</summary>
+        public IReadOnlyList<string> Reeds { get; } = new[] { "reeds_a_tile", "reeds_b_tile", "reeds_c_tile" };
+
+        /// <summary>Lily pads, lying flat on a pond.</summary>
+        public IReadOnlyList<string> Lilies { get; } = new[] { "lily_pads_a_tile", "lily_pads_b_tile", "lily_pads_c_tile", "lily_pads_d_tile" };
+
+        /// <summary>The bridge's pieces, one a cell: the deck, and on the cells beside it a sliver of the deck with a rail.</summary>
+        public IReadOnlyList<string> Bridge { get; } = Enumerable.Range(0, 22).Select(piece => $"bridge_{piece:00}_tile").ToArray();
+
+        /// <summary>The jetty's pieces, one a cell; the village's alone.</summary>
+        public IReadOnlyList<string> Jetty { get; } = Enumerable.Range(0, 4).Select(piece => $"jetty_{piece:00}_tile").ToArray();
+
         /// <summary>The bare ground: a short tuft stands neither on it nor on a cell beside it, where its blend may reach.</summary>
         public IReadOnlyList<string> BareGround { get; } = new[] { "road_tile", "dirt_tile", "worn_grass_tile", "cobble_tile" };
 
@@ -72,7 +86,7 @@ namespace Pit.Tests.Support
         {
             "tree_tile", "pine_tile", "birch_tile", "dead_tree_tile", "young_tree_tile", "young_birch_tile", "young_pine_tile",
             "bush_tile", "fern_tile", "tall_grass_tile", "flowers_red_tile", "flowers_yellow_tile", "grass_tuft_a_tile",
-            "grass_tuft_b_tile", "grass_tuft_c_tile",
+            "grass_tuft_b_tile", "grass_tuft_c_tile", "reeds_a_tile", "reeds_b_tile", "reeds_c_tile",
         };
 
         /// <summary>The tiles of the indoors (the cellar): every other placeholder is of the outdoors (the field and the hub's village).</summary>
@@ -94,6 +108,12 @@ namespace Pit.Tests.Support
         public bool IsMeadow(TileBase? tile)
         {
             return tile != null && Meadow.Contains(tile.name);
+        }
+
+        /// <summary>Whether a painted ground is a road, the water a bridge carries it over among it; none is not.</summary>
+        public bool IsRoad(TileBase? ground)
+        {
+            return ground is MapTile { Water: WaterDepth.Covered } || (ground != null && ground.name == Road);
         }
 
         /// <summary>

@@ -26,7 +26,6 @@ namespace Pit.Tests.Content
         private const string VillagePalettePath = "Assets/_Pit/Art/Palettes/Village.prefab";
         private const int LeastWalkSpots = 40;
         private const int ZoneTileCount = 16;
-        private const string RoadTile = "road_tile";
         private const string GardenTile = "garden_row_tile";
         private const string WheatTile = "wheat_tile";
         private const string FlowerBedTile = "flower_bed_tile";
@@ -41,8 +40,6 @@ namespace Pit.Tests.Content
         /// <summary>The order the scene's wall tilemap sorted its tiles in before the maps became prefabs.</summary>
         private const TilemapRenderer.SortOrder WallSortOrder = TilemapRenderer.SortOrder.BottomLeft;
 
-        // The reeds are drawn; the maps get their tiles with the water (Living world M3, Task 4), and then PlantTiles has them.
-        private readonly string[] _reedMasks = { "reeds_a_sway", "reeds_b_sway", "reeds_c_sway" };
         private readonly PlaceholderTiles _placeholders = new PlaceholderTiles();
 
         [Test]
@@ -105,7 +102,7 @@ namespace Pit.Tests.Content
             }
 
             var placeholders = new List<TileBase>();
-            foreach (var name in _placeholders.All().Select(tile => tile.Name).Concat(_placeholders.Water))
+            foreach (var name in _placeholders.All().Select(tile => tile.Name).Concat(_placeholders.Water).Concat(_placeholders.Lilies).Concat(_placeholders.Bridge))
             {
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
@@ -292,7 +289,7 @@ namespace Pit.Tests.Content
                     continue;
                 }
 
-                foreach (var sprite in tile.Blend.Append(tile.sprite).Append(tile.HoverSprite).Where(sprite => sprite != null))
+                foreach (var sprite in tile.Blend.Append(tile.sprite).Append(tile.HoverSprite).Append(tile.Flat).Where(sprite => sprite != null))
                 {
                     checkedSprites++;
                     Assert.That(SecondaryTexturesOf(sprite!), Is.Empty, $"{tile.name}: {sprite!.name}");
@@ -307,7 +304,7 @@ namespace Pit.Tests.Content
         public void SwayMasks_AreImportedAsData()
         {
             var masks = Directory.GetFiles(ArtFolder, "*_sway.png", SearchOption.AllDirectories).Select(path => path.Replace('\\', '/')).ToList();
-            Assert.That(masks.Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(PlantTiles().Select(tile => tile.sprite.texture.name + "_sway").Concat(_reedMasks)));
+            Assert.That(masks.Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(PlantTiles().Select(tile => tile.sprite.texture.name + "_sway")));
             foreach (var path in masks)
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -429,7 +426,7 @@ namespace Pit.Tests.Content
                     int walkable = 0;
                     foreach (var cell in painted)
                     {
-                        if (cell.Value == tile && map.Ground.HasTile(cell.Key) && !map.Walls.HasTile(cell.Key))
+                        if (cell.Value == tile && IsWalkable(map, cell.Key))
                         {
                             walkable++;
                         }
@@ -525,7 +522,7 @@ namespace Pit.Tests.Content
                     cutCells++;
                     var decor = map.Decor.GetTile(painted);
                     bool isOpen = ways.Exists(place => Covers(cell, place, config)) || (decor != null && decor.name == GardenTile);
-                    Assert.That(map.Walls.HasTile(painted) || isOpen, Is.True, $"{location.name}: {cell} lies past the outline and is walkable");
+                    Assert.That(!IsWalkable(map, painted) || isOpen, Is.True, $"{location.name}: {cell} lies past the outline and is walkable");
                 }
             }
 
@@ -559,7 +556,7 @@ namespace Pit.Tests.Content
                 var road = new bool[size.x * size.y];
                 foreach (var painted in ground)
                 {
-                    road[painted.Key.y * size.x + painted.Key.x] = painted.Value.name == RoadTile && !map.Walls.HasTile(painted.Key);
+                    road[painted.Key.y * size.x + painted.Key.x] = _placeholders.IsRoad(painted.Value) && !map.Walls.HasTile(painted.Key);
                 }
 
                 var entry = (int2)math.floor(location.EntryPosition);
@@ -883,10 +880,10 @@ namespace Pit.Tests.Content
 
             Assert.That(waters.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Water));
             foreach (var tile in waters)
-                Assert.That(tile.Blend, Is.Empty, $"{tile.name}: a water never blends");
             {
                 Assert.That(tile.Layer, Is.EqualTo(MapLayer.Ground), tile.name);
                 Assert.That(tile.WaterLook != null, Is.True, $"{tile.name}: a look");
+                Assert.That(tile.Blend, Is.Empty, $"{tile.name}: a water never blends");
                 Assert.That(tile.Under != null, Is.True, $"{tile.name}: what lies under it");
                 Assert.That(tile.Under!.Layer, Is.EqualTo(MapLayer.Ground), tile.name);
                 Assert.That(tile.Under.Blend, Is.Empty, $"{tile.name}: Under does not blend");
@@ -900,6 +897,37 @@ namespace Pit.Tests.Content
                 Assert.That(tones, Has.Length.EqualTo(WaterLook.ToneCount), look.Key.name);
                 Assert.That(tones.Select(tone => tone.grayscale), Is.Ordered, $"{look.Key.name}: the darkest first");
             }
+        }
+
+        /// <summary>
+        /// What lies flat in play is decor whose Flat is what painting shows too, but for the cells beside the bridge, whose sprite is
+        /// the rail that stands there. Each piece is a cell's own.
+        /// </summary>
+        [Test]
+        public void FlatTiles_ShownAsPainted_ButTheRails()
+        {
+            var flats = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.Flat != null)
+                .ToList();
+
+            Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty)));
+            Assert.That(flats.Select(tile => tile.Flat), Is.Unique);
+            foreach (var tile in flats)
+            {
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Decor), tile.name);
+                Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), tile.name);
+                Assert.That(tile.transform, Is.EqualTo(Matrix4x4.identity), tile.name);
+                Assert.That(tile.Flat!.pixelsPerUnit, Is.EqualTo(64f), tile.name);
+                Assert.That(tile.Flat.texture.filterMode, Is.EqualTo(FilterMode.Point), tile.name);
+                Assert.That(tile.sprite, Is.Not.Null, $"{tile.name}: what painting shows");
+            }
+
+            var rails = flats.Where(tile => tile.sprite != tile.Flat).ToList();
+            Assert.That(rails.Select(tile => tile.sprite.name), Has.All.StartsWith("bridge_rail_"));
+            Assert.That(rails, Has.Count.EqualTo(8), "four on each side of the bridge");
+            var village = AssetDatabase.LoadAssetAtPath<GameObject>(VillagePalettePath).GetComponentsInChildren<Tilemap>().SelectMany(tilemap => PaintedTiles(tilemap).Values);
+            Assert.That(village.Select(tile => tile.name), Is.SupersetOf(_placeholders.Jetty), "the jetty is on the village's palette");
         }
 
         /// <summary>A meadow frays onto every grass and onto nothing bare, so every ground says which it is.</summary>
@@ -967,6 +995,12 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(buildings, Is.EqualTo(13), "the five with a window, four houses, the barn, two sheds and the mill");
+        }
+
+        /// <summary>Ground that neither a wall nor deep water blocks.</summary>
+        private bool IsWalkable(LocationMap map, Vector3Int cell)
+        {
+            return map.Ground.GetTile(cell) is MapTile { Water: not WaterDepth.Deep } && !map.Walls.HasTile(cell);
         }
 
         private void AssertBuilding(Dictionary<Vector3Int, MapTile> painted, List<Vector3Int> group)

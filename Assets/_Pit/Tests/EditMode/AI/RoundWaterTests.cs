@@ -22,9 +22,9 @@ namespace Pit.Tests.AI
     {
         private const string Field = "field";
         private const float AggroRange = 5f;
-        private const int WaterChaseTicks = 120;
+        private const int WaterChaseTicks = 200;
         /// <summary>Longer than the way round, and than a chase.</summary>
-        private const int LongEnough = 200;
+        private const int LongEnough = 300;
         private const float ReturnHomeDistance = 0.2f;
         private static readonly float2 Home = new float2(10.5f, 10.5f);
         /// <summary>On the left bank, 4.4 tiles from the rat, edge to edge.</summary>

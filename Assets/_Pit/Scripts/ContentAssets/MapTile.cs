@@ -13,6 +13,8 @@ namespace Pit.ContentAssets
     /// Decor and draws the clumps (MeadowStrips), what is sown on its <see cref="Soil"/>, put on Ground. The bake never reads these fields.
     /// A ground tile with a <see cref="Water"/> depth is water; the bake blocks the deep cells. Its sprite is only for painting: the
     /// drawn map puts <see cref="Under"/> in its cells and draws the water as its <see cref="WaterLook"/> says (WaterSurface).
+    /// A Decor tile with a <see cref="Flat"/> has something lying on the ground: a cell of a bridge's deck or of a jetty, lily pads. The drawn
+    /// map puts it under all that stands (FlatDecor); the tile's own sprite stays on Decor only when it is another one, a rail.
     /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
     /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
     /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
@@ -53,6 +55,9 @@ namespace Pit.ContentAssets
 
         [Tooltip("A short tuft of grass (a Decor tile): a map holds thousands, so play draws them together, flat on the ground under everything that stands there. Its sprite must be its whole texture, with a sway mask.")]
         public bool IsTuft;
+
+        [Tooltip("What lies flat in this cell (a Decor tile): a piece of a bridge's deck or of a jetty, lily pads. Play draws it over the water and under everything that stands or lies on the ground. The tile's sprite is only for painting when it is the same one; a different one (a rail) stands on Decor as any other.")]
+        public Sprite? Flat;
 
         [Tooltip("Tall grass or wheat (a Decor tile): play fills the whole cell with these clumps instead of drawing the tile's sprite, which is only for painting (MeadowStrips). Every clump of every tile is cut from one texture, its pivot in the middle of its lowest row; the more there are, the less they repeat.")]
         public Sprite[] Clumps = Array.Empty<Sprite>();

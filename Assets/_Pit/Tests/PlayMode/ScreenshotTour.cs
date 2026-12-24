@@ -1632,6 +1632,57 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The field's waters, without the canvas: the hero on the bridge, then in a ford with enemies around it, an enemy on a pond's far
+        /// shore behind reeds, and the pond by the road. Staged as <see cref="Areas"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Waters()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            var bridge = MiddleOf(CellsOf(tile => tile.Water == WaterDepth.Covered));
+            yield return StageFight(hero, grid => grid.ToWorld((int2)bridge));
+            yield return LookAt(zoom, bridge);
+            Shoot("98-bridge");
+
+            var ford = MiddleOf(CellsOf(tile => tile.Water == WaterDepth.Shallow).Where(cell => cell.x > bridge.x).ToList());
+            var origin = _game.Container.Resolve<WatchedLocation>().Origin;
+            _game.Stand(hero, origin + ford);
+            SpawnEnemies(hero, new[] { (KindOf("rat"), OnScreen(1f, 0f)), (KindOf("rat"), OnScreen(-1f, 0.2f)) });
+            yield return _game.NextTick();
+            yield return LookAt(zoom, ford);
+            Shoot("99-ford");
+
+            var pond = CellsOf(tile => tile.Water == WaterDepth.Deep && tile.WaterLook!.name == "marsh");
+            var behind = BehindReeds(pond);
+            _game.Stand(hero, origin + behind);
+            SpawnEnemies(hero, new[] { (KindOf("rat"), OnScreen(0.6f, 0f)) });
+            yield return _game.NextTick();
+            yield return LookAt(zoom, behind);
+            Shoot("100-behind-reeds");
+
+            // Of the two the one by the road.
+            yield return LookAt(zoom, MiddleOf(pond.Where(cell => cell.x > cell.y).ToList()));
+            Shoot("101-pond");
+        }
+
+        /// <summary>A walker of the village at the end of the jetty, without the canvas.</summary>
+        [UnityTest]
+        public IEnumerator Jetty()
+        {
+            yield return StartInVillage();
+            HideCanvas();
+            var planks = CellsOf(tile => tile.Water == WaterDepth.Covered);
+            var hub = _game.Container.Resolve<HubWalkers>();
+            int spot = Enumerable.Range(0, hub.Spots.Count).First(index => planks.Contains(hub.Spots.CellOf(index)));
+            yield return PutAt(hub.Walkers[0], spot);
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, hub.Walkers[0].Position);
+            AssertStandsAt(hub.Walkers[0], spot);
+            Shoot("102-jetty");
+        }
+
+        /// <summary>
         /// Aiming in the field's highest tall grass: the shot that bursts of <see cref="AimCircle"/>, then the way the hero walks
         /// with the ring at its goal. The lines are whole and the grass stands beside them. Staged as <see cref="Areas"/>.
         /// </summary>
@@ -2861,6 +2912,12 @@ namespace Pit.Tests.PlayMode
             return query.GetSingleton<ContentDatabase>().Blob.Value.Enemies.Length;
         }
 
+        private int KindOf(string enemy)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            return query.GetSingleton<ContentDatabase>().Blob.Value.FindEnemy(new ContentId(enemy));
+        }
+
         /// <summary>The content's first enemy whose swing leaves a trail.</summary>
         private int KindWithTrail()
         {
@@ -3035,6 +3092,48 @@ namespace Pit.Tests.PlayMode
                     }
                 }
             }
+        }
+
+        /// <summary>The painted map's cells of such ground, by row.</summary>
+        private List<int2> CellsOf(Func<MapTile, bool> isWanted)
+        {
+            var ground = _game.PaintedMap().Ground;
+            var cells = new List<int2>();
+            foreach (var cell in ground.cellBounds.allPositionsWithin)
+            {
+                if (ground.GetTile(cell) is MapTile tile && isWanted(tile))
+                {
+                    cells.Add(new int2(cell.x, cell.y));
+                }
+            }
+
+            Assert.That(cells, Is.Not.Empty, "such ground on the map");
+            return cells;
+        }
+
+        /// <summary>The middle, as a local position, of the cell nearest to the middle of them all.</summary>
+        private float2 MiddleOf(List<int2> cells)
+        {
+            var middle = new float2((float)cells.Average(cell => cell.x), (float)cells.Average(cell => cell.y));
+            return (float2)cells.OrderBy(cell => math.distancesq(cell, middle)).First() + 0.5f;
+        }
+
+        /// <summary>The middle, as a local position, of an open cell straight up the screen from reeds in one of these waters; the first by row.</summary>
+        private float2 BehindReeds(List<int2> water)
+        {
+            var map = _game.PaintedMap();
+            var reeds = water.Where(cell => map.Decor.GetTile(new Vector3Int(cell.x, cell.y, 0)) is { } tile && tile.name.StartsWith("reeds", StringComparison.Ordinal));
+            foreach (var cell in reeds)
+            {
+                var behind = cell + 1;
+                if (!water.Contains(behind) && !map.Walls.HasTile(new Vector3Int(behind.x, behind.y, 0)))
+                {
+                    return (float2)behind + 0.5f;
+                }
+            }
+
+            Assert.Fail("reeds on a far shore");
+            return float2.zero;
         }
 
         /// <summary>The walk spot of the village in the highest of such tall tiles; the first by its number of equals.</summary>

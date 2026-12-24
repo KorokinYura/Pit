@@ -146,6 +146,12 @@ namespace Pit.Tests.Performance
         private const string IdleTaunters = "the same crowd that never taunts";
         // More cells in one path request than a walled crowd location has: a way around the camp.
         private const int LongWayCells = 900;
+        /// <summary>
+        /// What a rat's search round the stream closes at least, of 152 to 214 cells by calculation, and the share of a round's rats
+        /// that must be across at its end: the last may still wait behind the others.
+        /// </summary>
+        private const int StreamWayCells = 150;
+        private const float LeastArrivedShare = 0.5f;
 
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
@@ -748,6 +754,33 @@ namespace Pit.Tests.Performance
             Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the fence");
             Assert.That(ways.WalkingTaunted, Is.GreaterThan(FewestLongWayTaunted), "taunted bandits on their way");
             Assert.That(ways.WalkingRaisers, Is.GreaterThan(FewestLongWayRaisers), "raisers on their way to the body");
+            run.AssertFightersFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The big field with a full rat zone provoked from the far shore of its stream (<see cref="ZoneRoundTheStream"/>): all 14
+        /// rats search the way round in one tick and crowd over the bridge, every round again; the four groups fight on. Under the
+        /// same ceilings, with the path requests, the slowest ticks and one wave printed.
+        /// </summary>
+        [Test]
+        public void BigField_ZoneRoundTheStream_TickUnderCeiling()
+        {
+            using var run = new BigFieldRun(zoneRoundTheStream: true);
+            run.Run(WarmUpTicks);
+            run.RememberExperience();
+
+            var ticks = run.Measure(MeasuredTicks);
+
+            var zone = run.RoundTheStream!;
+            TestContext.WriteLine($"[Stress] big field, a zone provoked from across the stream ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(zone.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; {zone.Describe()}");
+            TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
+            TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {zone.DescribeTick(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   one wave, {zone.DescribeWave(ticks.Ms, ticks.Searches)}");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(StreamWayCells), "a path request round the stream");
+            Assert.That(zone.Walking, Is.GreaterThan(zone.RatCount * MeasuredTicks / 4), "rats on their way");
+            Assert.That(zone.FewestArrived, Is.GreaterThan(zone.RatCount * LeastArrivedShare), "rats that got round it");
             run.AssertFightersFoughtThroughout();
         }
 
@@ -2640,12 +2673,13 @@ namespace Pit.Tests.Performance
             var tiles = new TileBase[tileCount];
             tileCount = walls.GetTilesRangeNonAlloc(bounds.min, end, cells, tiles);
             var outline = FieldOutline(size);
+            var deepWater = FieldDeepWater();
             var free = new List<float2>();
             for (int i = 0; i < tileCount; i++)
             {
                 var behind = cells[i] + new Vector3Int(1, 1, 0);
                 var wall = new float2(cells[i].x + 0.5f, cells[i].y + 0.5f);
-                if (outline.Distance(wall) < 0f && outline.Distance(wall + 1f) < 0f && !walls.HasTile(behind))
+                if (outline.Distance(wall) < 0f && outline.Distance(wall + 1f) < 0f && !walls.HasTile(behind) && !deepWater.Contains(new int2(behind.x, behind.y)))
                 {
                     free.Add(wall + 1f);
                 }
@@ -2732,17 +2766,18 @@ namespace Pit.Tests.Performance
             }
         }
 
-        /// <summary>The field's cells within its outline with no Walls tile, by row; cell centers, in local positions.</summary>
+        /// <summary>The field's cells within its outline with no Walls tile and no deep water, by row; cell centers, in local positions.</summary>
         private List<float2> FreePlaces(Tilemap walls, int2 size)
         {
             var outline = FieldOutline(size);
+            var deepWater = FieldDeepWater();
             var free = new List<float2>();
             for (int y = 0; y < size.y; y++)
             {
                 for (int x = 0; x < size.x; x++)
                 {
                     var place = new float2(x + 0.5f, y + 0.5f);
-                    if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)))
+                    if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)) && !deepWater.Contains(new int2(x, y)))
                     {
                         free.Add(place);
                     }
@@ -2836,12 +2871,13 @@ namespace Pit.Tests.Performance
         private float2[] StandingByLowSide(Tilemap walls, float middle, int count)
         {
             const int reach = 30;
+            var deepWater = FieldDeepWater();
             var standing = new List<float2>();
             for (int y = 0; standing.Count < count; y++)
             {
                 for (int x = (int)middle - reach; x < (int)middle + reach && standing.Count < count; x++)
                 {
-                    if (!walls.HasTile(new Vector3Int(x, y, 0)))
+                    if (!walls.HasTile(new Vector3Int(x, y, 0)) && !deepWater.Contains(new int2(x, y)))
                     {
                         standing.Add(new float2(x + 0.5f, y + 0.5f));
                     }
@@ -2856,8 +2892,19 @@ namespace Pit.Tests.Performance
         /// <summary>The outline of the shipped field, on a map of this size.</summary>
         private MapOutline FieldOutline(int2 size)
         {
-            var field = (LocationAsset)new ShippedContent().LoadCatalog().Assets.Find(asset => asset is LocationAsset && asset.name == "field");
-            return field.Edges.OutlineOf(size);
+            return FieldAsset().Edges.OutlineOf(size);
+        }
+
+        /// <summary>The shipped field's cells of deep water, from the painted map: the drawn one's Ground has lost them.</summary>
+        private HashSet<int2> FieldDeepWater()
+        {
+            var field = FieldAsset();
+            return new MapReader().Read(field.Map!, field.name, field.SpawnZones.Select(zone => zone.Tile!).ToArray(), isHub: false).DeepWaterCells.ToHashSet();
+        }
+
+        private LocationAsset FieldAsset()
+        {
+            return (LocationAsset)new ShippedContent().LoadCatalog().Assets.Find(asset => asset is LocationAsset && asset.name == "field");
         }
 
         private int CountOnScreen(UnitViews views, UnityEngine.Rect screen)
@@ -3251,6 +3298,7 @@ namespace Pit.Tests.Performance
             private readonly string[] _stances = { "berserker_stance", "guard_stance" };
             private readonly int _costlySkillMana;
             private readonly LongWaysRound? _longWays;
+            private readonly ZoneRoundTheStream? _roundTheStream;
             private readonly PathRequestReasons? _reasons;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
@@ -3273,7 +3321,8 @@ namespace Pit.Tests.Performance
             /// The walkers taunt at the bandit camp's fence instead of walking, and the last group raises its dead member across it
             /// instead of fighting (<see cref="LongWaysRound"/>).
             /// </param>
-            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false)
+            /// <param name="zoneRoundTheStream">The walkers provoke a rat zone from across the stream instead of walking (<see cref="ZoneRoundTheStream"/>).</param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -3377,6 +3426,11 @@ namespace Pit.Tests.Performance
                         _fighters = _fighters.Take(fighting).ToArray();
                     }
 
+                    if (zoneRoundTheStream)
+                    {
+                        _roundTheStream = new ZoneRoundTheStream(_sim, _walkers);
+                    }
+
                     _xp = new XpTotals(_sim.GetSingleton<LevelingRules>());
                     var rules = _sim.GetSingleton<MovementRules>();
                     MaxSearchNodes = rules.MaxSearchNodes;
@@ -3404,6 +3458,9 @@ namespace Pit.Tests.Performance
 
             /// <summary>What went on at the bandit camp's fence; null unless the run was made for it.</summary>
             public LongWaysRound? LongWays => _longWays;
+
+            /// <summary>What went on by the stream; null unless the run was made for it.</summary>
+            public ZoneRoundTheStream? RoundTheStream => _roundTheStream;
 
             public double SpawnTickMs { get; }
 
@@ -3480,6 +3537,7 @@ namespace Pit.Tests.Performance
                     _sim.Tick();
                     _reasons?.Count(_sim);
                     _longWays?.Look(isCounted: false);
+                    _roundTheStream?.Look(isCounted: false);
                 }
             }
 
@@ -3533,6 +3591,7 @@ namespace Pit.Tests.Performance
                     CountMana(mana);
                     CountStances();
                     _longWays?.Look(isCounted: true);
+                    _roundTheStream?.Look(isCounted: true);
                     if (split != null)
                     {
                         splits!.Add(split);
@@ -3738,6 +3797,12 @@ namespace Pit.Tests.Performance
                 if (_longWays != null)
                 {
                     _longWays.Step();
+                    return;
+                }
+
+                if (_roundTheStream != null)
+                {
+                    _roundTheStream.Step();
                     return;
                 }
 

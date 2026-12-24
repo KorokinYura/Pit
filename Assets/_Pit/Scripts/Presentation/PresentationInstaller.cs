@@ -63,6 +63,7 @@ namespace Pit.Presentation
             builder.Register<Wind>(Lifetime.Singleton);
             builder.Register<SortedSpriteMaterial>(Lifetime.Singleton);
             builder.Register<TuftMesh>(Lifetime.Singleton);
+            builder.Register<FlatDecor>(Lifetime.Singleton);
             builder.Register<MeadowFinder>(Lifetime.Singleton);
             builder.Register<MeadowStrips>(Lifetime.Singleton);
             builder.Register<WaterCells>(Lifetime.Singleton);
