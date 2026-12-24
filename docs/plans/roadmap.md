@@ -26,7 +26,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Aiming at enemies and allies | **in progress** (2026-12-23), built, not merged: a skill used by hand on one enemy, and the heal, is pressed first, then the target under the cursor is outlined and clicked; the same slot pressed again does nothing, and the game never picks for the player (`2026-12-23-target-aiming.md`, after the body a click would raise) |
 | Walking up to a skill's target | **in progress** (2026-12-23), not merged: a skill used by hand on a target out of its reach makes the character walk up and use it there, any new order cancels it; the target under the cursor is outlined and clicked near or far; a heal and a raising also take a member's entry on the group panel; an area aimed at a point past the reach is walked up to as well, round an obstacle too (`2026-12-23-skill-walk-to-target.md`, 6 of 6 tasks built; its own PR after #88) |
 | Main review fixes (after Plan 06) | after 06, before 07 (`docs/process.md`, "Per plan"); plan not written yet; one fix is already set for it (Tech debt below, "For the next whole-`main` review") |
-| 07 — classes | after 06; plan not written yet |
+| 07 — classes | plan written with Yura's answers (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee), M1 detailed, its art on now; no code before 06 and its review fixes are merged |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
 | Drawing speed (with the map tile atlas and the humanoid crowd's draw cost) | **in progress** beside 06 and the living world, in a third clone (Yura, 2026-12-24): `2026-12-24-drawing-speed.md`, 3 milestones: M1 the built game measured and no hitch at the first hits, next; M2 cheaper drawing and M3 fewer path searches, both after Plan 06 M8 and Living world M2 are merged |
@@ -49,16 +49,14 @@ Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in it
 
 ### Plan 07 — classes
 
-The eight classes of `characters-and-progression.md` (planned classes), each with its skills, its starting gear of its types and the art of its new weapons and armor looks:
+Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each detailed with Yura before it starts (M1 is, the others are outlines with a "To ask" list):
 
-1. Ranged: archer, magic archer.
-2. Magic: elemental mage (with ice spikes), shaman.
-3. Support: healer, buffer.
-4. Melee: the warrior reworked to its weapon types (with Dual wield's needs), the tank.
+1. M1 ranged: the archer, the arcane archer, damage over time from the attack, the shooting and casting motions.
+2. M2 magic: the elemental mage (with ice spikes), the shaman.
+3. M3 support: the healer, the Runekeeper (the buffer).
+4. M4 melee: the warrior by weapon, the Guardian (the tank), block, parry and counter.
 
-The characters' stance for shooting a bow is proposed for this plan (Plan 06 M5 shows a shot with the ordinary swing).
-
-The shared skill book rule (one book teaches skills of several classes) shows in real content here: at least one book teaches a skill of two classes (kept from the old class and skill list).
+The shared skill book rule (one book teaches skills of several classes) shows here: the Rare spellbook teaches the warrior's Crushing blow (Whirlwind) and the mage's Ice spikes.
 
 ### Plan 08 — items and crafting
 
@@ -139,7 +137,7 @@ Found by the whole-`main` review of 2026-12-19 (`2026-12-19-main-review-fixes.md
 
 - The groups window reads `GroupMember` directly at drop time: deliberate "still true now" checks, left as they are.
 - The enhancement window's scroll row pool: its views are reused and the list is short.
-- Content gaps (Yura, 2026-12-19: wait for more content): a source for `great_axe`, coal and iron ore, and Dual wield's level, gold and book needs (design README, section 6).
+- Content gaps (Yura, 2026-12-19: wait for more content): a source for `great_axe`, coal and iron ore (design README, section 6).
 - `DismantlePage` fixes a line's crystals when the line is listed, so they go stale if the content changes while it is listed (an editor re-bake only).
 - The quests and settings windows over the drawn field are not timed: the village sets time them over the hub view, the group panel's sets open neither.
 - No stress crowd has quests taken, so `QuestProgressSystem`'s work and its early-out are not loaded by the tick tests.
