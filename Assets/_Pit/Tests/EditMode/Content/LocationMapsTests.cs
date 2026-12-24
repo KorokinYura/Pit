@@ -28,6 +28,7 @@ namespace Pit.Tests.Content
         private const int ZoneTileCount = 16;
         private const string RoadTile = "road_tile";
         private const string GardenTile = "garden_row_tile";
+        private const string WheatTile = "wheat_tile";
         private const string FlowerBedTile = "flower_bed_tile";
         private const string TilesFolder = PlaceholderTiles.Folder;
         private const string VillageTilesFolder = "Assets/_Pit/Art/Village/Tiles/";
@@ -694,6 +695,72 @@ namespace Pit.Tests.Content
             Assert.That(tufts, Has.No.Member(new Vector3Int(entry.x, entry.y, 0)), "a tuft on the entry");
         }
 
+        /// <summary>
+        /// The village's wheat (Yura, 2026-12-23) is a full block without other decor, with a fence, whole or broken, all around it
+        /// but for one gap, which a walker comes in by.
+        /// </summary>
+        [Test]
+        public void Village_WheatInItsFence()
+        {
+            var map = HubAsset().Map!;
+            var wheat = PaintedTiles(map.Decor).Where(cell => cell.Value.name == WheatTile).Select(cell => cell.Key).ToList();
+            Assert.That(wheat, Is.Not.Empty);
+            var size = new Vector2Int(wheat.Max(cell => cell.x) - wheat.Min(cell => cell.x), wheat.Max(cell => cell.y) - wheat.Min(cell => cell.y)) + Vector2Int.one;
+            Assert.That(wheat, Has.Count.EqualTo(size.x * size.y), "a full block");
+            Assert.That(wheat.Where(map.Walls.HasTile), Is.Empty, "nothing blocks in the wheat");
+
+            var around = wheat.SelectMany(cell => new[] { cell + Vector3Int.right, cell + Vector3Int.left, cell + Vector3Int.up, cell + Vector3Int.down }).Except(wheat).ToList();
+            var gaps = around.Where(cell => !map.Walls.HasTile(cell)).ToList();
+            Assert.That(gaps, Has.Count.EqualTo(1), "one gap in the fence");
+            Assert.That(around.Except(gaps).Select(cell => map.Walls.GetTile(cell).name), Has.All.StartsWith("fence_"));
+        }
+
+        /// <summary>
+        /// The village's meadow stands on grass as the field's do, and the walkers come through it and through the wheat: both
+        /// have a walk spot (<see cref="Hub_AtLeast40WalkSpots_AllWalkable_LinkedIntoOneGraph"/> checks the links).
+        /// </summary>
+        [Test]
+        public void Hub_MeadowOnGrass_WalkSpotsInItAndInTheWheat()
+        {
+            var map = HubAsset().Map!;
+            var (cells, misplaced) = _placeholders.MeadowsOn(map);
+            var underSpots = PaintedTiles(map.Zones).Keys.Select(map.Decor.GetTile).Where(tile => tile != null).Select(tile => tile.name).ToList();
+
+            Assert.That(cells, Is.Not.Empty);
+            Assert.That(misplaced, Is.Empty, "meadow on other ground, beside a road, dirt or cobbles or under a wall");
+            Assert.That(underSpots, Has.Member(PlaceholderTiles.HighMeadow), "a walk spot in the waist-high grass");
+            Assert.That(underSpots, Has.Member(WheatTile), "a walk spot in the wheat");
+        }
+
+        /// <summary>What the two maps' meadow tests go by: a meadow beside a path, on dry grass or under a wall is found.</summary>
+        [Test]
+        public void MeadowBesideAPathOrOnOtherGround_IsMisplaced()
+        {
+            using var maps = new TestMaps();
+            var map = maps.CreateEmpty();
+            var grass = maps.CreateTile("grass_a_tile", MapLayer.Ground);
+            for (int i = 0; i < 49; i++)
+            {
+                maps.Paint(map.Ground, new int2(i % 7, i / 7), grass);
+            }
+
+            var meadow = maps.CreateTile("meadow_grass_tile", MapLayer.Decor);
+            foreach (var cell in new[] { new int2(1, 1), new int2(1, 5), new int2(5, 1), new int2(5, 5) })
+            {
+                maps.Paint(map.Decor, cell, meadow);
+            }
+
+            Assert.That(_placeholders.MeadowsOn(map).Misplaced, Is.Empty, "precondition: on plain grass");
+
+            maps.Paint(map.Ground, new int2(2, 2), maps.CreateTile("dirt_tile", MapLayer.Ground));
+            maps.Paint(map.Ground, new int2(1, 5), maps.CreateTile("grass_dry_tile", MapLayer.Ground));
+            maps.PaintWall(map, new int2(5, 1));
+
+            var (cells, misplaced) = _placeholders.MeadowsOn(map);
+            Assert.That(cells, Has.Count.EqualTo(4));
+            Assert.That(misplaced, Is.EquivalentTo(new[] { new Vector3Int(1, 1, 0), new Vector3Int(1, 5, 0), new Vector3Int(5, 1, 0) }));
+        }
+
         /// <summary>What the two maps' tuft tests go by: a tuft put beside a road, at a side or only at a corner, is found.</summary>
         [Test]
         public void TuftBesideARoad_IsMisplaced([Values("road_tile", "dirt_tile", "worn_grass_tile", "cobble_tile")] string bare, [Values(0, 1)] int up)
@@ -733,6 +800,83 @@ namespace Pit.Tests.Content
                 Assert.That(tile.sprite.vertices, Has.Length.EqualTo(4), $"{tile.name}: a full rectangle");
                 Assert.That((Vector2)tile.sprite.bounds.size, Is.EqualTo(tile.sprite.rect.size / tile.sprite.pixelsPerUnit), tile.name);
             }
+        }
+
+        /// <summary>
+        /// The tall grass and the wheat: decor drawn in play from clumps, all of them cut from one texture that is in no atlas, since
+        /// a strip has one material, their feet in the middle of their lowest row. Only what is sown has a soil, a ground tile that
+        /// blends; under the tall grass the ground stays as painted. Each is on its palette.
+        /// </summary>
+        [Test]
+        public void MeadowTiles_ClumpsFromOneTexture_OnlyTheSownOnASoil()
+        {
+            var expected = new[]
+            {
+                (TilesFolder + "meadow_grass_tile", PalettePath, "", 22, false),
+                (TilesFolder + "meadow_grass_high_tile", PalettePath, "", 38, false),
+                (VillageTilesFolder + WheatTile, VillagePalettePath, VillageTilesFolder + "wheat_soil_tile", 31, true),
+            };
+            var tiles = new List<MapTile>();
+            foreach (var (path, palette, soil, height, isSown) in expected)
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(path + ".asset");
+                Assert.That(tile, Is.Not.Null, path);
+                tiles.Add(tile);
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Decor), path);
+                Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), path);
+                Assert.That(tile.sprite, Is.Not.Null, $"{path}: what painting shows");
+                Assert.That(tile.IsSown, Is.EqualTo(isSown), path);
+                Assert.That(tile.Soil != null, Is.EqualTo(isSown), $"{path}: only what is sown has a soil");
+                if (isSown)
+                {
+                    Assert.That(tile.Soil, Is.SameAs(AssetDatabase.LoadAssetAtPath<MapTile>(soil + ".asset")), path);
+                    Assert.That(tile.Soil!.Blend, Has.Length.EqualTo(16), path);
+                }
+
+                Assert.That(tile.Clumps, Has.Length.EqualTo(8).And.Unique, path);
+                Assert.That(tile.Clumps.Select(clump => clump.rect.size), Has.All.EqualTo(new Vector2(24f, height)), path);
+                var painted = AssetDatabase.LoadAssetAtPath<GameObject>(palette).GetComponentsInChildren<Tilemap>().SelectMany(tilemap => PaintedTiles(tilemap).Values);
+                Assert.That(painted, Has.Member(tile), $"{path} is on its palette");
+            }
+
+            var clumps = tiles.SelectMany(tile => tile.Clumps).ToList();
+            Assert.That(clumps, Is.Unique);
+            float besideHigh = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath).GrassBesideHigh;
+            var sheet = clumps.Select(clump => clump.texture).Distinct().Single();
+            foreach (var clump in clumps)
+            {
+                Assert.That(clump.packed, Is.False, clump.name);
+                Assert.That(clump.rect.height * besideHigh, Is.LessThan(128f), $"{clump.name}: Plant.shader packs heights in seven bits (GrassVertex)");
+                Assert.That(clump.pivot, Is.EqualTo(new Vector2(12f, 0f)), clump.name);
+                Assert.That(clump.pixelsPerUnit, Is.EqualTo(64f), clump.name);
+                Assert.That(clumps.Count(other => other.rect.Overlaps(clump.rect)), Is.EqualTo(1), $"{clump.name}: a place of its own");
+            }
+
+            Assert.That(tiles.Where(tile => !tile.IsSown).Select(tile => tile.name), Is.EquivalentTo(_placeholders.Meadow));
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sheet));
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
+            Assert.That(importer.mipmapEnabled, Is.False);
+            var others = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.Clumps.Length > 0 || tile.Soil != null || tile.IsSown);
+            Assert.That(others, Is.EquivalentTo(tiles), "no other tile is a meadow");
+        }
+
+        /// <summary>A meadow frays onto every grass and onto nothing bare, so every ground says which it is.</summary>
+        [Test]
+        public void GroundTiles_BareButTheGrasses()
+        {
+            const string advice = "a new ground: set IsBare if nothing grows on it, then list it here";
+            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile" };
+            var grasses = new[] { "grass_a_tile", "grass_b_tile", "grass_c_tile", "grass_leaves_tile", "grass_twigs_tile", "grass_clover_tile", "worn_grass_tile", "grass_dark_tile", "grass_dry_tile" };
+            var grounds = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.Layer == MapLayer.Ground)
+                .ToList();
+
+            Assert.That(grounds.Where(tile => tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(bare), advice);
+            Assert.That(grounds.Where(tile => !tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(grasses), advice);
         }
 
         /// <summary>

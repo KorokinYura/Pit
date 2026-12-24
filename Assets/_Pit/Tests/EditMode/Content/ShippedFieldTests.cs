@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
+using Pit.Presentation.Map;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
@@ -40,7 +41,27 @@ namespace Pit.Tests.Content
         // Decor (Field art Task 4, aimed at 10–12%) covers this share of the walkable cells.
         private const float LeastDecorShare = 0.08f;
         private const float MostDecorShare = 0.15f;
+        // The cells of all meadows together (Living world M2, planned at about 1,400): each one costs time to draw.
+        private const int FewestMeadowCells = 1200;
+        private const int MostMeadowCells = 1600;
+        // Fewer than any of the eight has.
+        private const int FewestCellsOfAMeadow = 60;
+        private const int FewestHighMeadows = 5;
         private const string RoadTile = "road_tile";
+
+        // The middle of each of the eight meadows and half its size, in cells: one moved on purpose moves here too. A road runs through
+        // the third, so the game sees more than eight.
+        private readonly (int2 Middle, int2 Half)[] _meadows =
+        {
+            (new int2(35, 48), new int2(8, 7)),
+            (new int2(51, 37), new int2(8, 6)),
+            (new int2(105, 102), new int2(12, 11)),
+            (new int2(119, 128), new int2(9, 8)),
+            (new int2(82, 60), new int2(6, 6)),
+            (new int2(27, 96), new int2(6, 6)),
+            (new int2(155, 76), new int2(10, 8)),
+            (new int2(63, 145), new int2(9, 8)),
+        };
 
         private readonly ContentId _rat = new ContentId("rat");
         private readonly ContentId _wolf = new ContentId("wolf");
@@ -325,7 +346,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Yura, 2026-12-08: the field looks less flat, so decor stands on a good share of its walkable cells, about an eighth.
-        /// The short tufts of grass have their own share (<see cref="ShippedField_TuftsOnTheFlatGrass"/>).
+        /// The short tufts of grass have their own share (<see cref="ShippedField_TuftsOnTheFlatGrass"/>); the meadows' cells count neither as decor nor as ground for it.
         /// </summary>
         [Test]
         public void ShippedField_DecorShareInRange()
@@ -337,10 +358,10 @@ namespace Pit.Tests.Content
             int decorated = 0;
             for (int cell = 0; cell < field.Walkable.Length; cell++)
             {
-                if (field.Walkable[cell])
+                var tile = decor.GetTile(new Vector3Int(cell % field.Size.x, cell / field.Size.x, 0));
+                if (field.Walkable[cell] && !_placeholders.IsMeadow(tile))
                 {
                     walkable++;
-                    var tile = decor.GetTile(new Vector3Int(cell % field.Size.x, cell / field.Size.x, 0));
                     decorated += tile != null && !_placeholders.IsTuft(tile) ? 1 : 0;
                 }
             }
@@ -361,6 +382,47 @@ namespace Pit.Tests.Content
             Assert.That((float)tufts.Count / plainCells, Is.InRange(PlaceholderTiles.LeastTuftShare, PlaceholderTiles.MostTuftShare), "tufts per cell of walkable plain grass");
             Assert.That(misplaced, Is.Empty, "tufts on other ground, beside bare ground or under a wall");
             Assert.That(tufts, Has.No.Member(new Vector3Int(entry.x, entry.y, 0)), "a tuft on the entry");
+        }
+
+        /// <summary>
+        /// Yura, 2026-12-23: tall grass grows in eight meadows, waist-high here and there. The builder's part: they stand on grass that
+        /// nothing blocks, a cell off roads and dirt, and where wolves live the grass is only knee-high, so a fight with them is
+        /// easy to read.
+        /// </summary>
+        [Test]
+        public void ShippedField_MeadowsOnGrass()
+        {
+            ref var field = ref Field();
+            var decor = _fieldAsset.Map!.Decor;
+            var (cells, misplaced) = _placeholders.MeadowsOn(_fieldAsset.Map!);
+            var high = cells.FindAll(cell => decor.GetTile(cell).name == PlaceholderTiles.HighMeadow);
+
+            Assert.That(cells.Count, Is.InRange(FewestMeadowCells, MostMeadowCells));
+            Assert.That(misplaced, Is.Empty, "meadow on other ground, beside a road or dirt or under a wall");
+            foreach (var (middle, half) in _meadows)
+            {
+                int inIt = cells.FindAll(cell => math.all(math.abs(new int2(cell.x, cell.y) - middle) <= half)).Count;
+                Assert.That(inIt, Is.GreaterThanOrEqualTo(FewestCellsOfAMeadow), $"cells of the meadow around {middle}");
+            }
+
+            Assert.That(FindMeadows().FindAll(meadow => meadow.High != null).Count, Is.GreaterThanOrEqualTo(FewestHighMeadows), "places with waist-high grass");
+            for (int z = 0; z < field.SpawnZones.Length; z++)
+            {
+                ref var zone = ref field.SpawnZones[z];
+                for (int c = 0; zone.EnemyId == _wolf && c < zone.Cells.Length; c++)
+                {
+                    Assert.That(high, Has.No.Member(new Vector3Int(zone.Cells[c].x, zone.Cells[c].y, 0)), $"waist-high grass in wolf zone {z}");
+                }
+            }
+        }
+
+        /// <summary>The field's meadows as the game groups their cells.</summary>
+        private List<Meadow> FindMeadows()
+        {
+            using var rig = new PresentationRig();
+            var meadows = new List<Meadow>();
+            new MeadowFinder(rig.Config, rig.Scene).Find(_fieldAsset.Map!, meadows, new List<Vector3Int>(), new List<Vector3Int>(), new List<TileBase>());
+            return meadows;
         }
 
         /// <summary>

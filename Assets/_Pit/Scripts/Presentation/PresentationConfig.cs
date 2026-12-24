@@ -1,5 +1,6 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using TMPro;
@@ -118,6 +119,64 @@ namespace Pit.Presentation
         [Min(0f)]
         public float MaxWindStep;
 
+        [Header("Grass")]
+        [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with some of the grass behind, in the high ones more (GrassPressBehind presses it down).")]
+        [Min(0f)]
+        public float GrassWideZoom;
+        [Tooltip("How far the wind moves a clump's tip at a bend of 1, as a share of its height; the strong wind's gusts bend it by up to 2.")]
+        [Range(0f, 1f)]
+        public float GrassLean;
+        [Tooltip("The size of the patches the edges below fray in (art pixels along the screen and up it), at least 1.")]
+        public Vector2 GrassPatchSize;
+        [Tooltip("Where a meadow of grass ends, and how its clumps get lower there.")]
+        public MeadowEdge GrassEdge;
+        [Tooltip("Where the waist-high grass in a meadow ends and the knee-high begins, and how the high clumps get lower there.")]
+        public MeadowEdge HighGrassEdge;
+        [Tooltip("The share of the meadow around a clump's foot, before any noise, from which on it may be waist-high: nearer the outer edge it is knee-high, so in a meadow that also has knee-high cells a knee-high ring stands around a waist-high patch however it is painted; a meadow of waist-high cells alone has none. The high clumps rise from there to their whole height where the share is full.")]
+        [Range(0.5f, 0.99f)]
+        public float HighGrassShare;
+        [Tooltip("Where a sown field ends (MapTile.IsSown): a short reach keeps its sides straight.")]
+        public MeadowEdge SownEdge;
+        [Tooltip("How much of its height a knee-high clump has right beside the waist-high grass: above 1, so the two meet halfway.")]
+        [Range(1f, 2f)]
+        public float GrassBesideHigh;
+        [Tooltip("How fast tall grass goes down under who steps into it: higher is faster; after 1 / this many seconds about a third of the way is left. The seconds here and below are unscaled.")]
+        [Min(0.1f)]
+        public float GrassPressSpeed;
+        [Tooltip("How long trodden grass stays down once nobody is on it (seconds).")]
+        [Min(0f)]
+        public float GrassHoldSeconds;
+        [Tooltip("How long it then takes to rise (seconds).")]
+        [Min(0.01f)]
+        public float GrassRiseSeconds;
+        [Tooltip("The share of its height a blade loses under someone taller than GrassTallUnit: the grass covers their legs.")]
+        [Range(0f, 0.95f)]
+        public float GrassPressed;
+        [Tooltip("The same under a lower one, a body and loot: so much that the blades don't cover it.")]
+        [Range(0f, 0.95f)]
+        public float GrassFlat;
+        [Tooltip("Whoever is drawn at least this high (units, the pixels of the first idle frame) is seen over the grass and presses it to GrassPressed; for lower ones, bodies and loot it lies flat, and also as far toward the viewer as its blades are high. Between the beasts and the humans.")]
+        [Min(0f)]
+        public float GrassTallUnit;
+        [Tooltip("How far the pressed patch reaches past the drawn body on each side (units).")]
+        [Min(0f)]
+        public float GrassPressAside;
+        [Tooltip("How far it reaches up the screen from the feet (units): the grass there too may be drawn over who stands before it (GrassWideZoom).")]
+        [Min(0.01f)]
+        public float GrassPressBehind;
+        [Tooltip("How far it reaches down the screen, toward the viewer (units).")]
+        [Min(0.01f)]
+        public float GrassPressBefore;
+        [Tooltip("The outer share of the patch, in which the grass goes over from all the way down to standing.")]
+        [Range(0.05f, 1f)]
+        public float GrassPressEdge;
+        [Tooltip("How far the tips of pressed blades lean away from who presses them, as a share of their height.")]
+        [Range(0f, 1f)]
+        public float GrassPressLean;
+        [Tooltip("The share of a clump's picture, from its dark roots up, that blades all the way down don't show, or a dent would look like a hole.")]
+        [Range(0f, 0.9f)]
+        public float GrassPressRoots;
+
         [Header("Past the map")]
         [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (a tile's color may reach the screen as a byte per channel in linear color).")]
         public Color EdgeDarkness;
@@ -170,6 +229,10 @@ namespace Pit.Presentation
         public float LootSize;
         [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
         public string GroundLayer = null!;
+        [Tooltip("Draws what the tall grass, though it is drawn later and over it, never covers: a ground item's icon and a path's goal ring (GroundMark.shader).")]
+        public Material MarkMaterial = null!;
+        [Tooltip("The same for what is a mesh in its vertices' colors: a path line, the lines of an aimed skill's shape. Not MarkMaterial: a mesh has no texture, and drawn right after a sprite of the same material it gets that sprite's.")]
+        public Material MarkLineMaterial = null!;
         [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap and of its blend tilemaps in play (one order above the Ground's per blending tile on the map), so no floor tile or blend covers an item.")]
         public int LootOrder;
         [Tooltip("The most names of ground items shown at once: those nearest to the middle of the screen.")]
@@ -216,14 +279,14 @@ namespace Pit.Presentation
         public Color PathSelectedColor;
         [Tooltip("The dashes' shadow.")]
         public Color PathShadowColor;
-        [Tooltip("An unlit sprite material drawing vertex colors; shared by every path line and the aimed skill's shape.")]
-        public Material PathMaterial = null!;
         [Tooltip("The goal ring, white (tinted by PathColor or PathSelectedColor), pivot on the ring's center, its shadow row under it; its pixels per unit are the art grid the dashes snap to.")]
         public Sprite PathGoalSprite = null!;
 
         [Header("Aiming")]
         [Tooltip("The ground the aimed skill would hit, inside its edge.")]
         public Color AimFillColor;
+        [Tooltip("Draws that ground: an unlit sprite material in the vertices' colors. Not MarkMaterial: it would leave a hole of the area's shape in tall grass.")]
+        public Material AimFillMaterial = null!;
         [Tooltip("The edge of the ground the aimed skill would hit.")]
         public Color AimEdgeColor;
         [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands in the way of a shot aimed at a place within its range.")]
@@ -242,8 +305,10 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial, a landed area with GroundAreaMaterial, so tall grass covers neither those lines nor the area's edge.")]
         public int AimOrder;
+        [Tooltip("Draws a landed area that lies on the ground. Tall grass, though it is drawn later and over it, never covers what is at least as opaque as the material's Cut: the area's edge. The fainter rest lies under the grass (GroundArea.shader).")]
+        public Material GroundAreaMaterial = null!;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
         [Tooltip("Width of that outline, in art pixels of the unit's sheet; rounded up to whole screen pixels, so it is never thinner than that.")]
@@ -383,6 +448,7 @@ namespace Pit.Presentation
             // Here, so the period the gusts wrap at and the size the shader divides by are the same value. A size typed over in play
             // passes through 0, and the gusts' way would stay no number for good.
             GustSize = Vector2.Max(GustSize, new Vector2(MinGustSize, MinGustSize));
+            GrassPatchSize = Vector2.Max(GrassPatchSize, Vector2.one);
         }
     }
 }

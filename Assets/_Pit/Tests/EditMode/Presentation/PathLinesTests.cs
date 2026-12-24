@@ -172,6 +172,8 @@ namespace Pit.Tests.Presentation
             Assert.That(hero.Ring.sortingLayerName, Is.EqualTo(_rig.Config.GroundLayer));
             Assert.That(hero.Ring.sortingOrder, Is.EqualTo(_rig.Config.PathOrder));
             Assert.That(hero.Renderer.sortingOrder, Is.EqualTo(_rig.Config.PathOrder));
+            Assert.That(hero.Renderer.sharedMaterial, Is.SameAs(_rig.Config.MarkLineMaterial), "seen in tall grass");
+            Assert.That(hero.Ring.sharedMaterial, Is.SameAs(_rig.Config.MarkMaterial), "the ring too");
 
             _settings.Paths = PathDisplay.All;
             Draw(1f);

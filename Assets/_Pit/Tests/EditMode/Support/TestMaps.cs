@@ -16,6 +16,7 @@ namespace Pit.Tests.Support
     public sealed class TestMaps : IDisposable
     {
         private readonly List<Object> _created = new List<Object>();
+        private Texture2D? _clumpSheet;
 
         public TestMaps()
         {
@@ -71,6 +72,31 @@ namespace Pit.Tests.Support
 
             tile.Under = under;
             tile.BlendOrder = blendOrder;
+            return tile;
+        }
+
+        /// <summary>
+        /// A decor tile drawn in play as clumps like the shipped ones: four, 24 pixels wide and 26 apart on the one sheet, from
+        /// <paramref name="row"/> of it up, 64 pixels per unit, pivoted in the middle of their lowest row. Only what is sown has a soil.
+        /// </summary>
+        public MapTile CreateMeadowTile(string name, int row, int height, MapTile? soil = null)
+        {
+            if (_clumpSheet == null)
+            {
+                _clumpSheet = new Texture2D(104, 100);
+                _created.Add(_clumpSheet);
+            }
+
+            var tile = CreateTile(name, MapLayer.Decor);
+            tile.Clumps = new Sprite[4];
+            for (int i = 0; i < tile.Clumps.Length; i++)
+            {
+                tile.Clumps[i] = Sprite.Create(_clumpSheet, new Rect(26f * i, row, 24f, height), new Vector2(0.5f, 0f), 64f);
+                _created.Add(tile.Clumps[i]);
+            }
+
+            tile.sprite = tile.Clumps[0];
+            tile.Soil = soil;
             return tile;
         }
 

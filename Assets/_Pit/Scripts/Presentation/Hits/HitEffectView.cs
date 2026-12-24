@@ -10,11 +10,15 @@ namespace Pit.Presentation.Hits
         {
             Root = root;
             Renderer = renderer;
+            OwnMaterial = renderer.sharedMaterial;
         }
 
         public GameObject Root { get; }
 
         public SpriteRenderer Renderer { get; }
+
+        /// <summary>The material the renderer came with, for every effect but an area on the ground.</summary>
+        public Material OwnMaterial { get; }
 
         /// <summary>The clip it plays, or played last in the pool; null until it is first shown.</summary>
         public SpriteClip? Clip { get; set; }

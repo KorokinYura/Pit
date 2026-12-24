@@ -73,6 +73,38 @@ MonoBehaviour:
   StrongSpellSecondsMax: 120
   GustSize: {x: 1.5, y: 0.95}
   MaxWindStep: 0.1
+  GrassWideZoom: 8
+  GrassLean: 0.36
+  GrassPatchSize: {x: 22, y: 13}
+  GrassEdge:
+    Reach: 1.35
+    PatchNoise: 0.17
+    OwnNoise: 0.08
+    EdgeHeight: 0.55
+  HighGrassEdge:
+    Reach: 1.35
+    PatchNoise: 0.15
+    OwnNoise: 0.1
+    EdgeHeight: 0.62
+  SownEdge:
+    Reach: 0.75
+    PatchNoise: 0.08
+    OwnNoise: 0.04
+    EdgeHeight: 0.85
+  HighGrassShare: 0.9
+  GrassBesideHigh: 1.1
+  GrassPressSpeed: 14
+  GrassHoldSeconds: 0.15
+  GrassRiseSeconds: 0.5
+  GrassPressed: 0.62
+  GrassFlat: 0.86
+  GrassTallUnit: 0.7
+  GrassPressAside: 0.19
+  GrassPressBehind: 0.35
+  GrassPressBefore: 0.2
+  GrassPressEdge: 0.4
+  GrassPressLean: 0.5
+  GrassPressRoots: 0.5
   EdgeDarkness: {r: 0, g: 0, b: 0, a: 1}
   EdgeFade:
     serializedVersion: 2
@@ -143,6 +175,8 @@ MonoBehaviour:
   LootSprite: {fileID: 21300000, guid: e6dd3fc8df359b945b0ef0f39fef8faa, type: 3}
   LootSize: 0.25
   GroundLayer: Ground
+  MarkMaterial: {fileID: 2100000, guid: 15e9dbec10f34c40afb6f8505d74016d, type: 2}
+  MarkLineMaterial: {fileID: 2100000, guid: a2061745e04249729dc7cd970204c9ac, type: 2}
   LootOrder: 14
   LootLabelMax: 24
   LootLabelSize: 0.22
@@ -161,9 +195,9 @@ MonoBehaviour:
   PathColor: {r: 0.9254902, g: 0.8862745, b: 0.74509805, a: 0.8627451}
   PathSelectedColor: {r: 0.98039216, g: 0.8392157, b: 0.47058824, a: 0.8627451}
   PathShadowColor: {r: 0.0627451, g: 0.043137256, b: 0.02745098, a: 0.43137255}
-  PathMaterial: {fileID: 2100000, guid: 54fa1e7d4e799e04b9abc9b7d152982c, type: 2}
   PathGoalSprite: {fileID: 21300000, guid: ae44df24322c415b9289868889566158, type: 3}
   AimFillColor: {r: 0.98039216, g: 0.8392157, b: 0.47058824, a: 0.2}
+  AimFillMaterial: {fileID: 2100000, guid: 54fa1e7d4e799e04b9abc9b7d152982c, type: 2}
   AimEdgeColor: {r: 0.98039216, g: 0.8392157, b: 0.47058824, a: 0.8627451}
   AimBlockedColor: {r: 0.85, g: 0.2, b: 0.16, a: 0.8627451}
   AimRangeColor: {r: 0.9254902, g: 0.8862745, b: 0.74509805, a: 0.5}
@@ -172,6 +206,7 @@ MonoBehaviour:
   AimClickGuard: 0.25
   AimSegments: 64
   AimOrder: 13
+  GroundAreaMaterial: {fileID: 2100000, guid: 3f1456cb4a8a4faab97653dc1c5f7f2c, type: 2}
   TargetOutlineColor: {r: 1, g: 0.8392157, b: 0.2509804, a: 1}
   TargetOutlineWidth: 1
   RaiseNameOffset: 0.35

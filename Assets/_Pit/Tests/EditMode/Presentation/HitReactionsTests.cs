@@ -51,7 +51,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
             _materials = new FlashMaterials(_rig.Config, _rig.Destroyer);
-            _reactions = new HitReactions(_frame.Events, _frame.Units, new HitWays(_frame.Units, _frame.Projection), new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection, _rig.SortedSpriteMaterial), _materials, _rig.Scene, _rig.Config);
+            _reactions = new HitReactions(_frame.Events, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.CreateUnitViewFactory(_frame.Projection), _materials, _rig.Scene, _rig.Config);
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");

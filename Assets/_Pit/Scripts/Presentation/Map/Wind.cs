@@ -6,8 +6,8 @@ namespace Pit.Presentation.Map
 {
     /// <summary>
     /// The wind: runs the clock and the gusts' way over the map, and writes them with its strength (<see cref="WindLevel"/>)
-    /// and the config's gust size to every material it moves: the one the plants on Walls and Decor share, and one for each
-    /// sprite drawn many at a time (<see cref="CreateMaterial"/>). All are copies of the config's
+    /// and the config's gust size to every material it moves: the one the plants on Walls and Decor share, one for each
+    /// sprite drawn many at a time (<see cref="CreateMaterial"/>), and the tall grass's (<see cref="CreateGrassMaterial"/>). All are copies of the config's
     /// (<see cref="PresentationConfig.PlantMaterial"/>), so play never changes the asset.
     /// </summary>
     public sealed class Wind : IDisposable
@@ -24,7 +24,9 @@ namespace Pit.Presentation.Map
         private readonly int _gustSizeId = Shader.PropertyToID("_WindGustSize");
         private readonly int _maskId = Shader.PropertyToID(MaskName);
         private readonly int _frameId = Shader.PropertyToID("_SpriteFrame");
-        // PlantMaterial first, then what CreateMaterial made and nobody has released.
+        private readonly int _grassId = Shader.PropertyToID("_Grass");
+        private readonly int _leanId = Shader.PropertyToID("_GrassLean");
+        // PlantMaterial first, then what CreateMaterial and CreateGrassMaterial made and nobody has released.
         private readonly List<Material> _materials = new List<Material>();
         private readonly PresentationConfig _config;
         private readonly WindLevel _level;
@@ -96,7 +98,22 @@ namespace Pit.Presentation.Map
             return material;
         }
 
-        /// <summary>Destroys a material of <see cref="CreateMaterial"/>; nothing when the wind went first.</summary>
+        /// <summary>
+        /// A material for the strips of tall grass and wheat (<see cref="MeadowStrips"/>), whose clumps are cut from one sheet: every
+        /// clump's corners say where its foot and its picture are, which only the shader's grass reads, and it bends by its height,
+        /// without a sway mask. The wind writes to it until <see cref="Release"/>.
+        /// </summary>
+        public Material CreateGrassMaterial(Texture sheet)
+        {
+            var material = new Material(_config.PlantMaterial) { name = sheet.name, mainTexture = sheet };
+            material.SetFloat(_grassId, 1f);
+            material.SetFloat(_leanId, _config.GrassLean);
+            Write(material);
+            _materials.Add(material);
+            return material;
+        }
+
+        /// <summary>Destroys a material of <see cref="CreateMaterial"/> or <see cref="CreateGrassMaterial"/>; nothing when the wind went first.</summary>
         public void Release(Material material)
         {
             if (_materials.Remove(material))

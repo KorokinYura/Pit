@@ -67,7 +67,7 @@ namespace Pit.Tests.Presentation
             _stage = new AimingStage(content => new ReviveContent().Add(content), hasWall, heroes: 3);
             _stage.ArmToRaise();
             var bar = _stage.Bar;
-            var factory = new UnitViewFactory(Rig.Scene, Rig.Config, bar.Projection, Rig.SortedSpriteMaterial);
+            var factory = Rig.CreateUnitViewFactory(bar.Projection);
             _events = new CombatEvents(Sim.World, bar.Watched, bar.Clock);
             _flashes = new FlashMaterials(Rig.Config, Rig.Destroyer);
             _reactions = new HitReactions(_events, bar.Units, new HitWays(bar.Units, bar.Projection), factory, _flashes, Rig.Scene, Rig.Config);

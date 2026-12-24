@@ -46,8 +46,14 @@ namespace Pit.Tests.Support
         /// <summary>The material the maps' plants are drawn with.</summary>
         public const string PlantMaterialPath = "Assets/_Pit/Presentation/Plant.mat";
 
-        /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
-        public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
+        /// <summary>The shader of the shipped material for the ground inside an aimed area, an unlit sprite one.</summary>
+        public const string UnlitShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
+
+        /// <summary>The shader of the shipped material for what no tall grass covers.</summary>
+        public const string MarkShader = "Pit/GroundMark";
+
+        /// <summary>The shader of the shipped material for an area that landed on the ground.</summary>
+        public const string GroundAreaShader = "Pit/GroundArea";
 
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
@@ -133,10 +139,30 @@ namespace Pit.Tests.Support
             Config.StrongSpellSecondsMax = 15f;
             Config.GustSize = new Vector2(1.5f, 1f);
             Config.MaxWindStep = 0.1f;
+            Config.GrassWideZoom = 8f;
+            Config.GrassLean = 0.4f;
+            Config.GrassPatchSize = new Vector2(20f, 12f);
+            Config.GrassEdge = new MeadowEdge { Reach = 1.35f, PatchNoise = 0.17f, OwnNoise = 0.08f, EdgeHeight = 0.55f };
+            Config.HighGrassEdge = new MeadowEdge { Reach = 1.35f, PatchNoise = 0.15f, OwnNoise = 0.1f, EdgeHeight = 0.6f };
+            Config.SownEdge = new MeadowEdge { Reach = 0.75f, PatchNoise = 0.08f, OwnNoise = 0.04f, EdgeHeight = 0.85f };
+            Config.HighGrassShare = 0.9f;
+            Config.GrassBesideHigh = 1.1f;
+            Config.GrassPressSpeed = 10f;
+            Config.GrassHoldSeconds = 0.2f;
+            Config.GrassRiseSeconds = 0.4f;
+            Config.GrassPressed = 0.6f;
+            Config.GrassFlat = 0.8f;
+            Config.GrassTallUnit = 0.7f;
+            Config.GrassPressAside = 0.2f;
+            Config.GrassPressBehind = 0.2f;
+            Config.GrassPressBefore = 0.15f;
+            Config.GrassPressEdge = 0.5f;
+            Config.GrassPressLean = 0.4f;
+            Config.GrassPressRoots = 0.5f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
-            Config.EdgeShadeMaterial = Track(new Material(Shader.Find(PathShader)));
+            Config.EdgeShadeMaterial = Track(new Material(Shader.Find(UnlitShader)));
             Config.EdgeShadeOrder = -2;
             Config.EdgeWallsOrder = -1;
             Config.RoadGapDepth = 7;
@@ -154,6 +180,8 @@ namespace Pit.Tests.Support
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
+            Config.MarkMaterial = Track(new Material(Shader.Find(MarkShader)));
+            Config.MarkLineMaterial = Track(new Material(Shader.Find(MarkShader)));
             Config.LootOrder = 2;
             Config.LootLabelMax = 5;
             Config.LootLabelSize = 0.25f;
@@ -175,7 +203,8 @@ namespace Pit.Tests.Support
             Config.PathColor = new Color(0.9f, 0.9f, 0.7f, 0.85f);
             Config.PathSelectedColor = new Color(1f, 0.85f, 0.5f, 0.85f);
             Config.PathShadowColor = new Color(0.05f, 0.05f, 0.03f, 0.4f);
-            Config.PathMaterial = Track(new Material(Shader.Find(PathShader)));
+            Config.AimFillMaterial = Track(new Material(Shader.Find(UnlitShader)));
+            Config.GroundAreaMaterial = Track(new Material(Shader.Find(GroundAreaShader)));
             // An asset, so not destroyed with the rig.
             Config.PathGoalSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PathGoalPath);
             Config.AimFillColor = new Color(1f, 0.8f, 0.4f, 0.2f);
@@ -267,6 +296,7 @@ namespace Pit.Tests.Support
             Layers = new UnitLayers(Assets, Config, Settings);
             Animator = new UnitAnimator(Config, Layers);
             Wind = new Wind(Config, new WindLevel(Config, Settings, 1), Destroyer);
+            Meadows = new MeadowStrips(Config, Scene, Wind, new MeadowFinder(Config, Scene), Destroyer);
             SortedSpriteMaterial = new SortedSpriteMaterial(Config, Destroyer);
         }
 
@@ -293,6 +323,9 @@ namespace Pit.Tests.Support
         /// <summary>The wind the rig's maps are drawn with, one for all of them.</summary>
         public Wind Wind { get; }
 
+        /// <summary>The meadows of the rig's drawn map; one for all of its map views, as the wind.</summary>
+        public MeadowStrips Meadows { get; }
+
         /// <summary>What the rig's units and projectiles are drawn with.</summary>
         public SortedSpriteMaterial SortedSpriteMaterial { get; }
 
@@ -301,6 +334,25 @@ namespace Pit.Tests.Support
 
         /// <summary>Destroys presentation objects, as the presentation container's one does.</summary>
         public ViewDestroyer Destroyer { get; } = new ViewDestroyer();
+
+        /// <summary>
+        /// A map view on this rig's scene, the one place its constructor is called from in tests. The content index defaults
+        /// to the rig's; the caller disposes the view (before the rig).
+        /// </summary>
+        public MapView CreateMapView(SimTestWorld sim, WatchedLocation watched, PropIndex props, ContentAssetIndex? assets = null)
+        {
+            var surroundings = new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config));
+            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), Meadows, props, Wind);
+        }
+
+        /// <summary>
+        /// A unit view factory on this rig's scene, the one place its constructor is called from in tests. The projection
+        /// defaults to one of its own on the rig's scene.
+        /// </summary>
+        public UnitViewFactory CreateUnitViewFactory(IsoProjection? projection = null)
+        {
+            return new UnitViewFactory(Scene, Config, projection ?? new IsoProjection(Scene), SortedSpriteMaterial);
+        }
 
         /// <summary>
         /// Unit views with their corpses and bodies on this rig's scene, the one place the unit views' constructor is
@@ -316,7 +368,7 @@ namespace Pit.Tests.Support
             layers ??= Layers;
             animator ??= Animator;
             assets ??= Assets;
-            var factory = new UnitViewFactory(Scene, Config, projection, SortedSpriteMaterial);
+            var factory = CreateUnitViewFactory(projection);
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, new SpriteFigures(), Destroyer);
@@ -329,7 +381,7 @@ namespace Pit.Tests.Support
         /// </summary>
         public HubWalkers CreateHubWalkers(SimTestWorld sim, WatchedLocation watched, MapView map, RosterReader roster, IsoProjection projection)
         {
-            var factory = new UnitViewFactory(Scene, Config, projection, SortedSpriteMaterial);
+            var factory = CreateUnitViewFactory(projection);
             var styler = new UnitStyler(Assets, factory, Looks, Layers);
             return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
         }
@@ -347,7 +399,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), props, Wind);
+            var map = CreateMapView(sim, watched, props);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 
@@ -423,6 +475,7 @@ namespace Pit.Tests.Support
         public void Dispose()
         {
             SortedSpriteMaterial.Dispose();
+            Meadows.Clear();
             Wind.Dispose();
             // A camera still rendering into its texture logs an error when the texture goes first.
             if (Scene.Camera != null)

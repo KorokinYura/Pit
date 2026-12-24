@@ -12,12 +12,15 @@ namespace Pit.Presentation.Units
     /// Draws where the skill the player aims would go (<see cref="AimedPlaceReader"/>), flat on the ground under the loot and the
     /// units: a thin ring as far as the skill reaches and the ground it would hit, a circle, past the ring too, or a cone,
     /// filled, with an edge; in <see cref="PresentationConfig.AimBlockedColor"/> when a wall is in the way of a shot within the
-    /// ring. Of a skill aimed at a unit only the ring. One mesh of a fixed number of vertices, laid again only when the place
-    /// changed.
+    /// ring. Of a skill aimed at a unit only the ring. No tall grass covers its lines, and in tall grass only they show:
+    /// the filling lies under the blades. One mesh of a fixed number of vertices, laid again only when the place changed.
     /// </summary>
     public sealed class AimShape : IDisposable
     {
         private const string ShapeName = "AimShape";
+        // Of each segment: two strips of two triangles, and one triangle of the fill.
+        private const int LineIndices = 12;
+        private const int FillIndices = 3;
         // The index buffer is fixed and valid by construction; the bounds are set from the vertices.
         private const MeshUpdateFlags UploadFlags = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds
             | MeshUpdateFlags.DontResetBoneBounds;
@@ -232,16 +235,15 @@ namespace Pit.Presentation.Units
             _root.transform.SetParent(_scene.ViewRoot, false);
             var mesh = new Mesh { name = ShapeName };
             mesh.MarkDynamic();
-            mesh.subMeshCount = 1;
             var indices = Indices();
             mesh.SetVertexBufferParams(_vertices.Length, _layout);
             mesh.SetIndexBufferParams(indices.Length, IndexFormat.UInt32);
             mesh.SetIndexBufferData(indices, 0, 0, indices.Length, UploadFlags);
-            mesh.SetSubMesh(0, new SubMeshDescriptor(0, indices.Length), UploadFlags);
+            int lines = LineIndices * _segments;
+            mesh.SetSubMeshes(new[] { new SubMeshDescriptor(0, lines), new SubMeshDescriptor(lines, indices.Length - lines) }, UploadFlags);
             _root.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = _root.AddComponent<MeshRenderer>();
-            // The path lines' material: unlit, in the vertices' colors.
-            renderer.sharedMaterial = _config.PathMaterial;
+            renderer.sharedMaterials = new[] { _config.MarkLineMaterial, _config.AimFillMaterial };
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.sortingLayerName = _config.GroundLayer;
@@ -249,11 +251,12 @@ namespace Pit.Presentation.Units
             return mesh;
         }
 
-        /// <summary>The range's ring, then the fill, then the edge over it.</summary>
+        /// <summary>The lines, the range's ring and then the edge, and after them the fill, which has a material of its own.</summary>
         private int[] Indices()
         {
-            var indices = new int[15 * _segments];
+            var indices = new int[(LineIndices + FillIndices) * _segments];
             int next = AddStrip(indices, 0, 0);
+            next = AddStrip(indices, next, _edgeStart);
             for (int i = 0; i < _segments; i++)
             {
                 indices[next++] = _fillStart;
@@ -261,7 +264,6 @@ namespace Pit.Presentation.Units
                 indices[next++] = _fillStart + 1 + i;
             }
 
-            AddStrip(indices, next, _edgeStart);
             return indices;
         }
 

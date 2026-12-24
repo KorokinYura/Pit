@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71); started right after the visual pass (Yura). M1 (wind) is built and measured, PR open (2026-12-23; the final runs on d724ac93: PlayMode 58 of 58, the tour 42 of 42, EditMode 4850 of 4851 and one skipped). Next M2 (meadow grass), then M3 (water): both are outlines, each detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass and wheat) done 2026-12-24 (PR #84). M3 (water): Yura's answers of 2026-12-24 and the detailed plan are on the branch `living-world-m3-water`; it is next.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -10,12 +10,12 @@
 
 **Tech Stack:** Unity 6.6, URP 2D (HLSL), Tilemaps, VContainer 1.19, Unity Test Framework; art: Python 3 + Pillow in the cloud (`art/`, `docs/architecture/art-pipeline.md`, skill `pit-pixel-art`).
 
-**Spec:** `docs/design/interface-and-graphics.md` (The wind; Planned: meadow grass and water), `docs/design/world-and-locations.md` (Planned: water). The mock Yura approved (project files, outside the repo): `/mnt/project-files/living-world/v4/` (`index.html` runs in a browser; `template.html` holds the motion's formulas, `build.py` the tufts' and the reeds' drawing).
+**Spec:** `docs/design/interface-and-graphics.md` (The wind; Meadow grass and wheat; Planned: water), `docs/design/world-and-locations.md` (Meadows and wheat; Planned: water). The mock Yura approved (project files, outside the repo): `/mnt/project-files/living-world/v4/` (`index.html` runs in a browser; `template.html` holds the motion's formulas, `build.py` the tufts' and the reeds' drawing).
 
 **Decisions (Yura, 2026-12-22, in the thread about bringing grass, trees and water to life):**
 
 1. Grass, trees and water first; birds, weather, night and sound stay later ideas.
-2. Tall grass that reacts to being stepped on, knee-high. It stands up again almost at once (a second was too long).
+2. Tall grass that reacts to being stepped on, knee-high; waist-high in some places, and a small wheat field in the village (2026-12-23). It stands up again almost at once (a second was too long).
 3. No wind effect on the flat ground itself (moving light bands looked strange); short swaying tufts on it instead.
 4. A light wind. A stronger one can be chosen, and by default the wind changes by itself (2026-12-23, Task 5).
 5. The order: wind for all plants, then meadows on the field, then ponds (one or two on the field, one in the village), not walkable.
@@ -37,7 +37,7 @@
 | Milestone | Branch | What Yura sees |
 |---|---|---|
 | M1: wind | `living-world-m1-wind` | Every tree, bush, flower and tuft on the field and in the village sways in travelling gusts |
-| M2: meadow grass | `living-world-m2-meadow-grass` | Knee-high meadows on the field that part under characters and enemies |
+| M2: meadow grass | `living-world-m2-meadows` | Knee-high and waist-high meadows on the field and a wheat field in the village that part under whoever walks there |
 | M3: water | `living-world-m3-water` | Ponds on the field and in the village with ripples, glints, foam and reeds |
 
 ## Global Constraints
@@ -160,16 +160,114 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 
 **Milestone end:** `WallDenseFieldTests`, `BigFieldTests` and `VillageTests` against `main`; the tour; the GIF at the default zoom and at `MaxZoom`; the design docs' Planned rules for the wind and the flat ground become built; the whole-PR review; `main` merged in; the PR with the pictures; Yura's go.
 
-## M2: meadow grass (outline)
+## M2: meadow grass
 
-- First step: `PresentationRig` gets the factories `CreateMapView` and `CreateUnitViewFactory` (deferred by M1's review), so a new constructor parameter changes one place in the tests.
-- Small item: the spawning of enemies stands three times in the PlayMode tests (`MergedDrawTests.Spawn`, `WallDenseFieldTests.SpawnOnScreen`, `ScreenshotTour.SpawnEnemies`); it becomes one method in `GameScenes`.
-- A new `Decor` tile `meadow_grass` is painted for a meadow's cells (in place of the tufts there; neither the decor's nor the tufts' share counts it, and `world-and-locations.md`, the big field, says so). When a map is drawn, each meadow cell becomes a few rows of blades, one behind another (runtime tilemaps, as `GroundBlend` makes them), so a unit stands between the rows: the blades nearer to the viewer cover its feet.
-- What presses the grass is a small texture over the visible part of the map, written once a frame from the feet of the drawn units: which way the blades lean and how far. Pressed grass waits `GrassHoldSeconds`, then rises over `GrassRiseSeconds` (`PresentationConfig`; the mock's values are the start). The shader reads it together with `Wind.hlsl`. Nothing of it reaches the simulation.
-- The blades sort on the units' layer, so they use this same shader and variant (`Pit/Plant`), not one of their own: another shader there breaks the units' batches (M1 Task 2).
-- Loot and lying bodies press the grass down too, so neither is hidden (**[builder]**, to be agreed with Yura).
-- Measured first: the meadow's rows are the most sprites this plan adds; a ceiling for the number of meadow cells on one screen comes out of that measurement. From M1: a sprite among the units' costs about 2 µs of a tick frame (measured at 640×480 only), and at M1's end the brawl on the fullest screen stood at 16.02 of 16.67 ms at 1920×1080 against `main` and at 16.43 in the whole suite. So there is room for 0.6 ms at best, about 300 blade rows, and 0.2 ms at worst, about 100 (an estimate). By the field's border take none for granted: the brawl took 16.79 ms there in the whole suite (printed only, no ceiling; `measurements.md`).
-- **To ask before it starts:** where the meadows lie on the field and how large they are; whether loot and bodies press the grass; whether the village gets a small one.
+**Decided by Yura (2026-12-23):** the eight meadows of the builder's map; loot and lying bodies press the grass too; the village gets a small meadow on its outskirts and a small wheat field that is trodden down like grass; in some places the grass is waist-high, elsewhere knee-high. Grass stays only a look. The samples (project files, outside the repo): `/mnt/project-files/living-world/v5/` (`index.html`, `template.html` with the pressing's formulas, `build.py` with the drawing of the three kinds); the maps in `/mnt/project-files/living-world/m2/` (`meadows-map.png`, `village-map.png`). He saw the samples on 2026-12-23, 15:06, with two proposals, wheat in place of the garden beds by the mill and only knee-high grass in the wolves' clearings, and answered with a thumbs-up.
+
+**How it is drawn:** a sprite per tuft is out of the question (about 2 µs of a tick frame each, with 0.2 to 0.6 ms of room). So a meadow is drawn in **strips**: one mesh for all of the meadow's blades whose feet stand in one band across the screen, sorted among the units by the band's place. The bands are cut by the height on the screen, not by lines of cells: neighboring lines overlap in height, so farther rows would be drawn over nearer ones. A band is 16 art pixels high near and 32 at the wide zoom (Task 1's result). A meadow 16 cells across is a few dozen strips. A unit stands before or behind a whole strip; the error is at most half a strip, and there the grass is pressed down anyway. In a strip the blades are clumps 16 art pixels wide, in rows 4 art pixels apart, the farthest first: about 16 quads per cell, 22,000 on the field. All kinds share one texture, so one strip can hold knee-high and waist-high grass and all strips share one material of `Pit/Plant`. The meadows have about 180 bands of 16 in all; `MaxZoom` over (60, 108) shows about 56 of them (340 cells).
+
+**What presses it:** a list of **stamps** the vertex shader reads, no texture (Task 1: 0.14 ms against 1.3). Whoever stands or lies in the seen part of the map has one stamp that goes with it: its foot, its half width, how far it reaches toward the viewer, its strength and the share of its height a blade loses. Every bit of its way it leaves another one behind, which is held for a moment, rises and goes. A Burst job writes them into one buffer, sorted into bins over the window, so a clump reads only the stamps of its bin; the strongest wins. On a frame that ran a simulation tick the job rests and the buffer stays as it was.
+- The window is the camera's view plus a margin of the tallest blade below and one frame's pan around. The shader gets its bounds; a foot outside stands.
+- Who comes into the window, or stands there after a jump of the camera or a change of the location, presses **at once**, so nothing sinks into the grass in view; who appears in it goes down in a moment. `GrassPress` runs before the camera moves, so on a jump or a change of the location it centers the window on the camera's target, not on the last frame's view.
+- The buffer is always bound, also with no grass on the map: Unity draws nothing with a shader whose buffer is missing.
+
+**Constraints of this milestone:** nothing in `Pit.Sim`; entering the field stays under its 150 ms (132 to 138 ms at M1's end), so a meadow is built when it first comes near the screen (by calculation under 2 ms each at bands of 16; all at once took 11); the brawl standing **in** the grass is measured, not only the one beside it.
+
+### Task 1: a speed probe (done 2026-12-23, 17:46; thrown away)
+
+The plan's first idea, three strips to a line of cells and a 512×512 press texture, cost 2.96 ms and is dropped. What came out, in the 1920×1080 brawl standing in the meadows (tick frames less the simulation's time, with and without in turn; details in `measurements.md`):
+
+| | `MaxZoom` | Default zoom |
+|---|---|---|
+| The changed shader alone | −0.10 ±0.20 ms | |
+| Bands of 16, list of stamps | +0.48 ±0.13 and +0.31 ±0.12 ms | +0.23 ±0.08 ms |
+| Bands of 32, list of stamps | +0.22 ±0.11 ms | |
+
+- The gate was 0.2 ms. The best way, bands of 16 near and 32 at the wide zoom, stands at that limit and isn't proven under it. **Yura (2026-12-23, 17:47):** the meadows stay as on the map, at about 0.2 ms in the biggest brawl. `FrameCeilingMs` stays; measured again at Task 4.
+- Nearly all of it is the render call, about 4 µs for every strip on the screen (67 of 16 at `MaxZoom`, 34 of 32; 32 at the default zoom); SetPass calls don't grow. The graphics card: a full screen of waist-high grass 0.59 ms.
+- A mesh is sorted by the middle of its bounds; 0.000004 units decide. On an exact tie units, arrows, fences, boulders and trees were drawn over the strip.
+- For the real code: mix the bits of `math.hash`, or the choice of clumps shows diagonal stripes; the brawl reached 875 stamps, those left behind included. The probe's code is kept as a patch in the project files (`/mnt/project-files/living-world/m2/probe/`): a source of ideas, not to be copied unread.
+
+**Seen on the probe's pictures (2026-12-23), for the tasks below:**
+- A meadow's outline follows its cells like the teeth of a saw, and so does the border between the knee-high and the waist-high grass. **Yura (2026-12-23, 17:49):** the corners are too sharp at both. So not the cell but a soft share decides, at each clump's own foot (Task 3; the script of the picture shown to him: `/mnt/project-files/living-world/m2/edge.py`, the numbers go to `PresentationConfig`):
+  - the share of meadow around the foot: every cell within 1.35 cells counts with the weight (1 − d²)², d its distance as a share of that; a clump stands where the share, plus smooth noise of ±0.17 (22×13 art pixels) and ±0.08 of its own, is above a half, so corners round off and edges fray; never on a blocked cell, a road or dirt. The same share for the high cells, with ±0.15 and ±0.1, decides between waist-high and knee-high;
+  - heights slope: a clump at the outer edge has 0.55 of its height, growing inward; a waist-high one at the inner border 0.62, and the knee-high ones beside it grow a little. The clump's quad gets lower, as under a press, so no other sprites are needed;
+  - a waist-high clump stands only where the meadow's own share, before the noise, is at least `HighGrassShare`: so a knee-high ring stands around a waist-high patch, and its dark foot never shows at the meadow's edge;
+  - the wheat keeps its straight sides along the fence: its share is the cell itself, with a little of the noise.
+- A cell with a bush or a small prop leaves a dark notch in the grass. Inside a meadow only what blocks stays (boulders, fences, trees), and the grass in front of it covers its foot, which is right (Task 4).
+- In waist-high grass and wheat a rat, loot and a body were hardly seen although the grass was pressed, and the dents had hard, dark edges like holes. Under what lies and around beasts the blades go down to a few pixels as far toward the viewer as the blades are high; the dent's edge is soft (the press is read at both ends of a clump's root and goes from one to the other), and the blades in it don't darken much (Task 5: pictures of a rat, a wolf, a body and an item in all three kinds, looked at before the commit).
+
+### Task 2: groundwork in the tests
+
+**Reviewers:** architecture
+**Files:** `Tests/EditMode/Support/PresentationRig.cs` and every test that builds a `MapView` or a `UnitViewFactory`; `Tests/PlayMode/GameScenes.cs`, `MergedDrawTests.cs`, `WallDenseFieldTests.cs`, `ScreenshotTour.cs`.
+
+- [ ] `PresentationRig.CreateMapView(...)` and `CreateUnitViewFactory(...)`: the only places in the tests that call the two constructors.
+- [ ] One method in `GameScenes` creates one enemy at a place; `MergedDrawTests.Spawn`, `WallDenseFieldTests.SpawnOnScreen` and `ScreenshotTour.SpawnEnemies` call it and keep what is their own (geared characters, the order, the restore). No test changes what it checks; the affected tests are green. Commit `refactor: one place in the tests makes map views and spawns enemies`.
+
+### Task 3: the grass and the wheat stand
+
+**Reviewers:** architecture, performance, design
+**Read:** design interface-and-graphics.md; architecture maps.md, art-pipeline.md; guidelines views-and-maps, content, testing, performance-tests
+
+**Files:** art `art/field/meadow.py` (cloud) → `Art/Placeholders/meadow_blades.png` with `meadow_blades.manifest.json` (each clump's rectangle and pivot), `Art/Village/Ground/wheat_soil.png` and its 16 blends, all on the branch `living-world-m2-meadows-art`; tiles `meadow_grass_tile` and `meadow_grass_high_tile` in `Art/Placeholders/Tiles/` on the `Placeholders` palette, `wheat_tile` in `Art/Village/Tiles/` on the `Village` palette, beside `garden_row_tile`; `Scripts/ContentAssets/MapTile.cs`; create `Scripts/Presentation/Map/MeadowStrips.cs`; modify `MapView.cs`, `Wind.cs`, `Plant.shader`, `PresentationConfig.cs`, `PresentationInstaller.cs`, `Pit.Presentation.asmdef` (Burst and what its jobs need; the first job in presentation, so `guidelines/structure.md` says so); tests `MeadowStripsTests.cs`, `MapViewTests.cs`, `PlantShaderTests.cs`, `LocationMapsTests.cs`.
+
+**Interfaces:**
+- `MapTile.Clumps` (`Sprite[]`, empty for every other tile): a `Decor` tile with clumps is drawn in play as grass on its whole cell; its own sprite is only for painting. All clumps of all kinds are cut from one texture (checked by a test).
+- `sealed class MeadowStrips`, `Draw(LocationMap map)` and `Clear()` as `TuftMesh`: takes the cells with clumps off the drawn `Decor`, builds the strips under the map on `UnitLayer`, a strip per meadow and band (so those off the screen are culled). A meadow is a group of touching cells (`MeadowFinder`). Which band height is drawn goes by the zoom (`GrassWideZoom`, `PresentationConfig`); each is built once. What overlaps the screen (in the first `Sync` of a map the screen around the camera's target) is built at once, in the height the zoom shows; everything else within a screen of it, and the other height of what is near, at most one meadow in one height a frame, the shown height before the other, the nearest first. A zoom switch before the other height exists builds it at once for what is on the screen. Which clump and how far it is moved in its row comes from the cell's own coordinates, so a map looks the same on every visit.
+- `Wind.CreateGrassMaterial()`: `CreateMaterial(Sprite)` is for a sprite that is its whole texture; this one leaves `_SpriteFrame` at 0 and sets `_Grass` to 1, a value in `UnityPerMaterial` that is 0 on every other material. Each vertex carries its clump's foot, its rectangle in the texture and its height, which only `_Grass` 1 reads: what a shader gets for a sprite, which has none of these, is not documented. The wind bends a blade by its height above the foot, not by a sway mask (the sheet has none), and a clump's quad leans with it in the vertex shader, so the rectangles stay tight; nothing is read outside of them.
+- `MapTile.Soil` (a ground `MapTile`, only with `IsSown`): what the drawn `Ground` gets under what is sown. The tall grass has none, the ground there stays as painted: at first it had `grass_dark_tile`, whose about 1,700 more blending tiles made the brawl's tick frames 0.91 ±0.17 ms (1920×1080) and 1.15 ±0.10 ms (640×480) longer (`measurements.md`, 2026-12-23). So which ground a meadow's edge may fray onto is said by the ground itself: `MapTile.IsBare` (road, dirt, cobbles, the floors, the wheat's soil) bars it. Wheat has a new `wheat_soil_tile` (furrowed earth, blending like the cobbles, `Art/Village/Tiles/`). `MeadowStrips.Draw` changes the drawn `Ground`'s cells before `GroundBlend.Draw`; the prefab's ground stays as painted.
+
+- [ ] **Step 1: failing tests:** a meadow far away isn't built, one that comes near is, once; the zoom switches the heights and nothing is drawn twice; the cells leave `Decor`, everything else stays; a strip per band and meadow, every row whole in the band its feet stand in; the farther strip is sorted behind the nearer one, and a unit in between lies between them; two draws of a map are alike; `Clear` destroys meshes and gives the material back; no clump cell on a map: no object; the shader: no wind draws a clump pixel for pixel, wind moves the tip and not the foot, no neighbor's pixel of the sheet ever shows, a sprite is drawn as before.
+- [ ] **Step 2:** implement; the two meadow tiles stay out of `PlaceholderTiles.Outdoor()` until Task 4 paints them (as M1's tufts did), or the shipped field's test is red. Entering a test map with the final number of cells, and the brawl in it, against the probe's numbers.
+- [ ] **Step 3:** tests green, `maps.md`, `art-pipeline.md`, `guidelines/views-and-maps.md` (its whole-texture and one-mesh rules); commit `feat: meadow grass and wheat, drawn in strips`.
+
+### Task 4: meadows on the field, a meadow and wheat in the village
+
+**Reviewers:** design, performance
+**Read:** design world-and-locations.md; architecture maps.md; guidelines views-and-maps, testing
+
+**Files:** `field_map.prefab`, `hub_map.prefab`; tests `ShippedFieldTests.cs`, `LocationMapsTests.cs`; `ScreenshotTour.cs`.
+
+- [ ] **The field:** the eight meadows, center and half sizes in cells: (35, 48) 8×7, (51, 37) 8×6, (105, 102) 12×11, split by the road, (119, 128) 9×8, (82, 60) 6×6, (27, 96) 6×6, (155, 76) 10×8, (63, 145) 9×8; an uneven outline; only on plain, dark or strewn grass (no dry grass, dirt or road, none next to a road or dirt, no blocked cell); about 1,400 cells. Tufts, bushes and small decor there go; what blocks stays. **Waist-high** patches of 15 to 40 cells in five of them, around (31, 45) in the 1st, (109, 98) in the 3rd, (119, 129) in the 4th, (155, 76) in the 7th and (63, 145) in the 8th (the middles of the 1st and the 3rd are dirt and road). The 5th and 6th lie in the wolves' clearings and stay knee-high, so a fight there is easy to read.
+- [ ] **The village:** wheat takes the place of the garden beds by the windmill, cells (6..11, 50..55), its fence and gap as they are; a meadow of about 90 cells around (56, 51) at the far edge by the trees, waist-high in its middle. Only walkers walk here, in straight lines between linked walk spots (`VillageConfig.LinkCells`), so new walk spots lead through both: (9, 53) in the wheat, linked through the gap to the spot at (9, 48); (54, 45) by the meadow, linked to (54, 38), and (56, 51) in its middle, linked to that one. Without them nobody would ever tread either down.
+- [ ] **Failing tests first:** `ShippedField_MeadowsOnGrass` (the count, the ground, walkable, no road beside, no waist-high cell on a wolf's spawn cell), `Village_WheatInItsFence`, the new walk spots linked to the others; the decor's and the tufts' shares count no meadow cell. Painted with a throwaway script and a fixed seed; ground, walls and zones are the same as on `main` but for the three walk spots. `PlaceholderTiles.Outdoor()` takes the two meadow tiles now.
+- [ ] Once painted: entering the field and the brawl, in turn with `main`, at a fixed cell. `world-and-locations.md`; commit `feat: meadows on the field, a meadow and wheat in the village`.
+
+### Task 5: the grass gives way
+
+**Reviewers:** architecture, performance, design
+**Read:** design interface-and-graphics.md; architecture presentation-units-and-world.md; guidelines presentation-rules, testing, performance-tests
+
+**Files:** create `Scripts/Presentation/Map/GrassPress.cs`; modify `Plant.shader`, `Wind.cs`, `PresentationLoop.cs`, `PresentationConfig.cs`, `PresentationInstaller.cs`, and what must tell where its things are drawn, read-only: the unit views, `Corpses` and `Bodies`, `LootViews`, `HubWalkers`; if the wide strips' sorting moves, `MeadowStrips.cs`; tests `GrassPressTests.cs`, `PlantShaderTests.cs`, `PresentationLoopTests.cs`, `MeadowPictureTests.cs`.
+
+**Interfaces:**
+- `sealed class GrassPress : IDisposable`, `Sync(float deltaTime)` right after `HubWalkers.Sync`, when everything that presses is in its place for the frame. Unscaled time, at most `MaxWindStep` a frame: the grass rises in real time, also while the game is paused or sped up.
+- Who presses: every drawn unit and every walker of the village at its feet, as wide as its body; loot and lying bodies, flatter. For whoever is drawn lower than `GrassTallUnit` (`PresentationConfig`, in units, against the height of the first idle frame's drawn pixels; between beasts and humans, about 45 art pixels: a human is 52 to 54, a wolf and the rat king 31 to 37, a rat 17 to 20; a test over the shipped enemies checks who is on which side) and for loot and bodies the patch reaches farther toward the viewer, by the blades' own height, so the stalks before them don't cover them. The others keep the grass up to their waist.
+- `PresentationConfig`, header "Grass", the samples' values as the start: `GrassPressSpeed` 14 per second, `GrassHoldSeconds` 0.15, `GrassRiseSeconds` 0.5, `GrassPressed` 0.62 and `GrassFlat` 0.86 (the share of its height a blade loses under a walker and under what lies), `GrassTallUnit`.
+- No meadow in the window: no job, no upload.
+- **Built otherwise than planned (2026-12-24):** `GrassPress.Sync` runs after `CameraRig.Sync` and `MeadowStrips.Sync`, not right after `HubWalkers.Sync`: only there is the camera's target in its place on a new map, and the grass built. Loot stays on the ground layer, under all units; the grass lies flat around it, and over the icon itself no blade is drawn: at first by a bare place in the stamp, which failed with three items close together; since Task 6 by depth.
+- A person in waist-high grass is seen from about the waist up at `MaxZoom` too, its legs still covered, as the design doc says. After Task 3 hardly more than the hair shows there: a wide strip covers whoever stands in its middle also with the grass of up to 16 pixels behind. If the press alone doesn't do it, try sorting the wide strips nearer to their far edge, never in an exact tie with a cell's middle.
+
+- [x] **Step 1: failing tests:** a unit's feet press, a unit farther away doesn't; the lean points away; it holds and then rises within its time; standing keeps it pressed; loot and a body press flatter; a picked item's grass rises; the rat's patch reaches farther than the bandit's; the camera panning and jumping: no old press shows; a walker's way behind it rises in the order it was trodden; more stamps than the buffer holds: the farthest from the screen's middle go, nothing breaks; a location with units already in the grass is pressed on its first frame; a foot outside the window stands; a person in waist-high grass at `MaxZoom` is seen from about the waist up and its legs aren't, with its feet at the worst place in a wide strip (`MeadowPictureTests`, and a picture looked at before the commit); the steady frame allocates nothing; the shader draws a pressed clump lower, with only the sprite's own colors.
+- [x] **Step 2:** implement. Timed at the milestone's end (2026-12-24, `measurements.md`): the press costs the brawl nothing that shows on tick frames, 0.3 ms on the others and nothing on the graphics card.
+- [x] **Step 3:** tests green, docs (`presentation-rules.md`: the frame order); commit `feat: grass bends under feet, loot and bodies`.
+
+### Task 6: marks on the ground stay in sight
+
+**Reviewers:** architecture, design
+**Files:** `GroundMark.shader`, `Plant.shader`, `LootViewFactory.cs`, `PathLines.cs`, `AimShape.cs`, `ScreenshotTour.cs`; tests `MarkPictureTests.cs`, `MeadowPictureTests.cs`.
+
+Marks lie on the ground layer, under the grass, so aiming and a path in a meadow would be blind. **[builder]** No blade is drawn over a mark's own pixels, and the grass beside them stands as it did: a mark writes a depth of its own, behind which the tall grass stands (`Pit/GroundMark`, `docs/architecture/maps.md`). The same for a ground item's icon, in place of Task 5's bare place, which failed with three items close together.
+
+- **Built otherwise than planned (2026-12-24):** the plan had the blades pressed to nothing by stamps, reaching toward the viewer by the blades' height. A stamp is an ellipse of a limited size with a soft edge, so a line would have been a wide lane, a ring a chain of stamps, and each would have counted against the buffer. No mark makes a stamp now. The inside of an aimed area cuts nothing: it lies under the blades, so in standing grass only the area's edge shows. A landed area on the ground (the taunt's wave) has a shader of its own, `Pit/GroundArea`, whose edge cuts the grass and whose faint inside doesn't.
+
+- [x] **Failing tests first:** in all three grasses, at the default zoom and at `MaxZoom`, no blade covers a pixel of a path line, its ring, a circle, a cone or the range's ring, and every pixel beside them shows the grass it had (`MarkPictureTests`); two and three items close together are seen whole (`MeadowPictureTests`); moving the aim allocates nothing (`AimShapeTests`).
+- [x] The tour gets pictures in the meadow, in the waist-high patch with rats, loot and a body, of the wheat, and of aiming in the grass; the film gets a walk through it. Docs; commits `fix: loot in the grass is never covered`, `feat: paths and aimed shapes part the grass`.
+
+**Milestone end:** as M1's: speed against `main` (the brawl in a meadow and by the border, `BigFieldTests`, `VillageTests`), the PlayMode suite, the tour, a GIF; the design docs' Planned rules become built; the whole-PR review; the PR; Yura's go.
+
+**To watch (Review Focus of M2):** (1) aiming and path lines in the grass (Task 6); (2) rats, loot and bodies in waist-high grass; (3) the camera panning or jumping to another group: no ghost of an old press; (4) a crowd in one meadow: speed; (5) a paused and a sped-up game: the grass rises in the same real time.
 
 ## M3: water (outline)
 

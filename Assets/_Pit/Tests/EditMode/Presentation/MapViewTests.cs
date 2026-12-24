@@ -40,7 +40,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftMesh(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
+            _map = _rig.CreateMapView(_sim, _watched, _props);
         }
 
         [TearDown]
@@ -306,7 +306,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(location.Edges.OutlineOf(size).Distance(new float2(0.5f)), Is.GreaterThan(0f), "precondition");
                 catalog = ScriptableObject.CreateInstance<ContentCatalog>();
                 catalog.Assets.Add(location);
-                view = new MapView(_sim.World, _watched, _rig.Scene, new ContentAssetIndex(catalog), _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftMesh(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
+                view = _rig.CreateMapView(_sim, _watched, _props, new ContentAssetIndex(catalog));
                 SendAndWatch("a", "field");
                 _watched.Refresh();
                 view.Sync();
@@ -315,6 +315,67 @@ namespace Pit.Tests.Presentation
                 Assert.That(kinds, Has.Count.EqualTo(1));
                 Assert.That(kinds[0].Cells, Is.EqualTo(new[] { corner }));
                 Assert.That(kinds[0].Colors[0], Is.EqualTo(Color.white));
+            }
+            finally
+            {
+                view?.Dispose();
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(location);
+            }
+        }
+
+        /// <summary>
+        /// What grows in clumps leaves the drawn Decor for strips, built by the first frame near them, the soil of what is sown blending into the
+        /// ground around; the prefab stays as painted. It gets Decor's tint past the outline, since nothing shades it there.
+        /// </summary>
+        [Test]
+        public void DrawnMap_MeadowInStrips_OnItsSoil()
+        {
+            var size = new int2(40, 40);
+            var cell = new Vector3Int(20, 20, 0);
+            var pastOutline = new Vector3Int(0, 1, 0);
+            using var maps = new TestMaps();
+            var painted = maps.Create(size);
+            var soil = maps.CreateBlendTile("soil_tile", maps.GroundTile, 10);
+            var wheat = maps.CreateMeadowTile("wheat_tile", 0, 31, soil);
+            wheat.IsSown = true;
+            painted.Decor.SetTile(cell, wheat);
+            painted.Decor.SetTile(pastOutline, wheat);
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            ContentCatalog? catalog = null;
+            MapView? view = null;
+            try
+            {
+                location.name = "field";
+                location.Map = painted;
+                location.Edges = Asset("field").Edges;
+                Assert.That(location.Edges.OutlineOf(size).Distance(new float2(0.5f, 1.5f)), Is.GreaterThan(0f), "precondition");
+                catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+                catalog.Assets.Add(location);
+                view = _rig.CreateMapView(_sim, _watched, _props, new ContentAssetIndex(catalog));
+                SendAndWatch("a", "field");
+                _watched.Refresh();
+                view.Sync();
+                // The whole map on the screen, in the near strips.
+                _rig.Scene.Camera.orthographicSize = 20f;
+                _rig.Config.GrassWideZoom = 30f;
+                _rig.Meadows.Sync(false);
+
+                var drawn = view.Instance!;
+                Assert.That(drawn.Decor.HasTile(cell), Is.False);
+                Assert.That(drawn.transform.Find("Blend soil_tile").GetComponent<Tilemap>().HasTile(cell), Is.True, "the soil blends");
+                Assert.That(painted.Decor.GetTile(cell), Is.SameAs(wheat));
+                Assert.That(painted.Ground.GetTile(cell), Is.SameAs(maps.GroundTile));
+                var meadows = new MeadowMeshes(drawn);
+                Assert.That(meadows.Count, Is.EqualTo(2));
+                Assert.That(meadows.Clumps.Where(clump => clump.Cell == cell).Select(clump => clump.Tint), Is.Not.Empty.And.All.EqualTo(Color.white));
+                Assert.That(meadows.Clumps.Where(clump => clump.Cell == pastOutline).Select(clump => clump.Tint.g), Is.Not.Empty.And.All.LessThan(0.99f), "darkened past the outline");
+                var mesh = meadows.Near[0].Mesh;
+
+                view.Dispose();
+                view = null;
+
+                Assert.That(mesh == null, Is.True, "the strips go with the map");
             }
             finally
             {

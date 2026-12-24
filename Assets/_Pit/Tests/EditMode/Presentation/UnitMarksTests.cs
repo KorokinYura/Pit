@@ -237,7 +237,7 @@ namespace Pit.Tests.Presentation
             var second = CreateEffect("second");
             var catalog = Create<ContentCatalog>("catalog");
             catalog.Assets.AddRange(new ScriptableObject[] { second, first });
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection, _rig.SortedSpriteMaterial);
+            var factory = _rig.CreateUnitViewFactory(_frame.Projection);
             var marks = new UnitMarks(new ContentAssetIndex(catalog), factory);
             var view = factory.Create();
             factory.Apply(view, _rig.Config.FallbackLook, Color.white);
