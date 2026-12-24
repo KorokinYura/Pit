@@ -1,0 +1,93 @@
+# Classes
+
+The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first versions of the archer, the elemental mage and the healer: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
+
+## Shared rules
+
+- **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
+- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so the healer's Heal and Resurrection lose the wand they need today, and a wand only makes the heal stronger through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
+- **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
+- **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Planned). **[Yura, 2026-12-24]**
+- **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. Opening classes step by step can be decided with Plan 09. **[Yura, 2026-12-24]**
+- **New items**, only what the classes lack, all sold in the general store: a one-handed axe, a two-handed sword, a spear, a two-handed staff and a plain heavy body armor. **[builder]** All of the starting rank, since the shaman and the Guardian start with theirs. No magic bow of the starting rank: the lowest one, the shipped `rune_bow`, is a rank higher. **[Yura, 2026-12-24]**
+- **Keys.** **[builder]** Shipped class and skill keys never change. New class keys: `arcane_archer`, `shaman`, `runekeeper`, `guardian`.
+- A character that already knows a skill its class no longer teaches keeps it. **[Yura, 2026-12-24]** (Arcane arrow of an archer, the taunt of a warrior.)
+
+## The classes
+
+"Built" marks a skill that ships today, in some form.
+
+### Archer (`archer`)
+
+Physical; a physical bow; light armor; a starter class.
+
+- From the hire: Power shot (built) and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk).
+- Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
+- Learned, passive: Eagle eye and Bursting shot (built), **Light step** (`light_step`: all three crit chances, in light armor).
+- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its shots need a physical bow, as Power shot does; Hunter's zeal needs none. The arrows of the rain fall from above: they need no clear line, and Eagle eye, which lengthens shots, does not lengthen it.
+
+### Arcane archer (`arcane_archer`, the planned magic archer)
+
+Hybrid; any bow, best a magic one; light armor.
+
+- **It starts with the plain Short bow**; a magic bow comes later. **[Yura, 2026-12-24]** So its skills work with any bow, and a magic bow makes them stronger through its magic attack. Otherwise a new one could use no skill until it buys a magic bow. This replaces "with a magic bow only" for Arcane arrow.
+- From the hire: Arcane arrow (built, moves here from the archer; now counts from both attacks) and **Frost arrow** (`frost_arrow`: both attacks, slows its target's walk and attacks).
+- Learned, active: **Enchanted arrows** (`enchanted_arrows`: a toggle; while it works a basic shot also carries a share of the magic attack; drains mana as the warrior's stances do), **Bursting arrow** (`bursting_arrow`: both attacks, bursts on everyone in a circle).
+- Learned, passive: Eagle eye (built, shared with the archer), **Arcane string** (`arcane_string`: more magic attack with any bow in hand), **Clear mind** (`clear_mind`: more mana in light armor).
+- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its arrows are magic skills: they use the magic crit and the cast speed. Enchanted arrows fly the plain arrow; the buff's icon and the numbers tell. Hobbling shot's slow and Frost arrow's are two effects, so on one target they add up, down to the floor every slow has (`MinSpeedPercent`). An archer that already learned Arcane arrow gets the new one, with any bow.
+
+### Elemental mage (`elemental_mage`)
+
+Magic; a one- or two-handed staff; a robe; a starter class.
+
+- Active: Fireball and Spark (built), Force wave (Plan 06 M8), **Ring of frost** (damage and a slow around the mage), **Meteor** (a long cast, only with a two-handed staff), **Ice spikes**.
+- Passive: **Ignite** (Fireball sets its targets on fire), **Robe mastery**.
+- **Ice spikes** (what they are: skills, Planned: new skills): three spikes, 50% of magic attack each, back above the head after 3 s; the buff lasts 30 s, its cooldown is 60 s; learned with the Rare spellbook, the book the warrior's Whirlwind takes. So one book teaches skills of two classes.
+
+### Shaman (`shaman`)
+
+Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
+
+- Active: **Spirit strike**, **Bloodlust** (attack and cast speed of the whole group, 10 s), **Stoneskin** (defense of the whole group, 10 s), **Curse of weakness** (enemies in a circle deal less damage), **Curse of frailty** (they have less defense), **Poison cloud** (an area).
+- Passive: two.
+- **Its buffs are its own**: they share no exclusive group with another class's, so they add up with the Runekeeper's. **[Yura, 2026-12-24]** (With the rule "at an equal level the longer one stays" a buff of 10 s would nearly always lose to one of 5 minutes.)
+
+### Healer (`healer`)
+
+Magic; a wand; a robe.
+
+- Active: Heal, Resurrection and Holy bolt (built), **Group heal** (a long cast), **Renewal** (healing over time).
+- Passive: stronger healing, more mana.
+- No skill that removes debuffs for now: only the rat king applies any. **[Yura, 2026-12-24]**
+
+### Runekeeper (`runekeeper`, the planned buffer)
+
+Hybrid; a one-handed staff and a shield; light armor. It stands by the fighters and strikes between its buffs. **[Yura, 2026-12-24]**
+
+- Active: **Rune strike**, **Rune of might** (both attacks), **Rune of warding** (defense), **Rune of haste**, **Mana transfer** (gives an ally mana).
+- Passive: two.
+- A rune is a buff on one ally for 5 minutes, for 6 mana. Three runes on four characters cost 72 mana, what a Runekeeper with 120 mana regains in those 5 minutes.
+- **[builder]** The three runes are of three different exclusive groups, so a character holds all of them; Rune of might's is Battle cry's (`attack`), so of the two the higher level stays, as decided in Plan 06 M3. A higher Battle cry ends the rune for good, so beside a warrior that loops its cry the Runekeeper casts it again and again: to settle with Yura before M3 of the plan.
+
+### Warrior (`warrior`)
+
+Physical; one- and two-handed swords and axes, two one-handed ones at once; light and heavy armor; a starter class. Its skills differ by its weapon. **[Yura, 2026-12-08, 2026-12-24]**
+
+- Swords, one- and two-handed: Double strike (built), **Parry** (a passive).
+- Axes, one- and two-handed: Cleave (built), **Rend** (bleeding).
+- A two-handed sword or axe: Whirlwind becomes the main two-handed blow, about 400%, and is called **Crushing blow** (its key stays `whirlwind`).
+- **[builder]** Today each of these three built skills works with any sword or axe. A warrior that knows one keeps it, and with another weapon it is dimmed and its tooltip names what it needs, as for any skill.
+- Any of its weapons: Blade storm (built), Charge (Plan 06 M8). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
+- Dual wield stays at level 5 for 1000 gold, without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
+- **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor: today it starts without a weapon, so it could use none of its blows until it buys one.
+- It no longer teaches the taunt: that is the Guardian's.
+
+### Guardian (`guardian`, the planned tank)
+
+Physical; a spear and a shield; heavy armor.
+
+- Active: Taunt (built, known from the hire), **Spear thrust**, **Shield bash** (a stun), **Wide sweep**, **Shield wall** (a much higher block chance for a few seconds).
+- Passive: Toughness (built, shared with the warrior), **Shield mastery**, **Steadfast** (the stat `Resistance` of Plan 06 M8, so it shortens control and debuffs alike), and from the hire the one that lets it hold a shield beside a spear.
+- **Spear and shield:** a spear takes both hands for everyone else; the Guardian may hold a shield beside it. **[Yura, 2026-12-24]** See items, Equipment slots.
+- A spear's blow reaches a little farther than a sword's. **[builder]** As a bow does, a spear gives its holder a basic attack of its own, whoever holds it; the range of the Guardian's spear skills is theirs.
+- It blocks more often than others who hold a shield. **[Yura, 2026-12-24]** See combat, Planned: block, parry and counter.

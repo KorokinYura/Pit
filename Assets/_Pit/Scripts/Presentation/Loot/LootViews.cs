@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Pit.Presentation.Map;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -69,6 +70,12 @@ namespace Pit.Presentation.Loot
             _views.EndFrame();
             _drawnIndex = watchedIndex;
             _drawnVersion = version;
+        }
+
+        /// <summary>The drawn items with their views, for a foreach that allocates nothing.</summary>
+        public Dictionary<Entity, LootView>.Enumerator GetEnumerator()
+        {
+            return _views.GetEnumerator();
         }
 
         /// <summary>What an item's drawn icon covers, in the view root's space; none for an item not drawn as of the last <see cref="Sync"/>.</summary>

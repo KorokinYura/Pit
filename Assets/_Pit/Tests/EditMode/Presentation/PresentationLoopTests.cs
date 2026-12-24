@@ -135,6 +135,36 @@ namespace Pit.Tests.Presentation
             meadows.Clear();
         }
 
+        [Test]
+        public void Loop_PressesTheGrassUnderAUnit()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var maps = new TestMaps();
+            using var container = BuildContainer(sim, rig);
+            var (hero, _) = SendHeroToRat(sim);
+            var loop = LoopOf(container);
+            // The first one draws the field and moves the camera's target to the hero.
+            loop.LateTick();
+            var map = maps.Create(new int2(20, 20));
+            var grass = maps.CreateMeadowTile("grass_tile", 70, 22);
+            for (int i = 0; i < 400; i++)
+            {
+                maps.Paint(map.Decor, new int2(i % 20, i / 20), grass);
+            }
+
+            var meadows = container.Resolve<MeadowStrips>();
+            meadows.Draw(map);
+            rig.Scene.Camera.transform.position = rig.Scene.CameraTarget.position;
+            loop.LateTick();
+            loop.LateTick();
+
+            var press = container.Resolve<GrassPress>();
+            var feet = ((float3)container.Resolve<IsoProjection>().ToView(sim.LocalPosition(hero))).xy;
+            Assert.That(new PressedGrass(press.Numbers, press.Window, rig.Config).LossAt(feet, 22f / 64f), Is.GreaterThan(0.5f * rig.Config.GrassPressed));
+            meadows.Clear();
+        }
+
         /// <summary>
         /// The aiming is checked before its shape is drawn: one that ends in this loop (autobattle, death, another selected, a
         /// modal popup) isn't drawn once more. The UI runs after it, so one that Esc or the bar ends (gear, mana, cooldown) is

@@ -88,6 +88,12 @@ namespace Pit.Presentation.Units
         /// <summary>How many syncs walked the bodies; one with no body anywhere and none drawn walks nothing (for tests).</summary>
         public int Walks { get; private set; }
 
+        /// <summary>The drawn bodies (<see cref="FallenBody"/> entities) with their views, for a foreach that allocates nothing.</summary>
+        public Dictionary<Entity, UnitView>.Enumerator GetEnumerator()
+        {
+            return _views.GetEnumerator();
+        }
+
         /// <summary>The view drawn for a body (a <see cref="FallenBody"/> entity), if it has one.</summary>
         public bool TryGetView(Entity body, [MaybeNullWhen(false)] out UnitView view)
         {

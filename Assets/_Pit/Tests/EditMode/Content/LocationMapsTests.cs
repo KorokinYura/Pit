@@ -841,10 +841,12 @@ namespace Pit.Tests.Content
 
             var clumps = tiles.SelectMany(tile => tile.Clumps).ToList();
             Assert.That(clumps, Is.Unique);
+            float besideHigh = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath).GrassBesideHigh;
             var sheet = clumps.Select(clump => clump.texture).Distinct().Single();
             foreach (var clump in clumps)
             {
                 Assert.That(clump.packed, Is.False, clump.name);
+                Assert.That(clump.rect.height * besideHigh, Is.LessThan(128f), $"{clump.name}: Plant.shader packs heights in seven bits (GrassVertex)");
                 Assert.That(clump.pivot, Is.EqualTo(new Vector2(12f, 0f)), clump.name);
                 Assert.That(clump.pixelsPerUnit, Is.EqualTo(64f), clump.name);
                 Assert.That(clumps.Count(other => other.rect.Overlaps(clump.rect)), Is.EqualTo(1), $"{clump.name}: a place of its own");

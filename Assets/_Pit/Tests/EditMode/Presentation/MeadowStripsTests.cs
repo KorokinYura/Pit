@@ -345,11 +345,12 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// What stands among the clumps sorts by its foot, a strip by the middle of its bounds: a boulder in the middle of its cell
-        /// has the farther strip behind it and the nearer one before it. An exact tie would be drawn either way.
+        /// What stands among the clumps sorts by its foot, a strip by the middle of its bounds, near the far edge of its band: so of
+        /// the grass behind somebody at most eight pixels are drawn over them, in the high bands too. Cells have their middles at
+        /// the multiples of 16, and an exact tie would be drawn either way.
         /// </summary>
         [Test]
-        public void Strips_SortByTheirBands_NeverLevelWithACellsMiddle()
+        public void Strips_SortByTheirBand_NeverLevelWithACellsMiddle()
         {
             var map = DrawMeadow(_grass, Block(new int2(10, 10), new int2(6, 6)));
             Build(new float2(12f, 12f));
@@ -361,7 +362,7 @@ namespace Pit.Tests.Presentation
                 foreach (var strip in strips)
                 {
                     int start = Mathf.FloorToInt((float)strip.Clumps[0].Foot.y / height) * height;
-                    Assert.That(strip.SortHeight, Is.LessThan(start + height / 2f).And.GreaterThan(start + height / 2f - 1f), "just before its middle");
+                    Assert.That(strip.SortHeight, Is.EqualTo(start + height * 0.75f - 4.25f).Within(0.01f), "in a wide one above its middle");
                     var renderer = strip.Renderer;
                     Assert.That(renderer.sortingLayerName, Is.EqualTo(_rig.Config.UnitLayer), "among the units");
                     Assert.That(renderer.sortingOrder, Is.Zero);

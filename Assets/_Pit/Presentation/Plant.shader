@@ -1,12 +1,15 @@
 // What sorts on the units' layer: a map's Walls and Decor and, with no wind in their material (SortedSpriteMaterial), the
 // units and projectiles among them; the short tufts, one mesh on the ground layer (TuftMesh); and the tall grass and wheat,
-// strips of clumps cut from one sheet (MeadowStrips), which bend by their height (GrassVertex). Drawn as the sprite's
+// strips of clumps cut from one sheet (MeadowStrips), which bend by their height and give way under who is in them
+// (GrassVertex). Unity draws none of them while the press's buffer isn't bound; it is as long as a GrassPress lives, or a
+// test's PressBuffers. Without a game, so in the material's preview, there may be nothing to see. Drawn as the sprite's
 // default material draws it, but the pixels of a sprite with a sway mask (its secondary texture _SwayMask,
 // docs/architecture/maps.md) are moved by the wind, by whole texels along their row; without a mask nothing moves. Taken
 // from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material, its Universal2D pass only, as
 // SpriteFlash.shader. Other differences from it:
 // - left out: skinning, the debug views and the legacy properties (_RendererColor, _AlphaTex, _EnableExternalAlpha);
-// - ZWrite is always off, not a property (_ZWrite, off by default there): the sprites are sorted, not depth-tested;
+// - the tall grass stands at a depth of its own, by which it leaves out what GroundMark.shader drew;
+// - ZWrite is always off, not a property (_ZWrite, off by default there): the sprites are sorted, and nothing but a mark on the ground has a depth to test;
 // - GPU instancing is left out: with it, tiles from an atlas were drawn with other tiles' sprites.
 // The uv of a sprite that moves must span its whole texture: in an atlas the edge below would be the page's. The units'
 // sprites are in one, which is right only because their material's wind strength is always 0.
@@ -46,6 +49,7 @@ Shader "Pit/Plant"
 
             HLSLPROGRAM
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+            #include "GroundMark.hlsl"
             #include "Wind.hlsl"
 
             #pragma vertex PlantVertex
@@ -86,6 +90,12 @@ Shader "Pit/Plant"
                 float _Grass;
                 float _GrassLean;
             CBUFFER_END
+
+            // Whoever is in the tall grass, for all materials alike (PressBuffers); BinStamps packs the stamps.
+            StructuredBuffer<uint> _PressStamps;
+            float4 _PressWindow; // the part of the world where grass is pressed: lower left, upper right; no part at 0
+            float4 _PressGrid;   // bins per unit (xy), bins in a row, where the stamps start
+            float4 _PressShape;  // the outer share of a patch where the grass rises, the tips' lean as a share of the height, the share of its picture a flat clump doesn't show
 
             // What a full channel of the mask means, in texels: REACH and FLUTTER in art/field/wind.py.
             static const float SwayReach = 8;
@@ -128,7 +138,43 @@ Shader "Pit/Plant"
                 return round(sway.r * SwayReach * plant.bend + sway.g * FlutterReach * flutter);
             }
 
-            // A clump leans as one: its quad's top goes to the side, and GrassTexel moves the rows in it by whole texels.
+            // What the strongest stamp does to blades of a height (texels) at their root: the share of it they lose, how far down they
+            // are, and the same with the side they lean to.
+            float3 PressAt(float2 root, float height)
+            {
+                float2 from = root - _PressWindow.xy;
+                float3 press = 0;
+                [branch]
+                if (all(from >= 0) && all(root < _PressWindow.zw))
+                {
+                    uint2 bin = uint2(from * _PressGrid.xy);
+                    uint first = bin.y * uint(_PressGrid.z) + bin.x;
+                    uint last = _PressStamps[first + 1];
+                    from *= TexelsPerUnit;
+                    [loop]
+                    for (uint i = _PressStamps[first]; i < last; i++)
+                    {
+                        uint at = uint(_PressGrid.w) + 3 * i;
+                        uint foot = _PressStamps[at];
+                        uint reach = _PressStamps[at + 1];
+                        uint down = _PressStamps[at + 2];
+                        float2 way = from - float2(foot & 65535, foot >> 16) / 8.0;
+                        float before = (reach >> 8 & 255) / 2.0 + (down >> 16 & 255) / 255.0 * height;
+                        way /= float2((reach & 255) / 2.0, way.y < 0 ? before : (reach >> 16 & 255) / 2.0);
+                        float pressed = saturate((1 - length(way)) / _PressShape.x) * (down & 65535) / 65535.0;
+                        float loss = pressed * (reach >> 24) / 255.0;
+                        if (loss > press.x)
+                        {
+                            press = float3(loss, pressed, pressed * clamp(way.x / (1 - 0.5 * _PressShape.x), -1, 1));
+                        }
+                    }
+                }
+
+                return press;
+            }
+
+            // A clump leans as one: its quad's top goes to the side, and GrassTexel moves the rows in it by whole texels. The press is
+            // read at both ends of its root and its height goes from the one's to the other's, so a dent has no steps.
             Varyings GrassVertex(Attributes input)
             {
                 float height = input.drawn.x;
@@ -138,12 +184,24 @@ Shader "Pit/Plant"
                 uint seed = JenkinsHash(asuint(int2(round(foot * SeedGrid))));
                 float gust = WindGust(foot, _WindFlow, _WindGustSize.xy);
                 float lean = WindBend(foot, gust, ConstructFloat(seed) * GrassPhaseSpread, _WindTime, _WindStrength) * _GrassLean * height;
-                input.positionOS.x += lean * input.uv.y / height / TexelsPerUnit;
+                float2 leftEnd = foot - float2(input.drawn.y, 0) / TexelsPerUnit;
+                float3 left = PressAt(leftEnd, height);
+                float3 right = PressAt(leftEnd + float2(input.clump.z, 0) / TexelsPerUnit, height);
+                // The wind has no hold on blades that lie: a rule, no matter of taste, so it is in no config.
+                lean = lerp(lean, 0, (left.y + right.y) * 0.5) + (left.z + right.z) * 0.5 * _PressShape.y * height;
+                float2 ends = max(round(height * (1 - float2(left.x, right.x))), 1); // never 0: the fragment stage divides by them
+                float top = max(ends.x, ends.y);
+                input.uv.y = min(input.uv.y, top);
+                input.positionOS.y -= input.uv.y > 0 ? (height - top) / TexelsPerUnit : 0;
+                input.positionOS.x += lean * input.uv.y / top / TexelsPerUnit;
 
                 Varyings o = CommonLitVertex(input);
+                o.positionCS = AtDepth(o.positionCS, UNDER_MARKS_DEPTH);
                 o.color = input.color * _Color * unity_SpriteColor;
                 o.bend = lean;
-                o.gust = height + 256 * input.clump.w;
+                // Three heights below 128 and the press in eighths: as much as a float holds exactly.
+                float2 lost = 1 - ends / height;
+                o.gust = ends.x + 128 * ends.y + 16384 * input.clump.w + 2097152 * round(7 * max(lost.x, lost.y));
                 o.seed = uint(input.clump.x) | uint(input.clump.y) << 12 | uint(input.clump.z) << 24;
                 return o;
             }
@@ -154,12 +212,17 @@ Shader "Pit/Plant"
             {
                 float2 corner = float2(input.seed & 4095, input.seed >> 12 & 4095);
                 float width = input.seed >> 24;
-                float pictureHeight = floor(input.gust / 256);
-                float height = input.gust - 256 * pictureHeight;
-                float row = clamp(floor(input.uv.y), 0, height - 1) + 0.5;
-                float column = floor(input.uv.x + input.bend * input.uv.y / height - round(input.bend * row / height)) + 0.5;
-                clip(float2(column, width - column));
-                return corner + float2(column, floor(row * pictureHeight / height) + 0.5);
+                uint packed = uint(input.gust);
+                float2 ends = float2(packed & 127, packed >> 7 & 127);
+                float pictureHeight = packed >> 14 & 127;
+                // Pressed blades show less of their dark roots, or a dent would be a hole.
+                float hidden = floor(pictureHeight * _PressShape.z * (packed >> 21) / 7.0);
+                float top = max(ends.x, ends.y);
+                float row = clamp(floor(input.uv.y), 0, top - 1) + 0.5;
+                float column = floor(input.uv.x + input.bend * input.uv.y / top - round(input.bend * row / top)) + 0.5;
+                float height = round(lerp(ends.x, ends.y, saturate(column / width)));
+                clip(float3(column, width - column, height - row));
+                return corner + float2(column, hidden + floor(row * (pictureHeight - hidden) / height) + 0.5);
             }
 
             Varyings PlantVertex(Attributes input)

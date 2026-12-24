@@ -53,6 +53,9 @@ namespace Pit.Presentation.Units
         /// <summary>The corpses drawn now.</summary>
         public int Count => _views.Count;
 
+        /// <inheritdoc cref="Count"/>
+        public IReadOnlyList<UnitView> Views => _views;
+
         /// <summary>The corpse of a unit that died in the tick this frame first sees.</summary>
         public bool TryGetFallen(Entity victim, [MaybeNullWhen(false)] out UnitView view)
         {
