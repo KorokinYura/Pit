@@ -1231,13 +1231,13 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// All on one screen at MaxZoom with gaps between them, as many as can behind a wall of their own, on the field's screen
-        /// with most such places, so the trees over them change as they walk: 250, and about as many as the whole field holds.
+        /// with most trees over such places, so the trees over them change as they walk: 250, and about as many as the whole field holds.
         /// </summary>
         [TestCase(250, 320, 4200)]
         [TestCase(120, 320, 4400)]
         public void PropFade_UnitsSpreadOverOneScreen_UnderCeiling(int count, int faded, int writes)
         {
-            var run = MeasurePropFade("spread over the field's screen with most walls to stand behind", count, (frame, rig) => StandingSpreadOnFullestScreen(frame, rig, count));
+            var run = MeasurePropFade("spread over the field's screen with most trees over the places behind walls", count, (frame, rig) => StandingSpreadOnFullestScreen(frame, rig, count));
 
             Assert.That(run.FewestOnScreen, Is.EqualTo(count), "all on the screen");
             AssertPropFade(run, faded, writes);
@@ -1246,7 +1246,7 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// All 250 on one screen at MaxZoom by the field's low side, with gaps between them, on the free cells with most props over
         /// a body: many props to find and many of them changing at once. The packed rows have more to find but change fewer; the
-        /// screen with most walls to stand behind has less of both.
+        /// screen with most trees over the places behind walls has fewer to find but changes more.
         /// </summary>
         [Test]
         public void PropFade_250UnitsUnderMostPropsByTheEdge_UnderCeiling()
@@ -2712,9 +2712,9 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// Points the camera at the screen of the field with most places behind walls, two cells or more apart, where a unit stays
-        /// on the screen through its walk (of the screens over every tenth cell), and gives <paramref name="count"/> of them. If it
-        /// has fewer, the rest stand on its other free cells, as far apart.
+        /// Points the camera at the screen of the field with most props over the places behind walls, each prop once; the places lie
+        /// two cells or more apart, where a unit stays on the screen through its walk (of the screens over every tenth cell). Gives
+        /// <paramref name="count"/> of them. If it has fewer, the rest stand on its other free cells, as far apart.
         /// </summary>
         private float2[] StandingSpreadOnFullestScreen(PresentationFrame frame, PresentationRig rig, int count)
         {
@@ -2724,6 +2724,9 @@ namespace Pit.Tests.Performance
             var behindWalls = PlacesBehindWalls(walls, size);
             var fullest = new List<float2>();
             var middle = float2.zero;
+            var over = new List<int>();
+            var covering = new HashSet<int>();
+            int mostProps = 0;
             for (int y = stride; y < size.y; y += stride)
             {
                 for (int x = stride; x < size.x; x += stride)
@@ -2731,8 +2734,16 @@ namespace Pit.Tests.Performance
                     PointCamera(frame, rig, new float2(x, y));
                     var places = new List<float2>();
                     AddApart(places, behindWalls, frame, rig.Scene.ScreenRect());
-                    if (places.Count > fullest.Count)
+                    covering.Clear();
+                    foreach (var place in places)
                     {
+                        FindPropsOverRat(frame, rig, place, over);
+                        covering.UnionWith(over);
+                    }
+
+                    if (covering.Count > mostProps)
+                    {
+                        mostProps = covering.Count;
                         fullest = places;
                         middle = new float2(x, y);
                     }
@@ -2750,7 +2761,7 @@ namespace Pit.Tests.Performance
                 fullest.AddRange(rest);
             }
 
-            TestContext.WriteLine($"[Stress] prop fade, the fullest screen is over {middle}: {ownWalls} of {count} units behind a wall of their own");
+            TestContext.WriteLine($"[Stress] prop fade, the fullest screen is over {middle}: {ownWalls} of {count} units behind a wall of their own, {mostProps} props over those places");
             return SpreadOver(fullest, count);
         }
 
@@ -2760,7 +2771,6 @@ namespace Pit.Tests.Performance
         /// </summary>
         private float2[] StandingUnderMostProps(PresentationFrame frame, PresentationRig rig, int count)
         {
-            var body = rig.Looks.PickBoundsOf(rig.Looks.ForEnemy(new ContentId("rat")));
             var over = new List<int>();
             var ranked = FreePlaces(frame.Map.Instance!.Walls, frame.Watched.Size).OrderByDescending(PropsOver).ToList();
             var places = new List<float2>();
@@ -2770,11 +2780,18 @@ namespace Pit.Tests.Performance
 
             int PropsOver(float2 place)
             {
-                UnityEngine.Vector2 feet = frame.Projection.ToView(place);
-                over.Clear();
-                frame.Props.FindCovering(new UnityEngine.Rect(feet + body.position, body.size), feet, over);
+                FindPropsOverRat(frame, rig, place, over);
                 return over.Count;
             }
+        }
+
+        /// <summary>Puts into <paramref name="over"/> the props over a rat standing at <paramref name="place"/>.</summary>
+        private void FindPropsOverRat(PresentationFrame frame, PresentationRig rig, float2 place, List<int> over)
+        {
+            var body = rig.Looks.PickBoundsOf(rig.Looks.ForEnemy(new ContentId("rat")));
+            UnityEngine.Vector2 feet = frame.Projection.ToView(place);
+            over.Clear();
+            frame.Props.FindCovering(new UnityEngine.Rect(feet + body.position, body.size), feet, over);
         }
 
         /// <summary>The field's cells within its outline with no Walls tile and no deep water, by row; cell centers, in local positions.</summary>
