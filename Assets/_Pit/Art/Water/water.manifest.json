@@ -489,82 +489,10 @@
   ]
  },
  "sheets": {
-  "water_feet": {
-   "pivot": [
-    0.48,
-    0.4
-   ],
-   "frames": [
-    {
-     "name": "water_feet_0",
-     "x": 0,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    },
-    {
-     "name": "water_feet_1",
-     "x": 25,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    },
-    {
-     "name": "water_feet_2",
-     "x": 50,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    },
-    {
-     "name": "water_feet_3",
-     "x": 75,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    }
-   ]
-  },
-  "water_ring": {
-   "pivot": [
-    0.48,
-    0.4
-   ],
-   "frames": [
-    {
-     "name": "water_ring_0",
-     "x": 0,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    },
-    {
-     "name": "water_ring_1",
-     "x": 25,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    },
-    {
-     "name": "water_ring_2",
-     "x": 50,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    },
-    {
-     "name": "water_ring_3",
-     "x": 75,
-     "y": 0,
-     "width": 25,
-     "height": 10
-    }
-   ]
-  },
   "water_splash": {
    "pivot": [
     0.4857142857142857,
-    0.25806451612903225
+    0.12903225806451613
    ],
    "frames": [
     {
@@ -622,13 +550,41 @@
      "y": 0,
      "width": 35,
      "height": 31
+    },
+    {
+     "name": "water_splash_8",
+     "x": 280,
+     "y": 0,
+     "width": 35,
+     "height": 31
+    },
+    {
+     "name": "water_splash_9",
+     "x": 315,
+     "y": 0,
+     "width": 35,
+     "height": 31
+    },
+    {
+     "name": "water_splash_10",
+     "x": 350,
+     "y": 0,
+     "width": 35,
+     "height": 31
+    },
+    {
+     "name": "water_splash_11",
+     "x": 385,
+     "y": 0,
+     "width": 35,
+     "height": 31
     }
    ]
   },
   "water_splash_small": {
    "pivot": [
     0.48,
-    0.3076923076923077
+    0.23076923076923078
    ],
    "frames": [
     {
@@ -686,6 +642,229 @@
      "y": 0,
      "width": 25,
      "height": 26
+    },
+    {
+     "name": "water_splash_small_8",
+     "x": 200,
+     "y": 0,
+     "width": 25,
+     "height": 26
+    }
+   ]
+  },
+  "water_feet": {
+   "pivot": [
+    0.4878048780487805,
+    0.3076923076923077
+   ],
+   "frames": [
+    {
+     "name": "water_feet_0",
+     "x": 0,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    },
+    {
+     "name": "water_feet_1",
+     "x": 41,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    },
+    {
+     "name": "water_feet_2",
+     "x": 82,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    },
+    {
+     "name": "water_feet_3",
+     "x": 123,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    }
+   ]
+  },
+  "water_ring": {
+   "pivot": [
+    0.4878048780487805,
+    0.3076923076923077
+   ],
+   "frames": [
+    {
+     "name": "water_ring_0",
+     "x": 0,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    },
+    {
+     "name": "water_ring_1",
+     "x": 41,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    },
+    {
+     "name": "water_ring_2",
+     "x": 82,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    },
+    {
+     "name": "water_ring_3",
+     "x": 123,
+     "y": 0,
+     "width": 41,
+     "height": 13
+    }
+   ]
+  },
+  "water_feet_small": {
+   "pivot": [
+    0.48717948717948717,
+    0.5
+   ],
+   "frames": [
+    {
+     "name": "water_feet_small_0",
+     "x": 0,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    },
+    {
+     "name": "water_feet_small_1",
+     "x": 39,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    },
+    {
+     "name": "water_feet_small_2",
+     "x": 78,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    },
+    {
+     "name": "water_feet_small_3",
+     "x": 117,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    }
+   ]
+  },
+  "water_ring_small": {
+   "pivot": [
+    0.48717948717948717,
+    0.5
+   ],
+   "frames": [
+    {
+     "name": "water_ring_small_0",
+     "x": 0,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    },
+    {
+     "name": "water_ring_small_1",
+     "x": 39,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    },
+    {
+     "name": "water_ring_small_2",
+     "x": 78,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    },
+    {
+     "name": "water_ring_small_3",
+     "x": 117,
+     "y": 0,
+     "width": 39,
+     "height": 8
+    }
+   ]
+  },
+  "water_feet_wide": {
+   "pivot": [
+    0.49230769230769234,
+    0.45454545454545453
+   ],
+   "frames": [
+    {
+     "name": "water_feet_wide_0",
+     "x": 0,
+     "y": 0,
+     "width": 65,
+     "height": 11
+    },
+    {
+     "name": "water_feet_wide_1",
+     "x": 65,
+     "y": 0,
+     "width": 65,
+     "height": 11
+    },
+    {
+     "name": "water_feet_wide_2",
+     "x": 130,
+     "y": 0,
+     "width": 65,
+     "height": 11
+    },
+    {
+     "name": "water_feet_wide_3",
+     "x": 195,
+     "y": 0,
+     "width": 65,
+     "height": 11
+    }
+   ]
+  },
+  "water_ring_wide": {
+   "pivot": [
+    0.49230769230769234,
+    0.45454545454545453
+   ],
+   "frames": [
+    {
+     "name": "water_ring_wide_0",
+     "x": 0,
+     "y": 0,
+     "width": 65,
+     "height": 11
+    },
+    {
+     "name": "water_ring_wide_1",
+     "x": 65,
+     "y": 0,
+     "width": 65,
+     "height": 11
+    },
+    {
+     "name": "water_ring_wide_2",
+     "x": 130,
+     "y": 0,
+     "width": 65,
+     "height": 11
+    },
+    {
+     "name": "water_ring_wide_3",
+     "x": 195,
+     "y": 0,
+     "width": 65,
+     "height": 11
     }
    ]
   }

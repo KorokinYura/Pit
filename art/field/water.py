@@ -22,6 +22,7 @@ from field_art import TH, TW, tile_from  # noqa: E402
 from wind import FOOT, mask, spread  # noqa: E402
 
 FPS = 20
+GRAVITY = 190  # art pixels a second a second, for a splash's drops
 BED = 128  # the bed's picture repeats after this many art pixels, both ways
 SAND, GRAVEL, UMBER = np.array((134, 116, 78)), np.array((128, 130, 120)), np.array((92, 86, 72))
 
@@ -240,47 +241,77 @@ def jetty():
     return pieces
 
 
-def ellipse_row(half, reach):
-    return [round(np.sqrt(max(0.0, 1 - (x / half) ** 2)) * reach) for x in range(-half, half + 1)]
+def streaks(rng, frames, h, w):
+    """Ripples for a small patch, 0 to 1: runs of a few pixels along each row that swell and fade, a loop over the frames."""
+    x, knots = np.arange(w) / 5, w // 5 + 2
+    phase, level = rng.random((h, knots)), rng.random((h, knots))
+    at, part = x.astype(int), x % 1
+    row = np.arange(h)[:, None]
+
+    def mix(grid):
+        return grid[row, at] * (1 - part) + grid[row, at + 1] * part
+
+    return np.stack([mix(level) * 0.6 + 0.2 + 0.2 * np.sin(2 * np.pi * (f / frames + mix(phase))) for f in range(frames)])
 
 
-def feet_sheets():
-    """The patch of water that hides the feet and the broken ring of foam before it (4 frames, a loop), pivot at the feet."""
-    half, frames = 11, 4
-    patch, ring = (np.zeros((frames, 10, 2 * half + 3, 4), np.uint8) for _ in range(2))
-    rng = np.random.default_rng(71)
+def feet_sheets(seed, half, depth, below):
+    """The patch of water that hides the feet and the broken ring of foam where the body meets it (4 frames, a loop), pivot at the feet.
+
+    The patch covers every pixel up to `half` to each side and `depth` rows up from the soles, which stand at the pivot. No body
+    reaches past that, so there it breaks up into streaks, `below` rows nearer to the viewer too: the real water shows between
+    them, and the patch has no outline of its own. A body wades as deep as its sheet is drawn.
+    """
+    frames, fringe = 4, 6
+    reach = half + fringe
+    w, h, foot = 2 * reach + 1, below + depth + 3, below + 1
+    patch, ring = (np.zeros((frames, h, w, 4), np.uint8) for _ in range(2))
+    rng = np.random.default_rng(seed)
+    ripple = streaks(rng, frames, h, w)
     for f in range(frames):
-        broken = rng.random(2 * half + 1)
-        for i, low in enumerate(ellipse_row(half, 3)):
+        broken = rng.random(w)
+        for i in range(w):
+            aside = abs(i - reach)
+            low = round(np.sqrt(1 - (aside / (reach + 1)) ** 2) * below)
             wobble = int(np.sin(f * np.pi / 2 + i * 0.8) > 0.5)
-            for up in range(-low, 3 if low > 1 else 1):  # rows from the bottom; the feet are at row 4
-                patch[f, 5 - up, i + 1] = (*((232,) * 3 if (i + up * 3 + f) % 7 else (255,) * 3), 255)
-            if broken[i] > 0.3:
-                ring[f, 5 + low + wobble, i + 1] = (255, 255, 255, 255)
-    return patch, ring
+            for up in range(-low, depth):
+                y = h - 1 - foot - up
+                out = max((aside - half) / fringe, -up / (below + 1), 0)
+                if out == 0 or ripple[f, y, i] > 0.35 + 0.5 * out:
+                    gray = (206, 220, 232, 243, 255)[int(np.searchsorted((0.3, 0.45, 0.62, 0.76), ripple[f, y, i]))]
+                    patch[f, y, i] = (gray, gray, gray, 255)
+            if broken[i] > 0.3 and aside <= half:
+                near = round(np.sqrt(1 - (aside / (half + 1)) ** 2) * below)
+                ring[f, h - 1 - foot - (depth - 1) + near + wobble, i] = (255, 255, 255, 255)
+    return patch, ring, (reach, foot)
+
+
+# Humans (their legs, boots and the cloak's hem at any step), a rat's paws, and the paws of a wolf and of the rat king.
+FEET = {"": (71, 14, 7, 3), "_small": (73, 13, 2, 3), "_wide": (79, 26, 4, 4)}
 
 
 def splash(seed, half, drops, power):
-    """Drops thrown up around a foot and a ring that runs out over the water."""
-    rng, frames = np.random.default_rng(seed), 8
+    """Drops thrown up around a foot and a ring that runs out over the water; it lasts until the last drop is about to fall in."""
+    rng, spread_frames = np.random.default_rng(seed), 8
+    # The highest drop's flight; a frame shows the middle of its time.
+    frames = round(2 * power / GRAVITY * FPS)
     w, h, foot = 2 * half + 1, half + 14, 8
     out = np.zeros((frames, h, w, 4), np.uint8)
     thrown = [(rng.uniform(-3, 3), rng.uniform(-1, 1) * power * 0.55, rng.uniform(0.55, 1) * power, rng.random() < 0.35) for _ in range(drops)]
     for f in range(frames):
         t = (f + 0.5) / FPS
-        reach = 3 + (half - 5) * (f / (frames - 1)) ** 0.7
+        reach = 3 + (half - 5) * (f / (spread_frames - 1)) ** 0.7
         for a in np.linspace(0, 2 * np.pi, 90, endpoint=False):
-            if f < frames - 1 and np.sin(a * 5 + seed) > -0.5 + f * 0.16:
+            if f < spread_frames - 1 and np.sin(a * 5 + seed) > -0.5 + f * 0.16:
                 x, y = int(round(half + np.cos(a) * reach)), int(round(h - 1 - foot + np.sin(a) * reach * 0.45))
                 out[f, y, x] = (205, 205, 205, 255 - f * 20)
         for x0, vx, vz, is_big in thrown:
-            x, up = int(round(half + x0 + vx * t)), vz * t - 190 * t * t / 2
+            x, up = int(round(half + x0 + vx * t)), vz * t - GRAVITY * t * t / 2
             y = int(round(h - 1 - foot - up))
             if up > 0 and 0 <= x < w and 0 <= y < h - 1:
                 out[f, y, x] = (255, 255, 255, 255)
                 if is_big:
                     out[f, y + 1, x] = (220, 220, 220, 255)
-    return out
+    return out[: np.flatnonzero(out[..., 3].any(axis=(1, 2)))[-1] + 1]
 
 
 def write(art_root):
@@ -317,9 +348,12 @@ def write(art_root):
         for part, is_end in (("", False), ("_end", True)):
             rgba = rail(is_end)
             save(f"bridge_rail_{side}{part}", rgba, (3 + sign * (2 * 32 - RAIL_OFF), 0))
-    patch, ring = feet_sheets()
-    for name, frames, pivot in (("water_feet", patch, (12, 4)), ("water_ring", ring, (12, 4)),
-                                ("water_splash", splash(83, 17, 13, 62), (17, 8)), ("water_splash_small", splash(97, 12, 6, 44), (12, 8))):
+    # A splash is where the body meets the water, so its pivot, the soles, lies a little below its middle.
+    sheets = [("water_splash", splash(83, 17, 13, 62), (17, 4)), ("water_splash_small", splash(97, 12, 6, 44), (12, 6))]
+    for size, numbers in FEET.items():
+        patch, ring, pivot = feet_sheets(*numbers)
+        sheets += [(f"water_feet{size}", patch, pivot), (f"water_ring{size}", ring, pivot)]
+    for name, frames, pivot in sheets:
         count, h, w = frames.shape[:3]
         Image.fromarray(np.concatenate(list(frames), axis=1), "RGBA").save(f"{out}/{name}.png")
         manifest["sheets"][name] = {
