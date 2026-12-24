@@ -81,7 +81,8 @@ namespace Pit.Tests.UI.Statistics
             frames.Restart();
             Assert.That((frames.Newest, frames.Mean, frames.Worst, frames.IsRefreshed), Is.EqualTo((0f, 0f, 0f, false)));
 
-            for (int i = 0; i < FrameTimes.LeftOut; i++)
+            // Written out: the frame itself and the two the engine may have queued behind it.
+            for (int i = 0; i < 3; i++)
             {
                 Assert.That(frames.TryAdd(7f), Is.False, "the load's frame and those queued behind it");
             }

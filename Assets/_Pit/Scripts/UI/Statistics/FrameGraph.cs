@@ -7,8 +7,9 @@ namespace Pit.UI.Statistics
 {
     /// <summary>
     /// The frame times' graph: a column per frame, the newest at the right, a unit of height per millisecond, with a mark
-    /// right over a frame at 60 a second. A column is dark with a bright top, a slow one in the warning color all over. A small texture used as a ring: a frame writes one column over the oldest and moves the picture's
-    /// window by one, so nothing is redrawn but a quad on the graph's own canvas.
+    /// right over a frame at 60 a second. A column is dark with a bright top, a slow one in the warning color all over. A small
+    /// texture used as a ring: a frame writes one column over the oldest and moves the picture's window by one, so nothing is
+    /// redrawn but a quad on the graph's own canvas.
     /// </summary>
     public sealed class FrameGraph : IDisposable
     {
