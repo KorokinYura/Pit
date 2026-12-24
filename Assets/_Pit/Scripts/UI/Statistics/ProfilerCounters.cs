@@ -10,6 +10,10 @@ namespace Pit.UI.Statistics
     /// </summary>
     public sealed class ProfilerCounters : IGameCounters, IDisposable
     {
+        public const string MainThread = "CPU Main Thread Frame Time";
+        public const string RenderThread = "CPU Render Thread Frame Time";
+        public const string GraphicsCard = "GPU Frame Time";
+        public const string Memory = "System Used Memory";
         private const double MsPerNanosecond = 1e-6;
 
         private ProfilerRecorder _mainThread;
@@ -26,10 +30,10 @@ namespace Pit.UI.Statistics
         public void Start()
         {
             Stop();
-            _mainThread = Record("CPU Main Thread Frame Time");
-            _renderThread = Record("CPU Render Thread Frame Time");
-            _graphicsCard = Record("GPU Frame Time");
-            _memory = Record("System Used Memory");
+            _mainThread = Record(MainThread);
+            _renderThread = Record(RenderThread);
+            _graphicsCard = Record(GraphicsCard);
+            _memory = Record(Memory);
         }
 
         public void Stop()

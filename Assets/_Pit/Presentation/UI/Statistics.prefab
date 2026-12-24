@@ -35,7 +35,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -108}
+  m_AnchoredPosition: {x: 0, y: -112}
   m_SizeDelta: {x: 240, y: 12}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &2375128138985342955
@@ -203,7 +203,7 @@ GameObject:
   - component: {fileID: 6919740118026488352}
   - component: {fileID: 4133092862684785428}
   m_Layer: 5
-  m_Name: Load
+  m_Name: Times
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -225,7 +225,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -80}
+  m_AnchoredPosition: {x: 0, y: -84}
   m_SizeDelta: {x: 240, y: 12}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &5166719523834747784
@@ -375,7 +375,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -14}
+  m_AnchoredPosition: {x: 0, y: -18}
   m_SizeDelta: {x: 240, y: 12}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &8094654081398427360
@@ -527,7 +527,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -4}
-  m_SizeDelta: {x: 240, y: 120}
+  m_SizeDelta: {x: 240, y: 124}
   m_Pivot: {x: 1, y: 1}
 --- !u!223 &1925117429325516695
 Canvas:
@@ -544,7 +544,7 @@ Canvas:
   m_PixelPerfect: 0
   m_ReceivesEvents: 0
   m_OverrideSorting: 0
-  m_OverridePixelPerfect: 0
+  m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
@@ -569,7 +569,7 @@ MonoBehaviour:
   Details: {fileID: 1168116272418788083}
   Frame: {fileID: 1991638815613843050}
   Graph: {fileID: 1978236080269609506}
-  Load: {fileID: 6919740118026488352}
+  Times: {fileID: 6919740118026488352}
   Memory: {fileID: 5703820438088705113}
   Units: {fileID: 6333952947019348034}
 --- !u!1 &4878317189190557470
@@ -757,7 +757,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -28}
+  m_AnchoredPosition: {x: 0, y: -32}
   m_SizeDelta: {x: 240, y: 50}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &2921057814346527502
@@ -783,7 +783,7 @@ Canvas:
   m_PixelPerfect: 0
   m_ReceivesEvents: 0
   m_OverrideSorting: 0
-  m_OverridePixelPerfect: 0
+  m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
@@ -854,7 +854,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -94}
+  m_AnchoredPosition: {x: 0, y: -98}
   m_SizeDelta: {x: 240, y: 12}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &5863771887582326511

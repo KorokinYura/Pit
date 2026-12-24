@@ -53,6 +53,17 @@ namespace Pit.Tests.UI
         }
 
         [TestCase(0L)]
+        [TestCase(5L)]
+        [TestCase(30L)]
+        [TestCase(125L)]
+        [TestCase(-75L)]
+        public void AppendOneDecimal_DecimalAlways(long tenths)
+        {
+            string expected = (tenths / 10m).ToString("0.0", CultureInfo.InvariantCulture);
+            Assert.That(default(NumberText).AppendOneDecimal(_text.Clear(), tenths).ToString(), Is.EqualTo(expected));
+        }
+
+        [TestCase(0L)]
         [TestCase(1234567L)]
         [TestCase(-1234L)]
         [TestCase(long.MinValue)]

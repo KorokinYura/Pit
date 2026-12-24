@@ -67,7 +67,7 @@ namespace Pit.UI.Settings
                     }),
                     new SettingsSection("Performance", new[]
                     {
-                        new SettingsLine(SettingsLineKind.Choice, "Statistics", "In the top right corner: the frames per second, or also a graph of the frame times, the load of the processor and the graphics card, the memory and the units.", new[] { "Off", "FPS", "Details" }, () => IndexOf(_statistics, settings.Statistics), index => settings.Statistics = _statistics[index], IndexOf(_statistics, initial.Statistics)),
+                        new SettingsLine(SettingsLineKind.Choice, "Statistics", "In the top right corner: the frames per second, or also a graph of the frame times, the processor's and the graphics card's time per frame, the memory and the units.", new[] { "Off", "FPS", "Details" }, () => IndexOf(_statistics, settings.Statistics), index => settings.Statistics = _statistics[index], IndexOf(_statistics, initial.Statistics)),
                     }),
                 }),
                 new SettingsCategory("Game", new[]

@@ -5,7 +5,7 @@
 - [interface-bars-and-panels.md](interface-bars-and-panels.md): the bottom bar, the top bar, the group panel, the groups window.
 - [interface-character-windows.md](interface-character-windows.md): the inventory, skills, stats and enhancement windows.
 - [interface-village-windows.md](interface-village-windows.md): the stash, shop, quests, forge and tavern windows (the character editor).
-- [interface-settings-and-debug.md](interface-settings-and-debug.md): the settings window, the save message, the path line, the debug panel.
+- [interface-settings-and-debug.md](interface-settings-and-debug.md): the settings window, the statistics in the corner, the save message, the path line, the debug panel.
 - [character-graphics.md](character-graphics.md): character graphics (layers, appearance, animation, gear drawn on units) and map graphics (ground blends, wide and see-through props).
 
 A reference elsewhere to "interface and graphics, The X window" (or "the bottom bar" and so on) means the section of that name in the file above.

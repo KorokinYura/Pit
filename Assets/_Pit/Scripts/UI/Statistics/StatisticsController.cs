@@ -17,6 +17,8 @@ namespace Pit.UI.Statistics
     {
         // Three seconds at more than a thousand frames a second.
         private const int FramesKept = 4096;
+        // The engine's times come four frames late (IGameCounters), and as many again to be sure.
+        private const int LateFrames = 8;
 
         private readonly StatisticsView _view;
         private readonly GameSettings _settings;
@@ -29,6 +31,7 @@ namespace Pit.UI.Statistics
         private readonly FrameGraph _graph;
         private KnownMean _processor;
         private KnownMean _graphicsCard;
+        private int _lateFrames;
         private StatisticsDisplay _shown = StatisticsDisplay.Off;
         private bool _wasFocused;
         private bool _wasLoaded;
@@ -76,8 +79,7 @@ namespace Pit.UI.Statistics
             if (hasDetails)
             {
                 _graph.Add(_frames.Newest);
-                _processor.Add(_counters.ProcessorMs);
-                _graphicsCard.Add(_counters.GraphicsCardMs);
+                AddTimes();
             }
 
             if (_frames.IsRefreshed)
@@ -134,16 +136,30 @@ namespace Pit.UI.Statistics
             _frames.Restart();
             _processor.Take();
             _graphicsCard.Take();
+            _lateFrames = LateFrames;
             if (_shown == StatisticsDisplay.Details)
             {
                 _graph.Clear();
             }
         }
 
+        /// <summary>The engine's times of a frame some frames ago: the first after a restart are still those of what it is about.</summary>
+        private void AddTimes()
+        {
+            if (_lateFrames > 0)
+            {
+                _lateFrames--;
+                return;
+            }
+
+            _processor.Add(_counters.ProcessorMs);
+            _graphicsCard.Add(_counters.GraphicsCardMs);
+        }
+
         private void DrawDetails()
         {
             _view.DrawFrame(_frames.Mean, _frames.Worst);
-            _view.DrawLoad(_processor.Take(), _graphicsCard.Take());
+            _view.DrawTimes(_processor.Take(), _graphicsCard.Take());
             _view.DrawMemory(_counters.MemoryBytes);
             if (!_watched.IsLocation)
             {

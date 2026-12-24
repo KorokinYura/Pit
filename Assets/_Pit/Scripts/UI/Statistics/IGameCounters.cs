@@ -1,6 +1,6 @@
 namespace Pit.UI.Statistics
 {
-    /// <summary>What the engine measures of the game, only between <see cref="Start"/> and <see cref="Stop"/>. A reading the platform doesn't give is 0.</summary>
+    /// <summary>What the engine measures of the game, only between <see cref="Start"/> and <see cref="Stop"/>. A reading the platform doesn't give is 0. A frame's times come about four frames late.</summary>
     public interface IGameCounters
     {
         void Start();

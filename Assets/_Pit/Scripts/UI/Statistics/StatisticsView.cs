@@ -25,7 +25,7 @@ namespace Pit.UI.Statistics
         [Tooltip("A column per unit of its width, a millisecond per unit of its height; on a canvas of its own, since it moves every frame.")]
         public RawImage Graph = null!;
         [Tooltip("The processor's and the graphics card's time per frame.")]
-        public TMP_Text Load = null!;
+        public TMP_Text Times = null!;
         public TMP_Text Memory = null!;
         [Tooltip("The living characters and enemies of the watched location; the last line, hidden in the hub.")]
         public TMP_Text Units = null!;
@@ -58,7 +58,7 @@ namespace Pit.UI.Statistics
         {
             Fps.SetText("");
             Frame.SetText("");
-            Load.SetText("");
+            Times.SetText("");
             Memory.SetText("");
             Units.SetText("");
             Details.SetActive(hasDetails);
@@ -81,13 +81,13 @@ namespace Pit.UI.Statistics
         }
 
         /// <summary>Milliseconds; 0 is not known.</summary>
-        public void DrawLoad(double processorMs, double graphicsCardMs)
+        public void DrawTimes(double processorMs, double graphicsCardMs)
         {
             _text.Clear().Append("CPU ");
             AppendMs(processorMs);
             _text.Append(", GPU ");
             AppendMs(graphicsCardMs);
-            Load.SetText(_text);
+            Times.SetText(_text);
         }
 
         /// <summary>0 is not known.</summary>
@@ -122,7 +122,7 @@ namespace Pit.UI.Statistics
         {
             if (ms > 0.0)
             {
-                default(NumberText).AppendTenths(_text, (long)System.Math.Round(ms * 10.0)).Append(" ms");
+                default(NumberText).AppendOneDecimal(_text, (long)System.Math.Round(ms * 10.0)).Append(" ms");
             }
             else
             {

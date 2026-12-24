@@ -6,13 +6,13 @@ using UnityEngine.UI;
 namespace Pit.UI.Statistics
 {
     /// <summary>
-    /// The frame times' graph: a column per frame, the newest at the right, a unit of height per millisecond, with a mark at
-    /// 60 frames a second. A small texture used as a ring: a frame writes one column over the oldest and moves the picture's
+    /// The frame times' graph: a column per frame, the newest at the right, a unit of height per millisecond, with a mark
+    /// right over a frame at 60 a second. A column is dark with a bright top, a slow one in the warning color all over. A small texture used as a ring: a frame writes one column over the oldest and moves the picture's
     /// window by one, so nothing is redrawn but a quad on the graph's own canvas.
     /// </summary>
     public sealed class FrameGraph : IDisposable
     {
-        /// <summary>The rows of a frame at 60 a second (16.7 ms); the mark is the uppermost of them, and a higher column is over it.</summary>
+        /// <summary>The rows of a frame at 60 a second (16.7 ms); the mark is the row over them, and a column that reaches it is slow.</summary>
         public const int MarkRows = 17;
         /// <summary>The rows at the top that a frame higher than the graph has in a color of their own.</summary>
         public const int CutRows = 2;
@@ -23,6 +23,7 @@ namespace Pit.UI.Statistics
         private readonly Texture2D _texture;
         private readonly Color32 _ground;
         private readonly Color32 _column;
+        private readonly Color32 _top;
         private readonly Color32 _slow;
         private readonly Color32 _cut;
         private readonly Color32 _mark;
@@ -37,7 +38,8 @@ namespace Pit.UI.Statistics
             Columns = Mathf.RoundToInt(size.x);
             Rows = Mathf.RoundToInt(size.y);
             _ground = config.StatisticsGroundColor;
-            _column = config.SuccessColor;
+            _column = config.StatisticsColumnColor;
+            _top = config.SuccessColor;
             _slow = config.WarningColor;
             _cut = config.DigitColor;
             _mark = config.HotkeyColor;
@@ -98,17 +100,12 @@ namespace Pit.UI.Statistics
                 return _cut;
             }
 
-            if (row == MarkRows - 1)
+            if (row < height)
             {
-                return _mark;
+                return height > MarkRows ? _slow : row == height - 1 ? _top : _column;
             }
 
-            if (row >= height)
-            {
-                return _ground;
-            }
-
-            return height > MarkRows ? _slow : _column;
+            return row == MarkRows ? _mark : _ground;
         }
 
         /// <summary>Uploads what was written and puts the oldest column at the left end.</summary>

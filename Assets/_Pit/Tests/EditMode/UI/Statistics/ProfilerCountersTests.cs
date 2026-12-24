@@ -1,6 +1,7 @@
 using System.Collections;
 using NUnit.Framework;
 using Pit.UI.Statistics;
+using Unity.Profiling;
 using UnityEngine.TestTools;
 
 namespace Pit.Tests.UI.Statistics
@@ -8,6 +9,18 @@ namespace Pit.Tests.UI.Statistics
     /// <summary>The engine's own counters: a misspelt name would read 0 for ever.</summary>
     public sealed class ProfilerCountersTests
     {
+        [TestCase(ProfilerCounters.MainThread, true)]
+        [TestCase(ProfilerCounters.RenderThread, true)]
+        [TestCase(ProfilerCounters.GraphicsCard, true)]
+        [TestCase(ProfilerCounters.Memory, true)]
+        [TestCase("GPU Frame Tine", false)]
+        public void Name_KnownToTheEngine(string name, bool isKnown)
+        {
+            using var recorder = new ProfilerRecorder(name);
+
+            Assert.That(recorder.Valid, Is.EqualTo(isKnown));
+        }
+
         [UnityTest]
         public IEnumerator Memory_ReadOnlyWhileStarted()
         {

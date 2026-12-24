@@ -69,19 +69,47 @@ namespace Pit.Tests.UI.Statistics
             Assert.That(Heights(), Is.EqualTo(Enumerable.Range(4, Columns)));
         }
 
-        /// <summary>At 60 a second a column ends at the mark and is not slow; one that rises over the mark is in the warning color. The mark goes through all.</summary>
+        /// <summary>Dark and translucent, only its top bright: many columns side by side make a line, not a block.</summary>
         [Test]
-        public void Mark_AtSixtyFrames_HigherIsWarning()
+        public void Column_DarkBody_BrightTop()
+        {
+            _graph.Add(0.007f);
+
+            Assert.That(Colors(Columns - 1, 0, 6), Has.All.EqualTo((Color32)Config.StatisticsColumnColor));
+            Assert.That(PixelAt(Columns - 1, 6), Is.EqualTo((Color32)Config.SuccessColor));
+            Assert.That(PixelAt(Columns - 1, 7), Is.EqualTo((Color32)Config.StatisticsGroundColor));
+            Assert.That(Config.StatisticsColumnColor.a, Is.LessThan(1f), "the field shows through");
+        }
+
+        /// <summary>A steady 60 a second: the columns end right under the mark, which stays whole over them and their bright tops.</summary>
+        [Test]
+        public void SixtyFrames_MarkSeenOverTheColumns()
+        {
+            for (int i = 0; i < Columns; i++)
+            {
+                _graph.Add(1f / 60f);
+            }
+
+            int mark = FrameGraph.MarkRows;
+            Assert.That(Row(mark), Has.All.EqualTo((Color32)Config.HotkeyColor));
+            Assert.That(Row(mark - 1), Has.All.EqualTo((Color32)Config.SuccessColor));
+            Assert.That(Row(mark + 1), Has.All.EqualTo((Color32)Config.StatisticsGroundColor));
+        }
+
+        /// <summary>A frame that reaches the mark is slow: one color over its whole height, through the mark, and the mark on both sides of it.</summary>
+        [Test]
+        public void OverTheMark_WarningOverTheWholeHeight()
         {
             _graph.Add(1f / 60f);
             _graph.Add(0.018f);
+            _graph.Add(0.040f);
+            _graph.Add(1f / 60f);
 
-            int mark = FrameGraph.MarkRows - 1;
-            Assert.That(Enumerable.Range(0, Columns).Select(column => PixelAt(column, mark)), Has.All.EqualTo((Color32)Config.HotkeyColor));
-            Assert.That(PixelAt(Columns - 2, 0), Is.EqualTo((Color32)Config.SuccessColor));
-            Assert.That(PixelAt(Columns - 2, mark + 1), Is.EqualTo((Color32)Config.StatisticsGroundColor));
-            Assert.That(PixelAt(Columns - 1, 0), Is.EqualTo((Color32)Config.WarningColor));
-            Assert.That(PixelAt(Columns - 1, mark + 1), Is.EqualTo((Color32)Config.WarningColor));
+            Assert.That(Colors(Columns - 3, 0, 18), Has.All.EqualTo((Color32)Config.WarningColor));
+            Assert.That(PixelAt(Columns - 3, 18), Is.EqualTo((Color32)Config.StatisticsGroundColor));
+            Assert.That(Colors(Columns - 2, 0, 40), Has.All.EqualTo((Color32)Config.WarningColor));
+            Assert.That(PixelAt(Columns - 4, FrameGraph.MarkRows), Is.EqualTo((Color32)Config.HotkeyColor));
+            Assert.That(PixelAt(Columns - 1, FrameGraph.MarkRows), Is.EqualTo((Color32)Config.HotkeyColor));
         }
 
         /// <summary>A frame of just the graph's height is whole; a longer one is cut there, its top in a color of its own.</summary>
@@ -118,16 +146,23 @@ namespace Pit.Tests.UI.Statistics
             Assert.That(texture == null, Is.True);
         }
 
+        /// <summary>A column ends at its uppermost pixel of a frame's colors.</summary>
         private int[] Heights()
         {
-            var column = (Color32)Config.SuccessColor;
+            var top = (Color32)Config.SuccessColor;
             var slow = (Color32)Config.WarningColor;
-            // The mark's row is neither: it stands for the column when there is one over it or right under it.
             return Enumerable.Range(0, Columns).Select(x =>
-            {
-                int top = Enumerable.Range(0, Rows).LastOrDefault(row => PixelAt(x, row).Equals(column) || PixelAt(x, row).Equals(slow));
-                return PixelAt(x, 0).Equals(column) || PixelAt(x, 0).Equals(slow) ? top + 1 : 0;
-            }).ToArray();
+                Enumerable.Range(0, Rows).Where(row => PixelAt(x, row).Equals(top) || PixelAt(x, row).Equals(slow)).Select(row => row + 1).DefaultIfEmpty(0).Max()).ToArray();
+        }
+
+        private Color32[] Colors(int x, int fromRow, int count)
+        {
+            return Enumerable.Range(fromRow, count).Select(row => PixelAt(x, row)).ToArray();
+        }
+
+        private Color32[] Row(int row)
+        {
+            return Enumerable.Range(0, Columns).Select(x => PixelAt(x, row)).ToArray();
         }
 
         /// <summary>A pixel of the picture on the screen, from its bottom left.</summary>

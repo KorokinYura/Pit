@@ -19,6 +19,8 @@ namespace Pit.Tests.UI.Statistics
     {
         private const float Frame = 0.0625f;
         private const int FramesPerRefresh = 8;
+        // By Unity's page of the FrameTimingManager.
+        private const int EngineFramesLate = 4;
 
         private GroupPanelStage _stage = null!;
 
@@ -76,13 +78,13 @@ namespace Pit.Tests.UI.Statistics
             Choose(StatisticsDisplay.Details);
             Run(FramesPerRefresh);
             Assert.That(View.Graph.uvRect.x * View.Graph.texture.width, Is.EqualTo(FramesPerRefresh - 1).Within(0.01f), "a column a frame, the first left out");
-            Run(1);
+            Run(1 + FramesPerRefresh);
 
             Assert.That(_stage.Counters.IsRunning, Is.True);
             Assert.That(View.Details.activeSelf, Is.True);
             Assert.That(View.Fps.text, Is.EqualTo("16 FPS"));
             Assert.That(View.Frame.text, Is.EqualTo("Frame 62.5 ms, worst 62.5 ms"));
-            Assert.That(View.Load.text, Is.EqualTo("CPU 5.2 ms, GPU 3 ms"));
+            Assert.That(View.Times.text, Is.EqualTo("CPU 5.2 ms, GPU 3.0 ms"));
             Assert.That(View.Memory.text, Is.EqualTo("Memory 1,234 MB"));
         }
 
@@ -90,10 +92,22 @@ namespace Pit.Tests.UI.Statistics
         public void NotGiven_IsADash_NeverZero()
         {
             Choose(StatisticsDisplay.Details);
-            Run(FramesPerRefresh + 1);
+            Run(FramesPerRefresh * 2 + 1);
 
-            Assert.That(View.Load.text, Is.EqualTo("CPU -, GPU -"));
+            Assert.That(View.Times.text, Is.EqualTo("CPU -, GPU -"));
             Assert.That(View.Memory.text, Is.EqualTo("Memory -"));
+        }
+
+        /// <summary>A time that is known but rounds to nothing is a number, not a dash.</summary>
+        [Test]
+        public void TinyTime_IsZeroWithItsDecimal()
+        {
+            _stage.Counters.ProcessorMs = 0.01;
+            _stage.Counters.GraphicsCardMs = 2.96;
+            Choose(StatisticsDisplay.Details);
+            Run(FramesPerRefresh * 2 + 1);
+
+            Assert.That(View.Times.text, Is.EqualTo("CPU 0.0 ms, GPU 3.0 ms"));
         }
 
         [Test]
@@ -122,7 +136,7 @@ namespace Pit.Tests.UI.Statistics
             Choose(StatisticsDisplay.Details);
             Run(1);
             _stage.StatisticsController.Refresh(4f);
-            Assert.That(View.Frame.text, Does.Contain("worst 4000 ms"), "precondition");
+            Assert.That(View.Frame.text, Does.Contain("worst 4000.0 ms"), "precondition");
 
             Choose(StatisticsDisplay.Off);
             Assert.That(View.gameObject.activeSelf, Is.False);
@@ -160,6 +174,40 @@ namespace Pit.Tests.UI.Statistics
             Run(FramesPerRefresh);
 
             Assert.That(View.Frame.text, Is.EqualTo("Frame 62.5 ms, worst 62.5 ms"));
+        }
+
+        /// <summary>The engine's times come frames late, so those of the load's frame arrive when frames count again: they are left out too.</summary>
+        [Test]
+        public void AfterTheLoad_ItsLateTimesLeftOut()
+        {
+            _stage.Counters.ProcessorMs = 5.0;
+            _stage.Counters.GraphicsCardMs = 5.0;
+            Choose(StatisticsDisplay.Details);
+            Run(FramesPerRefresh * 2);
+            _stage.Load.Finish(hasFailed: false, canSave: true);
+            Run(2);
+            _stage.Counters.ProcessorMs = 900.0;
+            _stage.Counters.GraphicsCardMs = 900.0;
+            Run(EngineFramesLate);
+            _stage.Counters.ProcessorMs = 5.0;
+            _stage.Counters.GraphicsCardMs = 5.0;
+            Run(FramesPerRefresh - EngineFramesLate);
+            Assert.That(View.Frame.text, Is.EqualTo("Frame 62.5 ms, worst 62.5 ms"), "refreshed");
+            Assert.That(View.Times.text, Is.EqualTo("CPU -, GPU -"), "not the load's times");
+            Run(FramesPerRefresh);
+
+            Assert.That(View.Times.text, Is.EqualTo("CPU 5.0 ms, GPU 5.0 ms"));
+        }
+
+        [Test]
+        public void Dispose_StopsTheCounters_FreesTheTexture()
+        {
+            Choose(StatisticsDisplay.Details);
+            var texture = View.Graph.texture;
+            Assert.That((_stage.Counters.IsRunning, texture != null), Is.EqualTo((true, true)), "precondition");
+            _stage.StatisticsController.Dispose();
+
+            Assert.That((_stage.Counters.IsRunning, texture != null), Is.EqualTo((false, false)));
         }
 
         /// <summary>A graph's frame writes one column; the editor's text allocates, but only at a refresh.</summary>
@@ -202,6 +250,10 @@ namespace Pit.Tests.UI.Statistics
             Assert.That(counter.xMin, Is.GreaterThan(Bounds(_stage.View).xMax + _stage.Ui.Config.GroupEffectsWidth), "the group panel and the effects beside it");
             Assert.That(counter.yMin, Is.GreaterThan(screen.yMin + _stage.BarHeight), "the bottom bar");
             Assert.That(screen.yMax - Bounds(View.Fps).yMin, Is.LessThanOrEqualTo(_stage.Ui.Config.FreeWindowFirstPlace.y), "the FPS stay in sight over a window at its first place");
+            foreach (var part in View.Details.GetComponentsInChildren<Graphic>(true))
+            {
+                Assert.That(screen.yMax - Bounds(part).yMax, Is.GreaterThanOrEqualTo(_stage.Ui.Config.FreeWindowFirstPlace.y), part.name + " is under such a window whole, not cut by its edge");
+            }
         }
 
         /// <summary>The longest texts are whole, and no graphic takes the pointer.</summary>
@@ -211,7 +263,7 @@ namespace Pit.Tests.UI.Statistics
             View.Show(hasDetails: true);
             View.DrawFps(0.0001f);
             View.DrawFrame(9.9999f, 9.9999f);
-            View.DrawLoad(9999.9, 9999.9);
+            View.DrawTimes(9999.9, 9999.9);
             View.DrawMemory(99_999L * 1024 * 1024);
             View.DrawUnits(9999, 9999);
 
@@ -227,11 +279,13 @@ namespace Pit.Tests.UI.Statistics
 
         /// <summary>The graph moves every frame on a canvas of its own, the texts on another: the rest of the interface isn't rebuilt.</summary>
         [Test]
-        public void Canvases_GraphAndTextsApart()
+        public void Canvases_GraphAndTextsApart_NoneSnapsAgain()
         {
             Assert.That(View.GetComponent<Canvas>(), Is.Not.Null);
             Assert.That(View.Graph.GetComponent<Canvas>(), Is.Not.Null);
-            Assert.That(View.GetComponentsInChildren<Canvas>(true), Has.Length.EqualTo(2));
+            var canvases = View.GetComponentsInChildren<Canvas>(true);
+            Assert.That(canvases, Has.Length.EqualTo(2));
+            Assert.That(canvases.Select(canvas => (canvas.overridePixelPerfect, canvas.pixelPerfect)), Has.All.EqualTo((true, false)), "Pixel Perfect overridden off");
         }
 
         [Test]
