@@ -586,6 +586,138 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: long_sword_cast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09afa29c444215d4ab24b6309194d220
+      internalID: 799463871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_cast_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 852a274e8ca8db941841f6410646b057
+      internalID: -1270018211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d67e4d25c08fce42b05974f5fa6aa2d
+      internalID: 224189921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fab7af44e5c733f41ac803a6302876ca
+      internalID: -1488951077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_cast_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab2dc9361f4bc344384b334bd4f5e808
+      internalID: -628465639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_cast_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b86b7289be4dcf146be5688ec5e762b8
+      internalID: -1274263706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -605,6 +737,12 @@ TextureImporter:
       long_sword_attack_2: 633859179
       long_sword_attack_3: -135990834
       long_sword_attack_4: 1742353551
+      long_sword_cast_0: 799463871
+      long_sword_cast_1: -1270018211
+      long_sword_cast_2: 224189921
+      long_sword_cast_3: -1488951077
+      long_sword_cast_4: -628465639
+      long_sword_cast_5: -1274263706
       long_sword_die_0: -550062535
       long_sword_die_1: 1612336008
       long_sword_die_2: 2058312039

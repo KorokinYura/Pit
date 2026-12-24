@@ -64,6 +64,23 @@ MonoBehaviour:
         - {fileID: -633863972, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
         - {fileID: -1896613721, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
         FramesPerSecond: 8
+      Shoot:
+        Frames:
+        - {fileID: -266835949, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: 241430579, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: -1073042224, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: -725493877, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: 1214335385, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        FramesPerSecond: 10
+      Cast:
+        Frames:
+        - {fileID: -1165874115, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: 828727053, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: 1873409073, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: 1260800464, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: -2066374480, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        - {fileID: -922666655, guid: b507c0c08afcb804ba90c6005d043900, type: 3}
+        FramesPerSecond: 10
     OffHand:
       Idle:
         Frames: []
@@ -77,6 +94,12 @@ MonoBehaviour:
       Die:
         Frames: []
         FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
+        Frames: []
+        FramesPerSecond: 8
     Over:
       Idle:
         Frames: []
@@ -88,6 +111,12 @@ MonoBehaviour:
         Frames: []
         FramesPerSecond: 8
       Die:
+        Frames: []
+        FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
         Frames: []
         FramesPerSecond: 8
     Tint: {r: 1, g: 1, b: 1, a: 1}

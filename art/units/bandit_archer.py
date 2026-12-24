@@ -29,7 +29,6 @@ TUNIC = Material((204, 194, 168), (172, 160, 134), (136, 124, 102), (98, 88, 72)
 TROUSERS = Material((136, 118, 92), (108, 92, 70), (82, 68, 52), (56, 46, 36), grain=0.12)
 LEATHER = Material((134, 92, 56), (102, 68, 42), (76, 50, 32), (50, 34, 22), grain=0.08)
 FEATHER = Material((232, 222, 200), (204, 192, 166), (164, 150, 124), (120, 106, 86), grain=0.0)
-SHAFT, STEEL = (176, 132, 82), (214, 220, 226)
 Z_MASK = 41
 
 # Per clip and frame: the bow's angle (degrees, its upper limb from upright toward screen right).
@@ -37,11 +36,8 @@ BOW_ANGLE = {
     "idle": [8, 8, 8, 8],
     "walk": [8 - 5 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
     "attack": [24, 0, 0, 10, 10],
-    "die": [16],   # fallen, the bow lies as a character's does (bows.draw_held)
+    "die": [16],   # fallen, the bow lies as a character's does (bows.draw_lying)
 }
-# The frames in which the near hand holds the string, and how much deeper the limbs curve in them.
-BEND = {("attack", 0): 0.6, ("attack", 1): 1.8}
-ARROW = 20.5   # the arrow's length on the string: a little shorter than in flight, so its head stays in the frame
 
 
 def _carry(p, dx=0.0, dy=0.0):
@@ -58,16 +54,9 @@ def walk(i):
 
 
 def attack(i):
-    """Raise the bow with an arrow on the string, draw to the cheek, let go on the hit frame, lower it."""
-    near_elbow, near_hand, far_elbow, far_hand = [
-        ((11.0, 39.0), (19.6, 38.6), (29.0, 38.6), (31.0, 41.4)),   # raised, the string half drawn
-        ((7.4, 35.6), (16.6, 34.6), (30.4, 34.6), (35.4, 34.6)),    # full draw
-        ((7.0, 36.6), (12.2, 31.6), (30.4, 34.6), (35.4, 34.6)),    # let go: the hand springs back
-        ((9.4, 39.0), (13.4, 40.6), (30.6, 36.6), (35.0, 38.0)),    # the bow sinks
-        ((11.8, 40.0), (12.0, 45.4), (30.6, 38.6), (34.0, 42.0)),   # back to the carry
-    ][i]
-    p = replace(rig.stand(), elbow_n=near_elbow, hand_n=near_hand, elbow_f=far_elbow, hand_f=far_hand)
-    return p.moved([0, -1, -1, 0, 0][i], 0, "head", "neck", "shoulder_n", "shoulder_f")
+    """A character's shot, ending in the carry."""
+    p = rig.shoot(i)
+    return p if i < 4 else replace(p, elbow_f=(30.6, 38.6), hand_f=(34.0, 42.0))
 
 
 def die(i):
@@ -158,28 +147,20 @@ def draw_bow(out, pose, clip, i, seed):
     """The bow in the far hand; while the near hand holds the string, the arrow lies on it."""
     if pose.lying > 0.0:
         c = Canvas()
-        bows.draw_held(c, pose, clip, i, seed, "short_bow")
+        bows.draw_lying(c, pose, i, seed, "short_bow")
         out[c.mask] = c.rgba[c.mask]
         return
-    held = (clip, i) in BEND
+    bend = bows.BEND.get(i) if clip == "attack" else None
     deg = BOW_ANGLE[clip][i]
     c = Canvas()
-    bows.draw_bow(c, (pose.hand_f[0], pose.hand_f[1] + 0.4), deg, seed, pull=pose.hand_n if held else None,
-                  bend=BEND.get((clip, i), 0.0))
+    bows.draw_bow(c, (pose.hand_f[0], pose.hand_f[1] + 0.4), deg, seed, pull=pose.hand_n if bend else None,
+                  bend=bend or 0.0)
     out[c.mask] = c.rgba[c.mask]
     draw_fist(out, (pose.hand_f[0] - 0.6, pose.hand_f[1]), seed + 4)
-    if held:
-        layer(out, lambda c: draw_arrow(c, pose.hand_n, deg))
+    if bend:
+        layer(out, lambda c: bows.draw_arrow(c, pose.hand_n, deg))
     if clip == "attack":
         draw_fist(out, pose.hand_n, seed + 5)
-
-
-def draw_arrow(canvas, nock, deg):
-    """The arrow on the string, its end at the drawing hand."""
-    _, (fx, fy) = bows.axes(deg)
-    at = lambda t, s=0.0: (nock[0] + fx * t - fy * s, nock[1] + fy * t + fx * s)
-    canvas.rgba[bows.line([at(0.0), at(ARROW - 2)], canvas)] = (*SHAFT, 255)
-    canvas.rgba[polygon([at(ARROW), at(ARROW - 3.2, -1.5), at(ARROW - 3.2, 1.5)])] = (*STEEL, 255)
 
 
 def draw(pose, clip, i, seed=131):

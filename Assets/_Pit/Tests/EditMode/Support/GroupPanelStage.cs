@@ -269,10 +269,10 @@ namespace Pit.Tests.Support
             return Sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true)[index].Character;
         }
 
-        /// <summary>A buff or a debuff on a character out in a location, after those it has, as if it was just put on it at that strength.</summary>
-        public void AddEffect(Entity character, string key, int ticks, int powerPercent = 100)
+        /// <summary>A buff or a debuff on a character out in a location, after those it has, as if it was just put on it at that strength, its damage over time by hits of so much.</summary>
+        public void AddEffect(Entity character, string key, int ticks, int powerPercent = 100, int hitDamage = 0)
         {
-            Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks, Level = 1, PowerPercent = powerPercent });
+            Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks, Level = 1, PowerPercent = powerPercent, HitDamage = hitDamage });
         }
 
         /// <summary>One frame, with a new tick for the roster: what is watched and selected, the roster, the quests, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>

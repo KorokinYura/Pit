@@ -1,5 +1,5 @@
 """Projectiles in flight: the plain arrow and the arcane arrow (Plan 06 M5), a staff's spark (M6), the
-healer's bolt of light (M7), each one sprite pointing right.
+healer's bolt of light (M7), the frost arrow (Plan 07 M1), each one sprite pointing right.
 
 The game turns a projectile toward where it flies, so every sprite is the same above and below its middle row and
 nothing on it is lit from one side; its pivot is the middle of the canvas.
@@ -29,6 +29,8 @@ COLORS = {
     "c": (190, 208, 214, 90),
     "1": (168, 118, 46, 255), "2": (238, 194, 92, 255), "3": (255, 238, 166, 255),    # light: gold, white in the middle
     "4": (255, 222, 130, 96), "5": (255, 222, 130, 46),       # its glow
+    "q": (28, 62, 96, 255), "i": (74, 140, 190, 255), "I": (142, 208, 236, 255), "J": (222, 246, 255, 255),   # ice, its dark edge first
+    "n": (170, 224, 246, 100), "m": (170, 224, 246, 46),      # the cold round it
 }
 # The upper half of each sprite down to its middle row; the lower half mirrors it.
 HALVES = {
@@ -46,6 +48,16 @@ oFfFfo............oso...
 ....gggVVggggVVVVVOVLLLVOOgh
 .ggg..ggggVVVLLLLLLLWWWWLVOg
 ..DDVVVVLLLLLLWWWWWWWWWWWWLO
+""",
+    "frost_arrow": """
+........J.......mmmm........
+...............mnnnnmm......
+.mmmm.....J..mmnqqqnnnmm....
+mqqqqm.....mmnnnqJIqqnnnmm..
+mqJIIqmmmmmnnnnnqJJIIqqnnnm.
+.mqJIIqqqqqqqqqqqWJJIIIqqnnm
+.nqiJJIIIJIIIJIIJWWWWJJIIqqm
+nqiIJJJJJJJJJJJJJWWWWWWWWJJq
 """,
     "fireball": """
 ...............aaaaaaaaa....

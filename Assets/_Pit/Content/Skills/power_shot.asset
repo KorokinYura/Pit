@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: A fully drawn, powerful shot.
   Icon: {fileID: 21300000, guid: 29fbe1b3d9a6bf44787ab2d8689d2ec3, type: 3}
   Category: 10
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 80

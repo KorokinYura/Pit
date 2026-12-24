@@ -5,8 +5,9 @@ using Pit.UI.Common;
 namespace Pit.UI.Skills
 {
     /// <summary>
-    /// One skill of a character's class, and where the character stands with it: a skill not known with what learning it
-    /// takes, or a known one with its level and, below its maximum, what raising it to the next level takes.
+    /// One skill of a character's class, or one it knows besides, and where the character stands with it: a skill not known
+    /// with what learning it takes, or a known one with its level and, below its maximum, what raising it to the next level
+    /// takes.
     /// </summary>
     public readonly struct SkillRow : IEquatable<SkillRow>
     {

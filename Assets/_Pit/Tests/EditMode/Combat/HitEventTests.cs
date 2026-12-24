@@ -267,7 +267,7 @@ namespace Pit.Tests.Combat
         /// <summary>Poisons the target from the source and ticks until the poison's first damage, within a second.</summary>
         private void TickUntilPoisonHits(SimTestWorld sim, Entity target, Entity source)
         {
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, Source = source, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = source, RemainingTicks = 50 });
 
             int before = Hp(sim, target);
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;

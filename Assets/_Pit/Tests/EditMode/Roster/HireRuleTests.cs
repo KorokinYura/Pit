@@ -41,6 +41,17 @@ namespace Pit.Tests.Roster
             Assert.That(sim.Gold, Is.EqualTo(0), "the next hire costs HireCost");
         }
 
+        /// <summary>A new game may start with the archer (Yura, 2026-12-24): the shipped content's rule and its hire take it, for free.</summary>
+        [Test]
+        public void FirstCharacter_CanBeArcher()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create());
+            sim.SetSingleton(Rules());
+            sim.Tick();
+
+            Step(sim, "a", ArcherContent.Archer, 0, HireCheck.Allowed);
+        }
+
         /// <summary>
         /// Decision 56: a chosen look with a hairstyle of the other body is refused by the rule and the hire alike, with
         /// UnknownLook's words; nothing is paid.

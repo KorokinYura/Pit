@@ -8,9 +8,11 @@ namespace Pit.Presentation.Units
     /// frame over time, on the body and on every shown gear layer (the same clip and frame; <see cref="UnitLayers"/>).
     /// Writes the sprites only when the frame, the look or the gear changed (a turn only mirrors). Looping clips
     /// (idle, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
-    /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
-    /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled or,
-    /// after its impact, the unit walks on; die holds its last frame, and is played backward by a body that gets up.
+    /// clips played once (a swing's, die) start at their first frame and a new tick's move neither turns them nor switches
+    /// them to walk or idle: a swing's (<see cref="IsSwing"/>: attack, shoot or cast) plays out facing its target (then the view
+    /// stands) unless the swing is cancelled or, after its impact, the unit walks on; die holds its last frame, and is played
+    /// backward by a body that gets up. Shoot and cast are played only while the body and every shown layer have the clip;
+    /// otherwise the whole figure plays attack.
     /// A charging unit runs with its walk clip sped up (<see cref="Charge"/>); a stunned or pushed one's clip stands still
     /// (<see cref="Freeze"/>).
     /// </summary>
@@ -42,8 +44,8 @@ namespace Pit.Presentation.Units
         /// A new tick moved the view by <paramref name="step"/> per tick (view units; <paramref name="screenTile"/> view
         /// units per screen tile): it walks and faces along a long enough move, else stands and keeps its facing. Long
         /// enough is <see cref="PresentationConfig.MoveThreshold"/> to start walking and the lower
-        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while it is frozen, while die plays and while attack plays
-        /// up to its impact; after the impact a long enough move ends the attack clip.
+        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while it is frozen, while die plays and while a swing's clip
+        /// plays up to its impact; after the impact a long enough move ends it.
         /// </summary>
         public void Move(UnitView view, Vector2 step, float screenTile, float now)
         {
@@ -56,7 +58,7 @@ namespace Pit.Presentation.Units
             float threshold = (view.Clip == UnitClip.Walk ? _config.StopThreshold : _config.MoveThreshold) * screenTile;
             bool isMoving = step.sqrMagnitude >= threshold * threshold;
             // A swing keeps facing its target until its impact and a fall keeps its pose, even when other bodies shove it;
-            // after the impact a walk ends the attack clip's tail, so the unit doesn't glide on it.
+            // after the impact a walk ends the clip's tail, so the unit doesn't glide on it.
             if (IsOnce(view.Clip) && !(isMoving && IsPastImpact(view, now)))
             {
                 return;
@@ -86,33 +88,36 @@ namespace Pit.Presentation.Units
         /// <summary>
         /// A swing first seen on a new tick (<paramref name="startTick"/> differs from the last one played): the view
         /// turns toward its target (<paramref name="toTarget"/>, the screen move from the unit to the target; none keeps
-        /// the facing) and plays the attack clip from its start, <paramref name="elapsed"/> seconds ago, so that the hit
-        /// frame shows <paramref name="secondsToImpact"/> after it. One that starts in the tick the last one played landed in is
+        /// the facing) and plays the clip of the swing's <paramref name="motion"/> (attack when the body or a shown layer lacks it)
+        /// from its start, <paramref name="elapsed"/> seconds ago, so that the hit frame shows <paramref name="secondsToImpact"/> after it. One that starts in the tick the last one played landed in is
         /// the next hit of the same use (a new use starts a tick later at the earliest): the clip first holds the hit frame
         /// of the blow that landed (<see cref="PresentationConfig.HitHoldSeconds"/>), then winds up again.
         /// </summary>
-        public void Swing(UnitView view, uint startTick, uint impactTick, Vector2 toTarget, float secondsToImpact, float elapsed, float now)
+        public void Swing(UnitView view, uint startTick, uint impactTick, Vector2 toTarget, float secondsToImpact, float elapsed, float now, SwingMotion motion)
         {
             view.IsNextHit = view.SwingStart.HasValue && startTick == view.SwingImpact;
             view.SwingStart = startTick;
             view.SwingImpact = impactTick;
             view.SecondsToImpact = secondsToImpact;
             Turn(view, _facing.From(toTarget, view.Facing, 0f, _config.FacingDeadZone), isNew: false);
-            Play(view, UnitClip.Attack, now - elapsed, isNew: true);
+            Play(view, SwingClip(view, motion), now - elapsed, isNew: true);
         }
 
         /// <summary>
-        /// The swing of the attack clip playing was cancelled before its impact: the view stands, and no later swing goes on
+        /// The swing whose clip plays was cancelled before its impact: the view stands, and no later swing goes on
         /// from it.
         /// </summary>
         public void Cancel(UnitView view, float now)
         {
             view.SwingStart = null;
-            if (view.Clip == UnitClip.Attack)
+            if (IsSwing(view.Clip))
             {
                 Play(view, UnitClip.Idle, now, isNew: false);
             }
         }
+
+        /// <summary>Whether the clip is one of a swing: attack, shoot or cast.</summary>
+        public bool IsSwing(UnitClip clip) => clip == UnitClip.Attack || clip == UnitClip.Shoot || clip == UnitClip.Cast;
 
         /// <summary>
         /// A stun or a push cancelled the swing (<see cref="Cancel"/>): the view stands frozen in the idle's first frame; once it is free
@@ -185,10 +190,16 @@ namespace Pit.Presentation.Units
         public void Animate(UnitView view, float now)
         {
             now = view.FrozenAt ?? now;
+            // Gear put on in the middle of a shot or a cast may lack the clip: the whole figure strikes on from the same moment.
+            if (view.Frame < 0 && IsSwing(view.Clip) && !HasClip(view, view.Clip))
+            {
+                view.Clip = UnitClip.Attack;
+            }
+
             int frame = FrameOf(view, now);
             if (frame < 0)
             {
-                // The attack clip is over: the view stands until a new tick's move says otherwise.
+                // The swing's clip is over: the view stands until a new tick's move says otherwise.
                 Play(view, UnitClip.Idle, now, isNew: false);
                 frame = FrameOf(view, now);
             }
@@ -213,7 +224,7 @@ namespace Pit.Presentation.Units
             view.Frame = frame;
         }
 
-        /// <summary>The frame of the view's clip now; -1 once its attack clip is over.</summary>
+        /// <summary>The frame of the view's clip now; -1 once a swing's clip is over.</summary>
         private int FrameOf(UnitView view, float now)
         {
             var look = view.Look!;
@@ -222,9 +233,12 @@ namespace Pit.Presentation.Units
             switch (view.Clip)
             {
                 case UnitClip.Attack:
+                case UnitClip.Shoot:
+                case UnitClip.Cast:
+                    int hitFrame = HitFrameOf(look, view.Clip);
                     return view.IsNextHit
-                        ? _player.NextHitFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds)
-                        : _player.AttackFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
+                        ? _player.NextHitFrame(clip.Frames.Length, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds)
+                        : _player.AttackFrame(clip.Frames.Length, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
                 case UnitClip.Die:
                     int fallen = _player.OnceFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
                     if (view.StandsAt is not { } standsAt)
@@ -240,10 +254,57 @@ namespace Pit.Presentation.Units
             }
         }
 
-        private bool IsOnce(UnitClip clip) => clip == UnitClip.Attack || clip == UnitClip.Die;
+        private bool IsOnce(UnitClip clip) => IsSwing(clip) || clip == UnitClip.Die;
 
-        /// <summary>The view's attack clip has reached its hit frame (the swing's impact).</summary>
-        private bool IsPastImpact(UnitView view, float now) => view.Clip == UnitClip.Attack && now - view.ClipStart >= view.SecondsToImpact;
+        /// <summary>The clip a view plays for a motion: the motion's own when the whole figure has it, else attack.</summary>
+        private UnitClip SwingClip(UnitView view, SwingMotion motion)
+        {
+            var clip = motion switch
+            {
+                SwingMotion.Shoot => UnitClip.Shoot,
+                SwingMotion.Cast => UnitClip.Cast,
+                _ => UnitClip.Attack,
+            };
+            return HasClip(view, clip) ? clip : UnitClip.Attack;
+        }
+
+        /// <summary>The body and every shown layer have the clip; its length and frames were checked with the look and the gear.</summary>
+        private bool HasClip(UnitView view, UnitClip clip)
+        {
+            if (ClipOf(view.Look!, clip).Frames.Length == 0)
+            {
+                return false;
+            }
+
+            var layerClips = view.LayerClips;
+            for (int layer = 0; layer < layerClips.Length; layer++)
+            {
+                var gear = layerClips[layer];
+                if (gear != null && ClipOf(gear, clip).Frames.Length == 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>The frame of a swing's clip that shows at its impact.</summary>
+        private int HitFrameOf(BodyLook look, UnitClip clip)
+        {
+            switch (clip)
+            {
+                case UnitClip.Shoot:
+                    return look.ShootHitFrame;
+                case UnitClip.Cast:
+                    return look.CastHitFrame;
+                default:
+                    return look.AttackHitFrame;
+            }
+        }
+
+        /// <summary>The view's swing's clip has reached its hit frame (the swing's impact).</summary>
+        private bool IsPastImpact(UnitView view, float now) => IsSwing(view.Clip) && now - view.ClipStart >= view.SecondsToImpact;
 
         /// <summary>A stop threshold above the start threshold would stop a unit that just started walking: an error says so.</summary>
         private void CheckThresholds()
@@ -318,6 +379,10 @@ namespace Pit.Presentation.Units
                     return gear.Attack;
                 case UnitClip.Die:
                     return gear.Die;
+                case UnitClip.Shoot:
+                    return gear.Shoot;
+                case UnitClip.Cast:
+                    return gear.Cast;
                 default:
                     return gear.Idle;
             }
@@ -333,6 +398,10 @@ namespace Pit.Presentation.Units
                     return look.Attack;
                 case UnitClip.Die:
                     return look.Die;
+                case UnitClip.Shoot:
+                    return look.Shoot;
+                case UnitClip.Cast:
+                    return look.Cast;
                 default:
                     return look.Idle;
             }

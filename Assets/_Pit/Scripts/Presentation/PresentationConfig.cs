@@ -45,7 +45,7 @@ namespace Pit.Presentation
         public float FacingDeadZone;
         [Tooltip("A unit that moved farther than this (ground tiles) between two observed ticks jumps there instead of sliding.")]
         public float SnapDistance;
-        [Tooltip("In a use of several hits, how long the attack clip shows its hit frame after a hit before it winds up for the next (seconds of scaled time), at most the whole time between the two.")]
+        [Tooltip("In a use of several hits, how long a swing's clip shows its hit frame after a hit before it winds up for the next (seconds of scaled time), at most the whole time between the two.")]
         [Min(0f)]
         public float HitHoldSeconds;
         [Tooltip("How many times faster than in a walk the walk clip of a charging unit plays.")]

@@ -73,7 +73,7 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>
-        /// An effect value (a modifier's flat or percent part, a hit of damage over time) at a strength of
+        /// An effect value (a modifier's flat or percent part, a hit's percent of attack) at a strength of
         /// <paramref name="powerPercent"/>: value * powerPercent / 100, rounded toward zero.
         /// </summary>
         public int ScaleByPower(int value, int powerPercent)
@@ -87,6 +87,22 @@ namespace Pit.Sim.Effects
             modifier.Flat = ScaleByPower(modifier.Flat, powerPercent);
             modifier.Percent = ScaleByPower(modifier.Percent, powerPercent);
             return modifier;
+        }
+
+        /// <summary>
+        /// What a hit of damage over time takes (ActiveEffect.HitDamage): the percents of its source's physical and magic attack
+        /// together, at a strength of <paramref name="powerPercent"/>, rounded down once at the end; at least 1 when either
+        /// percent is above 0, else 0.
+        /// </summary>
+        public int CalculateHitDamage(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent)
+        {
+            if (attackPercent <= 0 && magicPercent <= 0)
+            {
+                return 0;
+            }
+
+            long percents = (long)attack * attackPercent + (long)magicAttack * magicPercent;
+            return (int)math.clamp(percents * powerPercent / 10000, 1L, int.MaxValue);
         }
     }
 }

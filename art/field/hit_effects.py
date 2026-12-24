@@ -2,14 +2,15 @@
 the area effects (Plan 06 M6): Blade storm's ring, Cleave's sweep nine ways, the arrow that bursts and the burst of fire;
 the taunt's wave and the mark over whom it holds, the light a dead member rises in (Plan 06 M7);
 the stars over a stunned unit, the streaks behind a charge nine ways, the dust behind a pushed unit and the force wave's ring
-(Plan 06 M8).
+(Plan 06 M8);
+the drip of a bleeding, the rain of arrows and the arcane burst (Plan 07 M1).
 
 Usage: python3 -I hit_effects.py <art root>   (writes into <art root>/Hits/ with hits.manifest.json; art/build.py runs
 every set)
 
 Each effect is one sheet, its frames left to right (and in rows from the top where one row would be too wide for a texture),
 drawn for a blow to the right (the game mirrors it). The pivot is the
-attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison, the center of
+attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal, poison and bleeding, the center of
 the ground circle for an area, the feet of the one who sweeps for Cleave, which is drawn for the way it goes and not only
 to the right, the place of the body for the light, and the lowest point of the mark and the stars. The streaks too are drawn for the
 way of the run; their pivot is the runner's feet, as the pushed one's for its dust.
@@ -51,6 +52,8 @@ GLEAM = ((255, 255, 246), (255, 242, 186), (232, 200, 122))
 EARTH = ((206, 180, 136), (168, 138, 98), (120, 94, 66), (74, 54, 40))
 # Pressed air: its bright rim, its body, its shade over the grass.
 AIR = ((248, 254, 255), (186, 222, 240), (96, 146, 178))
+# Arcane light, as on the arcane arrow: white, pale, violet, deep.
+ARCANE = ((255, 255, 255), (206, 204, 255), (140, 128, 255), (92, 70, 220), (54, 36, 148))
 SMOKE = ((104, 88, 76), (76, 62, 54), (52, 42, 38))
 # Where the blade's arc stands at each frame (degrees, clockwise from the right; -90 is up) and how much of its width is left.
 SWEEP = ((-85, 45, 1.0), (-30, 62, 0.7), (18, 66, 0.4))
@@ -305,7 +308,7 @@ def sweep(way):
     return sheet.cropped()
 
 
-def shock(sheet, frame, radius, thick, seed, fade=1.0):
+def shock(sheet, frame, radius, thick, seed, fade=1.0, colors=AMBER):
     """A ring that tears open over the ground: arcs with gaps between them, pointed at their ends, bright outside and dark
     toward the center, so it reads over grass and over a body that flashes white (sizes in tiles)."""
     rng = np.random.default_rng(seed)
@@ -317,7 +320,7 @@ def shock(sheet, frame, radius, thick, seed, fade=1.0):
     k = np.clip(np.searchsorted(edges, turn, side="right") - 1, 0, 8)
     along = (turn - edges[k]) / (edges[k + 1] - edges[k])   # 0 .. 1 along its arc
     depth = (radius - np.hypot(gx, gy)) / (thick * np.clip(2.4 * np.sin(np.pi * along) - 0.35, 1e-6, 1))
-    for low, high, color, alpha in ((0, 0.45, AMBER[0], 1), (0.45, 0.75, AMBER[1], 1), (0.75, 1, AMBER[2], 0.8)):
+    for low, high, color, alpha in ((0, 0.45, colors[0], 1), (0.45, 0.75, colors[1], 1), (0.75, 1, colors[2], 0.8)):
         sheet.paint(frame, (depth >= low) & (depth < high), color, fade * alpha)
 
 
@@ -705,6 +708,147 @@ def force():
     return sheet
 
 
+def drip():
+    """A tick of bleeding: drops swell on the body one after another, fall with a thin tail and spread in small spots at the
+    feet, which dry up."""
+    frames, bright = 16, (206, 58, 46)
+    sheet = Sheet(frames, 44, 50, (22, 8))
+    # Each drop: where it leaves the body (from the feet), its first frame, whether it is a big one.
+    drops = ((-7, 28, 0, True), (5, 31, 1, False), (9, 22, 2, True), (-2, 24, 3, True), (-10, 19, 5, False), (3, 17, 6, True), (7, 29, 6, False))
+    spots = []
+    for k, (x, top, start, is_big) in enumerate(drops):
+        ground = (-3, 1, -1, -4, 0, -3, 2)[k]
+        for age in range(start, frames):
+            t = age - start
+            y = top - max(0, t - 1) * 1.6 - max(0, t - 1) ** 2 * 0.9
+            if y <= ground:
+                spots.append((x, ground, age, is_big))
+                break
+            for up in range(1, min(5, max(0, 2 * (t - 1))) + 1):   # its tail, longer as it falls faster
+                sheet.put(age, x, y + 2 + up, BLOOD[1], 0.75 if up < 3 else 0.45)
+            sheet.put(age, x, y + 2, BLOOD[0])
+            for ox in range(3 if is_big else 2):
+                sheet.put(age, x + ox, y + 1, bright if ox == 0 else BLOOD[0])
+                sheet.put(age, x + ox, y, BLOOD[0] if ox == 0 else BLOOD[2])
+            if is_big:
+                sheet.put(age, x + 1, y - 1, BLOOD[2])
+    for x, y, start, is_big in spots:
+        for age in range(start, min(start + 7, frames)):
+            t = age - start
+            wide = (1, 2, 3, 3, 3, 2, 1)[t] + is_big
+            for ox in range(-wide, wide + 1):
+                sheet.put(age, x + ox, y, BLOOD[1], 0.9 if t < 5 else 0.55)
+                if abs(ox) < wide - 1:
+                    sheet.put(age, x + ox, y + 1, BLOOD[0], 0.9 if t < 5 else 0.55)
+                    sheet.put(age, x + ox, y - 1, BLOOD[2], 0.9 if t < 5 else 0.55)
+            if t < 3:   # what the drop throws up
+                for side in (-1, 1):
+                    sheet.put(age, x + side * (2 + t), y + 2 + (1 if t == 1 else 0), bright)
+    return sheet
+
+
+# An arrow of the rain: its outline, its feathers lit and shaded, its shaft.
+SHOWER = {"o": OUTLINE, "F": FEATHER, "f": (176, 160, 132), "w": WOOD[1]}
+
+
+def volley():
+    """The rain of arrows: a flight of arrows that comes down steeply on the whole circle, wave after wave, each kicking up
+    dust where it goes in; they stand in the ground a moment and vanish. The damage comes with the first frame, so nearly half of them
+    are in the ground by then."""
+    frames, radius, count = 15, 1.5, 30
+    way = np.array((0.34, -1.0)) / np.hypot(0.34, 1.0)   # where they fly: down and a little to the right, off the bow
+    sheet = Sheet(frames, 2 * 84, 164, (84, 42), columns=5)
+    rng = np.random.default_rng(111)
+    arrows = []
+    for k in range(count):   # spread evenly over the circle by the golden angle
+        far, turn = radius * 0.95 * np.sqrt((k + 0.5) / count), k * 2.39996 + rng.uniform(-0.2, 0.2)
+        arrows.append((np.cos(turn) * far * TILE[0], np.sin(turn) * far * TILE[1], int(rng.choice(4, p=(0.45, 0.3, 0.15, 0.1)))))
+    arrows.sort(key=lambda arrow: -arrow[1])   # the far ones first
+    for i in range(frames):
+        for x, y, landing in arrows:
+            t = i - landing
+            if not -2 <= t < frames - 5 - landing // 3:
+                continue
+            fade = 1.0 if t < frames - 7 - landing // 3 else 0.55
+            foot = np.array((x, y)) - way * max(0, -t) * 30
+            if t < 0:
+                sheet.paint(i, near_line(sheet, foot - way * 40, foot - way * 16, 0.6), STEEL[0], 0.35)   # the air it cuts
+            else:
+                for dx in range(-3, 4):   # its shadow, the ground it broke
+                    sheet.put(i, x + dx, y, DUST[2], 0.6 * fade)
+            for n in range(18 if t < 0 else 15):   # from its tail down, a pixel to the right every third row: `way`
+                row = 20 - n if t < 0 else 14 - n   # in flight the last three rows are the head
+                cx, cy = foot[0] - row // 3, foot[1] + row
+                feathers = ("oF.fo", "oFwfo", "oFwfo", "oFwfo", "oFwfo", ".owo.")
+                for ox, key in enumerate(feathers[n] if n < len(feathers) else ".owo."):
+                    if key != ".":
+                        sheet.put(i, cx + ox - 2, cy, SHOWER[key], fade)
+            if t < 0:
+                for row, wide in ((2, 1), (1, 1), (0, 0)):
+                    for ox in range(-wide, wide + 1):
+                        sheet.put(i, foot[0] + ox, foot[1] + row, STEEL[ox > 0])
+            elif t < 4:   # dust thrown to both sides
+                for k, side in enumerate((-1, 1, -1, 1)):
+                    px, py = x + side * (2 + k // 2 * 2 + t * 1.6), y + (3 + k) * (t + 1) * 0.5 - t * t * 0.4
+                    sheet.put(i, px, py, KICKED[k % 2])
+                    if t < 2:
+                        sheet.put(i, px + 1, py, KICKED[k % 2])
+    return sheet
+
+
+def near_line(sheet, start, end, half):
+    """The pixels no farther than `half` from the piece between two points, given from the pivot."""
+    x, y = sheet.ground()
+    start, way = np.array(start), np.array(end) - np.array(start)
+    px, py = x + 0.5 - start[0], y + 0.5 - start[1]
+    t = np.clip((px * way[0] + py * way[1]) / (way @ way), 0, 1)
+    return np.hypot(px - t * way[0], py - t * way[1]) <= half
+
+
+def arcane():
+    """A bursting arrow of the arcane archer: a violet flash at the body's height, thin blades of light that shoot out over the
+    ground to the edge of the circle behind a clean ring, and sparks that float up. Neither wood nor flame, as in the other
+    two bursts."""
+    frames, height = 8, 20
+    sheet = Sheet(frames, 2 * 72, 96, (72, 38), columns=4)
+    x, y = sheet.ground()
+    gx, gy = (x + 0.5) / TILE[0], (y + 0.5) / TILE[1]
+    r, angle = np.hypot(gx, gy), np.arctan2(gy, gx)
+    fronts = (0.55, 1.0, 1.3, 1.44, 1.5, 1.5, 1.5, 1.5)
+    rng = np.random.default_rng(113)
+    count = 14
+    blades = [((k + rng.uniform(-0.2, 0.2)) * 2 * np.pi / count, rng.uniform(0.78, 1.0) if k % 2 else 1.0) for k in range(count)]
+    for i, front in enumerate(fronts):
+        fade = (1, 1, 1, 1, 0.9, 0.7, 0.45, 0.2)[i]
+        sheet.paint(i, r < front, ARCANE[3], 0.3 * fade)
+        sheet.paint(i, r < front * 0.6, ARCANE[2], 0.26 * fade)
+        for way, share in blades:
+            off = np.abs((angle - way + np.pi) % (2 * np.pi) - np.pi) * r
+            start, end = front * (0.1 + 0.11 * i), front * share
+            t = (r - start) / max(end - start, 1e-6)   # 0 near the middle, 1 at the blade's point
+            wide = 0.085 * np.clip(np.minimum(t * 5, (1 - t) * 1.5), 0, 1) * (1 - 0.09 * i)
+            inside = (t > 0) & (t < 1)
+            sheet.paint(i, inside & (off < wide * 1.9), ARCANE[3], 0.85 * fade)
+            sheet.paint(i, inside & (off < wide * 1.2), ARCANE[2], fade)
+            sheet.paint(i, inside & (off < wide * 0.6), ARCANE[0], fade)
+        if i < 7:
+            shock(sheet, i, front, (0.3, 0.27, 0.22, 0.17, 0.13, 0.1, 0.07)[i], 115, fade, ARCANE[1:4])
+    for i, size in ((0, 13), (1, 10), (2, 6)):   # the flash: a four-pointed star
+        a, b = np.abs(x + 0.5), np.abs(y + 0.5 - height)
+        for far, color, alpha in ((1.0, ARCANE[3], 0.9), (0.78, ARCANE[2], 1), (0.52, ARCANE[1], 1), (0.32, ARCANE[0], 1)):
+            sheet.paint(i, np.sqrt(a) + np.sqrt(b) < np.sqrt(size * 1.7 * far), color, alpha)
+    for k in range(18):
+        way, far, start = rng.uniform(0, 2 * np.pi), rng.uniform(0.35, 1.35), int(rng.integers(1, 4))
+        lift = rng.uniform(2.5, 5.0)
+        for age in range(start, frames):
+            t = age - start
+            px, py = np.cos(way) * far * TILE[0], np.sin(way) * far * TILE[1] + 2 + lift * t
+            is_small = k % 3 or t > 3
+            for ox, oy in (((0, 0), (0, 1)) if is_small else ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))):
+                sheet.put(age, px + ox, py + oy, ARCANE[0 if t < 2 else 1 if t < 4 else 2], 1.0 if t < 5 else 0.6)
+    return sheet
+
+
 def sheets():
     return {
         "trail": trail(38, 8, SWEEP, STEEL),
@@ -730,6 +874,9 @@ def sheets():
         **{f"charge_streak_{way}": streak(way) for way in range(9)},
         "push_dust": puff(),
         "force_wave_ring": force(),
+        "bleeding": drip(),
+        "arrow_rain": volley(),
+        "arcane_burst": arcane(),
     }
 
 

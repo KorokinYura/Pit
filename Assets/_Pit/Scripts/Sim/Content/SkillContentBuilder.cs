@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.AI;
+using Pit.Sim.Units;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -311,11 +312,11 @@ namespace Pit.Sim.Content
         private void RejectBadLevelNumbers(string skillKey, SkillLevelDefinition values, int level, int previousLevel)
         {
             bool badNeeds = values.Level < previousLevel || values.GoldCost < 0;
-            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.HealMagicPercent < 0 || values.EffectPowerPercent < 0;
+            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.HealMagicPercent < 0 || values.EffectPowerPercent < 0 || values.EffectPowerPercent > ActiveEffect.MaxStrength;
             bool badShares = values.HealPercent < 0 || values.HealPercent > 100 || values.ManaPercent < 0 || values.ManaPercent > 100 || values.RevivePercent < 0 || values.RevivePercent > 100;
             if (badNeeds || badValues || badShares)
             {
-                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, flat heal, heal percent of magic attack and effect power must be ≥ 0, its other heal percent and its mana and revive percents 0…100.");
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, flat heal, heal percent of magic attack and effect power must be ≥ 0, the power at most {ActiveEffect.MaxStrength}, its other heal percent and its mana and revive percents 0…100.");
             }
         }
 
@@ -439,9 +440,9 @@ namespace Pit.Sim.Content
         /// <summary>
         /// A toggle (M4, [builder]) is an active Self skill with nothing a use would have: no damage, heal, mana restore, mana
         /// cost, cooldown or impact ticks. It works through its effect: an endless buff no other skill applies, without an
-        /// exclusive group, so the effect ends only with its toggle. Its drain is ≥ 0 on every level. Any other skill has no
-        /// toggle group and no drain, and any other effect ends by itself. Runs after the skills and effects are resolved, so
-        /// every key is known.
+        /// exclusive group, so the effect ends only with its toggle, and without damage over time, which has no attack to count
+        /// from. Its drain is ≥ 0 on every level. Any other skill has no toggle group and no drain, and any other effect ends by
+        /// itself. Runs after the skills and effects are resolved, so every key is known.
         /// </summary>
         public void RejectBadToggles(ContentDefinitions definitions)
         {
@@ -481,9 +482,9 @@ namespace Pit.Sim.Content
             }
 
             var effect = definitions.Effects.Find(definition => definition.Key == toggle.Effect);
-            if (effect == null || effect.IsDebuff || effect.DurationTicks != 0 || !string.IsNullOrEmpty(effect.ExclusiveGroup))
+            if (effect == null || effect.IsDebuff || effect.DurationTicks != 0 || effect.HasHits || !string.IsNullOrEmpty(effect.ExclusiveGroup))
             {
-                throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{toggle.Key}' is a toggle, so it needs an effect that is a buff, lasts 0 ticks (endless) and has no exclusive group; it has '{toggle.Effect}'.");
+                throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{toggle.Key}' is a toggle, so it needs an effect that is a buff, lasts 0 ticks (endless) and has no damage over time and no exclusive group; it has '{toggle.Effect}'.");
             }
 
             var other = definitions.Skills.Find(skill => skill != toggle && skill.Effect == toggle.Effect);
@@ -694,7 +695,7 @@ namespace Pit.Sim.Content
         /// <summary>
         /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
         /// nothing hits a character from outside its search distance. It reads a skill's Range and AreaRadius alone, which
-        /// holds because no enemy gets a ShotRange (UnitContentChecks.RejectBaseShotRange,
+        /// holds because no enemy gets a ShotRange (UnitContentChecks.RejectModifierOnlyStats,
         /// <see cref="EffectContentBuilder.RejectRaisedEnemyShotRange"/>). Skipped without a search range (the default rules).
         /// Runs after the skills are resolved, so every key is known.
         /// </summary>

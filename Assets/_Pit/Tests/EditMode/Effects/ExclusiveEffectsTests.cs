@@ -13,7 +13,8 @@ namespace Pit.Tests.Effects
     /// <summary>
     /// Exclusive buffs (Plan 06 M3 Task 5): a new application replaces the effect of its group (or the same effect) on the
     /// unit when its level is higher, or equal and it would last at least as long as the held one has left (Yura,
-    /// 2026-12-22), and is refused otherwise. ExclusiveContent: battle_cry_fx (+20% Attack at power 100, 100 ticks) and
+    /// 2026-12-22), and is refused otherwise; damage over time goes by its damage instead (BleedingTests).
+    /// ExclusiveContent: battle_cry_fx (+20% Attack at power 100, 100 ticks) and
     /// rage_fx (+30%, 200 ticks) share the group "attack", guard_fx (+20% Defense) is in "defense". The target has Attack 10
     /// and Defense 10.
     /// </summary>
@@ -22,6 +23,8 @@ namespace Pit.Tests.Effects
         private const string BattleCry = "battle_cry_fx";
         private const string Rage = "rage_fx";
         private const string Poison = "poison";
+        /// <summary>A debuff without damage over time (WithChill), which goes by levels as a buff does.</summary>
+        private const string Chill = "chill_fx";
 
         [Test]
         public void Stronger_ReplacesWeaker_SameGroup()
@@ -222,36 +225,36 @@ namespace Pit.Tests.Effects
         [Test]
         public void Weaker_Debuff_Refused_NoRollDrawn()
         {
-            using var sim = new SimTestWorld(new ExclusiveContent().Create());
+            using var sim = new SimTestWorld(WithChill());
             var target = CreateTarget(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 2, PowerPercent = 100, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Chill), Level = 2, PowerPercent = 100, RemainingTicks = 50 });
             var randomBefore = sim.GetSingleton<SimRandom>().Value.state;
 
-            RequestEffect(sim, target, Poison, level: 1, chancePermille: 500);
+            RequestEffect(sim, target, Chill, level: 1, chancePermille: 500);
             sim.Tick();
 
             Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(randomBefore));
-            Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (Poison, 2) }));
+            Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (Chill, 2) }));
         }
 
         /// <summary>
-        /// A debuff refused at an equal level draws no roll either: a level 2 poison with 60 ticks left (more than its 50,
+        /// A debuff refused at an equal level draws no roll either: a level 2 chill with 60 ticks left (more than its 50,
         /// as after a content change) refuses a level 2 one.
         /// </summary>
         [Test]
         public void Equal_ShorterDebuff_Refused_NoRollDrawn()
         {
-            using var sim = new SimTestWorld(new ExclusiveContent().Create());
+            using var sim = new SimTestWorld(WithChill());
             var target = CreateTarget(sim);
-            var poisoner = sim.EntityManager.CreateEntity();
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Source = poisoner, Level = 2, PowerPercent = 100, RemainingTicks = 60 });
+            var chiller = sim.EntityManager.CreateEntity();
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Chill), Source = chiller, Level = 2, PowerPercent = 100, RemainingTicks = 60 });
             var randomBefore = sim.GetSingleton<SimRandom>().Value.state;
 
-            RequestEffect(sim, target, Poison, level: 2, source: sim.EntityManager.CreateEntity(), chancePermille: 500);
+            RequestEffect(sim, target, Chill, level: 2, source: sim.EntityManager.CreateEntity(), chancePermille: 500);
             sim.Tick();
 
             Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(randomBefore));
-            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].Source, Is.EqualTo(poisoner));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].Source, Is.EqualTo(chiller));
         }
 
         /// <summary>
@@ -343,6 +346,13 @@ namespace Pit.Tests.Effects
             Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (ExclusiveContent.GuardEffect, 1), (Rage, 3), (Poison, 1) }), "a new one goes last, a replacement into the replaced one's place");
         }
 
+        private ContentDefinitions WithChill()
+        {
+            var content = new ExclusiveContent().Create();
+            content.Effects.Add(new EffectDefinition { Key = Chill, IsDebuff = true, DurationTicks = 50 });
+            return content;
+        }
+
         /// <summary>An effect target like a unit: stats with Attack 10 and Defense 10, health 100, effect and modifier buffers, alive.</summary>
         private Entity CreateTarget(SimTestWorld sim)
         {
@@ -381,7 +391,7 @@ namespace Pit.Tests.Effects
         /// <summary>The unit's effects as (key, level), keys of the effects named in this fixture.</summary>
         private (string Key, int Level)[] EffectsOn(SimTestWorld sim, Entity unit)
         {
-            var keys = new[] { BattleCry, Rage, Poison, ExclusiveContent.GuardEffect };
+            var keys = new[] { BattleCry, Rage, Poison, Chill, ExclusiveContent.GuardEffect };
             return sim.EntityManager.GetBuffer<ActiveEffect>(unit, true).AsNativeArray().ToArray()
                 .Select(effect => (keys.Single(key => new ContentId(key) == effect.EffectId), effect.Level))
                 .ToArray();

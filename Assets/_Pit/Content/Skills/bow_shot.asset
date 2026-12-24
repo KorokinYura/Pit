@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: Shoots an arrow at one enemy.
   Icon: {fileID: 0}
   Category: 0
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 30

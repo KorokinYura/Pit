@@ -25,6 +25,17 @@
     0.5
    ]
   },
+  "frost_arrow": {
+   "file": "Projectiles/frost_arrow.png",
+   "size": [
+    28,
+    15
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
   "fireball": {
    "file": "Projectiles/fireball.png",
    "size": [

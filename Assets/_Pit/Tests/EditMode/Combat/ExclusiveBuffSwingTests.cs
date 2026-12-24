@@ -159,16 +159,19 @@ namespace Pit.Tests.Combat
 
         /// <summary>
         /// Only a skill that is a buff and nothing more is refused: an attack whose debuff the target would not take still
-        /// swings (the rat king's poison bite on a hero holding a level 2 poison), and only its debuff is dropped.
+        /// swings (the rat king's poison bite on a hero holding a stronger poison), and only its debuff is dropped.
         /// </summary>
         [Test]
         public void Swing_DebuffAttack_NeverRefused()
         {
-            using var sim = NewSim();
+            var content = new ExclusiveContent().Create();
+            // For sure, so that only the rule keeps the bite's poison off.
+            content.Skills.Find(skill => skill.Key == "poison_bite").EffectChancePermille = 1000;
+            using var sim = new SimTestWorld(content, decisions: false);
             var stage = new ExclusiveBuffStage(sim);
             var hero = Solo(sim);
             var king = sim.SpawnEnemy("rat_king", Arena, new float2(2.2f, 1.5f));
-            stage.AddEffect(hero, "poison", level: 2, remainingTicks: 50);
+            stage.AddEffect(hero, "poison", level: 2, remainingTicks: 50, hitDamage: 50);
 
             sim.OrderSkill(king, "poison_bite", hero);
             sim.Tick();

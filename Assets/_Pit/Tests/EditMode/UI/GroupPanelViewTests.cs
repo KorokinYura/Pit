@@ -813,7 +813,7 @@ namespace Pit.Tests.UI
         public void EffectTip_PoisonSaysDamagePerSecond()
         {
             var group = _stage.CreateGroup(1, "arena");
-            _stage.AddEffect(_stage.Member(group, 0), "poison", 41);
+            _stage.AddEffect(_stage.Member(group, 0), "poison", 41, hitDamage: 3);
             _stage.Refresh();
             LayOut();
             var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];
@@ -823,6 +823,23 @@ namespace Pit.Tests.UI
             string description = _stage.Assets.EffectDescription(new ContentId("poison"));
             Assert.That(description, Is.Not.Empty, "precondition");
             Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Is.EqualTo($"{description}\n3 damage per second\n5 s left"));
+        }
+
+        /// <summary>A stronger archer's bleeding in place of the first one's: the open tooltip says the new damage (Plan 07 M1).</summary>
+        [Test]
+        public void EffectTip_AnotherSourcesHit_SaysTheNewDamage()
+        {
+            var hero = _stage.Member(_stage.CreateGroup(1, "arena"), 0);
+            _stage.AddEffect(hero, "poison", 41, hitDamage: 3);
+            _stage.Refresh();
+            LayOut();
+            _stage.Hover(IconsOf(_stage.Shown[0].EffectRows[0])[0]);
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\n3 damage per second\n5 s left"), "precondition");
+
+            _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).HitDamage = 9;
+            _stage.Refresh();
+
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\n9 damage per second\n5 s left"));
         }
 
         /// <summary>A toggle's effect has no end (Plan 06 M4): it lasts while its toggle works.</summary>
@@ -867,7 +884,7 @@ namespace Pit.Tests.UI
         public void EffectTip_Redescribed_AllocatesNoStringOfItsOwn()
         {
             var group = _stage.CreateGroup(1, "arena");
-            _stage.AddEffect(_stage.Member(group, 0), "poison", 41);
+            _stage.AddEffect(_stage.Member(group, 0), "poison", 41, hitDamage: 3);
             _stage.Refresh();
             LayOut();
             var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];

@@ -635,6 +635,8 @@ namespace Pit.Tests.PlayMode
         /// <summary>The frame <paramref name="open"/> draws in, printed on its own, then the steady tick frames after a warm-up, added to <paramref name="tickSets"/>.</summary>
         private IEnumerator MeasureWindows(string label, List<(string Label, double Average, double P99)> tickSets, System.Action open)
         {
+            // Before the first measured frame: the hero is to live through the set, whatever the fixtures before it cost him.
+            _game.RestoreHealth(_heroGroup);
             double openingMs;
             using (var opening = new RenderedFrames(_game, _camera!, _width, _height, 8))
             {

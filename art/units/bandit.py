@@ -208,7 +208,8 @@ def write_unit(art_root, key, draw_frame, poses, skin_tone):
                           "width": fw, "height": fh})
     sheet.save(out / f"{key}.png")
     manifest = {"pixelsPerUnit": 128, "frameSize": [fw, fh], "pivot": [0.5, 0.0], "filter": "point",
-                "attackHitFrame": rig.ATTACK_HIT_FRAME, "clips": dict(rig.CLIPS), "frameRates": FRAME_RATES,
+                "attackHitFrame": rig.ATTACK_HIT_FRAME, "clips": dict(rig.CLIPS),
+                "frameRates": {clip: FRAME_RATES[clip] for clip, _ in rig.CLIPS},
                 "skinTone": skin_tone, "sheets": {key: {"layer": "Body", "frames": rects}}}
     (out / f"{key}.manifest.json").write_text(json.dumps(manifest, indent=1), newline="\n")
 

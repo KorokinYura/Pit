@@ -38,10 +38,10 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' lasts {definition.DurationTicks} ticks; it must last at least one tick, or 0 for a toggle's endless effect.");
                 }
 
-                bool hasBadHits = definition.DamagePerHit > 0 && (definition.HitIntervalTicks < 1 || definition.DurationTicks % definition.HitIntervalTicks != 0);
-                if (definition.DamagePerHit < 0 || hasBadHits)
+                bool hasBadHits = definition.HasHits && (definition.HitIntervalTicks < 1 || definition.DurationTicks % definition.HitIntervalTicks != 0);
+                if (definition.HitAttackPercent < 0 || definition.HitMagicAttackPercent < 0 || hasBadHits)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' takes {definition.DamagePerHit} every {definition.HitIntervalTicks} ticks for {definition.DurationTicks}; the damage must be ≥ 0, and with damage the interval at least 1 and the duration a multiple of it.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' takes {definition.HitAttackPercent}% of physical and {definition.HitMagicAttackPercent}% of magic attack every {definition.HitIntervalTicks} ticks for {definition.DurationTicks}; the percents must be ≥ 0, and with one above 0 the interval at least 1 and the duration a multiple of it.");
                 }
 
                 bool hasGroup = !string.IsNullOrEmpty(definition.ExclusiveGroup);
@@ -64,7 +64,8 @@ namespace Pit.Sim.Content
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;
                 entry.DurationTicks = definition.DurationTicks;
-                entry.DamagePerHit = definition.DamagePerHit;
+                entry.HitAttackPercent = definition.HitAttackPercent;
+                entry.HitMagicAttackPercent = definition.HitMagicAttackPercent;
                 entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.IsTaunt = definition.IsTaunt;
                 entry.IsStun = definition.IsStun;
@@ -192,6 +193,20 @@ namespace Pit.Sim.Content
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' has target {skill.Target}, but its effect '{skill.Effect}' is a debuff; only a skill used on enemies has one.");
                 }
+            }
+        }
+
+        /// <summary>
+        /// Only a debuff deals damage over time: whether a unit takes it is decided by its damage, while a use that is a buff and
+        /// nothing more is refused at its start by its level (ExclusiveEffects). Runs after
+        /// <see cref="SkillContentBuilder.RejectBadToggles"/>, which says more about a toggle.
+        /// </summary>
+        public void RejectBuffsWithHits(ContentDefinitions definitions)
+        {
+            var hitting = definitions.Effects.Find(effect => effect.HasHits && !effect.IsDebuff);
+            if (hitting != null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{hitting.Key}' deals damage over time, so it must be a debuff.");
             }
         }
 

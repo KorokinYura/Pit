@@ -88,7 +88,26 @@ MonoBehaviour:
       - {fileID: 1004867683, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
       - {fileID: -1441826487, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
       FramesPerSecond: 8
+    Shoot:
+      Frames:
+      - {fileID: -2085138338, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -94709620, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -68562835, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1206811277, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1148287107, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
+    Cast:
+      Frames:
+      - {fileID: -168154463, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1669875133, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1642157952, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1009698453, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1208826921, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -239094450, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
     AttackHitFrame: 2
+    ShootHitFrame: 2
+    CastHitFrame: 3
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
   BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}

@@ -63,6 +63,18 @@ MonoBehaviour:
         - {fileID: -1715128114, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
         - {fileID: 914760406, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
         FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
+        Frames:
+        - {fileID: -2005190059, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
+        - {fileID: 2011418252, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
+        - {fileID: -353707623, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
+        - {fileID: -445198428, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
+        - {fileID: -1237097347, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
+        - {fileID: -706549772, guid: 15a5f2f2805c2924eabb78df66304522, type: 3}
+        FramesPerSecond: 10
     OffHand:
       Idle:
         Frames:
@@ -95,6 +107,18 @@ MonoBehaviour:
         - {fileID: 2105250330, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
         - {fileID: -1612974509, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
         FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
+        Frames:
+        - {fileID: -1406077533, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
+        - {fileID: -88055408, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
+        - {fileID: 2060706302, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
+        - {fileID: 1631716664, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
+        - {fileID: -214602870, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
+        - {fileID: 1916696433, guid: c2f6cba7da635f14c96ae0e956a949da, type: 3}
+        FramesPerSecond: 10
     Over:
       Idle:
         Frames: []
@@ -106,6 +130,12 @@ MonoBehaviour:
         Frames: []
         FramesPerSecond: 8
       Die:
+        Frames: []
+        FramesPerSecond: 8
+      Shoot:
+        Frames: []
+        FramesPerSecond: 8
+      Cast:
         Frames: []
         FramesPerSecond: 8
     Tint: {r: 1, g: 1, b: 1, a: 1}

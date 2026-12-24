@@ -26,7 +26,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Aiming at enemies and allies | **done** (2026-12-23, PR #88): a skill used by hand on one enemy, and the heal, is pressed first, then the target under the cursor is outlined and clicked; the same slot pressed again does nothing, and the game never picks for the player (`2026-12-23-target-aiming.md`, after the body a click would raise) |
 | Walking up to a skill's target | **done** (2026-12-23, PR #89): a skill used by hand on a target out of its reach makes the character walk up and use it there, any new order cancels it; the target under the cursor is outlined and clicked near or far; a heal and a raising also take a member's entry on the group panel; an area aimed at a point past the reach is walked up to as well, round an obstacle too (`2026-12-23-skill-walk-to-target.md`, 6 of 6 tasks) |
 | Main review fixes (after Plan 06) | done (`2026-12-24-main-review-fixes.md`; PR #95) |
-| 07 — classes | plan written with Yura's answers (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee), M1 detailed, its art on now; no code before 06 and its review fixes are merged |
+| 07 — classes | **in progress** (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee): M1 done (PR #97: the archer's full set, the arcane archer, bleeding, damage over time from the attack, the motions of shooting and casting); next M2 (magic), detailed with Yura before it starts |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
 | Drawing speed | **done** (2026-12-24), beside 06 and the living world, in a third clone: `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93); M3 done (fewer path searches, Task 7; PR #96); M2 done (a probe of what glow, particles, weather and night would cost: all of it together fits; PR #99); the merged unit layers, the ground and the atlas postponed (Tech debt below; Yura, 2026-12-24) |
@@ -49,9 +49,9 @@ Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in it
 
 ### Plan 07 — classes
 
-Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each detailed with Yura before it starts (M1 is, the others are outlines with a "To ask" list):
+Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each detailed with Yura before it starts (M2 to M4 are outlines with a "To ask" list):
 
-1. M1 ranged: the archer, the arcane archer, damage over time from the attack, the shooting and casting motions.
+1. M1 ranged: the archer, the arcane archer, damage over time from the attack, the shooting and casting motions (done, 2026-12-24, PR #97).
 2. M2 magic: the elemental mage (with ice spikes), the shaman.
 3. M3 support: the healer, the Runekeeper (the buffer).
 4. M4 melee: the warrior by weapon, the Guardian (the tank), block, parry and counter.
@@ -78,6 +78,7 @@ Kept from the older lists and not yet placed in a plan: monster tiers (design: c
 **After the content (not a task of the content plan):** the balance pass below.
 
 - Balance pass, measured with the headless balance report (`tools/run-balance-report.ps1`). Yura (2026-12-06): not critical now, tuned over time. The first report (Plan 03) shows levelling far too fast (a solo warrior goes from level 1 to 14 in 2 hours in the field, about 23k experience per hour: the `XpBase` curve is too flat for rats giving 20 experience on a 10 s respawn), a hire paid from about 25 minutes of gold (about 5 minutes with the loot sold), gear and level changing the results by only about 5% because respawn timers cap the kills, and 6–11 deaths per hour.
+- For the balance pass (Plan 07 M1): with a physical bow the arcane archer's Arcane arrow is weaker than the archer's Power shot, and a hybrid's hit pays both defenses.
 
 ## Tech debt
 
@@ -159,6 +160,7 @@ Found by the whole-`main` review of 2026-12-19 (`2026-12-19-main-review-fixes.md
 - `DismantlePage` fixes a line's crystals when the line is listed, so they go stale if the content changes while it is listed (an editor re-bake only).
 - The quests and settings windows over the drawn field are not timed: the village sets time them over the hub view, the group panel's sets open neither.
 - No stress crowd has quests taken, so `QuestProgressSystem`'s work and its early-out are not loaded by the tick tests.
+- `VillageTests`' other sets assert "the field kept fighting" by the living units of any side, so they pass with a dead hero: `HasLivingMember` would say it, with `GameScenes.RestoreHealth` before each set. `ScreenshotTour.HealWatchedGroup` can go through `RestoreHealth` too (Plan 07 M1).
 - No test ties a real `SaveSession` load to the readers that wait for it (`RosterReader`, `BottomBarReader`): their tests finish `LoadStatus` by hand.
 
 ### Tech debt from the Agent tooling plan
@@ -220,7 +222,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 Ideas mostly taken from Stoneshard (generated dungeons and weather are Yura's own), recorded as planned rules in `docs/design/`; plans and their order are not set yet.
 
 - Weapon skills: each weapon type has its own active and passive skills (design: skills). Who learns which was decided on 2026-12-20 (each class is bound to its weapon types); they come with Plans 06 and 07.
-- More damage over time: bleeding and burning (Plan 07; poison, stun and knockback are built) (design: combat).
+- More damage over time: burning (Plan 07; poison, bleeding, stun and knockback are built) (design: combat).
 - Block, parry and counter (the counter a warrior passive, Yura 2026-12-08), new stats (design: combat). Goes well with accuracy and dodge.
 - Backgrounds for new characters in the character editor (design: characters). Needs the editor (Plan 05).
 - Alchemy and cooking: potions and meals from ingredients, herb zones on maps (design: items). Meals share an exclusive buff group (exclusive buffs built in Plan 06 M3).

@@ -101,10 +101,13 @@ namespace Pit.Tests.Content
         [Test]
         public void DamageOverTime_NamesItsOwnClip()
         {
+            bool Hits(EffectAsset effect) => effect.HitAttackPercent > 0 || effect.HitMagicAttackPercent > 0;
+
             var effects = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().ToList();
-            Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(effect => effect.DamagePerHit > 0)));
+            Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(Hits)));
             AssertPlays(effects.Single(effect => effect.name == "poison").TickClip, "poison");
-            foreach (var effect in effects.Where(effect => effect.DamagePerHit > 0))
+            AssertPlays(effects.Single(effect => effect.name == "bleeding").TickClip, "bleeding");
+            foreach (var effect in effects.Where(Hits))
             {
                 Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
             }
@@ -167,6 +170,8 @@ namespace Pit.Tests.Content
             AssertPlays(skills.Single(skill => skill.name == "fireball").AreaClip, "fire_burst");
             AssertPlays(skills.Single(skill => skill.name == "taunt").AreaClip, "taunt_wave");
             AssertPlays(skills.Single(skill => skill.name == "force_wave").AreaClip, "force_wave_ring");
+            AssertPlays(skills.Single(skill => skill.name == "rain_of_arrows").AreaClip, "arrow_rain");
+            AssertPlays(skills.Single(skill => skill.name == "bursting_arrow").AreaClip, "arcane_burst");
             var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
             for (int way = 0; way < cleave.Length; way++)
             {

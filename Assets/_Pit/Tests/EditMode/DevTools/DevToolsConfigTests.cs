@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Sim.Progression;
 using Pit.Tests.Support;
@@ -8,7 +9,10 @@ using UnityEngine;
 
 namespace Pit.Tests.DevTools
 {
-    /// <summary>The caps of the dev tools config, the experience's against the simulation's own (decision 77); the speeds are in <see cref="GameSpeedTests"/>.</summary>
+    /// <summary>
+    /// The caps of the dev tools config, the experience's against the simulation's own (decision 77), and Quick start's class; the
+    /// speeds are in <see cref="GameSpeedTests"/>.
+    /// </summary>
     public sealed class DevToolsConfigTests
     {
         private const int MostXp = (int)GiveXpRules.MaxAmount;
@@ -66,6 +70,37 @@ namespace Pit.Tests.DevTools
             Set(field, cap);
 
             Assert.That(_config.CheckCaps(), Is.Empty);
+        }
+
+        [Test]
+        public void ShippedQuickStartClass_IsTheWarrior_PassesItsCheck()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath);
+
+            Assert.That(config.QuickStartClass.name, Is.EqualTo("warrior"));
+            Assert.That(config.CheckQuickStartClass(), Is.Empty);
+        }
+
+        /// <summary>A new game's first character is of a starter class, so Quick start's must be one.</summary>
+        [Test]
+        public void CheckQuickStartClass_NoneOrNoStarter_NamesTheAssetAndTheField()
+        {
+            Assert.That(_config.CheckQuickStartClass(), Does.Contain("TestTools").And.Contain(nameof(DevToolsConfig.QuickStartClass)));
+
+            var characterClass = ScriptableObject.CreateInstance<ClassAsset>();
+            try
+            {
+                characterClass.name = "helper";
+                _config.QuickStartClass = characterClass;
+                Assert.That(_config.CheckQuickStartClass(), Does.Contain("TestTools").And.Contain("helper"));
+
+                characterClass.IsStarter = true;
+                Assert.That(_config.CheckQuickStartClass(), Is.Empty);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(characterClass);
+            }
         }
 
         private void Set(string field, int cap)

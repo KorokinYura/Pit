@@ -381,6 +381,28 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        [Test]
+        public void MotionAndHolderTint_ById_StrikeAndWhiteForUnknown()
+        {
+            var shot = Create<SkillAsset>("shot");
+            shot.Motion = SwingMotion.Shoot;
+            var frost = Create<EffectAsset>("frost");
+            frost.HolderTint = Color.cyan;
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(shot);
+            catalog.Assets.Add(Create<SkillAsset>("blow"));
+            catalog.Assets.Add(frost);
+            catalog.Assets.Add(Create<EffectAsset>("rage"));
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.Motion(new ContentId("shot")), Is.EqualTo(SwingMotion.Shoot));
+            Assert.That(index.Motion(new ContentId("blow")), Is.EqualTo(SwingMotion.Strike), "the default");
+            Assert.That(index.Motion(new ContentId("no_such_skill")), Is.EqualTo(SwingMotion.Strike));
+            Assert.That(index.HolderTint(new ContentId("frost")), Is.EqualTo(Color.cyan));
+            Assert.That(index.HolderTint(new ContentId("rage")), Is.EqualTo(Color.white), "the default");
+            Assert.That(index.HolderTint(new ContentId("no_such_effect")), Is.EqualTo(Color.white));
+        }
+
         /// <summary>As a tick's clip.</summary>
         [Test]
         public void EffectMarkClip_HalfFilled_NoneWithOneWarning_EmptySilent()

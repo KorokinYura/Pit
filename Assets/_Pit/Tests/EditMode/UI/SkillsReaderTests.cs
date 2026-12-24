@@ -140,6 +140,33 @@ namespace Pit.Tests.UI
             Assert.That(Read(Id("whirlwind")).Availability, Is.EqualTo(SkillAvailability.Blocked), "not known");
         }
 
+        /// <summary>
+        /// Skills a character knows though its class no longer teaches them (Plan 07: an old archer's Arcane arrow) come after the
+        /// class's own, in the order learned, as known rows; the simulation takes the raise the row offers.
+        /// </summary>
+        [Test]
+        public void KnownSkillOffClassList_Listed_CanBeRaised()
+        {
+            var cleric = Sim.Hire("Mira", "cleric");
+            Sim.SetKnownLevel(cleric, "toughness", 1);
+            Sim.SetKnownLevel(cleric, "pack_mule", 1);
+            Sim.SetLevel(cleric, 3);
+            Sim.Gold = 200;
+            var reader = new SkillsReader(Sim.World, _stage.Panel.Roster, new StashCounts(Sim.World), _stage.Panel.Assets, _content, cleric);
+
+            _stage.Refresh();
+            reader.Read();
+
+            var rows = reader.Snapshot.Value.Rows;
+            Assert.That(rows.Select(row => (row.Skill, row.IsKnown)), Is.EqualTo(new[] { (Id("battle_cry"), true), (Id("second_wind"), false), (Id("toughness"), true), (Id("pack_mule"), true) }));
+            Assert.That((rows[2].SkillLevel, rows[2].MaxLevel, rows[2].IsRaisable, rows[2].HasEverything), Is.EqualTo((1, 2, true, true)));
+
+            Sim.Raise(cleric, "toughness");
+            _stage.Refresh();
+            reader.Read();
+            Assert.That((Sim.KnownLevel(cleric, "toughness"), rows[2].SkillLevel, rows[2].IsRaisable), Is.EqualTo((2, 2, false)));
+        }
+
         /// <summary>The world changes only in ticks, so a frame without one walks nothing.</summary>
         [Test]
         public void NoNewTick_SkipsWalk()

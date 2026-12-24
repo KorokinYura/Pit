@@ -838,7 +838,7 @@ namespace Pit.Tests.Support
             return FindCharacter(name);
         }
 
-        /// <summary>Hires a character of a class that is no starter, after "starter", the warrior a new game asks for first.</summary>
+        /// <summary>Hires a character of any class after "starter", a warrior: a class that is no starter can't be the first.</summary>
         public Entity HireAfterStarter(string name, string classKey)
         {
             Hire("starter", "warrior");

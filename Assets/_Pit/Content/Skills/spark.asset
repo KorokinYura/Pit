@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: A weak spell that costs no mana, to fill the time between stronger ones.
   Icon: {fileID: 21300000, guid: 917f3a1db324e924d818fcd1cb33e3d7, type: 3}
   Category: 20
+  Motion: 20
   Target: 10
   Range: 5
   CooldownTicks: 15

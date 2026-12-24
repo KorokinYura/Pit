@@ -64,8 +64,8 @@ namespace Pit.Sim.Units
     }
 
     /// <summary>
-    /// An effect on the unit. Its modifiers on the unit are its asset's scaled by <see cref="PowerPercent"/>, and so is its
-    /// damage over time; it keeps that strength until it is applied again (a raise of the skill doesn't change it).
+    /// An effect on the unit. Its modifiers on the unit are its asset's scaled by <see cref="PowerPercent"/>, and its damage
+    /// over time is <see cref="HitDamage"/>; it keeps both until it is applied again (a raise of the skill doesn't change them).
     /// The buffer's order is by when each place was taken, and readers rely on it: a new effect goes last, one applied again
     /// keeps its place, one that replaces a rival of its exclusive group takes the rival's, and an end leaves the others' order.
     /// </summary>
@@ -76,20 +76,41 @@ namespace Pit.Sim.Units
         /// only with its toggle, its unit's death or leaving the location.
         /// </summary>
         public const int Endless = int.MaxValue;
+        /// <summary>The highest <see cref="Level"/> and <see cref="PowerPercent"/> it can hold; a content bake refuses more.</summary>
+        public const int MaxStrength = ushort.MaxValue;
 
         public ContentId EffectId;
         public Entity Source;
         /// <summary>Counted down every tick (EffectTickSystem), but for <see cref="Endless"/>.</summary>
         public int RemainingTicks;
-        /// <summary>The level of the use that applied it.</summary>
-        public int Level;
         /// <summary>The tick it landed in; it is counted down from the next one on.</summary>
         public uint AppliedTick;
         /// <summary>
-        /// A percent of the effect asset's modifiers and damage over time: 100 is the asset's own strength, 0 no strength
-        /// at all (zero modifiers and no damage), so an effect made by hand (a test, a tool) sets 100.
+        /// What each hit of its damage over time takes, with its strength already in: counted from the source's attack when it
+        /// landed (EffectRules.CalculateHitDamage), so nothing the source does later changes it. 0 for one without hits.
+        /// Of two applications of one effect the one with more stays (ExclusiveEffects).
         /// </summary>
-        public int PowerPercent;
+        public int HitDamage;
+        // Two bytes each: with four, an enemy's chunk holds fewer than sixteen (dots-guidelines, Components: the chunk budget).
+        private ushort _level;
+        private ushort _powerPercent;
+
+        /// <summary>The level of the use that applied it.</summary>
+        public int Level
+        {
+            readonly get => _level;
+            set => _level = (ushort)value;
+        }
+
+        /// <summary>
+        /// A percent of the effect asset's modifiers: 100 is the asset's own strength, 0 no strength at all (zero modifiers),
+        /// so an effect made by hand (a test, a tool) sets 100.
+        /// </summary>
+        public int PowerPercent
+        {
+            readonly get => _powerPercent;
+            set => _powerPercent = (ushort)value;
+        }
     }
 
     public struct EnemyUnit : IComponentData

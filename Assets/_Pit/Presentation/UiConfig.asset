@@ -177,6 +177,11 @@ MonoBehaviour:
     Description: Shortens stuns, knockbacks and debuffs on the character.
     Format: 20
     IsInTooltipsOnly: 1
+  - Stat: 210
+    Name: Shot's magic part
+    Description: The share of its magic attack that a bow's own shot adds to its damage.
+    Format: 20
+    IsInTooltipsOnly: 1
   ThresholdStep: 5
   SearchRadiusStep: 0.1
   GroupPanelWidth: 128

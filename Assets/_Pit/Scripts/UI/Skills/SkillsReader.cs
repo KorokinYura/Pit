@@ -11,8 +11,9 @@ namespace Pit.UI.Skills
 {
     /// <summary>
     /// Reads what one character knows and can learn for its window, as long as that is open: read-only, with no
-    /// allocation once warm. A known skill comes with its level and, below its maximum, what raising it takes; one not
-    /// known with what learning it takes. It walks only when the roster did (<see cref="RosterReader.HasWalked"/>: a new
+    /// allocation once warm. The class's skills come first, then those the character knows though its class doesn't teach
+    /// them (an old save's), in the order learned. A known skill comes with its level and, below its maximum, what raising
+    /// it takes; one not known with what learning it takes. It walks only when the roster did (<see cref="RosterReader.HasWalked"/>: a new
     /// tick, the save's load), the first time and while a walk is owed. A character that is gone keeps its last snapshot.
     /// </summary>
     public sealed class SkillsReader
@@ -96,6 +97,14 @@ namespace Pit.UI.Skills
             for (int i = 0; i < characterClass.Learnable.Length; i++)
             {
                 isChanged |= skills.SetRow(count++, ReadLearnable(characterClass.Learnable[i], character, gear, isStunned, known, content));
+            }
+
+            for (int i = 0; i < known.Length; i++)
+            {
+                if (!characterClass.HasStartingSkill(known[i].SkillId) && characterClass.FindLearnable(known[i].SkillId) < 0)
+                {
+                    isChanged |= skills.SetRow(count++, ReadKnown(known[i].SkillId, character, gear, isStunned, known, content));
+                }
             }
 
             return isChanged | skills.EndRowsAt(count);

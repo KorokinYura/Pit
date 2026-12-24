@@ -160,7 +160,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("twin_strike")), "2 hits, each 100% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
             AssertLines(_facts.NextLevel(Id("twin_strike"), 1), "Next level:", "2 hits, each 120% of physical attack");
             AssertLines(_facts.Skill(Id("triple_spin")), "Hits every enemy around", "3 hits, each 100% of physical attack + 50% of magic attack (magic)", "Radius 1", "Cooldown 6 s");
-            AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "3 damage per second for 5 s", "Range 0.5", Aimed, "Cooldown 6 s");
+            AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "30% of physical attack per second for 5 s", "Range 0.5", Aimed, "Cooldown 6 s");
         }
 
         /// <summary>
@@ -294,13 +294,13 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_DebuffWithChance_DamagePerSecondAndChance()
         {
-            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of physical attack", "3 damage per second for 5 s (50% chance)", "Range 0.5", Aimed, "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of physical attack", "30% of physical attack per second for 5 s (50% chance)", "Range 0.5", Aimed, "Cooldown 5 s");
         }
 
         [Test]
         public void Skill_DebuffWithModifierAndDamage_OneLine()
         {
-            AssertLines(_facts.Skill(Id("throw_flask")), "Physical defense -2, 4 damage per second for 3 s", "Range 3", Aimed, "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id("throw_flask")), "Physical defense -2, 40% of physical attack per second for 3 s", "Range 3", Aimed, "Cooldown 1 s");
         }
 
         [Test]
@@ -362,8 +362,8 @@ namespace Pit.Tests.UI
         public void Effect_ModifiersAndDamage_NoDuration()
         {
             AssertLines(_facts.Effect(Id("battle_cry_fx")), "Physical attack +20%");
-            AssertLines(_facts.Effect(Id("poison")), "3 damage per second");
-            AssertLines(_facts.Effect(Id("burn")), "Physical defense -2", "4 damage per second");
+            AssertLines(_facts.Effect(Id("poison")), "30% of physical attack per second");
+            AssertLines(_facts.Effect(Id("burn")), "Physical defense -2", "40% of physical attack per second");
         }
 
         /// <summary>A taunt (Plan 06 M7): first whom the enemy attacks, then what it loses; the skill's lines are an area skill's.</summary>
@@ -372,7 +372,7 @@ namespace Pit.Tests.UI
         {
             var taunt = Id(TauntContent.Taunt);
             AssertLines(_facts.Effect(Id(TauntContent.Taunted)), "Attacks only the taunter", "Damage dealt -50%");
-            AssertLines(_facts.Effect(Id(TauntContent.Taunted), 120), "Attacks only the taunter", "Damage dealt -60%");
+            AssertLines(_facts.Effect(Id(TauntContent.Taunted), 120, 0), "Attacks only the taunter", "Damage dealt -60%");
             AssertLines(_facts.Skill(taunt), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50% for 6 s", "Radius 4", "Cooldown 15 s");
             AssertLines(_facts.NextLevel(taunt, 1), "Next level:", "Cooldown 13 s");
         }
@@ -384,6 +384,14 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id(StunContent.Stunned)), "Can't do anything");
             AssertLines(_facts.Skill(Id(StunContent.Bash)), "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 1", Aimed, "Cooldown 4 s");
             AssertLines(_facts.Effect(Id("steadfast_fx")), "Resistance +25%");
+        }
+
+        /// <summary>A shot's magic part (Plan 07 M1), a percent named by its stat line, at the effect's own strength and a raised one.</summary>
+        [Test]
+        public void ShotMagic_Tooltip()
+        {
+            AssertLines(_facts.Effect(Id("shot_charm_fx")), "Shot's magic part +60%");
+            AssertLines(_facts.Effect(Id("shot_charm_fx"), 130, 0), "Shot's magic part +78%");
         }
 
         /// <summary>A knockback (Plan 06 M8), the same on every level, so a next level doesn't name it.</summary>
@@ -537,22 +545,54 @@ namespace Pit.Tests.UI
         [Test]
         public void Effect_HitsEveryThreeSeconds_SaysSo()
         {
-            AssertLines(_facts.Effect(Id("venom")), "8 damage every 3 s");
-            AssertLines(_facts.Effect(Id("venom"), 150), "12 damage every 3 s");
+            AssertLines(_facts.Effect(Id("venom")), "50% of magic attack every 3 s");
+            AssertLines(_facts.Effect(Id("venom"), 100, 12), "12 damage every 3 s");
+        }
+
+        /// <summary>Damage over time from both attacks (Plan 07 M1) names both parts, as a hit does; on a unit it is one number.</summary>
+        [Test]
+        public void Effect_HitsOfBothAttacks_BothNamed()
+        {
+            AssertLines(_facts.Effect(Id("acid")), "30% of physical attack + 20% of magic attack per second");
+            AssertLines(_facts.Effect(Id("acid"), 100, 7), "7 damage per second");
+        }
+
+        /// <summary>A level's strength is in the percent its skill's lines name (Plan 07 M1).</summary>
+        [Test]
+        public void Skill_DamageOverTime_ScaledByLevel()
+        {
+            AssertLines(_facts.NextLevel(Id("open_wound"), 1), "Next level:", "44% of physical attack per second");
+        }
+
+        /// <summary>A strength that leaves less than a percent says 1%, as a hit takes at least 1.</summary>
+        [Test]
+        public void Skill_DamageOverTime_AtLeastOnePercent()
+        {
+            AssertLines(_facts.NextLevel(Id("acid_drop"), 1), "Next level:", "1% of physical attack + 1% of magic attack per second");
         }
 
         /// <summary>
-        /// An effect on a unit at its strength (Plan 06 M3, the group panel's buff tooltip): each modifier part and the damage
-        /// over time scaled as the unit has them (EffectRules.ScaleModifier, rounded toward zero).
+        /// An effect on a unit at its strength (Plan 06 M3, the group panel's buff tooltip): each modifier part scaled
+        /// as the unit has it (EffectRules.ScaleModifier, rounded toward zero), and the damage of a hit it landed with
+        /// (ActiveEffect.HitDamage), whatever the strength.
         /// </summary>
         [Test]
         public void Effect_AtPower_ScaledAsOnTheUnit()
         {
-            AssertLines(_facts.Effect(Id("battle_cry_fx"), 150), "Physical attack +30%");
-            AssertLines(_facts.Effect(Id("burn"), 150), "Physical defense -3", "6 damage per second");
-            AssertLines(_facts.Effect(Id("burn"), 125), "Physical defense -2", "5 damage per second");
-            Assert.That(_facts.Effect(Id("poison"), 100), Is.SameAs(_facts.Effect(Id("poison"))));
-            Assert.That(_facts.Effect(Id("nothing"), 150), Is.Empty);
+            AssertLines(_facts.Effect(Id("battle_cry_fx"), 150, 0), "Physical attack +30%");
+            AssertLines(_facts.Effect(Id("burn"), 150, 6), "Physical defense -3", "6 damage per second");
+            AssertLines(_facts.Effect(Id("burn"), 125, 5), "Physical defense -2", "5 damage per second");
+            Assert.That(_facts.Effect(Id("battle_cry_fx"), 100, 0), Is.SameAs(_facts.Effect(Id("battle_cry_fx"))));
+            Assert.That(_facts.Effect(Id("nothing"), 150, 3), Is.Empty);
+        }
+
+        /// <summary>Two archers' bleedings are of one strength and hurt differently: neither shows the other's number.</summary>
+        [Test]
+        public void Effect_OtherHitDamage_OtherText()
+        {
+            AssertLines(_facts.Effect(Id("poison"), 100, 3), "3 damage per second");
+            AssertLines(_facts.Effect(Id("poison"), 100, 9), "9 damage per second");
+            AssertLines(_facts.Effect(Id("poison"), 100, 3), "3 damage per second");
         }
 
         [Test]
@@ -646,7 +686,8 @@ namespace Pit.Tests.UI
 
             _facts.Use(item);
             _facts.Effect(effect);
-            _facts.Effect(skillEffect, 150);
+            _facts.Effect(skillEffect, 150, 0);
+            _facts.Effect(effect, 100, 6);
             _facts.Requirements(whirlwind, default);
             _facts.TryGetSetOf(gloves, out var warmSet);
             _ = _facts.SetPieces(warmSet).Count;
@@ -664,7 +705,8 @@ namespace Pit.Tests.UI
                 _facts.NextLevel(whirlwind, 1, bonus);
                 _facts.Use(item);
                 _facts.Effect(effect);
-                _facts.Effect(skillEffect, 150);
+                _facts.Effect(skillEffect, 150, 0);
+                _facts.Effect(effect, 100, 6);
                 _facts.Requirements(whirlwind, default);
                 _facts.Requirements(whirlwind, Holding(WeaponType.OneHandedAxe));
                 _facts.TryGetSetOf(gloves, out var set);
@@ -848,6 +890,7 @@ namespace Pit.Tests.UI
             new StunContent().Add(content);
             new ChargeContent().Add(content);
             content.Effects.Add(new EffectDefinition { Key = "steadfast_fx", DurationTicks = 100, Modifiers = { new StatModifier { Stat = StatType.Resistance, Flat = 25 } } });
+            content.Effects.Add(new EffectDefinition { Key = "shot_charm_fx", DurationTicks = 100, Modifiers = { new StatModifier { Stat = StatType.ShotMagic, Flat = 60 } } });
             new PushContent().Add(content);
             new ReviveContent().Add(content);
             content.Skills.Add(new SkillDefinition
@@ -938,14 +981,34 @@ namespace Pit.Tests.UI
                 },
             });
             content.Skills.Add(new SkillDefinition { Key = "throw_flask", Target = SkillTarget.Enemy, Range = 3f, CooldownTicks = 10, Effect = "burn" });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "acid_drop",
+                Target = SkillTarget.Enemy,
+                Range = 3f,
+                CooldownTicks = 10,
+                Effect = "acid",
+                Raises = { new SkillLevelDefinition { Level = 2, CooldownTicks = 10, EffectPowerPercent = 1 } },
+            });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "open_wound",
+                Target = SkillTarget.Enemy,
+                Range = 3f,
+                CooldownTicks = 10,
+                Effect = "wound",
+                Raises = { new SkillLevelDefinition { Level = 2, CooldownTicks = 10, EffectPowerPercent = 110 } },
+            });
             content.Skills.Add(new SkillDefinition { Key = "blow_horn", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "battle_cry_fx" });
-            content.Effects.Add(new EffectDefinition { Key = "venom", IsDebuff = true, DurationTicks = 60, DamagePerHit = 8, HitIntervalTicks = 30 });
+            content.Effects.Add(new EffectDefinition { Key = "venom", IsDebuff = true, DurationTicks = 60, HitMagicAttackPercent = 50, HitIntervalTicks = 30 });
+            content.Effects.Add(new EffectDefinition { Key = "acid", IsDebuff = true, DurationTicks = 30, HitAttackPercent = 30, HitMagicAttackPercent = 20, HitIntervalTicks = 10 });
+            content.Effects.Add(new EffectDefinition { Key = "wound", IsDebuff = true, DurationTicks = 60, HitAttackPercent = 40, HitIntervalTicks = 10 });
             content.Effects.Add(new EffectDefinition
             {
                 Key = "burn",
                 IsDebuff = true,
                 DurationTicks = 30,
-                DamagePerHit = 4,
+                HitAttackPercent = 40,
                 HitIntervalTicks = 10,
                 Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = -2 } },
             });

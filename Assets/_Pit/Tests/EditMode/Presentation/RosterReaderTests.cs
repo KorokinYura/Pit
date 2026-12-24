@@ -557,7 +557,7 @@ namespace Pit.Tests.Presentation
             _sim.EntityManager.SetComponentData(hero, character);
             var effects = _sim.EntityManager.GetBuffer<ActiveEffect>(hero);
             effects.Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = 20, Level = 3, PowerPercent = 150 });
-            effects.Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100 });
+            effects.Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100, HitDamage = 3 });
             Read();
 
             var member = Snapshot.Members[0];
@@ -565,8 +565,8 @@ namespace Pit.Tests.Presentation
             Assert.That(member.XpToNext, Is.EqualTo(_sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(1)));
             Assert.That(member.ClassId, Is.EqualTo(new ContentId("warrior")));
             Assert.That(member.EffectCount, Is.EqualTo(2));
-            Assert.That(Snapshot.EffectOf(member, 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 2, 150, isEndless: false)), "20 ticks, 10 a second, its strength");
-            Assert.That(Snapshot.EffectOf(member, 1), Is.EqualTo(new RosterEffect(new ContentId("poison"), true, 3, 100, isEndless: false)), "rounded up");
+            Assert.That(Snapshot.EffectOf(member, 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 2, 150, 0, isEndless: false)), "20 ticks, 10 a second, its strength");
+            Assert.That(Snapshot.EffectOf(member, 1), Is.EqualTo(new RosterEffect(new ContentId("poison"), true, 3, 100, 3, isEndless: false)), "rounded up");
 
             uint version = _reader.Snapshot.Version;
             Count(hero, 19);
@@ -593,7 +593,24 @@ namespace Pit.Tests.Presentation
 
             Read();
 
-            Assert.That(Snapshot.EffectOf(Snapshot.Members[0], 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 0, 100, isEndless: true)));
+            Assert.That(Snapshot.EffectOf(Snapshot.Members[0], 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 0, 100, 0, isEndless: true)));
+        }
+
+        /// <summary>Another source's effect at the same strength and with the same time left is a change when its hits differ (Plan 07 M1).</summary>
+        [Test]
+        public void StrongerBleeding_NewNumber()
+        {
+            var hero = GroupInArena(out _);
+            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100, HitDamage = 3 });
+            Read();
+            Assert.That(Snapshot.EffectOf(Snapshot.Members[0], 0).HitDamage, Is.EqualTo(3), "precondition");
+            uint version = _reader.Snapshot.Version;
+
+            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).HitDamage = 9;
+            ReadNextTick();
+
+            Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
+            Assert.That(Snapshot.EffectOf(Snapshot.Members[0], 0).HitDamage, Is.EqualTo(9));
         }
 
         [Test]

@@ -43,5 +43,10 @@ namespace Pit.Sim.Stats
         /// unit and off the way it is knocked back (EffectRules); at 100 none lands. DebuffResist is the chance instead.
         /// </summary>
         Resistance = 200,
+        /// <summary>
+        /// Percent of the magic attack that a basic attack which flies (a bow's own shot) carries as its magic part, on top of
+        /// the skill's own MagicDamagePercent (SkillHits.Request). Comes from modifiers only (UnitContentChecks).
+        /// </summary>
+        ShotMagic = 210,
     }
 }
