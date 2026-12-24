@@ -89,6 +89,8 @@ namespace Pit.Presentation
             builder.Register<PropFade>(Lifetime.Singleton);
             builder.Register<PixelTextFactory>(Lifetime.Singleton);
             builder.Register<HitNumbers>(Lifetime.Singleton);
+            // At the game's start, once.
+            builder.RegisterEntryPoint<HitPrewarm>();
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
             builder.Register<FieldLabelFactory>(Lifetime.Singleton);

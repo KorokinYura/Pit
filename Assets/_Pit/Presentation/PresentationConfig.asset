@@ -228,6 +228,7 @@ MonoBehaviour:
   NumberRise: 0.6
   NumberSeconds: 0.9
   NumberHoldShare: 0.5
+  HitNumberPrewarm: 150
   FlashShader: {fileID: 4800000, guid: 0d12ed779b21e5c4c9798ba2750fe573, type: 3}
   EnemyFlashSteps:
   - 0.9
@@ -382,6 +383,8 @@ MonoBehaviour:
   HitHeightShare: 0.45
   HitDebrisMax: 100
   HitEffectMax: 150
+  HitEffectPrewarm: 150
+  HitPipelines: {fileID: -6766982352335285333, guid: 52e17df0d50a35a499872d8e8093e339, type: 3}
   InCombatSeconds: 3
   DefaultZoom: 6
   MinZoom: 3

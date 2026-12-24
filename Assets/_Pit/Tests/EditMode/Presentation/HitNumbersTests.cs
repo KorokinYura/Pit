@@ -12,6 +12,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -328,6 +329,80 @@ namespace Pit.Tests.Presentation
                     }
                 }
             }
+        }
+
+        [Test]
+        public void Prewarmed_AsManyNumbersAtOnce_MakeNoObject()
+        {
+            int count = _rig.Config.HitNumberPrewarm;
+            Draw();
+            int before = _rig.Scene.ViewRoot.childCount;
+
+            _numbers.Prewarm();
+
+            int objects = _rig.Scene.ViewRoot.childCount;
+            Assert.That(objects, Is.EqualTo(before + count), "made at the start");
+            Assert.That((_numbers.ActiveCount, ActiveNumbers().Count), Is.EqualTo((0, 0)), "none is shown before the first hit");
+            for (int i = 0; i < count; i++)
+            {
+                _sim.RequestDamage(_hero, 1 + i);
+            }
+
+            _sim.Tick();
+            Draw();
+
+            Assert.That(Texts(), Is.EquivalentTo(Enumerable.Range(1, count).Select(amount => amount.ToString())));
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(objects), "taken from the pool");
+        }
+
+        /// <summary>The first layout of a text readies the code and the mesh: it is done with every sign a number can show.</summary>
+        [Test]
+        public void Prewarmed_TextsLaidOutHidden_WithEveryGlyph()
+        {
+            _numbers.Prewarm();
+
+            var texts = _rig.Scene.ViewRoot.GetComponentsInChildren<TextMeshPro>(true);
+            Assert.That(texts, Has.Length.EqualTo(_rig.Config.HitNumberPrewarm), "precondition");
+            foreach (var text in texts)
+            {
+                Assert.That(text.gameObject.activeSelf, Is.False);
+                Assert.That(text.text, Is.Not.Empty);
+                Assert.That(text.textInfo.characterCount, Is.EqualTo(text.text.Length), "laid out");
+                Assert.That(text.mesh.vertexCount, Is.GreaterThanOrEqualTo(4 * text.text.Length), "its mesh is built");
+            }
+
+            Assert.That(string.Concat(texts.Select(text => text.text)).Distinct(), Is.SupersetOf("0123456789+"));
+        }
+
+        /// <summary>What a prewarmed number was laid out with is gone when it shows its first hit.</summary>
+        [Test]
+        public void Prewarmed_NumberLooksAsANewOne()
+        {
+            _numbers.Prewarm();
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+
+            Draw();
+
+            var number = NumberWithText("4");
+            Assert.That(number.color, Is.EqualTo(_rig.Config.CharacterHitColor));
+            Assert.That(DrawnAlpha(number), Is.EqualTo(1f).Within(AlphaStep));
+            Assert.That(number.textInfo.characterCount, Is.EqualTo(1));
+            Assert.That(number.mesh.vertices.Skip(4), Has.All.EqualTo(Vector3.zero), "nothing left of the longer text");
+            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
+        }
+
+        /// <summary>The font is static: a layout fills no atlas, so the prewarm changes no asset on the disk.</summary>
+        [Test]
+        public void Prewarm_LeavesTheFontAssetUnchanged()
+        {
+            var font = _rig.Config.FieldFont;
+            Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
+            Assert.That(EditorUtility.IsDirty(font), Is.False, "precondition");
+
+            _numbers.Prewarm();
+
+            Assert.That(EditorUtility.IsDirty(font) || EditorUtility.IsDirty(font.atlasTexture), Is.False);
         }
 
         [Test]

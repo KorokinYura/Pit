@@ -865,6 +865,25 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Prewarmed_AsManyEffectsAtOnce_MakeNoObject()
+        {
+            // What this hit shows: the trails, the stars and the debris.
+            const int count = 7;
+            _rig.Config.HitEffectPrewarm = count;
+            int before = _rig.Scene.ViewRoot.childCount;
+
+            _effects.Prewarm();
+
+            int objects = _rig.Scene.ViewRoot.childCount;
+            Assert.That(objects, Is.EqualTo(before + count), "made at the start");
+            Assert.That((_effects.ActiveCount, Effects().Count), Is.EqualTo((0, 0)), "none is shown before the first hit");
+            _sim.RequestDamage(_hero, 1, source: _rat);
+            Hit(_rat, _hero);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(count), "precondition: as many as the prewarm made");
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(objects), "taken from the pool");
+        }
+
+        [Test]
         public void SteadyFrame_NoAllocation()
         {
             // The same tick once before: its views are in the pool, all of the overlay layer, so the wave's changes its own.

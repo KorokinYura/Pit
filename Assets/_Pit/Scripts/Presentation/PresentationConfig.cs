@@ -6,6 +6,7 @@ using Pit.Presentation.Village;
 using TMPro;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Serialization;
 
 namespace Pit.Presentation
@@ -358,6 +359,9 @@ namespace Pit.Presentation
         [Tooltip("Share of NumberSeconds a number stays at its color's full alpha before it fades, evenly, to nothing at the end; 0 fades from the start, 1 never fades.")]
         [Range(0f, 1f)]
         public float NumberHoldShare;
+        [Tooltip("Numbers made at the game's start and kept hidden until the first hits; more at once are made as they appear.")]
+        [Min(0)]
+        public int HitNumberPrewarm;
 
         [Header("Hit reactions")]
         [Tooltip("Draws a flashing unit's layers (SpriteFlash.shader): as the default sprite material, mixed toward the flash's color.")]
@@ -400,6 +404,11 @@ namespace Pit.Presentation
         [Tooltip("The most effects at once in the watched location, on the screen or not; a new one past it is not drawn.")]
         [Min(0)]
         public int HitEffectMax;
+        [Tooltip("Effects made at the game's start and kept hidden until the first hits; at most HitEffectMax, since no more are ever drawn.")]
+        [Min(0)]
+        public int HitEffectPrewarm;
+        [Tooltip("How NumberShader and FlashShader are drawn in the built game (vertex layout, render target, blending), recorded in it on Direct3D 12: the graphics card's programs for them are made from it at the game's start, not at the first hit.")]
+        public GraphicsStateCollection HitPipelines = null!;
 
         [Header("Groups")]
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]

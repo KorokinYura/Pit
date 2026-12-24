@@ -104,6 +104,40 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>Before the first frame, not at the entry into a location: that frame is long enough.</summary>
+        [Test]
+        public void Start_FillsTheHitPools_NothingShown()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+
+            container.Resolve<IReadOnlyList<IStartable>>().OfType<HitPrewarm>().Single().Start();
+
+            var viewRoot = rig.Scene.ViewRoot;
+            int count = rig.Config.HitNumberPrewarm + rig.Config.HitEffectPrewarm;
+            Assert.That(viewRoot.childCount, Is.EqualTo(count));
+            Assert.That(viewRoot.Cast<Transform>().Any(view => view.gameObject.activeSelf), Is.False);
+            LoopOf(container).LateTick();
+            Assert.That(viewRoot.childCount, Is.EqualTo(count), "and no more in the first frame");
+            Assert.That(viewRoot.Cast<Transform>().Any(view => view.gameObject.activeSelf), Is.False);
+        }
+
+        /// <summary>An exception here would keep every later entry point from starting, for a warm-up the game can do without.</summary>
+        [Test]
+        public void Start_WithoutHitPipelines_StillFillsTheHitPools()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            rig.Config.HitPipelines = null!;
+            using var container = BuildContainer(sim, rig);
+            var prewarm = container.Resolve<IReadOnlyList<IStartable>>().OfType<HitPrewarm>().Single();
+
+            Assert.That(prewarm.Start, Throws.Nothing);
+
+            Assert.That(rig.Scene.ViewRoot.childCount, Is.EqualTo(rig.Config.HitNumberPrewarm + rig.Config.HitEffectPrewarm));
+        }
+
         /// <summary>That it moves, with the game paused too: PlantShaderTests (PlayMode), where frames have a length.</summary>
         [Test]
         public void Loop_SyncsTheWind()

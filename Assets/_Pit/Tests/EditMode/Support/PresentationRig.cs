@@ -18,6 +18,7 @@ using Unity.Cinemachine;
 using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Support
@@ -38,6 +39,9 @@ namespace Pit.Tests.Support
 
         /// <summary>The shader that draws a flashing unit.</summary>
         public const string FlashShaderPath = "Assets/_Pit/Presentation/SpriteFlash.shader";
+
+        /// <summary>How the two of them are drawn in the built game.</summary>
+        public const string HitPipelinesPath = "Assets/_Pit/Presentation/HitPipelines.graphicsstate";
 
         /// <summary>The material the maps' plants are drawn with.</summary>
         public const string PlantMaterialPath = "Assets/_Pit/Presentation/Plant.mat";
@@ -245,6 +249,7 @@ namespace Pit.Tests.Support
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
             Config.NumberHoldShare = 0.4f;
+            Config.HitNumberPrewarm = 4;
             // An asset, so not destroyed with the rig.
             Config.FlashShader = AssetDatabase.LoadAssetAtPath<Shader>(FlashShaderPath);
             Config.EnemyFlashSteps = new[] { 0.9f, 0.6f, 0.2f };
@@ -276,6 +281,9 @@ namespace Pit.Tests.Support
             Config.HitHeightShare = 0.45f;
             Config.HitDebrisMax = 100;
             Config.HitEffectMax = 150;
+            Config.HitEffectPrewarm = 8;
+            // An asset, so not destroyed with the rig.
+            Config.HitPipelines = AssetDatabase.LoadAssetAtPath<GraphicsStateCollection>(HitPipelinesPath);
             Config.Village = Track(ScriptableObject.CreateInstance<VillageConfig>());
             Config.Village.Seed = 1;
             Config.Village.WalkSpeed = 2f;

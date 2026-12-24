@@ -54,6 +54,7 @@ default (execution policy `Restricted`), so start them through `powershell -Exec
 $env:UNITY_EDITOR = "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe"
 powershell -ExecutionPolicy Bypass -File tools/run-editmode-tests.ps1                     # EditMode suite; -Filter <name or regex> runs part of it
 powershell -ExecutionPolicy Bypass -File tools/run-editmode-tests.ps1 -Platform PlayMode  # the PlayMode tests (the slice smoke test, the UI smoke test, the field, village and group panel performance tests)
+powershell -ExecutionPolicy Bypass -File tools/run-player-speed.ps1 -Filter <regex>       # the rendered performance tests in a built player (a window opens; leave it uncovered)
 ```
 
 The PlayMode run renders, so a Unity window may show for a moment. It plays the real scenes with the save kept in
