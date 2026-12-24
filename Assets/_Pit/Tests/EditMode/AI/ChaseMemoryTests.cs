@@ -97,6 +97,12 @@ namespace Pit.Tests.AI
 
             Assert.That(IsRoundTheCorner(sim, rat), Is.True, "precondition");
             Assert.That(EdgeDistance(sim, rat, hero), Is.GreaterThan(AggroRange), "precondition: nothing but the hits holds it");
+            // Held once more, now on the straight way.
+            var before = ChaseOf(sim, rat);
+            sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = sim.CurrentTick });
+            sim.Tick();
+            Assert.That(TargetOf(sim, rat), Is.EqualTo(hero), "precondition");
+            Assert.That(ChaseOf(sim, rat), Is.EqualTo(before), "neither renewed nor ended");
             sim.EntityManager.SetComponentData(rat, default(LastAttacker));
 
             TickUntilBitten(sim, hero, rat, atLeast: 20);
@@ -172,7 +178,7 @@ namespace Pit.Tests.AI
             TickUntilBitten(sim, hero, rat, atLeast: 100);
         }
 
-        /// <summary>The stun lasts longer than the room the memory has for walking.</summary>
+        /// <summary>Whoever stands stunned pays nothing, not even the share of one that is blocked.</summary>
         [Test]
         public void StunnedAfterItIsLost_StillArrives()
         {
@@ -264,7 +270,8 @@ namespace Pit.Tests.AI
             Assert.That(distances, Has.All.LessThanOrEqualTo(AggroRange), "nobody turned back");
         }
 
-        /// <summary>One that others hold on the spot for good waits longer than it would walk, but not for ever.</summary>
+        /// <summary>One that others hold on the spot for good waits longer than it would walk, but not for ever. The
+        /// test holds it there itself; that a crowd leaves a body slow is shown by the narrow opening.</summary>
         [Test]
         public void BlockedForGood_GivenUp()
         {

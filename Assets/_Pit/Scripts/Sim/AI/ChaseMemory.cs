@@ -1,11 +1,9 @@
-using Pit.Sim.Core;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -32,19 +30,15 @@ namespace Pit.Sim.AI
         private ComponentLookup<Fallen> _fallen;
         private ComponentLookup<Team> _teams;
         private ComponentLookup<Dead> _dead;
-        private EntityQuery _decisionRules;
-        private EntityQuery _movementRules;
-        private EntityQuery _clock;
-        private LivingUnits _living;
+        private EntityManager _entities;
         private DecisionRules _decisions;
         private MovementRules _movement;
         private uint _tick;
         private float _deltaTime;
 
-        /// <summary>
-        /// Takes the lookups and singletons it needs; call in the system's OnCreate, which requires DecisionRules, MovementRules and
-        /// SimClock for its update.
-        /// </summary>
+        private LivingUnits Living => new LivingUnits(_teams, _dead, _entities);
+
+        /// <summary>Takes the lookups it needs; call in the system's OnCreate.</summary>
         public ChaseMemory(ref SystemState state)
         {
             this = default;
@@ -56,13 +50,10 @@ namespace Pit.Sim.AI
             _fallen = state.GetComponentLookup<Fallen>(true);
             _teams = state.GetComponentLookup<Team>(true);
             _dead = state.GetComponentLookup<Dead>(true);
-            _decisionRules = new EntityQueryBuilder(Allocator.Temp).WithAll<DecisionRules>().Build(ref state);
-            _movementRules = new EntityQueryBuilder(Allocator.Temp).WithAll<MovementRules>().Build(ref state);
-            _clock = new EntityQueryBuilder(Allocator.Temp).WithAll<SimClock>().Build(ref state);
         }
 
-        /// <summary>Brings the lookups and the tick's values up to date; call at the start of every OnUpdate before using it.</summary>
-        public void Update(ref SystemState state)
+        /// <summary>Brings the lookups up to date and takes the tick's values; call at the start of every OnUpdate before using it.</summary>
+        public void Update(ref SystemState state, in DecisionRules decisions, in MovementRules movement, uint tick)
         {
             _chased.Update(ref state);
             _paths.Update(ref state);
@@ -72,10 +63,10 @@ namespace Pit.Sim.AI
             _fallen.Update(ref state);
             _teams.Update(ref state);
             _dead.Update(ref state);
-            _living = new LivingUnits(_teams, _dead, state.EntityManager);
-            _decisions = _decisionRules.GetSingleton<DecisionRules>();
-            _movement = _movementRules.GetSingleton<MovementRules>();
-            _tick = _clock.GetSingleton<SimClock>().Tick;
+            _entities = state.EntityManager;
+            _decisions = decisions;
+            _movement = movement;
+            _tick = tick;
             _deltaTime = state.WorldUnmanaged.Time.DeltaTime;
         }
 
@@ -104,7 +95,7 @@ namespace Pit.Sim.AI
         {
             var chased = _chased[unit];
             target = chased.Unit;
-            if (target != Entity.Null && chased.WalkLeft > 0f && _living.IsStillAliveInLocationOf(target, unit, chased.RememberedTick, _fallen))
+            if (target != Entity.Null && chased.WalkLeft > 0f && Living.IsStillAliveInLocationOf(target, unit, chased.RememberedTick, _fallen))
             {
                 return true;
             }
@@ -117,7 +108,8 @@ namespace Pit.Sim.AI
         /// Once in a tick in which the unit follows the remembered target: takes the way it really went in the last tick off the walk
         /// left, at most what it can walk at its present speed, and nothing while that step held it (PathState.IsHeld). One that
         /// others block pays BlockedStepPercent of its step, so a queue in a narrow place costs little and the chase of one blocked
-        /// for good still ends. The way is read from the velocity physics left the body with, which it was moved by.
+        /// for good still ends. The way is read from the velocity physics left the body with, which it was moved by, so the
+        /// first call pays for the step before, whatever that was for.
         /// </summary>
         public void Spend(Entity unit)
         {

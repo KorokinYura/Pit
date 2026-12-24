@@ -24,7 +24,7 @@
 1. The *ordinary rules* are today's: an enemy's taunter, aggro range and last attacker; a character's pick by its group's target mode.
 2. A unit that walks after a target of the ordinary rules, on a way longer than the straight line by more than `DetourPercent`, remembers it together with a *walk left*: the length of the way still ahead, and `ChaseRoomPercent` more. Each tick in which that holds sets it anew, so it shrinks as the unit gets nearer.
 3. A tick in which the way is not that much longer neither renews nor ends the memory of the same target: a unit just round the corner still arrives.
-4. Only when the ordinary rules hold nobody is the remembered one the target. Each such tick takes what the unit can walk in a tick at its present speed off the walk left, and nothing while it is held (`PathState.IsHeld`: a stun, a swing, a push). At 0 it gives up. Being remembered alone never renews it, also when the path is searched again. So a slow costs no chase, and nobody is followed for longer than that way.
+4. Only when the ordinary rules hold nobody is the remembered one the target. Each such tick takes the way the unit really went off the walk left: at most what it can walk in a tick at its present speed, at least `BlockedStepPercent` of that, and nothing while it is held (`PathState.IsHeld`: a stun, a swing, a push). At 0 it gives up. So waiting in a queue costs little, and one that others block for good still gives up, after at most four times the ticks as shipped. Being remembered alone never renews it, also when the path is searched again. So a slow costs no chase, and nobody is followed for longer than that way.
 5. It ends when the walk left is used up; when the target dies, falls, leaves the location or can no longer be got at; when an attack reaches it; when the ordinary rules hold another one. For a character also when the player takes control by hand, with or without an order; when its search distance or its group's mode is changed; and when the target is dropped (`DroppedTarget`).
 6. In defend and focus a member keeps a remembered target only within its leash to the leader (`SearchRadius` + `RegroupDistance`), as any other. The leader and a character in spread have no leash.
 
@@ -92,7 +92,7 @@ public readonly struct PathLength   // moved out of UnitMovementSystem.Calculate
 }
 
 // Made in each decision system's OnCreate, updated each tick (Update(ref SystemState), like the systems' other lookups).
-// Holds ChasedTarget (written), PathState, PathWaypoint, FinalStats, Fallen, LivingUnits, both rules singletons, tick length.
+// Holds ChasedTarget (written), PathState, PathWaypoint, FinalStats, Fallen, Team and Dead; the system hands Update the rules and the tick.
 public struct ChaseMemory
 {
     // The unit walks toward a target the ordinary rules hold (rules 2 and 3; another target replaces the old one).
@@ -102,16 +102,18 @@ public struct ChaseMemory
     // Once in a tick the remembered one is the target (rule 4).
     public void Spend(Entity unit);
     public void Forget(Entity unit);
+    public void Update(ref SystemState state, in DecisionRules decisions, in MovementRules movement, uint tick);
 }
 
 // DecisionRules
 public int DetourPercent;      // at least 1
 public int ChaseRoomPercent;   // at least 0
+public int BlockedStepPercent; // 1 to 100
 ```
 
 `Remember` asks the cheap things first: no waypoints, a failed search or a single waypoint (a straight way) end the question, and an older memory of the same target stays; then whether `PathState.PlannedTarget` lies within `MovementRules.RetargetDistance` of the target, then the length. The straight line is measured to the last waypoint, so a target that moves makes no false detour. Decisions run before movement, so in the tick a unit sets out there is no path yet; it is remembered from the next one.
 
-Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25. Task 3 measures and may correct them.
+Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25, `BlockedStepPercent` 25. Task 3 measures and may correct them.
 
 - [ ] **Step 1: the empty component** on the units and the two config fields, so that tests compile; nothing uses them yet.
 - [ ] **Step 2: tests,** with an enemy as in `RoundWaterTests` and the same map with walls in place of the stream:
@@ -121,7 +123,7 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25. Task 3 measures and 
   - `HalfTheWay_HalfTheWalkLeft`: after half the way `WalkLeft` is about half of the first;
   - `TargetRunsOnRoundAWall_GivenUp`: from the last tick it was held the rat walks no more than `WalkLeft` then was, though the path was searched again;
   - `SlowedAfterItIsLost_StillArrives`, `StunnedAfterItIsLost_StillArrives`, `SlowedWhileHeld_ThenFree_WalksNoFarther`;
-  - `TwelveThroughANarrowFord_AllArrive`: twelve rats that lost their target go through an opening one body wide. Whoever stands blocked in the crowd isn't held, so it pays for ticks in which it doesn't move; printed: the least `WalkLeft` anyone had left on arrival. If `ChaseRoomPercent` can't cover that, `Spend` takes the distance really walked, at most the speed's, with a bound that still ends the chase of a unit blocked for good; the report says which and why;
+  - `TwelveThroughANarrowFord_AllArrive`: twelve rats that lost their target go through an opening one body wide. Whoever stands blocked in the crowd isn't held, so it pays for ticks in which it doesn't move; printed: the least `WalkLeft` anyone had left on arrival. (Found in Task 1: paid by speed it ran out, 0.00 and 0.68 left; by the way really gone 7.18 and 8.72.)
   - `AnotherTargetHeld_ForgetsTheFirst`; `TwoTargetsAcrossAWall_Printed`: a layout that makes a unit turn back and forth on `main`, or the note that none was found;
   - `TargetFellAndCameBack_Forgotten`, `TargetRecalled_WalksHome`, `Arrived_Forgets`, `WayGone_WalksHome` carried over.
 - [ ] **Step 3: run `ChaseMemoryTests`:** those round a wall fail because the rat turns back, those on open ground pass.
@@ -160,7 +162,7 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25. Task 3 measures and 
 **Files:** `Content/ShippedChaseTests.cs` (new), `Performance/ZoneRoundTheStream.cs`, `Simulation.unity`, `measurements.md`.
 
 - [ ] **Step 1: how long ways are.** For pairs within the search distance on the shipped field, printed: the smoothed way against the straight line past a lone tree, past a group of trees, round a fence, round the water. `DetourPercent` lies above the lone trees, and only that is asserted: round fences and water the share runs down to nothing near their ends, where the way is as good as straight.
-- [ ] **Step 2: how long walking takes.** Units really walk sampled ways round the stream and the camp's fence, alone and twelve together; printed: the distance `Spend` would count against the way's length. `ChaseRoomPercent` covers the slowest that isn't stuck. **If twelve together need more than 50, report before raising it.**
+- [ ] **Step 2: how long walking takes.** Units really walk sampled ways round the stream and the camp's fence, alone and twelve together; printed: the distance `Spend` would count against the way's length, and the longest a unit stood blocked. `ChaseRoomPercent` covers the slowest that isn't stuck. **If twelve together need more than 50, report before raising it.**
 - [ ] **Step 3: `Field_AcrossTheStream_Arrives`,** enemies and characters, sampled by a fixed seed, a slowed enemy among them. Every pair that begins within the aggro range or the search distance arrives, and every shot enemy whose way is longer by `DetourPercent`; the shot ones with a shorter way are printed, since they are lost as on open ground. It prints how many arrived only by memory, the longest way and the longest `WalkLeft`, and asserts that no path was partial.
 - [ ] **Step 4: `Field_WaysRound_PastOtherZones_Printed`:** the sampled ways of characters that come within `DefaultSearchRadius` of another enemy type's zone, for Yura's first point.
 - [ ] **Step 5: cost,** in an agreed quiet slot, in the order base, branch, branch, base: the two of Task 1, `BigField_FourGroups_TickUnderCeiling`, `BigField_LongWaysRound_Printed` (searches and closed cells too: here units chase longer), `BigField_ZoneRoundTheStream_TickUnderCeiling` with its walking round. The ceilings stay.
@@ -174,7 +176,7 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25. Task 3 measures and 
 
 **Proposed:** when the enemy is too near *and* the way there is blocked, the words are "No clear way.", which the game already has. "Too close." stays for a free way. For a shot with a minimum range, "No clear shot." in the same way. Nothing else changes: it is refused at once, and nobody walks round. Next to a tree the player may step aside and then read "Too close."; both were true. "Too close." is Yura's word for the minimum, so this goes into the report.
 
-**Files:** `Sim/AI/ManualOrders.cs`, `Sim/Combat/SkillReach.cs`; test `AI/HandUseTests.cs`; design `skills.md` (Range by level and minimum range; Charge), `interface-and-graphics.md` (Out of reach; the refusals), `combat.md` (the rule itself, by Search distance; Autobattle, the group target modes, Enemies answer, the two places that point to Water), `world-and-locations.md` (the provisional entry goes; the stream's `WaterChaseTicks`; what the zones' spacing promises), `README.md` (State on); guidelines `tick.md`, `testing.md`; `roadmap.md` (the entries on autobattle and the slowed enemy go, the plan's row).
+**Files:** `Sim/AI/ManualOrders.cs`, `Sim/Combat/SkillReach.cs`; test `AI/HandUseTests.cs`; design `skills.md` (Range by level and minimum range; Charge), `interface-and-graphics.md` (Out of reach; the refusals), `combat.md` (the rule itself, by Search distance, with what waiting costs, that a rest of the walk stays while the way is straight, and that nothing of it is saved; Autobattle; the group target modes, in Defend also that an enemy that only remembers a member counts as attacking it; Taunt, that its end doesn't end a chase round something; Enemies answer; the planned passive enemies, whose calming down must say which of the two wins; Leash and the other place that points to Water), `world-and-locations.md` (the provisional entry goes; the stream's `WaterChaseTicks`; what the zones' spacing promises), `README.md` (State on); guidelines `tick.md`, `testing.md`; `roadmap.md` (the entries on autobattle and the slowed enemy go, the plan's row).
 
 **Interfaces:** `SkillReach.HasClearLine(in UnitBody user, in UnitBody target, in ShotLine line)`: true for a skill that needs none; `Covers` calls it.
 

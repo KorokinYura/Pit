@@ -74,7 +74,10 @@ namespace Pit.Sim.AI
             state.CompleteDependency();
             _usability.Update(ref state);
             _busy.Update(ref state);
-            _memory.Update(ref state);
+            var rules = SystemAPI.GetSingleton<DecisionRules>();
+            var movement = SystemAPI.GetSingleton<MovementRules>();
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
+            _memory.Update(ref state, rules, movement, tick);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -85,10 +88,10 @@ namespace Pit.Sim.AI
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var context = new EnemyDecisionContext
             {
-                Rules = SystemAPI.GetSingleton<DecisionRules>(),
-                Tick = SystemAPI.GetSingleton<SimClock>().Tick,
+                Rules = rules,
+                Tick = tick,
                 Content = content,
-                Sensor = new UnitSensor(collisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, dead, radii, transforms),
+                Sensor = new UnitSensor(collisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms),
                 Living = living,
                 Taunts = new TauntRule(living, fallen, SystemAPI.GetBufferLookup<ActiveEffect>(true), content),
                 LastAttackers = SystemAPI.GetComponentLookup<LastAttacker>(true),
