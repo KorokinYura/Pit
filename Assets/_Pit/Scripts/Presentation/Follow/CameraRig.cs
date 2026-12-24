@@ -1,6 +1,7 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Unity.Cinemachine;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -28,6 +29,7 @@ namespace Pit.Presentation.Follow
         private readonly WatchedLocation _watched;
         private readonly IsoProjection _projection;
         private readonly ContentAssetIndex _assets;
+        private readonly CinemachineBrain _brain;
         private Entity _followed;
         private bool _isInHub;
         // The watched location's index as of the last frame; -1 when it was none.
@@ -42,6 +44,7 @@ namespace Pit.Presentation.Follow
             _watched = watched;
             _projection = projection;
             _assets = assets;
+            _brain = scene.Camera.GetComponent<CinemachineBrain>();
             SetZoom(config.DefaultZoom);
         }
 
@@ -62,6 +65,8 @@ namespace Pit.Presentation.Follow
         /// </summary>
         public void Sync()
         {
+            // In a paused game the camera still goes to whom it follows; at any speed it goes with the game.
+            _brain.IgnoreTimeScale = Time.timeScale <= 0f;
             bool isNewPlace = _watched.IsHub ? !_isInHub : _watched.IsLocation && _watched.Index != _locationIndex;
             if (_watched.Changed && isNewPlace)
             {
