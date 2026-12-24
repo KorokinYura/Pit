@@ -3,7 +3,6 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
-using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Unity.Burst;
 using Unity.Collections;
@@ -23,7 +22,6 @@ namespace Pit.Sim.Roster
     /// the UI sends one per click).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(LocationBootstrapSystem))]
     public partial struct HireCharacterSystem : ISystem
     {
         private EntityQuery _requests;

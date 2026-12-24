@@ -17,6 +17,7 @@ using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Setup;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
