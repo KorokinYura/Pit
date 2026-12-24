@@ -47,6 +47,7 @@ namespace Pit.Tests.PlayMode
     {
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
+        private const string PrewarmMarker = "Pit.HitPrewarm.Start";
         private const float LoadSeconds = 10f;
         private const float RecallSeconds = 30f;
         private const float EntrySeconds = 30f;
@@ -97,6 +98,7 @@ namespace Pit.Tests.PlayMode
         /// </summary>
         public IEnumerator Load()
         {
+            using var prewarm = new FirstMarkerRun(PrewarmMarker);
             if (!SceneManager.GetSceneByPath(MainScenePath).isLoaded)
             {
                 yield return SceneManager.LoadSceneAsync(MainScenePath, LoadSceneMode.Additive);
@@ -120,6 +122,10 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(simConfig.IsEmpty, Is.False, $"the simulation subscene was not loaded within {LoadSeconds} s");
             Assert.That(_scope, Is.Not.Null, $"the DevTools scope was not built within {LoadSeconds} s");
+            if (prewarm.Ms is { } ms)
+            {
+                TestContext.WriteLine($"[Perf] {PrewarmMarker} {ms:F2} ms, once, while the scenes loaded");
+            }
         }
 
         /// <summary>

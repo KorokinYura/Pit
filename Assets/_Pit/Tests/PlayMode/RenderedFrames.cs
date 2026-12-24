@@ -129,6 +129,9 @@ namespace Pit.Tests.PlayMode
 
         public List<double> RenderMs { get; }
 
+        /// <summary>The same without a player's broken readings (<see cref="MarkerReadings"/>), for the averages.</summary>
+        public MarkerReadings RenderReadings => new MarkerReadings(RenderMs.Select(ms => (double?)ms));
+
         public List<long> Batches { get; }
 
         public List<long> DrawCalls { get; }
@@ -282,6 +285,12 @@ namespace Pit.Tests.PlayMode
             // Not a number when one of them is broken, and so is their sum.
             var perFrame = new MarkerReadings(Enumerable.Range(0, _recorded).Select(frame => (double?)matched.Sum(i => KnownMs(frame, i))));
             return $"{label} average {perFrame.Average:F2} ms, worst {perFrame.Worst:F2} ms{perFrame.Note}";
+        }
+
+        /// <summary>The markers that take the most of a tick frame, for the printout.</summary>
+        public string LargestTickMarkers()
+        {
+            return new LargestMarkers().Summary(IsTickFrame, _markers.Select(marker => marker.Name).ToList(), (frame, marker) => MarkerMs(frame, marker));
         }
 
         /// <summary>A measured frame's time of a marker, in milliseconds; 0 when the profiler has no such marker, NaN when its reading is broken (<see cref="MarkerReadings"/>).</summary>

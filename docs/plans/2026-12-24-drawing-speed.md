@@ -35,7 +35,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 
 ## Where it runs
 
-- Code tasks in a third clone, `E:\MyProjects\Pit-speed` (Yura, 2026-12-24), with no editor open there, under the rules of the second clone (`CLAUDE.md`, Skills). Never in `E:\MyProjects\Pit` or `E:\MyProjects\Pit-visual`. It is deleted after the last milestone.
+- Code tasks in a third clone, `E:\MyProjects\Pit-speed` (Yura, 2026-12-24), with no editor open there, under the rules of the second clone (`CLAUDE.md`, Skills). Never in `E:\MyProjects\Pit` or `E:\MyProjects\Pit-visual`. It is deleted after the last milestone, and with it, by hand in the NVIDIA Control Panel, the driver profile "Pit speed tests", which turns vertical sync off for the player built there.
 - **Before a timed run** the main session asks the threads that work on the PC for a quiet window and tells them when it ends. Compiling and untimed tests need no window.
 
 | Milestone | Branch | What Yura sees |
@@ -108,6 +108,8 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 ## M2: cheaper drawing (outline)
 
 Starts after Plan 06 M8 (it changes `UnitView`, `UnitViews`, `UnitViewFactory`) and Living world M2 (it changes the ground and the grass) are merged. Detailed then, with Task 2's numbers, after asking Yura.
+
+Before its first measurement `WallDenseFieldTests` gives its walk orders by tick, not every 120 frames (`OrderFrames`): faster frames now bring more orders per tick, which hides part of a drawing gain.
 
 ### Task 4: The unit layers drawn merged
 
