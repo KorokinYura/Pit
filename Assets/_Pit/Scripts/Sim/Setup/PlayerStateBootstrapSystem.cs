@@ -1,13 +1,13 @@
+using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
-using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 
-namespace Pit.Sim.Core
+namespace Pit.Sim.Setup
 {
     /// <summary>
     /// Creates the player's shared state once: the shared stash with an empty, growing inventory and its capacity from

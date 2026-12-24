@@ -469,6 +469,7 @@ namespace Pit.UI.Tavern
             _looksMessage = message;
             _isLooksMessageSuccess = isSuccess;
             LooksMessage.SetText(message);
+            LooksMessageTip.Refresh();
             LooksMessage.color = isSuccess ? _config.SuccessColor : _config.WarningColor;
         }
 
@@ -611,6 +612,7 @@ namespace Pit.UI.Tavern
             _message = message;
             _isMessageSuccess = isSuccess;
             Message.SetText(message);
+            MessageTip.Refresh();
             Message.color = isSuccess ? _config.SuccessColor : _config.WarningColor;
         }
 

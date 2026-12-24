@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: berserker_stance
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Berserker stance
-  Description: Raises attack and lowers defense while it is on and the mana lasts.
+  Description: Raises physical attack and lowers physical defense while it is on and the mana lasts.
   Icon: {fileID: 21300000, guid: 0b0ffbca7fcb46b98e54656011a394aa, type: 3}
   Category: 50
   Target: 0

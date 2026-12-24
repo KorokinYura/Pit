@@ -77,8 +77,10 @@ namespace Pit.ContentAssets
         public SpriteClip[] ConeClips = Array.Empty<SpriteClip>();
         [Tooltip("Its area's clip lies on the ground, under loot, shadows, units and bodies, as a wave that runs over the floor does. Off: over the units, as a blow's trail. Presentation only.")]
         public bool IsAreaOnGround;
+        [Tooltip("The effect its hit applies to each target. A debuff only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
         public EffectAsset? Effect;
         [Range(0, 1000)]
+        [Tooltip("The chance that a debuff lands, in tenths of a percent, before the target's debuff resist. 1000 with a buff or a stun, which always land.")]
         public int EffectChancePermille = 1000;
         [Min(0f)]
         [Tooltip("Tiles each hit knocks its target back, away from the user (a shot: along its way; a burst: from its middle), on every level; the target's Resistance shortens it, a control immune enemy stays, and a pushed unit loses its swing. 0: none. Only on an active skill used on enemies, never a toggle.")]

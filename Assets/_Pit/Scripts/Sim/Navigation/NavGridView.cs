@@ -135,12 +135,12 @@ namespace Pit.Sim.Navigation
             return nearest < float.MaxValue;
         }
 
-        public int2 ToCell(float2 worldPosition)
+        public readonly int2 ToCell(float2 worldPosition)
         {
             return (int2)math.floor(worldPosition - _origin);
         }
 
-        public float2 ToWorld(int2 cell)
+        public readonly float2 ToWorld(int2 cell)
         {
             return _origin + cell + 0.5f;
         }

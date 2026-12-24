@@ -112,7 +112,7 @@ namespace Pit.DevTools
                     return;
                 }
 
-                if (_rejections.Version != _waitedRejections)
+                if (_rejections.TickVersion != _waitedRejections)
                 {
                     IsRunning = false;
                     return;
@@ -145,7 +145,7 @@ namespace Pit.DevTools
         {
             _isWaiting = true;
             _waitedTick = _clock.Tick;
-            _waitedRejections = _rejections.Version;
+            _waitedRejections = _rejections.TickVersion;
         }
 
         private void Begin()

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: guard_stance
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Guard stance
-  Description: Raises defense and lowers attack while it is on and the mana lasts.
+  Description: Raises physical defense and lowers physical attack while it is on and the mana lasts.
   Icon: {fileID: 21300000, guid: 03f6464c597d444692addf4852b0faac, type: 3}
   Category: 50
   Target: 0

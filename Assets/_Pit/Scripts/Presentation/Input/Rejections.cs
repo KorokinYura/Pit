@@ -9,13 +9,15 @@ namespace Pit.Presentation.Input
     /// <summary>
     /// Why the simulation refused the player's commands: the newest tick's reasons, read once per new tick. A rejection
     /// lives one tick, so of a frame that ran several ticks only the last one's are seen. The UI and the aiming add their own
-    /// reason for what they didn't send (<see cref="Say"/>), shown as one of them.
+    /// reason for what they didn't send (<see cref="Say"/>), shown as one of them; what follows the commands alone reads
+    /// <see cref="TickReasons"/>.
     /// </summary>
     public sealed class Rejections
     {
         private readonly TickClock _clock;
         private readonly EntityQuery _events;
         private readonly List<string> _reasons = new List<string>();
+        private readonly List<string> _tickReasons = new List<string>();
         // The reason of what wasn't sent since the last sync.
         private string? _said;
 
@@ -26,7 +28,7 @@ namespace Pit.Presentation.Input
             _events = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
         }
 
-        /// <summary>The newest tick's reasons, in the query's order.</summary>
+        /// <summary>The newest tick's reasons, in the query's order, then what was said (<see cref="Say"/>).</summary>
         public IReadOnlyList<string> Reasons => _reasons;
 
         /// <summary>Whether this frame read new <see cref="Reasons"/>.</summary>
@@ -34,6 +36,12 @@ namespace Pit.Presentation.Input
 
         /// <summary>Grows with every frame that read new <see cref="Reasons"/>: a window tells the ones read since it opened.</summary>
         public uint Version { get; private set; }
+
+        /// <summary>The newest tick's reasons alone, in the query's order: the commands the simulation refused.</summary>
+        public IReadOnlyList<string> TickReasons => _tickReasons;
+
+        /// <summary>Grows with every frame that read new <see cref="TickReasons"/>; <see cref="Say"/> leaves it.</summary>
+        public uint TickVersion { get; private set; }
 
         /// <summary>A reason the UI or the aiming refused an action itself, without sending it: read at the next sync, after the tick's.</summary>
         public void Say(string reason)
@@ -71,6 +79,7 @@ namespace Pit.Presentation.Input
         private void ReadTick()
         {
             _reasons.Clear();
+            _tickReasons.Clear();
             if (_events.IsEmptyIgnoreFilter)
             {
                 return;
@@ -79,9 +88,11 @@ namespace Pit.Presentation.Input
             using var events = _events.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
             foreach (var rejection in events)
             {
-                _reasons.Add(rejection.Reason.ToString());
+                _tickReasons.Add(rejection.Reason.ToString());
             }
 
+            _reasons.AddRange(_tickReasons);
+            TickVersion++;
             IsNew = true;
         }
     }

@@ -2,6 +2,7 @@ using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
+using Pit.Sim.Locations;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -12,7 +13,7 @@ using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
 
-namespace Pit.Sim.Locations
+namespace Pit.Sim.Setup
 {
     /// <summary>
     /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies

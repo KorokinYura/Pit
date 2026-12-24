@@ -17,6 +17,7 @@ using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Setup;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -184,6 +185,20 @@ namespace Pit.Tests.Support
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
             using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
             return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
+        }
+
+        /// <summary>A tick that refused commands for these reasons, as CommandRejections records them.</summary>
+        public void TickRefusing(params string[] reasons)
+        {
+            Tick();
+            using var commands = new EntityCommandBuffer(Allocator.Temp);
+            var rejections = new CommandRejections(commands);
+            foreach (string reason in reasons)
+            {
+                rejections.Reject(reason);
+            }
+
+            commands.Playback(EntityManager);
         }
 
         /// <summary>The player's wallet; it exists from the first tick.</summary>

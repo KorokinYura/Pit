@@ -1,5 +1,6 @@
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
@@ -7,7 +8,7 @@ using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 
-namespace Pit.Sim.Core
+namespace Pit.Sim.Setup
 {
     /// <summary>
     /// A source of the simulation config and every rules singleton: the shipped SimConfigAuthoring, or the tests' own

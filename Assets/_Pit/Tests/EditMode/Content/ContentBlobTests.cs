@@ -571,7 +571,7 @@ namespace Pit.Tests.Content
             var definitions = new TauntContent().Add(new TestContent().Create());
             definitions.Skills.Add(new SkillDefinition { Key = "odd", Target = target, Range = 3f, CooldownTicks = 10, Effect = TauntContent.Taunted });
 
-            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'odd'").And.Message.Contains($"'{TauntContent.Taunted}'"));
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'odd'").And.Message.Contains($"'{TauntContent.Taunted}' is a taunt"));
         }
 
         [Test]
@@ -638,6 +638,26 @@ namespace Pit.Tests.Content
             Skill(definitions, StunContent.Bash).EffectChancePermille = 999;
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{StunContent.Bash}'").And.Message.Contains($"'{StunContent.Stunned}'"));
+        }
+
+        /// <summary>Nobody weakens its own side, not by a potion either: a consumable's use skill is one of these.</summary>
+        [Test]
+        public void Build_DebuffOnSkillForFriends_Throws([Values(SkillTarget.Self, SkillTarget.Ally, SkillTarget.Group)] SkillTarget target, [Values(StunContent.Stunned, "poison")] string effectKey)
+        {
+            var definitions = new StunContent().Add(new TestContent().Create());
+            definitions.Skills.Add(new SkillDefinition { Key = "odd", Target = target, Range = 3f, CooldownTicks = 10, Effect = effectKey });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'odd'").And.Message.Contains($"'{effectKey}'").And.Message.Contains("debuff"));
+        }
+
+        /// <summary>A chance is a permille on every skill, one that carries no effect (slash) too.</summary>
+        [Test]
+        public void Build_EffectChanceOutsideRange_Throws([Values("poison_bite", "battle_cry", "slash")] string skillKey, [Values(-1, 1001)] int chancePermille)
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, skillKey).EffectChancePermille = chancePermille;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{skillKey}'").And.Message.Contains($"EffectChancePermille {chancePermille}"));
         }
 
         /// <summary>An enemy's own stats stand as they are on the tick it spawns, before any bound of the final ones.</summary>

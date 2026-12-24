@@ -412,6 +412,9 @@ namespace Pit.Sim.Content
         /// <summary>Its hit is an area that starts at the user, around it or a cone in front of it; it lands on whoever is there.</summary>
         public bool IsAreaFromUser => Target == SkillTarget.EnemiesAround || Target == SkillTarget.EnemiesInCone;
 
+        /// <summary>Its hit pushes every enemy around the user, so autobattle uses it on whoever is there (LoopedSkills).</summary>
+        public bool PushesAround => Target == SkillTarget.EnemiesAround && PushDistance > 0f;
+
         /// <summary>
         /// Used by hand it goes to a place the player points at (SkillAim): a cone, or an area of its own around a point. An area
         /// an upgrade adds doesn't count: such a skill is still used on one enemy.

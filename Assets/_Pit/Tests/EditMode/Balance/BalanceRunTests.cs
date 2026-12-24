@@ -5,7 +5,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
-using Pit.Sim.Core;
+using Pit.Sim.Setup;
 using Pit.Tests.Support;
 using UnityEngine;
 using Object = UnityEngine.Object;

@@ -140,7 +140,7 @@ namespace Pit.Sim.Units
         TooClose = 130,
     }
 
-    /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>
+    /// <summary>Outcome of the unit's last skill attempt; read by tests.</summary>
     public struct LastSkillResult : IComponentData
     {
         public SkillUseResult Value;

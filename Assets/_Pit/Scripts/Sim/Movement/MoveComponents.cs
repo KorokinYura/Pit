@@ -6,6 +6,7 @@ namespace Pit.Sim.Movement
     /// <summary>When the unit's path was planned and toward which target; used to decide when to replan.</summary>
     public struct PathState : IComponentData
     {
+        /// <summary>When the path is checked next, and from when on a failed search is tried again.</summary>
         public uint RepathTick;
         /// <summary>The tick of the last search (one that answered without a search included).</summary>
         public uint SearchTick;
@@ -30,6 +31,11 @@ namespace Pit.Sim.Movement
         /// </summary>
         public bool IsHeld;
         /// <summary>
+        /// A push or a charge has moved the unit since its last search, so its next waypoint may be behind a wall: with a path
+        /// left it searches in its first free step, also when a stun or a swing follows first.
+        /// </summary>
+        public bool WasCarried;
+        /// <summary>
         /// Partial path only: half the leg's length along its waypoints, from where it was planned. Once the way left is
         /// at most this (and MovementRules.RepathIntervalTicks have passed since <see cref="SearchTick"/>), the leg's middle
         /// is passed and the unit searches again. 0 when the search led to the previous leg's end again (a dead end deeper
@@ -39,7 +45,7 @@ namespace Pit.Sim.Movement
         /// <summary>Partial path only: the leg's end, the last waypoint (a cell center), compared with the next leg's.</summary>
         public float2 PartialEnd;
         /// <summary>
-        /// Partial path only: the way left along the waypoints at the last progress check (the plan, then every
+        /// The way left along the waypoints at the last progress check (the search that found the path, then every
         /// <see cref="RepathTick"/>). Less than MovementRules.StuckDistance shorter at the next check means no progress.
         /// </summary>
         public float ProgressRemaining;

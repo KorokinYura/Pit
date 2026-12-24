@@ -797,9 +797,7 @@ namespace Pit.Tests.Combat
         /// </summary>
         private SimTestWorld OrdersSim(ContentDefinitions content)
         {
-            var sim = new SimTestWorld(content, enemyDecisions: false, ticks: 1);
-            sim.DisableSystem<CharacterDecisionSystem>();
-            return sim;
+            return new SimTestWorld(content, decisions: false, ticks: 1);
         }
 
         /// <summary>The runner of a watched group, under the player's orders, with the charge first on its bar.</summary>

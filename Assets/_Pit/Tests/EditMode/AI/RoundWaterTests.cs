@@ -98,6 +98,27 @@ namespace Pit.Tests.AI
             Assert.That(HealthOf(sim, hero), Is.LessThan(full), $"the rat is at {sim.LocalPosition(rat)}, after {TargetOf(sim, rat)}");
         }
 
+        /// <summary>
+        /// Shoved back over the stream behind the ford, as by other bodies (no Push): its next waypoint is across the water and its
+        /// target stands. It finds the way round again.
+        /// </summary>
+        [Test]
+        public void Enemy_ShovedBackOverTheWater_Arrives()
+        {
+            using var sim = NewSim(WithStream());
+            var hero = Solo(sim, Across);
+            var rat = sim.TickUntilEnemyIn(Field);
+            for (int tick = 0; tick < LongEnough && sim.LocalPosition(rat).x > 6.5f; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.LocalPosition(rat).x, Is.LessThan(6.5f), "precondition: it crossed the ford");
+            sim.Teleport(rat, Home);
+
+            TickUntilBitten(sim, hero, rat);
+        }
+
         /// <summary>Over the ford the line to the hero is clear, and it is far out of the aggro range.</summary>
         [Test]
         public void Enemy_PastTheBridge_StillFollows()
