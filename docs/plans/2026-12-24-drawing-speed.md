@@ -128,12 +128,57 @@ Before its first measurement `WallDenseFieldTests` gives its walk orders by tick
 
 ### Task 6: What glow, particles and weather would cost (a probe, thrown away)
 
-- 50 characters in full gear in the brawl, each with glowing layers, a trail and particles, drawn in the ways worth comparing; particles for all of them from one system with one common cap, as `HitEffectMax` caps the effects.
-- Bloom over the whole screen beside a glow drawn into the sprites: the cost, and a picture of both for Yura, since bloom may blur the pixel art.
-- Weather, in the same brawl: heavy rain and a blizzard (the most particles), fog and cloud shadows (layers over the whole screen, so the graphics card's time is measured too), each alone, and the worst pair at night together with the glowing gear. Weather particles live around the camera, so their number depends on the screen and not on the map, and they have a cap of their own: a storm must not take the particles away from the gear, nor the other way round.
-- Night decides how glow is drawn: glowing gear and fireflies must shine through the darkness, while units, numbers and the health bars stay readable. So the probe compares a dark layer with the glow drawn above it with URP's 2D lights, and Yura sees a picture of both.
-- The result: numbers, one recommended way, and the design document updated with what Yura picks. The effects themselves are not built here.
-- If the chosen way changes the render target's format or its anti-aliasing, `HitPipelines` must be recorded again (`docs/architecture/presentation-units-and-world.md`).
+Written in detail 2026-12-24, after Yura kept it (above).
+
+**The question:** do glowing gear, trails, particles, weather and night fit into the built game's frame together, and which way of drawing each should the later plans build? The effects themselves are not built here, and no probe code is merged.
+
+**What it runs in:** the brawl of `WallDenseFieldTests` at 1920×1080 in the built game (`tools/run-player-speed.ps1`), 50 characters in full gear among 250 units. The aim: the brawl with everything on stays at or under 12 ms on tick frames on average (today about 7.4 ms, its p99 11 to 12, `measurements.md`; the p99 stands beside every average), and the graphics card's time is given for every way, since Yura's card is faster than many.
+
+**Files:** all on the branch `drawing-speed-m2-effects-probe`, which is never merged:
+- `Assets/_Pit/Scripts/Presentation/EffectsProbe/`: one small class for each way below, switched on and off while the game runs, and their shaders.
+- `Assets/_Pit/Tests/PlayMode/EffectsProbeTests.cs`: takes the brawl's setup and measures the ways in turn, one test for each row of the table with a `Timeout` of its own. Walk orders go by tick, not by frame, or a slower way would get fewer path searches per tick and look cheaper than it is.
+- Changed on that branch only: `Plant.shader` and `SpriteFlash.shader` (the glow; a shader of its own would break the batches, and a glow in the first alone would go out at every hit), `Pit.Presentation.asmdef` and the test one (URP's assemblies), URP's global settings (below), `tools/run-player-speed.ps1` (passes a way on to the player).
+
+It is a probe, so it needs no failing tests first, no config fields and no content; numbers stand in the code. **Reviewer:** performance, on the way of measuring, before the timed run.
+
+**Known before it starts:**
+- A value per sprite without a material or a property block of its own: `SetShaderUserValue(SpriteRenderer, uint)`, 32 bits, read in the shader as `unity_RendererUserValue` ([script reference](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/u2d/spriterendererdataaccessextensions/setshaderuservalue), [manual](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/renderer-shader-user-value/intro)). The manual says it doesn't interfere with batching and doesn't name the SRP Batcher, so the draw calls are counted.
+- The main scene has no 2D light, its camera allows HDR and has no post-processing. The units' and plants' shaders are lit by the 2D lights already (`CommonLitFragment`), and `SpriteFlash` mixes its color in after them: a glow added at the same place shines in the dark by itself.
+- That value isn't serialized: a view that gets new gear gets it again.
+- **A build leaves out the shader variants of 2D lights that no built scene uses, and of post-processing that no profile uses** (`m_Strip2DUnusedVariants` and `m_StripUnusedPostProcessingVariantsAndResources` are 1 in the list of `UniversalRenderPipelineGlobalSettings.asset`; [manual](https://docs.unity.com/en-us/engine/6000.6/manual/render-pipelines/universal-render-pipeline/urp-reference/urp-global-settings)). A light or bloom switched on by code would then draw nothing and seem free. So both switches are off on the probe's branch before the first build, and Step 6 says what the real effects need instead: a light in a built scene, a profile with bloom.
+- Bloom works on what is brighter than its `Threshold` (0.9 by default, a gamma value); `Filter`, `Downscale` and `Max Iterations` are its cheaper settings ([manual](https://docs.unity.com/en-us/engine/6000.6/manual/post-processing-and-full-screen-effects/urp/effect-list/bloom)). In older URP sources the threshold has a soft knee, so pixels from about half of it already bloom a little: check in the locked package's `Bloom.shader`. If so, the threshold is about 1.4 and the glow well above it, or the pixel art itself blurs.
+- 2D lights cost by blend style, by the light texture's scale (half the screen here) and by groups of sorting layers with different lights ([manual](https://docs.unity3d.com/6000.4/Documentation/Manual/urp/2d-lights-optimize-methods.html), the page of 6000.4). So: one blend style, no normal maps, no shadows, the same lights on `Ground` and `Units`, none on `Overlay`, where the bars and numbers stay as bright as by day.
+
+**The ways to compare:**
+
+| What | Ways | Load |
+|---|---|---|
+| Glow of an item | (a) its own pixels brightened in the shader, the color in the user value; (b) = (a) and a soft halo sprite right behind each glowing layer, within the unit, blurred from its sheet when the game starts; (c) = (a) brighter than white, and bloom, threshold as above, with the default settings and with the cheapest (`Kawase`, `Quarter`, 3 iterations); its "nothing" is post-processing on with bloom at 0, and that against post-processing off is a pair of its own | 50 characters with 2 glowing layers (weapon, armor), then with 6 (all gear) |
+| Trail | (a) a `TrailRenderer` for each character; (b) fading copies of the weapon's sprite, pooled | 50 characters, all moving |
+| Particles round a character | (a) one system for all, over the units; (b) two for all, one behind the units and one over them; (c) one for each character, sorted with it (expected about 50 draws more; the first to go if time is short) | 1,000 and 4,000 alive in all |
+| Rain, snow | (a) one particle system round the camera; (b) one mesh of quads that the vertex shader moves by the time, nothing on the processor | 1,500 and 5,000 on the screen |
+| Fog, cloud shadows | One quad over the screen each, noise fixed to the map, not to the camera | Fog of two layers; shadows of one |
+| Night | (a) a dark layer over `Units`, with every glow drawn again above it; (b) a global 2D light and a point light for each glowing character; (c) the global light alone, with halo sprites in place of the point lights | 50 point lights, then 100 (fireflies) |
+
+Expected, to be proven or not: night (b) or (c), because in (a) a glow drawn above the dark layer also shines through the trees and walls in front of its owner. One timing and one picture of (a) are enough.
+
+Everything moves and is drawn by whole art pixels, as the wind and the plants do; only the `TrailRenderer` is a smooth ribbon, which its picture must show. The gear's particles and the weather's have a cap each, so neither takes from the other.
+
+- [ ] **Step 1: the glow's user value.** Way (a) on 50 characters: count draw calls and SetPass calls with it and without, in the built game. If either grows, say so before going on: the other ways build on it. Also say whether sprites with different values would still merge as the shadows do (`UnitViewFactory`, `_merged`); that decides what the postponed Task 4 may do later.
+- [ ] **Step 2: the ways of the table,** each with its switch. Look at each once on a screenshot **from the built player, never from the editor**, so that no timed run measures something that isn't drawn. By day and by night the bars and numbers have the same pixels.
+- [ ] **Step 3: pictures for Yura,** from the built game, paused at one moment of the brawl, at `DefaultZoom`, as PNG at 1920×1080: no effects; glow (a), (b), (c); the same three at night; night (a), (b) and (c); heavy rain, blizzard, fog, cloud shadows; a storm at night with glowing gear. And two films of 4 seconds at 30 frames a second, stepped by `Time.captureDeltaTime`, the wind calm (it goes by real time and would jump), as numbered pictures: trails and particles by day, the storm at night. Copy them out of `Builds/Speed` before the next build deletes them. They go to the main session by the usual way; it makes the films and shows them to Yura.
+- [ ] **Step 4: the timed run,** in a quiet window of about an hour (`-TimeLimitSeconds 5400`):
+  - Per way, nothing against the way in turns, in the order A B B A, at least 8 turns a side, and nothing against nothing once. The first 30 frames after a switch don't count. The standard error is taken over the turns' means: frames that follow each other are not independent.
+  - "Nothing" already holds the shaders' new branch, so it is compared once with the unchanged shaders, in separate processes.
+  - The load is really there: `maxParticles` above it, a switched-on system given one lifetime to fill, and the fewest particles, trails, halos and lights in any measured frame asserted and printed, the weather's those on the screen.
+  - **The graphics card** lowers its clock when it has little to do, and its time was known for only two thirds of the brawl's frames (`measurements.md`). So its clock is noted before and after, its time comes as the turns' difference with the standard error, and each layer over the whole screen is also drawn 8 times over and the difference divided by 8. If the clock moves, only an order of magnitude is given, or the main session asks Yura for the driver's full power mode in the "Pit speed tests" profile.
+  - Halos, lights and particles once more at `DefaultZoom`, for the card only: there they cover four times the pixels they do at `MaxZoom`.
+  - Then everything together: glow, trails and particles with heavy rain and with a blizzard, at night with fog, in the ways that were cheapest and again in the ways that look best.
+  - For each: tick frames and other frames (average, p99), main thread, render thread, graphics card, draw calls, SetPass calls, `GC Allocated In Frame`.
+- [ ] **Step 5: the first frame** in which each effect shows, one build, the way passed on the command line, at least four processes for each way in mixed order, the state of the pipeline cache named as in Task 3: a storm that starts or a first glowing sword must not hitch as the first hits did (Task 3). Name which pipelines are new, and whether the render target's format changes (probably not, HDR is on already): then `HitPipelines` must be recorded again when the effects are built (`presentation-units-and-world.md`).
+- [ ] **Step 6: the result,** on a branch of its own, `drawing-speed-m2-effects-cost`, docs only: the numbers in `measurements.md`; one recommended way for each row here, with the caps it allows; after Yura has seen the pictures, what Yura picks in `character-graphics.md` and `interface-and-graphics.md`. The probe's code is saved as a patch in the project files, then its branch is deleted.
+
+**Done when** each row has a number, a picture and a recommendation. A way that fails to work within about an hour is reported as such and left out.
 
 ## M3: fewer path searches
 
