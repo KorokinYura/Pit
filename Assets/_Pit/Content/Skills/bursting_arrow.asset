@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: An arcane arrow that bursts and hurts every enemy near its target.
   Icon: {fileID: 21300000, guid: 3a76028214ab03646a840c74f2528add, type: 3}
   Category: 20
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 100

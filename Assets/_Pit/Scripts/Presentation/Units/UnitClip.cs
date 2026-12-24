@@ -7,5 +7,7 @@ namespace Pit.Presentation.Units
         Walk,
         Attack,
         Die,
+        Shoot,
+        Cast,
     }
 }

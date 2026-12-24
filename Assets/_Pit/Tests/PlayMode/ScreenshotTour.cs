@@ -1166,6 +1166,74 @@ namespace Pit.Tests.PlayMode
             Shoot("74-item-card-scroll");
         }
 
+        /// <summary>
+        /// The hero as an archer (<see cref="BecomeArcher"/>) in the tick before its shot at an enemy to the right, the bow drawn
+        /// full, staged as <see cref="Areas"/> and as close as the camera goes. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ArcherInFullDraw()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            BecomeArcher(hero);
+            ArmWith(hero, WeaponType.MagicBow);
+            yield return StageFight(hero);
+            yield return SwingUpToImpact(hero, ShotsOf(hero).Usable);
+            AssertPlays(hero, UnitClip.Shoot);
+            Shoot("98-archer-full-draw");
+        }
+
+        /// <summary>The hero as the mage of <see cref="MageFireball"/>, its staff raised in the tick before the shot leaves; staged as <see cref="ArcherInFullDraw"/>.</summary>
+        [UnityTest]
+        public IEnumerator MageInCast()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            yield return SwingUpToImpact(hero, BurstOf(hero));
+            AssertPlays(hero, UnitClip.Cast);
+            Shoot("99-mage-casts");
+        }
+
+        /// <summary>
+        /// Beside the hero one enemy with the content's first effect that drips at each of its hits, in the moment of one, and one
+        /// with the first effect that tints its holder; staged as <see cref="ArcherInFullDraw"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BleedingAndFrozen()
+        {
+            const int MostTicks = 30;
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var bleeding = FirstEffect(id => assets.TickClip(id) != null, "an effect with a clip at each hit");
+            var frost = FirstEffect(id => assets.HolderTint(id) != Color.white, "an effect that tints its holder");
+            int kind = KindWithTrail();
+            var enemies = SpawnSturdyEnemies(hero, new[] { (kind, OnScreen(1.3f, 0f)), (kind, OnScreen(-1.3f, 0f)) });
+            yield return _game.NextTick();
+            var entityManager = _game.World.EntityManager;
+            foreach (var (target, effect) in new[] { (enemies[0], bleeding), (enemies[1], frost) })
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = target, Source = hero, EffectId = effect, ChancePermille = 1000, Level = 1, PowerPercent = 100, Attack = 100, MagicAttack = 100 });
+            }
+
+            yield return _game.NextTick();
+            var drops = assets.TickClip(bleeding);
+            for (int i = 0; i < MostTicks && !IsDrawn(drops); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(BlowSeconds);
+            Assert.That(IsDrawn(drops), Is.True, "the blood");
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(enemies[1], out var view), Is.True, "the frozen one is drawn");
+            Assert.That(view!.HolderTint, Is.EqualTo(assets.HolderTint(frost)), "the frost's color");
+            Shoot("100-bleeding-and-frozen");
+        }
+
         /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
         [UnityTest]
         public IEnumerator Burst()
@@ -3499,6 +3567,37 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The unit's swing of a skill at an enemy to its right, stopped in the tick before its impact, the camera as close as it
+        /// goes.
+        /// </summary>
+        private IEnumerator SwingUpToImpact(Entity user, ContentId skill)
+        {
+            ZoomIn();
+            var entityManager = _game.World.EntityManager;
+            var target = SpawnSturdyEnemies(user, new[] { (0, OnScreen(2.2f, 0f)) })[0];
+            // The new one is drawn, and stands where it was put.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            uint start = clock.GetSingleton<SimClock>().Tick + 1;
+            entityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, Level = 1, StartTick = start, ImpactTick = start + SwingTicks });
+            entityManager.SetComponentEnabled<Swing>(user, true);
+            for (int i = 0; i < SwingTicks; i++)
+            {
+                yield return _game.NextTick();
+            }
+        }
+
+        /// <summary>The unit's drawn view plays the clip, on the last frame before its hit.</summary>
+        private void AssertPlays(Entity unit, UnitClip clip)
+        {
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out var view), Is.True, "the unit is drawn");
+            Assert.That(view!.Clip, Is.EqualTo(clip));
+            int hitFrame = clip == UnitClip.Shoot ? view.Look!.ShootHitFrame : view.Look!.CastHitFrame;
+            Assert.That(view.Frame, Is.EqualTo(hitFrame - 1), "the last frame before the hit");
+        }
+
+        /// <summary>
         /// The user's swing starts, lands by the simulation's rules (a shot flies first) and its area is drawn, stopped where
         /// that shows best.
         /// </summary>
@@ -3597,6 +3696,23 @@ namespace Pit.Tests.PlayMode
                 if (isWanted(ref skills[i]))
                 {
                     return skills[i].Id;
+                }
+            }
+
+            Assert.Fail(wanted);
+            return default;
+        }
+
+        /// <summary>The content's first effect that is such a one.</summary>
+        private ContentId FirstEffect(Func<ContentId, bool> isWanted, string wanted)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var effects = ref query.GetSingleton<ContentDatabase>().Blob.Value.Effects;
+            for (int i = 0; i < effects.Length; i++)
+            {
+                if (isWanted(effects[i].Id))
+                {
+                    return effects[i].Id;
                 }
             }
 

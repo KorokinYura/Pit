@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: A weak shot at the legs that slows the target's walk for a while.
   Icon: {fileID: 21300000, guid: bbeecc3f828c82e4c9153f72812ef27b, type: 3}
   Category: 10
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 100

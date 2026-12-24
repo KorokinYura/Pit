@@ -34,7 +34,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The frame of an attack clip <paramref name="elapsed"/> seconds after its swing started, so that its
+        /// The frame of a swing's clip <paramref name="elapsed"/> seconds after its swing started, so that its
         /// <paramref name="hitFrame"/> shows exactly at the impact, <paramref name="secondsToImpact"/> after the start: the
         /// frames before the hit frame share that time evenly (a hit on frame 0 holds it until then), the rest play at
         /// <paramref name="framesPerSecond"/>; -1 once the clip is over.
@@ -57,7 +57,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The frame of an attack clip that goes on to a use's next hit, <paramref name="elapsed"/> seconds after the hit
+        /// The frame of a swing's clip that goes on to a use's next hit, <paramref name="elapsed"/> seconds after the hit
         /// before it: the hit frame for <paramref name="holdSeconds"/> (at most the whole time to the impact), then
         /// <see cref="AttackFrame"/> from there, so the hit frame shows again exactly at the next impact.
         /// </summary>

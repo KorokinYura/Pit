@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: An icy arrow that slows its target's walk and attacks for a while.
   Icon: {fileID: 21300000, guid: 160f817c9d77b5a44b80477a12c9940e, type: 3}
   Category: 20
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 100

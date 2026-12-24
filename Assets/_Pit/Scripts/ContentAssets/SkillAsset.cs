@@ -26,6 +26,8 @@ namespace Pit.ContentAssets
         public Sprite? Icon;
         [Tooltip("Its header in the skills window (active: Physical to Toggle; passive: Class, Weapon, Items). Presentation only: no rule reads it. None for a skill no window lists (an enemy's, a consumable's).")]
         public SkillCategory Category;
+        [Tooltip("How a character that uses it moves: strikes, shoots a bow or casts. A figure whose body or any worn piece has no such clip (an enemy's) strikes. Presentation only: no rule reads it.")]
+        public SwingMotion Motion;
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
         [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0. With an AreaRadius at least 0.5: a use by hand at a point counts it from the user's center.")]

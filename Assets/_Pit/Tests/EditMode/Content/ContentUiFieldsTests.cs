@@ -396,6 +396,7 @@ namespace Pit.Tests.Content
                 skill.AreaClip = new SpriteClip();
                 skill.ConeClips = Array.Empty<SpriteClip>();
                 skill.IsAreaOnGround = false;
+                skill.Motion = SwingMotion.Strike;
             }
 
             foreach (var location in bare.OfType<LocationAsset>())
@@ -417,6 +418,7 @@ namespace Pit.Tests.Content
                 effect.TickClip = new SpriteClip();
                 effect.Mark = null;
                 effect.MarkClip = new SpriteClip();
+                effect.HolderTint = Color.white;
             }
 
             foreach (var quest in bare.OfType<QuestAsset>())

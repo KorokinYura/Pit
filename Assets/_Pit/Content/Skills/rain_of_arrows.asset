@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: Arrows fall from above on every enemy in a circle, over trees and walls.
   Icon: {fileID: 21300000, guid: 7fd89aa8afa679b45953e5dcf648c15c, type: 3}
   Category: 10
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 120

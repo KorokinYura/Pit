@@ -218,13 +218,13 @@ namespace Pit.Tests.Content
 
             AssertComplete(male, "MaleBody");
             AssertComplete(female, "FemaleBody");
-            foreach (var (name, maleClip, femaleClip, rigClip) in new[] { ("idle", male.Idle, female.Idle, warrior.Idle), ("walk", male.Walk, female.Walk, warrior.Walk), ("attack", male.Attack, female.Attack, warrior.Attack), ("die", male.Die, female.Die, warrior.Die) })
+            foreach (var (name, maleClip, femaleClip, rigClip) in new[] { ("idle", male.Idle, female.Idle, warrior.Idle), ("walk", male.Walk, female.Walk, warrior.Walk), ("attack", male.Attack, female.Attack, warrior.Attack), ("die", male.Die, female.Die, warrior.Die), ("shoot", male.Shoot, female.Shoot, warrior.Shoot), ("cast", male.Cast, female.Cast, warrior.Cast) })
             {
                 Assert.That(femaleClip.Frames, Has.Length.EqualTo(maleClip.Frames.Length), $"{name}: the female body's frames");
                 Assert.That(maleClip.Frames, Has.Length.EqualTo(rigClip.Frames.Length), $"{name}: the humanoid rig's frames");
             }
 
-            Assert.That(female.AttackHitFrame, Is.EqualTo(male.AttackHitFrame), "one hit frame");
+            Assert.That(HitFrames(female), Is.EqualTo(HitFrames(male)), "one hit frame of each swing");
             foreach (var (body, sheet) in new[] { (male, "body_male"), (female, "body_female") })
             {
                 foreach (var sprite in Sprites(body))
@@ -249,13 +249,13 @@ namespace Pit.Tests.Content
             var male = ShippedAppearance().MaleBody;
             var warrior = WarriorLook();
 
-            foreach (var (name, classClip, bodyClip) in new[] { ("idle", warrior.Idle, male.Idle), ("walk", warrior.Walk, male.Walk), ("attack", warrior.Attack, male.Attack), ("die", warrior.Die, male.Die) })
+            foreach (var (name, classClip, bodyClip) in new[] { ("idle", warrior.Idle, male.Idle), ("walk", warrior.Walk, male.Walk), ("attack", warrior.Attack, male.Attack), ("die", warrior.Die, male.Die), ("shoot", warrior.Shoot, male.Shoot), ("cast", warrior.Cast, male.Cast) })
             {
                 Assert.That(classClip.Frames, Is.EqualTo(bodyClip.Frames), $"{name}: the male body's frames");
                 Assert.That(classClip.FramesPerSecond, Is.EqualTo(bodyClip.FramesPerSecond), $"{name}: the male body's frame rate");
             }
 
-            Assert.That(warrior.AttackHitFrame, Is.EqualTo(male.AttackHitFrame));
+            Assert.That(HitFrames(warrior), Is.EqualTo(HitFrames(male)));
         }
 
         /// <summary>
@@ -304,7 +304,7 @@ namespace Pit.Tests.Content
                 Assert.That(option.Look.IsEmpty, Is.False, $"{option.Key}: drawn");
                 AssertFitsRig(option.Look, appearance.MaleBody, $"{option.Key}: male");
                 AssertFitsRig(option.Look, appearance.FemaleBody, $"{option.Key}: female");
-                foreach (var (clip, body) in new[] { (option.Look.Idle, appearance.MaleBody.Idle), (option.Look.Walk, appearance.MaleBody.Walk), (option.Look.Attack, appearance.MaleBody.Attack), (option.Look.Die, appearance.MaleBody.Die) })
+                foreach (var (clip, body) in new[] { (option.Look.Idle, appearance.MaleBody.Idle), (option.Look.Walk, appearance.MaleBody.Walk), (option.Look.Attack, appearance.MaleBody.Attack), (option.Look.Die, appearance.MaleBody.Die), (option.Look.Shoot, appearance.MaleBody.Shoot), (option.Look.Cast, appearance.MaleBody.Cast) })
                 {
                     for (int i = 0; i < body.Frames.Length; i++)
                     {
@@ -446,7 +446,7 @@ namespace Pit.Tests.Content
                     Assert.That(clips.IsEmpty, Is.EqualTo(sheet == null), $"{item.name}: {kind} clips only with a sheet in {manifestFile}");
                     if (sheet != null)
                     {
-                        AssertCutFromSheet(manifest, manifestFile, sheet, clips.Idle, clips.Walk, clips.Attack, clips.Die);
+                        AssertCutFromSheet(manifest, manifestFile, sheet, clips.Idle, clips.Walk, clips.Attack, clips.Die, clips.Shoot, clips.Cast);
                     }
                 }
             }
@@ -482,9 +482,10 @@ namespace Pit.Tests.Content
                         continue;
                     }
 
-                    foreach (var (gear, body) in new[] { (clips.Idle, warrior.Idle), (clips.Walk, warrior.Walk), (clips.Attack, warrior.Attack), (clips.Die, warrior.Die) })
+                    foreach (var (gear, body) in new[] { (clips.Idle, warrior.Idle), (clips.Walk, warrior.Walk), (clips.Attack, warrior.Attack), (clips.Die, warrior.Die), (clips.Shoot, warrior.Shoot), (clips.Cast, warrior.Cast) })
                     {
-                        for (int i = 0; i < body.Frames.Length; i++)
+                        // A piece may have no shooting or casting clip.
+                        for (int i = 0; i < gear.Frames.Length; i++)
                         {
                             var sprite = gear.Frames[i];
                             var bodySprite = body.Frames[i];
@@ -573,7 +574,7 @@ namespace Pit.Tests.Content
                 var (_, look, _) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
                 var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile));
-                AssertCutFromSheet(manifest, manifestFile, name, look.Idle, look.Walk, look.Attack, look.Die);
+                AssertCutFromSheet(manifest, manifestFile, name, look.Idle, look.Walk, look.Attack, look.Die, look.Shoot, look.Cast);
                 Assert.That(look.AttackHitFrame, Is.EqualTo((int)manifest["attackHitFrame"]!), name);
                 Assert.That(look.Tint, Is.EqualTo(Color.white), $"{name}: drawn in its own colors");
             }
@@ -847,7 +848,8 @@ namespace Pit.Tests.Content
 
                 foreach (var helmet in helmets)
                 {
-                    var frames = new List<Sprite>(Sprites(helmet.Look.Worn));
+                    // The bandit neither shoots nor casts: a helmet's clips for those come after the ones it has too.
+                    var frames = Sprites(helmet.Look.Worn).Take(banditFrames.Count).ToList();
                     Assert.That(frames, Has.Count.EqualTo(banditFrames.Count), $"{helmet.name}: the humanoid rig's frames");
                     for (int i = 0; i < frames.Count; i++)
                     {
@@ -896,6 +898,127 @@ namespace Pit.Tests.Content
 
             Assert.That(gear.Misfits(body), Is.Empty);
             Assert.That(gear.Fits(body), Is.True);
+        }
+
+        /// <summary>
+        /// A shooting or casting clip may be missing, but one that is there has the body's length; a body without such a clip never
+        /// plays it, so the gear's doesn't matter.
+        /// </summary>
+        [Test]
+        public void GearClips_Misfits_ShootAndCastOptional()
+        {
+            using var rig = new PresentationRig();
+            var body = rig.CreateShootingLook();
+            var gear = new GearClips { Idle = body.Idle, Walk = body.Walk, Attack = body.Attack, Die = body.Die };
+            Assert.That(gear.Misfits(body), Is.Empty, "neither clip");
+
+            gear.Shoot = rig.CreateClip(body.Shoot.Frames.Length - 1);
+            gear.Cast = rig.CreateClip(body.Cast.Frames.Length);
+            gear.Cast.Frames[0] = null!;
+            Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Shoot", "Cast" }));
+            Assert.That(gear.Misfits(rig.Config.FallbackLook), Is.Empty, "a body that has neither");
+
+            gear.Shoot = rig.CreateClip(body.Shoot.Frames.Length);
+            gear.Cast = rig.CreateClip(body.Cast.Frames.Length);
+            Assert.That(gear.Misfits(body), Is.Empty);
+        }
+
+        /// <summary>
+        /// Whatever a character of any class looks like and wears besides what it holds, it can shoot and cast in it: both clips are
+        /// there and as long as the body's, and the bodies' hits land on the manifest's frames.
+        /// </summary>
+        [Test]
+        public void EveryBodyHairBeardAndGarment_HasShootAndCast()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + "units.manifest.json"));
+            var appearance = ShippedAppearance();
+            var bodies = new List<(string Name, BodyLook Look)> { ("male body", appearance.MaleBody), ("female body", appearance.FemaleBody) };
+            bodies.AddRange(new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.Look)));
+            foreach (var (name, look) in bodies)
+            {
+                Assert.That(look.IsShootComplete, Is.True, $"{name}: shoot");
+                Assert.That(look.IsCastComplete, Is.True, $"{name}: cast");
+                Assert.That(look.ShootHitFrame, Is.EqualTo((int)manifest["hitFrames"]!["shoot"]!), name);
+                Assert.That(look.CastHitFrame, Is.EqualTo((int)manifest["hitFrames"]!["cast"]!), name);
+            }
+
+            foreach (var option in appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles).Concat(appearance.Beards))
+            {
+                AssertShootsAndCasts(option.Look, option.Key);
+            }
+
+            foreach (var item in ShippedMainSlotItems().Where(item => !IsHeld(item)))
+            {
+                AssertShootsAndCasts(item.Look.Worn, item.name);
+                if (item.Equipment == EquipmentType.Cloak)
+                {
+                    AssertShootsAndCasts(item.Look.Over, $"{item.name}: over");
+                }
+            }
+        }
+
+        [Test]
+        public void EveryBow_HasBoth()
+        {
+            var bows = ShippedMainSlotItems().FindAll(IsBow);
+            Assert.That(bows, Is.Not.Empty);
+            foreach (var bow in bows)
+            {
+                AssertShootsAndCasts(bow.Look.Worn, bow.name);
+            }
+        }
+
+        /// <summary>What no arrow is shot from is only cast with, in either hand.</summary>
+        [Test]
+        public void EveryOtherHeldItem_HasCast()
+        {
+            var body = ShippedAppearance().MaleBody;
+            var held = ShippedMainSlotItems().FindAll(item => IsHeld(item) && !IsBow(item));
+            Assert.That(held.Select(item => item.Equipment), Is.SupersetOf(new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon, EquipmentType.Shield }), "precondition");
+            foreach (var item in held)
+            {
+                Assert.That(item.Look.Worn.Cast.Frames, Has.Length.EqualTo(body.Cast.Frames.Length), item.name);
+                if (item.Equipment == EquipmentType.OneHandedWeapon)
+                {
+                    Assert.That(item.Look.OffHand.Cast.Frames, Has.Length.EqualTo(body.Cast.Frames.Length), $"{item.name}: off hand");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A character's projectile leaves a bow in a shot (the bow's own attack, a skill tied to bows) and any other weapon in a
+        /// cast. An enemy's has no clip of its own, so it strikes.
+        /// </summary>
+        [Test]
+        public void EverySkillThatFlies_NamesItsMotion()
+        {
+            const WeaponType bows = WeaponType.PhysicalBow | WeaponType.MagicBow;
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var ofEnemies = assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack)).ToHashSet();
+            var ofBows = assets.OfType<ItemAsset>().Where(IsBow).Select(item => item.BasicAttack).ToHashSet();
+            var flying = assets.OfType<SkillAsset>().Where(skill => skill.ProjectileSpeed > 0f).ToList();
+            Assert.That(flying, Is.Not.Empty);
+            foreach (var skill in flying)
+            {
+                bool isShot = ofBows.Contains(skill) || (skill.Weapons != WeaponType.None && (skill.Weapons & ~bows) == WeaponType.None);
+                var motion = ofEnemies.Contains(skill) ? SwingMotion.Strike : isShot ? SwingMotion.Shoot : SwingMotion.Cast;
+                Assert.That(skill.Motion, Is.EqualTo(motion), skill.name);
+            }
+        }
+
+        /// <summary>The shots and casts that no projectile gives away, and some skills that strike.</summary>
+        [TestCase("rain_of_arrows", SwingMotion.Shoot)]
+        [TestCase("force_wave", SwingMotion.Cast)]
+        [TestCase("heal", SwingMotion.Cast)]
+        [TestCase("resurrection", SwingMotion.Cast)]
+        [TestCase("slash", SwingMotion.Strike)]
+        [TestCase("spark_strike", SwingMotion.Strike)]
+        [TestCase("hunters_zeal", SwingMotion.Strike)]
+        [TestCase("bandit_shot", SwingMotion.Strike)]
+        public void Skill_NamesItsMotion(string key, SwingMotion motion)
+        {
+            var skill = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(asset => asset.name == key);
+            Assert.That(skill.Motion, Is.EqualTo(motion));
         }
 
         /// <summary>
@@ -978,14 +1101,23 @@ namespace Pit.Tests.Content
             Assert.That(clips.Fits(rig), Is.True, name);
         }
 
-        /// <summary>The clips are the sheet's frames as its manifest names them: in index order, of its clip lengths and frame rates.</summary>
-        private void AssertCutFromSheet(JObject manifest, string manifestFile, string name, SpriteClip idle, SpriteClip walk, SpriteClip attack, SpriteClip die)
+        /// <summary>
+        /// The clips are the sheet's frames as its manifest names them: in index order, of its clip lengths and frame rates; the
+        /// shooting and casting ones are empty when the sheet has no such rows.
+        /// </summary>
+        private void AssertCutFromSheet(JObject manifest, string manifestFile, string name, SpriteClip idle, SpriteClip walk, SpriteClip attack, SpriteClip die, SpriteClip shoot, SpriteClip cast)
         {
             var sheet = manifest["sheets"]?[name];
             Assert.That(sheet, Is.Not.Null, $"{manifestFile} names the {name} sheet");
-            foreach (var (clip, sprites) in new[] { ("idle", idle), ("walk", walk), ("attack", attack), ("die", die) })
+            foreach (var (clip, sprites) in new[] { ("idle", idle), ("walk", walk), ("attack", attack), ("die", die), ("shoot", shoot), ("cast", cast) })
             {
                 var frameNames = sheet!["frames"]!.Where(frame => (string?)frame["clip"] == clip).OrderBy(frame => (int)frame["index"]!).Select(frame => (string?)frame["name"]).ToArray();
+                if (frameNames.Length == 0 && (clip == "shoot" || clip == "cast"))
+                {
+                    Assert.That(sprites.Frames, Is.Empty, $"{name} {clip}: not in {manifestFile}");
+                    continue;
+                }
+
                 Assert.That(frameNames, Has.Length.EqualTo((int)manifest["clips"]![clip]!), $"{manifestFile}: {name} {clip} frames as its clip length");
                 Assert.That(sprites.Frames.Select(frame => frame.name), Is.EqualTo(frameNames), $"{name} {clip}: the manifest's frames in index order");
                 Assert.That(sprites.FramesPerSecond, Is.EqualTo((float)manifest["frameRates"]![clip]!), $"{name} {clip} frame rate");
@@ -994,6 +1126,21 @@ namespace Pit.Tests.Content
                     Assert.That(AssetDatabase.GetAssetPath(frame), Is.EqualTo(UnitsFolder + name + ".png"), frame.name);
                 }
             }
+        }
+
+        private bool IsHeld(ItemAsset item) => item.Equipment is EquipmentType.OneHandedWeapon or EquipmentType.TwoHandedWeapon or EquipmentType.Shield;
+
+        private bool IsBow(ItemAsset item) => item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow;
+
+        /// <summary>The frames on which the look's strike, shot and cast land.</summary>
+        private (int Attack, int Shoot, int Cast) HitFrames(BodyLook look) => (look.AttackHitFrame, look.ShootHitFrame, look.CastHitFrame);
+
+        private void AssertShootsAndCasts(GearClips clips, string name)
+        {
+            var body = ShippedAppearance().MaleBody;
+            Assert.That(clips.Shoot.Frames, Has.Length.EqualTo(body.Shoot.Frames.Length), $"{name}: shoot");
+            Assert.That(clips.Cast.Frames, Has.Length.EqualTo(body.Cast.Frames.Length), $"{name}: cast");
+            Assert.That(clips.Fits(body), Is.True, name);
         }
 
         /// <summary>A sheet's pixels, read from its PNG (the imported textures are not readable).</summary>
@@ -1092,7 +1239,7 @@ namespace Pit.Tests.Content
 
         private IEnumerable<Sprite> Sprites(GearClips clips)
         {
-            foreach (var clip in new[] { clips.Idle, clips.Walk, clips.Attack, clips.Die })
+            foreach (var clip in new[] { clips.Idle, clips.Walk, clips.Attack, clips.Die, clips.Shoot, clips.Cast })
             {
                 foreach (var sprite in clip.Frames)
                 {
@@ -1125,7 +1272,7 @@ namespace Pit.Tests.Content
 
         private IEnumerable<Sprite> Sprites(BodyLook look)
         {
-            foreach (var clip in new[] { look.Idle, look.Walk, look.Attack, look.Die })
+            foreach (var clip in new[] { look.Idle, look.Walk, look.Attack, look.Die, look.Shoot, look.Cast })
             {
                 foreach (var sprite in clip.Frames)
                 {

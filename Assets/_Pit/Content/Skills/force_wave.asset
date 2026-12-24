@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: A ring of raw force that throws back whoever came too close.
   Icon: {fileID: 21300000, guid: 8d4b00c8a01c5f843bbacc4e536e7d8b, type: 3}
   Category: 20
+  Motion: 20
   Target: 40
   Range: 2
   CooldownTicks: 120

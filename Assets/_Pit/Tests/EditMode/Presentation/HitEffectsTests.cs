@@ -39,6 +39,8 @@ namespace Pit.Tests.Presentation
         private readonly ContentId _cleave = new ContentId("cleave");
         private readonly ContentId _powerShot = new ContentId("power_shot");
         private readonly ContentId _taunt = new ContentId("taunt");
+        private readonly ContentId _slash = new ContentId("slash");
+        private readonly ContentId _forceWave = new ContentId("force_wave");
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -143,6 +145,23 @@ namespace Pit.Tests.Presentation
 
             Hit(_rat, _hero, isCritical: true);
             Single(_clips.TrailWideCrit);
+        }
+
+        /// <summary>A hit that no projectile brings, by a hero drawn as it casts, leaves no trail of its weapon; the next strike does.</summary>
+        [Test]
+        public void Cast_NoTrail()
+        {
+            StartSwing(_forceWave);
+            Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Cast), "precondition: it casts");
+            Hit(_rat, _hero);
+
+            Assert.That(Shown(_clips.Trail), Is.Empty);
+            Single(_clips.Impact);
+            SingleBlood();
+
+            StartSwing(_slash);
+            Hit(_rat, _hero);
+            Single(_clips.Trail);
         }
 
         [Test]
@@ -1077,6 +1096,18 @@ namespace Pit.Tests.Presentation
             _frame.Observe(_now);
             _frame.Sync(_now);
             _effects.Sync(_now);
+        }
+
+        /// <summary>A new tick, drawn, in which the hero started a swing of a skill that lands in the next one.</summary>
+        private void StartSwing(ContentId skill)
+        {
+            _sim.Tick();
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = skill, Target = _rat, StartTick = tick, ImpactTick = tick + 1 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            Draw(Step);
+            // Ended by hand, so that the simulation adds no hit of its own.
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, false);
         }
 
         /// <summary>After a tick: the unit views see a direct write only when it is newer than their last walk.</summary>

@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: A jagged arrowhead that leaves a bleeding wound.
   Icon: {fileID: 21300000, guid: e855592968dfef54bb26577110c435e5, type: 3}
   Category: 10
+  Motion: 10
   Target: 10
   Range: 6
   MinRange: 0

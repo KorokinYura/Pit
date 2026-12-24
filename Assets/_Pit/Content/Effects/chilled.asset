@@ -15,6 +15,7 @@ MonoBehaviour:
   DisplayName: Chilled
   Description: Frost slows the walk and the attacks.
   Icon: {fileID: 21300000, guid: 0378647a612bcb44881046455ae2ac82, type: 3}
+  HolderTint: {r: 0.55, g: 0.75, b: 1, a: 1}
   IsDebuff: 1
   DurationTicks: 40
   Modifiers:

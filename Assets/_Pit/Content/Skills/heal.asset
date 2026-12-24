@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: Closes the wounds of a member of the group.
   Icon: {fileID: 21300000, guid: 0bff1b09a260b0542a33ddba383ca30b, type: 3}
   Category: 30
+  Motion: 20
   Target: 20
   Range: 5
   CooldownTicks: 30

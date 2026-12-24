@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: An arrow charged with magic at one enemy.
   Icon: {fileID: 21300000, guid: 3007b12128a064146bb7c47e652191d2, type: 3}
   Category: 20
+  Motion: 10
   Target: 10
   Range: 6
   CooldownTicks: 80

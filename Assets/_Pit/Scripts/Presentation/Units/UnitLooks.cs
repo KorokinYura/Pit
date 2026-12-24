@@ -168,7 +168,10 @@ namespace Pit.Presentation.Units
             return Fallback;
         }
 
-        /// <summary>The look itself when it is complete, else a copy with the fallback's clips in place of the incomplete ones.</summary>
+        /// <summary>
+        /// The look itself when it is complete, else a copy with the fallback's clips in place of the incomplete ones and without a
+        /// broken shooting or casting clip, in whose place it strikes; an empty one of those two is no mistake.
+        /// </summary>
         private BodyLook Complete(BodyLook? look, string owner)
         {
             var fallback = Fallback;
@@ -186,6 +189,10 @@ namespace Pit.Presentation.Units
                 Attack = attack ?? fallback.Attack,
                 AttackHitFrame = attack != null ? look.AttackHitFrame : fallback.AttackHitFrame,
                 Die = Pick(look.Die, fallback.Die),
+                Shoot = look.IsShootComplete ? look.Shoot : new SpriteClip(),
+                ShootHitFrame = look.ShootHitFrame,
+                Cast = look.IsCastComplete ? look.Cast : new SpriteClip(),
+                CastHitFrame = look.CastHitFrame,
                 Tint = look.Tint,
                 ShadowWidth = look.ShadowWidth,
                 Trail = look.Trail,
@@ -195,9 +202,17 @@ namespace Pit.Presentation.Units
             AddIfReplaced(replaced, "Walk", look.Walk, complete.Walk);
             AddIfReplaced(replaced, "Attack", look.Attack, complete.Attack);
             AddIfReplaced(replaced, "Die", look.Die, complete.Die);
+            var leftOut = new List<string>();
+            AddIfLeftOut(leftOut, "Shoot", look.Shoot, look.IsShootComplete);
+            AddIfLeftOut(leftOut, "Cast", look.Cast, look.IsCastComplete);
+            if (leftOut.Count > 0)
+            {
+                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, or the hit frame outside the clip; left out, it strikes instead.");
+            }
+
             if (replaced.Count == 0)
             {
-                return look;
+                return leftOut.Count == 0 ? look : complete;
             }
 
             Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, a missing frame, or the hit frame outside the attack clip; drawn with the fallback look's.");
@@ -207,6 +222,15 @@ namespace Pit.Presentation.Units
         private SpriteClip Pick(SpriteClip? clip, SpriteClip fallback)
         {
             return clip != null && clip.IsComplete ? clip : fallback;
+        }
+
+        /// <summary>Names a shooting or casting clip that is broken, not one that is empty.</summary>
+        private void AddIfLeftOut(List<string> leftOut, string name, SpriteClip? clip, bool isComplete)
+        {
+            if (!isComplete && (clip == null || clip.Frames.Length > 0))
+            {
+                leftOut.Add(name);
+            }
         }
 
         private void AddIfReplaced(List<string> replaced, string name, SpriteClip? own, SpriteClip used)

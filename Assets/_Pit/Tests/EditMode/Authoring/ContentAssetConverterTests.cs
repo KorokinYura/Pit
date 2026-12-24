@@ -332,7 +332,7 @@ namespace Pit.Tests.Authoring
             Assert.That(count, Is.GreaterThan(0));
         }
 
-        /// <summary>The shipped skills are all Physical (0, the default), so they cannot prove the rename keeps old data; this one is Magic under the old key.</summary>
+        /// <summary>The shipped skills are all written with the new key, so they cannot prove the rename keeps old data; this one is Magic (not the default) under the old key.</summary>
         [Test]
         public void SkillAsset_OldDamageKindKey_LoadsAsKind()
         {

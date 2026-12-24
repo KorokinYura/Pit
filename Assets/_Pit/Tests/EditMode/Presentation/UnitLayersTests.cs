@@ -29,6 +29,7 @@ namespace Pit.Tests.Presentation
         // TestConfig runs 10 ticks per second.
         private const float TickSeconds = 0.1f;
         private readonly EquipmentLayout _layout = default;
+        private readonly Color _poisonTint = new Color(0.5f, 0.75f, 1f);
 
         private readonly List<Object> _created = new List<Object>();
         private SimTestWorld _sim = null!;
@@ -74,6 +75,10 @@ namespace Pit.Tests.Presentation
             var shortWalk = AddItem("long_sword", EquipmentType.OneHandedWeapon);
             shortWalk.Look.Worn.Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
             AddAppearance();
+            var poison = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            poison.name = "poison";
+            poison.HolderTint = _poisonTint;
+            _catalog.Assets.Add(poison);
 
             var assets = new ContentAssetIndex(_catalog);
             _watched = new WatchedLocation(_sim.World);
@@ -425,6 +430,24 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>A shooting clip of another length than the body's: the piece isn't drawn at all. None at all is no mistake.</summary>
+        [Test]
+        public void WrongShootLength_NotDrawn_EmptyAllowed()
+        {
+            Assert.That(_warrior.Shoot.Frames, Is.Not.Empty, "precondition: the body shoots");
+            Item("long_sword").Look.Worn.Shoot = _rig.CreateClip(_warrior.Shoot.Frames.Length - 1);
+            Assert.That(Item("leather_cap").Look.Worn.Shoot.Frames, Is.Empty, "precondition: the cap has no clip");
+            _sim.Equip(_hero, "long_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            LogAssert.Expect(LogType.Warning, new Regex("long_sword.*Shoot"));
+
+            DrawAtAlpha(1f);
+
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).enabled, Is.False);
+            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            LogAssert.NoUnexpectedReceived();
+        }
+
         /// <summary>
         /// The hero's solo group is wiped out, so the hero lies as a body until Rejoin (Yura, 2026-12-08), its gear with
         /// it and nothing fading; Rejoin gives the body's view back to the pool whole.
@@ -675,6 +698,27 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Body.color, Is.EqualTo(_warrior.Tint * Skin("skin_light")));
             AssertShows(_hero, UnitLayer.Hair, Option("hair_short").Idle);
             AssertShows(_hero, UnitLayer.Beard, Option("beard_full").Idle);
+        }
+
+        /// <summary>A look changed under an effect that tints: the new skin, the new hair and the gear are all in the effect's color.</summary>
+        [Test]
+        public void AppearanceChangedUnderATint_KeepsIt()
+        {
+            _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+            _sim.LandEffect(_hero, "poison");
+            DrawAtAlpha(1f);
+            var view = ViewFor(_hero);
+            Assert.That(view.HolderTint, Is.EqualTo(_poisonTint), "precondition: tinted");
+
+            SetLook(_hero, BodyType.Male, "hair_cropped", "beard_full", "skin_dark");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(_hero), Is.SameAs(view), "the same view");
+            Assert.That(view.Body.color, Is.EqualTo(_warrior.Tint * Skin("skin_dark") * _poisonTint));
+            AssertShows(_hero, UnitLayer.Hair, Option("hair_cropped").Idle);
+            Assert.That(Renderer(_hero, UnitLayer.Hair).color, Is.EqualTo(_poisonTint));
+            Assert.That(Renderer(_hero, UnitLayer.Beard).color, Is.EqualTo(_poisonTint));
+            Assert.That(Renderer(_hero, UnitLayer.Armor).color, Is.EqualTo(Item("cloth_armor").Look.Tint * _poisonTint));
         }
 
         /// <summary>Gear whose clips don't have a body's frame counts is not drawn on that body, logged once (it fits the other body).</summary>
@@ -1008,6 +1052,8 @@ namespace Pit.Tests.Presentation
             {
                 UnitClip.Walk => clips.Walk,
                 UnitClip.Attack => clips.Attack,
+                UnitClip.Shoot => clips.Shoot,
+                UnitClip.Cast => clips.Cast,
                 UnitClip.Die => clips.Die,
                 _ => clips.Idle,
             };

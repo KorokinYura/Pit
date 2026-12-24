@@ -110,6 +110,56 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>
+        /// A shooting or casting clip with a missing frame, or whose hit frame is outside it, is left out, so the class strikes; the
+        /// rest of the look stays its own. An empty one is no mistake.
+        /// </summary>
+        [Test]
+        public void BrokenShoot_LeftOut_Logged()
+        {
+            using var rig = new PresentationRig();
+            var holed = CreateClass(rig, "holed");
+            holed.Look.Shoot.Frames[1] = null!;
+            var beyond = CreateClass(rig, "beyond");
+            beyond.Look.CastHitFrame = beyond.Look.Cast.Frames.Length;
+            var whole = CreateClass(rig, "whole");
+            var striking = CreateClass(rig, "striking");
+            striking.Look.Shoot = new SpriteClip();
+            striking.Look.Cast = new SpriteClip();
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.AddRange(new[] { holed, beyond, whole, striking });
+            try
+            {
+                var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
+                LogAssert.Expect(LogType.Warning, new Regex("holed.*Shoot"));
+                LogAssert.Expect(LogType.Warning, new Regex("beyond.*Cast"));
+
+                var withoutShoot = looks.ForClass(new ContentId("holed"));
+                var withoutCast = looks.ForClass(new ContentId("beyond"));
+                looks.ForClass(new ContentId("holed"));
+
+                Assert.That(withoutShoot.Shoot.Frames, Is.Empty);
+                Assert.That(withoutShoot.Cast, Is.SameAs(holed.Look.Cast));
+                Assert.That(withoutShoot.CastHitFrame, Is.EqualTo(holed.Look.CastHitFrame));
+                Assert.That(withoutShoot.Attack, Is.SameAs(holed.Look.Attack), "it strikes with its own clip");
+                Assert.That(withoutCast.Cast.Frames, Is.Empty);
+                Assert.That(withoutCast.Shoot, Is.SameAs(beyond.Look.Shoot));
+                Assert.That(withoutCast.ShootHitFrame, Is.EqualTo(beyond.Look.ShootHitFrame));
+                Assert.That(looks.ForClass(new ContentId("whole")), Is.SameAs(whole.Look), "complete");
+                Assert.That(looks.ForClass(new ContentId("striking")), Is.SameAs(striking.Look), "neither clip is asked for");
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                foreach (var asset in catalog.Assets)
+                {
+                    Object.DestroyImmediate(asset);
+                }
+
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
         /// <summary>An unknown skin tone leaves the body's tint alone, logged once per id.</summary>
         [Test]
         public void TintOf_UnknownSkinTone_LookTint_WarnsOnce()
@@ -136,6 +186,15 @@ namespace Pit.Tests.Presentation
             _ = new UnitLooks(rig.Assets, rig.Config);
 
             LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>A class that shoots and casts.</summary>
+        private ClassAsset CreateClass(PresentationRig rig, string key)
+        {
+            var created = ScriptableObject.CreateInstance<ClassAsset>();
+            created.name = key;
+            created.Look = rig.CreateShootingLook();
+            return created;
         }
     }
 }
