@@ -78,7 +78,9 @@ namespace Pit.Sim.AI
         public ComponentLookup<DroppedTarget> DroppedTargets;
         public ComponentLookup<MoveIntent> MoveIntents;
         public ComponentLookup<ActionIntent> ActionIntents;
+        /// <summary>A swing itself, for who reads what it lands (RaiseTargets); whether a unit may start something is Busy's answer.</summary>
         public ComponentLookup<Swing> Swings;
+        public BusyUnits Busy;
         public ComponentLookup<GroupTactics> Tactics;
         public TargetPick Picks;
         public HandUseTarget HandTargets;
@@ -120,10 +122,10 @@ namespace Pit.Sim.AI
             return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
         }
 
-        /// <summary>How far the skill reaches in this unit's hands (CombatRules.ReachOf with its final stats).</summary>
-        public SkillReach ReachOf(Entity unit, ref SkillBlob skill)
+        /// <summary>How far the skill reaches at this level in this unit's hands (CombatRules.ReachOf with its final stats).</summary>
+        public SkillReach ReachOf(Entity unit, ref SkillBlob skill, int level)
         {
-            return Combat.ReachOf(ref skill, Stats.GetRefRO(unit).ValueRO.Value);
+            return Combat.ReachOf(ref skill, level, Stats.GetRefRO(unit).ValueRO.Value);
         }
 
         /// <summary>
@@ -223,8 +225,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// An intent that also uses up one <paramref name="itemId"/> (none for a plain skill). A swinging unit starts
-        /// nothing new, so it gets none.
+        /// An intent that also uses up one <paramref name="itemId"/> (none for a plain skill). A swinging, charging or pushed
+        /// unit (BusyUnits) starts nothing new, so it gets none.
         /// </summary>
         public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId)
         {
@@ -237,7 +239,7 @@ namespace Pit.Sim.AI
         /// </summary>
         public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId, in SkillAim aim)
         {
-            if (Swings.IsComponentEnabled(unit))
+            if (Busy.IsBusy(unit))
             {
                 return;
             }
@@ -264,6 +266,7 @@ namespace Pit.Sim.AI
             order.UseItemId = default;
             order.UseAim = default;
             order.UseWalk = default;
+            order.IsWayBlocked = false;
             ManualOrders[character] = order;
         }
 
@@ -290,7 +293,7 @@ namespace Pit.Sim.AI
         /// </summary>
         public void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
         {
-            if (Approach(character, target, ReachOf(character, ref basicAttack), mayWalk) && CanUse(character, ref basicAttack, default))
+            if (Approach(character, target, ReachOf(character, ref basicAttack, 1), mayWalk) && CanUse(character, ref basicAttack, default))
             {
                 Act(character, basicAttack.Id, target);
             }
@@ -299,7 +302,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Stands when the reach covers the target, and then answers true; otherwise walks into range, and for a shot in range
         /// with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false
-        /// (IsWalkHeld).
+        /// (IsWalkHeld). The caller rules out SkillReach.IsTooClose first: a target nearer than the minimum is not covered, so
+        /// the character would walk nearer still.
         /// </summary>
         public bool Approach(Entity character, Entity target, in SkillReach reach, bool mayWalk)
         {

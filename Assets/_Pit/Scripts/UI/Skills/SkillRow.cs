@@ -16,8 +16,10 @@ namespace Pit.UI.Skills
         public readonly ContentId Skill;
         public readonly bool IsPassive;
         public readonly bool IsKnown;
-        /// <summary>What <see cref="SkillUseCheck"/> says of a known skill; Blocked for one not known.</summary>
+        /// <summary>What the character lacks for a known skill (<see cref="SkillUseCheck"/>), a stun not in it; Blocked for one not known.</summary>
         public readonly SkillAvailability Availability;
+        /// <summary>The character's stun keeps a known skill from being used.</summary>
+        public readonly bool IsStunned;
         /// <summary>Not known yet, and the class can learn it: the needs below are what learning it takes.</summary>
         public readonly bool IsLearnable;
         /// <summary>The character's level the needs ask for.</summary>
@@ -48,12 +50,13 @@ namespace Pit.UI.Skills
 
         /// <summary>A known skill at its level; below its maximum, with what raising it to the next level takes.</summary>
         /// <param name="next">The next level's needs; read only below the maximum.</param>
-        public SkillRow(ContentId skill, bool isPassive, SkillAvailability availability, int skillLevel, int maxLevel, in SkillNeedsBlob next, int level, long gold, int bookCount, int stashCount) : this()
+        public SkillRow(ContentId skill, bool isPassive, SkillAvailability availability, bool isStunned, int skillLevel, int maxLevel, in SkillNeedsBlob next, int level, long gold, int bookCount, int stashCount) : this()
         {
             Skill = skill;
             IsPassive = isPassive;
             IsKnown = true;
             Availability = availability;
+            IsStunned = isStunned;
             SkillLevel = skillLevel;
             MaxLevel = maxLevel;
             IsRaisable = skillLevel < maxLevel;
@@ -87,7 +90,7 @@ namespace Pit.UI.Skills
         }
 
         /// <summary>Known, and nothing stops its use now: false dims its icon. A passive one then gives what it gives.</summary>
-        public bool CanBeUsed => Availability == SkillAvailability.Usable;
+        public bool CanBeUsed => !IsStunned && Availability == SkillAvailability.Usable;
 
         public bool HasBook => Book.IsNone || BookCount > 0 || StashCount > 0;
 
@@ -103,6 +106,7 @@ namespace Pit.UI.Skills
                 && IsPassive == other.IsPassive
                 && IsKnown == other.IsKnown
                 && Availability == other.Availability
+                && IsStunned == other.IsStunned
                 && IsLearnable == other.IsLearnable
                 && Level == other.Level
                 && Gold == other.Gold

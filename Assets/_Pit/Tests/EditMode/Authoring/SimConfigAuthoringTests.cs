@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
@@ -315,6 +316,74 @@ namespace Pit.Tests.Authoring
 
             _authoring.StuckDistance = 0.12f;
             Assert.That(_authoring.CreateMovementRules().StuckDistance, Is.EqualTo(0.12f));
+        }
+
+        [Test]
+        public void CreateMovementRules_CopiesPushSpeed()
+        {
+            _authoring.PushSpeed = 6f;
+
+            Assert.That(_authoring.CreateMovementRules().PushSpeed, Is.EqualTo(6f));
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void CreateMovementRules_PushSpeedNotAboveZero_Throws(float speed)
+        {
+            _authoring.PushSpeed = speed;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException.With.Message.Contains("PushSpeed"));
+        }
+
+        /// <summary>A sensor query finds a body the last physics step moved by at most SensorMargin: a pushed one too.</summary>
+        [Test]
+        public void ShippedPushSpeed_WithinSensorMargin()
+        {
+            using var subscene = new SimulationSubscene();
+            var shipped = subscene.Find<SimConfigAuthoring>();
+
+            var rules = shipped.CreateMovementRules();
+
+            Assert.That(rules.PushSpeed / shipped.TicksPerSecond, Is.LessThanOrEqualTo(rules.SensorMargin));
+        }
+
+        [Test]
+        public void CreateMovementRules_CopiesChargeStopDistance()
+        {
+            _authoring.ChargeStopDistance = 0.5f;
+
+            Assert.That(_authoring.CreateMovementRules().ChargeStopDistance, Is.EqualTo(0.5f));
+        }
+
+        /// <summary>The target steps on after the runner aimed: a walker's 0.25 a tick may never keep it out of the blow's reach.</summary>
+        [TestCase(0f)]
+        [TestCase(0.25f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void CreateMovementRules_ChargeStopDistanceWithinAStep_Throws(float distance)
+        {
+            _authoring.ChargeStopDistance = distance;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException.With.Message.Contains("ChargeStopDistance"));
+        }
+
+        /// <summary>The same for the fastest of all, a charging unit.</summary>
+        [Test]
+        public void ShippedChargeSpeed_WithinSensorMargin()
+        {
+            using var subscene = new SimulationSubscene();
+            var shipped = subscene.Find<SimConfigAuthoring>();
+
+            var rules = shipped.CreateMovementRules();
+            var charges = subscene.Catalog.Assets.OfType<SkillAsset>().Where(skill => skill.ChargeSpeed > 0f).ToArray();
+
+            Assert.That(charges, Is.Not.Empty);
+            foreach (var charge in charges)
+            {
+                Assert.That(charge.ChargeSpeed / shipped.TicksPerSecond, Is.LessThanOrEqualTo(rules.SensorMargin), charge.name);
+            }
         }
 
         [Test]

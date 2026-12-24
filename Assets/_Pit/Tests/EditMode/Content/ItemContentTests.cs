@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -451,7 +452,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave and double_strike need a sword or an axe,
+        /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the archer's and the mage's shots and the resurrection
         /// (Resurrection_ShippedValues).
         /// </summary>
@@ -461,7 +462,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
-            var blades = new[] { new ContentId("whirlwind"), new ContentId("blade_storm"), new ContentId("cleave"), new ContentId("double_strike") };
+            var blades = new[] { new ContentId("whirlwind"), new ContentId("blade_storm"), new ContentId("cleave"), new ContentId("double_strike"), new ContentId("charge") };
             var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
 
             foreach (var id in blades)
@@ -475,7 +476,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("heal") || skill.Id == new ContentId("resurrection")), $"skill {i} bound: these, the shots (ArcherContent, MageContent) and the healer's skills (HealerContent; the scroll of its resurrection needs nothing)");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("heal") || skill.Id == new ContentId("resurrection") || skill.Id == new ContentId("force_wave")), $"skill {i} bound: these, the shots (ArcherContent, MageContent), the mage's force wave and the healer's skills (HealerContent; the scroll of its resurrection needs nothing)");
             }
         }
 
@@ -530,7 +531,7 @@ namespace Pit.Tests.Content
             ref var spark = ref content.Skills[sparkIndex];
             ref var bite = ref content.Skills[content.FindSkill(new ContentId("bite"))];
             Assert.That((spark.Target, spark.Kind, spark.AtLevel(1).DamagePercent, spark.AtLevel(1).MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
-            Assert.That((spark.Range, spark.ImpactTicks), Is.EqualTo((bite.Range, bite.ImpactTicks)), "reach and timing as bite's");
+            Assert.That((spark.AtLevel(1).Range, spark.ImpactTicks), Is.EqualTo((bite.AtLevel(1).Range, bite.ImpactTicks)), "reach and timing as bite's");
             Assert.That(spark.AtLevel(1).CooldownTicks, Is.GreaterThan(bite.AtLevel(1).CooldownTicks), "a cooldown longer than bite's");
 
             ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
@@ -567,7 +568,7 @@ namespace Pit.Tests.Content
             Assert.That(shotIndex, Is.GreaterThanOrEqualTo(0), "bow_shot ships");
             ref var shot = ref content.Skills[shotIndex];
             ref var slash = ref content.Skills[content.FindSkill(new ContentId("slash"))];
-            Assert.That((shot.IsBasicAttack, shot.IsShot, shot.Target, shot.Kind, shot.Range), Is.EqualTo((true, true, SkillTarget.Enemy, SkillKind.Physical, 6f)));
+            Assert.That((shot.IsBasicAttack, shot.IsShot, shot.Target, shot.Kind, shot.AtLevel(1).Range), Is.EqualTo((true, true, SkillTarget.Enemy, SkillKind.Physical, 6f)));
             Assert.That((shot.EffectId.IsNone, shot.AtLevel(1).MagicDamagePercent), Is.EqualTo((true, 0)), "a plain physical arrow");
             Assert.That(shot.AtLevel(1).DamagePercent, Is.GreaterThan(slash.AtLevel(1).DamagePercent));
             Assert.That(shot.AtLevel(1).CooldownTicks, Is.GreaterThan(slash.AtLevel(1).CooldownTicks));
@@ -672,7 +673,7 @@ namespace Pit.Tests.Content
             Assert.That((scroll.Kind, scroll.MaxStack, scroll.Price, scroll.IsSellable), Is.EqualTo((ItemKind.Consumable, 20, 200, true)));
             Assert.That((scroll.UseSkillId, scroll.UseTrigger), Is.EqualTo((new ContentId("read_resurrection"), ConsumableTrigger.FallenMember)));
             ref var read = ref content.Skills[content.FindSkill(scroll.UseSkillId)];
-            Assert.That((read.Target, read.Range, read.ImpactTicks), Is.EqualTo((SkillTarget.FallenAlly, 2f, 0)));
+            Assert.That((read.Target, read.AtLevel(1).Range, read.ImpactTicks), Is.EqualTo((SkillTarget.FallenAlly, 2f, 0)));
             Assert.That((read.AtLevel(1).RevivePercent, read.AtLevel(1).CooldownTicks, read.AtLevel(1).ManaCost), Is.EqualTo((30, 600, 0)));
             Assert.That((read.MaxLevel, read.Weapons, read.Armors), Is.EqualTo((1, WeaponType.None, ArmorType.None)), "one strength, for any class");
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(scroll.Id), Is.True, "the general store sells it");
@@ -736,7 +737,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind,
-        /// Toughness, the two stances, Blade storm, Cleave, Double strike and Taunt 3, its other skills one; each level's needs
+        /// Toughness, the two stances, Blade storm, Cleave, Double strike, Taunt and Charge 3, its other skills one; each level's needs
         /// never go down from the previous level's (the character's level and the gold), its values never weaken, and the
         /// cooldown stays level 1's (Yura: the same on every level for now) but for Taunt, whose levels only shorten it (M7).
         /// </summary>
@@ -746,7 +747,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3), ("taunt", 3) };
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3), ("taunt", 3), ("charge", 3) };
             foreach (var (key, levels) in expected)
             {
                 ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -870,7 +871,7 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("taunt"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "taunt ships");
             ref var taunt = ref content.Skills[index];
-            Assert.That((taunt.Target, taunt.Range, taunt.MaxTargets, taunt.Kind, taunt.ImpactTicks, taunt.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 4f, 0, SkillKind.Physical, 4, 1)));
+            Assert.That((taunt.Target, taunt.AtLevel(1).Range, taunt.MaxTargets, taunt.Kind, taunt.ImpactTicks, taunt.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 4f, 0, SkillKind.Physical, 4, 1)));
             Assert.That((taunt.Weapons, taunt.EffectId, taunt.EffectChancePermille, taunt.MaxLevel), Is.EqualTo((WeaponType.None, new ContentId("taunted"), 1000, 3)));
             for (int level = 1; level <= 3; level++)
             {
@@ -897,13 +898,40 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("resurrection"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "resurrection ships");
             ref var skill = ref content.Skills[index];
-            Assert.That((skill.Target, skill.Range, skill.Kind, skill.ImpactTicks, skill.Weapons, skill.MaxLevel), Is.EqualTo((SkillTarget.FallenAlly, 5f, SkillKind.Magic, 20, WeaponType.Wand, 3)));
+            Assert.That((skill.Target, skill.AtLevel(1).Range, skill.Kind, skill.ImpactTicks, skill.Weapons, skill.MaxLevel), Is.EqualTo((SkillTarget.FallenAlly, 5f, SkillKind.Magic, 20, WeaponType.Wand, 3)));
             for (int level = 1; level <= 3; level++)
             {
                 Assert.That((skill.AtLevel(level).CooldownTicks, skill.AtLevel(level).ManaCost, skill.AtLevel(level).RevivePercent), Is.EqualTo((600, 40, 15 + 15 * level)), $"level {level}");
             }
 
             Assert.That((NeedsOf(skill.AtLevel(2).Needs), NeedsOf(skill.AtLevel(3).Needs)), Is.EqualTo(((5, 800, true), (8, 2000, true))));
+        }
+
+        /// <summary>
+        /// The rat king's tail strike (Yura, 2026-12-24, Plan 06 M8): one target, half of its physical attack, a sure stun of 1.5
+        /// seconds, every 8. It comes first in its skills, and the king is the one enemy no stun lands on.
+        /// </summary>
+        [Test]
+        public void RatKing_TailStrike_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindSkill(new ContentId("tail_strike"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "tail_strike ships");
+            ref var strike = ref content.Skills[index];
+            Assert.That((strike.Target, strike.AtLevel(1).Range, strike.Kind, strike.ImpactTicks, strike.HitCount), Is.EqualTo((SkillTarget.Enemy, 0.5f, SkillKind.Physical, 5, 1)));
+            Assert.That((strike.AtLevel(1).DamagePercent, strike.AtLevel(1).MagicDamagePercent, strike.AtLevel(1).CooldownTicks), Is.EqualTo((50, 0, 80)));
+            Assert.That((strike.EffectId, strike.EffectChancePermille), Is.EqualTo((new ContentId("stunned"), 1000)));
+
+            ref var stunned = ref content.Effects[content.FindEffect(strike.EffectId)];
+            Assert.That((stunned.IsDebuff, stunned.IsStun, stunned.IsTaunt, stunned.DurationTicks, stunned.DamagePerHit, stunned.Modifiers.Length), Is.EqualTo((true, true, false, 15, 0, 0)));
+
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+            Assert.That(king.SkillIds[0], Is.EqualTo(strike.Id), "first of its skills");
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id), content.Enemies[i].Key.ToString());
+            }
         }
 
         /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>
@@ -939,7 +967,7 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("blade_storm"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "blade_storm ships");
             ref var storm = ref content.Skills[index];
-            Assert.That((storm.Target, storm.Range, storm.MaxTargets, storm.Kind, storm.ImpactTicks), Is.EqualTo((SkillTarget.EnemiesAround, 1f, 0, SkillKind.Physical, 4)));
+            Assert.That((storm.Target, storm.AtLevel(1).Range, storm.MaxTargets, storm.Kind, storm.ImpactTicks), Is.EqualTo((SkillTarget.EnemiesAround, 1f, 0, SkillKind.Physical, 4)));
             Assert.That((storm.HitCount, storm.HitIntervalTicks), Is.EqualTo((1, 3)), "one hit; the interval waits for an upgrade");
             Assert.That(storm.Weapons, Is.EqualTo(content.Skills[content.FindSkill(new ContentId("whirlwind"))].Weapons));
             Assert.That(storm.MaxLevel, Is.EqualTo(3));
@@ -969,7 +997,7 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("cleave"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "cleave ships");
             ref var cleave = ref content.Skills[index];
-            Assert.That((cleave.Target, cleave.Range, cleave.ConeAngle, cleave.MaxTargets, cleave.Kind, cleave.ImpactTicks), Is.EqualTo((SkillTarget.EnemiesInCone, 2f, 90, 0, SkillKind.Physical, 5)));
+            Assert.That((cleave.Target, cleave.AtLevel(1).Range, cleave.ConeAngle, cleave.MaxTargets, cleave.Kind, cleave.ImpactTicks), Is.EqualTo((SkillTarget.EnemiesInCone, 2f, 90, 0, SkillKind.Physical, 5)));
             Assert.That(cleave.Weapons, Is.EqualTo(content.Skills[content.FindSkill(new ContentId("whirlwind"))].Weapons));
             Assert.That(cleave.MaxLevel, Is.EqualTo(3));
             Assert.That((cleave.AtLevel(1).DamagePercent, cleave.AtLevel(2).DamagePercent, cleave.AtLevel(3).DamagePercent), Is.EqualTo((100, 115, 130)));
@@ -998,7 +1026,7 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("double_strike"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "double_strike ships");
             ref var strike = ref content.Skills[index];
-            Assert.That((strike.Target, strike.Range, strike.Kind, strike.ImpactTicks), Is.EqualTo((SkillTarget.Enemy, 0.5f, SkillKind.Physical, 4)));
+            Assert.That((strike.Target, strike.AtLevel(1).Range, strike.Kind, strike.ImpactTicks), Is.EqualTo((SkillTarget.Enemy, 0.5f, SkillKind.Physical, 4)));
             Assert.That((strike.HitCount, strike.HitIntervalTicks), Is.EqualTo((2, 3)));
             Assert.That(strike.Weapons, Is.EqualTo(content.Skills[content.FindSkill(new ContentId("whirlwind"))].Weapons));
             Assert.That(strike.MaxLevel, Is.EqualTo(3));
@@ -1013,6 +1041,37 @@ namespace Pit.Tests.Content
             Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((4, 600, true)));
             Assert.That(NeedsOf(strike.AtLevel(2).Needs), Is.EqualTo((7, 800, true)));
             Assert.That(NeedsOf(strike.AtLevel(3).Needs), Is.EqualTo((10, 1600, true)));
+        }
+
+        /// <summary>
+        /// Charge (Yura, 2026-12-24, Plan 06 M8; the numbers placeholders): from 2 to 6 tiles away it runs at one enemy and stuns
+        /// it with a full blow, with Whirlwind's weapons, learned for gold; each level only reaches a tile farther.
+        /// </summary>
+        [Test]
+        public void Warrior_LearnsCharge()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            int index = content.FindSkill(new ContentId("charge"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "charge ships");
+            ref var charge = ref content.Skills[index];
+            Assert.That((charge.Target, charge.MinRange, charge.ChargeSpeed, charge.Kind, charge.ImpactTicks, charge.HitCount), Is.EqualTo((SkillTarget.Enemy, 2f, 10f, SkillKind.Physical, 2, 1)));
+            Assert.That((charge.EffectId, charge.EffectChancePermille), Is.EqualTo((new ContentId("stunned"), 1000)));
+            Assert.That(charge.Weapons, Is.EqualTo(content.Skills[content.FindSkill(new ContentId("whirlwind"))].Weapons));
+            Assert.That(charge.MaxLevel, Is.EqualTo(3));
+            Assert.That((charge.AtLevel(1).Range, charge.AtLevel(2).Range, charge.AtLevel(3).Range), Is.EqualTo((6f, 7f, 8f)));
+            for (int level = 1; level <= 3; level++)
+            {
+                ref var values = ref charge.AtLevel(level);
+                Assert.That((values.DamagePercent, values.EffectPowerPercent, values.ManaCost, values.CooldownTicks), Is.EqualTo((100, 100, 10, 120)), $"level {level}");
+            }
+
+            int learnable = warrior.FindLearnable(charge.Id);
+            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the warrior learns it");
+            Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((4, 800, true)));
+            Assert.That((NeedsOf(charge.AtLevel(2).Needs), NeedsOf(charge.AtLevel(3).Needs)), Is.EqualTo(((7, 1000, true), (10, 2000, true))));
+            Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "charge").Category, Is.EqualTo(SkillCategory.Physical));
         }
 
         /// <summary>
@@ -1050,7 +1109,7 @@ namespace Pit.Tests.Content
             foreach (var (key, weapon, kind, percents) in shots)
             {
                 ref var shot = ref content.Skills[content.FindSkill(new ContentId(key))];
-                Assert.That((shot.IsShot, shot.Target, shot.Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, 6f, 12f, 4)), key);
+                Assert.That((shot.IsShot, shot.Target, shot.AtLevel(1).Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, 6f, 12f, 4)), key);
                 Assert.That((shot.Kind, shot.Weapons, shot.Armors, shot.EffectId.IsNone, shot.MaxLevel), Is.EqualTo((kind, weapon, ArmorType.None, true, 3)), key);
                 for (int level = 1; level <= 3; level++)
                 {
@@ -1096,7 +1155,7 @@ namespace Pit.Tests.Content
             Assert.That(mage.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(mage.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_staff"), new ContentId("cloth_armor") }));
             Assert.That(mage.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("fireball"), new ContentId("spark") }));
-            Assert.That(mage.Learnable.Length, Is.Zero);
+            Assert.That(mage.Learnable.Length, Is.EqualTo(1), "force_wave");
 
             var shots = new (string Key, float Range, float Speed, float Area, int Impact, int Mana, int Cooldown, int[] Percents, (int Level, int Gold)[] Needs)[]
             {
@@ -1107,7 +1166,7 @@ namespace Pit.Tests.Content
             {
                 string key = expected.Key;
                 ref var shot = ref content.Skills[content.FindSkill(new ContentId(key))];
-                Assert.That((shot.IsShot, shot.Target, shot.Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, expected.Range, expected.Speed, expected.Impact)), key);
+                Assert.That((shot.IsShot, shot.Target, shot.AtLevel(1).Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, expected.Range, expected.Speed, expected.Impact)), key);
                 Assert.That((shot.AreaRadius, shot.MaxTargets, shot.HitCount), Is.EqualTo((expected.Area, 0, 1)), key);
                 Assert.That((shot.Kind, shot.Weapons, shot.Armors, shot.EffectId.IsNone, shot.MaxLevel), Is.EqualTo((SkillKind.Magic, WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff, ArmorType.None, true, 3)), key);
                 for (int level = 1; level <= 3; level++)
@@ -1129,6 +1188,33 @@ namespace Pit.Tests.Content
             Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
             Assert.That(staff.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicAttack, 4, 0) }));
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>
+        /// The force wave (Yura, 2026-12-24, Plan 06 M8): every enemy within 2 tiles is thrown back by 2.5, without damage, with a
+        /// staff of either kind; each level only shortens its cooldown: 12, 10, 8 s.
+        /// </summary>
+        [Test]
+        public void Mage_LearnsForceWave()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var mage = ref content.Classes[content.FindClass(new ContentId("elemental_mage"))];
+            int index = content.FindSkill(new ContentId("force_wave"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "force_wave ships");
+            ref var wave = ref content.Skills[index];
+            Assert.That((wave.Target, wave.AtLevel(1).Range, wave.PushDistance, wave.MaxTargets, wave.Kind, wave.ImpactTicks, wave.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 2f, 2.5f, 0, SkillKind.Magic, 4, 1)));
+            Assert.That((wave.Weapons, wave.EffectId.IsNone, wave.MaxLevel), Is.EqualTo((WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff, true, 3)));
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.That((wave.AtLevel(level).Damages, wave.AtLevel(level).ManaCost, wave.AtLevel(level).CooldownTicks), Is.EqualTo((false, 15, 140 - 20 * level)), $"level {level}");
+            }
+
+            Assert.That((NeedsOf(wave.AtLevel(2).Needs), NeedsOf(wave.AtLevel(3).Needs)), Is.EqualTo(((6, 800, true), (9, 1600, true))));
+            int learnable = mage.FindLearnable(wave.Id);
+            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the mage learns it");
+            Assert.That(NeedsOf(mage.Learnable[learnable].Needs), Is.EqualTo((3, 500, true)));
+            Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "force_wave").Category, Is.EqualTo(SkillCategory.Magic));
         }
 
         /// <summary>
@@ -1161,9 +1247,9 @@ namespace Pit.Tests.Content
             }
 
             ref var heal = ref content.Skills[content.FindSkill(new ContentId("heal"))];
-            Assert.That((heal.Target, heal.Range, heal.Kind, heal.ImpactTicks, heal.MaxLevel, heal.EffectId.IsNone), Is.EqualTo((SkillTarget.Ally, 5f, SkillKind.Magic, 8, 3, true)));
+            Assert.That((heal.Target, heal.AtLevel(1).Range, heal.Kind, heal.ImpactTicks, heal.MaxLevel, heal.EffectId.IsNone), Is.EqualTo((SkillTarget.Ally, 5f, SkillKind.Magic, 8, 3, true)));
             ref var bolt = ref content.Skills[content.FindSkill(new ContentId("holy_bolt"))];
-            Assert.That((bolt.Target, bolt.Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 3, 3, true)));
+            Assert.That((bolt.Target, bolt.AtLevel(1).Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 3, 3, true)));
             Assert.That((bolt.ProjectileSpeed, bolt.AreaRadius, bolt.HitCount), Is.EqualTo((10f, 0f, 1)));
             for (int level = 1; level <= 3; level++)
             {

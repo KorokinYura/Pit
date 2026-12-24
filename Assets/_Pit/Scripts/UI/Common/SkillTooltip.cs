@@ -56,7 +56,7 @@ namespace Pit.UI.Common
             AddLine(_facts.Skill(skill, level, availability == SkillAvailability.LacksMana, user.ShotRange, bonus));
             AddLine(isWaitingForMana ? _facts.AsleepToggle : string.Empty);
             AddLine(_facts.Requirements(skill, user.Gear));
-            AddLine(_facts.NextLevel(skill, level, bonus));
+            AddLine(_facts.NextLevel(skill, level, bonus, user.ShotRange));
             AddLine(nextNeeds);
             _tooltip.Show(hovered, over, user.NameOf(skill, _assets), _body);
         }

@@ -5,8 +5,10 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
 using Pit.Sim.Combat;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -25,17 +27,19 @@ namespace Pit.Presentation.Units
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
     /// its target), a shadow at its feet and, when <see cref="GameSettings.HealthBars"/> or
     /// <see cref="FieldDetails.IsShown"/> asks for it, a health bar, and the sign of an effect it holds
-    /// (<see cref="UnitMarks"/>). A unit gets a view when it appears and loses it
-    /// when it leaves the query (dead, destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>,
-    /// so a reused entity index is a new view. A unit whose death a frame sees keeps its view as a corpse
-    /// (<see cref="Corpses"/>); a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their
-    /// own.
+    /// (<see cref="UnitMarks"/>). A stunned unit's body stands still, and so does that of one a knockback carries
+    /// (<see cref="UnitAnimator.Freeze"/>); a charging one faces its target and runs (<see cref="UnitAnimator.Charge"/>).
+    /// A unit gets a view when it appears and loses it when it leaves the query (dead, destroyed, moved away, or the watched
+    /// location changed); views are keyed by <see cref="Entity"/>, so a reused entity index is a new view. A unit whose death a
+    /// frame sees keeps its view as a corpse (<see cref="Corpses"/>); a character that leaves a body is drawn by
+    /// <see cref="Bodies"/> instead, in views of their own.
     /// A character is drawn with its appearance (body, skin tone, hair, beard) and its equipment over its body
     /// (<see cref="UnitStyler"/>), re-read only for a view just taken or when its chunk's equipment or appearance may have
     /// changed since the last sync, or when the helmet setting changed (<see cref="UnitStyler.ShowsHelmets"/>).
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
     /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer, its ActiveEffect
-    /// buffer and its Swing read from the same chunks) and, at a swing's start, the target's position, a dead member's body's.
+    /// buffer, its Swing and whether it is Stunned read from the same chunks, its Push and Charge too while anyone has one) and,
+    /// at a swing's start and in each tick of a charge, the target's position, a dead member's body's.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -48,12 +52,16 @@ namespace Pit.Presentation.Units
         private readonly UnitLooks _looks;
         private readonly UnitAnimator _animator;
         private readonly UnitMarks _marks;
+        private readonly ContentAssetIndex _assets;
         private readonly Corpses _corpses;
         private readonly Bodies _bodies;
         private readonly PresentationConfig _config;
         private readonly GameSettings _settings;
         private readonly FieldDetails _details;
         private readonly EntityQuery _query;
+        // Whether anyone, in any location, is pushed or charges.
+        private readonly EntityQuery _pushedQuery;
+        private readonly EntityQuery _chargingQuery;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.UnitViews.Sync");
@@ -62,7 +70,7 @@ namespace Pit.Presentation.Units
         // The helmet setting the characters were styled under.
         private bool _showsHelmets;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, UnitMarks marks, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, UnitMarks marks, ContentAssetIndex assets, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -73,6 +81,7 @@ namespace Pit.Presentation.Units
             _looks = looks;
             _animator = animator;
             _marks = marks;
+            _assets = assets;
             _corpses = corpses;
             _bodies = bodies;
             _config = config;
@@ -92,6 +101,8 @@ namespace Pit.Presentation.Units
                 },
                 None = new[] { ComponentType.ReadOnly<Dead>() },
             });
+            _pushedQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Push>());
+            _chargingQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Charge>());
             _views = new EntityViewSet<UnitView>(_query, _factory.Create, destroyer, _factory.ResetReaction);
         }
 
@@ -215,6 +226,9 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<EquipmentSlot>();
             _entityManager.CompleteDependencyBeforeRO<Appearance>();
             _entityManager.CompleteDependencyBeforeRO<ActiveEffect>();
+            _entityManager.CompleteDependencyBeforeRO<Stunned>();
+            _entityManager.CompleteDependencyBeforeRO<Push>();
+            _entityManager.CompleteDependencyBeforeRO<Charge>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -228,6 +242,12 @@ namespace Pit.Presentation.Units
             var equipmentHandle = _entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             var appearanceHandle = _entityManager.GetComponentTypeHandle<Appearance>(true);
             var effectHandle = _entityManager.GetBufferTypeHandle<ActiveEffect>(true);
+            var stunnedHandle = _entityManager.GetComponentTypeHandle<Stunned>(true);
+            var pushHandle = _entityManager.GetComponentTypeHandle<Push>(true);
+            var chargeHandle = _entityManager.GetComponentTypeHandle<Charge>(true);
+            // Asked once per frame: in most of them nobody is, and no unit is asked.
+            bool isAnyPushed = !_pushedQuery.IsEmpty;
+            bool isAnyCharging = !_chargingQuery.IsEmpty;
             uint lastSyncVersion = _lastSyncVersion;
             _lastSyncVersion = _entityManager.GlobalSystemVersion;
             bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
@@ -262,6 +282,8 @@ namespace Pit.Presentation.Units
                 var appearances = hasAppearance ? chunk.GetNativeArray(ref appearanceHandle) : default;
                 bool hasEffects = chunk.Has(ref effectHandle);
                 var effects = hasEffects ? chunk.GetBufferAccessorRO(ref effectHandle) : default;
+                bool hasCharge = isAnyCharging && chunk.Has(ref chargeHandle);
+                var charges = hasCharge ? chunk.GetNativeArray(ref chargeHandle) : default;
                 bool isLookChanged = isEquipmentChanged || isAppearanceChanged || (isCharacter && isHelmetSwitched);
                 for (int i = 0; i < chunk.Count; i++)
                 {
@@ -294,19 +316,47 @@ namespace Pit.Presentation.Units
                         }
                     }
 
+                    // Changes only in ticks, as the swing; false also in a chunk without Stunned.
+                    bool isStunned = isTick && chunk.IsComponentEnabled(ref stunnedHandle, i);
+                    bool isPushed = isTick && isAnyPushed && chunk.IsComponentEnabled(ref pushHandle, i);
+                    // One broken off runs no more.
+                    bool isCharging = isTick && hasCharge && chunk.IsComponentEnabled(ref chargeHandle, i) && !charges[i].IsCancelled;
                     if (isNew)
                     {
                         Start(view, entity, position, now);
+                        _animator.Freeze(view, isStunned || isPushed, now);
+                        view.IsPushed = isPushed;
                     }
                     else if (isTick)
                     {
-                        if (!isSwinging && view.Clip == UnitClip.Attack && _clock.Tick < view.SwingImpact)
+                        bool isSwingGone = !isSwinging && view.Clip == UnitClip.Attack;
+                        // A push doesn't say when it came, so one first drawn after the blow was due holds the blow's clip.
+                        bool isGoneBeforeImpact = isSwingGone && _clock.Tick < view.SwingImpact;
+                        if ((isGoneBeforeImpact && isPushed) || (isSwingGone && isStunned && hasSwing && hasEffects && IsBroken(swings[i], effects[i])))
                         {
-                            // Gone before its impact: a move order cancelled it.
+                            _animator.Break(view, now);
+                        }
+                        else if (isGoneBeforeImpact)
+                        {
+                            // A move order cancelled it.
                             _animator.Cancel(view, now);
                         }
 
-                        Follow(view, position, now, axes);
+                        // The step of the tick a push is over in is still its own, unless the unit already does something else.
+                        bool isLastPushed = view.IsPushed && !isSwinging && !isCharging;
+                        // Before the move, which a frozen unit's clip ignores.
+                        _animator.Freeze(view, isStunned || isPushed || isLastPushed, now);
+                        view.IsPushed = isPushed;
+                        var step = Follow(view, position, axes);
+                        if (!isCharging)
+                        {
+                            _animator.Move(view, step, axes.ScreenTile, now);
+                        }
+                    }
+
+                    if (isCharging)
+                    {
+                        _animator.Charge(view, WayTo(charges[i].Target, position, axes), now);
                     }
 
                     // After the move, so the target's direction wins over the last step's.
@@ -339,10 +389,29 @@ namespace Pit.Presentation.Units
                         _marks.Show(view, hasEffects ? effects[i] : default);
                     }
 
+                    _marks.Play(view, now);
+
                     var group = hasGroup ? groups[i].Group : Entity.Null;
                     _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));
                 }
             }
+        }
+
+        /// <summary>
+        /// Whether the stun that holds the unit ended its last swing before the blow, however many ticks ago: a blow lands before the
+        /// stuns of its tick. A stun applied again after that blow's tick, all of it between two frames, counts by its last time.
+        /// </summary>
+        private bool IsBroken(in Swing last, DynamicBuffer<ActiveEffect> effects)
+        {
+            for (int i = 0; i < effects.Length; i++)
+            {
+                if (_assets.IsStun(effects[i].EffectId))
+                {
+                    return effects[i].AppliedTick < last.ImpactTick;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -360,11 +429,11 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// On a new tick the newest position becomes Current and the old Current becomes Previous, unless the unit jumped
-        /// farther than the snap distance (sent in, respawned), which puts both at the newest position. The drawn move per
-        /// tick between the two then sets the facing and the clip (<see cref="UnitAnimator.Move"/>). Measured across
+        /// farther than the snap distance (sent in, respawned), which puts both at the newest position. Returns the drawn move
+        /// per tick between the two, by which the unit walks and turns (<see cref="UnitAnimator.Move"/>). Measured across
         /// ticks, not frames, so the interpolation within a tick never flickers walk and idle.
         /// </summary>
-        private void Follow(UnitView view, float2 position, float now, ViewAxes axes)
+        private Vector2 Follow(UnitView view, float2 position, in ViewAxes axes)
         {
             uint tick = _clock.Tick;
             uint ticks = math.max(tick - view.Tick, 1u);
@@ -372,7 +441,7 @@ namespace Pit.Presentation.Units
             view.Previous = isJump ? position : view.Current;
             view.Current = position;
             view.Tick = tick;
-            _animator.Move(view, axes.ToView((view.Current - view.Previous) / ticks), axes.ScreenTile, now);
+            return axes.ToView((view.Current - view.Previous) / ticks);
         }
 
         /// <summary>
@@ -383,22 +452,24 @@ namespace Pit.Presentation.Units
         /// </summary>
         private void StartAttack(UnitView view, in Swing swing, float2 position, float now, ViewAxes axes)
         {
-            var toTarget = Vector2.zero;
-            var target = PlacedAs(swing.Target);
-            if (!swing.Direction.Equals(float2.zero))
-            {
-                toTarget = axes.ToView(swing.Direction);
-            }
-            else if (_entityManager.Exists(target) && _entityManager.HasComponent<LocalTransform>(target))
-            {
-                // Local to the watched location: the simulation starts swings only on targets in the attacker's location.
-                var targetPosition = _entityManager.GetComponentData<LocalTransform>(target).Position.xy - _watched.Origin;
-                toTarget = axes.ToView(targetPosition - position);
-            }
-
+            var toTarget = swing.Direction.Equals(float2.zero) ? WayTo(swing.Target, position, axes) : axes.ToView(swing.Direction);
             float secondsToImpact = _clock.SecondsOf(swing.ImpactTick - swing.StartTick);
             float elapsed = _clock.SecondsOf(_clock.Tick - swing.StartTick);
             _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now);
+        }
+
+        /// <summary>The screen move from a unit's newest position to its target's, a fallen character's body's; zero for a target that is gone.</summary>
+        private Vector2 WayTo(Entity target, float2 position, in ViewAxes axes)
+        {
+            var placed = PlacedAs(target);
+            if (!_entityManager.Exists(placed) || !_entityManager.HasComponent<LocalTransform>(placed))
+            {
+                return Vector2.zero;
+            }
+
+            // Local to the watched location: the simulation starts swings and charges only on targets in the user's location.
+            var targetPosition = _entityManager.GetComponentData<LocalTransform>(placed).Position.xy - _watched.Origin;
+            return axes.ToView(targetPosition - position);
         }
 
         /// <summary>The entity that stands or lies where the target is: a fallen character's body, else the target itself.</summary>

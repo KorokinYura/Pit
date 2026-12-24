@@ -182,7 +182,7 @@ namespace Pit.Sim.Combat
                 return false;
             }
 
-            var result = _hits.CollectTargets(user, swing.Target, swing.Aim, swing.Direction, swing.ExtraAreaRadius, ref skill, rules, sensor, ref targets);
+            var result = _hits.CollectTargets(user, swing.Target, swing.Aim, swing.Direction, swing.ExtraAreaRadius, ref skill, swing.Level, rules, sensor, ref targets);
             if (skill.IsAreaFromUser)
             {
                 RaiseArea(user, _transforms[user].Position.xy, swing.Direction, skill.Id, ref commands);

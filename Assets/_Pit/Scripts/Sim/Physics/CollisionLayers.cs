@@ -3,8 +3,8 @@ using Unity.Physics;
 namespace Pit.Sim.Physics
 {
     /// <summary>
-    /// Collision layers and filters. Walls and deep water collide with units; units collide with both and with all
-    /// units. A query says what it asks about: what stops feet is <see cref="Blockers"/>, what stops a shot <see cref="Wall"/> alone.
+    /// Collision layers and filters. Walls and deep water collide with units; units collide with both and with all units, but for
+    /// one on its charge, which passes through units.
     /// <c>default(CollisionLayers)</c> is enough to build filters.
     /// </summary>
     public struct CollisionLayers
@@ -15,21 +15,25 @@ namespace Pit.Sim.Physics
         /// <summary>Cells that only deep water blocks.</summary>
         public const uint Water = 1u << 3;
 
-        /// <summary>Everything a unit's body can't pass.</summary>
-        public const uint Blockers = Wall | Water;
+        /// <summary>
+        /// The layers no unit's body passes, on its charge either: what a unit collides with besides units, what a path's segments
+        /// (PathSmoother) and a charge's way (ShotLine.IsWayClear) keep clear of. What stops a shot is <see cref="Wall"/> alone.
+        /// </summary>
+        public const uint StopsBodies = Wall | Water;
 
         private const uint Units = Player | Enemy;
 
-        /// <summary>A static body of one of the <see cref="Blockers"/>' layers: it stops units.</summary>
+        /// <summary>A static body on one of the layers of <see cref="StopsBodies"/>.</summary>
         public CollisionFilter ForStatic(uint layer)
         {
             return new CollisionFilter { BelongsTo = layer, CollidesWith = Units };
         }
 
-        public CollisionFilter ForUnit(TeamKind team)
+        /// <param name="onlyWalls">The body passes through units, and only the layers of <see cref="StopsBodies"/> stop it; queries for its team still find it.</param>
+        public CollisionFilter ForUnit(TeamKind team, bool onlyWalls)
         {
             var layer = team == TeamKind.Players ? Player : Enemy;
-            return new CollisionFilter { BelongsTo = layer, CollidesWith = Blockers | Units };
+            return new CollisionFilter { BelongsTo = layer, CollidesWith = onlyWalls ? StopsBodies : StopsBodies | Units };
         }
 
         /// <summary>The layer of the units a team fights.</summary>

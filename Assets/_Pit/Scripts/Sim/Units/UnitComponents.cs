@@ -83,6 +83,8 @@ namespace Pit.Sim.Units
         public int RemainingTicks;
         /// <summary>The level of the use that applied it.</summary>
         public int Level;
+        /// <summary>The tick it landed in; it is counted down from the next one on.</summary>
+        public uint AppliedTick;
         /// <summary>
         /// A percent of the effect asset's modifiers and damage over time: 100 is the asset's own strength, 0 no strength
         /// at all (zero modifiers and no damage), so an effect made by hand (a test, a tool) sets 100.
@@ -106,7 +108,10 @@ namespace Pit.Sim.Units
         InvalidTarget = 40,
         /// <summary>The intent named an item the user's inventory doesn't hold.</summary>
         NoItem = 50,
-        /// <summary>The unit's previous swing has not landed yet; nothing new starts.</summary>
+        /// <summary>
+        /// The unit's previous swing has not landed yet, it is on its charge, or a knockback carries it (BusyUnits); nothing new
+        /// starts.
+        /// </summary>
         Swinging = 60,
         /// <summary>The user holds or wears none of the skill's types (SkillRequirements).</summary>
         RequirementsNotMet = 70,
@@ -119,8 +124,15 @@ namespace Pit.Sim.Units
         NoMana = 90,
         /// <summary>The skill is a toggle: it is switched on and off (SwitchToggleRequest), never used.</summary>
         IsToggle = 100,
-        /// <summary>A shot at a target in range, but a wall, a tree or whatever else is on the wall layer is in the way (ShotLine).</summary>
+        /// <summary>
+        /// A shot or a charge at a target in range, but something is in the way (ShotLine): a wall, a tree or whatever else is on the
+        /// wall layer, for a charge deep water too.
+        /// </summary>
         NoClearLine = 110,
+        /// <summary>The user is stunned (Stunned): it uses nothing until the stun runs out.</summary>
+        Stunned = 120,
+        /// <summary>The target stands nearer than the skill's MinRange (SkillReach.IsTooClose); asked only when a use starts.</summary>
+        TooClose = 130,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

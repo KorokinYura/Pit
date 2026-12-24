@@ -593,6 +593,64 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains($"'{TauntContent.Taunted}'"));
         }
 
+        [Test]
+        public void Build_StunAndControlImmunity_InTheBlob()
+        {
+            var definitions = new StunContent().Add(new TestContent().Create());
+            definitions.Enemies.Find(enemy => enemy.Key == "rat_king").IsControlImmune = true;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            for (int i = 0; i < content.Effects.Length; i++)
+            {
+                bool isStun = content.Effects[i].Id == new ContentId(StunContent.Stunned) || content.Effects[i].Id == new ContentId(StunContent.Dazed);
+                Assert.That(content.Effects[i].IsStun, Is.EqualTo(isStun), $"effect {i}");
+            }
+
+            Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat_king"))].IsControlImmune, Is.True);
+            Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat"))].IsControlImmune, Is.False);
+        }
+
+        [Test]
+        public void Build_StunningBuff_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Effects.Find(effect => effect.Key == "battle_cry_fx").IsStun = true;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'battle_cry_fx'").And.Message.Contains("stun"));
+        }
+
+        /// <summary>A stunned enemy attacks nobody, so a taunt in the same effect would do nothing.</summary>
+        [Test]
+        public void Build_StunningTaunt_Throws()
+        {
+            var definitions = new TauntContent().Add(new TestContent().Create());
+            definitions.Effects.Find(effect => effect.Key == TauntContent.Taunted).IsStun = true;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{TauntContent.Taunted}'").And.Message.Contains("stun"));
+        }
+
+        /// <summary>A stun lands without a roll, so a chance on its skill would be read by nothing.</summary>
+        [Test]
+        public void Build_ChancyStun_Throws()
+        {
+            var definitions = new StunContent().Add(new TestContent().Create());
+            Skill(definitions, StunContent.Bash).EffectChancePermille = 999;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{StunContent.Bash}'").And.Message.Contains($"'{StunContent.Stunned}'"));
+        }
+
+        /// <summary>An enemy's own stats stand as they are on the tick it spawns, before any bound of the final ones.</summary>
+        [TestCase(-1)]
+        [TestCase(101)]
+        public void Build_EnemyResistanceOutOfRange_Throws(int resistance)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Enemies.Find(enemy => enemy.Key == "rat").Stats.Resistance = resistance;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains("Resistance"));
+        }
+
         /// <summary>
         /// An enemy with more ShotRange would shoot from beyond the reach the bake checked, so no skill used on an enemy may
         /// carry it; one that lowers it, or a buff of the user's own side, may.
@@ -750,6 +808,125 @@ namespace Pit.Tests.Content
             ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
             ref var bite = ref content.Value.Skills[content.Value.FindSkill(new ContentId("bite"))];
             Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
+        }
+
+        /// <summary>How far a skill knocks back (Plan 06 M8), one that damages too.</summary>
+        [Test]
+        public void Build_PushDistance_Copied()
+        {
+            using var content = new ContentBlobBuilder().Build(new PushContent().Add(new TestContent().Create()));
+
+            ref var skills = ref content.Value.Skills;
+            Assert.That(skills[content.Value.FindSkill(new ContentId(PushContent.Wave))].PushDistance, Is.EqualTo(PushContent.WaveDistance));
+            Assert.That(skills[content.Value.FindSkill(new ContentId(PushContent.Shove))].PushDistance, Is.EqualTo(PushContent.ShoveDistance));
+            Assert.That(skills[content.Value.FindSkill(new ContentId("slash"))].PushDistance, Is.Zero);
+        }
+
+        /// <summary>A skill with a charge speed is a charge (Plan 06 M8), any other is not.</summary>
+        [Test]
+        public void Build_ChargeSpeed_Copied()
+        {
+            using var content = new ContentBlobBuilder().Build(Charging());
+
+            ref var charge = ref content.Value.Skills[content.Value.FindSkill(new ContentId(ChargeContent.Charge))];
+            ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
+            Assert.That((charge.ChargeSpeed, charge.IsCharge, slash.ChargeSpeed, slash.IsCharge), Is.EqualTo((ChargeContent.Speed, true, 0f, false)));
+        }
+
+        /// <summary>A raise that names no range has level 1's (Plan 06 M8), so content from before the field bakes as it was.</summary>
+        [Test]
+        public void Build_RaiseWithoutRange_KeepsLevelOnes()
+        {
+            var definitions = new TestContent().Create();
+            var whirlwind = Skill(definitions, "whirlwind");
+            (whirlwind.MinRange, whirlwind.Range) = (0.25f, 0.5f);
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 7, Range = 2f, CooldownTicks = 100, DamagePercent = 150 });
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 9, CooldownTicks = 100, DamagePercent = 200 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var baked = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("whirlwind"))];
+            Assert.That((baked.AtLevel(1).Range, baked.AtLevel(2).Range, baked.AtLevel(3).Range), Is.EqualTo((0.5f, 2f, 0.5f)));
+            Assert.That(baked.MinRange, Is.EqualTo(0.25f));
+        }
+
+        /// <summary>
+        /// A raise may change the range alone; level 1's range written out is none, nor is a change the tooltip's tenths don't show,
+        /// nor one on a skill that shows no reach, on oneself or a passive.
+        /// </summary>
+        [Test]
+        public void Build_RaiseRangeOnly_IsAChange()
+        {
+            var farther = new TestContent().Create();
+            Skill(farther, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 2f, CooldownTicks = 100, DamagePercent = 150 });
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(farther).Dispose());
+
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 0.5f, CooldownTicks = 100, DamagePercent = 150 }), "changes nothing"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 0.54f, CooldownTicks = 100, DamagePercent = 150 }), "changes nothing"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 4, Range = 2f, CooldownTicks = 300, HealPercent = 30 }), "changes nothing"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, Range = 2f, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 10 } } }), "changes nothing"),
+            };
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>The checks of a range hold on a raise's too: a number, never negative, and holding a body where it is aimed at a point.</summary>
+        [Test]
+        public void Build_BadRaiseRange_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = -1f, CooldownTicks = 100, DamagePercent = 175 }), "'whirlwind' level 2 has Range"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = float.NaN, CooldownTicks = 100, DamagePercent = 175 }), "'whirlwind' level 2 has Range"),
+                (d =>
+                {
+                    (Skill(d, "whirlwind").AreaRadius, Skill(d, "whirlwind").Range) = (1f, 3f);
+                    Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 0.49f, CooldownTicks = 100, DamagePercent = 175 });
+                }, "'whirlwind' level 2 has Range"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A minimum range is finite, never negative and below the range of every level.</summary>
+        [Test]
+        public void Build_MinRangeNotBelowRange_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => (Skill(d, "whirlwind").MinRange, Skill(d, "whirlwind").Range) = (3f, 3f), "'whirlwind' has Range"),
+                (d => (Skill(d, "whirlwind").MinRange, Skill(d, "whirlwind").Range) = (4f, 3f), "'whirlwind' has Range"),
+                (d =>
+                {
+                    (Skill(d, "whirlwind").MinRange, Skill(d, "whirlwind").Range) = (2f, 3f);
+                    Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 2f, CooldownTicks = 100, DamagePercent = 175 });
+                }, "'whirlwind' level 2 has Range"),
+                (d => Skill(d, "whirlwind").MinRange = -1f, "'whirlwind' has MinRange"),
+                (d => Skill(d, "whirlwind").MinRange = float.NaN, "'whirlwind' has MinRange"),
+                (d => Skill(d, "whirlwind").MinRange = float.PositiveInfinity, "'whirlwind' has MinRange"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
+        /// Only an active skill used on one chosen enemy has a minimum range: nothing of an area, of one's own side or of a place,
+        /// and no basic attack, which an attack order would wait on forever.
+        /// </summary>
+        [Test]
+        public void Build_MinRangeOnArea_Throws()
+        {
+            var definitions = Areas();
+            foreach (string key in new[] { AreaContent.Spin, AreaContent.Blast, AreaContent.Sweep, "battle_cry", "second_wind", "toughness", "slash", "bite" })
+            {
+                var broken = Areas();
+                Skill(broken, key).MinRange = 0.1f;
+                Assert.That(() => new ContentBlobBuilder().Build(broken), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}' has MinRange"), key);
+            }
+
+            (Skill(definitions, "whirlwind").MinRange, Skill(definitions, "whirlwind").IsToggle) = (0.1f, true);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'whirlwind' has MinRange"));
         }
 
         /// <summary>An area hit's fields (Plan 06 M6), and the question every other rule asks: is the skill an attack.</summary>
@@ -1027,6 +1204,74 @@ namespace Pit.Tests.Content
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A push is finite and never negative, and only an active skill used on enemies that is no toggle has one.</summary>
+        [Test]
+        public void Build_BadPushDistance_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "slash").PushDistance = -1f, "'slash' has PushDistance"),
+                (definitions => Skill(definitions, "slash").PushDistance = float.NaN, "'slash' has PushDistance"),
+                (definitions => Skill(definitions, "slash").PushDistance = float.PositiveInfinity, "'slash' has PushDistance"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").PushDistance) = (SkillTarget.Enemy, 1f), "'toughness' has PushDistance"),
+                (definitions => (Skill(definitions, "slash").IsToggle, Skill(definitions, "slash").PushDistance) = (true, 1f), "'slash' has PushDistance"),
+                (definitions => Skill(definitions, "battle_cry").PushDistance = 1f, "'battle_cry' has PushDistance"),
+                (definitions => Skill(definitions, "second_wind").PushDistance = 1f, "'second_wind' has PushDistance"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
+        /// A charge speed is finite and never negative, and only an active skill with one blow at one enemy that is no toggle, no
+        /// shot and nobody's basic attack has one.
+        /// </summary>
+        [Test]
+        public void Build_BadChargeSpeed_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "whirlwind").ChargeSpeed = -1f, "'whirlwind' has ChargeSpeed"),
+                (definitions => Skill(definitions, "whirlwind").ChargeSpeed = float.NaN, "'whirlwind' has ChargeSpeed"),
+                (definitions => Skill(definitions, "whirlwind").ChargeSpeed = float.PositiveInfinity, "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").ChargeSpeed) = (SkillTarget.Enemy, 10f), "'toughness' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").IsToggle, Skill(definitions, "whirlwind").ChargeSpeed) = (true, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").AreaRadius, Skill(definitions, "whirlwind").ChargeSpeed) = (1f, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").ProjectileSpeed, Skill(definitions, "whirlwind").ChargeSpeed) = (12f, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").HitCount, Skill(definitions, "whirlwind").HitIntervalTicks, Skill(definitions, "whirlwind").ChargeSpeed) = (2, 3, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => Skill(definitions, "slash").ChargeSpeed = 10f, "'slash' has ChargeSpeed"),
+                (definitions => Skill(definitions, "battle_cry").ChargeSpeed = 10f, "'battle_cry' has ChargeSpeed"),
+                (definitions => Skill(definitions, "second_wind").ChargeSpeed = 10f, "'second_wind' has ChargeSpeed"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>Only a character has the state of a charge, and a potion's use is instant.</summary>
+        [Test]
+        public void Build_ChargeOfEnemyOrConsumable_Throws()
+        {
+            var enemy = Charging();
+            Rat(enemy).Skills.Add(ChargeContent.Charge);
+            Assert.That(() => new ContentBlobBuilder().Build(enemy), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("a skill of enemy 'rat', so it can't charge"));
+
+            var consumable = Charging();
+            consumable.Items.Find(item => item.Key == "rage_potion").UseSkill = ChargeContent.Charge;
+            Assert.That(() => new ContentBlobBuilder().Build(consumable), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("the use skill of item 'rage_potion', so it can't charge"));
+        }
+
+        /// <summary>A charge strikes once and one enemy, so nothing upgrades it.</summary>
+        [TestCase(1, 0f)]
+        [TestCase(0, 1f)]
+        public void Build_UpgradeOfCharge_Throws(int hits, float area)
+        {
+            var definitions = Charging();
+            Skill(definitions, ChargeContent.Charge).HitIntervalTicks = 3;
+            definitions.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = ChargeContent.Charge, ExtraHits = hits, ExtraAreaRadius = area });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("upgrades 'charge'"));
         }
 
         [Test]
@@ -2487,6 +2732,11 @@ namespace Pit.Tests.Content
         private void AssertItemThrows(ContentDefinitions definitions, string key)
         {
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private ContentDefinitions Charging()
+        {
+            return new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
         }
 
         private ContentDefinitions Areas()

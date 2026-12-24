@@ -103,6 +103,28 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, far), Is.EqualTo(RatHealth), "2.7 from the target's center");
         }
 
+        /// <summary>Learned at level 3 for its gold (Plan 06 M8): it throws everyone within 2 tiles back by 2.5, 0.4 seconds after the order, and hurts nobody.</summary>
+        [Test]
+        public void ForceWave_Learned_PushesAround()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.Teleport(mage, new float2(5.5f, 5.5f));
+            sim.SetLevel(mage, 3);
+            sim.Gold = 500;
+            sim.Learn(mage, MageContent.ForceWave);
+            Assert.That((sim.KnownLevel(mage, MageContent.ForceWave), sim.Gold), Is.EqualTo((1, 0L)));
+            var rats = new[] { sim.SpawnEnemy("rat", Arena, new float2(6.7f, 5.5f)), sim.SpawnEnemy("rat", Arena, new float2(5.5f, 4.3f)) };
+            sim.Tick();
+
+            sim.OrderSkill(mage, MageContent.ForceWave, rats[0]);
+            sim.Tick(10);
+
+            Assert.That(sim.LocalPosition(rats[0]).x, Is.EqualTo(9.2f).Within(0.1f));
+            Assert.That(sim.LocalPosition(rats[1]).y, Is.EqualTo(1.8f).Within(0.1f));
+            Assert.That(rats.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(RatHealth));
+        }
+
         /// <summary>A sword is no staff: the order is refused, nothing flies and no mana is spent.</summary>
         [Test]
         public void Fireball_WithoutStaff_Skipped()

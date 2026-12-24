@@ -7,6 +7,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
@@ -331,8 +332,20 @@ namespace Pit.Tests.Movement
             Assert.That(math.length(PassingVelocity(swinging: true)), Is.GreaterThan(0.5f), "a swinging smaller id stands, so nobody waits for it");
         }
 
-        /// <summary>The velocity of the second hero, heading up past the first, which has a move order and may be swinging.</summary>
-        private float3 PassingVelocity(bool swinging)
+        [Test]
+        public void Yield_IgnoresAStunnedNeighbour()
+        {
+            Assert.That(math.length(PassingVelocity(swinging: false, stunned: true)), Is.GreaterThan(0.5f), "it stands with its move order");
+        }
+
+        [Test]
+        public void Yield_IgnoresAPushedNeighbour()
+        {
+            Assert.That(math.length(PassingVelocity(swinging: false, pushed: true)), Is.GreaterThan(0.5f), "it flies, whatever its move order says");
+        }
+
+        /// <summary>The velocity of the second hero, heading up past the first, which has a move order and may be swinging, stunned or pushed.</summary>
+        private float3 PassingVelocity(bool swinging, bool stunned = false, bool pushed = false)
         {
             using var sim = NewSim();
             var heroes = Party(sim, 2);
@@ -343,6 +356,10 @@ namespace Pit.Tests.Movement
                 sim.EntityManager.SetComponentEnabled<Swing>(heroes[0], true);
             }
 
+            sim.EntityManager.SetComponentEnabled<Stunned>(heroes[0], stunned);
+            // In its last tick: the one processed after it must still see it pushed.
+            sim.EntityManager.SetComponentData(heroes[0], new Push { Velocity = new float2(6f, 0f), EndTick = sim.CurrentTick + 1 });
+            sim.EntityManager.SetComponentEnabled<Push>(heroes[0], pushed);
             sim.OrderMove(heroes[0], new float2(8.5f, 4f));
             sim.OrderMove(heroes[1], new float2(4.5f, 8.5f));
             sim.Tick();

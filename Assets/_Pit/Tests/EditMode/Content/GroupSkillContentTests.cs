@@ -33,7 +33,7 @@ namespace Pit.Tests.Content
                 if (skill.Target == SkillTarget.Group)
                 {
                     groupSkills++;
-                    Assert.That(skill.Range, Is.GreaterThan(0f), $"skill {i} has a radius");
+                    Assert.That(skill.AtLevel(1).Range, Is.GreaterThan(0f), $"skill {i} has a radius");
                 }
             }
 

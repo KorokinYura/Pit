@@ -14,13 +14,16 @@ namespace Pit.Sim.AI
     /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
     /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
+    /// <see cref="Stunned"/> is said for a stunned character's toggles too, by their switch and by a bar change that would switch one
+    /// off (SwitchToggleSystem, SetSkillBarSlotSystem), and by the bottom bar when an aiming ends.
     /// Aiming with the mouse says <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too,
     /// for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
-    /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/>,
-    /// <see cref="NoAllyThere"/> and <see cref="NoWayThere"/> from here too: all but the first and the last, as ShotLine.NotClear, for
-    /// what SkillHits.CollectStartTargets refuses once the target is settled and SkillUsability never returns. A use that names
-    /// nothing for a skill that needs it is refused at the click alone (IsUnaimed), so none ever waits.
+    /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="TooClose"/>,
+    /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/>, <see cref="NoClearWay"/> and <see cref="NoWayThere"/> from here too:
+    /// all but the first and the last, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses once the target is
+    /// settled and SkillUsability never returns. A use that names nothing for a skill that needs it is refused at the click
+    /// alone (IsUnaimed), so none ever waits.
     /// </summary>
     public struct HandUseRefusal
     {
@@ -45,8 +48,18 @@ namespace Pit.Sim.AI
         /// <summary>The same for the living enemy or ally the player named, out of the skill's reach; nobody else is taken instead.</summary>
         public const string OutOfRange = "Out of range.";
 
+        /// <summary>The enemy the player named stands nearer than the skill's MinRange; the character doesn't step back.</summary>
+        public const string TooClose = "Too close.";
+
         /// <summary>The one the player named is out of reach, and no path leads there (ManualOrders).</summary>
         public const string NoWayThere = "No way there.";
+
+        /// <summary>
+        /// A charge at the one the player named finds no way its user's body fits through, and walking clears none: no path, the
+        /// walk ended too close (ManualOrder.IsWayBlocked), or an order that came while the use still waited for a swing or a
+        /// push to end took the walk away (UseWalk.Forbidden). An order during the walk drops the use without a word.
+        /// </summary>
+        public const string NoClearWay = "No clear way.";
 
         /// <summary>Whom the player named for a skill on one enemy is no living enemy here (any more); nobody else is struck instead.</summary>
         public const string NoEnemyThere = "No enemy there.";
@@ -56,6 +69,9 @@ namespace Pit.Sim.AI
         /// taken instead.
         /// </summary>
         public const string NoAllyThere = "Only a living member of the group.";
+
+        /// <summary>The character is stunned: said before the cooldown and all else but <see cref="NoneLeft"/>, which the stun's end wouldn't cure.</summary>
+        public const string Stunned = "Stunned.";
 
         /// <summary>The inventory holds none of the slot's item.</summary>
         public const string NoneLeft = "None left.";
@@ -113,6 +129,10 @@ namespace Pit.Sim.AI
 
                 case SkillUseResult.NoItem:
                     reason = NoneLeft;
+                    return true;
+
+                case SkillUseResult.Stunned:
+                    reason = Stunned;
                     return true;
 
                 case SkillUseResult.OnCooldown:

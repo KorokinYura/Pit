@@ -24,6 +24,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
         private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
         private readonly HashSet<ContentId> _brokenTickClips = new HashSet<ContentId>();
+        private readonly HashSet<ContentId> _brokenMarkClips = new HashSet<ContentId>();
         private readonly HashSet<ContentId> _brokenAreaClips = new HashSet<ContentId>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
@@ -204,6 +205,30 @@ namespace Pit.Presentation
         }
 
         /// <summary>
+        /// The sign that loops over the head of a unit with the effect; null for an effect without one, an unknown id and, with
+        /// one warning per effect, a clip that is only half filled in.
+        /// </summary>
+        public SpriteClip? EffectMarkClip(ContentId id)
+        {
+            if (!_effects.TryGetValue(id, out var effect) || effect.MarkClip.Frames.Length == 0)
+            {
+                return null;
+            }
+
+            if (effect.MarkClip.IsComplete)
+            {
+                return effect.MarkClip;
+            }
+
+            if (_brokenMarkClips.Add(id))
+            {
+                Debug.LogWarning($"Effect '{effect.name}' has an incomplete MarkClip: a missing frame or no frame rate; no sign shows over a head.");
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per
         /// skill, a clip that is only half filled in.
         /// </summary>
@@ -257,6 +282,9 @@ namespace Pit.Presentation
 
         /// <summary>Whether its icon gets a debuff's frame; false for an unknown id.</summary>
         public bool IsDebuff(ContentId id) => _effects.TryGetValue(id, out var effect) && effect.IsDebuff;
+
+        /// <summary>Whether it is a stun, whose sign shows before every other; false for an unknown id.</summary>
+        public bool IsStun(ContentId id) => _effects.TryGetValue(id, out var effect) && effect.IsStun;
 
         /// <summary>The item's display name; without one its key, for an unknown id the id, with one warning per item id.</summary>
         public string ItemName(ContentId id)

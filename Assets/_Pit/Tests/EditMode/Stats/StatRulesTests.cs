@@ -128,6 +128,17 @@ namespace Pit.Tests.Stats
             Assert.That(Calc(baseStats, (StatType.DamageDealt, -80, 0), (StatType.DamageDealt, -80, 0)).DamageDealt, Is.EqualTo(-100), "no damage at all is the least");
         }
 
+        [Test]
+        public void Resistance_SumsModifiers_WithinZeroAndHundred()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, Resistance = 20 };
+
+            Assert.That(Calc(baseStats).Resistance, Is.EqualTo(20));
+            Assert.That(Calc(baseStats, (StatType.Resistance, 20, 0), (StatType.Resistance, 0, 50)).Resistance, Is.EqualTo(60), "(20 + 20) * 150 / 100");
+            Assert.That(Calc(baseStats, (StatType.Resistance, 90, 0)).Resistance, Is.EqualTo(100));
+            Assert.That(Calc(baseStats, (StatType.Resistance, -30, 0)).Resistance, Is.Zero);
+        }
+
         /// <summary>A stat left out of any part of the block would be lost on its way or unseen by a comparison.</summary>
         [Test]
         public void StatBlock_EveryStat_SetGetAndEquals()

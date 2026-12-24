@@ -1,5 +1,6 @@
 using Pit.Presentation;
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -12,9 +13,10 @@ namespace Pit.UI.Common
     /// <summary>
     /// Whether a character can use a skill now, as the bottom bar and the skills window show it: when it can't, its icon is
     /// dimmed, the one look for that (<see cref="SlotLook.IsDimmed"/>). The one place of that decision in the interface,
-    /// whoever controls the character: no item left, requirements not met or too little mana, the last two asked of the
-    /// simulation's own rules (SkillRequirements and SkillLevelBlob.IsAffordable, which SkillUsability asks too), never
-    /// written again here. A cooldown dims nothing: it has its own sweep. <c>default(SkillUseCheck)</c> is enough to call it.
+    /// whoever controls the character: no item left, requirements not met or too little mana (<see cref="Check"/>) and a stun
+    /// (<see cref="IsHeldByStun"/>). Requirements and mana are asked of the simulation's own rules (SkillRequirements and
+    /// SkillLevelBlob.IsAffordable, which SkillUsability asks too), never written again here. A cooldown dims nothing: it has its
+    /// own sweep. <c>default(SkillUseCheck)</c> is enough to call it.
     /// </summary>
     public readonly struct SkillUseCheck
     {
@@ -40,6 +42,24 @@ namespace Pit.UI.Common
             return new SkillUser(gear, shotRange, upgraded);
         }
 
+        /// <summary>Whether a stun holds the character now, read-only; false in the hub, where it is no unit.</summary>
+        public bool IsStunned(EntityManager entityManager, Entity character)
+        {
+            return entityManager.HasComponent<Stunned>(character) && entityManager.IsComponentEnabled<Stunned>(character);
+        }
+
+        /// <summary>
+        /// Whether its user's stun keeps the skill from being used, a toggle from being switched. Never a passive one, which isn't used
+        /// and gives what it gives all the while; nor one missing from the content, as in <see cref="Check"/>.
+        /// </summary>
+        /// <param name="isStunned">What <see cref="IsStunned"/> says of the user.</param>
+        public bool IsHeldByStun(ref ContentBlob content, ContentId skill, bool isStunned)
+        {
+            int index = isStunned ? content.FindSkill(skill) : -1;
+            return index >= 0 && !content.Skills[index].IsPassive;
+        }
+
+        /// <summary>What the character lacks for the skill, stunned or not.</summary>
         /// <param name="skill">The skill used: a consumable's use skill for a bar slot that holds one.</param>
         /// <param name="level">The level the character knows the skill at, whose mana cost counts.</param>
         /// <param name="item">The consumable the use takes one of; none for a skill.</param>

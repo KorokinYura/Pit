@@ -5,6 +5,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -28,6 +29,8 @@ namespace Pit.Tests.AI
         private const int SwingSlot = 3;
         private const int SwingTicks = 6;
         private const string Ward = "ward";
+        private const string Lunge = "lunge";
+        private const float LungeRange = 4f;
         private const string TooFar = "Too far to raise.";
         private const string TooWeak = "A stronger or longer effect of this kind is active.";
         private const string OnlyMembers = "Only a living member of the group.";
@@ -98,6 +101,230 @@ namespace Pit.Tests.AI
 
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
             Assert.That(math.distance(sim.LocalPosition(hero), _behindTree), Is.GreaterThan(1.5f), "from afar, not at the rat's side");
+        }
+
+        /// <summary>An enemy nearer than the skill's MinRange: the use is refused in words, and nobody steps back or away for it.</summary>
+        [Test]
+        public void ByHand_TooClose_SaysSo_StandsStill()
+        {
+            using var sim = HandUseWorld(LungeContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, Lunge);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));
+            sim.Tick();
+            var place = sim.LocalPosition(hero);
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Too close.");
+            AssertNotUsed(sim, hero, Lunge);
+            sim.Tick(10);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.01f), "it stands");
+            AssertNotUsed(sim, hero, Lunge);
+        }
+
+        /// <summary>
+        /// The target comes nearer than the minimum while the character walks up to it: refused in the same words, and the
+        /// character stands.
+        /// </summary>
+        [Test]
+        public void ByHand_TooCloseOnTheWay_SaysSo_Stands()
+        {
+            using var sim = HandUseWorld(LungeContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, Lunge);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 1.5f));
+            sim.Tick();
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick(5);
+            Assert.That((IsWaiting(sim, hero), sim.EntityManager.IsComponentEnabled<MoveIntent>(hero)), Is.EqualTo((true, true)), "precondition: it walks");
+
+            // Edges 1 apart, with a minimum of 2.
+            sim.Teleport(rat, sim.LocalPosition(hero) + new float2(1.6f, 0f));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Too close.");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "the walk is over");
+            var place = sim.LocalPosition(hero);
+            sim.Tick(10);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.05f), "it stands");
+            AssertNotUsed(sim, hero, Lunge);
+        }
+
+        /// <summary>
+        /// A tree stands in the way, and the walk around it brings the character nearer than the minimum before the way is free:
+        /// what stopped the use was the tree, and the words say so. A shot with a minimum has its own.
+        /// </summary>
+        [TestCase(ChargeContent.Charge, "No clear way.")]
+        [TestCase(ShootContent.Shoot, "No clear shot.")]
+        public void ByHand_WayBlocked_WalkEndsTooClose_NamesTheWay(string skill, string words)
+        {
+            var content = BlockedContent();
+            content.Skills.Find(definition => definition.Key == skill).MinRange = 2f;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, skill);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(4.7f, 1.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+            Assert.That((IsWaiting(sim, hero), sim.EntityManager.IsComponentEnabled<MoveIntent>(hero)), Is.EqualTo((true, true)), "precondition: it walks to clear the way");
+            for (int tick = 0; tick < 40 && IsWaiting(sim, hero); tick++)
+            {
+                sim.Tick();
+            }
+
+            AssertRefused(sim, hero, words);
+            AssertNotCharged(sim, hero, skill);
+            Assert.That(math.distance(sim.LocalPosition(hero), sim.LocalPosition(rat)) - 0.6f, Is.InRange(1.6f, 2f), "precondition: just inside the minimum");
+        }
+
+        /// <summary>The walk cleared the way, and only then did the enemy come too near: that is all the words say.</summary>
+        [Test]
+        public void ByHand_WayCleared_ThenTooClose_SaysTooClose()
+        {
+            using var sim = HandUseWorld(BlockedContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+            Assert.That(OrderOf(sim, hero).IsWayBlocked, Is.True, "precondition: the tree");
+
+            // Out in the open and out of range, then beside it.
+            sim.Teleport(rat, new float2(1.5f, 9.5f));
+            sim.Tick();
+            Assert.That((IsWaiting(sim, hero), OrderOf(sim, hero).IsWayBlocked), Is.EqualTo((true, false)), "precondition: it walks after it");
+            sim.Teleport(rat, sim.LocalPosition(hero) + new float2(0f, 1.6f));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Too close.");
+        }
+
+        /// <summary>An order after the use took the walk away: nothing clears the way.</summary>
+        [Test]
+        public void ByHand_ChargeBlocked_WalkForbidden_NoClearWay()
+        {
+            var content = BlockedContent();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            var other = sim.SpawnEnemy("rat", "arena", _inTheOpen);
+            uint free = StartSwing(sim, hero);
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.OrderManualAttack(hero, other);
+
+            TickUntil(sim, free);
+
+            AssertRefused(sim, hero, "No clear way.");
+            AssertNotCharged(sim, hero, ChargeContent.Charge);
+        }
+
+        /// <summary>In range, but behind a wall no path leads around.</summary>
+        [Test]
+        public void ByHand_ChargeBlocked_NoPath_NoClearWay()
+        {
+            var content = BlockedContent();
+            var blocked = content.Locations.Find(location => location.Key == "arena").BlockedCells;
+            blocked.Clear();
+            for (int y = 0; y < 10; y++)
+            {
+                blocked.Add(new int2(3, y));
+            }
+
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No clear way.");
+            AssertNotCharged(sim, hero, ChargeContent.Charge);
+        }
+
+        /// <summary>Out of range nothing is known of the way yet, so it says what any skill does when nobody can get there.</summary>
+        [Test]
+        public void ByHand_ChargeOutOfRange_NoPath_NoWayThere()
+        {
+            var content = BlockedContent();
+            var blocked = content.Locations.Find(location => location.Key == "arena").BlockedCells;
+            for (int y = 0; y < 10; y++)
+            {
+                blocked.Add(new int2(7, y));
+            }
+
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(9.5f, 1.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No way there.");
+        }
+
+        /// <summary>
+        /// Past the range of the level it knows the character walks up as for any skill, to that range, and uses it as soon as it
+        /// reaches, far from the minimum.
+        /// </summary>
+        [Test]
+        public void ByHand_PastRange_WalksIntoRange_NotPastMin([Values(1, 2)] int level)
+        {
+            const float farther = 5f;
+            var content = LungeContent();
+            content.Skills.Find(skill => skill.Key == Lunge).Raises.Add(new SkillLevelDefinition { Range = farther, CooldownTicks = 30, DamagePercent = 100 });
+            float range = level == 2 ? farther : LungeRange;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            sim.SetKnownLevel(hero, Lunge, level);
+            PutSkill(sim, hero, Slot, Lunge);
+            var place = new float2(8.5f, 1.5f);
+            var rat = sim.SpawnEnemy("rat", "arena", place);
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            WalkUntilUsed(sim, hero, Lunge, sim.EntityManager.GetComponentData<Mana>(hero).Current, eachTick: () =>
+                Assert.That(sim.EntityManager.GetComponentData<MoveIntent>(hero).StopDistance, Is.EqualTo(range + 0.3f).Within(0.001f), "the walk is to its level's range"));
+
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
+            Assert.That(math.distance(sim.LocalPosition(hero), place) - 0.6f, Is.InRange(range - 0.5f, range + 0.01f));
+        }
+
+        /// <summary>Spin reaches 3 at level 2: by hand it finds an enemy 2 away, which level 1, that reaches 1, doesn't.</summary>
+        [Test]
+        public void HandUse_AreaSkill_FindsWithinItsLevelsRange([Values(1, 2)] int level)
+        {
+            var content = AroundContent();
+            var spin = content.Skills.Find(skill => skill.Key == AreaContent.Spin);
+            spin.Raises.Add(new SkillLevelDefinition { Range = 3f, CooldownTicks = spin.CooldownTicks, DamagePercent = spin.DamagePercent });
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            sim.SetKnownLevel(hero, AreaContent.Spin, level);
+            PutSkill(sim, hero, Slot, AreaContent.Spin);
+            sim.SpawnEnemy("rat", "arena", new float2(4.1f, 1.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            if (level == 2)
+            {
+                AssertUsedNow(sim, hero, AreaContent.Spin);
+            }
+            else
+            {
+                AssertRefused(sim, hero, "No target in range.");
+            }
         }
 
         /// <summary>A rat 7.5 from the hero's edge is out of the shot's 7, and in reach with one tile of ShotRange.</summary>
@@ -329,6 +556,23 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat), "the view turns to it");
         }
 
+        /// <summary>One that only pushes says the same (Plan 06 M8).</summary>
+        [Test]
+        public void HandUse_Wave_NobodyNear_SaysSo()
+        {
+            using var sim = HandUseWorld(new PushContent().Add(Content()));
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, PushContent.Wave);
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No target in range.");
+            AssertNotUsed(sim, hero, PushContent.Wave);
+        }
+
         /// <summary>A group skill targets its user, so a hand use needs nobody within its Range (battle_cry: 6).</summary>
         [Test]
         public void HandUse_GroupSkill_NobodyNear_StillUsed_BuffsUser()
@@ -447,6 +691,41 @@ namespace Pit.Tests.AI
 
             AssertUsedNow(sim, hero, "drink_rage");
             Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+        }
+
+        /// <summary>
+        /// A move order ends when its character stands still with its body over the point, stuck there; one that swings stands
+        /// still too, but isn't stuck, and goes on to the point.
+        /// </summary>
+        [Test]
+        public void UseSlot_BodyOverItsPoint_MoveOrderCarriedOutAfter()
+        {
+            var content = SlowContent();
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MoveSpeed = 20;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "battle_cry");
+            var point = new float2(2.5f, 1.5f);
+            sim.OrderManualMove(hero, point);
+            for (int tick = 0; tick < 100 && math.distance(sim.LocalPosition(hero), point) > 0.25f; tick++)
+            {
+                sim.Tick();
+            }
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            AssertUsedNow(sim, hero, "battle_cry");
+            Assert.That(math.distance(sim.LocalPosition(hero), point), Is.InRange(0.12f, 0.29f), "precondition: its body is over the point, its center not there");
+
+            for (int i = 0; i <= SwingTicks; i++)
+            {
+                sim.Tick();
+                Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move), $"remembered, tick {i}");
+            }
+
+            sim.Tick(15);
+            Assert.That(math.distance(sim.LocalPosition(hero), point), Is.LessThan(0.101f), "carried out");
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
         }
 
         [Test]
@@ -1514,6 +1793,199 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(named));
         }
 
+        /// <summary>Refused with the reason and not remembered: nothing is used after the stun either.</summary>
+        [Test]
+        public void Stunned_SkillByHand_SaysStunned()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+            sim.Tick(StunContent.StunnedTicks + 5);
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void Stunned_PotionByHand_NotUsed_SaysStunned()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+            sim.Tick(StunContent.StunnedTicks + 5);
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(1));
+            Assert.That(HasEffect(sim, hero, "rage_fx"), Is.False);
+        }
+
+        /// <summary>The end of the stun wouldn't help.</summary>
+        [Test]
+        public void Stunned_NoPotionLeft_SaysNoneLeft()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "None left.");
+        }
+
+        [Test]
+        public void StunnedOnCooldown_SaysStunned()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutCoolingSkill(sim, hero, Slot, "drink_rage", 100);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+        }
+
+        /// <summary>A use that waits for a swing's end, or walks to its target, when the stun lands.</summary>
+        [Test]
+        public void WaitingUse_StunLands_Dropped([Values] bool isWalking)
+        {
+            using var sim = HandUseWorld(new StunContent().Add(isWalking ? ShotContent() : SlowContent()));
+            var hero = Hero(sim);
+            string skill = isWalking ? ShootContent.Shoot : "drink_rage";
+            PutSkill(sim, hero, Slot, skill);
+            var aim = default(SkillAim);
+            if (isWalking)
+            {
+                aim = UnitAim(sim.SpawnEnemy("rat", "arena", _behindTree));
+                sim.Tick();
+            }
+            else
+            {
+                StartSwing(sim, hero);
+            }
+
+            Click(sim, hero, Slot, aim);
+            sim.Tick();
+            sim.LandEffect(hero, StunContent.Stunned);
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+            sim.Tick(StunContent.StunnedTicks + 5);
+            AssertNotUsed(sim, hero, skill);
+            Assert.That(math.distance(sim.LocalPosition(hero), _behindTree), Is.GreaterThan(3f), "nor does it walk on");
+        }
+
+        /// <summary>Unlike a stun, a push that lands on the walk to the target only holds the use up.</summary>
+        [Test]
+        public void WalkingUse_PushLands_GoesOnAfter()
+        {
+            using var sim = HandUseWorld(ShotContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ShootContent.Shoot);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+            Assert.That(OrderOf(sim, hero).IsWalkingToUse, Is.True, "precondition: it walks to its target");
+
+            // Away from the target, the tree still between the two.
+            sim.Queue(new PushRequest { Target = hero, Direction = new float2(-1f, 0f), Distance = 1f });
+            sim.Tick();
+            float x = sim.LocalPosition(hero).x;
+            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(hero), Is.True, "precondition: pushed");
+            for (int tick = 0; tick < 10 && sim.EntityManager.IsComponentEnabled<Push>(hero); tick++)
+            {
+                sim.Tick();
+                Assert.That(IsWaiting(sim, hero), Is.True, $"the use stays, tick {tick}");
+                Assert.That(Rejections(sim), Is.Empty, $"tick {tick}");
+            }
+
+            Assert.That(sim.LocalPosition(hero).x, Is.LessThan(x - 0.5f), "precondition: thrown back");
+            AssertNotUsed(sim, hero, ShootContent.Shoot);
+            WalkUntilUsed(sim, hero, ShootContent.Shoot, sim.EntityManager.GetComponentData<Mana>(hero).Current);
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
+        }
+
+        [Test]
+        public void MoveOrderWhileStunned_WalksAfter()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            var place = sim.LocalPosition(hero);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            sim.OrderManualMove(hero, _inTheOpen);
+
+            Assert.That(Rejections(sim), Is.Empty);
+            sim.Tick(StunContent.StunnedTicks - 1);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.01f), "stunned to the end");
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+            sim.Tick(10);
+            Assert.That(sim.LocalPosition(hero).y, Is.GreaterThan(place.y + 0.5f), "on its way");
+        }
+
+        /// <summary>The farther of two: left to itself the hero would strike the nearest.</summary>
+        [Test]
+        public void AttackOrderWhileStunned_AttacksAfter()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            var (_, farther) = TwoRatsInRange(sim);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            sim.OrderManualAttack(hero, farther);
+
+            Assert.That(Rejections(sim), Is.Empty);
+            uint started = SwingOf(sim, hero).StartTick;
+            sim.Tick(StunContent.StunnedTicks - 1);
+            Assert.That(SwingOf(sim, hero).StartTick, Is.EqualTo(started), "nothing while stunned");
+            Assert.That((OrderOf(sim, hero).Kind, OrderOf(sim, hero).Target), Is.EqualTo((ManualOrderKind.Attack, farther)));
+            Assert.That(sim.SkillsSwung(hero, 5), Is.Not.Empty, "free again");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(farther));
+        }
+
+        [Test]
+        public void LastOrderWins([Values] bool isMoveLast)
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            var place = sim.LocalPosition(hero);
+            // Its way goes to the right, the move's up.
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            if (isMoveLast)
+            {
+                sim.OrderManualAttack(hero, rat);
+                sim.OrderManualMove(hero, _inTheOpen);
+            }
+            else
+            {
+                sim.OrderManualMove(hero, _inTheOpen);
+                sim.OrderManualAttack(hero, rat);
+            }
+
+            sim.Tick(StunContent.StunnedTicks + 10);
+
+            var way = sim.LocalPosition(hero) - place;
+            Assert.That(isMoveLast ? way.y : way.x, Is.GreaterThan(0.5f), "the last one's way");
+            Assert.That(math.abs(isMoveLast ? way.x : way.y), Is.LessThan(0.2f), "not the other's");
+        }
+
         /// <summary>
         /// The use of <see cref="Slot"/> on this ally waits for a swing, and the ally dies or walks off meanwhile; until the swing is over.
         /// </summary>
@@ -1653,6 +2125,23 @@ namespace Pit.Tests.AI
             return content;
         }
 
+        /// <summary>The content and "lunge", a blow at an enemy from 2 to <see cref="LungeRange"/> away.</summary>
+        private ContentDefinitions LungeContent()
+        {
+            var content = Content();
+            content.Skills.Add(new SkillDefinition { Key = Lunge, Target = SkillTarget.Enemy, MinRange = 2f, Range = LungeRange, CooldownTicks = 30, DamagePercent = 100 });
+            return content;
+        }
+
+        /// <summary>
+        /// The content with the charge and <see cref="ShootContent.Shoot"/>, and a tree on the line from the entry to
+        /// <see cref="_behindTree"/>.
+        /// </summary>
+        private ContentDefinitions BlockedContent()
+        {
+            return new ChargeContent().Add(new StunContent().Add(ShotContent()));
+        }
+
         /// <summary>The content and the area skills, of which <see cref="AreaContent.Spin"/> strikes all around its user.</summary>
         private ContentDefinitions AroundContent()
         {
@@ -1662,6 +2151,11 @@ namespace Pit.Tests.AI
         private ContentDefinitions RaisingContent()
         {
             return new ReviveContent().Add(Content());
+        }
+
+        private ContentDefinitions StunningContent()
+        {
+            return new StunContent().Add(Content());
         }
 
         /// <summary>The content with a battle cry that swings for SwingTicks.</summary>
@@ -1945,6 +2439,14 @@ namespace Pit.Tests.AI
         private void AssertNotUsed(SimTestWorld sim, Entity character, string skillKey)
         {
             Assert.That(SwingOf(sim, character).SkillId, Is.Not.EqualTo(new ContentId(skillKey)), $"{skillKey} used");
+        }
+
+        /// <summary>Neither its run nor its blow has started, and nothing is spent.</summary>
+        private void AssertNotCharged(SimTestWorld sim, Entity character, string skillKey)
+        {
+            AssertNotUsed(sim, character, skillKey);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Charge>(character), Is.False);
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(character)).IsReady(new ContentId(skillKey), sim.CurrentTick), Is.True, "no cooldown");
         }
 
         private void AssertRefused(SimTestWorld sim, Entity character, string reason)

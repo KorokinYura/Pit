@@ -28,7 +28,8 @@ namespace Pit.Presentation.Hits
     /// over time) undermost, over it the trails, areas, heals and rises, over them the stars, so a trail never hides where the
     /// blow lands. An area whose skill says so (<see cref="SkillAsset.IsAreaOnGround"/>) is on the ground layer at
     /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies, and drawn with
-    /// <see cref="PresentationConfig.GroundAreaMaterial"/>, so no tall grass covers its edge. A clip that isn't filled in, checked
+    /// <see cref="PresentationConfig.GroundAreaMaterial"/>, so no tall grass covers its edge; so is what <see cref="MoveTrails"/>
+    /// leaves on the ground (<see cref="LeaveOnGround"/>), which counts as debris. A clip that isn't filled in, checked
     /// once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/> effects in the
     /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>.
     /// The objects are pooled; a change of the watched location releases all.
@@ -52,6 +53,7 @@ namespace Pit.Presentation.Hits
         private readonly PresentationConfig _config;
         private readonly ClipPlayer _player = default;
         private readonly FacingRules _facing = default;
+        private readonly ScreenWays _screenWays = default;
         private readonly ViewPool<HitEffectView> _pool;
         private readonly List<HitEffectView> _active = new List<HitEffectView>();
         // This tick's attackers, and whether a hit of theirs is a crit.
@@ -134,6 +136,16 @@ namespace Pit.Presentation.Hits
             ShowDebris(now);
         }
 
+        /// <summary>
+        /// Starts a clip that plays once at a place on the ground, unless there is none or the debris' limit is reached. Call
+        /// after <see cref="Sync"/> of the same frame, which first takes away what is over.
+        /// </summary>
+        /// <param name="place">In the view root's space.</param>
+        public void LeaveOnGround(SpriteClip? clip, Vector3 place, bool isMirrored, float now)
+        {
+            Show(clip, place, isMirrored, _groundLayer, _config.AimOrder, DebrisLimit(), now);
+        }
+
         /// <summary>Destroys every effect's object; the container calls it when the scope goes.</summary>
         public void Dispose()
         {
@@ -174,15 +186,11 @@ namespace Pit.Presentation.Hits
 
         /// <summary>
         /// The clip drawn for the way nearest to the cone's on the screen: the projection turns it away from the one on the
-        /// ground. Straight up and straight down are never mirrored.
+        /// ground.
         /// </summary>
         private SpriteClip? ConeClipOf(in AreaHitEvent area, out bool isMirrored)
         {
-            const int last = SkillAsset.DrawnConeWays - 1;
-            var screenWay = _projection.Axes().ToView(area.Direction);
-            float fromUp = Mathf.Atan2(Mathf.Abs(screenWay.x), screenWay.y) / Mathf.PI;
-            int way = Mathf.RoundToInt(fromUp * last);
-            isMirrored = screenWay.x < 0f && way > 0 && way < last;
+            int way = _screenWays.Nearest(_projection.Axes().ToView(area.Direction), out isMirrored);
             return _assets.ConeClip(area.SkillId, way);
         }
 
@@ -326,8 +334,10 @@ namespace Pit.Presentation.Hits
 
         private void ShowDebris(SpriteClip? clip, Vector3 place, bool isMirrored, float now)
         {
-            Show(clip, place, isMirrored, _overlayLayer, _config.HitEffectOrder, Mathf.Min(_config.HitDebrisMax, _config.HitEffectMax), now);
+            Show(clip, place, isMirrored, _overlayLayer, _config.HitEffectOrder, DebrisLimit(), now);
         }
+
+        private int DebrisLimit() => Mathf.Min(_config.HitDebrisMax, _config.HitEffectMax);
 
         /// <summary>Starts a clip, unless there is none or as many effects as <paramref name="limit"/> are drawn.</summary>
         private void Show(SpriteClip? clip, Vector3 place, bool isMirrored, int layer, int order, int limit, float now)

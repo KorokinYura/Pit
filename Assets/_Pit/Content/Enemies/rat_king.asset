@@ -34,6 +34,7 @@ MonoBehaviour:
     ManaRegen: 0
     ShotRange: 0
     DamageDealt: 0
+    Resistance: 0
   BodyRadius: 0.6
   Look:
     Idle:
@@ -73,6 +74,7 @@ MonoBehaviour:
     Trail: 0
   BasicAttack: {fileID: 11400000, guid: e351aaad3490de84bb11d499a55214a2, type: 2}
   Skills:
+  - {fileID: 11400000, guid: 0b4cee81c6d85b44e8f0e545be592143, type: 2}
   - {fileID: 11400000, guid: a68d6e10fcb63b742a4e6f4c4cd1544d, type: 2}
   - {fileID: 11400000, guid: 273c7ae88b4e4edab06b9dc4cc59ec8f, type: 2}
   XpReward: 100
@@ -80,3 +82,4 @@ MonoBehaviour:
   GoldMax: 20
   LootTable: {fileID: 11400000, guid: 758b1b9deca7c5e4f80b24aeb38bb012, type: 2}
   AggroRange: 6
+  IsControlImmune: 1

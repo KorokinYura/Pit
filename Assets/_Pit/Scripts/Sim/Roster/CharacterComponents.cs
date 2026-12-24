@@ -133,6 +133,11 @@ namespace Pit.Sim.Roster
         public SkillAim UseAim;
         /// <summary>Whether the character may walk for the waiting use, or does so already.</summary>
         public UseWalk UseWalk;
+        /// <summary>
+        /// In range, but with its line or way blocked, was what the walk for the waiting use was for in the last tick: should the
+        /// one named be too close in the next, the words name that (ManualOrders).
+        /// </summary>
+        public bool IsWayBlocked;
 
         public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
 

@@ -75,7 +75,7 @@ namespace Pit.Tests.Performance
                     continue;
                 }
 
-                var reach = combat.ReachOf(ref shot, entityManager.GetComponentData<FinalStats>(enemy).Value);
+                var reach = combat.ReachOf(ref shot, 1, entityManager.GetComponentData<FinalStats>(enemy).Value);
                 var body = Body(entityManager, enemy);
                 var targetBody = Body(entityManager, target);
                 if (!reach.IsInRange(body, targetBody))

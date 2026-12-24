@@ -63,6 +63,8 @@ namespace Pit.Tests.Support
                 FormationGap = 0.2f,
                 MaxSearchNodes = 8000,
                 StuckDistance = 0.05f,
+                PushSpeed = 8f,
+                ChargeStopDistance = 0.4f,
             };
         }
 

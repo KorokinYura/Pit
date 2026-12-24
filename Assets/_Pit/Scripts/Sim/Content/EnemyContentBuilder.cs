@@ -35,6 +35,7 @@ namespace Pit.Sim.Content
                 _units.RejectBaseRegeneration(definition.Stats, definition.Key);
                 _units.RejectBaseShotRange(definition.Stats, definition.Key);
                 _units.RejectBaseDamageDealt(definition.Stats, definition.Key);
+                _units.RejectBadEnemyResistance(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
                 entry.Stats = definition.Stats;
@@ -45,6 +46,7 @@ namespace Pit.Sim.Content
                 entry.GoldMax = definition.GoldMax;
                 entry.LootTableId = _keys.ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
                 entry.AggroRange = definition.AggroRange;
+                entry.IsControlImmune = definition.IsControlImmune;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
             }

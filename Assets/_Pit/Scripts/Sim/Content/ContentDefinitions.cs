@@ -87,6 +87,11 @@ namespace Pit.Sim.Content
         public SkillTarget Target;
         /// <summary>Edge distance in world units.</summary>
         public float Range;
+        /// <summary>
+        /// The nearest edge distance a use may start from, on every level; 0: none. Finite, ≥ 0 and below every level's range;
+        /// above 0 only on an active skill used on one chosen enemy: no toggle, no area of its own, nobody's basic attack.
+        /// </summary>
+        public float MinRange;
         public int CooldownTicks;
         /// <summary>
         /// Mana a use costs, taken at its swing's start; ≥ 0. 0 on a passive, a basic attack, an enemy's skill and a
@@ -184,6 +189,17 @@ namespace Pit.Sim.Content
         /// </summary>
         public float ExtraAreaRadius;
         /// <summary>
+        /// Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none. Finite and ≥ 0; above
+        /// 0 only on an active skill used on enemies that is no toggle.
+        /// </summary>
+        public float PushDistance;
+        /// <summary>
+        /// Tiles a second the user runs straight at the target before the blow, on every level; 0: no charge. Finite and ≥ 0;
+        /// above 0 only on an active skill with one blow at one chosen enemy (no AreaRadius, no ProjectileSpeed, a HitCount of 1)
+        /// that is no toggle and nobody's basic attack. Never a consumable's use skill or an enemy's, and nothing upgrades it.
+        /// </summary>
+        public float ChargeSpeed;
+        /// <summary>
         /// The weapon types of which the user must hold one, in either hand (SkillRequirements); None: no weapon needed.
         /// Never on a basic attack, a consumable's use skill, an enemy's skill or a passive that changes slots.
         /// </summary>
@@ -201,6 +217,7 @@ namespace Pit.Sim.Content
         /// <summary>Level 1: this skill's own values, with effect power 100 and no needs (a new object on every read).</summary>
         public SkillLevelDefinition FirstLevel => new SkillLevelDefinition
         {
+            Range = Range,
             CooldownTicks = CooldownTicks,
             ManaCost = ManaCost,
             ManaDrain = ManaDrain,
@@ -241,6 +258,8 @@ namespace Pit.Sim.Content
         public int GoldCost;
         /// <summary>A SkillBook item taken from the character's inventory, or from the stash in the hub; null for none.</summary>
         public string? Book;
+        /// <summary>Edge distance in world units; 0 on a raise: level 1's.</summary>
+        public float Range;
         public int CooldownTicks;
         /// <summary>Mana a use costs on this level; ≥ 0, in any relation to the other levels'.</summary>
         public int ManaCost;
@@ -296,6 +315,8 @@ namespace Pit.Sim.Content
         /// skills used on enemies.
         /// </summary>
         public bool IsTaunt;
+        /// <summary>Who has it can do nothing (Stunned). A debuff that lands without a roll, never a taunt too.</summary>
+        public bool IsStun;
     }
 
     public sealed class EnemyDefinition
@@ -310,6 +331,8 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public string? LootTable;
         public float AggroRange;
+        /// <summary>No stun lands on it and nothing pushes it; other debuffs land.</summary>
+        public bool IsControlImmune;
     }
 
     public sealed class ItemDefinition

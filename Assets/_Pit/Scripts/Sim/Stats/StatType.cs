@@ -38,5 +38,10 @@ namespace Pit.Sim.Stats
         /// damage over time stays as it is. From modifiers only.
         /// </summary>
         DamageDealt = 190,
+        /// <summary>
+        /// Percent (0…100, <see cref="StatRules.MaxResistance"/>) taken off the time of every control and debuff that lands on the
+        /// unit and off the way it is knocked back (EffectRules); at 100 none lands. DebuffResist is the chance instead.
+        /// </summary>
+        Resistance = 200,
     }
 }

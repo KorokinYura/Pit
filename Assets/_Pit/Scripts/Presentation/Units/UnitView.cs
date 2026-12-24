@@ -75,6 +75,9 @@ namespace Pit.Presentation.Units
         /// <summary>The sign it shows, as last written; null for none.</summary>
         public Sprite? Mark { get; set; }
 
+        /// <summary>The clip the sign plays, whose frame <see cref="Mark"/> is; null for a still sign or none.</summary>
+        public SpriteClip? MarkClip { get; set; }
+
         /// <summary>Local position at the tick before <see cref="Tick"/>.</summary>
         public float2 Previous { get; set; }
 
@@ -109,6 +112,18 @@ namespace Pit.Presentation.Units
 
         /// <summary>When <see cref="Clip"/> started, in the presentation's (scaled) seconds.</summary>
         public float ClipStart { get; set; }
+
+        /// <summary>How many times its own rate <see cref="Clip"/> plays at: 1, but for the walk of a charge.</summary>
+        public float ClipSpeed { get; set; } = 1f;
+
+        /// <summary>
+        /// The moment, in the presentation's (scaled) seconds, a stunned or pushed unit's clip stands at until it is free: when that
+        /// came, or <see cref="ClipStart"/> for one whose swing it broke; null while the clip plays.
+        /// </summary>
+        public float? FrozenAt { get; set; }
+
+        /// <summary>Whether a knockback carried the unit as of <see cref="Tick"/>, and so moves it in the next one.</summary>
+        public bool IsPushed { get; set; }
 
         /// <summary>When a body that gets up stands, in the presentation's (scaled) seconds; null while it only lies or falls.</summary>
         public float? StandsAt { get; set; }

@@ -1,0 +1,516 @@
+fileFormatVersion: 2
+guid: c892767644d348043844b7c0f0b6c26f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4395637545691886253
+    second: stun_stars_0
+  - first:
+      213: -673766563984613077
+    second: stun_stars_1
+  - first:
+      213: 4620716480285394325
+    second: stun_stars_2
+  - first:
+      213: -6529327626944232278
+    second: stun_stars_3
+  - first:
+      213: -2027575182645158021
+    second: stun_stars_4
+  - first:
+      213: 3766829477340496670
+    second: stun_stars_5
+  - first:
+      213: -4909391115125790610
+    second: stun_stars_6
+  - first:
+      213: -7318352690679422529
+    second: stun_stars_7
+  - first:
+      213: -8054106047266550044
+    second: stun_stars_8
+  - first:
+      213: -1565441071721414470
+    second: stun_stars_9
+  - first:
+      213: -5111866815852073563
+    second: stun_stars_10
+  - first:
+      213: 8632212784250836102
+    second: stun_stars_11
+  - first:
+      213: 3355409245087349640
+    second: stun_stars_12
+  - first:
+      213: 8331414370902730766
+    second: stun_stars_13
+  - first:
+      213: 7309569711831069158
+    second: stun_stars_14
+  - first:
+      213: -3599378806616976658
+    second: stun_stars_15
+  - first:
+      213: -2087415856418372088
+    second: stun_stars_16
+  - first:
+      213: -4714321959071968985
+    second: stun_stars_17
+  - first:
+      213: -7629413080602221296
+    second: stun_stars_18
+  - first:
+      213: 5242944337905754337
+    second: stun_stars_19
+  - first:
+      213: 97193935613219216
+    second: stun_stars_20
+  - first:
+      213: 6052427259133289366
+    second: stun_stars_21
+  - first:
+      213: 677812994318864404
+    second: stun_stars_22
+  - first:
+      213: -4915186639536749196
+    second: stun_stars_23
+  - first:
+      213: 7828581743829462607
+    second: stun_stars_24
+  - first:
+      213: 4064940748465387942
+    second: stun_stars_25
+  - first:
+      213: -2159805199275990766
+    second: stun_stars_26
+  - first:
+      213: 8231071220087012522
+    second: stun_stars_27
+  - first:
+      213: -4555245027768890856
+    second: stun_stars_28
+  - first:
+      213: 5739308134098985229
+    second: stun_stars_29
+  - first:
+      213: 2817708355372679162
+    second: stun_stars_30
+  - first:
+      213: 7811001036901180662
+    second: stun_stars_31
+  - first:
+      213: 548837341540539830
+    second: stun_stars_32
+  - first:
+      213: 7656570010337566907
+    second: stun_stars_33
+  - first:
+      213: 724609947720771767
+    second: stun_stars_34
+  - first:
+      213: 3290301303576807850
+    second: stun_stars_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: stun_stars_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e5272103d5945b4bbc685861b55d0eb
+      internalID: 4395637545691886253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_1
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3a300a14d5b24341937ebac1b92dd0a
+      internalID: -673766563984613077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_2
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4f554ece3b86994b8ab8813f66b7d74
+      internalID: 4620716480285394325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_3
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dbde9a4821007a4b8001897d854c3c2
+      internalID: -6529327626944232278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_4
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97af20d411f1f714e83793b8f862c240
+      internalID: -2027575182645158021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_5
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57960dd8fde2a884ca187a0f9437b9b3
+      internalID: 3766829477340496670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_6
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a21cf1fdcc60868469d63949e61ddff2
+      internalID: -4909391115125790610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_7
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfd25e761c41aca4c9e83c69475ad66e
+      internalID: -7318352690679422529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_8
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 085eabf608e8a8240a9f2ca0b1deb51a
+      internalID: -8054106047266550044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_9
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a85a6d5f4e4459e4a8b979a7bc4a0506
+      internalID: -1565441071721414470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_10
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36e38b37bc108c746888f49f0e968351
+      internalID: -5111866815852073563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stun_stars_11
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 0
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee4e4a8939fd3864b89f1a3bbec559b2
+      internalID: 8632212784250836102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e3f8660be33c0ce459d905c1ff671877
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      stun_stars_0: 4395637545691886253
+      stun_stars_1: -673766563984613077
+      stun_stars_10: -5111866815852073563
+      stun_stars_11: 8632212784250836102
+      stun_stars_2: 4620716480285394325
+      stun_stars_3: -6529327626944232278
+      stun_stars_4: -2027575182645158021
+      stun_stars_5: 3766829477340496670
+      stun_stars_6: -4909391115125790610
+      stun_stars_7: -7318352690679422529
+      stun_stars_8: -8054106047266550044
+      stun_stars_9: -1565441071721414470
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

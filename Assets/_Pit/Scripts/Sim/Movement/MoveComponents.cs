@@ -24,6 +24,12 @@ namespace Pit.Sim.Movement
         /// </summary>
         public bool IsPartial;
         /// <summary>
+        /// In its last movement step a stun, a swing, a push or a charge held the unit from its own way, so standing still it is not
+        /// stuck, and flying or running over its target it has not arrived. Still true in the decisions of the first tick after, whose velocity is
+        /// that step's.
+        /// </summary>
+        public bool IsHeld;
+        /// <summary>
         /// Partial path only: half the leg's length along its waypoints, from where it was planned. Once the way left is
         /// at most this (and MovementRules.RepathIntervalTicks have passed since <see cref="SearchTick"/>), the leg's middle
         /// is passed and the unit searches again. 0 when the search led to the previous leg's end again (a dead end deeper

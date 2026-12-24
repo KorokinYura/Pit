@@ -35,6 +35,8 @@ MonoBehaviour:
     HpRegen: 0
     ManaRegen: 0
     ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
   GrowthPerLevel:
     MaxHp: 7
     Attack: 1
@@ -55,6 +57,8 @@ MonoBehaviour:
     HpRegen: 0
     ManaRegen: 0
     ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
   BodyRadius: 0.3
   Look:
     Idle:
@@ -91,13 +95,18 @@ MonoBehaviour:
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
+    Trail: 0
   BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   HoldsBackBasicAttack: 1
   Skills:
   - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   - {fileID: 11400000, guid: 60310cbaac1f413f8df73f037c31eaeb, type: 2}
   - {fileID: 11400000, guid: 0a3a4f181ef947428ab98bd251b0485d, type: 2}
-  Learnable: []
+  Learnable:
+  - Skill: {fileID: 11400000, guid: 75871ca174914c543b74854b2eda9a4c, type: 2}
+    Level: 3
+    GoldCost: 500
+    Book: {fileID: 0}
   StartingGear:
   - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
   - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}

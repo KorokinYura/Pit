@@ -18,7 +18,8 @@ namespace Pit.Sim.Effects
     /// credits nobody); ActiveEffect.Source itself never changes, so a source that comes back is credited again. An
     /// effect that runs out is removed together with its stat modifiers; an endless one (ActiveEffect.Endless, a toggle's) is
     /// never counted down; a taunt that no longer holds (TauntRule) is removed at once in the same way, before it is counted
-    /// down. Runs on the main thread so the damage requests exist for ApplyDamageSystem later in the same tick.
+    /// down. With a unit's last stun its Stunned goes, so it acts again from the next tick on. Runs on the main thread so
+    /// the damage requests exist for ApplyDamageSystem later in the same tick.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillImpactSystem))]
@@ -57,6 +58,10 @@ namespace Pit.Sim.Effects
                 if (TickEffects(unit, effects, modifiers, content, rules, tick, living, taunts, ref commands))
                 {
                     SystemAPI.SetComponentEnabled<StatsDirty>(unit, true);
+                    if (SystemAPI.IsComponentEnabled<Stunned>(unit) && !HoldsStun(effects, content))
+                    {
+                        SystemAPI.SetComponentEnabled<Stunned>(unit, false);
+                    }
                 }
             }
 
@@ -74,7 +79,7 @@ namespace Pit.Sim.Effects
                 var effect = effects[i];
                 // Below 0 for an effect missing from content (e.g. removed since a save): it does nothing, but still runs out.
                 int index = content.Value.FindEffect(effect.EffectId);
-                if (index >= 0 && content.Value.Effects[index].IsTaunt && !taunts.Holds(effect, ref content.Value.Effects[index], unit, tick))
+                if (index >= 0 && content.Value.Effects[index].IsTaunt && !taunts.Holds(effect, unit))
                 {
                     Remove(i, effects, modifiers);
                     hasEnded = true;
@@ -108,6 +113,20 @@ namespace Pit.Sim.Effects
             }
 
             return hasEnded;
+        }
+
+        private bool HoldsStun(DynamicBuffer<ActiveEffect> effects, BlobAssetReference<ContentBlob> content)
+        {
+            for (int i = 0; i < effects.Length; i++)
+            {
+                int index = content.Value.FindEffect(effects[i].EffectId);
+                if (index >= 0 && content.Value.Effects[index].IsStun)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>What an effect takes on this tick at a strength; 0 between its hits and for one without damage over time.</summary>

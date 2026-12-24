@@ -153,7 +153,7 @@ namespace Pit.UI.BottomBar
             {
                 _aiming.Begin(Shown.Character, index, slot.Content);
             }
-            else if (slot.SecondsLeft == 0 || slot.Availability == SkillAvailability.Blocked)
+            else if (slot.SecondsLeft == 0 || IsBlocked(slot))
             {
                 _orders.UseSlot(Shown.Character, index, slot.Content, default);
             }
@@ -177,15 +177,22 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>It would be used at once: cooled down, with what it needs in hand and the mana for it.</summary>
+        /// <summary>Waiting for its cooldown or mana doesn't help: no item left, a stun or a requirement not met.</summary>
+        private bool IsBlocked(in BottomBarSlot slot)
+        {
+            return slot.IsStunned || slot.Availability == SkillAvailability.Blocked;
+        }
+
+        /// <summary>It would be used at once: cooled down, no stun, with what it needs in hand and the mana for it.</summary>
         private bool IsReady(in BottomBarSlot slot)
         {
-            return slot.SecondsLeft == 0 && slot.Availability == SkillAvailability.Usable;
+            return slot.SecondsLeft == 0 && slot.CanBeUsed;
         }
 
         /// <summary>
-        /// The aiming ends once its slot can't be used any more, or no body is left to raise with it. That, no item left, other gear
-        /// or too little mana is said as a refusal is; a skill that cools down, since a use that waited has gone off, shows it on its slot.
+        /// The aiming ends once its slot can't be used any more, or no body is left to raise with it. That, no item left, a stun, other
+        /// gear or too little mana is said as a refusal is; a skill that cools down, since a use that waited has gone off, shows it on
+        /// its slot.
         /// </summary>
         private void StopLostAim()
         {
@@ -206,15 +213,25 @@ namespace Pit.UI.BottomBar
             {
                 SayLine(HandUseRefusal.NobodyToRaise);
             }
-            else if (slot.Availability == SkillAvailability.Blocked)
+            else if (IsBlocked(slot))
             {
-                bool isUsedUp = !slot.ItemId.IsNone && slot.Count == 0;
-                SayLine(isUsedUp ? HandUseRefusal.NoneLeft : SkillRequirements.NotMet);
+                SayLine(BlockedReason(slot));
             }
             else if (slot.SecondsLeft == 0)
             {
                 SayLine(Mana.NotEnough);
             }
+        }
+
+        /// <summary>What the simulation says for a use of a blocked slot, in its order.</summary>
+        private string BlockedReason(in BottomBarSlot slot)
+        {
+            if (!slot.ItemId.IsNone && slot.Count == 0)
+            {
+                return HandUseRefusal.NoneLeft;
+            }
+
+            return slot.IsStunned ? HandUseRefusal.Stunned : SkillRequirements.NotMet;
         }
 
         /// <summary>The place of the aimed slot; null when nothing is aimed or its slot is on another page.</summary>

@@ -102,6 +102,14 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
+        public void BaseStats_ResistanceGrowsPerLevel()
+        {
+            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(new StatBlock { Resistance = 10 }, new StatBlock { Resistance = 2 }, 3);
+
+            Assert.That(stats.Resistance, Is.EqualTo(14), "10 + 2 * 2 levels");
+        }
+
+        [Test]
         public void AddXp_MultipleLevels()
         {
             using var sim = new SimTestWorld();

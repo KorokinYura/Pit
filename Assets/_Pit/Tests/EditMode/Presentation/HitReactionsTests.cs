@@ -47,7 +47,7 @@ namespace Pit.Tests.Presentation
         public void CreateWorld()
         {
             _now = 100f;
-            _sim = new SimTestWorld(decisions: false);
+            _sim = new SimTestWorld(new StunContent().Add(new TestContent().Create()), decisions: false);
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
             _materials = new FlashMaterials(_rig.Config, _rig.Destroyer);
@@ -280,6 +280,25 @@ namespace Pit.Tests.Presentation
             AssertFlash(view, FlashKind.Enemy, 0);
             Draw(_rig.Config.RecoilSeconds * 0.5f);
             Assert.That(OffsetOf(view), Is.EqualTo(Vector2.zero));
+        }
+
+        /// <summary>Its body stands still, and a hit shows on it all the same.</summary>
+        [Test]
+        public void StunnedEnemy_FlashesAndRecoils_BodyHeld()
+        {
+            _sim.LandEffect(_rat, StunContent.Stunned);
+            Draw(Step);
+            var view = ViewOf(_rat);
+            var held = view.Body.sprite;
+
+            Hit(_rat, _hero);
+
+            AssertFlash(view, FlashKind.Enemy, 0);
+            Draw(_rig.Config.RecoilSeconds * 0.5f);
+            Assert.That(OffsetOf(view).magnitude, Is.EqualTo(_rig.Config.RecoilDistance).Within(Pixel));
+            Assert.That(view.Body.sprite, Is.SameAs(held));
+            Draw(1f);
+            Assert.That(view.Body.sprite, Is.SameAs(held), "still stunned");
         }
 
         /// <summary>An arrow pushes the way it flew, not away from where its shooter is by now: at another side, or gone.</summary>
