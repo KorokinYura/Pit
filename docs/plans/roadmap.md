@@ -29,7 +29,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | 07 — classes | plan written with Yura's answers (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee), M1 detailed, its art on now; no code before 06 and its review fixes are merged |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
-| Drawing speed | **in progress** beside 06 and the living world, in a third clone (Yura, 2026-12-24): `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93); M3 fewer path searches (Task 7) being built now, with Plan 06 M8 merged; next M2, only the probe of what glow, particles and weather would cost (Task 6); the merged unit layers, the ground and the atlas postponed (Tech debt below; Yura, 2026-12-24) |
+| Drawing speed | **in progress** beside 06 and the living world, in a third clone (Yura, 2026-12-24): `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93); M3 done (fewer path searches, Task 7; PR #96); next M2, only the probe of what glow, particles and weather would cost (Task 6); the merged unit layers, the ground and the atlas postponed (Tech debt below; Yura, 2026-12-24) |
 | Second layer | later |
 | Final version (Yura's ideas of 2026-12-07) | ideas, not planned yet |
 

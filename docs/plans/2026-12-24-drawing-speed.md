@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is being built now on `drawing-speed-m3-paths`, with Plan 06 M8 merged. The next milestone, M2, has Task 6 as its only task, written in detail; it starts once M3 is merged. Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt).
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is done (2026-12-24, PR #96). The next milestone, M2, has Task 6 as its only task, written in detail; it starts once PR #96 is merged. Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt).
 
 **Goal:** know how fast the built game is, and keep the biggest brawl fast enough for what comes on top of it: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
@@ -43,7 +43,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 |---|---|---|
 | M1: the built game measured | `drawing-speed-m1-player` | The frame times of the built game (a development build, so a little slower than a release) beside the editor's, and no hitch at the first hits |
 | M2: what the effects would cost (next, after M3; Task 6 only) | `drawing-speed-m2-effects-probe` (never merged), `drawing-speed-m2-effects-cost` (the result, docs only) | What glow, particles and weather would cost, and pictures to choose from |
-| M3: fewer path searches (being built now) | `drawing-speed-m3-paths` | In large fights with archers the spikes are about halved. One task, a PR of its own because it changes movement and nothing that is drawn |
+| M3: fewer path searches (done, PR #96) | `drawing-speed-m3-paths` | In large fights with archers the spikes are about halved. One task, a PR of its own because it changes movement and nothing that is drawn |
 
 ## Review focus
 
