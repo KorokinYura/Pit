@@ -57,12 +57,16 @@
 ## For Yura
 
 1. **The archer stays on this bank while the warrior goes round and fights alone. Fine?** Recommended: yes for now, since it follows from the wish; look at it in play.
+2. **Archers without room on their bank go round instead of waiting. Fine?** Recommended: yes.
+3. **An enemy with a bow gives up sooner a target it sees only over the water and that walks off out of sight** (226 of 300 sampled still shoot, 297 before). Fine? Recommended: yes, as on open ground.
+4. **A body behind a fence is raised from outside it.** Fine? Recommended: yes: raising needs no clear line, and before this only the walk was longer.
+5. **No limit on the way round: 34 s at worst round the bandits' fence.** Fine? Recommended: yes; a gap in the fence if it bothers him.
 
 ## Cost
 
 - **The search** is best-first: the way walked plus a lower bound of the way still missing to the range, so the first cell it closes that covers the target is the nearest. Counted offline on simplified maps: 20 to 110 cells and 1 ray over a stream at 12 to 20 tiles, 140 to 550 cells and up to 50 rays along a fence of 13 to 25 tiles (measured in Task 1: 0.33 µs a cell, 0.25 µs a ray).
 - **Its bound:** `StandSearchCells` (600), a ray counted as one cell, for everybody while a way to the target exists, orders and uses by hand too. With no way at all it is `MaxSearchNodes`.
-- **A tick:** `StandCellsPerTick` (1600, about 0.55 ms) for each decision system, rays among them; one search may run over it, and the small one that tells a bend from a turn. With enemies searching too (Task 3) that is twice 1600 cells, about 1.1 ms, and what the last search of each runs over: up to 1200 cells for the enemies (2800 in all), and for a character's attack order with no way to the target `MaxSearchNodes` (8000, so 9600 in all). The worst tick of both is then about 12400 cells, 4.1 ms (estimated; Step 3 measures it), and uses by hand come on top.
+- **A tick:** `StandCellsPerTick` (1600, about 0.55 ms) for each decision system, rays among them; one search may run over it, and the small one that tells a bend from a turn. With enemies searching too (Task 3) that is twice 1600 cells, about 1.1 ms, and what the last search of each runs over: up to 1200 cells for the enemies (2800 in all), and for a character's attack order with no way to the target `MaxSearchNodes` (8000, so 9600 in all). The worst tick of both is then about 12400 cells, 4.1 ms (estimated), and uses by hand come on top. Measured with everything at once: 10 293 cells and rays, the whole tick 17.4 of 20 ms (`measurements.md`, Big field tick stress).
 - **The trigger** compares the length of the way with the straight line; orders don't measure it today, so that is new for them.
 - The first long search to the target still happens, since the trigger needs it; only the later ones of the way round are saved.
 - **Memory:** a `PathScratch` a system, 640 KB on 200 x 200, sized in `OnUpdate` as movement does.
