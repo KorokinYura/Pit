@@ -44,7 +44,7 @@ namespace Pit.Sim.AI
         /// <summary>The targets a use would start on (SkillHits.CollectStartTargets), as the swing start finds them: asked for a hand use and for autobattle's force wave (LoopedSkills.TryFindAnyoneAround).</summary>
         public SkillHits Hits;
         public CombatRules Combat;
-        /// <summary>Asked only through SkillReach.Covers: every question is a ray.</summary>
+        /// <summary>Asked only through SkillReach (Covers, HasClearLine): every question is a ray.</summary>
         public ShotLine Line;
         public ComponentLookup<PersistentId> PersistentIds;
         public ComponentLookup<LocalTransform> Transforms;

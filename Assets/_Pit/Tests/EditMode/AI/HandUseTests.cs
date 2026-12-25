@@ -204,6 +204,33 @@ namespace Pit.Tests.AI
             AssertRefused(sim, hero, "Too close.");
         }
 
+        /// <summary>
+        /// Too near for a charge and across water, which no step back clears: the words name the way. Water stops no shot, so one with
+        /// a minimum is only too close there.
+        /// </summary>
+        [TestCase(ChargeContent.Charge, "No clear way.")]
+        [TestCase(ShootContent.Shoot, "Too close.")]
+        public void ByHand_TooCloseAcrossWater_NamesTheWay(string skill, string words)
+        {
+            var content = BlockedContent();
+            var arena = content.Locations.Find(location => location.Key == "arena");
+            arena.BlockedCells.Clear();
+            for (int y = 0; y < 10; y++)
+            {
+                new TestContent().AddDeepWater(arena, new int2(3, y));
+            }
+
+            AssertRefusedBesideCell(content, skill, words);
+        }
+
+        /// <summary>The same with a tree between the two, which stops a shot as well.</summary>
+        [TestCase(ChargeContent.Charge, "No clear way.")]
+        [TestCase(ShootContent.Shoot, "No clear shot.")]
+        public void ByHand_TooCloseBehindATree_NamesTheWay(string skill, string words)
+        {
+            AssertRefusedBesideCell(BlockedContent(), skill, words);
+        }
+
         /// <summary>An order after the use took the walk away: nothing clears the way.</summary>
         [Test]
         public void ByHand_ChargeBlocked_WalkForbidden_NoClearWay()
@@ -2454,6 +2481,32 @@ namespace Pit.Tests.AI
             AssertNotUsed(sim, character, skillKey);
             Assert.That(sim.EntityManager.IsComponentEnabled<Charge>(character), Is.False);
             Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(character)).IsReady(new ContentId(skillKey), sim.CurrentTick), Is.True, "no cooldown");
+        }
+
+        /// <summary>
+        /// The hero uses the skill, given a minimum of 2, on a rat right across cell (3, 1), their edges 1.4 apart: refused at once
+        /// with these words, nothing spent, and it stands.
+        /// </summary>
+        private void AssertRefusedBesideCell(ContentDefinitions content, string skill, string words)
+        {
+            content.Skills.Find(definition => definition.Key == skill).MinRange = 2f;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, skill);
+            sim.Teleport(hero, new float2(2.5f, 1.5f));
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 1.5f));
+            sim.Tick();
+            var place = sim.LocalPosition(hero);
+            int mana = sim.EntityManager.GetComponentData<Mana>(hero).Current;
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+
+            AssertRefused(sim, hero, words);
+            sim.Tick(10);
+            AssertNotCharged(sim, hero, skill);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero).Current, Is.GreaterThanOrEqualTo(mana), "no mana spent");
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.01f), "it stands");
         }
 
         private void AssertRefused(SimTestWorld sim, Entity character, string reason)

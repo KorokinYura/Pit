@@ -15,8 +15,8 @@ namespace Pit.Presentation.Input
     /// the group panel: the living enemy, the living member of the group or the dead member's body drawn there, by whom the skill
     /// is for (<see cref="Aiming.Target"/>), whoever else stands in front, near or far and behind a wall too: the character walks
     /// up to one out of reach (ManualOrders), but nobody steps back from one nearer than the skill's minimum range, and that use is
-    /// refused ("Too close."). The one answer for the click and the outline. That refusal, whether a path leads there and whether
-    /// the unit would take the effect only the simulation says, after the click. Reads the world only.
+    /// refused ("Too close.", or in the words for a blocked way). The one answer for the click and the outline. That refusal, whether
+    /// a path leads there and whether the unit would take the effect only the simulation says, after the click. Reads the world only.
     /// </summary>
     public sealed class AimedUnitReader
     {
