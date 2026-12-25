@@ -95,6 +95,7 @@ namespace Pit.Tests.Performance
             var stands = new StandCounts();
             var tickMs = new List<double>();
             var searches = new List<PathSearchCounts>();
+            int lastAnswer = 0;
             var stopwatch = new Stopwatch();
             for (int tick = 0; tick < (rounds + 1) * roundTicks; tick++)
             {
@@ -110,6 +111,9 @@ namespace Pit.Tests.Performance
                 stopwatch.Stop();
                 bool isCounted = tick >= roundTicks;
                 stands.Look(sim, isCounted);
+                // StandCounts sees only those that walk; without a way they stand until their first answer.
+                bool isSomeoneUnanswered = archers.Any(archer => sim.EntityManager.GetComponentData<ChosenStand>(archer).Answer == StandAnswer.NotAsked);
+                lastAnswer = math.max(lastAnswer, isSomeoneUnanswered ? tick % roundTicks + 1 : 0);
                 if (isCounted)
                 {
                     tickMs.Add(stopwatch.Elapsed.TotalMilliseconds);
@@ -118,7 +122,7 @@ namespace Pit.Tests.Performance
             }
 
             int worst = Enumerable.Range(0, tickMs.Count).OrderByDescending(tick => tickMs[tick]).First();
-            TestContext.WriteLine($"[Stress] a group of {members} ordered at one target {(hasWay ? "across a stream" : "no way leads to")}: {tickMs.Average():F3} ms per tick (average), worst {tickMs[worst]:F3} ms ({worst % roundTicks} ticks after the order, {searches[worst].Searches} path requests closing {searches[worst].ClosedCells} cells, {stands.DescribeTick(worst)})");
+            TestContext.WriteLine($"[Stress] a group of {members} ordered at one target {(hasWay ? "across a stream" : "no way leads to")}: {tickMs.Average():F3} ms per tick (average), worst {tickMs[worst]:F3} ms ({worst % roundTicks} ticks after the order, {searches[worst].Searches} path requests closing {searches[worst].ClosedCells} cells, {stands.DescribeTick(worst)}); the last of them had its first answer {lastAnswer} ticks after the order");
             TestContext.WriteLine($"[Stress]   {stands.Describe()}");
             TestContext.WriteLine($"[Stress]   the first ticks of a round, on average: {string.Join("; ", Enumerable.Range(0, 6).Select(after => $"T+{after} {Enumerable.Range(0, rounds).Average(round => tickMs[round * roundTicks + after]):F3} ms, {stands.DescribeTick(after)}, paths {searches[after].ClosedCells} cells"))}");
             Assert.That(tickMs.Average(), Is.LessThan(StressTests.TickCeilingMs));
