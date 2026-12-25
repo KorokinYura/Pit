@@ -449,9 +449,9 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_Tooltip_RangeOfTheLevel()
         {
-            Assert.That(_facts.Skill(Id("far_shot"), 1), Does.Contain("Range 6"));
-            Assert.That(_facts.Skill(Id("far_shot"), 2), Does.Contain("Range 8"));
-            Assert.That(_facts.Skill(Id("far_shot"), 2, shotRange: 10), Does.Contain("Range 9"));
+            Assert.That(_facts.Skill(Id("far_shot"), 1), Does.Contain("Range 6</color>"));
+            Assert.That(_facts.Skill(Id("far_shot"), 2), Does.Contain("Range 8</color>"));
+            Assert.That(_facts.Skill(Id("far_shot"), 2, shotRange: 10), Does.Contain("Range 9</color>"));
             Assert.That(_facts.Skill(Id("lunge"), 2, shotRange: 10), Is.SameAs(_facts.Skill(Id("lunge"), 2)), "a blow reaches as far");
         }
 
@@ -490,8 +490,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// Each line is in its kind's color (Yura, 2026-12-25): what the skill does, how it is used, its
-        /// mana, its cooldown and the level line.
+        /// Each line is in its kind's color (Yura, 2026-12-25): what the skill does, how it is used, its mana,
+        /// its cooldown and the level line.
         /// </summary>
         [Test]
         public void Skill_LineColors_ByKind()
@@ -903,7 +903,6 @@ namespace Pit.Tests.UI
                 Raises =
                 {
                     new SkillLevelDefinition { Range = 7.5f, CooldownTicks = 120, DamagePercent = 100 },
-                    new SkillLevelDefinition { Range = 7.5f, CooldownTicks = 120, DamagePercent = 120 },
                 },
             });
             content.Skills.Add(new SkillDefinition

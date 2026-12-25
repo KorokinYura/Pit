@@ -18,8 +18,8 @@ namespace Pit.UI.Common
     /// baked content a line each, for the tooltips and the item card, and which items each set holds. The texts are built
     /// when the content changes, so a tooltip only looks one up. Two are written when first asked for, then kept until the
     /// content changes: an effect's at a strength other than its own, from the values kept here, and, reading the content
-    /// singleton, a skill's with what a character brings to it (its shot range, its upgrades). Stats are named
-    /// and written as the stats window has them (<see cref="UiConfig.StatLines"/>).
+    /// singleton, a skill's with what a character brings to it (its shot range, its upgrades). Stats are named and
+    /// written as the stats window has them (<see cref="UiConfig.StatLines"/>).
     /// </summary>
     public sealed class ContentFacts
     {
@@ -476,7 +476,7 @@ namespace Pit.UI.Common
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool lacksMana, int shotRange, SkillBonus bonus)
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;

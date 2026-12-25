@@ -10,7 +10,7 @@ namespace Pit.UI.Skills
     /// isn't read as the skill's level): as its tooltip says it after what it gives, on one line, "Needs: character level 9,
     /// 800 gold, Rare spellbook", the parts the character doesn't meet in <see cref="UiConfig.WarningColor"/> (for a body
     /// that reads markup: the book's name goes in as it is, RawText); the row's level need; and what is missing, for the
-    /// button's tooltip. Called when a row is drawn or a tooltip shown, never each frame.
+    /// button's tooltip. Called when a row is drawn, never each frame.
     /// </summary>
     public sealed class SkillNeedsText
     {
