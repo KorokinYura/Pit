@@ -124,6 +124,18 @@ namespace Pit.Tests.Navigation
             Assert.That(isTurned ? cell.yx : cell, Is.EqualTo(new int2(fromX < 4 ? 3 : 5, 3)));
         }
 
+        /// <summary>From the fence's own line, past its end, both sides are equally near: the one of the clicked half.</summary>
+        [TestCase(0.1f, 3)]
+        [TestCase(0.9f, 5)]
+        public void FindConnectedCellBeside_InLineWithTheFence_TheClickedHalf(float x, int expectedX)
+        {
+            var map = ArenaWithWalls(new int2[0], Enumerable.Range(0, 7).Select(y => new int2(4, y)).ToArray());
+
+            Assert.That(map.TryFindConnectedCellBeside(new int2(4, 8), map.ToWorld(new int2(4, 3)) + new float2(x - 0.5f, 0f), out var cell), Is.True);
+
+            Assert.That(cell, Is.EqualTo(new int2(expectedX, 3)));
+        }
+
         /// <summary>Round the end of a fence there is one side: the nearest cell to the place.</summary>
         [Test]
         public void FindConnectedCellBeside_TheEndOfAFence_NearestToThePlace()

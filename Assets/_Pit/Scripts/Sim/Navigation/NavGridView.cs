@@ -101,18 +101,25 @@ namespace Pit.Sim.Navigation
         /// <summary>
         /// Of the cells beside the place's cell that a path leads to from <paramref name="from"/>, on that cell's side of it, the one whose
         /// center is the nearest to the place. Its side are the cells that follow each other round the place's cell from the one nearest to
-        /// <paramref name="from"/>, up to the next blocked one either way. False when there is none.
+        /// <paramref name="from"/> (of two equally near, the one nearer to the place), up to the next blocked one either way. False when there is none.
         /// </summary>
         public bool TryFindConnectedCellBeside(int2 from, float2 place, out int2 cell)
         {
             cell = default;
             var middle = ToCell(place);
             int first = -1;
+            float nearest = float.MaxValue;
+            float nearestToPlace = float.MaxValue;
             for (int i = 0; i < BesideCount; i++)
             {
-                if (AreConnected(from, middle + StepBeside(i)) && (first < 0 || math.distancesq(from, middle + StepBeside(i)) < math.distancesq(from, middle + StepBeside(first))))
+                var candidate = middle + StepBeside(i);
+                float distance = math.distancesq(from, candidate);
+                float distanceToPlace = math.distancesq(ToWorld(candidate), place);
+                if ((distance < nearest || (distance == nearest && distanceToPlace < nearestToPlace)) && AreConnected(from, candidate))
                 {
                     first = i;
+                    nearest = distance;
+                    nearestToPlace = distanceToPlace;
                 }
             }
 
