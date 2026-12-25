@@ -238,7 +238,7 @@ namespace Pit.Tests.AI
             arena.BlockedCells.Clear();
             for (int y = 0; y < 10; y++)
             {
-                new TestContent().AddDeepWater(arena, new int2(3, y));
+                new TestContent().AddLow(arena, new int2(3, y));
             }
 
             AssertRefusedBesideCell(content, skill, words);
@@ -284,7 +284,7 @@ namespace Pit.Tests.AI
             {
                 if (isWater)
                 {
-                    new TestContent().AddDeepWater(arena, new int2(3, y));
+                    new TestContent().AddLow(arena, new int2(3, y));
                 }
                 else
                 {

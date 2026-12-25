@@ -40,7 +40,7 @@ namespace Pit.Tests.AI
         public void Enemy_TwoWaters_Arrives()
         {
             var content = WithStream();
-            new TestContent().AddDeepWater(FieldOf(content), Column(3, 0, 11).Concat(Column(3, 13, 19)).ToArray());
+            new TestContent().AddLow(FieldOf(content), Column(3, 0, 11).Concat(Column(3, 13, 19)).ToArray());
             FieldOf(content).EntryPosition = new float2(5.5f, 1.5f);
             using var sim = NewSim(content);
             var hero = Solo(sim, FarAcross);
@@ -59,7 +59,7 @@ namespace Pit.Tests.AI
         public void Enemy_TargetCrossesBack_StillCloses()
         {
             var content = new TestContent().Create();
-            new TestContent().AddDeepWater(FieldOf(content), Column(7, 1, 18));
+            new TestContent().AddLow(FieldOf(content), Column(7, 1, 18));
             using var sim = NewSim(content);
             var hero = Solo(sim, Across);
             var rat = sim.TickUntilEnemyIn(Field);

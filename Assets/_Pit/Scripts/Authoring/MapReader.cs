@@ -9,7 +9,8 @@ namespace Pit.Authoring
     /// <summary>
     /// Reads a painted location map at bake time. Its size is (max x + 1, max y + 1) over the ground tiles; a cell inside
     /// it is blocked when it has no ground tile, has a wall tile or its ground is deep water (<see cref="MapTile.Water"/>, on
-    /// ground tiles only); a wall on deep water makes the cell the wall's. Every painted tile must be a <see cref="MapTile"/> of
+    /// ground tiles only). A blocked cell is low, so that shots fly over it, under a low wall tile (<see cref="MapTile.IsLow"/>, on wall
+    /// tiles only) and on deep water with nothing on it. Every painted tile must be a <see cref="MapTile"/> of
     /// its tilemap's layer, and every wall, decor or zone tile must stand on a ground tile; otherwise the map is rejected,
     /// naming the location, the cell, the tile and the tilemap. A zone's cells are the walkable cells painted with its
     /// tile on the Zones tilemap (a zone tile under a wall or on deep water is skipped); every painted zone tile must be one of the
@@ -68,21 +69,21 @@ namespace Pit.Authoring
             RequireLitCopies(MapLayer.Zones, zones, locationKey);
             RequireOneBuildingPerKind(walls, locationKey);
 
-            var isDeepWater = new bool[isWalkable.Length];
+            var isLow = new bool[isWalkable.Length];
             foreach (var (cell, tile) in ground)
             {
                 if (tile.Water == WaterDepth.Deep)
                 {
                     isWalkable[cell.y * size.x + cell.x] = false;
-                    isDeepWater[cell.y * size.x + cell.x] = true;
+                    isLow[cell.y * size.x + cell.x] = true;
                 }
             }
 
-            // After the water: what stands in it stops shots too, so the cell is the wall's.
-            foreach (var (cell, _) in walls)
+            // After the water: what stands in it says whether shots fly over the cell.
+            foreach (var (cell, tile) in walls)
             {
                 isWalkable[cell.y * size.x + cell.x] = false;
-                isDeepWater[cell.y * size.x + cell.x] = false;
+                isLow[cell.y * size.x + cell.x] = tile.IsLow;
             }
 
             var spawnZones = new List<(int2 Cell, MapTile Tile)>(zones.Count);
@@ -99,7 +100,7 @@ namespace Pit.Authoring
             }
 
             var blocked = new List<int2>();
-            var deepWater = new List<int2>();
+            var low = new List<int2>();
             for (int y = 0; y < size.y; y++)
             {
                 for (int x = 0; x < size.x; x++)
@@ -109,14 +110,14 @@ namespace Pit.Authoring
                         blocked.Add(new int2(x, y));
                     }
 
-                    if (isDeepWater[y * size.x + x])
+                    if (isLow[y * size.x + x])
                     {
-                        deepWater.Add(new int2(x, y));
+                        low.Add(new int2(x, y));
                     }
                 }
             }
 
-            return new MapCells(size, blocked, deepWater, ZoneCells(spawnZones, zoneTiles, isWalkable, size, locationKey));
+            return new MapCells(size, blocked, low, ZoneCells(spawnZones, zoneTiles, isWalkable, size, locationKey));
         }
 
         /// <summary>The walkable cells of each zone tile, in reading order (y, then x).</summary>
@@ -182,6 +183,11 @@ namespace Pit.Authoring
                 if (mapTile.Water != WaterDepth.None && layer != MapLayer.Ground)
                 {
                     throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({position.x}, {position.y}) of its {layer} tilemap, which is {mapTile.Water} water; only a ground tile may be water.");
+                }
+
+                if (mapTile.IsLow && layer != MapLayer.Walls)
+                {
+                    throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({position.x}, {position.y}) of its {layer} tilemap, which is marked low; only a wall tile blocks, so only one may be low.");
                 }
 
                 cells.Add((new int2(position.x, position.y), mapTile));

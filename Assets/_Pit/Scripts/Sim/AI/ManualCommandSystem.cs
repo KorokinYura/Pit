@@ -290,8 +290,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Where a move order leads: the place itself, or for one on deep water the center of the nearest cell the character can walk
-        /// to, so a click on a pond leads to its shore. A place on any other blocked cell stays, and the order ends without a step.
+        /// Where a move order leads: the place itself, or for one on something low, deep water or a fence, the center of the nearest cell the character
+        /// can walk to, so a click on a pond leads to its shore. A place on any other blocked cell stays, and the order ends without a step.
         /// </summary>
         private float2 StandablePlace(ref SystemState state, Entity character, float2 place)
         {
@@ -300,7 +300,7 @@ namespace Pit.Sim.AI
             var location = SystemAPI.GetComponent<Location>(registry.GetLocation(index));
             var map = new NavGridView(SystemAPI.GetSingleton<ContentDatabase>().Blob, location.ContentIndex, location.Origin);
             var start = map.ToCell(SystemAPI.GetComponent<LocalTransform>(character).Position.xy);
-            return map.IsDeepWater(map.ToCell(place)) && map.TryFindConnectedCellNear(start, place, out var shore)
+            return map.IsLow(map.ToCell(place)) && map.TryFindConnectedCellNear(start, place, out var shore)
                 ? map.ToWorld(shore)
                 : place;
         }

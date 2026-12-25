@@ -180,7 +180,7 @@ namespace Pit.Sim.AI
         /// character would walk for nothing: the one named would not take the buff, or no path leads there and there is no such place.
         /// That no path leads there is known at once from the map's connected regions; where they say nothing (a search out of its
         /// budget) the second failed search in a row says it, since the target may move and the first may have been bad luck. A point on
-        /// a blocked cell but for deep water, or off the map, is no way at once too: nobody looks for a place. Units don't count for a
+        /// a blocked cell that is not low, or off the map, is no way at once too: nobody looks for a place. Units don't count for a
         /// path, so one that stands in the way fails none. No path is NoWayThere, but for a charge in range whose way is blocked
         /// NoClearWay; with nothing but places others don't leave it is NoRoomThere in the end.
         /// </summary>
@@ -200,7 +200,7 @@ namespace Pit.Sim.AI
             var reach = context.ReachOf(character, ref skill, level);
 
             var cell = map.ToCell(targetBody.Position);
-            bool isPlaceBlocked = aim.IsPlace && !map.IsWalkable(cell) && !map.IsDeepWater(cell);
+            bool isPlaceBlocked = aim.IsPlace && !map.IsWalkable(cell) && !map.IsLow(cell);
             float2 stand = default;
             bool hasStand = !isPlaceBlocked && context.Stands.TryFind(character, target, targetBody, reach, map, context.Line, false, out stand);
             if (hasStand && context.Stands.HasWaitedForRoom(character))

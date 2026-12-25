@@ -57,7 +57,7 @@ namespace Pit.Tests.AI
         protected ContentDefinitions WithStream(int size = FieldSize)
         {
             var content = WithField(size);
-            new TestContent().AddDeepWater(FieldOf(content), Column(7, 1, size - 1));
+            new TestContent().AddLow(FieldOf(content), Column(7, 1, size - 1));
             return content;
         }
 

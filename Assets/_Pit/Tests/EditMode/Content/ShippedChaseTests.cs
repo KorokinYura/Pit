@@ -268,7 +268,7 @@ namespace Pit.Tests.Content
             // Anything may stand on the line beside the water; the others are looked at alone.
             return pair => stage.Grid.AreConnected(pair.From, pair.To)
                 && (kind == ObstacleKind.Water
-                    ? new WaterLine().IsBetween(stage.Grid, (float2)pair.From + 0.5f, (float2)pair.To + 0.5f)
+                    ? new CellLine().IsBetween(stage.Grid, stage.Obstacles.IsWater, (float2)pair.From + 0.5f, (float2)pair.To + 0.5f)
                     : stage.Obstacles.Between(pair) == kind);
         }
     }

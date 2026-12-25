@@ -16,7 +16,7 @@ using Unity.Mathematics;
 namespace Pit.Tests.AI
 {
     /// <summary>
-    /// Whoever can reach its target from its own side of a stream or a fence goes to the nearest place it can do so from, by an attack
+    /// Whoever can reach its target from its own side of a stream or a wall goes to the nearest place it can do so from, by an attack
     /// order and by a slot used by hand. The heroes are on manual control in the watched group, west of a stream three tiles wide (the
     /// columns 7 to 9) with a ford in the lowest row, so the way round from <see cref="Bank"/> to <see cref="Across"/> is about 24 tiles.
     /// The bow and the skills reach 6 tiles, edge to edge. Enemies don't decide.
@@ -308,7 +308,7 @@ namespace Pit.Tests.AI
         {
             var content = Open();
             FieldOf(content).BlockedCells.AddRange(Enumerable.Range(1, 19).Where(y => y != 10).Select(y => new int2(7, y)));
-            new TestContent().AddDeepWater(FieldOf(content), new int2(7, 10));
+            new TestContent().AddLow(FieldOf(content), new int2(7, 10));
             using var sim = NewSim(content);
             var archer = Archer(sim, Bank);
             var rat = Rat(sim, new float2(12.5f, 8.55f));
@@ -738,9 +738,9 @@ namespace Pit.Tests.AI
             Assert.That(sim.LocalPosition(hero).x, Is.LessThan(7f));
         }
 
-        /// <summary>A long fence that ends a few rows off: the archer steps past its end, no farther than the line needs.</summary>
+        /// <summary>A long wall that ends a few rows off: the archer steps past its end, no farther than the line needs.</summary>
         [Test]
-        public void Fence_StepsPastItsEnd_Shoots()
+        public void Wall_StepsPastItsEnd_Shoots()
         {
             var content = Open();
             FieldOf(content).BlockedCells.AddRange(Enumerable.Range(4, 16).Select(y => new int2(8, y)));
@@ -765,7 +765,7 @@ namespace Pit.Tests.AI
             var content = WithStream();
             var spit = new int2(7, 12);
             FieldOf(content).BlockedCells.RemoveAll(cell => cell.Equals(spit));
-            FieldOf(content).DeepWaterCells.RemoveAll(cell => cell.Equals(spit));
+            FieldOf(content).LowCells.RemoveAll(cell => cell.Equals(spit));
             using var sim = NewSim(content);
             var archer = Archer(sim, Bank);
             var rat = Rat(sim, new float2(13f, 10.5f));
@@ -988,7 +988,7 @@ namespace Pit.Tests.AI
             var content = Open();
             FieldOf(content).BlockedCells.AddRange(Enumerable.Range(isCutOff ? 0 : 1, isCutOff ? 20 : 19).Where(y => y != 10 && y != 7).Select(y => new int2(7, y)));
             FieldOf(content).BlockedCells.Add(new int2(8, 8));
-            new TestContent().AddDeepWater(FieldOf(content), new int2(7, 10), new int2(7, 7));
+            new TestContent().AddLow(FieldOf(content), new int2(7, 10), new int2(7, 7));
             return content;
         }
     }

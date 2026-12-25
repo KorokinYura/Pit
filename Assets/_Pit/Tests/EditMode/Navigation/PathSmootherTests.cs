@@ -38,7 +38,7 @@ namespace Pit.Tests.Navigation
             var column = Enumerable.Range(0, 8).Select(y => new int2(5, y)).ToArray();
             if (isWater)
             {
-                new TestContent().AddDeepWater(arena, column);
+                new TestContent().AddLow(arena, column);
             }
             else
             {
@@ -131,7 +131,7 @@ namespace Pit.Tests.Navigation
         private void AssertSegmentsClear(SimTestWorld sim, float2 start, float2[] waypoints)
         {
             var world = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-            var blockers = default(CollisionLayers).ForQuery(CollisionLayers.Wall | CollisionLayers.Water);
+            var blockers = default(CollisionLayers).ForQuery(CollisionLayers.Wall | CollisionLayers.Low);
             var from = start;
             foreach (var to in waypoints)
             {

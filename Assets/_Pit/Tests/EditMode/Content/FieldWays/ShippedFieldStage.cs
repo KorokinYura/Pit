@@ -65,7 +65,7 @@ namespace Pit.Tests.Content.FieldWays
                 enemy.Stats.MaxHp = SturdyHp;
             }
 
-            Sim = new SimTestWorld(content, settings: subscene.Find<SimConfigAuthoring>(), decisions: who != Deciding.Nobody, enemyDecisions: who == Deciding.Enemies);
+            Sim = new SimTestWorld(content, settings: subscene.Find<SimConfigAuthoring>(), decisions: who != Deciding.Nobody, enemyDecisions: who == Deciding.Enemies || who == Deciding.Everybody);
             try
             {
                 if (who == Deciding.Enemies)
@@ -92,6 +92,7 @@ namespace Pit.Tests.Content.FieldWays
             Nobody = 0,
             Enemies = 10,
             Characters = 20,
+            Everybody = 30,
         }
 
         public SimTestWorld Sim { get; }

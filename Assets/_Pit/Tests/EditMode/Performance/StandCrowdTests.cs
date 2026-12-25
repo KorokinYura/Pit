@@ -71,7 +71,7 @@ namespace Pit.Tests.Performance
             field.Size = new int2(size, size);
             field.SpawnZones.Clear();
             int fordRow = hasWay ? 75 : 0;
-            new TestContent().AddDeepWater(field, Enumerable.Range(0, 3 * size).Select(i => new int2(97 + i % 3, i / 3)).Where(cell => cell.y != fordRow).ToArray());
+            new TestContent().AddLow(field, Enumerable.Range(0, 3 * size).Select(i => new int2(97 + i % 3, i / 3)).Where(cell => cell.y != fordRow).ToArray());
             if (!hasWay)
             {
                 rat = new ClosedRoom(field, rat).Middle;

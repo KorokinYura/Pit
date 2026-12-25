@@ -72,15 +72,15 @@ namespace Pit.Tests.Navigation
         }
 
         [Test]
-        public void DeepWater_NotWalkable_ToldFromAWall()
+        public void Low_NotWalkable_ToldFromAWall()
         {
             var map = ArenaWithWalls(new[] { new int2(2, 2) }, water: new int2(3, 2));
 
-            Assert.That((map.IsWalkable(new int2(3, 2)), map.IsDeepWater(new int2(3, 2))), Is.EqualTo((false, true)));
-            Assert.That(map.IsDeepWater(new int2(2, 2)), Is.False, "a wall");
-            Assert.That(map.IsDeepWater(new int2(4, 2)), Is.False, "open ground");
-            Assert.That(map.IsDeepWater(new int2(-1, 2)), Is.False, "outside the map");
-            Assert.That(map.IsDeepWater(new int2(10, 2)), Is.False, "outside the map");
+            Assert.That((map.IsWalkable(new int2(3, 2)), map.IsLow(new int2(3, 2))), Is.EqualTo((false, true)));
+            Assert.That(map.IsLow(new int2(2, 2)), Is.False, "a wall");
+            Assert.That(map.IsLow(new int2(4, 2)), Is.False, "open ground");
+            Assert.That(map.IsLow(new int2(-1, 2)), Is.False, "outside the map");
+            Assert.That(map.IsLow(new int2(10, 2)), Is.False, "outside the map");
         }
 
         /// <summary>The cell whose center is the nearest to the place itself, not to the middle of the place's cell.</summary>
@@ -117,7 +117,7 @@ namespace Pit.Tests.Navigation
             var definitions = new TestContent().Create();
             var arena = definitions.Locations.Find(l => l.Key == "arena");
             arena.BlockedCells.AddRange(walls);
-            new TestContent().AddDeepWater(arena, water);
+            new TestContent().AddLow(arena, water);
             // The entry must stand on a walkable cell; the far corner is off every wall these tests build.
             arena.EntryPosition = new float2(9.5f, 9.5f);
 

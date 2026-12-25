@@ -1466,7 +1466,7 @@ namespace Pit.Tests.AI
         {
             var content = new TestContent().Create();
             var cells = Enumerable.Range(0, 16).Select(i => new int2(3 + i % 4, 3 + i / 4)).ToArray();
-            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == "arena"), cells);
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == "arena"), cells);
             return content;
         }
 

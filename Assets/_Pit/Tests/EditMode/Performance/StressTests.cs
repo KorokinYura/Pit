@@ -3013,7 +3013,7 @@ namespace Pit.Tests.Performance
         private HashSet<int2> FieldDeepWater()
         {
             var field = FieldAsset();
-            return new MapReader().Read(field.Map!, field.name, field.SpawnZones.Select(zone => zone.Tile!).ToArray(), isHub: false).DeepWaterCells.ToHashSet();
+            return new MapReader().Read(field.Map!, field.name, field.SpawnZones.Select(zone => zone.Tile!).ToArray(), isHub: false).LowCells.ToHashSet();
         }
 
         private LocationAsset FieldAsset()
@@ -3466,6 +3466,11 @@ namespace Pit.Tests.Performance
                     content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
+                    if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
+                    {
+                        new WalledCamp().WallUp(content.Locations.Find(location => location.Key == FieldKey));
+                    }
+
                     if (zonesRoundObstacles)
                     {
                         room = new ClosedRoom(content.Locations.Find(location => location.Key == FieldKey), _roomCell).Middle;
@@ -4044,7 +4049,7 @@ namespace Pit.Tests.Performance
                 bool IsFree(int2 cell) => math.all(cell >= 0) && math.all(cell < field.Size) && !blocked.Contains(cell);
                 bool IsOpen(int2 cell) => Enumerable.Range(-OpenCells, OpenCells + 2).All(x => Enumerable.Range(-1, 3).All(y => IsFree(cell + new int2(x, y))));
                 return (float2)field.BlockedCells
-                    .Except(field.DeepWaterCells)
+                    .Except(field.LowCells)
                     .Select(wall => wall - new int2(2, 0))
                     .Where(IsOpen)
                     .OrderBy(cell => math.distancesq((float2)cell, (float2)field.Size / 2f))

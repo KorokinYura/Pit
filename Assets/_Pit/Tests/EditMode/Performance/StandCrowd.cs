@@ -186,7 +186,7 @@ namespace Pit.Tests.Performance
                 }
                 else
                 {
-                    new TestContent().AddDeepWater(location, barrier);
+                    new TestContent().AddLow(location, barrier);
                 }
 
                 content.Locations.Add(location);

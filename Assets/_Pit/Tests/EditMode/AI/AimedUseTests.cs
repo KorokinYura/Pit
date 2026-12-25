@@ -236,7 +236,7 @@ namespace Pit.Tests.AI
         {
             var content = AimSkills();
             var arena = content.Locations.Find(location => location.Key == Arena);
-            new TestContent().AddDeepWater(arena, new int2(6, 5), new int2(7, 5), new int2(8, 5));
+            new TestContent().AddLow(arena, new int2(6, 5), new int2(7, 5), new int2(8, 5));
             using var sim = AimWorld(content);
             var hero = Aimer(sim, Fireball);
             // The water joins the physics world in the second tick.
@@ -1413,7 +1413,7 @@ namespace Pit.Tests.AI
         {
             var size = to - from + 1;
             var cells = Enumerable.Range(0, size.x * size.y).Select(i => from + new int2(i % size.x, i / size.x)).ToArray();
-            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == Arena), cells);
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == Arena), cells);
         }
 
         /// <summary>The hero swings, and a fireball at the named rat, in reach, waits; another rat is in reach too.</summary>

@@ -64,7 +64,7 @@ namespace Pit.Sim.Content
                 walkable[cell.y * definition.Size.x + cell.x] = false;
             }
 
-            BuildDeepWater(ref builder, ref entry.IsDeepWater, definition, walkable);
+            BuildLowCells(ref builder, ref entry.IsLow, definition, walkable);
 
             if (!IsOnWalkableCell(definition.EntryPosition, walkable, definition.Size))
             {
@@ -80,22 +80,22 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void BuildDeepWater(ref BlobBuilder builder, ref BlobArray<bool> target, LocationDefinition definition, BlobBuilderArray<bool> walkable)
+        private void BuildLowCells(ref BlobBuilder builder, ref BlobArray<bool> target, LocationDefinition definition, BlobBuilderArray<bool> walkable)
         {
-            var isDeepWater = builder.Allocate(ref target, walkable.Length);
-            for (int c = 0; c < isDeepWater.Length; c++)
+            var isLow = builder.Allocate(ref target, walkable.Length);
+            for (int c = 0; c < isLow.Length; c++)
             {
-                isDeepWater[c] = false;
+                isLow[c] = false;
             }
 
-            foreach (var cell in definition.DeepWaterCells)
+            foreach (var cell in definition.LowCells)
             {
                 if (!IsInside(cell, definition.Size) || walkable[cell.y * definition.Size.x + cell.x])
                 {
-                    throw new ArgumentException($"Deep water cell {cell} of location '{definition.Key}' is not one of its blocked cells.");
+                    throw new ArgumentException($"Low cell {cell} of location '{definition.Key}' is not one of its blocked cells.");
                 }
 
-                isDeepWater[cell.y * definition.Size.x + cell.x] = true;
+                isLow[cell.y * definition.Size.x + cell.x] = true;
             }
         }
 

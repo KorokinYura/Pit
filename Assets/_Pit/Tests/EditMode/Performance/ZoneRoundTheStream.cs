@@ -79,7 +79,7 @@ namespace Pit.Tests.Performance
             {
                 Assert.That(math.distance(cell, _farShore[0]), Is.LessThanOrEqualTo(reach), $"precondition: {cell} is in reach of the far shore");
                 Assert.That(math.distance(cell, _hidden[0]), Is.GreaterThan(OutOfSight), $"precondition: nobody is seen from {cell}");
-                Assert.That(new WaterLine().IsBetween(grid, grid.ToWorld(cell), grid.ToWorld(_farShore[0])), Is.True, $"precondition: the stream lies between {cell} and the far shore");
+                Assert.That(new CellLine().IsBetween(grid, grid.IsLow, grid.ToWorld(cell), grid.ToWorld(_farShore[0])), Is.True, $"precondition: the stream lies between {cell} and the far shore");
             }
 
             Assert.That(_shore.Concat(_farShore).Concat(_hidden).Append(_walkEnd).All(cell => grid.IsWalkable(cell)), Is.True, "precondition: everyone stands on walkable cells");

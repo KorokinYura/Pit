@@ -14,7 +14,7 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// The one rule of a unit that can reach its target from this side of whatever stands between, water or a fence: when its way to
+    /// The one rule of a unit that can reach its target from this side of whatever stands between, water, a fence or a grove: when its way to
     /// the target leads round something (PlannedWay), or there is none, it goes to the nearest place its skill covers the target from
     /// (StandSearch), and round only when there is no such place. The answer is held in ChosenStand and asked for anew when the target
     /// moves away from it, somebody takes the place, or it doesn't do after all; without a stand it is asked again later and later. Only with no way at all does
@@ -268,13 +268,13 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// No path can exist: the two are on walkable cells of regions that nothing joins (NavGridView.AreConnected), or the target is on
-        /// deep water.
+        /// a low cell, where nobody stands.
         /// </summary>
         public bool HasNoWay(float2 from, float2 to, in NavGridView map)
         {
             var start = map.ToCell(from);
             var goal = map.ToCell(to);
-            return map.IsDeepWater(goal) || (map.IsWalkable(start) && map.IsWalkable(goal) && !map.AreConnected(start, goal));
+            return map.IsLow(goal) || (map.IsWalkable(start) && map.IsWalkable(goal) && !map.AreConnected(start, goal));
         }
 
         private UnitBody BodyOf(Entity unit)

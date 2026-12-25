@@ -773,8 +773,8 @@ namespace Pit.Tests.Authoring
             ref var location = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
             int water = (3 * location.Size.x) + 4;
             int wall = (3 * location.Size.x) + 2;
-            Assert.That((location.Walkable[water], location.IsDeepWater[water]), Is.EqualTo((false, true)));
-            Assert.That((location.Walkable[wall], location.IsDeepWater[wall]), Is.EqualTo((false, false)));
+            Assert.That((location.Walkable[water], location.IsLow[water]), Is.EqualTo((false, true)));
+            Assert.That((location.Walkable[wall], location.IsLow[wall]), Is.EqualTo((false, false)));
         }
 
         [Test]
