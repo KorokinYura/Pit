@@ -148,6 +148,9 @@ namespace Pit.Authoring
         [Min(1)]
         [Tooltip("How much one search for such a place may cost while there is a way round: the map cells it looks at and its lines of sight together. One that runs out changes nothing: the unit walks on and asks again. With no way at all the path search's own limit (MaxSearchNodes) holds.")]
         public int StandSearchCells = 600;
+        [Min(1)]
+        [Tooltip("How many map cells and lines of sight all such searches of one tick may cost together. The search that passes it is still finished; whoever asks after it goes on as before and asks again in the next tick. A skill used by hand never waits.")]
+        public int StandCellsPerTick = 1600;
         [Min(0f)]
         [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
         public float DefaultSearchRadius = 12f;
@@ -343,7 +346,7 @@ namespace Pit.Authoring
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
         /// RegroupStopDistance ≤ RegroupDistance, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
-        /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0 and StandSearchCells ≥ 1.
+        /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0, StandSearchCells ≥ 1 and StandCellsPerTick ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
         {
@@ -392,6 +395,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs StandSearchCells ({StandSearchCells}) >= 1.");
             }
 
+            if (StandCellsPerTick < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs StandCellsPerTick ({StandCellsPerTick}) >= 1.");
+            }
+
             return new DecisionRules
             {
                 ReturnHomeDistance = ReturnHomeDistance,
@@ -401,6 +409,7 @@ namespace Pit.Authoring
                 BlockedStepPercent = BlockedStepPercent,
                 MinStandRange = MinStandRange,
                 StandSearchCells = StandSearchCells,
+                StandCellsPerTick = StandCellsPerTick,
                 DefaultSearchRadius = DefaultSearchRadius,
                 MinSearchRadius = MinSearchRadius,
                 MaxSearchRadius = MaxSearchRadius,

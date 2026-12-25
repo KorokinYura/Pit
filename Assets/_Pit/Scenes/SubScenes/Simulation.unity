@@ -206,6 +206,7 @@ MonoBehaviour:
   BlockedStepPercent: 25
   MinStandRange: 1.5
   StandSearchCells: 600
+  StandCellsPerTick: 1600
   DefaultSearchRadius: 12
   MinSearchRadius: 5
   MaxSearchRadius: 20

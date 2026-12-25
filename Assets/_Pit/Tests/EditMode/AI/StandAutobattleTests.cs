@@ -1,0 +1,428 @@
+#nullable enable
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.AI;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Movement;
+using Pit.Sim.Navigation;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Tests.AI
+{
+    /// <summary>
+    /// A character on autobattle that can reach its target from its own side of a stream goes to the nearest place it can do so from
+    /// (Stands), as one under orders does (<see cref="StandTests"/>), and what it remembers of a chase meanwhile (ChaseMemory). The
+    /// heroes see the whole field but where a test says otherwise. Enemies don't decide, and nobody kills them.
+    /// </summary>
+    public sealed class StandAutobattleTests : StandFixture
+    {
+        private const string BattleCry = "battle_cry";
+        private const int LongEnough = 400;
+
+        /// <summary>The leader and a member, in every mode.</summary>
+        [Test]
+        public void AcrossTheStream_StepsToTheShore_Shoots([Values(GroupTargetMode.Defend, GroupTargetMode.Focus, GroupTargetMode.Spread)] GroupTargetMode mode)
+        {
+            using var sim = NewSim(WithStream());
+            var archers = Archers(sim, mode, Bank, Bank + new float2(0f, 1f));
+            var rat = Rat(sim, Across);
+
+            var walks = WalkUntilAllUsed(sim, archers, out int ticks);
+
+            for (int i = 0; i < archers.Length; i++)
+            {
+                TestContext.WriteLine($"archer {i} shoots from {sim.LocalPosition(archers[i])} after {walks[i]:F1} tiles, all after {ticks} ticks");
+            }
+
+            Assert.That(archers.Select(archer => (SwingOf(sim, archer).Target, sim.LocalPosition(archer).x < 7f)), Is.All.EqualTo((rat, true)));
+            Assert.That(walks, Is.All.LessThan(6f), "straight there");
+        }
+
+        /// <summary>
+        /// The own shore lies behind a wall whose open end is far off, and on the way there the rat is out of sight: a stand behind a long
+        /// bend is remembered like any long way.
+        /// </summary>
+        [Test]
+        public void LosesSightOnTheWayToTheStand_StillArrives()
+        {
+            const float sight = 8f;
+            var content = WithStream();
+            FieldOf(content).BlockedCells.AddRange(Enumerable.Range(1, 6).Select(x => new int2(x, 13)));
+            using var sim = NewSim(content);
+            var archer = Archers(sim, GroupTargetMode.Defend, new float2(5.5f, 14.5f))[0];
+            sim.SetSearchRadius(archer, sight);
+            var rat = Rat(sim, Across);
+
+            float farthest = 0f;
+            float walked = WalkUntilUsed(sim, archer, BowContent.Shot, () => farthest = math.max(farthest, EdgeDistance(sim, archer, rat)));
+
+            Assert.That(farthest, Is.GreaterThan(sight + 1f), "precondition: out of sight");
+            Assert.That(sim.LocalPosition(archer).x, Is.LessThan(7f), $"from its own shore, after {walked} tiles");
+        }
+
+        /// <summary>
+        /// The rat gets out of the shore's reach, still in sight: the way round begins, a tick later it is remembered, and it leads out of
+        /// sight.
+        /// </summary>
+        [Test]
+        public void StandLost_GoesRound_Remembered()
+        {
+            const float sight = 10f;
+            using var sim = NewSim(WithStream());
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            sim.SetSearchRadius(archer, sight);
+            var rat = Rat(sim, Across);
+            sim.Tick(12);
+            AssertStand(sim, archer, Shore);
+            Assert.That(ChaseOf(sim, archer).WalkLeft, Is.Zero, "a short way");
+
+            sim.Teleport(rat, new float2(14.5f, 10.5f));
+            sim.Tick(sim.GetSingleton<MovementRules>().RepathIntervalTicks + 2);
+
+            Assert.That((ChaseOf(sim, archer).Unit, ChaseOf(sim, archer).WalkLeft > sight), Is.EqualTo((rat, true)));
+            float farthest = 0f;
+            WalkUntilUsed(sim, archer, BowContent.Shot, () => farthest = math.max(farthest, EdgeDistance(sim, archer, rat)));
+            Assert.That(farthest, Is.GreaterThan(sight + 1f), "precondition: out of sight");
+        }
+
+        [Test]
+        public void ShortWayToAStand_NothingRemembered()
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            Rat(sim, Across);
+
+            float most = 0f;
+            WalkUntilUsed(sim, archer, BowContent.Shot, () => most = math.max(most, ChaseOf(sim, archer).WalkLeft));
+
+            Assert.That(sim.LocalPosition(archer).x, Is.LessThan(7f), "precondition: from the own shore");
+            Assert.That(most, Is.Zero);
+        }
+
+        /// <summary>
+        /// The rat walks to the water and back and rests at either end. The archer turns off for it, but doesn't end up walking to and fro
+        /// as well, though some of the rests are just longer than a look at it (RepathIntervalTicks). The way round alone takes 75 ticks.
+        /// With the small budget no search finds a stand on the far bank.
+        /// </summary>
+        [Test]
+        public void TargetToAndFro_ShootsAtLast([Values(4, 6, 10, 20)] int walkTicks, [Values(0, 6, 11, 25)] int restTicks, [Values(600, 40)] int budget)
+        {
+            using var sim = NewSim(WithStream());
+            SetStandBudget(sim, budget);
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            var rat = Rat(sim, Across);
+            uint before = SwingOf(sim, archer).StartTick;
+            int turns = 0;
+            var way = float2.zero;
+            int tick = 0;
+            for (; tick < LongEnough && SwingOf(sim, archer).StartTick == before; tick++)
+            {
+                int half = walkTicks + restTicks;
+                if (tick % half == 0)
+                {
+                    sim.OrderMove(rat, tick / half % 2 == 0 ? new float2(17.5f, 10.5f) : Across);
+                }
+                else if (tick % half == walkTicks)
+                {
+                    sim.EntityManager.SetComponentEnabled<MoveIntent>(rat, false);
+                }
+
+                var place = sim.LocalPosition(archer);
+                sim.Tick();
+                var step = sim.LocalPosition(archer) - place;
+                turns += math.dot(step, way) < 0f ? 1 : 0;
+                way = step;
+            }
+
+            TestContext.WriteLine($"{turns} turns in {tick} ticks, the archer at {sim.LocalPosition(archer)}");
+            Assert.That(SwingOf(sim, archer).Target, Is.EqualTo(rat), $"it is at {sim.LocalPosition(archer)} after {turns} turns");
+            Assert.That((turns <= 4, tick < 150), Is.EqualTo((true, true)), $"{turns} turns, used after {tick} ticks");
+        }
+
+        /// <summary>
+        /// The archer has had its one turn and goes on round. Nobody clicks for it, so once the rat has stood still at the water for a while
+        /// it may turn again: from the way to the far stand it holds, and, with the small budget, from the way to the rat itself.
+        /// </summary>
+        [Test]
+        public void HasTurned_TargetStandsStill_TurnsAgain([Values(600, 40)] int budget)
+        {
+            using var sim = NewSim(WithStream());
+            SetStandBudget(sim, budget);
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            var rat = Rat(sim, new float2(17.5f, 10.5f));
+            sim.Tick(4);
+            var chosen = StandOf(sim, archer);
+            Assert.That(chosen.Answer, Is.EqualTo(budget == 600 ? StandAnswer.Stand : StandAnswer.NotKnown), "precondition");
+            chosen.Turns = 1;
+            chosen.HasLostStand = budget != 600;
+            sim.EntityManager.SetComponentData(archer, chosen);
+
+            sim.Teleport(rat, Across);
+
+            Assert.That(WalkUntilUsed(sim, archer, BowContent.Shot), Is.LessThan(16f));
+            Assert.That(sim.LocalPosition(archer).x, Is.LessThan(7f), "from its own shore");
+        }
+
+        /// <summary>
+        /// Twelve archers and one rat: with the rat at the water's edge all fit on the own shore, with it farther off five do and the
+        /// others go round. Everybody shoots.
+        /// </summary>
+        [Test]
+        public void TwelveArchers_AllShoot([Values(10.5f, 12.5f)] float ratX)
+        {
+            using var sim = NewSim(WithStream());
+            var archers = Archers(sim, GroupTargetMode.Defend, Enumerable.Range(0, 12).Select(i => new float2(0.5f + i % 3, 8.5f + i / 3)).ToArray());
+            var rat = Rat(sim, new float2(ratX, 10.5f));
+
+            var walks = WalkUntilAllUsed(sim, archers, out int ticks);
+
+            int own = archers.Count(archer => sim.LocalPosition(archer).x < 7f);
+            TestContext.WriteLine($"all twelve have shot after {ticks} ticks, {own} from the own shore; they walked {string.Join(" ", walks.OrderBy(walk => walk).Select(walk => walk.ToString("F1")))}");
+            Assert.That(archers.Select(archer => SwingOf(sim, archer).Target), Is.All.EqualTo(rat));
+            Assert.That(own, ratX < 11f ? Is.EqualTo(12) : Is.GreaterThanOrEqualTo(4));
+        }
+
+        /// <summary>
+        /// Twelve archers whose searches all run out, so that each asks every few ticks, and cells for three a tick: nobody waits longer
+        /// than the four ticks one round takes.
+        /// </summary>
+        [Test]
+        public void MoreAskersThanCells_EveryoneGetsATurn()
+        {
+            using var sim = NewSim(WithWater(new int2(27, 1), new int2(29, 39), size: 40));
+            var archers = Archers(sim, GroupTargetMode.Spread, Enumerable.Range(0, 12).Select(i => new float2(0.5f + i % 3, 18.5f + i / 3)).ToArray());
+            Rat(sim, new float2(38.5f, 20.5f));
+            var waits = new int[archers.Length];
+            var turns = new int[archers.Length];
+            var asked = new uint[archers.Length];
+            int longest = 0;
+            int most = 0;
+            for (int tick = 0; tick < 40; tick++)
+            {
+                sim.Tick();
+                var counts = CountsOf(sim);
+                most = math.max(most, counts.ClosedCells + counts.Rays);
+                for (int i = 0; i < archers.Length; i++)
+                {
+                    uint next = StandOf(sim, archers[i]).AskAgainTick;
+                    turns[i] += next != asked[i] ? 1 : 0;
+                    asked[i] = next;
+                    waits[i] = next <= sim.CurrentTick ? waits[i] + 1 : 0;
+                    longest = math.max(longest, waits[i]);
+                }
+            }
+
+            TestContext.WriteLine($"the longest wait is {longest} ticks, the most in a tick {most} cells, turns {string.Join(" ", turns)}");
+            var rules = sim.GetSingleton<DecisionRules>();
+            Assert.That(archers.Select(archer => StandOf(sim, archer).Answer), Is.All.EqualTo(StandAnswer.NotKnown), "precondition: they run out");
+            Assert.That(most, Is.InRange(rules.StandCellsPerTick, rules.StandCellsPerTick + rules.StandSearchCells));
+            Assert.That(turns, Is.All.GreaterThanOrEqualTo(4));
+            Assert.That(longest, Is.LessThanOrEqualTo(4));
+        }
+
+        /// <summary>
+        /// The tick has no cells left: a lost stand isn't looked for, and everything the archer knew stays as it was until there are some.
+        /// </summary>
+        [Test]
+        public void OutOfCells_NothingChanges_UntilThereAreSome()
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            var rat = Rat(sim, Across);
+            sim.Tick(4);
+            AssertStand(sim, archer, Shore);
+            var chosen = StandOf(sim, archer);
+            var rules = sim.GetSingleton<DecisionRules>();
+            int cells = rules.StandCellsPerTick;
+            rules.StandCellsPerTick = 0;
+            sim.SetSingleton(rules);
+
+            sim.Teleport(rat, new float2(12.5f, 15.5f));
+            Assert.That(CountSearches(sim, 10, () => { }), Is.Zero);
+            Assert.That(StandOf(sim, archer), Is.EqualTo(chosen));
+
+            rules.StandCellsPerTick = cells;
+            sim.SetSingleton(rules);
+            sim.Tick();
+            Assert.That((StandOf(sim, archer).Answer, StandPlace(sim, archer).y > 11f), Is.EqualTo((StandAnswer.Stand, true)));
+        }
+
+        /// <summary>One with a sword that waits for its looped shot goes where that one reaches from.</summary>
+        [Test]
+        public void HoldsBackItsBasicAttack_StandForItsLoopedReach()
+        {
+            using var sim = NewSim(WithStream());
+            var hero = Heroes(sim, GroupTargetMode.Defend, Bank)[0];
+            sim.SetBasicAttackUse(hero, true);
+            sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
+            Rat(sim, Across);
+
+            float walked = WalkUntilUsed(sim, hero, ShootContent.Shoot);
+
+            Assert.That((sim.LocalPosition(hero).x < 7f, walked < 6f), Is.EqualTo((true, true)), $"it is at {sim.LocalPosition(hero)} after {walked} tiles");
+        }
+
+        /// <summary>A sword has to be beside its enemy: it asks for no stand.</summary>
+        [Test]
+        public void Melee_GoesRound()
+        {
+            using var sim = NewSim(WithStream());
+            var hero = Heroes(sim, GroupTargetMode.Defend, Bank)[0];
+            Rat(sim, Across);
+
+            int searches = 0;
+            float walked = WalkUntilUsed(sim, hero, "slash", () => searches += CountsOf(sim).Searches);
+
+            Assert.That((walked > 15f, searches), Is.EqualTo((true, 0)));
+        }
+
+        [Test]
+        public void BodyAcrossTheStream_RaisedFromTheShore([Values] bool isScroll)
+        {
+            // The scroll reaches 2 tiles: over one of water, not over three.
+            using var sim = NewSim(isScroll ? WithWater(new int2(7, 1), new int2(7, 19)) : WithStream());
+            var heroes = Heroes(sim, GroupTargetMode.Defend, Bank, isScroll ? new float2(8.5f, 10.5f) : new float2(11.5f, 10.5f));
+            if (isScroll)
+            {
+                sim.Give(heroes[0], ReviveContent.Scroll, 1);
+                sim.PutOnBar(heroes[0], 0, itemKey: ReviveContent.Scroll, isLooped: true);
+            }
+            else
+            {
+                sim.Equip(heroes[0], ReviveContent.Wand, 0);
+                sim.SetKnownLevel(heroes[0], ReviveContent.Resurrection, 1);
+                sim.PutOnBar(heroes[0], 0, ReviveContent.Resurrection, isLooped: true);
+            }
+
+            sim.Teleport(heroes[0], Bank);
+            sim.RequestDamage(heroes[1], 100000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[1]), Is.True, "precondition: dead");
+
+            float walked = WalkUntilUsed(sim, heroes[0], isScroll ? ReviveContent.ReadScroll : ReviveContent.Resurrection);
+
+            Assert.That((SwingOf(sim, heroes[0]).Target, sim.LocalPosition(heroes[0]).x < 7f), Is.EqualTo((heroes[1], true)), $"after {walked} tiles");
+            Assert.That(walked, Is.LessThan(5f), "straight there");
+        }
+
+        /// <summary>
+        /// The leash counts from the leader to the enemy, wherever the stand is: a member goes to the shore for a rat within it, and for one
+        /// beyond it goes nowhere but back to its leader.
+        /// </summary>
+        [Test]
+        public void Member_LeashAsEver([Values] bool isBeyond)
+        {
+            const float sight = 8f;
+            using var sim = NewSim(WithStream());
+            var archers = Archers(sim, GroupTargetMode.Defend, isBeyond ? new float2(0.5f, 18.5f) : Bank, new float2(5.4f, 10.5f));
+            sim.SetSearchRadius(archers[0], 3f);
+            sim.SetSearchRadius(archers[1], sight);
+            sim.Teleport(archers[1], new float2(5.4f, 10.5f));
+            var rat = Rat(sim, Across);
+            float leash = sight + sim.GetSingleton<DecisionRules>().RegroupDistance;
+            Assert.That(EdgeDistance(sim, archers[0], rat) > leash, Is.EqualTo(isBeyond), "precondition");
+
+            if (!isBeyond)
+            {
+                WalkUntilUsed(sim, archers[1], BowContent.Shot);
+                Assert.That(sim.LocalPosition(archers[1]).x, Is.LessThan(7f));
+                return;
+            }
+
+            int searches = CountSearches(sim, 60, () => { });
+            Assert.That((searches, StandOf(sim, archers[1])), Is.EqualTo((0, default(ChosenStand))));
+            Assert.That(EdgeDistance(sim, archers[0], archers[1]), Is.LessThan(sim.GetSingleton<DecisionRules>().RegroupDistance), "back to its leader");
+        }
+
+        /// <summary>The answer lives as long as its target is chased.</summary>
+        [Test]
+        public void TargetDies_StandForgotten()
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            var rat = Rat(sim, Across);
+            sim.Tick(4);
+            AssertStand(sim, archer, Shore);
+
+            sim.RequestDamage(rat, 10_000_000);
+            sim.Tick(2);
+
+            Assert.That(StandOf(sim, archer), Is.EqualTo(default(ChosenStand)));
+        }
+
+        /// <summary>Ticks until each has used its basic attack; how far each walked until then.</summary>
+        private float[] WalkUntilAllUsed(SimTestWorld sim, Entity[] archers, out int ticks)
+        {
+            var walks = new float[archers.Length];
+            var before = archers.Select(archer => SwingOf(sim, archer).StartTick).ToArray();
+            bool HasShot(int i) => SwingOf(sim, archers[i]).StartTick != before[i];
+            for (ticks = 0; ticks < LongEnough && !Enumerable.Range(0, archers.Length).All(HasShot); ticks++)
+            {
+                var places = archers.Select(archer => sim.LocalPosition(archer)).ToArray();
+                var walking = Enumerable.Range(0, archers.Length).Where(i => !HasShot(i)).ToArray();
+                sim.Tick();
+                foreach (int i in walking)
+                {
+                    walks[i] += math.distance(places[i], sim.LocalPosition(archers[i]));
+                }
+            }
+
+            var late = Enumerable.Range(0, archers.Length).Where(i => !HasShot(i)).Select(i => $"{i} at {sim.LocalPosition(archers[i])}, {StandOf(sim, archers[i]).Answer} {StandPlace(sim, archers[i])}");
+            Assert.That(late, Is.Empty, "everybody shoots");
+            return walks;
+        }
+
+        private ChasedTarget ChaseOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<ChasedTarget>(unit);
+        }
+
+        private float EdgeDistance(SimTestWorld sim, Entity a, Entity b)
+        {
+            return math.distance(sim.LocalPosition(a), sim.LocalPosition(b)) - sim.EntityManager.GetComponentData<BodyRadius>(a).Value - sim.EntityManager.GetComponentData<BodyRadius>(b).Value;
+        }
+
+        private Entity[] Archers(SimTestWorld sim, GroupTargetMode mode, params float2[] places)
+        {
+            var heroes = Heroes(sim, mode, places);
+            foreach (var hero in heroes)
+            {
+                sim.Equip(hero, BowContent.ShortBow, 0);
+            }
+
+            return heroes;
+        }
+
+        /// <summary>One group on autobattle with a hero at each place, the first its leader; nobody watches it.</summary>
+        private Entity[] Heroes(SimTestWorld sim, GroupTargetMode mode, params float2[] places)
+        {
+            var heroes = places.Select((_, i) => sim.Hire($"hero {i}", "warrior")).ToArray();
+            sim.ActiveCharacterLimit = places.Length;
+            var group = sim.CreateGroup(heroes);
+            sim.SetGroupTargetMode(group, mode);
+            sim.SendGroup(group, Field);
+            sim.Tick(2);
+            for (int i = 0; i < heroes.Length; i++)
+            {
+                sim.Teleport(heroes[i], places[i]);
+            }
+
+            return heroes;
+        }
+
+        private SimTestWorld NewSim(ContentDefinitions content)
+        {
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 1_000_000;
+            // Their buff would be a swing as well.
+            content.Classes.Find(definition => definition.Key == "warrior").Skills.Remove(BattleCry);
+            return new SimTestWorld(content, enemyDecisions: false);
+        }
+    }
+}

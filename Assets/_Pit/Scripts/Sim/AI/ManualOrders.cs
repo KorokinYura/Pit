@@ -66,7 +66,7 @@ namespace Pit.Sim.AI
                 case ManualOrderKind.Attack:
                     if (isAttacking)
                     {
-                        FollowAttackOrder(character, order.Target, map, ref basicAttack, ref context);
+                        context.Engage(character, order.Target, ref basicAttack, map, true);
                         return;
                     }
 
@@ -90,22 +90,6 @@ namespace Pit.Sim.AI
                     }
 
                     return;
-            }
-        }
-
-        /// <summary>
-        /// Fights the ordered enemy from where the basic attack covers it: from the nearest place on this side of whatever stands
-        /// between (Stands), or walks on toward it.
-        /// </summary>
-        private void FollowAttackOrder(Entity character, Entity target, in NavGridView map, ref SkillBlob basicAttack, ref DecisionContext context)
-        {
-            if (context.Engage(character, target, ref basicAttack, true))
-            {
-                context.Stands.Forget(character);
-            }
-            else if (context.Stands.TryFind(character, target, context.Body(target), context.ReachOf(character, ref basicAttack, 1), map, context.Line, out var stand))
-            {
-                context.Move(character, stand, 0f);
             }
         }
 
@@ -218,7 +202,7 @@ namespace Pit.Sim.AI
             var cell = map.ToCell(targetBody.Position);
             bool isPlaceBlocked = aim.IsPlace && !map.IsWalkable(cell) && !map.IsDeepWater(cell);
             float2 stand = default;
-            bool hasStand = !isPlaceBlocked && context.Stands.TryFind(character, target, targetBody, reach, map, context.Line, out stand);
+            bool hasStand = !isPlaceBlocked && context.Stands.TryFind(character, target, targetBody, reach, map, context.Line, false, out stand);
             if (hasStand && context.Stands.HasWaitedForRoom(character))
             {
                 reason = HandUseRefusal.NoRoomThere;

@@ -34,6 +34,11 @@ namespace Pit.Sim.AI
         /// way at all it is MovementRules.MaxSearchNodes.
         /// </summary>
         public int StandSearchCells;
+        /// <summary>
+        /// What all these searches of one tick may cost together, counted the same way (StandBudget); the one that passes it is still
+        /// finished. A skill used by hand never waits for it.
+        /// </summary>
+        public int StandCellsPerTick;
         /// <summary>A new character's SearchRadius (edge distance).</summary>
         public float DefaultSearchRadius;
         /// <summary>

@@ -2,6 +2,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
 using Pit.Sim.Navigation;
+using Pit.Sim.Physics;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
@@ -74,15 +75,16 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The dead member's body the character walks to so as to raise it (RaiseTargets.TryFindToWalkTo) and how far from it the
-        /// walk stops (edge distance): the range of the first looped skill or consumable that raises the dead and can be used now
+        /// The dead member the character walks to so as to raise it (RaiseTargets.TryFindToWalkTo), the place its body lies at, and the
+        /// reach it is raised from: that of the first looped skill or consumable that raises the dead and can be used now
         /// (SkillUsability), so nobody walks to a body it could then do nothing with. False without such a slot or body. Asked after
         /// TryUseLoopedSkill, which has used the slot if a body to raise lies in its range.
         /// </summary>
-        public bool TryFindBodyToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out float2 place, out float stopDistance)
+        public bool TryFindBodyToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out Entity member, out UnitBody body, out SkillReach reach)
         {
-            place = default;
-            stopDistance = 0f;
+            member = Entity.Null;
+            body = default;
+            reach = default;
             var bar = context.SkillBars[character];
             for (int slot = 0; slot < bar.Length; slot++)
             {
@@ -102,8 +104,10 @@ namespace Pit.Sim.AI
                 {
                     // The bodies to walk to are the same for every such slot, so the first one decides.
                     int level = context.Levels.LevelOfUse(character, ref skill, bar[slot].ItemId, ref context.Content.Value);
-                    stopDistance = context.ReachOf(character, ref skill, level).Range;
-                    return default(RaiseTargets).TryFindToWalkTo(character, map, ref context, out place);
+                    reach = context.ReachOf(character, ref skill, level);
+                    bool isFound = default(RaiseTargets).TryFindToWalkTo(character, map, ref context, out member, out var place);
+                    body = new UnitBody(place, 0f);
+                    return isFound;
                 }
             }
 

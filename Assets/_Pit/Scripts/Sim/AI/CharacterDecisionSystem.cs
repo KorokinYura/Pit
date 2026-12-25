@@ -124,7 +124,7 @@ namespace Pit.Sim.AI
             var movement = SystemAPI.GetSingleton<MovementRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             _memory.Update(ref state, rules, movement, tick);
-            _stands.Update(ref state, rules, movement, tick);
+            _stands.Update(ref state, rules, movement, tick, rules.StandCellsPerTick);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -294,9 +294,9 @@ namespace Pit.Sim.AI
             if (leftOrder.Kind != ManualOrderKind.None || leftOrder.HasUse)
             {
                 context.ManualOrders[character] = new ManualOrder();
+                context.Stands.Forget(character);
             }
 
-            context.Stands.Forget(character);
             var group = context.GroupMembers[character].Group;
             // On its way back to its group it fights near the leader and walks to it, whatever the group's mode.
             var mode = !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
@@ -332,28 +332,30 @@ namespace Pit.Sim.AI
             }
 
             // The two walks elsewhere leave the memory as it is: the character follows nobody meanwhile.
-            if (context.HasBodies && !context.IsEnemyNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var place, out float stopDistance))
+            if (context.HasBodies && !context.IsEnemyNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var member, out var lying, out var raiseReach))
             {
-                context.Move(character, place, stopDistance);
+                context.WalkIntoReach(character, member, lying, raiseReach, map, true);
                 return;
             }
 
             if (TryFindLoot(character, map, items, ref context, out var loot))
             {
+                context.Stands.Forget(character);
                 context.Move(character, context.Transforms[loot].Position.xy, 0f);
                 return;
             }
 
             if (target == Entity.Null)
             {
+                context.Stands.Forget(character);
                 KeepToLeader(character, leader, ref context);
                 return;
             }
 
             bool mayWalk = !context.IsWalkHeld(character);
             bool isCovered = isHoldingBack
-                ? context.Approach(character, target, attackReach, mayWalk)
-                : context.Engage(character, target, ref basicAttack, mayWalk);
+                ? context.WalkIntoReach(character, target, context.Body(target), attackReach, map, mayWalk)
+                : context.Engage(character, target, ref basicAttack, map, mayWalk);
             if (isCovered)
             {
                 // It stands within the reach it fights at: the way round is over.

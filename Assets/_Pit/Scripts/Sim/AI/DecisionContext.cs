@@ -5,6 +5,7 @@ using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Loot;
 using Pit.Sim.Movement;
+using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -294,11 +295,11 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Basic attack when its reach covers the target and it is usable, hold when it covers it and is not usable, otherwise
-        /// Approach, whose answer it gives: whether the reach covers the target.
+        /// WalkIntoReach, whose answer it gives: whether the reach covers the target.
         /// </summary>
-        public bool Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
+        public bool Engage(Entity character, Entity target, ref SkillBlob basicAttack, in NavGridView map, bool mayWalk)
         {
-            bool isCovered = Approach(character, target, ReachOf(character, ref basicAttack, 1), mayWalk);
+            bool isCovered = WalkIntoReach(character, target, Body(target), ReachOf(character, ref basicAttack, 1), map, mayWalk);
             if (isCovered && CanUse(character, ref basicAttack, default))
             {
                 Act(character, basicAttack.Id, target);
@@ -308,17 +309,32 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// The one place an attack order and autobattle set the walk to a target, a unit or a dead member's body: as Approach, but to the
+        /// place the reach covers it from on this side of whatever stands between, when there is one (Stands).
+        /// </summary>
+        public bool WalkIntoReach(Entity character, Entity target, in UnitBody targetBody, in SkillReach reach, in NavGridView map, bool mayWalk)
+        {
+            if (Approach(character, targetBody, reach, mayWalk))
+            {
+                Stands.Forget(character);
+                return true;
+            }
+
+            if (mayWalk && Stands.TryFind(character, target, targetBody, reach, map, Line, true, out var stand))
+            {
+                Move(character, stand, 0f);
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Stands when the reach covers the target, and then answers true; otherwise walks into range, and for a shot in range
         /// with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false
         /// (IsWalkHeld). The caller rules out SkillReach.IsTooClose first: a target nearer than the minimum is not covered, so
-        /// the character would walk nearer still.
+        /// the character would walk nearer still. The target may be no unit: a dead member's body is a point (FallenReach.TryFindPlace,
+        /// radius 0).
         /// </summary>
-        public bool Approach(Entity character, Entity target, in SkillReach reach, bool mayWalk)
-        {
-            return Approach(character, Body(target), reach, mayWalk);
-        }
-
-        /// <summary>The same toward a target that may be no unit: a dead member's body is a point (FallenReach.TryFindPlace, radius 0).</summary>
         public bool Approach(Entity character, in UnitBody targetBody, in SkillReach reach, bool mayWalk)
         {
             var body = Body(character);

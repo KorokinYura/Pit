@@ -47,12 +47,13 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// One whose body lies within the character's SearchRadius (edge distance) where it can walk to: <paramref name="place"/>.
+        /// One whose body lies within the character's SearchRadius (edge distance) where it can walk to, at <paramref name="place"/>.
         /// A body its path just failed to is dropped as an enemy is (DropUnreachable) and passed over meanwhile, so the character
         /// goes on with everything else instead of trying the same way in every tick.
         /// </summary>
-        public bool TryFindToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out float2 place)
+        public bool TryFindToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out Entity body, out float2 place)
         {
+            body = Entity.Null;
             place = default;
             var group = context.GroupMembers[character].Group;
             if (!context.GroupEntries.HasBuffer(group))
@@ -68,19 +69,20 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            var body = context.Body(character);
+            var user = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            var startCell = map.ToCell(body.Position);
+            var startCell = map.ToCell(user.Position);
             var dropped = context.DroppedTargets[character].Entries;
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
                 if (context.FallenReach.TryFindPlace(member, context.LocationIndex, out var lying)
-                    && body.EdgeDistanceTo(lying) <= searchRadius
+                    && user.EdgeDistanceTo(lying) <= searchRadius
                     && !context.IsDropped(dropped, member)
                     && map.AreConnected(startCell, map.ToCell(lying))
                     && !IsBeingRaised(member, members, ref context))
                 {
+                    body = member;
                     place = lying;
                     return true;
                 }

@@ -258,6 +258,16 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("StandSearchCells"));
         }
 
+        [Test]
+        public void CreateDecisionRules_StandCellsPerTick_CopiedAndAboveZero()
+        {
+            _authoring.StandCellsPerTick = 7;
+            Assert.That(_authoring.CreateDecisionRules().StandCellsPerTick, Is.EqualTo(7));
+
+            _authoring.StandCellsPerTick = 0;
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("StandCellsPerTick"));
+        }
+
         /// <summary>
         /// The melee skills reach half a tile, the resurrection scroll, the shortest of the ones used from a distance, 2 tiles.
         /// </summary>

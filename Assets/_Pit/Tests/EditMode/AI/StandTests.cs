@@ -21,20 +21,9 @@ namespace Pit.Tests.AI
     /// columns 7 to 9) with a ford in the lowest row, so the way round from <see cref="Bank"/> to <see cref="Across"/> is about 24 tiles.
     /// The bow and the skills reach 6 tiles, edge to edge. Enemies don't decide.
     /// </summary>
-    public sealed class StandTests
+    public sealed class StandTests : StandFixture
     {
-        private const string Field = "field";
-        private const string Rain = "rain";
-        private const string Mend = "mend";
-        private const string Longshot = "longshot";
-        private const float LongRange = 9f;
         private const int Slot = 1;
-        /// <summary>The first column of the far bank.</summary>
-        private const float FarBank = 10f;
-        private static readonly float2 Bank = new float2(2.5f, 10.5f);
-        private static readonly float2 Across = new float2(12.5f, 10.5f);
-        /// <summary>The cell on the own shore nearest to <see cref="Bank"/> that has <see cref="Across"/> in range.</summary>
-        private static readonly float2 Shore = new float2(6.5f, 10.5f);
         private static readonly float2 BehindGaps = new float2(12.5f, 8.6f);
         private static readonly float2 SecondGap = new float2(6.5f, 7.5f);
 
@@ -461,8 +450,8 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The archer has turned once and doesn't by itself again, though the rat stands at the water by now; the player's click, on the
-        /// same rat, sends it to the own shore.
+        /// The archer has turned once and doesn't by itself again before the rat has stood at the water for longer; the player's click, on
+        /// the same rat, sends it to the own shore.
         /// </summary>
         [Test]
         public void HasTurned_PlayerClicksAgain_ChoosesAnew([Values] bool isOrder)
@@ -473,7 +462,7 @@ namespace Pit.Tests.AI
             Aim(sim, archer, rat, isOrder);
             sim.Tick(4);
             var chosen = StandOf(sim, archer);
-            chosen.HasTurned = true;
+            chosen.Turns = 1;
             sim.EntityManager.SetComponentData(archer, chosen);
             sim.Teleport(rat, Across);
             sim.Tick(8);
@@ -814,73 +803,12 @@ namespace Pit.Tests.AI
             Assert.That(asked, Is.EqualTo(searches ?? asked));
         }
 
-        /// <summary>Ticks until the hero uses the skill, which may take the way round; returns how far it walked.</summary>
-        private float WalkUntilUsed(SimTestWorld sim, Entity hero, string skill, Action? eachTick = null)
-        {
-            float walked = 0f;
-            uint before = SwingOf(sim, hero).StartTick;
-            for (int tick = 0; tick < 300; tick++)
-            {
-                var place = sim.LocalPosition(hero);
-                sim.Tick();
-                eachTick?.Invoke();
-                walked += math.distance(place, sim.LocalPosition(hero));
-                if (SwingOf(sim, hero).StartTick != before)
-                {
-                    Assert.That(SwingOf(sim, hero).SkillId, Is.EqualTo(new ContentId(skill)));
-                    return walked;
-                }
-
-                Assert.That(sim.RejectionReasons(), Is.Empty, $"tick {tick}");
-            }
-
-            Assert.Fail($"never used; the hero is at {sim.LocalPosition(hero)} after {walked} tiles, its stand {StandOf(sim, hero).Answer} {StandPlace(sim, hero)}");
-            return walked;
-        }
-
         /// <summary>Orders the attack and ticks until the archer is on its way to this place, chosen as a stand.</summary>
         private void WalkToStand(SimTestWorld sim, Entity archer, Entity target, float2 stand)
         {
             sim.OrderManualAttack(archer, target);
             sim.Tick(2);
             AssertStand(sim, archer, stand);
-        }
-
-        private void AssertStand(SimTestWorld sim, Entity hero, float2 stand)
-        {
-            Assert.That((StandOf(sim, hero).Answer, StandPlace(sim, hero), IsWalking(sim, hero)), Is.EqualTo((StandAnswer.Stand, stand, true)));
-        }
-
-        /// <summary>How many searches for a stand these ticks made; ends before when asked to.</summary>
-        private int CountSearches(SimTestWorld sim, int ticks, Action eachTick, Func<bool>? isOver = null)
-        {
-            int searches = 0;
-            for (int tick = 0; tick < ticks && !(isOver?.Invoke() ?? false); tick++)
-            {
-                sim.Tick();
-                searches += SearchesOf(sim);
-                eachTick();
-            }
-
-            return searches;
-        }
-
-        private int SearchesOf(SimTestWorld sim)
-        {
-            return CountsOf(sim).Searches;
-        }
-
-        private StandSearchCounts CountsOf(SimTestWorld sim)
-        {
-            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<CharacterDecisionSystem>();
-            return sim.World.Unmanaged.GetUnsafeSystemRef<CharacterDecisionSystem>(handle).LastStandSearches;
-        }
-
-        private void SetStandBudget(SimTestWorld sim, int cells)
-        {
-            var rules = sim.GetSingleton<DecisionRules>();
-            rules.StandSearchCells = cells;
-            sim.SetSingleton(rules);
         }
 
         /// <summary>An attack order, or the named skill by hand; both reach as far.</summary>
@@ -894,27 +822,6 @@ namespace Pit.Tests.AI
             {
                 Press(sim, hero, ShootContent.Shoot, UnitAim(target));
             }
-        }
-
-        private ChosenStand StandOf(SimTestWorld sim, Entity hero)
-        {
-            return sim.EntityManager.GetComponentData<ChosenStand>(hero);
-        }
-
-        /// <summary>In the field's own coordinates.</summary>
-        private float2 StandPlace(SimTestWorld sim, Entity hero)
-        {
-            return StandOf(sim, hero).Place - sim.ToWorld(Field, float2.zero);
-        }
-
-        private Swing SwingOf(SimTestWorld sim, Entity hero)
-        {
-            return sim.EntityManager.GetComponentData<Swing>(hero);
-        }
-
-        private bool IsWalking(SimTestWorld sim, Entity unit)
-        {
-            return sim.EntityManager.IsComponentEnabled<MoveIntent>(unit);
         }
 
         private SkillAim UnitAim(Entity unit)
@@ -932,13 +839,6 @@ namespace Pit.Tests.AI
             sim.PutOnBar(hero, Slot, skill, item);
             var seen = sim.EntityManager.GetBuffer<SkillBarSlot>(hero)[Slot];
             sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = Slot, SkillId = seen.SkillId, ItemId = seen.ItemId, Aim = aim });
-        }
-
-        private Entity Rat(SimTestWorld sim, float2 place)
-        {
-            var rat = sim.SpawnEnemy("rat", Field, place);
-            sim.Tick();
-            return rat;
         }
 
         private Entity Archer(SimTestWorld sim, float2 place)
@@ -983,20 +883,6 @@ namespace Pit.Tests.AI
             return new SimTestWorld(content, enemyDecisions: false);
         }
 
-        private ContentDefinitions WithStream()
-        {
-            return WithWater(new int2(7, 1), new int2(9, 19));
-        }
-
-        /// <summary>A square field with deep water on every cell between these two, both among them.</summary>
-        private ContentDefinitions WithWater(int2 from, int2 to, int size = 20)
-        {
-            var content = Open(size);
-            var span = to - from + 1;
-            new TestContent().AddDeepWater(FieldOf(content), Enumerable.Range(0, span.x * span.y).Select(i => from + new int2(i % span.x, i / span.x)).ToArray());
-            return content;
-        }
-
         /// <summary>
         /// A wall in column 7 with two gaps of a cell, over water, in the rows 10 and 7. From <see cref="Shore"/> and
         /// <see cref="SecondGap"/> alone the line to <see cref="BehindGaps"/> is clear, from each by a hair. Without the cut-off its lowest
@@ -1009,24 +895,6 @@ namespace Pit.Tests.AI
             FieldOf(content).BlockedCells.Add(new int2(8, 8));
             new TestContent().AddDeepWater(FieldOf(content), new int2(7, 10), new int2(7, 7));
             return content;
-        }
-
-        /// <summary>An empty field, and everything the heroes use.</summary>
-        private ContentDefinitions Open(int size = 20)
-        {
-            var content = new BowContent().Add(new ShootContent().Add(new TestContent().Create(), range: 6f));
-            content = new ReviveContent().Add(new ChargeContent().Add(new StunContent().Add(content)));
-            content.Skills.Add(new SkillDefinition { Key = Mend, Target = SkillTarget.Ally, Range = 6f, CooldownTicks = 10, HealAmount = 1 });
-            content.Skills.Add(new SkillDefinition { Key = Rain, Target = SkillTarget.Enemy, Range = 6f, AreaRadius = 1f, CooldownTicks = 10, DamagePercent = 1 });
-            content.Skills.Add(new SkillDefinition { Key = Longshot, Target = SkillTarget.Enemy, Range = LongRange, CooldownTicks = 100, DamagePercent = 1, ProjectileSpeed = 12f });
-            FieldOf(content).Size = new int2(size, size);
-            FieldOf(content).SpawnZones.Clear();
-            return content;
-        }
-
-        private LocationDefinition FieldOf(ContentDefinitions content)
-        {
-            return content.Locations.Find(location => location.Key == Field);
         }
     }
 }

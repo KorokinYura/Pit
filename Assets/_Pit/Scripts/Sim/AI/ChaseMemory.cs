@@ -17,7 +17,8 @@ namespace Pit.Sim.AI
     /// that walk is used up. Being remembered alone never renews it, so the chase ends however far the target runs. How long the way
     /// is shows a tick after the unit sets out, once movement has planned it: until then the target is only noted (no walk left), and
     /// that note is enough to measure the way in the next tick, held or not. The way is read from the
-    /// waypoints movement already follows, and what the unit walks from its velocity: no search and no ray.
+    /// waypoints movement already follows, and what the unit walks from its velocity: no search and no ray. It is the way to where the
+    /// unit walks for its target: the place it uses its skill from, if it holds one (ChosenStand, only read here), else the target itself.
     /// The decision system says what happened to the unit (another target, the reach it fights at, no way left); this struct only
     /// keeps the count. A decision system creates it in OnCreate and updates it at the start of every OnUpdate, after completing its
     /// dependency; pass it by ref.
@@ -27,6 +28,7 @@ namespace Pit.Sim.AI
         private ComponentLookup<ChasedTarget> _chased;
         private ComponentLookup<PathState> _paths;
         private PlannedWay _way;
+        private ComponentLookup<ChosenStand> _stands;
         private ComponentLookup<FinalStats> _stats;
         private ComponentLookup<PhysicsVelocity> _velocities;
         private ComponentLookup<Fallen> _fallen;
@@ -48,6 +50,7 @@ namespace Pit.Sim.AI
             _chased = state.GetComponentLookup<ChasedTarget>();
             _paths = state.GetComponentLookup<PathState>(true);
             _way = new PlannedWay(ref state);
+            _stands = state.GetComponentLookup<ChosenStand>(true);
             _stats = state.GetComponentLookup<FinalStats>(true);
             _velocities = state.GetComponentLookup<PhysicsVelocity>(true);
             _fallen = state.GetComponentLookup<Fallen>(true);
@@ -62,6 +65,7 @@ namespace Pit.Sim.AI
             _chased.Update(ref state);
             _paths.Update(ref state);
             _way.Update(ref state, decisions, movement);
+            _stands.Update(ref state);
             _stats.Update(ref state);
             _velocities.Update(ref state);
             _fallen.Update(ref state);
@@ -84,7 +88,7 @@ namespace Pit.Sim.AI
         /// <param name="body">The unit's.</param>
         public void Remember(Entity unit, Entity target, in UnitBody body, float2 targetPosition)
         {
-            if (_way.LeadsTo(unit, targetPosition))
+            if (_way.LeadsTo(unit, PlaceToReach(unit, target, targetPosition)))
             {
                 if (!TryRememberLongWay(unit, target, body))
                 {
@@ -123,7 +127,7 @@ namespace Pit.Sim.AI
             bool isNoted = chased.WalkLeft <= 0f && chased.RememberedTick + 1 == _tick;
             if (chased.Unit != Entity.Null && (chased.WalkLeft > 0f || isNoted)
                 && Living.IsStillAliveInLocationOf(chased.Unit, unit, chased.RememberedTick, _fallen)
-                && (!isNoted || (_way.LeadsTo(unit, _transforms[chased.Unit].Position.xy) && TryRememberLongWay(unit, chased.Unit, body))))
+                && (!isNoted || (_way.LeadsTo(unit, PlaceToReach(unit, chased.Unit, _transforms[chased.Unit].Position.xy)) && TryRememberLongWay(unit, chased.Unit, body))))
             {
                 target = chased.Unit;
                 return true;
@@ -161,6 +165,14 @@ namespace Pit.Sim.AI
             {
                 _chased[unit] = default;
             }
+        }
+
+        /// <summary>Where the unit walks for this target. An enemy has no stand.</summary>
+        private float2 PlaceToReach(Entity unit, Entity target, float2 targetPosition)
+        {
+            return _stands.TryGetComponent(unit, out var stand) && stand.Answer == StandAnswer.Stand && stand.Target == target
+                ? stand.Place
+                : targetPosition;
         }
 
         /// <summary>

@@ -92,6 +92,8 @@ namespace Pit.Sim.AI
                 if (SystemAPI.HasComponent<ManualOrder>(request.Character))
                 {
                     SystemAPI.SetComponent(request.Character, new ManualOrder());
+                    // Whoever decides from here on asks anew.
+                    SystemAPI.SetComponent(request.Character, new ChosenStand());
                 }
             }
 

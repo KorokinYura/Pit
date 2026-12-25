@@ -129,6 +129,7 @@ namespace Pit.Tests.Integration
 
             AssertStandChangesHash("target", (ref ChosenStand chosen) => chosen.Target = hero);
             AssertStandChangesHash("target's place", (ref ChosenStand chosen) => chosen.TargetPosition = new float2(1f, 2f));
+            AssertStandChangesHash("when it was seen there", (ref ChosenStand chosen) => chosen.SeenTick = 3);
             AssertStandChangesHash("range", (ref ChosenStand chosen) => chosen.Reach = new SkillReach(6f, 0f, false, false));
             AssertStandChangesHash("minimum range", (ref ChosenStand chosen) => chosen.Reach = new SkillReach(6f, 2f, false, false));
             AssertStandChangesHash("line", (ref ChosenStand chosen) => chosen.Reach = new SkillReach(6f, 2f, true, false));
@@ -137,7 +138,7 @@ namespace Pit.Tests.Integration
             AssertStandChangesHash("place", (ref ChosenStand chosen) => chosen.Place = new float2(3f, 4f));
             AssertStandChangesHash("next look", (ref ChosenStand chosen) => chosen.AskAgainTick = 7);
             AssertStandChangesHash("wait", (ref ChosenStand chosen) => chosen.WaitTicks = 5);
-            AssertStandChangesHash("turned", (ref ChosenStand chosen) => chosen.HasTurned = true);
+            AssertStandChangesHash("turned", (ref ChosenStand chosen) => chosen.Turns = 1);
             AssertStandChangesHash("lost a stand", (ref ChosenStand chosen) => chosen.HasLostStand = true);
             AssertStandChangesHash("has a failed place", (ref ChosenStand chosen) => chosen.HasFailedPlace = true);
             AssertStandChangesHash("failed place", (ref ChosenStand chosen) => chosen.FailedPlace = new float2(5f, 6f));
