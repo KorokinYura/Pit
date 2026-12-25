@@ -535,6 +535,10 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             yield return WaitUntil(() => UnitsOnScreen().Count >= 3, "three units on the screen");
             Time.timeScale = 0f;
+            var settings = _game.Container.Resolve<GameSettings>();
+            var healthBars = settings.HealthBars;
+            _restore += () => settings.HealthBars = healthBars;
+            settings.HealthBars = HealthBarDisplay.Wounded;
             yield return Frames(2);
             WoundHeroAndNearest();
             int labelled = DropLootAround(Selected());

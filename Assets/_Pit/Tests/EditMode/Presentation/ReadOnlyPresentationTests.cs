@@ -1584,6 +1584,7 @@ namespace Pit.Tests.Presentation
                     if (showsDetails)
                     {
                         Assert.That(container.Resolve<FieldDetails>().IsShown, Is.True, "the details were shown");
+                        Assert.That(container.Resolve<UnitViews>().TryGetView(hero, out var heroView) && heroView.IsHealthBarShown, Is.True, "and the bars");
                         Assert.That(mostNames, Is.GreaterThan(0), "and the loot named");
                     }
 

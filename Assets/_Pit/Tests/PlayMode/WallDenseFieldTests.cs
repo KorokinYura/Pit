@@ -390,7 +390,7 @@ namespace Pit.Tests.PlayMode
             _game.SetDecisions(false);
             _decisionsOff = true;
             _locationIndex = watched.Index;
-            // Nobody is wounded here, but the worst case draws every bar, as the setting or a tap of Alt does.
+            // Nobody is wounded here, but the worst case draws every bar, as the setting Always does, or On Alt while Alt is held.
             _settings = container.Resolve<GameSettings>();
             _healthBarsBefore = _settings.HealthBars;
             _settings.HealthBars = HealthBarDisplay.Always;

@@ -85,9 +85,10 @@ namespace Pit.Tests.Presentation
 
             Press(Key.LeftAlt);
             NextFrame(TapSeconds);
+            Assert.That((_details.IsShown, _details.IsHeld), Is.EqualTo((true, true)));
             Release();
 
-            Assert.That(_details.IsShown, Is.True, "only a tap switches it off");
+            Assert.That((_details.IsShown, _details.IsHeld), Is.EqualTo((true, false)), "only a tap switches it off");
         }
 
         [Test]

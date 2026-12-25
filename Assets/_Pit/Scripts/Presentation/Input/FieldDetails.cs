@@ -35,7 +35,10 @@ namespace Pit.Presentation.Input
         /// <summary>As of this frame's <see cref="Sync"/>; polled by what draws the details.</summary>
         public bool IsShown { get; private set; }
 
-        /// <summary>Left Alt is down, whatever a tap switched on; as of this frame's <see cref="Sync"/>.</summary>
+        /// <summary>
+        /// The field's hold of left Alt, whatever a tap switched on: from a press until its release, or until typing, a modal
+        /// popup or another window takes the keyboard; as of this frame's <see cref="Sync"/>.
+        /// </summary>
         public bool IsHeld { get; private set; }
 
         /// <summary>Once per frame, before what draws the details.</summary>
