@@ -27,7 +27,7 @@ namespace Pit.Presentation.Units
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, a clip per swing in the motion its
     /// skill names (<see cref="SkillAsset.Motion"/>; facing its target), a shadow at its feet and, when
-    /// <see cref="GameSettings.HealthBars"/> or <see cref="FieldDetails.IsShown"/> asks for it, a health bar, and the sign and
+    /// <see cref="GameSettings.HealthBars"/> (with <see cref="FieldDetails.IsHeld"/>) asks for it, a health bar, and the sign and
     /// the tint of an effect it holds (<see cref="UnitMarks"/>, <see cref="EffectAsset.HolderTint"/>). A stunned unit's body
     /// stands still, and so does that of one a knockback carries (<see cref="UnitAnimator.Freeze"/>); a charging one faces its
     /// target and runs (<see cref="UnitAnimator.Charge"/>).
@@ -256,7 +256,7 @@ namespace Pit.Presentation.Units
             _showsHelmets = _styler.ShowsHelmets;
             // Read once per frame: every view's place and move per tick are mapped through them instead of asking the grid.
             var axes = _projection.Axes();
-            bool isEveryBarShown = _details.IsShown || _settings.HealthBars == HealthBarDisplay.Always;
+            bool isEveryBarShown = _settings.HealthBars == HealthBarDisplay.Always || (_settings.HealthBars == HealthBarDisplay.KeyOnly && _details.IsHeld);
             bool isWoundedBarShown = _settings.HealthBars == HealthBarDisplay.Wounded;
             using var chunks = _query.ToArchetypeChunkArray(Allocator.Temp);
             foreach (var chunk in chunks)

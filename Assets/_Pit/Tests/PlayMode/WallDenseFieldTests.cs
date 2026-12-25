@@ -940,10 +940,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The field with its details on, after the measured frames: items strewn over the screen, the health bars back to the
-        /// player's default, then left Alt held through the input, which in one frame shows the bars of the unhurt too and as
-        /// many names as the config allows. The humanoid case's characters are wounded: their gear raised their maximum health
-        /// after they were made. Prints that frame, the next one (the first to render them) and
+        /// The field with its details on, after the measured frames: items strewn over the screen, the health bars set to On Alt,
+        /// then left Alt held through the input, which in one frame shows every bar and as many names as the config allows.
+        /// Prints that frame, the next one (the first to render them) and
         /// a short set of frames with them on, the units walking on; asserts what is shown, no time.
         /// </summary>
         private IEnumerator PrintDetails(Location location, List<int2> cells, int2 heroCell, NavGridView grid)
@@ -955,7 +954,7 @@ namespace Pit.Tests.PlayMode
             var units = container.Resolve<UnitViews>();
             int mostNames = container.Resolve<PresentationConfig>().LootLabelMax;
             var random = new Random(2);
-            _settings!.HealthBars = HealthBarDisplay.Wounded;
+            _settings!.HealthBars = HealthBarDisplay.KeyOnly;
             DropOnScreen(entityManager, location, cells.Where(cell => math.distance(cell, heroCell) > DropsClearOfHero).ToList(), grid, mostNames * DropsPerName, ref random);
             int dropped = _dropped.Count;
             _keyboard = new SimulatedKeyboard();
@@ -970,7 +969,7 @@ namespace Pit.Tests.PlayMode
 
             int barsBefore = CountHealthBars(units);
             Assert.That((details.IsShown, labels.Count), Is.EqualTo((false, 0)), "no name without Alt");
-            Assert.That(barsBefore, Is.LessThanOrEqualTo(units.Visible.Count / 2), "nor a bar over most units, which are unhurt");
+            Assert.That(barsBefore, Is.Zero, "nor a bar");
             InputSystem.QueueStateEvent(_keyboard.Device, new KeyboardState(Key.LeftAlt));
             // The game reads the key at the start of the next frame, whose presentation builds the names: the frame to measure.
             yield return first.Next(false);

@@ -49,7 +49,7 @@ namespace Pit.Tests.Support
         /// <summary>What <see cref="Details"/> reads the keyboard through; a test that presses Alt starts and disposes it.</summary>
         public Controls Controls { get; } = new Controls();
 
-        /// <summary>Whether every unit has a bar; synced by the test that needs it.</summary>
+        /// <summary>Left Alt over the field, as the unit views read it; synced by the test that needs it.</summary>
         public FieldDetails Details { get; }
 
         /// <summary>The fallen characters' bodies, synced by <see cref="Units"/>.</summary>

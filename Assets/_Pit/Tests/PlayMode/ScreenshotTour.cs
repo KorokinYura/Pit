@@ -526,7 +526,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The loot on the ground, then the same moment with Alt held: every unit's health bar and the names of the loot.
+        /// The loot on the ground, then the same moment with Alt held: the names of the loot, and still only the bars of the wounded.
         /// The game stands still for both; the items and the units' health are written into the world and put back after.
         /// </summary>
         [UnityTest]

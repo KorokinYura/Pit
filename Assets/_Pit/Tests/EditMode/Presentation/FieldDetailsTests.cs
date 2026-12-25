@@ -57,12 +57,12 @@ namespace Pit.Tests.Presentation
             Assert.That(_details.IsShown, Is.False, "off at the start");
 
             Press(Key.LeftAlt);
-            Assert.That(_details.IsShown, Is.True, "from the frame it goes down");
+            Assert.That((_details.IsShown, _details.IsHeld), Is.EqualTo((true, true)), "from the frame it goes down");
             NextFrame(TapSeconds);
-            Assert.That(_details.IsShown, Is.True, "as long as it is held");
+            Assert.That((_details.IsShown, _details.IsHeld), Is.EqualTo((true, true)), "as long as it is held");
             Release();
 
-            Assert.That(_details.IsShown, Is.False);
+            Assert.That((_details.IsShown, _details.IsHeld), Is.EqualTo((false, false)));
         }
 
         [Test]
@@ -70,6 +70,7 @@ namespace Pit.Tests.Presentation
         {
             Tap();
             Assert.That(_details.IsShown, Is.True, "stays after the tap");
+            Assert.That(_details.IsHeld, Is.False, "though the key is up");
             NextFrame(10f);
             Assert.That(_details.IsShown, Is.True);
 
@@ -174,7 +175,7 @@ namespace Pit.Tests.Presentation
             // The input system resets the keys of a window that loses the keyboard: Alt reads as released.
             _screen.IsFocused = false;
             Release();
-            Assert.That(_details.IsShown, Is.False, "hidden, and the release is no tap");
+            Assert.That((_details.IsShown, _details.IsHeld), Is.EqualTo((false, false)), "hidden, and the release is no tap");
             NextFrame(1f);
             Assert.That(_details.IsShown, Is.False);
 

@@ -30,7 +30,7 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
 | `1` to `9`, `0` | Use a slot of the bottom bar, as a left click on it (manual control only) |
 | The key or slot of an aimed skill, then a left click | Aims it, then uses it at the place or on the unit clicked; for a heal or a resurrection, also on a member's entry on the group panel (manual control only) |
 | Right click (on the field or the bottom bar) or `Esc` while aiming | Calls the aiming off |
-| Left `Alt` | Shows every health bar and the loot names: held, while it is down; after a short tap, until the next tap |
+| Left `Alt` | Shows the loot names: held, while it is down; after a short tap, until the next tap. With the setting Health bars at On Alt it also shows every health bar, only while held |
 | `I` or `Tab`, `K`, `T` | The selected character's inventory, skills and stats windows |
 | `G`, `J` | The groups and the quests windows |
 | `` ` `` (backquote) | The Debug window (editor and development builds only) |

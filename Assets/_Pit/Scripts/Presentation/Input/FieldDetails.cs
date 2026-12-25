@@ -4,8 +4,9 @@ using UnityEngine.InputSystem;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// Whether the field shows its details (a health bar over every unit, the names of the loot): while left Alt is held,
-    /// and after a tap of it until the next tap. A tap is a release within <see cref="PresentationConfig.DetailsTapSeconds"/> with no other key
+    /// Left Alt over the field. It shows the field's details (the names of the loot) while it is held, and after a tap of it
+    /// until the next tap (<see cref="IsShown"/>); the health bars of <see cref="HealthBarDisplay.KeyOnly"/> only while it is
+    /// held (<see cref="IsHeld"/>). A tap is a release within <see cref="PresentationConfig.DetailsTapSeconds"/> with no other key
     /// or mouse button down meanwhile, so Alt+Enter or Alt+Shift switches nothing. Alt pressed while the player types or a
     /// modal popup is open is not the field's (<see cref="Controls.IsPressed"/>), and a hold ends without a tap when one of
     /// them, or another window, takes the keyboard. Off at each start and not saved.
@@ -18,7 +19,6 @@ namespace Pit.Presentation.Input
         // A window that never had the keyboard (a batchmode run) loses none.
         private bool _wasFocused;
         private float _focusedAt = float.NegativeInfinity;
-        private bool _isHeld;
         private float _heldSince;
         // The press may still turn out to be a tap.
         private bool _isTap;
@@ -34,6 +34,9 @@ namespace Pit.Presentation.Input
 
         /// <summary>As of this frame's <see cref="Sync"/>; polled by what draws the details.</summary>
         public bool IsShown { get; private set; }
+
+        /// <summary>Left Alt is down, whatever a tap switched on; as of this frame's <see cref="Sync"/>.</summary>
+        public bool IsHeld { get; private set; }
 
         /// <summary>Once per frame, before what draws the details.</summary>
         /// <param name="realTime">Seconds of real time, so a tap is as long at any game speed.</param>
@@ -56,27 +59,27 @@ namespace Pit.Presentation.Input
             // press starts a hold, so none is left over after coming back.
             if (isLost || _controls.IsTyping || _controls.IsModal)
             {
-                _isHeld = false;
+                IsHeld = false;
             }
             else
             {
                 FollowKey(_controls.Actions.World.Details, realTime);
             }
 
-            IsShown = _isHeld || _isToggled;
+            IsShown = IsHeld || _isToggled;
         }
 
         private void FollowKey(InputAction key, float realTime)
         {
             if (_controls.IsPressed(key))
             {
-                _isHeld = true;
+                IsHeld = true;
                 _heldSince = realTime;
                 // An Alt still down when the window got the keyboard back (Alt+Esc) reads as pressed right after.
                 _isTap = realTime - _focusedAt > _config.DetailsTapSeconds;
             }
 
-            if (!_isHeld)
+            if (!IsHeld)
             {
                 return;
             }
@@ -88,7 +91,7 @@ namespace Pit.Presentation.Input
                 return;
             }
 
-            _isHeld = false;
+            IsHeld = false;
             if (_isTap)
             {
                 _isToggled = !_isToggled;

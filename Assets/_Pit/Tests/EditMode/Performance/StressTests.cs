@@ -1072,7 +1072,7 @@ namespace Pit.Tests.Performance
             int bearded = CountShown(views, characters, UnitLayer.Beard);
             int barsMeasured = CountHealthBars(views, characters);
 
-            // One frame hides every bar at once, the next shows them all again, as a tap of Alt does.
+            // One frame hides every bar at once, the next shows them all again, as a press of Alt does with the setting On Alt.
             settings.HealthBars = HealthBarDisplay.Wounded;
             double hideBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
             int barsLeft = CountHealthBars(views, characters);

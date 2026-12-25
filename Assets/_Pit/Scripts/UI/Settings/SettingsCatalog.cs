@@ -52,7 +52,7 @@ namespace Pit.UI.Settings
                     }),
                     new SettingsSection("Field", new[]
                     {
-                        new SettingsLine(SettingsLineKind.Choice, "Health bars", "The health bars over units: only the wounded ones', every unit's, or none until left Alt shows them all. Hold it, or tap it to keep them shown.", new[] { "Wounded", "Always", "On Alt" }, () => IndexOf(_healthBars, settings.HealthBars), index => settings.HealthBars = _healthBars[index], IndexOf(_healthBars, initial.HealthBars)),
+                        new SettingsLine(SettingsLineKind.Choice, "Health bars", "The health bars over units: only the wounded ones', every unit's, or every unit's only while left Alt is held.", new[] { "Wounded", "Always", "On Alt" }, () => IndexOf(_healthBars, settings.HealthBars), index => settings.HealthBars = _healthBars[index], IndexOf(_healthBars, initial.HealthBars)),
                     }),
                     new SettingsSection("Characters", new[]
                     {
