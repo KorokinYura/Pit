@@ -3,6 +3,7 @@ using System.Collections;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
@@ -32,6 +33,7 @@ using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
 using VContainer;
 using Object = UnityEngine.Object;
 using PhysicsVelocity = Unity.Physics.PhysicsVelocity;
@@ -129,6 +131,23 @@ namespace Pit.Tests.PlayMode
             if (prewarm.Ms is { } ms)
             {
                 TestContext.WriteLine($"[Perf] {PrewarmMarker} {ms:F2} ms, once, while the scenes loaded");
+                ExpectWarmUpWarning();
+            }
+        }
+
+        /// <summary>
+        /// The hits' pipelines are recorded in the player, and the editor warms them up too, so that its frames have what the player's
+        /// have; Unity warns of it once, in the test that loaded the scenes. Expected there, whichever test it is, so that a test
+        /// that wants no unexpected message (<see cref="LogAssert.NoUnexpectedReceived"/>) may run first. Any other platform
+        /// warning, and this one in a player, is still unexpected. If a Unity update rewords or drops the warning, this goes with it.
+        /// </summary>
+        private void ExpectWarmUpWarning()
+        {
+            var pipelines = Container.Resolve<PresentationConfig>().HitPipelines;
+            if (pipelines != null && pipelines.graphicsDeviceType == SystemInfo.graphicsDeviceType && pipelines.runtimePlatform != Application.platform)
+            {
+                // The message is there already: the expected ones are looked for among all of the test's.
+                LogAssert.Expect(LogType.Warning, new Regex("^WarmUp may be inaccurate due to RuntimePlatform mismatch"));
             }
         }
 

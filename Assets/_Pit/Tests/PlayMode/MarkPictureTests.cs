@@ -17,6 +17,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.TestTools;
 using VContainer;
@@ -392,6 +393,9 @@ namespace Pit.Tests.PlayMode
             var control = entityManager.GetComponentData<Control>(_hero);
             _restore += () => entityManager.SetComponentData(_hero, control);
             entityManager.SetComponentData(_hero, new Control { Mode = ControlMode.Manual });
+            // Back where it was: play mode keeps the hero for the next fixtures, and no enemy to fight is near this meadow.
+            var before = entityManager.GetComponentData<LocalTransform>(_hero).Position.xy;
+            _restore += () => _game.Stand(_hero, before);
             _game.Stand(_hero, _location.Origin + _middle);
             var painter = new MeadowPainter();
             Assert.That(container.Resolve<ContentAssetIndex>().TryGetLocation(new ContentId("hub"), out var village), Is.True);
