@@ -110,6 +110,8 @@ namespace Pit.Tests.Performance
                 for (int i = 0; i < _bandits.Length; i++)
                 {
                     _sim.Teleport(_bandits[i], BanditPlace(i));
+                    // Else one that no taunt holds any more would go on after the last round's taunter.
+                    _sim.EntityManager.SetComponentData(_bandits[i], default(ChasedTarget));
                 }
             }
 

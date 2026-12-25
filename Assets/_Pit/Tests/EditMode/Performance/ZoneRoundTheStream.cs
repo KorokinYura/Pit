@@ -182,7 +182,7 @@ namespace Pit.Tests.Performance
             _sim.Teleport(rat, Middle(cell));
             entities.SetComponentData(rat, new Health { Current = SturdyHp });
             entities.SetComponentData(rat, default(EnemyTarget));
-            entities.SetComponentData(rat, default(RoundWaterTarget));
+            entities.SetComponentData(rat, default(ChasedTarget));
             entities.SetComponentData(rat, default(PathState));
             entities.GetBuffer<PathWaypoint>(rat).Clear();
             entities.SetComponentEnabled<MoveIntent>(rat, false);

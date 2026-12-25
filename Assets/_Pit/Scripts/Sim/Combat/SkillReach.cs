@@ -69,7 +69,21 @@ namespace Pit.Sim.Combat
         /// </summary>
         public bool Covers(in UnitBody user, in UnitBody target, in ShotLine line)
         {
-            return IsInRange(user, target) && !IsTooClose(user, target) && (!NeedsLine || IsLineClear(user, target, line));
+            return IsInRange(user, target) && !IsTooClose(user, target) && HasClearLine(user, target, line);
+        }
+
+        /// <summary>
+        /// Nothing that stops the skill is between the two, however far apart they are: true for one that needs no line. A ray, or a
+        /// sweep of the user's body, so it is asked last.
+        /// </summary>
+        public bool HasClearLine(in UnitBody user, in UnitBody target, in ShotLine line)
+        {
+            if (!NeedsLine)
+            {
+                return true;
+            }
+
+            return IsBodyWide ? line.IsWayClear(user, target) : line.IsClear(user.Position, target.Position);
         }
 
         /// <summary>
@@ -80,11 +94,6 @@ namespace Pit.Sim.Combat
         public float StopDistanceTo(in UnitBody user, in UnitBody target)
         {
             return (IsInRange(user, target) ? 0f : Range) + target.Radius;
-        }
-
-        private bool IsLineClear(in UnitBody user, in UnitBody target, in ShotLine line)
-        {
-            return IsBodyWide ? line.IsWayClear(user, target) : line.IsClear(user.Position, target.Position);
         }
     }
 }

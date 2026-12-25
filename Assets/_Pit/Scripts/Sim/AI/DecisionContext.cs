@@ -44,7 +44,7 @@ namespace Pit.Sim.AI
         /// <summary>The targets a use would start on (SkillHits.CollectStartTargets), as the swing start finds them: asked for a hand use and for autobattle's force wave (LoopedSkills.TryFindAnyoneAround).</summary>
         public SkillHits Hits;
         public CombatRules Combat;
-        /// <summary>Asked only through SkillReach.Covers: every question is a ray.</summary>
+        /// <summary>Asked only through SkillReach (Covers, HasClearLine): every question is a ray.</summary>
         public ShotLine Line;
         public ComponentLookup<PersistentId> PersistentIds;
         public ComponentLookup<LocalTransform> Transforms;
@@ -78,6 +78,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
         public ComponentLookup<DroppedTarget> DroppedTargets;
+        /// <summary>Whom a character goes round something after.</summary>
+        public ChaseMemory Memory;
         public ComponentLookup<MoveIntent> MoveIntents;
         public ComponentLookup<ActionIntent> ActionIntents;
         /// <summary>A swing itself, for who reads what it lands (RaiseTargets); whether a unit may start something is Busy's answer.</summary>
@@ -294,14 +296,17 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Basic attack when its reach covers the target and it is usable, hold when it covers it and is not usable, otherwise
-        /// Approach.
+        /// Approach, whose answer it gives: whether the reach covers the target.
         /// </summary>
-        public void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
+        public bool Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
         {
-            if (Approach(character, target, ReachOf(character, ref basicAttack, 1), mayWalk) && CanUse(character, ref basicAttack, default))
+            bool isCovered = Approach(character, target, ReachOf(character, ref basicAttack, 1), mayWalk);
+            if (isCovered && CanUse(character, ref basicAttack, default))
             {
                 Act(character, basicAttack.Id, target);
             }
+
+            return isCovered;
         }
 
         /// <summary>

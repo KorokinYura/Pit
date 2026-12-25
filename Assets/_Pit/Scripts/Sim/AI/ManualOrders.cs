@@ -153,7 +153,11 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            if (IsStartRefused(start, isNamed || isPoint, order.IsWayBlocked, ref skill, out reason))
+            // Asked only for a use refused anyway, so no other one casts a ray more.
+            bool isWayBlocked = order.IsWayBlocked
+                || (start == SkillUseResult.TooClose
+                    && !context.ReachOf(character, ref skill, level).HasClearLine(context.Body(character), context.Body(target), context.Line));
+            if (IsStartRefused(start, isNamed || isPoint, isWayBlocked, ref skill, out reason))
             {
                 context.RefuseUse(character, reason);
                 return false;
@@ -419,10 +423,11 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The words for what SkillHits.CollectStartTargets refuses: a blocked line or way, an enemy too close (nobody walks
-        /// for it; but when the walk that was to clear the line or way ended there, the blocked one is named: a player who
-        /// never saw the enemy near would read "Too close." as a mistake), an exclusive buff, and whom or the point the player
-        /// named (<paramref name="isNamed"/>) out of range, no enemy or ally here, or a member that can't be raised any more.
-        /// Any other refusal is left to the swing start.
+        /// for it; but the blocked line or way is named when there is one between them too (<paramref name="isWayBlocked"/>), since
+        /// stepping back would not help, and when the walk that was to clear it ended there: a player who never saw the enemy
+        /// near would read "Too close." as a mistake), an exclusive buff, and whom or the point the player named
+        /// (<paramref name="isNamed"/>) out of range, no enemy or ally here, or a member that can't be raised any more. Any other
+        /// refusal is left to the swing start.
         /// </summary>
         private bool IsStartRefused(SkillUseResult start, bool isNamed, bool isWayBlocked, ref SkillBlob skill, out FixedString128Bytes reason)
         {

@@ -279,7 +279,7 @@ namespace Pit.Sim.Movement
 
                 var end = path.IsPartial ? map.ToWorld(step.Cells[step.Cells.Length - 1]) : intent.TargetPosition;
                 step.Smoother.Smooth(body.Position, end, map, step.Cells, body.Radius, ref waypoints);
-                float legLength = CalculateRemainingLength(body.Position, waypoints);
+                float legLength = default(PathLength).From(body.Position, waypoints);
                 path.ProgressRemaining = legLength;
                 if (path.IsPartial)
                 {
@@ -419,7 +419,7 @@ namespace Pit.Sim.Movement
                 waypoints.RemoveAt(0);
             }
 
-            float remaining = CalculateRemainingLength(body.Position, waypoints);
+            float remaining = default(PathLength).From(body.Position, waypoints);
             if (isMiddleDue && remaining <= path.HalfLegLength)
             {
                 return true;
@@ -441,7 +441,7 @@ namespace Pit.Sim.Movement
                 if (waypoints.Length > 1 && step.Smoother.IsWayClear(body.Position, waypoints[1].Position, body.Radius))
                 {
                     waypoints.RemoveAt(0);
-                    remaining = CalculateRemainingLength(body.Position, waypoints);
+                    remaining = default(PathLength).From(body.Position, waypoints);
                 }
                 else if (!step.Smoother.IsLineClear(body.Position, waypoints[0].Position))
                 {
@@ -452,18 +452,6 @@ namespace Pit.Sim.Movement
             path.RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks;
             path.ProgressRemaining = remaining;
             return false;
-        }
-
-        /// <summary>The way left: from the position to the first waypoint, then along the waypoints to the last.</summary>
-        private float CalculateRemainingLength(float2 position, DynamicBuffer<PathWaypoint> waypoints)
-        {
-            float length = math.distance(position, waypoints[0].Position);
-            for (int i = 1; i < waypoints.Length; i++)
-            {
-                length += math.distance(waypoints[i - 1].Position, waypoints[i].Position);
-            }
-
-            return length;
         }
 
         /// <summary>

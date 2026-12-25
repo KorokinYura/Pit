@@ -203,19 +203,39 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
-        public void CreateDecisionRules_CopiesWaterChaseTicks()
+        public void CreateDecisionRules_CopiesTheChaseShares()
         {
-            _authoring.WaterChaseTicks = 37;
+            _authoring.DetourPercent = 37;
+            _authoring.ChaseRoomPercent = 0;
+            _authoring.BlockedStepPercent = 41;
 
-            Assert.That(_authoring.CreateDecisionRules().WaterChaseTicks, Is.EqualTo(37));
+            var rules = _authoring.CreateDecisionRules();
+            Assert.That((rules.DetourPercent, rules.ChaseRoomPercent, rules.BlockedStepPercent), Is.EqualTo((37, 0, 41)), "no room is valid");
         }
 
         [Test]
-        public void CreateDecisionRules_WaterChaseTicksBelowOne_Throws()
+        public void CreateDecisionRules_DetourPercentBelowOne_Throws()
         {
-            _authoring.WaterChaseTicks = 0;
+            _authoring.DetourPercent = 0;
 
-            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("WaterChaseTicks"));
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("DetourPercent"));
+        }
+
+        [Test]
+        public void CreateDecisionRules_ChaseRoomPercentBelowZero_Throws()
+        {
+            _authoring.ChaseRoomPercent = -1;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("ChaseRoomPercent"));
+        }
+
+        [TestCase(0)]
+        [TestCase(101)]
+        public void CreateDecisionRules_BlockedStepPercentOutOfRange_Throws(int percent)
+        {
+            _authoring.BlockedStepPercent = percent;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("BlockedStepPercent"));
         }
 
         /// <summary>

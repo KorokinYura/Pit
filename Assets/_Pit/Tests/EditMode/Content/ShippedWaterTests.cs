@@ -11,6 +11,8 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -34,8 +36,6 @@ namespace Pit.Tests.Content
         private const int MostVillageDeepCells = 80;
         /// <summary>The bridge is as wide as the road, and the stream under it no wider than this many cells.</summary>
         private const int MostCoveredCells = 12;
-        /// <summary>The way walked is longer than the measured one: a crowd at the crossing, a push. So this share of it is left over.</summary>
-        private const float RoomForTheWay = 0.15f;
         private const string Bush = "bush_tile";
         private const string Rail = "bridge_rail";
         private const string ManifestPath = "Assets/_Pit/Art/Water/water.manifest.json";
@@ -56,8 +56,6 @@ namespace Pit.Tests.Content
         private readonly PlaceholderTiles _placeholders = new PlaceholderTiles();
         private BlobAssetReference<ContentBlob> _blob;
         private MovementRules _movement;
-        private DecisionRules _decisions;
-        private int _ticksPerSecond;
         /// <summary>Between the centers of a character and an enemy of the field that it can just shoot.</summary>
         private float _shotReach;
         private LocationAsset _field = null!;
@@ -69,8 +67,6 @@ namespace Pit.Tests.Content
             using var subscene = new SimulationSubscene();
             var config = subscene.Find<SimConfigAuthoring>();
             _movement = config.CreateMovementRules();
-            _decisions = config.CreateDecisionRules();
-            _ticksPerSecond = config.TicksPerSecond;
             var assets = subscene.Catalog.Assets;
             _blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             _field = assets.OfType<LocationAsset>().Single(location => location.name == FieldKey);
@@ -347,49 +343,6 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>
-        /// Whoever is shot over the water from anywhere gets round it before it gives up (WaterChaseTicks of the shipped config): the way
-        /// between every two cells the longest shot apart, at the pace of the slowest enemy there, with deep water between them, and some room. Measured along the grid, which is a
-        /// little longer than the smoothed way that is walked.
-        /// </summary>
-        [Test]
-        public void Field_LongestWayRound_FitsWaterChaseTicks()
-        {
-            ref var field = ref Location(_field);
-            var grid = Grid(_field);
-            using var search = new Search(grid.Size);
-            var shores = WalkableCells(ref field).Intersect(CellsOf(_field.Map!, WaterDepth.Deep).SelectMany(Within)).ToHashSet();
-            float longest = 0f;
-            var ends = default((int2, int2));
-            int pairs = 0;
-            foreach (var from in shores)
-            {
-                foreach (var to in Within(from))
-                {
-                    // Each pair once: the way back is as long.
-                    bool isFirst = to.y > from.y || (to.y == from.y && to.x > from.x);
-                    if (!isFirst || !shores.Contains(to) || !grid.IsDeepWaterBetween(grid.ToWorld(from), grid.ToWorld(to)))
-                    {
-                        continue;
-                    }
-
-                    pairs++;
-                    float way = search.Way(grid, from, to, _movement.MaxSearchNodes);
-                    Assert.That(way, Is.Positive, $"no way from {from} to {to}");
-                    if (way > longest)
-                    {
-                        longest = way;
-                        ends = (from, to);
-                    }
-                }
-            }
-
-            float ticks = longest / _movement.CalculateMoveSpeed(SlowestEnemySpeed(ref field)) * _ticksPerSecond;
-            TestContext.WriteLine($"shot from {_shotReach:F2} cells: {pairs} pairs, the longest way {longest:F1} cells, {ticks:F0} ticks, from {ends.Item1} to {ends.Item2}");
-            Assert.That(pairs, Is.GreaterThan(1000), "precondition: the water lies between");
-            Assert.That(ticks * (1f + RoomForTheWay), Is.LessThan(_decisions.WaterChaseTicks), $"from {ends.Item1} to {ends.Item2}");
-        }
-
         /// <summary>The nearest zones' rats can be shot from the far shore: deep water between, and nothing that stops a shot.</summary>
         [Test]
         public void Field_ShotOverTheStream_HasNoWallInItsWay()
@@ -410,17 +363,52 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The MoveSpeed, in percent, of the slowest enemy that lives in a location.</summary>
-        private int SlowestEnemySpeed(ref LocationBlob location)
+        /// <summary>
+        /// Two cells within the default search distance of each other with the stream between them. The way round over the bridge leads
+        /// out of that distance; the character on autobattle still gets there. The rat stands, alone on the field.
+        /// </summary>
+        [Test]
+        public void Field_AutobattleAcrossTheStream_Arrives()
         {
-            ref var content = ref _blob.Value;
-            int slowest = int.MaxValue;
-            for (int i = 0; i < location.SpawnZones.Length; i++)
+            const int longEnough = 400;
+            const int sturdyHp = 1_000_000;
+            var from = new int2(26, 44);
+            var to = new int2(21, 33);
+            using var sim = NewSimWithoutZones(sturdyHp);
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), FieldKey);
+            sim.Teleport(hero, (float2)from + 0.5f);
+            var rat = sim.SpawnEnemy("rat", FieldKey, (float2)to + 0.5f);
+            float searchDistance = sim.EntityManager.GetComponentData<SearchRadius>(hero).Value;
+            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThanOrEqualTo(searchDistance), "precondition: it sees the rat");
+
+            float farthest = 0f;
+            int ticks = 0;
+            for (; ticks < longEnough && sim.EntityManager.GetComponentData<Health>(rat).Current == sturdyHp; ticks++)
             {
-                slowest = math.min(slowest, content.Enemies[content.FindEnemy(location.SpawnZones[i].EnemyId)].Stats.MoveSpeed);
+                sim.Tick();
+                farthest = math.max(farthest, EdgeDistance(sim, hero, rat));
             }
 
-            return slowest;
+            string where = $"after {ticks} ticks it is at {sim.LocalPosition(hero)}, {EdgeDistance(sim, hero, rat):F1} from the rat, {farthest:F2} at most, and sees {searchDistance}";
+            TestContext.WriteLine(where);
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(sturdyHp), where);
+            Assert.That(farthest, Is.GreaterThan(searchDistance), "precondition: the way leads out of its search distance");
+        }
+
+        /// <summary>The game as shipped but for the field's zones and the rats' health; the enemies stand.</summary>
+        private SimTestWorld NewSimWithoutZones(int ratHealth)
+        {
+            using var subscene = new SimulationSubscene();
+            var content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
+            content.Locations.Find(location => location.Key == FieldKey).SpawnZones.Clear();
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
+            return new SimTestWorld(content, settings: subscene.Find<SimConfigAuthoring>(), enemyDecisions: false);
+        }
+
+        private float EdgeDistance(SimTestWorld sim, Entity a, Entity b)
+        {
+            return math.distance(sim.LocalPosition(a), sim.LocalPosition(b)) - sim.EntityManager.GetComponentData<BodyRadius>(a).Value - sim.EntityManager.GetComponentData<BodyRadius>(b).Value;
         }
 
         private ref LocationBlob Location(LocationAsset location)
@@ -534,21 +522,6 @@ namespace Pit.Tests.Content
             }
 
             return reached;
-        }
-
-        private IEnumerable<int2> Within(int2 cell)
-        {
-            int reach = (int)math.floor(_shotReach);
-            for (int y = -reach; y <= reach; y++)
-            {
-                for (int x = -reach; x <= reach; x++)
-                {
-                    if (math.length(new float2(x, y)) <= _shotReach)
-                    {
-                        yield return cell + new int2(x, y);
-                    }
-                }
-            }
         }
 
         /// <summary>As LocationContentBuilder.IsTightPassage, along either axis.</summary>

@@ -12,8 +12,9 @@ namespace Pit.Sim.AI
     /// The enemies a character on autobattle may go for, and the one its group's target mode picks among them (TargetPick).
     /// It looks only within the character's own SearchRadius (edge distance from its body); in defend and focus a member
     /// also stays near its leader (DecisionRules.RegroupDistance, see CollectCandidates). An enemy its path to failed is
-    /// dropped for a while (DropUnreachable). The attack reach it asks for is the one the character fights at: its basic attack's,
-    /// or its looped attack skills' while it holds the basic attack back.
+    /// dropped for a while (DropUnreachable). With nobody to pick it goes on after the one it remembers (TryFindRemembered).
+    /// The attack reach it asks for is the one the character fights at: its basic attack's, or its looped attack skills' while it
+    /// holds the basic attack back.
     /// </summary>
     internal struct AutobattleTargets
     {
@@ -33,6 +34,33 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// The enemy the character goes round something after (ChaseMemory), asked only when FindReachableTarget found nobody. Its own
+        /// search distance doesn't limit it, but a member's leash to its <paramref name="leader"/> does, a dropped one doesn't
+        /// count, and it must be reachable, as any other (TargetReach, asked last: it may cast a ray).
+        /// </summary>
+        public bool TryFindRemembered(Entity character, Entity leader, in NavGridView map, in SkillReach attackReach, ref DecisionContext context, out Entity target)
+        {
+            var body = context.Body(character);
+            if (!context.Memory.TryRecall(character, body, out target))
+            {
+                return false;
+            }
+
+            if (!LeashOf(character, leader, ref context).IsBeyond(context.Body(target))
+                && !context.IsDropped(context.DroppedTargets[character].Entries, target))
+            {
+                var reach = new TargetReach(map, body, attackReach, context.Line, context.Transforms, context.Radii);
+                if (reach.CanReach(new TargetCandidate { Enemy = new SensedUnit { Unit = target } }))
+                {
+                    return true;
+                }
+            }
+
+            target = Entity.Null;
+            return false;
+        }
+
+        /// <summary>
         /// The candidates, unsorted: the living enemies of the location within the character's search radius (edge
         /// distance from its body), minus, with a <paramref name="leader"/> to keep to, those farther than the search
         /// radius + RegroupDistance from the leader's body, and minus its DroppedTarget until its RetryTick; one of those
@@ -47,15 +75,13 @@ namespace Pit.Sim.AI
             float searchRadius = context.SearchRadii[character].Value;
             var dropped = context.DroppedTargets[character].Entries;
             context.NearestEnemyDistance = float.MaxValue;
-            bool keepsToLeader = leader != Entity.Null;
-            var leaderBody = keepsToLeader ? context.Body(leader) : default;
-            float leash = searchRadius + context.Rules.RegroupDistance;
+            var leash = LeashOf(character, leader, ref context);
             for (int i = 0; i < enemies.Length; i++)
             {
                 var enemyBody = context.Body(enemies[i]);
                 float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
-                bool isOnlyFromHere = distance > searchRadius || (keepsToLeader && leaderBody.EdgeDistanceTo(enemyBody) > leash) || context.IsDropped(dropped, enemies[i]);
+                bool isOnlyFromHere = distance > searchRadius || leash.IsBeyond(enemyBody) || context.IsDropped(dropped, enemies[i]);
                 if (isOnlyFromHere && !attackReach.IsInRange(body, enemyBody))
                 {
                     continue;
@@ -67,6 +93,13 @@ namespace Pit.Sim.AI
                     OnlyFromHere = isOnlyFromHere,
                 });
             }
+        }
+
+        private Leash LeashOf(Entity character, Entity leader, ref DecisionContext context)
+        {
+            return leader == Entity.Null
+                ? default
+                : new Leash(context.Body(leader), context.SearchRadii[character].Value + context.Rules.RegroupDistance);
         }
 
         /// <summary>
@@ -107,6 +140,26 @@ namespace Pit.Sim.AI
             if (nearest != Entity.Null)
             {
                 context.Drop(character, nearest);
+            }
+        }
+
+        /// <summary>How far from its leader's body a member goes for an enemy (edge distance); the default holds nobody back.</summary>
+        private readonly struct Leash
+        {
+            private readonly bool _hasLeader;
+            private readonly UnitBody _leader;
+            private readonly float _length;
+
+            public Leash(in UnitBody leader, float length)
+            {
+                _hasLeader = true;
+                _leader = leader;
+                _length = length;
+            }
+
+            public bool IsBeyond(in UnitBody enemy)
+            {
+                return _hasLeader && _leader.EdgeDistanceTo(enemy) > _length;
             }
         }
     }

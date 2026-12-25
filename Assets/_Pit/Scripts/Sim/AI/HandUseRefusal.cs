@@ -48,7 +48,10 @@ namespace Pit.Sim.AI
         /// <summary>The same for the living enemy or ally the player named, out of the skill's reach; nobody else is taken instead.</summary>
         public const string OutOfRange = "Out of range.";
 
-        /// <summary>The enemy the player named stands nearer than the skill's MinRange; the character doesn't step back.</summary>
+        /// <summary>
+        /// The enemy the player named stands nearer than the skill's MinRange, with nothing in between that stops the skill; the
+        /// character doesn't step back.
+        /// </summary>
         public const string TooClose = "Too close.";
 
         /// <summary>The one the player named is out of reach, and no path leads there (ManualOrders).</summary>
@@ -56,8 +59,9 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// A charge at the one the player named finds no way its user's body fits through, and walking clears none: no path, the
-        /// walk ended too close (ManualOrder.IsWayBlocked), or an order that came while the use still waited for a swing or a
-        /// push to end took the walk away (UseWalk.Forbidden). An order during the walk drops the use without a word.
+        /// enemy nearer than the skill's MinRange already (nobody walks then), the walk ended too close (ManualOrder.IsWayBlocked),
+        /// or an order that came while the use still waited for a swing or a push to end took the walk away (UseWalk.Forbidden). An
+        /// order during the walk drops the use without a word.
         /// </summary>
         public const string NoClearWay = "No clear way.";
 

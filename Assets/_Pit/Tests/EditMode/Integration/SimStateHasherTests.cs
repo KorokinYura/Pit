@@ -108,14 +108,15 @@ namespace Pit.Tests.Integration
         }
 
         [Test]
-        public void RoundWaterTarget_ChangesHash()
+        public void ChasedTarget_ChangesHash()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             var rat = sim.TickUntilEnemyIn("field");
 
-            AssertChangesHash(sim, "unit", () => sim.EntityManager.SetComponentData(rat, new RoundWaterTarget { Unit = hero }));
-            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new RoundWaterTarget { Unit = hero, Tick = 7 }));
+            AssertChangesHash(sim, "unit", () => sim.EntityManager.SetComponentData(rat, new ChasedTarget { Unit = hero }));
+            AssertChangesHash(sim, "walk", () => sim.EntityManager.SetComponentData(rat, new ChasedTarget { Unit = hero, WalkLeft = 3.5f }));
+            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new ChasedTarget { Unit = hero, WalkLeft = 3.5f, RememberedTick = 7 }));
         }
 
         /// <summary>What the interface's commands touch: a group's order and location, control, the basic attack setting, the skill bar and the manual order.</summary>

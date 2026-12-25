@@ -1,3 +1,4 @@
+using Pit.Sim.AI;
 using Pit.Sim.Core;
 using Pit.Sim.Skills;
 using Unity.Burst;
@@ -9,6 +10,7 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Sets a group's autobattle target mode, anywhere. A non-group or an unknown mode is rejected. Requests are applied
     /// in <see cref="GroupRequestKey"/> order (group PersistentId, then mode), so the largest of several for one group wins.
+    /// A changed mode ends the chases of targets the members remember.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SetBasicAttackUseSystem))]
@@ -29,6 +31,8 @@ namespace Pit.Sim.Roster
             // Main-thread component writes.
             state.CompleteDependency();
             var tactics = SystemAPI.GetComponentLookup<GroupTactics>();
+            var members = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
+            var chased = SystemAPI.GetComponentLookup<ChasedTarget>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -56,6 +60,17 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                if (i + 1 < keys.Length && requests[keys[i + 1].Index].Group == request.Group && default(GroupTargetModes).IsKnown(requests[keys[i + 1].Index].Mode))
+                {
+                    // A later one of the same group wins: only the last is set, and compared with what was.
+                    continue;
+                }
+
+                if (request.Mode != tactics[request.Group].Mode)
+                {
+                    ForgetTargets(members[request.Group], ref chased);
+                }
+
                 tactics[request.Group] = new GroupTactics { Mode = request.Mode };
             }
 
@@ -64,6 +79,18 @@ namespace Pit.Sim.Roster
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        private void ForgetTargets(DynamicBuffer<GroupMemberEntry> members, ref ComponentLookup<ChasedTarget> chased)
+        {
+            for (int i = 0; i < members.Length; i++)
+            {
+                // In the hub, or dead, a member is no unit and remembers nobody.
+                if (chased.HasComponent(members[i].Character))
+                {
+                    chased[members[i].Character] = default;
+                }
+            }
         }
     }
 }
