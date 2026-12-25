@@ -103,6 +103,7 @@
 
 - [ ] **Step 1: tests,** red: `Order_AcrossTheStream_StepsToTheShore_Shoots`, the same for a named skill, a heal and a raise; `NearestByWayWalked_NotAcrossTheWater`; `None_GoesRound`; `CutOff_ButAStand_Used`; `CutOff_None_Refused`; `Charge_GoesRound`, `Melee_GoesRound`; `LoneTree_NothingAsked`; `FarOrder_StillTarget_FindsTheShore`; `FarPlaceOnWater_StillUsed`; `FarPlaceOnTree_StillRefused`; `TargetMoved_StandStillCovers_Kept`, `TargetMoved_StandLost_ChoosesAnew`; `TargetMovedLessThanRetarget_NotStuck`; `BodyOffCenter_LineBlocked_GoesRound`; `StandHeld_ChoosesAnother`; `OrderAndUse_DifferentReaches_EachItsOwn`; `SearchRanOut_AsksAgain`; the search against a full one on random maps (fixed seed).
 - [ ] **Step 2: write it;** ask in the two places that set a walk to a target: `ManualOrders`' attack order and `TryWalkToUse`.
+  Keep the state small: `Round`, `Waits` and `StandStillTicks` go in only when a test fails without them (`MoreAskersThanCells_EveryoneGetsATurn`, `StandHeld_ChoosesAnother`, everyone finding none); what isn't needed stays out, here or in Task 2, and the report says so.
 - [ ] **Step 3: the old one goes:** `TryFindStand`, `IsOnOrAcrossWater`, `HasUseStand`, `UseStand`, `ManualOrder.StandStillTicks`. Tests whose rule changes are listed with the reason, `OutOfReachOnArrival_Refused` and the room cases of the two `…NoWayThere_RefusedAtOnce` among them.
 - [ ] **Step 4:** green (`StandSearch|StandTests|AimedUse|HandUse|ManualOrder|SimStateHasher|SimConfigAuthoring`), a ray's and a search's time printed, format, commit.
 
