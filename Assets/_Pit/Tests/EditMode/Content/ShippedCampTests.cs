@@ -11,8 +11,8 @@ using Unity.Mathematics;
 namespace Pit.Tests.Content
 {
     /// <summary>
-    /// The bandits' camp on the shipped field with an archer behind its fence, which stops feet and lets shots over: how long the archer
-    /// shoots before a bandit has run round, and what the camp's own archers do meanwhile. For numbers only.
+    /// The bandits' camp on the shipped field: the ways in through the gates of its fence, and an archer behind that fence, which stops
+    /// feet and lets shots over.
     /// </summary>
     public sealed class ShippedCampTests
     {
@@ -21,8 +21,29 @@ namespace Pit.Tests.Content
         private const string BanditArcher = "bandit_archer";
         private const string Bow = "short_bow";
         private const string BowShot = "bow_shot";
-        private const float BowRange = 6f;
         private const int LongestFight = 600;
+
+        /// <summary>
+        /// Gates on every side (Yura, 2026-12-25): from no cell that a character on autobattle sees a bandit's place from is it far to walk
+        /// there. With two gates the longest way was over 80 tiles.
+        /// </summary>
+        [Test]
+        public void Camp_FromAnySide_IsNoLongWayIn()
+        {
+            const float mostTiles = 35f;
+            // The ways differ by less than this once they are smoothed.
+            const int candidates = 50;
+            using var stage = new ShippedFieldStage(ShippedFieldStage.Deciding.Nobody);
+            var cells = new FieldCamps(stage.Zones).All.Where(camp => camp.Kind == Bandit).SelectMany(camp => camp.Cells).ToList();
+            float sight = stage.BetweenMiddles(Bandit, stage.Rules.DefaultSearchRadius);
+
+            var pairs = new LongestWays(stage.Grid, stage.Definition.Size).ToEach(cells, sight);
+
+            Assert.That(pairs, Has.Count.EqualTo(cells.Count), "precondition: there is a way to every place");
+            var longest = stage.Measure(pairs.Take(candidates).ToList()).OrderByDescending(way => way.Length).First();
+            TestContext.WriteLine($"the longest: {longest}, {longest.Length / stage.TilesPerSecond:F0} s");
+            Assert.That(longest.Length, Is.LessThanOrEqualTo(mostTiles), longest.ToString());
+        }
 
         [Test, Explicit("Prints what becomes of an archer that shoots into the camp over its fence.")]
         public void Camp_ShotAtOverItsFence_Report()
@@ -32,7 +53,9 @@ namespace Pit.Tests.Content
             var camps = new FieldCamps(stage.Zones);
             var hero = stage.CharacterAt(0, new int2(8, 8));
             stage.Sim.Equip(hero, Bow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
-            var pairs = new FieldSample(stage.Grid, Seed).Across(stage.Obstacles.CellsOf(ObstacleKind.Fence), 3f, stage.BetweenMiddles(Bandit, BowRange), fights,
+            var content = stage.Sim.GetSingleton<ContentDatabase>().Blob;
+            float bowRange = content.Value.Skills[content.Value.FindSkill(new ContentId(BowShot))].AtLevel(1).Range;
+            var pairs = new FieldSample(stage.Grid, Seed).Across(stage.Obstacles.CellsOf(ObstacleKind.Fence), 3f, stage.BetweenMiddles(Bandit, bowRange), fights,
                 pair => camps.At(pair.To)?.Kind == Bandit && stage.Obstacles.Between(pair) == ObstacleKind.Fence);
             Assert.That(pairs, Is.Not.Empty, "precondition: somebody in the camp is in a bow's reach over the fence");
             var inReach = pairs.Select(pair => pair.To).Distinct().ToList();

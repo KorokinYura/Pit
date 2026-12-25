@@ -128,7 +128,8 @@ namespace Pit.Tests.Content
             using (var stage = new ShippedFieldStage(Deciding.Characters))
             {
                 WalkCharacters(stage, kind, pairs, stage.Rules.DefaultSearchRadius);
-                WalkCharacters(stage, kind, pairs, stage.Rules.MaxSearchRadius);
+                // Round a fence no way leads farther from the target than this, so nobody needs the memory.
+                WalkCharacters(stage, kind, pairs, stage.Rules.MaxSearchRadius, isMemoryNeeded: kind != ObstacleKind.Fence);
             }
         }
 
@@ -195,17 +196,17 @@ namespace Pit.Tests.Content
             AssertArrived(survey, survey.WalkEnemies(stage.Obstacles.CellsOf(kind), pairsOfAKind, Across(stage, kind)));
         }
 
-        private void WalkCharacters(ShippedFieldStage stage, ObstacleKind kind, int pairs, float searchDistance)
+        private void WalkCharacters(ShippedFieldStage stage, ObstacleKind kind, int pairs, float searchDistance, bool isMemoryNeeded = true)
         {
             var survey = new ChaseSurvey(stage, new FieldSample(stage.Grid, Seed));
-            AssertArrived(survey, survey.WalkCharacters(stage.Obstacles.CellsOf(kind), pairs, searchDistance, Across(stage, kind)));
+            AssertArrived(survey, survey.WalkCharacters(stage.Obstacles.CellsOf(kind), pairs, searchDistance, Across(stage, kind)), isMemoryNeeded);
         }
 
-        private void AssertArrived(ChaseSurvey survey, List<FieldChase> walks)
+        private void AssertArrived(ChaseSurvey survey, List<FieldChase> walks, bool isMemoryNeeded = true)
         {
             Assert.That(walks, Is.Not.Empty, "precondition: pairs were found");
             survey.Print(walks);
-            Assert.That(walks.Count(walk => walk.HasArrived && walk.MemoryTicks > 0), Is.Positive, "precondition: some arrived only by memory");
+            Assert.That(walks.Count(walk => walk.HasArrived && walk.MemoryTicks > 0), isMemoryNeeded ? Is.Positive : Is.Not.Negative, "precondition: some arrived only by memory");
             Assert.That(walks.Where(walk => walk.MustArrive && !walk.HasArrived), Is.Empty, "did not arrive");
             Assert.That(walks.Where(walk => walk.WasPartial), Is.Empty, "a search ran out of its budget");
         }
