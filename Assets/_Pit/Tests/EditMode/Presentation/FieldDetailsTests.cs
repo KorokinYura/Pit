@@ -1,12 +1,10 @@
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Tests.Support;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
 // Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
@@ -17,28 +15,20 @@ namespace Pit.Tests.Presentation
     /// <summary>Left Alt over the field, from the keyboard's state to what is shown, a frame at a time.</summary>
     public sealed class FieldDetailsTests
     {
-        private const float TapSeconds = 0.25f;
-        private const float Frame = 0.02f;
-
         private EditModeInput _input = null!;
         private FakeScreen _screen = null!;
-        private PresentationConfig _config = null!;
         private Controls _controls = null!;
         private FieldDetails _details = null!;
-        private float _now;
 
         [SetUp]
         public void SetUp()
         {
-            _now = 10f;
             _input = new EditModeInput();
             _screen = new FakeScreen(FullScreenMode.FullScreenWindow);
-            _config = ScriptableObject.CreateInstance<PresentationConfig>();
-            _config.DetailsTapSeconds = TapSeconds;
             _controls = new Controls();
             _controls.Start();
-            _details = new FieldDetails(_controls, _screen, _config);
-            _details.Sync(_now);
+            _details = new FieldDetails(_controls, _screen);
+            _details.Sync();
         }
 
         [TearDown]
@@ -47,143 +37,49 @@ namespace Pit.Tests.Presentation
             // The generated Dispose destroys its asset as in play mode.
             LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
             _controls.Dispose();
-            Object.DestroyImmediate(_config);
             _input.Dispose();
         }
 
         [Test]
-        public void Held_Shows_ReleasedLate_Hides()
+        public void Held_Shows_UntilReleased()
         {
             Assert.That(_details.IsShown, Is.False, "off at the start");
 
             Press(Key.LeftAlt);
             Assert.That(_details.IsShown, Is.True, "from the frame it goes down");
-            NextFrame(TapSeconds);
+            NextFrame();
             Assert.That(_details.IsShown, Is.True, "as long as it is held");
             Release();
 
             Assert.That(_details.IsShown, Is.False);
         }
 
+        /// <summary>However short the press: nothing is switched on by it.</summary>
         [Test]
-        public void Tap_TogglesOn_SecondTapOff()
-        {
-            Tap();
-            Assert.That(_details.IsShown, Is.True, "stays after the tap");
-            NextFrame(10f);
-            Assert.That(_details.IsShown, Is.True);
-
-            Tap();
-            Assert.That(_details.IsShown, Is.False);
-        }
-
-        [Test]
-        public void ToggledOn_HeldAndReleasedLate_StaysOn()
-        {
-            Tap();
-
-            Press(Key.LeftAlt);
-            NextFrame(TapSeconds);
-            Release();
-
-            Assert.That(_details.IsShown, Is.True, "only a tap switches it off");
-        }
-
-        [Test]
-        public void AltEnter_DoesNotToggle()
-        {
-            Press(Key.LeftAlt);
-            Press(Key.LeftAlt, Key.Enter);
-            Press(Key.LeftAlt);
-            Release();
-
-            Assert.That(_details.IsShown, Is.False);
-        }
-
-        /// <summary>Alt and Shift switch the keyboard's language in Windows, in either order; the last key up may be Alt.</summary>
-        [Test]
-        public void OtherKeyAlreadyDown_DoesNotToggle()
-        {
-            Press(Key.LeftShift);
-            Press(Key.LeftShift, Key.LeftAlt);
-            Press(Key.LeftAlt);
-            Release();
-
-            Assert.That(_details.IsShown, Is.False);
-        }
-
-        /// <summary>A hitch (the window's switch itself): the other key went down and up between two frames.</summary>
-        [Test]
-        public void OtherKeyDownAndUpInOneFrame_DoesNotToggle()
-        {
-            Press(Key.LeftAlt);
-            _input.Queue(Key.LeftAlt, Key.Enter);
-            Release();
-
-            Assert.That(_details.IsShown, Is.False);
-        }
-
-        [Test]
-        public void MouseButtonWhileHeld_DoesNotToggle()
-        {
-            var mouse = InputSystem.AddDevice<Mouse>();
-            try
-            {
-                Press(Key.LeftAlt);
-                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right));
-                Press(Key.LeftAlt);
-                InputSystem.QueueStateEvent(mouse, new MouseState());
-                Press(Key.LeftAlt);
-                Release();
-
-                Assert.That(_details.IsShown, Is.False);
-            }
-            finally
-            {
-                InputSystem.RemoveDevice(mouse);
-            }
-        }
-
-        [Test]
-        public void TapWithinOneFrame_Toggles()
+        public void PressedAndReleasedInOneFrame_NotShown()
         {
             _input.Queue(Key.LeftAlt);
             Release();
+            Assert.That(_details.IsShown, Is.False);
 
-            Assert.That(_details.IsShown, Is.True);
-        }
-
-        /// <summary>An input method that is on reads as a key held down (<c>IMESelectedObsoleteKey</c>); it is none.</summary>
-        [Test]
-        public void InputMethodOn_TapToggles()
-        {
-            _input.IsImeSelected = true;
-            Release();
-            Assert.That(Keyboard.current.imeSelected.isPressed, Is.True, "precondition: the input method is on");
-
-            Tap();
-
-            Assert.That(_details.IsShown, Is.True);
+            NextFrame();
+            Assert.That(_details.IsShown, Is.False);
         }
 
         [Test]
-        public void FocusLost_WhileHeld_HidesAndDoesNotToggle()
+        public void FocusLost_WhileHeld_Hides()
         {
             Press(Key.LeftAlt);
 
             // The input system resets the keys of a window that loses the keyboard: Alt reads as released.
             _screen.IsFocused = false;
             Release();
-            Assert.That(_details.IsShown, Is.False, "hidden, and the release is no tap");
-            NextFrame(1f);
             Assert.That(_details.IsShown, Is.False);
 
             _screen.IsFocused = true;
-            NextFrame(Frame);
+            NextFrame();
             Assert.That(_details.IsShown, Is.False, "not held after coming back");
-
-            NextFrame(1f);
-            Tap();
+            Press(Key.LeftAlt);
             Assert.That(_details.IsShown, Is.True, "and it works again");
         }
 
@@ -193,9 +89,9 @@ namespace Pit.Tests.Presentation
         {
             Press(Key.LeftAlt);
             _screen.IsFocused = false;
-            NextFrame(Frame);
+            NextFrame();
             _screen.IsFocused = true;
-            NextFrame(1f);
+            NextFrame();
 
             Assert.That(_details.IsShown, Is.False);
             Release();
@@ -204,27 +100,17 @@ namespace Pit.Tests.Presentation
 
         /// <summary>Alt+Esc brings the game back with Alt still down, which the input system then reads as a press.</summary>
         [Test]
-        public void FocusBack_AltStillDown_ReleaseDoesNotToggle()
+        public void FocusBack_AltStillDown_ShowsUntilReleased()
         {
             _screen.IsFocused = false;
-            NextFrame(Frame);
+            NextFrame();
             _screen.IsFocused = true;
-            NextFrame(Frame);
+            NextFrame();
 
             Press(Key.LeftAlt);
-            Release();
-
-            Assert.That(_details.IsShown, Is.False);
-        }
-
-        [Test]
-        public void FocusLost_ToggledOn_StaysOn()
-        {
-            Tap();
-            _screen.IsFocused = false;
-            NextFrame(1f);
-
             Assert.That(_details.IsShown, Is.True);
+            Release();
+            Assert.That(_details.IsShown, Is.False);
         }
 
         [Test]
@@ -234,8 +120,13 @@ namespace Pit.Tests.Presentation
             try
             {
                 var field = CreateField(parent.transform);
+                Press(Key.LeftAlt);
+                Assert.That(_details.IsShown, Is.True, "precondition: held");
                 _input.Focus(field);
                 Assert.That(_controls.IsTyping, Is.True, "precondition: the field has the keyboard");
+                NextFrame();
+                Assert.That(_details.IsShown, Is.False, "typing ends the hold");
+                Release();
 
                 Press(Key.LeftAlt);
                 Assert.That(_details.IsShown, Is.False);
@@ -254,14 +145,17 @@ namespace Pit.Tests.Presentation
         {
             Press(Key.LeftAlt);
             _controls.OpenModal();
-            NextFrame(Frame);
+            NextFrame();
             Assert.That(_details.IsShown, Is.False, "one that opens ends the hold");
             Release();
-            Tap();
+            Press(Key.LeftAlt);
             Assert.That(_details.IsShown, Is.False);
 
             _controls.CloseModal();
-            Tap();
+            NextFrame();
+            Assert.That(_details.IsShown, Is.False, "a press of before is not the field's");
+            Release();
+            Press(Key.LeftAlt);
             Assert.That(_details.IsShown, Is.True);
         }
 
@@ -285,26 +179,17 @@ namespace Pit.Tests.Presentation
         {
             Press(Key.LeftAlt);
             Release();
-            _now += Frame;
-            Assert.That(() => _details.Sync(_now), Is.Not.AllocatingGCMemory());
+            Assert.That(() => _details.Sync(), Is.Not.AllocatingGCMemory());
 
             Press(Key.LeftAlt);
-            _now += Frame;
-            Assert.That(() => _details.Sync(_now), Is.Not.AllocatingGCMemory(), "held");
-        }
-
-        private void Tap()
-        {
-            Press(Key.LeftAlt);
-            Release();
+            Assert.That(() => _details.Sync(), Is.Not.AllocatingGCMemory(), "held");
         }
 
         /// <summary>A frame in which exactly these keys are down.</summary>
         private void Press(params Key[] keys)
         {
             _input.Press(keys);
-            _now += Frame;
-            _details.Sync(_now);
+            _details.Sync();
         }
 
         /// <summary>A frame with no key down.</summary>
@@ -313,12 +198,11 @@ namespace Pit.Tests.Presentation
             Press();
         }
 
-        /// <summary>A frame without input, <paramref name="seconds"/> after the last one.</summary>
-        private void NextFrame(float seconds)
+        /// <summary>A frame without input.</summary>
+        private void NextFrame()
         {
             InputSystem.Update();
-            _now += seconds;
-            _details.Sync(_now);
+            _details.Sync();
         }
 
         private TMP_InputField CreateField(Transform parent)

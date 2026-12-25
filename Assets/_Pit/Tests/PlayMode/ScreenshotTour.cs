@@ -526,7 +526,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The loot on the ground, then the same moment with Alt held: every unit's health bar and the names of the loot.
+        /// The loot on the ground, then the same moment with Alt held: the names of the loot, and still only the bars of the wounded.
         /// The game stands still for both; the items and the units' health are written into the world and put back after.
         /// </summary>
         [UnityTest]
@@ -535,6 +535,10 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             yield return WaitUntil(() => UnitsOnScreen().Count >= 3, "three units on the screen");
             Time.timeScale = 0f;
+            var settings = _game.Container.Resolve<GameSettings>();
+            var healthBars = settings.HealthBars;
+            _restore += () => settings.HealthBars = healthBars;
+            settings.HealthBars = HealthBarDisplay.Wounded;
             yield return Frames(2);
             WoundHeroAndNearest();
             int labelled = DropLootAround(Selected());
@@ -542,10 +546,13 @@ namespace Pit.Tests.PlayMode
             AssertOpenWindows(0);
             Assert.That(LootNames(), Is.Zero, "no names without Alt");
             Shoot("26-field-loot");
+            int bars = HealthBars();
+            Assert.That(bars, Is.GreaterThan(0).And.LessThan(_game.Container.Resolve<UnitViews>().Visible.Count), "a bar over the wounded alone");
 
             var details = _game.Container.Resolve<FieldDetails>();
             yield return HoldAlt();
             Assert.That(LootNames(), Is.GreaterThanOrEqualTo(labelled), "a name over every item dropped");
+            Assert.That(HealthBars(), Is.EqualTo(bars), "no more bars with Alt");
             Shoot("27-field-details");
 
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
@@ -2572,16 +2579,10 @@ namespace Pit.Tests.PlayMode
             return skill.IsShot && skill.Weapons == (WeaponType.PhysicalBow | WeaponType.MagicBow) && skill.AreaRadius == 0f && skill.EffectId.IsNone;
         }
 
-        /// <summary>Alt goes down and stays so, longer than a tap, so letting go leaves nothing switched on: the field's details are shown.</summary>
+        /// <summary>Alt goes down and stays so: the field's details are shown.</summary>
         private IEnumerator HoldAlt()
         {
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
-            float held = Time.realtimeSinceStartup + _game.Container.Resolve<PresentationConfig>().DetailsTapSeconds * 2f;
-            while (Time.realtimeSinceStartup < held)
-            {
-                yield return null;
-            }
-
             yield return Frames(2);
             Assert.That(_game.Container.Resolve<FieldDetails>().IsShown, Is.True, "Alt shows the details");
         }
@@ -4378,6 +4379,13 @@ namespace Pit.Tests.PlayMode
             var middle = (Vector2)scene.ViewRoot.InverseTransformPoint(scene.Camera.transform.position);
             units.Sort((a, b) => (a.Feet - middle).sqrMagnitude.CompareTo((b.Feet - middle).sqrMagnitude));
             return units;
+        }
+
+        /// <summary>How many of the drawn units show a health bar.</summary>
+        private int HealthBars()
+        {
+            var units = _game.Container.Resolve<UnitViews>();
+            return units.Visible.Count(unit => units.TryGetView(unit.Entity, out var view) && view.IsHealthBarShown);
         }
 
         /// <summary>The units on the screen are whole but the two nearest to its middle: a bar half empty and one nearly.</summary>

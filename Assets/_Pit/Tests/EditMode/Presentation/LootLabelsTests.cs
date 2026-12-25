@@ -33,12 +33,10 @@ namespace Pit.Tests.Presentation
         private FieldLabelFactory _factory = null!;
         private LootLabels _labels = null!;
         private Entity _group;
-        private float _now;
 
         [SetUp]
         public void CreateWorld()
         {
-            _now = 10f;
             _sim = new SimTestWorld(decisions: false);
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
@@ -603,10 +601,8 @@ namespace Pit.Tests.Presentation
 
         private void Draw()
         {
-            // Longer than a tap, so a release never toggles.
-            _now += 1f;
             _frame.Watched.Refresh();
-            _frame.Details.Sync(_now);
+            _frame.Details.Sync();
             _loot.Sync();
             _labels.Sync();
         }

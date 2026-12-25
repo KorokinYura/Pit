@@ -35,7 +35,7 @@ namespace Pit.Presentation.Settings
 
         public PathDisplay Paths { get; set; } = PathDisplay.Selected;
 
-        /// <summary>Which units have a health bar while <see cref="Input.FieldDetails.IsShown"/> is false; every one has it while it is true.</summary>
+        /// <summary>Which units have a health bar; left Alt matters only to <see cref="HealthBarDisplay.KeyOnly"/>.</summary>
         public HealthBarDisplay HealthBars { get; set; } = HealthBarDisplay.Wounded;
 
         /// <summary>Whether the player's characters are drawn with their helmets and hoods; the look only, never the stats.</summary>

@@ -1072,7 +1072,7 @@ namespace Pit.Tests.Performance
             int bearded = CountShown(views, characters, UnitLayer.Beard);
             int barsMeasured = CountHealthBars(views, characters);
 
-            // One frame hides every bar at once, the next shows them all again, as a tap of Alt does.
+            // One frame hides every bar at once, the next shows them all again, as a press of Alt does with the setting On Alt.
             settings.HealthBars = HealthBarDisplay.Wounded;
             double hideBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
             int barsLeft = CountHealthBars(views, characters);
@@ -1563,7 +1563,7 @@ namespace Pit.Tests.Performance
             try
             {
                 input.Press(Key.LeftAlt);
-                frame.Details.Sync(1f);
+                frame.Details.Sync();
 
                 double firstMs = MeasureMs(labels.Sync);
                 var steadyMs = new double[frames];
@@ -1594,13 +1594,13 @@ namespace Pit.Tests.Performance
                 }
 
                 int dropLayouts = labels.Layouts - layouts - movingLayouts;
-                // Longer than a tap, so letting go switches the details off; the labels wait in their pool.
+                // The labels wait in their pool.
                 input.Release();
-                frame.Details.Sync(2f);
+                frame.Details.Sync();
                 labels.Sync();
                 Assert.That(labels.Count, Is.Zero, "the names gone with the key");
                 input.Press(Key.LeftAlt);
-                frame.Details.Sync(3f);
+                frame.Details.Sync();
                 double warmMs = MeasureMs(labels.Sync);
 
                 TestContext.WriteLine($"[Stress] {labels.Count} names of {itemCount} ground items: first show {firstMs:F3} ms, shown again from the pool {warmMs:F3} ms, steady {steadyMs.Average():F4} ms per sync (worst {steadyMs.Max():F4} ms), camera moving {movingMs.Average():F3} ms per sync (worst {movingMs.Max():F3} ms), after a drop among them {dropMs.Average():F3} ms per sync (worst {dropMs.Max():F3} ms, {drops} drops)");

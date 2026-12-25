@@ -110,8 +110,8 @@ namespace Pit.Presentation
             // The tick's hits, heals and mana restores, read once for all that shows them.
             _events.Sync();
             _rejections.Sync();
-            // Whether Alt shows the field's details, before what draws them; real time: a tap is as long at any game speed.
-            _details.Sync(Time.unscaledTime);
+            // Whether Alt shows the field's details, before what draws them.
+            _details.Sync();
             _units.Sync(now);
             // In the order it reads: what is in the field, then the signs of a hit; nothing visible depends on it.
             _projectiles.Sync(now);

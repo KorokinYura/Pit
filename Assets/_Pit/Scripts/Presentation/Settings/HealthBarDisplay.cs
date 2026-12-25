@@ -5,6 +5,7 @@ namespace Pit.Presentation.Settings
     {
         Wounded = 0,
         Always = 1,
+        /// <summary>Every unit's, only while left Alt is held (<see cref="Input.FieldDetails.IsShown"/>).</summary>
         KeyOnly = 2,
     }
 }

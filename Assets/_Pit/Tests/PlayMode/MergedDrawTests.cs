@@ -310,15 +310,10 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 0f;
         }
 
-        /// <summary>
-        /// Left Alt goes down, for longer than a tap before anything can fail: a release within a tap, the tear-down's too, would
-        /// leave the details on for the fixtures after this one.
-        /// </summary>
         private IEnumerator HoldAlt()
         {
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
             yield return Settle();
-            yield return new WaitForSecondsRealtime(_game.Container.Resolve<PresentationConfig>().DetailsTapSeconds * 2f);
             Assert.That(_game.Container.Resolve<FieldDetails>().IsShown, Is.True, "Alt shows the details");
         }
 

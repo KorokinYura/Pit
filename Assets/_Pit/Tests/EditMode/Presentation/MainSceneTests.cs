@@ -250,7 +250,6 @@ namespace Pit.Tests.Presentation
             var frame = config.HealthBarFrame.rect.size;
             Assert.That(frame - config.HealthBarFill.rect.size, Is.EqualTo(new Vector2(2f, 2f)), "the fill sits a pixel inside the frame");
             Assert.That(config.HealthBarSize * config.HealthBarFrame.pixelsPerUnit, Is.EqualTo(frame), "drawn at the art's own size, its pixels whole");
-            Assert.That(config.DetailsTapSeconds, Is.GreaterThan(0f).And.LessThan(1f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.MarkOffset, Is.GreaterThan(0f), "an effect's sign stands clear of the bar");
             Assert.That(config.MarkOrder, Is.GreaterThan(0), "and over the bars, in an order of its own");

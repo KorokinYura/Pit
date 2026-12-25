@@ -293,32 +293,35 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void DetailsShown_EveryBar()
+        public void KeyOnly_AltHeld_EveryBar_UntilReleased()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
             _sim.Tick();
             Wound(_hero);
             _frame.Settings.HealthBars = HealthBarDisplay.KeyOnly;
-            using var input = new EditModeInput();
-            _frame.Controls.Start();
-            try
-            {
-                input.Press(Key.LeftAlt);
-                _frame.Details.Sync(1f);
-                DrawAtAlpha(1f);
-                Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, true)));
+            using var alt = new AltKey(_frame);
 
-                input.Release();
-                _frame.Details.Sync(2f);
-                DrawAtAlpha(1f);
-                Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((false, false)));
-            }
-            finally
-            {
-                // The generated Dispose destroys its asset as in play mode.
-                LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
-                _frame.Controls.Dispose();
-            }
+            alt.Hold();
+            DrawAtAlpha(1f);
+            Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, true)));
+
+            alt.Release();
+            DrawAtAlpha(1f);
+            Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((false, false)));
+        }
+
+        [Test]
+        public void Wounded_AltHeld_OnlyWoundedHaveBars()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            Wound(_hero);
+            using var alt = new AltKey(_frame);
+
+            alt.Hold();
+            Assert.That(_frame.Details.IsShown, Is.True, "precondition: the details are shown");
+            DrawAtAlpha(1f);
+            Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, false)));
         }
 
         [Test]
@@ -2255,6 +2258,39 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Units.TryGetViewPosition(unit, out var position), Is.True, $"{unit} has a view");
             var expected = _frame.Projection.ToView(localPosition);
             Assert.That(Vector3.Distance(position, expected), Is.LessThan(1e-3f), $"{unit}: view at {position}, expected {expected}");
+        }
+
+        /// <summary>Left Alt over the field, from the keyboard's state to the frame's details.</summary>
+        private sealed class AltKey : System.IDisposable
+        {
+            private readonly EditModeInput _input = new EditModeInput();
+            private readonly PresentationFrame _frame;
+
+            public AltKey(PresentationFrame frame)
+            {
+                _frame = frame;
+                _frame.Controls.Start();
+            }
+
+            public void Hold()
+            {
+                _input.Press(Key.LeftAlt);
+                _frame.Details.Sync();
+            }
+
+            public void Release()
+            {
+                _input.Release();
+                _frame.Details.Sync();
+            }
+
+            public void Dispose()
+            {
+                // The generated Dispose destroys its asset as in play mode.
+                LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+                _frame.Controls.Dispose();
+                _input.Dispose();
+            }
         }
     }
 }

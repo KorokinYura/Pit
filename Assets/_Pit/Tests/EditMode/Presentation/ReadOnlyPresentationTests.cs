@@ -1400,6 +1400,7 @@ namespace Pit.Tests.Presentation
                         // The generated Dispose, which the container calls, destroys its asset as in play mode.
                         LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("^PitControls: Destroy may not be called from edit mode"));
                         container.Resolve<Controls>().Start();
+                        container.Resolve<GameSettings>().HealthBars = HealthBarDisplay.KeyOnly;
                         rig.Scene.Camera.transform.position = rig.Scene.ViewRoot.TransformPoint(new IsoProjection(rig.Scene).ToView(place)) + new Vector3(0f, 0f, -10f);
                         input.Press(Key.LeftAlt);
                     }
@@ -1583,6 +1584,7 @@ namespace Pit.Tests.Presentation
                     if (showsDetails)
                     {
                         Assert.That(container.Resolve<FieldDetails>().IsShown, Is.True, "the details were shown");
+                        Assert.That(container.Resolve<UnitViews>().TryGetView(hero, out var heroView) && heroView.IsHealthBarShown, Is.True, "and the bars");
                         Assert.That(mostNames, Is.GreaterThan(0), "and the loot named");
                     }
 

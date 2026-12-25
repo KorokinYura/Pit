@@ -15,7 +15,7 @@
 **Decisions (Yura, 2026-12-21, in the visual pass thread):**
 
 1. Unit shadows and ragged worn ground as in the mock.
-2. Health bars only over the wounded by default. Alt shows every bar and the names of the loot; it works held and as a toggle. A setting shows the bars always.
+2. *(What Alt shows replaced by Yura on 2026-12-25, the toggle is gone: `docs/design/interface-and-graphics.md`, Health bars on the field.)* Health bars only over the wounded by default. Alt shows every bar and the names of the loot; it works held and as a toggle. A setting shows the bars always.
 3. Loot lies on the ground as its own item icon.
 4. A setting "don't show the helmet".
 5. Hits need effects and a reaction of the one who is hit, in the second of the four drawn styles (medium: a white trail and flash, a recoil, blood and dust, a crit in gold). Yura is not sure about its screen shake.
