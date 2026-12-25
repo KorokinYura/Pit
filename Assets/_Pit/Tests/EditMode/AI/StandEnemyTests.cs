@@ -145,6 +145,53 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(archer), Bank), Is.LessThan(0.3f), "home");
         }
 
+        /// <summary>
+        /// An own skill that reaches farther than the shot is used on the way to the stand and leaves it; the shot, the basic attack, ends it.
+        /// </summary>
+        [Test]
+        public void OwnSkillReachesFarther_StandKept_UntilTheShot()
+        {
+            var content = WithArchers(WithStream(), SeesAll);
+            content.Skills.Find(skill => skill.Key == Longshot).Range = 2f * LongRange;
+            content.Enemies.Find(enemy => enemy.Key == BanditArcher).Skills.Add(Longshot);
+            using var sim = NewSim(content);
+            Heroes(sim, HeroAcross);
+            var archer = Archer(sim, new float2(0.5f, 10.5f));
+            // Not ready at first, so that it sets out.
+            sim.EntityManager.GetBuffer<SkillCooldown>(archer).Add(new SkillCooldown { SkillId = new ContentId(Longshot), ReadyTick = sim.CurrentTick + 6 });
+            sim.Tick(4);
+            AssertStand(sim, archer, new float2(6.5f, 10.5f));
+            var stand = StandOf(sim, archer).Place;
+
+            WalkUntilShot(sim, archer, out _);
+
+            Assert.That(SwingOf(sim, archer).SkillId, Is.EqualTo(new ContentId(Longshot)), "precondition: first the one that reaches farther");
+            Assert.That((StandOf(sim, archer).Answer, math.all(StandOf(sim, archer).Place == stand)), Is.EqualTo((StandAnswer.Stand, true)));
+            WalkUntilShot(sim, archer, out _);
+            Assert.That((SwingOf(sim, archer).SkillId, StandOf(sim, archer)), Is.EqualTo((new ContentId(BanditShot), default(ChosenStand))));
+        }
+
+        /// <summary>
+        /// A long fence with a gap two rows from the archer, the hero right behind it: it goes only so far that it can shoot through the gap,
+        /// and stays on its own side.
+        /// </summary>
+        [Test]
+        public void FenceWithAGap_ShootsThroughIt_FromItsOwnSide()
+        {
+            var content = WithArchers(Open(), SeesAll);
+            FieldOf(content).BlockedCells.AddRange(Enumerable.Range(0, 20).Where(y => y != 12).Select(y => new int2(8, y)));
+            using var sim = NewSim(content);
+            var hero = Heroes(sim, new float2(10.5f, 10.5f))[0];
+            var archer = Archer(sim, new float2(6.5f, 10.5f));
+
+            bool hadStand = false;
+            float walked = WalkUntilShot(sim, archer, out int ticks, () => hadStand |= StandOf(sim, archer).Answer == StandAnswer.Stand);
+
+            TestContext.WriteLine($"it shoots from {sim.LocalPosition(archer)} after {walked:F1} tiles, {ticks} ticks");
+            Assert.That(hadStand, Is.True);
+            Assert.That((SwingOf(sim, archer).Target, sim.LocalPosition(archer).x < 8f), Is.EqualTo((hero, true)), $"at {sim.LocalPosition(archer)} after {walked} tiles");
+        }
+
         /// <summary>One that bites, or whose shot is shorter than MinStandRange, asks for no stand and goes round.</summary>
         [Test]
         public void ShortReach_GoesRound([Values(0.5f, 1.4f)] float range)
@@ -376,12 +423,20 @@ namespace Pit.Tests.AI
         private SimTestWorld NewSim(ContentDefinitions content, bool areHeroesDeciding = false)
         {
             var sim = new SimTestWorld(content);
-            if (!areHeroesDeciding)
+            try
             {
-                sim.DisableSystem<CharacterDecisionSystem>();
-            }
+                if (!areHeroesDeciding)
+                {
+                    sim.DisableSystem<CharacterDecisionSystem>();
+                }
 
-            return sim;
+                return sim;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
         }
     }
 }

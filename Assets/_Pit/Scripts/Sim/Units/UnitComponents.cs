@@ -36,7 +36,7 @@ namespace Pit.Sim.Units
 
     /// <summary>
     /// When a skill the unit has used is ready again; at most one entry a skill. Four lie in the chunk, for the chunk budget:
-    /// an enemy has no more skills, a character that used more keeps them outside the chunk.
+    /// no shipped enemy has more skills, a character that used more keeps them outside the chunk.
     /// </summary>
     [InternalBufferCapacity(4)]
     public struct SkillCooldown : IBufferElementData

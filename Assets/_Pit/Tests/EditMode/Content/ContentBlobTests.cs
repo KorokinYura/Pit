@@ -1548,6 +1548,20 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The chunk of an enemy has room for as many cooldowns as it has skills, the basic attack among them; more would lie outside it.</summary>
+        [Test]
+        public void ShippedEnemies_CooldownsFitTheChunk()
+        {
+            using var blob = BuildShipped();
+            ref var enemies = ref blob.Value.Enemies;
+            int room = TypeManager.GetTypeInfo<SkillCooldown>().BufferCapacity;
+
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                Assert.That(enemies[i].SkillIds.Length + 1, Is.LessThanOrEqualTo(room), enemies[i].Key.ToString());
+            }
+        }
+
         /// <summary>The bandit archer drops what the bandit does, as often, and now and then the bow it shoots (Yura, 2026-12-22).</summary>
         [Test]
         public void ShippedBanditArcher_DropsTheBanditsLootAndRarelyAShortBow()

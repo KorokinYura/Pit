@@ -239,7 +239,8 @@ namespace Pit.Sim.AI
         /// <summary>When the order, the use or the target ends, or the skill covers the target.</summary>
         public void Forget(Entity unit)
         {
-            var chosen = _chosen[unit];
+            // Asked for every idle and every melee enemy in every tick, so it copies nothing.
+            ref readonly var chosen = ref _chosen.GetRefRO(unit).ValueRO;
             if (chosen.Answer != StandAnswer.NotAsked || chosen.Turns > 0 || chosen.Steps > 0)
             {
                 _chosen[unit] = default;
@@ -689,7 +690,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// How far beside a cell's center a walk there may end: up to WaypointReachDistance, and for a body wider than a cell as far as
-        /// what blocks the cells beside it, in a corner on two sides, holds it off.
+        /// what blocks the cells beside it, in a corner on two sides, holds it off. Such a body has arrived that far off in the open too: up
+        /// to 0.38 tiles for the widest (ContentBlobBuilder.MaxWideBodyRadius). No shipped unit with a bow is that wide.
         /// </summary>
         private float RoomToStop(float bodyRadius)
         {

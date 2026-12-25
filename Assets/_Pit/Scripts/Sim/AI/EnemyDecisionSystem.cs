@@ -200,11 +200,19 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.BasicAttackSkillId)];
-            bool isCovered = context.Stands.WalkIntoReach(enemy, target, targetBody, context.ReachOf(enemy, ref basicAttack), map, context.Line, canWalkTo);
-            if (!canWalkTo || isCovered)
+            if (!canWalkTo)
             {
-                // In reach with no skill usable now, or a target it can't walk to that a skill reaches: it holds its position.
+                // A skill reaches it from here, but none is usable now: it holds its position, and no ray is cast to know that.
+                context.MoveIntents.SetComponentEnabled(enemy, false);
+                context.Memory.Forget(enemy);
+                context.Stands.Forget(enemy);
+                return;
+            }
+
+            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.BasicAttackSkillId)];
+            if (context.Stands.WalkIntoReach(enemy, target, targetBody, context.ReachOf(enemy, ref basicAttack), map, context.Line, true))
+            {
+                // In reach with no skill usable now: it holds its position.
                 context.Memory.Forget(enemy);
                 return;
             }
