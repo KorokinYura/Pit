@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** in progress (plan reviewed 2026-12-24; Task 1 done 2026-12-25), PR #102, branch `chase-memory` from `main` at 26de0791.
+**Status:** in progress (plan reviewed 2026-12-24; Tasks 1 and 2 done 2026-12-25), PR #102, branch `chase-memory` from `main` at 26de0791.
 
 **Goal:** an enemy, or a character on autobattle, that goes round something after its target keeps that target until it gets there, whatever stands between them.
 
