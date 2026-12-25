@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
@@ -359,30 +360,137 @@ namespace Pit.Tests.AI
             var second = new Stands(ref state);
             try
             {
-                Assert.That((Asks(ref first, ref state), Asks(ref second, ref state)), Is.EqualTo((true, true)));
+                first.Update(ref state, rules, sim.GetSingleton<MovementRules>(), sim.CurrentTick, 1);
+                second.Update(ref state, rules, sim.GetSingleton<MovementRules>(), sim.CurrentTick, 1);
+                Assert.That((AsksAnew(sim, ref first, ref state, archer, rat), AsksAnew(sim, ref second, ref state, archer, rat)), Is.EqualTo((true, true)));
             }
             finally
             {
                 first.Dispose();
                 second.Dispose();
             }
+        }
 
-            bool Asks(ref Stands stands, ref SystemState system)
+        /// <summary>
+        /// One search took the cells of several, as one with no way to the target may: the twelve it kept waiting are served at the usual
+        /// pace in the next ticks, not one a tick. A use by hand never waits, nor for its next look.
+        /// </summary>
+        [Test]
+        public void OneSearchTookAllCells_QueueCountsUsualOnes([Values] bool mayWait)
+        {
+            const int refused = 12;
+            const int cellsPerTick = 4;
+            using var sim = NewSim(WithWater(new int2(7, 0), new int2(9, 19)));
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            var rat = Rat(sim, Across);
+            var rules = sim.GetSingleton<DecisionRules>();
+            rules.StandSearchCells = cellsPerTick / 2;
+            var movement = sim.GetSingleton<MovementRules>();
+            ref var state = ref sim.World.Unmanaged.ResolveSystemStateRef(sim.World.Unmanaged.GetExistingUnmanagedSystem<CharacterDecisionSystem>());
+            var stands = new Stands(ref state);
+            try
             {
-                sim.EntityManager.SetComponentData(archer, new ChosenStand());
-                var content = sim.GetSingleton<ContentDatabase>().Blob;
-                using var query = sim.EntityManager.CreateEntityQuery(typeof(LocationRegistry));
-                var registry = new LocationLookup(sim.EntityManager.GetBuffer<LocationEntry>(query.GetSingletonEntity(), true));
-                var locations = system.GetComponentLookup<Location>(true);
-                var id = sim.EntityManager.GetSharedComponent<LocationId>(archer);
-                var location = locations[registry.GetLocation(id.Index)];
-                stands.Update(ref system, rules, sim.GetSingleton<MovementRules>(), sim.CurrentTick, 1);
-                stands.EnsureFits(content, registry, locations);
-                stands.BeginLocation(id);
-                var body = new UnitBody(sim.EntityManager.GetComponentData<LocalTransform>(rat).Position.xy, sim.EntityManager.GetComponentData<BodyRadius>(rat).Value);
-                var collisionWorld = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-                return stands.TryFind(archer, rat, body, new SkillReach(6f, 0f, true, false), new NavGridView(content, location.ContentIndex, location.Origin), new ShotLine(collisionWorld), true, out _);
+                stands.Update(ref state, rules, movement, sim.CurrentTick, cellsPerTick);
+                Assert.That(AsksAnew(sim, ref stands, ref state, archer, rat), Is.True);
+                Assert.That(stands.Counts.ClosedCells, Is.GreaterThan(cellsPerTick), "precondition");
+                for (int i = 0; i < refused; i++)
+                {
+                    Assert.That(AsksAnew(sim, ref stands, ref state, archer, rat), Is.False);
+                }
+
+                int queue = mayWait ? stands.QueueTicks : 0;
+                Assert.That(queue, Is.EqualTo(mayWait ? refused / 2 : 0));
+
+                stands.Update(ref state, rules, movement, sim.CurrentTick, cellsPerTick);
+                Assert.That(AsksAnew(sim, ref stands, ref state, archer, rat, mayWait), Is.True);
+                Assert.That(StandOf(sim, archer).AskAgainTick - sim.CurrentTick, Is.EqualTo(movement.RepathIntervalTicks + queue));
             }
+            finally
+            {
+                stands.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// The stream runs across the field and bends, as the shipped one does, and the rat walks along its bank ahead of the archer. Each
+        /// new stand is a step farther along the archer's own shore, round a bend or not, and no turn: it shoots from there.
+        /// </summary>
+        [Test]
+        public void TargetWalksAlongABendingStream_NoTurn()
+        {
+            const int size = 60;
+            var content = Open(size);
+            var firsts = new int[size];
+            firsts[0] = 55;
+            for (int y = 1; y < size; y++)
+            {
+                firsts[y] = firsts[y - 1] - (y > 22 && y < 27 ? 2 : y > 30 && y < 36 ? 0 : 1);
+            }
+
+            new TestContent().AddDeepWater(FieldOf(content), Enumerable.Range(1, size - 1).SelectMany(y => Enumerable.Range(firsts[y] - 1, 4).Where(x => x >= 0).Select(x => new int2(x, y))).ToArray());
+            using var sim = NewSim(content);
+            var archer = Archers(sim, GroupTargetMode.Defend, new float2(firsts[8] - 2.5f, 8.5f))[0];
+            var rat = Rat(sim, new float2(firsts[20] + 4.5f, 20.5f));
+            var way = new[] { 22, 27, 30, 36, 42 };
+            uint before = SwingOf(sim, archer).StartTick;
+            var stands = new List<float2>();
+            int most = 0;
+            int tick = 0;
+            for (; tick < LongEnough && SwingOf(sim, archer).StartTick == before; tick++)
+            {
+                if (tick % 25 == 0 && tick / 25 < way.Length)
+                {
+                    int row = way[tick / 25];
+                    sim.OrderMove(rat, new float2(firsts[row] + 4.5f, row + 0.5f));
+                }
+
+                sim.Tick();
+                most = math.max(most, StandOf(sim, archer).Turns);
+                if (StandOf(sim, archer).Answer == StandAnswer.Stand && (stands.Count == 0 || !math.all(stands[^1] == StandPlace(sim, archer))))
+                {
+                    stands.Add(StandPlace(sim, archer));
+                }
+            }
+
+            TestContext.WriteLine($"{most} turns in {tick} ticks, stands {string.Join(" ", stands)}, the archer at {sim.LocalPosition(archer)}, the rat at {sim.LocalPosition(rat)}");
+            Assert.That(most, Is.Zero);
+            Assert.That(stands, Has.Count.GreaterThan(3), "precondition");
+            Assert.That((tick < LongEnough, sim.LocalPosition(archer).x < firsts[(int)sim.LocalPosition(archer).y]), Is.EqualTo((true, true)), "from its own shore");
+        }
+
+        /// <summary>
+        /// The skill it waits for is swapped on the way to a stand. The stand is kept when the other one covers the rat from there too; the
+        /// one of a skill that doesn't reach over the stream lies on the far bank, and going there is a turn like any other.
+        /// </summary>
+        [TestCase(Longshot, ShootContent.Shoot, 0)]
+        [TestCase(ShootContent.Shoot, Longshot, 0)]
+        [TestCase(Longshot, Mend, 1)]
+        public void OtherReach_AsAnotherTarget(string first, string second, int turns)
+        {
+            var content = WithStream();
+            // Mend stands in for a shot too short to cross the stream.
+            var mend = content.Skills.Find(skill => skill.Key == Mend);
+            (mend.Target, mend.HealAmount, mend.DamagePercent, mend.Range) = (SkillTarget.Enemy, 0, 1, 3f);
+            using var sim = NewSim(content);
+            var hero = Heroes(sim, GroupTargetMode.Defend, new float2(0.5f, 10.5f))[0];
+            sim.SetBasicAttackUse(hero, true);
+            sim.PutOnBar(hero, 0, first, isLooped: true);
+            Rat(sim, Across);
+            sim.Tick(3);
+            var stand = StandPlace(sim, hero);
+            Assert.That((StandOf(sim, hero).Answer, stand.x < 7f), Is.EqualTo((StandAnswer.Stand, true)), "precondition");
+
+            sim.PutOnBar(hero, 0, second, isLooped: true);
+            sim.Tick();
+
+            Assert.That((StandOf(sim, hero).Answer, StandOf(sim, hero).Turns), Is.EqualTo((StandAnswer.Stand, turns)));
+            Assert.That(StandPlace(sim, hero).x > 7f, Is.EqualTo(turns > 0));
+            if (second == Longshot)
+            {
+                Assert.That(StandPlace(sim, hero), Is.EqualTo(stand), "kept");
+            }
+
+            WalkUntilUsed(sim, hero, second);
         }
 
         /// <summary>One with a sword that waits for its looped shot goes where that one reaches from.</summary>
@@ -486,6 +594,26 @@ namespace Pit.Tests.AI
             sim.Tick(2);
 
             Assert.That(StandOf(sim, archer), Is.EqualTo(default(ChosenStand)));
+        }
+
+        /// <summary>
+        /// The archer asks for a stand for its shot at the rat, knowing none; whether one was found. Straight to Stands, which the test has
+        /// updated, for what no decision of its own shows.
+        /// </summary>
+        private bool AsksAnew(SimTestWorld sim, ref Stands stands, ref SystemState state, Entity archer, Entity rat, bool mayWait = true)
+        {
+            sim.EntityManager.SetComponentData(archer, new ChosenStand());
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            using var query = sim.EntityManager.CreateEntityQuery(typeof(LocationRegistry));
+            var registry = new LocationLookup(sim.EntityManager.GetBuffer<LocationEntry>(query.GetSingletonEntity(), true));
+            var locations = state.GetComponentLookup<Location>(true);
+            var id = sim.EntityManager.GetSharedComponent<LocationId>(archer);
+            var location = locations[registry.GetLocation(id.Index)];
+            stands.EnsureFits(content, registry, locations);
+            stands.BeginLocation(id);
+            var body = new UnitBody(sim.EntityManager.GetComponentData<LocalTransform>(rat).Position.xy, sim.EntityManager.GetComponentData<BodyRadius>(rat).Value);
+            var line = new ShotLine(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld);
+            return stands.TryFind(archer, rat, body, new SkillReach(6f, 0f, true, false), new NavGridView(content, location.ContentIndex, location.Origin), line, mayWait, out _);
         }
 
         /// <summary>How the rat walks to and fro along the archer's row, and where.</summary>

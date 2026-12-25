@@ -34,7 +34,7 @@ namespace Pit.Sim.AI
         public float2 TargetPosition;
         /// <summary>When it was seen there: the target has stood still since, for all the unit knows.</summary>
         public uint SeenTick;
-        /// <summary>The reach it was asked for: another one is another question.</summary>
+        /// <summary>The reach the answer was found for, or last seen to hold.</summary>
         public SkillReach Reach;
         public StandAnswer Answer;
         /// <summary>

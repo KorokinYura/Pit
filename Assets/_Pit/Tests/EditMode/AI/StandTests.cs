@@ -615,8 +615,8 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// While there is a way round, no search costs more than StandSearchCells, one for a stand that was lost neither: the rat goes off
-        /// every few ticks.
+        /// While there is a way round, no search costs more than StandSearchCells, one for a stand that was lost neither, nor the one that
+        /// tells whether the new stand is a turn: the rat goes off every few ticks.
         /// </summary>
         [Test]
         public void WithAWayRound_NoSearchCostsMoreThanItsBudget()
@@ -638,9 +638,10 @@ namespace Pit.Tests.AI
                 sim.Tick();
                 var counts = CountsOf(sim);
                 most = math.max(most, counts.ClosedCells + counts.Rays);
+                Assert.That(counts.ClosedCells + counts.Rays, Is.LessThanOrEqualTo(budget * (counts.Searches + counts.Bends)), $"tick {tick}");
             }
 
-            Assert.That(most, Is.InRange(1, budget));
+            Assert.That(most, Is.Positive, "precondition");
         }
 
         /// <summary>
