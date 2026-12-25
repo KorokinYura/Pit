@@ -52,7 +52,7 @@ namespace Pit.Tests.Performance
     [Category("Performance")]
     public sealed class StressTests
     {
-        private const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
+        internal const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
         private const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
         private const double ViewSyncCeilingMs = 2.0;
         // Every walker's path drawn (All), 50 long paths whose feet move every frame: about 1.5 times the measured 0.859 ms
@@ -666,9 +666,10 @@ namespace Pit.Tests.Performance
 
             var ticks = run.Measure(MeasuredTicks);
 
-            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {ticks.Describe()}; the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}, and were short of mana for a ready skill in {run.ShortOfManaTicks} fighter ticks; {run.DescribeShots()}");
+            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {ticks.Describe()}; the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}, and were short of mana for a ready skill in {run.ShortOfManaTicks} fighter ticks, and have at least {run.FewestCooldowns} cooldowns each; {run.DescribeShots()}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            Assert.That(run.FewestCooldowns, Is.GreaterThan(4), "precondition: more cooldowns than lie in the chunk");
             Assert.That(run.ManaSpent, Is.GreaterThan(0.0), "looped skills with a cost were used");
             Assert.That(run.ManaRegained, Is.GreaterThan(0.0), "mana came back");
             Assert.That(run.ShortOfManaTicks, Is.GreaterThan(0), "some fighter had a skill ready but too little mana for it");
@@ -695,6 +696,7 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] big field, a bow in every hand and full looped bars ({run.Describe()}): {ticks.Describe()}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; arrows in the air after a tick {run.Flying.Average():F2} on average, most {run.Flying.Max()}, some after {run.Flying.Count(flying => flying > 0)} of {MeasuredTicks} ticks; {run.DescribeShots()}");
             TestContext.WriteLine($"[Stress]   path requests by reason, {run.Reasons.Aggregate((sum, tick) => sum.Plus(tick)).DescribeShares()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
+            TestContext.WriteLine($"[Stress]   {run.Stands.Describe()}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.Flying.Count(flying => flying > 0), Is.GreaterThan(MeasuredTicks / 10), "arrows were in the air");
@@ -801,32 +803,42 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The big field with all four groups on autobattle setting out in one tick after targets across the pond and the bandit camp's
         /// fence (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they follow by
-        /// memory alone: in some ticks a whole group, in defend and focus mostly the leader. The walkers stand. Under the same ceilings.
+        /// memory alone: in some ticks a whole group, in defend and focus mostly the leader. With bows they go to a place to shoot from
+        /// on their own side instead, and lose it when their target walks away. The walkers stand. Under the same ceilings.
         /// Prints who follows by memory, the path requests by reason, those of members that keep to a walking leader and, from a round
         /// more, measured system by system, where the time goes.
         /// </summary>
         [Test]
-        public void BigField_GroupsRoundObstacles_TickUnderCeiling([Values] bool areTargetsWalking)
+        public void BigField_GroupsRoundObstacles_TickUnderCeiling([Values] bool areTargetsWalking, [Values] bool withBows)
         {
-            using var run = new BigFieldRun(groupsRoundObstacles: true, areTargetsWalking: areTargetsWalking);
+            using var run = new BigFieldRun(archers: withBows, groupsRoundObstacles: true, areTargetsWalking: areTargetsWalking);
             run.Run(WarmUpTicks);
 
             var ticks = run.Measure(MeasuredTicks);
 
             var groups = run.GroupsRound!;
-            TestContext.WriteLine($"[Stress] big field, four groups on autobattle after {(areTargetsWalking ? "walking" : "standing")} targets across the pond and the fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(groups.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}, failed {ticks.Searches.Sum(tick => tick.FailedPaths)}; {ticks.DescribeMostCells()}");
+            TestContext.WriteLine($"[Stress] big field, four groups {(withBows ? "with bows " : "")}on autobattle after {(areTargetsWalking ? "walking" : "standing")} targets across the pond and the fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(groups.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}, failed {ticks.Searches.Sum(tick => tick.FailedPaths)}; {ticks.DescribeMostCells()}");
             TestContext.WriteLine($"[Stress]   {groups.Describe()}; everyone {run.Memory.Describe()}");
             TestContext.WriteLine($"[Stress]   path requests by reason, {run.Reasons.Aggregate((sum, tick) => sum.Plus(tick)).DescribeShares()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {groups.DescribeTick(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   {run.Stands.Describe()}");
             TestContext.WriteLine($"[Stress]   all set out: {groups.DescribeWaves(ticks.Ms, ticks.Searches)}");
             TestContext.WriteLine($"[Stress]   {groups.DescribeKeepingToLeader(ticks.Ms, ticks.Searches)}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
-            Assert.That(groups.SettingOut, Is.Not.Empty.And.All.EqualTo(groups.MemberCount), "all members search in one tick");
-            Assert.That(groups.ByMemoryInMode, Has.All.GreaterThan(MeasuredTicks / 2), "member ticks by memory alone in each mode");
-            Assert.That(groups.WholeGroupsInMode, Has.All.Positive, "in each mode, ticks in which a whole group follows by memory alone");
-            foreach (var mode in new[] { GroupTargetMode.Defend, GroupTargetMode.Focus })
+            Assert.That(groups.SettingOut, Is.Not.Empty.And.All.GreaterThanOrEqualTo(withBows ? groups.MemberCount - 1 : groups.MemberCount), "all members search in one tick, or, with bows, all but one that has another target already");
+            if (withBows)
+            {
+                Assert.That(run.Stands.Characters.Sum(tick => tick.Searches), Is.GreaterThan(groups.MemberCount), "members searched for a stand");
+            }
+            else
+            {
+                Assert.That(groups.ByMemoryInMode, Has.All.GreaterThan(MeasuredTicks / 2), "member ticks by memory alone in each mode");
+                Assert.That(groups.WholeGroupsInMode, Has.All.Positive, "in each mode, ticks in which a whole group follows by memory alone");
+            }
+
+            foreach (var mode in withBows ? Array.Empty<GroupTargetMode>() : new[] { GroupTargetMode.Defend, GroupTargetMode.Focus })
             {
                 Assert.That(groups.LeadersByMemoryInMode[(int)mode] * 2, Is.GreaterThan(groups.ByMemoryInMode[(int)mode]), $"{mode}: mostly the leader follows by memory");
             }
@@ -836,6 +848,36 @@ namespace Pit.Tests.Performance
             string decisions = nameof(CharacterDecisionSystem);
             double[] decisionMs = splits.Select(split => split.Single(entry => entry.Key.Split('.').Last() == decisions).Value).ToArray();
             TestContext.WriteLine($"[Stress]   a round more, system by system (ms per tick): {Split(Sum(splits), splits.Count)}; {decisions} {decisionMs.Average():F4}, at most {decisionMs.Max():F4}");
+        }
+
+        /// <summary>
+        /// The big field's heaviest tick by design (<see cref="ZonesRoundObstacles"/>): the walkers' long searches, two zones and two
+        /// packs of archers that go round something, and the characters' and the enemies' searches for a stand, one of them for an order
+        /// with no way, in one tick. Under the same ceilings, with the cells of each part.
+        /// </summary>
+        [Test]
+        public void BigField_ZonesRoundObstacles_TickUnderCeiling()
+        {
+            Assert.That(WarmUpTicks % ZonesRoundObstacles.RoundTicks, Is.Zero, "the measured ticks start with a round");
+            using var run = new BigFieldRun(zonesRoundObstacles: true);
+            run.Run(WarmUpTicks);
+
+            var ticks = run.Measure(MeasuredTicks);
+
+            var waves = Enumerable.Range(0, MeasuredTicks).Where(run.ZonesRound!.IsWave).ToArray();
+            string Parts(int tick) => $"{ticks.Ms[tick]:F3} ms: {ticks.Searches[tick].Searches} path requests closing {ticks.Searches[tick].ClosedCells} cells, {run.Stands.DescribeTick(tick)}";
+            TestContext.WriteLine($"[Stress] big field, everybody searches in one tick ({run.SpawnedEnemies} enemies spawned): {ticks.Describe()}; that tick {Parts(ticks.SlowestFirst[0])}");
+            TestContext.WriteLine($"[Stress]   the ticks everything falls on: {string.Join("; ", waves.Select(tick => $"{tick}: {Parts(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   the ticks after the first of them: {string.Join("; ", Enumerable.Range(waves[0] + 1, 3).Select(tick => $"T+{tick - waves[0]} {Parts(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   {run.Stands.Describe()}");
+            TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
+            var characters = run.Stands.Characters;
+            var enemies = run.Stands.Enemies;
+            Assert.That(waves.Select(tick => characters[tick].ClosedCells), Has.All.GreaterThan(run.MaxSearchNodes / 2), "precondition: the order with no way searches in the tick everything falls on");
+            Assert.That(waves.Select(tick => enemies[tick].Searches), Has.All.Positive, "precondition: so do the enemies for a stand");
+            Assert.That(waves.Select(tick => ticks.Searches[tick].Searches), Has.All.GreaterThan(run.Walkers.Count + ZonesRoundObstacles.MeleeCount), "precondition: and the walkers and the zones for their ways");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
         }
 
         /// <summary>
@@ -3374,11 +3416,15 @@ namespace Pit.Tests.Performance
             {
                 (UnmetSkill, null), (CostlySkill, null), ("second_wind", null), (null, "rage_potion"), (null, "heal_potion"),
             };
+            /// <summary>Skills a character with a full looped bar used before: more cooldowns than lie in the chunk (SkillCooldown).</summary>
+            private readonly string[] _usedSkills = { "force_wave", "charge", "cleave", "taunt", "power_shot" };
             private readonly string[] _stances = { "berserker_stance", "guard_stance" };
             private readonly int _costlySkillMana;
             private readonly LongWaysRound? _longWays;
             private readonly ZoneRoundTheStream? _roundTheStream;
             private readonly GroupsRoundObstacles? _groupsRound;
+            private readonly ZonesRoundObstacles? _zonesRound;
+            private readonly int2 _roomCell = new int2(46, 22);
             private readonly PathRequestReasons? _reasons;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
@@ -3407,14 +3453,24 @@ namespace Pit.Tests.Performance
             /// (<see cref="GroupsRoundObstacles"/>), and the walkers stand; counts why paths are asked for (<see cref="Reasons"/>).
             /// </param>
             /// <param name="areTargetsWalking">Those targets walk to and fro.</param>
-            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false, bool groupsRoundObstacles = false, bool areTargetsWalking = false)
+            /// <param name="zonesRoundObstacles">
+            /// The groups are what enemies search the way to and the places to shoot at, round the stream, a pond and the bandit camp's
+            /// fence, all in a tick of the walkers' orders (<see cref="ZonesRoundObstacles"/>).
+            /// </param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false, bool groupsRoundObstacles = false, bool areTargetsWalking = false, bool zonesRoundObstacles = false)
             {
+                int2 room = default;
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
                 {
                     content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
+                    if (zonesRoundObstacles)
+                    {
+                        room = new ClosedRoom(content.Locations.Find(location => location.Key == FieldKey), _roomCell).Middle;
+                    }
+
                     _sim = new SimTestWorld(content, 1, subscene.Find<SimConfigAuthoring>());
                 }
 
@@ -3448,7 +3504,8 @@ namespace Pit.Tests.Performance
                     SpawnedEnemies = CountInField(ComponentType.ReadOnly<EnemyUnit>());
 
                     _sim.Gold = 1_000_000_000L;
-                    _sim.ActiveCharacterLimit = (zones.Length + 1) * GroupSize;
+                    // One more for the order at a target no way leads to.
+                    _sim.ActiveCharacterLimit = (zones.Length + 1) * GroupSize + (zonesRoundObstacles ? 1 : 0);
                     _fighters = new Entity[zones.Length * GroupSize];
                     var groups = new Entity[zones.Length];
                     for (int g = 0; g < zones.Length; g++)
@@ -3471,6 +3528,7 @@ namespace Pit.Tests.Performance
                         foreach (var character in _fighters.Concat(_walkers))
                         {
                             FillLoopedBar(character);
+                            RememberUsedSkills(character);
                         }
                     }
 
@@ -3487,10 +3545,11 @@ namespace Pit.Tests.Performance
                         PutEveryoneInAStance(content);
                     }
 
-                    var walkerGroup = _sim.CreateGroup(_walkers);
+                    var watched = zonesRoundObstacles ? _walkers.Append(_sim.Hire("attacker", "warrior")).ToArray() : _walkers;
+                    var walkerGroup = _sim.CreateGroup(watched);
                     _sim.SendGroup(walkerGroup, FieldKey);
                     _sim.Observe(walkerGroup);
-                    foreach (var walker in _walkers)
+                    foreach (var walker in watched)
                     {
                         _sim.SetControlMode(walker, ControlMode.Manual);
                     }
@@ -3520,7 +3579,12 @@ namespace Pit.Tests.Performance
 
                     if (groupsRoundObstacles)
                     {
-                        _groupsRound = new GroupsRoundObstacles(_sim, groups, _fighters, areTargetsWalking);
+                        _groupsRound = new GroupsRoundObstacles(_sim, groups, _fighters, areTargetsWalking, archers);
+                    }
+
+                    if (zonesRoundObstacles)
+                    {
+                        _zonesRound = new ZonesRoundObstacles(_sim, _fighters, watched.Last(), room);
                     }
 
                     _xp = new XpTotals(_sim.GetSingleton<LevelingRules>());
@@ -3556,6 +3620,12 @@ namespace Pit.Tests.Performance
 
             /// <summary>What the groups did that go round something; null unless the run was made for it.</summary>
             public GroupsRoundObstacles? GroupsRound => _groupsRound;
+
+            /// <summary>The searches for a stand in each measured tick, and the waits for a turn.</summary>
+            public StandCounts Stands { get; } = new StandCounts();
+
+            /// <summary>Which ticks are the heaviest by design; null unless the run was made for it.</summary>
+            public ZonesRoundObstacles? ZonesRound => _zonesRound;
 
             /// <summary>The units that followed their target by memory alone, in each measured tick.</summary>
             public MemoryFollowers Memory { get; } = new MemoryFollowers();
@@ -3598,6 +3668,9 @@ namespace Pit.Tests.Performance
             public List<PathRequestReasons.Requests> Reasons { get; } = new List<PathRequestReasons.Requests>();
 
             public int FighterCount => _fighters.Length;
+
+            /// <summary>The fewest entries a fighter's cooldowns have.</summary>
+            public int FewestCooldowns => _fighters.Min(fighter => _sim.EntityManager.GetBuffer<SkillCooldown>(fighter, true).Length);
 
             public string Describe()
             {
@@ -3892,9 +3965,20 @@ namespace Pit.Tests.Performance
                 }
             }
 
+            /// <summary>Cooldowns that ended long ago: a buffer keeps an entry of every skill ever used.</summary>
+            private void RememberUsedSkills(Entity character)
+            {
+                var cooldowns = new SkillCooldownEditor(_sim.EntityManager.GetBuffer<SkillCooldown>(character));
+                foreach (string skill in _usedSkills)
+                {
+                    cooldowns.SetReadyTick(new ContentId(skill), 1);
+                }
+            }
+
             private void LookAtMemory(bool isCounted)
             {
                 Memory.Look(_sim, isCounted);
+                Stands.Look(_sim, isCounted);
                 _groupsRound?.Look(Memory, isCounted);
             }
 
@@ -3918,6 +4002,7 @@ namespace Pit.Tests.Performance
                     return;
                 }
 
+                _zonesRound?.Step();
                 if (_tick % OrderIntervalTicks == 0)
                 {
                     foreach (var walker in _walkers)

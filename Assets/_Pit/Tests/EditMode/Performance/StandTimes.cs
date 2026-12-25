@@ -94,7 +94,7 @@ namespace Pit.Tests.Performance
 
                 var ms = new Dictionary<string, double>();
                 sim.TickBySystem(ms);
-                var latest = LatestCounts(sim);
+                var latest = sim.CharacterStandSearches();
                 Assert.That(latest.Searches, Is.EqualTo(isAsked ? 1 : 0), $"tick {i}");
                 counts = isAsked ? latest : counts;
                 (isAsked ? asked : held).Add(ms.First(pair => pair.Key.Contains(nameof(CharacterDecisionSystem))).Value);
@@ -104,12 +104,6 @@ namespace Pit.Tests.Performance
             asked.Sort();
             double time = (asked[asked.Count / 2] - held[held.Count / 2]) * 1000;
             TestContext.WriteLine($"[Perf] StandSearch {where}, range {range}: {counts.ClosedCells} cells, {counts.Rays} rays, median {time:F1} us (a tick without one {held[held.Count / 2] * 1000:F1} us)");
-        }
-
-        private StandSearchCounts LatestCounts(SimTestWorld sim)
-        {
-            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<CharacterDecisionSystem>();
-            return sim.World.Unmanaged.GetUnsafeSystemRef<CharacterDecisionSystem>(handle).LastStandSearches;
         }
     }
 }

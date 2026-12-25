@@ -75,13 +75,7 @@ namespace Pit.Tests.AI
 
         protected int SearchesOf(SimTestWorld sim)
         {
-            return CountsOf(sim).Searches;
-        }
-
-        protected StandSearchCounts CountsOf(SimTestWorld sim)
-        {
-            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<CharacterDecisionSystem>();
-            return sim.World.Unmanaged.GetUnsafeSystemRef<CharacterDecisionSystem>(handle).LastStandSearches;
+            return sim.CharacterStandSearches().Searches;
         }
 
         protected void SetStandBudget(SimTestWorld sim, int cells)

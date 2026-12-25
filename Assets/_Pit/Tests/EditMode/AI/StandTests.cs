@@ -636,7 +636,7 @@ namespace Pit.Tests.AI
                 }
 
                 sim.Tick();
-                var counts = CountsOf(sim);
+                var counts = sim.CharacterStandSearches();
                 most = math.max(most, counts.ClosedCells + counts.Rays);
                 Assert.That(counts.ClosedCells + counts.Rays, Is.LessThanOrEqualTo(budget * (counts.Searches + counts.Bends)), $"tick {tick}");
             }

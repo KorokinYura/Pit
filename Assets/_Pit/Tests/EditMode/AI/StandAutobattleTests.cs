@@ -203,7 +203,7 @@ namespace Pit.Tests.AI
             for (int tick = 0; tick < 40; tick++)
             {
                 sim.Tick();
-                var counts = CountsOf(sim);
+                var counts = sim.CharacterStandSearches();
                 most = math.max(most, counts.ClosedCells + counts.Rays);
                 for (int i = 0; i < archers.Length; i++)
                 {
@@ -517,7 +517,7 @@ namespace Pit.Tests.AI
             Rat(sim, Across);
 
             int searches = 0;
-            float walked = WalkUntilUsed(sim, hero, "slash", () => searches += CountsOf(sim).Searches);
+            float walked = WalkUntilUsed(sim, hero, "slash", () => searches += sim.CharacterStandSearches().Searches);
 
             Assert.That((walked > 15f, searches), Is.EqualTo((true, 0)));
         }

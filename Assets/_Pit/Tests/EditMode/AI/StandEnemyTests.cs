@@ -230,12 +230,12 @@ namespace Pit.Tests.AI
             rules.StandCellsPerTick = 1;
             sim.SetSingleton(rules);
 
-            for (int tick = 0; tick < 10 && EnemyCounts(sim).Searches == 0; tick++)
+            for (int tick = 0; tick < 10 && sim.EnemyStandSearches().Searches == 0; tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That((EnemyCounts(sim).Searches, CountsOf(sim).Searches), Is.EqualTo((1, 1)));
+            Assert.That((sim.EnemyStandSearches().Searches, sim.CharacterStandSearches().Searches), Is.EqualTo((1, 1)));
             Assert.That((StandOf(sim, archer).Answer, StandOf(sim, hero).Answer), Is.EqualTo((StandAnswer.Stand, StandAnswer.Stand)));
         }
 
@@ -334,12 +334,6 @@ namespace Pit.Tests.AI
         private Entity TargetOf(SimTestWorld sim, Entity enemy)
         {
             return sim.EntityManager.GetComponentData<EnemyTarget>(enemy).Value;
-        }
-
-        private StandSearchCounts EnemyCounts(SimTestWorld sim)
-        {
-            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<EnemyDecisionSystem>();
-            return sim.World.Unmanaged.GetUnsafeSystemRef<EnemyDecisionSystem>(handle).LastStandSearches;
         }
 
         private Entity Archer(SimTestWorld sim, float2 place)
