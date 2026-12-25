@@ -278,9 +278,6 @@ namespace Pit.Presentation
         public float MarkOffset;
         [Tooltip("Order of those signs within the overlay layer: over the health bars, which are at order 0, and below LootLabelOrder.")]
         public int MarkOrder;
-        [Tooltip("Left Alt released within this time, with nothing else pressed meanwhile, is a tap: it switches the names of the loot on or off; held longer it only shows them until it is released (seconds of real time).")]
-        [Min(0f)]
-        public float DetailsTapSeconds;
         [Tooltip("Sorting layer of health bars, above the units.")]
         public string OverlayLayer = null!;
 

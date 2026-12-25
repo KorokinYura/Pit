@@ -1000,7 +1000,6 @@ namespace Pit.Tests.PlayMode
             Assert.That(bars, Is.EqualTo(views), "every view shows its health bar");
             Assert.That(names, Is.EqualTo(mostNames), "every name allowed is still shown");
 
-            // Held longer than a tap, so letting go leaves nothing switched on for a later fixture.
             InputSystem.QueueStateEvent(_keyboard.Device, new KeyboardState());
             for (int frame = 0; frame < DetailsReleaseFrames; frame++)
             {

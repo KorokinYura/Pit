@@ -305,28 +305,13 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
             Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, true)));
 
-            alt.ReleaseLate();
+            alt.Release();
             DrawAtAlpha(1f);
             Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((false, false)));
         }
 
-        /// <summary>A tap keeps the names of the loot shown, but no bar: with this setting they are there only while Alt is down.</summary>
         [Test]
-        public void KeyOnly_AltTapped_NoBarAfterRelease()
-        {
-            Wound(_hero);
-            _frame.Settings.HealthBars = HealthBarDisplay.KeyOnly;
-            using var alt = new AltKey(_frame);
-
-            alt.Tap();
-            Assert.That(_frame.Details.IsShown, Is.True, "precondition: the tap switched the details on");
-            DrawAtAlpha(1f);
-
-            Assert.That(HasBar(_hero), Is.False);
-        }
-
-        [Test]
-        public void Wounded_AltHeldOrTapped_OnlyWoundedHaveBars()
+        public void Wounded_AltHeld_OnlyWoundedHaveBars()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
             _sim.Tick();
@@ -336,13 +321,7 @@ namespace Pit.Tests.Presentation
             alt.Hold();
             Assert.That(_frame.Details.IsShown, Is.True, "precondition: the details are shown");
             DrawAtAlpha(1f);
-            Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, false)), "held");
-
-            alt.ReleaseLate();
-            alt.Tap();
-            Assert.That(_frame.Details.IsShown, Is.True, "precondition: the tap switched the details on");
-            DrawAtAlpha(1f);
-            Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, false)), "after a tap");
+            Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, false)));
         }
 
         [Test]
@@ -2281,12 +2260,11 @@ namespace Pit.Tests.Presentation
             Assert.That(Vector3.Distance(position, expected), Is.LessThan(1e-3f), $"{unit}: view at {position}, expected {expected}");
         }
 
-        /// <summary>Left Alt held and tapped, from the keyboard's state to the frame's details.</summary>
+        /// <summary>Left Alt over the field, from the keyboard's state to the frame's details.</summary>
         private sealed class AltKey : System.IDisposable
         {
             private readonly EditModeInput _input = new EditModeInput();
             private readonly PresentationFrame _frame;
-            private float _now = 1f;
 
             public AltKey(PresentationFrame frame)
             {
@@ -2297,19 +2275,13 @@ namespace Pit.Tests.Presentation
             public void Hold()
             {
                 _input.Press(Key.LeftAlt);
-                _frame.Details.Sync(_now);
+                _frame.Details.Sync();
             }
 
-            /// <summary>Later than a tap.</summary>
-            public void ReleaseLate()
+            public void Release()
             {
-                Release(1f);
-            }
-
-            public void Tap()
-            {
-                Hold();
-                Release(0.01f);
+                _input.Release();
+                _frame.Details.Sync();
             }
 
             public void Dispose()
@@ -2318,13 +2290,6 @@ namespace Pit.Tests.Presentation
                 LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
                 _frame.Controls.Dispose();
                 _input.Dispose();
-            }
-
-            private void Release(float seconds)
-            {
-                _now += seconds;
-                _input.Release();
-                _frame.Details.Sync(_now);
             }
         }
     }

@@ -2576,16 +2576,10 @@ namespace Pit.Tests.PlayMode
             return skill.IsShot && skill.Weapons == (WeaponType.PhysicalBow | WeaponType.MagicBow) && skill.AreaRadius == 0f && skill.EffectId.IsNone;
         }
 
-        /// <summary>Alt goes down and stays so, longer than a tap, so letting go leaves nothing switched on: the field's details are shown.</summary>
+        /// <summary>Alt goes down and stays so: the field's details are shown.</summary>
         private IEnumerator HoldAlt()
         {
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
-            float held = Time.realtimeSinceStartup + _game.Container.Resolve<PresentationConfig>().DetailsTapSeconds * 2f;
-            while (Time.realtimeSinceStartup < held)
-            {
-                yield return null;
-            }
-
             yield return Frames(2);
             Assert.That(_game.Container.Resolve<FieldDetails>().IsShown, Is.True, "Alt shows the details");
         }

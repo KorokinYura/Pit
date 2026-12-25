@@ -24,7 +24,7 @@ namespace Pit.Tests.Support
             Clock = new TickClock(sim.World);
             Events = new CombatEvents(sim.World, Watched, Clock);
             Projection = new IsoProjection(rig.Scene);
-            Details = new FieldDetails(Controls, new FakeScreen(FullScreenMode.FullScreenWindow), rig.Config);
+            Details = new FieldDetails(Controls, new FakeScreen(FullScreenMode.FullScreenWindow));
             Units = rig.CreateUnitViews(sim, Watched, Clock, Projection, out var bodies, settings: Settings, details: Details);
             Bodies = bodies;
         }

@@ -203,7 +203,6 @@ namespace Pit.Tests.Support
             Config.HealthBarOffset = 0.15f;
             Config.MarkOffset = 0.05f;
             Config.MarkOrder = 1;
-            Config.DetailsTapSeconds = 0.25f;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.LootSize = 0.4f;
@@ -419,7 +418,7 @@ namespace Pit.Tests.Support
         public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null, ContentAssetIndex? assets = null, GameSettings? settings = null, FieldDetails? details = null)
         {
             settings ??= Settings;
-            details ??= new FieldDetails(new Controls(), new FakeScreen(FullScreenMode.FullScreenWindow), Config);
+            details ??= new FieldDetails(new Controls(), new FakeScreen(FullScreenMode.FullScreenWindow));
             looks ??= Looks;
             layers ??= Layers;
             animator ??= Animator;
