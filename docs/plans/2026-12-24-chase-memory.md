@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** in progress (plan reviewed 2026-12-24; Tasks 1 and 2 done 2026-12-25), PR #102, branch `chase-memory` from `main` at 26de0791.
+**Status:** all four tasks done 2026-12-25, milestone review done (plan reviewed 2026-12-24), PR #102, branch `chase-memory` from `main` at 26de0791.
 
 **Goal:** an enemy, or a character on autobattle, that goes round something after its target keeps that target until it gets there, whatever stands between them.
 
@@ -72,7 +72,7 @@
 **Files:**
 - Create: `Sim/AI/ChasedTarget.cs`, `Sim/AI/ChaseMemory.cs`, `Sim/Navigation/PathLength.cs`; test `AI/ChaseMemoryTests.cs`.
 - Delete: `Sim/AI/RoundWaterTarget.cs`.
-- Modify: `Sim/AI/{DecisionRules,EnemyDecisionSystem}.cs`, `Sim/Units/UnitFactory.cs`, `Sim/Movement/UnitMovementSystem.cs` (only the moved method), `Authoring/SimConfigAuthoring.cs`, `Scenes/SubScenes/Simulation.unity` (the two fields).
+- Modify: `Sim/AI/{DecisionRules,EnemyDecisionSystem}.cs`, `Sim/Units/UnitFactory.cs`, `Sim/Movement/UnitMovementSystem.cs` (only the moved method), `Authoring/SimConfigAuthoring.cs`, `Scenes/SubScenes/Simulation.unity` (the three fields).
 - Tests that name the old ones: `RoundWaterTests` (renamed `ChaseRoundWaterTests`), `SimConfigAuthoringTests`, `ShippedWaterTests`, `SimStateHasher` and its tests, `TestConfig`, `UnitFactoryTests`, `ZoneRoundTheStream`; `LongWaysRound` clears the memory when it puts the bandits back.
 
 **Interfaces, produced:**
@@ -92,11 +92,13 @@ public readonly struct PathLength   // moved out of UnitMovementSystem.Calculate
 }
 
 // Made in each decision system's OnCreate, updated each tick (Update(ref SystemState), like the systems' other lookups).
-// Holds ChasedTarget (written), PathState, PathWaypoint, FinalStats, Fallen, Team and Dead; the system hands Update the rules and the tick.
+// Holds ChasedTarget (written), PathState, PathWaypoint, FinalStats, PhysicsVelocity, Fallen, Team, Dead and LocalTransform; the system hands Update the rules and the tick.
 public struct ChaseMemory
 {
     // The unit walks toward a target the ordinary rules hold (rules 2 and 3; another target replaces the old one).
     public void Remember(Entity unit, Entity target, in UnitBody body, float2 targetPosition);
+    // The ordinary rules hold this target, whether the unit walks toward it or not: a memory of another one goes.
+    public void ForgetOthers(Entity unit, Entity target);
     // The remembered one, while there is walk left and it is alive here and has not fallen since; also the one noted in the last tick,
     // when the way planned since is long. That one it writes down as remembered, and nothing else.
     public bool TryRecall(Entity unit, in UnitBody body, out Entity target);
@@ -116,7 +118,7 @@ public int BlockedStepPercent; // 1 to 100
 
 Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25, `BlockedStepPercent` 25. Task 3 measures and may correct them.
 
-- [ ] **Step 1: the empty component** on the units and the two config fields, so that tests compile; nothing uses them yet.
+- [ ] **Step 1: the empty component** on the units and the three config fields, so that tests compile; nothing uses them yet.
 - [ ] **Step 2: tests,** with an enemy as in `RoundWaterTests` and the same map with walls in place of the stream:
   - `Enemy_AggroRoundAWall_Arrives`, `Enemy_ShotRoundAWall_Arrives`, `Enemy_TauntEndsOnTheWayRoundAWall_StillFollows`;
   - `OpenGround_LostInTheSameTickAsBefore`, `LoneTree_LostInTheSameTickAsBefore`: the tick is written as a number taken from `main`;
@@ -162,12 +164,12 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25, `BlockedStepPercent`
 
 **Files:** `Content/ShippedChaseTests.cs` (new), `Performance/ZoneRoundTheStream.cs`, `Simulation.unity`, `measurements.md`.
 
-- [x] **Step 1: how long ways are.** For pairs within the search distance on the shipped field, printed: the smoothed way against the straight line past a lone tree, past a group of trees, round a fence, round the water. `DetourPercent` lies above the lone trees, and only that is asserted: round fences and water the share runs down to nothing near their ends, where the way is as good as straight.
-- [x] **Step 2: how long walking takes.** Units really walk sampled ways round the stream and the camp's fence, alone and twelve together; printed: the distance `Spend` would count against the way's length, and the longest a unit stood blocked. `ChaseRoomPercent` covers the slowest that isn't stuck. **If twelve together need more than 50, report before raising it.**
-- [x] **Step 3: `Field_AcrossTheStream_Arrives`,** enemies and characters, sampled by a fixed seed, a slowed enemy among them. Everyone arrives whose way is longer by `DetourPercent` still after the first step, when it is first measured, whether it saw its target, up to the very edge of its aggro range or search distance, or was shot. The others are printed, since they may be lost as on open ground; those whose way was longer when they set out, hardly above the share, are counted. It prints how many arrived only by memory, the longest way and the longest `WalkLeft`, and asserts that no path was partial.
-- [x] **Step 4: `Field_WaysRound_PastOtherZones_Printed`:** the sampled ways of characters that come within `DefaultSearchRadius` of another enemy type's zone, for Yura's first point.
-- [x] **Step 5: cost,** in an agreed quiet slot, in the order base, branch, branch, base: the two of Task 1, `BigField_FourGroups_TickUnderCeiling`, `BigField_LongWaysRound_Printed` (searches and closed cells too: here units chase longer), `BigField_ZoneRoundTheStream_TickUnderCeiling` with its walking round. Printed too: how many units a tick follow by memory alone and the searches of these, for a crowd whose target keeps moving (`LongWaysRound` clears the memory each round), and the worst tick and its cells for `BigField_FourGroups`, since a leader's remembered target may send its whole group on a long way at once. The ceilings stay.
-- [x] **Step 6:** numbers into `measurements.md`; commit.
+- [ ] **Step 1: how long ways are.** For pairs within the search distance on the shipped field, printed: the smoothed way against the straight line past a lone tree, past a group of trees, round a fence, round the water. `DetourPercent` lies above the lone trees, and only that is asserted: round fences and water the share runs down to nothing near their ends, where the way is as good as straight.
+- [ ] **Step 2: how long walking takes.** Units really walk sampled ways round the stream and the camp's fence, alone and twelve together; printed: the distance `Spend` would count against the way's length, and the longest a unit stood blocked. `ChaseRoomPercent` covers the slowest that isn't stuck. **If twelve together need more than 50, report before raising it.**
+- [ ] **Step 3: `Field_AcrossTheStream_Arrives`,** enemies and characters, sampled by a fixed seed, a slowed enemy among them. Everyone arrives whose way is longer by `DetourPercent` still after the first step, when it is first measured, whether it saw its target, up to the very edge of its aggro range or search distance, or was shot. The others are printed, since they may be lost as on open ground; those whose way was longer when they set out, hardly above the share, are counted. It prints how many arrived only by memory, the longest way and the longest `WalkLeft`, and asserts that no path was partial.
+- [ ] **Step 4: `Field_WaysRound_PastOtherZones_Printed`:** the sampled ways of characters that come within `DefaultSearchRadius` of another enemy type's zone, for Yura's first point.
+- [ ] **Step 5: cost,** in an agreed quiet slot, in the order base, branch, branch, base: the two of Task 1, `BigField_FourGroups_TickUnderCeiling`, `BigField_LongWaysRound_Printed` (searches and closed cells too: here units chase longer), `BigField_ZoneRoundTheStream_TickUnderCeiling` with its walking round. Printed too: how many units a tick follow by memory alone and the searches of these, for a crowd whose target keeps moving (`LongWaysRound` clears the memory each round), and the worst tick and its cells for `BigField_FourGroups`, since a leader's remembered target may send its whole group on a long way at once. The ceilings stay.
+- [ ] **Step 6:** numbers into `measurements.md`; commit.
 
 ### Task 4: "No clear way." for a charge at a near enemy behind water, and the docs
 
@@ -195,5 +197,5 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25, `BlockedStepPercent`
 
 **For the next plan:**
 - The nearest cell is the nearest by the way walked, not as the crow flies, or it may lie on the far bank.
-- **Cost:** a choice may cast up to about a hundred rays (estimated), too many for a crowd each tick. The chosen cell, or "there is none", stays until the target has moved `RetargetDistance`; cells nearest to the unit are asked first; only so many units may choose in one tick, and the others walk on as today until their turn. A speed test with archers on autobattle behind fences and water comes with it.
-- **Enemies with bows:** proposed, the same rule, since a rule for one side only would be a special case. It makes them harder: a bandit archer a few steps short of its reach steps up and shoots within a second or two, where today it spends the way round walking, and a fence it can shoot over no longer keeps it busy. It also stays on its own side, so whoever steps back out of its reach is not run down from behind. This change of difficulty is Yura's to decide.
+- **Cost:** a choice may cast up to about a hundred rays (estimated), too many for a crowd each tick. The chosen cell, or "there is none", stays until the target has moved `RetargetDistance`; cells nearest to the unit are asked first; only so many units may choose in one tick, and the others walk on as today until their turn. A speed test with archers on autobattle behind fences and water comes with it. It also prints a case no test shows yet: several enemy zones that go round something after a moving party in the same tick as the walkers' long searches, estimated at about 13 ms beside the ceiling of 20 ms (`BigFieldWorstTickCeilingMs`).
+- **Enemies with bows:** proposed, the same rule, since a rule for one side only would be a special case. It makes them harder: a bandit archer a few steps short of its reach steps up and shoots within a second or two, where today it spends the way round walking. It also stays on its own side, so whoever steps back out of its reach is not run down from behind. This change of difficulty is Yura's to decide.
