@@ -60,6 +60,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetComponentData<EnemyTarget>(enemy).Value, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<LastAttacker>(enemy).Unit, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<ChasedTarget>(enemy).Unit, Is.EqualTo(Entity.Null));
+                Assert.That(entities.GetComponentData<ChosenStand>(enemy), Is.EqualTo(new ChosenStand()));
                 AssertUnitValues(entities, enemy, position, position, TeamKind.Enemies, rat.BodyRadius, collider, rat.Stats.MaxHp);
             }
             finally
@@ -85,7 +86,7 @@ namespace Pit.Tests.Units
                 commands.Playback(entities);
                 commands.Dispose();
 
-                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(ChosenStand), typeof(Mana), typeof(HealthRegen), typeof(Charge) }));
+                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen), typeof(Charge) }));
                 Assert.That(entities.IsComponentEnabled<Charge>(character), Is.False);
                 Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
                 Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
@@ -158,7 +159,7 @@ namespace Pit.Tests.Units
                 typeof(PhysicsDamping), typeof(PhysicsGravityFactor), typeof(PhysicsWorldIndex), typeof(Team), typeof(BodyRadius),
                 typeof(HomePosition), typeof(Health), typeof(LastDamagedBy), typeof(Dead), typeof(MoveIntent), typeof(PathState),
                 typeof(PathWaypoint), typeof(ActionIntent), typeof(ActiveEffect), typeof(LastSkillResult), typeof(Swing), typeof(Stunned),
-                typeof(Push), typeof(ChasedTarget),
+                typeof(Push), typeof(ChasedTarget), typeof(ChosenStand),
             };
         }
 

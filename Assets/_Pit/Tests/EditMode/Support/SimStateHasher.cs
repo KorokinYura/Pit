@@ -400,6 +400,19 @@ namespace Pit.Tests.Support
             Add(IdOf(sim, chased.Unit));
             Add((ulong)math.asuint(chased.WalkLeft));
             Add((ulong)chased.RememberedTick);
+            var stand = entities.GetComponentData<ChosenStand>(unit);
+            Add(IdOf(sim, stand.Target));
+            AddPosition(stand.TargetPosition);
+            Add((ulong)stand.SeenTick);
+            AddPosition(new float2(stand.Reach.Range, stand.Reach.MinRange));
+            Add((stand.Reach.NeedsLine ? 1 : 0) + (stand.Reach.IsBodyWide ? 2 : 0));
+            Add((int)stand.Answer);
+            AddPosition(stand.Place);
+            Add((ulong)stand.AskAgainTick);
+            Add(stand.WaitTicks);
+            Add(stand.Turns);
+            Add(stand.HasFailedPlace ? 1 : 0);
+            AddPosition(stand.FailedPlace);
 
             if (entities.HasComponent<ManualOrder>(unit))
             {
@@ -412,19 +425,6 @@ namespace Pit.Tests.Support
                 AddAim(sim, order.UseAim);
                 Add((int)order.UseWalk);
                 Add(order.IsWayBlocked ? 1 : 0);
-                var stand = entities.GetComponentData<ChosenStand>(unit);
-                Add(IdOf(sim, stand.Target));
-                AddPosition(stand.TargetPosition);
-                Add((ulong)stand.SeenTick);
-                AddPosition(new float2(stand.Reach.Range, stand.Reach.MinRange));
-                Add((stand.Reach.NeedsLine ? 1 : 0) + (stand.Reach.IsBodyWide ? 2 : 0));
-                Add((int)stand.Answer);
-                AddPosition(stand.Place);
-                Add((ulong)stand.AskAgainTick);
-                Add(stand.WaitTicks);
-                Add(stand.Turns);
-                Add(stand.HasFailedPlace ? 1 : 0);
-                AddPosition(stand.FailedPlace);
                 var charge = entities.GetComponentData<Charge>(unit);
                 Add(entities.IsComponentEnabled<Charge>(unit) ? 1 : 0);
                 Add(IdOf(sim, charge.Target));
