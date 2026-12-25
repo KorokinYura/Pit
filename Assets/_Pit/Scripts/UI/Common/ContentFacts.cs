@@ -468,8 +468,8 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What a level gives, a line each: a charge's run, a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
-        /// deal it), how far it pushes, heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed
-        /// by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
+        /// deal it), how far it pushes, heal, mana restore, resurrection, effect (at the level's strength) and how long it lasts, reach, that it
+        /// is aimed by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
         /// modifiers. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead, and no colors.</param>
@@ -527,12 +527,15 @@ namespace Pit.UI.Common
             }
 
             int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
-            if (effect >= 0)
+            bool isEffectSaid = effect >= 0 && TryAppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent);
+            Paint(start, Markup.Gain, isUse);
+            start = _text.Length;
+            if (isEffectSaid && blob.Effects[effect].DurationTicks > 0)
             {
-                AppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent);
+                AppendSeconds(NewLine().Append("Duration "), blob.Effects[effect].DurationTicks);
             }
 
-            Paint(start, Markup.Gain, isUse);
+            Paint(start, Markup.Duration, isUse);
             start = _text.Length;
             // The user of what raises the dead goes to the body, so a consumable names that range too.
             if (!isUse || skill.Target == SkillTarget.FallenAlly)
@@ -688,10 +691,10 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Physical attack +20% for 10 s (50% chance)": what the effect does on one line, how long, and a debuff's base chance below 100%
-        /// (before the target's resist; a buff always lands).
+        /// "Physical defense -2 (50% chance)": what the effect does on one line, and a debuff's base chance below 100% (before the
+        /// target's resist; a buff always lands). False, with no line, for one that does nothing a line could say.
         /// </summary>
-        private void AppendEffectLine(ref EffectBlob effect, int chancePermille, int powerPercent)
+        private bool TryAppendEffectLine(ref EffectBlob effect, int chancePermille, int powerPercent)
         {
             int start = _text.Length;
             NewLine();
@@ -699,20 +702,16 @@ namespace Pit.UI.Common
             AppendEffect(_effectValues[effect.Id], ", ", powerPercent);
             if (_text.Length == parts)
             {
-                // It does nothing a line could say.
                 _text.Length = start;
-                return;
-            }
-
-            if (effect.DurationTicks > 0)
-            {
-                AppendSeconds(_text.Append(" for "), effect.DurationTicks);
+                return false;
             }
 
             if (effect.IsDebuff && chancePermille < Always)
             {
                 default(NumberText).AppendPermilleAsPercent(_text.Append(" ("), chancePermille).Append(" chance)");
             }
+
+            return true;
         }
 
         /// <summary>

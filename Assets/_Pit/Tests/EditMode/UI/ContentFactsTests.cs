@@ -158,7 +158,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("twin_strike")), "2 hits, each 100% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
             AssertLines(_facts.Skill(Id("twin_strike"), 2), "2 hits, each 120% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
             AssertLines(_facts.Skill(Id("triple_spin")), "Hits every enemy around", "3 hits, each 100% of physical attack + 50% of magic attack (magic)", "Radius 1", "Cooldown 6 s");
-            AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "30% of physical attack per second for 5 s", "Range 0.5", Aimed, "Cooldown 6 s");
+            AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "30% of physical attack per second", "Duration 5 s", "Range 0.5", Aimed, "Cooldown 6 s");
         }
 
         /// <summary>
@@ -266,7 +266,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_GroupBuff_EffectModifierDurationRadius()
         {
-            AssertLines(_facts.Skill(Id("battle_cry")), "Physical attack +20% for 10 s", "Radius 6", "Cooldown 15 s");
+            AssertLines(_facts.Skill(Id("battle_cry")), "Physical attack +20%", "Duration 10 s", "Radius 6", "Cooldown 15 s");
         }
 
         [Test]
@@ -289,13 +289,13 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_DebuffWithChance_DamagePerSecondAndChance()
         {
-            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of physical attack", "30% of physical attack per second for 5 s (50% chance)", "Range 0.5", Aimed, "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of physical attack", "30% of physical attack per second (50% chance)", "Duration 5 s", "Range 0.5", Aimed, "Cooldown 5 s");
         }
 
         [Test]
         public void Skill_DebuffWithModifierAndDamage_OneLine()
         {
-            AssertLines(_facts.Skill(Id("throw_flask")), "Physical defense -2, 40% of physical attack per second for 3 s", "Range 3", Aimed, "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id("throw_flask")), "Physical defense -2, 40% of physical attack per second", "Duration 3 s", "Range 3", Aimed, "Cooldown 1 s");
         }
 
         [Test]
@@ -325,9 +325,9 @@ namespace Pit.Tests.UI
         {
             AssertLines(_facts.Use(Id("heal_potion")), "Restores 40% of maximum health", "Cooldown 3 s");
             AssertLines(_facts.Use(Id("mana_potion")), "Restores 40% of maximum mana", "Cooldown 3 s");
-            AssertLines(_facts.Use(Id("rage_potion")), "Physical attack +30% for 20 s", "Cooldown 3 s");
+            AssertLines(_facts.Use(Id("rage_potion")), "Physical attack +30%", "Duration 20 s", "Cooldown 3 s");
             // A use skill's reach is no part of a use.
-            AssertLines(_facts.Use(Id("war_horn")), "Physical attack +20% for 10 s", "Cooldown 1 s");
+            AssertLines(_facts.Use(Id("war_horn")), "Physical attack +20%", "Duration 10 s", "Cooldown 1 s");
         }
 
         /// <summary>Whoever reads the scroll goes to the body, so its range and the aiming are said, unlike another use skill's.</summary>
@@ -368,8 +368,8 @@ namespace Pit.Tests.UI
             var taunt = Id(TauntContent.Taunt);
             AssertLines(_facts.Effect(Id(TauntContent.Taunted)), "Attacks only the taunter", "Damage dealt -50%");
             AssertLines(_facts.Effect(Id(TauntContent.Taunted), 120, 0), "Attacks only the taunter", "Damage dealt -60%");
-            AssertLines(_facts.Skill(taunt), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50% for 6 s", "Radius 4", "Cooldown 15 s");
-            AssertLines(_facts.Skill(taunt, 2), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50% for 6 s", "Radius 4", "Cooldown 13 s");
+            AssertLines(_facts.Skill(taunt), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50%", "Duration 6 s", "Radius 4", "Cooldown 15 s");
+            AssertLines(_facts.Skill(taunt, 2), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50%", "Duration 6 s", "Radius 4", "Cooldown 13 s");
         }
 
         /// <summary>A stun (Plan 06 M8), sure on every hit; and the stat that shortens it, named by its line.</summary>
@@ -377,7 +377,7 @@ namespace Pit.Tests.UI
         public void Stun_Tooltip()
         {
             AssertLines(_facts.Effect(Id(StunContent.Stunned)), "Can't do anything");
-            AssertLines(_facts.Skill(Id(StunContent.Bash)), "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 1", Aimed, "Cooldown 4 s");
+            AssertLines(_facts.Skill(Id(StunContent.Bash)), "Damage 100% of physical attack", "Can't do anything", "Duration 1.5 s", "Range 1", Aimed, "Cooldown 4 s");
             AssertLines(_facts.Effect(Id("steadfast_fx")), "Resistance +25%");
         }
 
@@ -404,8 +404,8 @@ namespace Pit.Tests.UI
         public void Charge_Tooltip()
         {
             var charge = Id(ChargeContent.Charge);
-            AssertLines(_facts.Skill(charge), "Rushes at the enemy", "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 2 to 6", Aimed, "Costs 10 mana", "Cooldown 12 s");
-            AssertLines(_facts.Skill(charge, 2), "Rushes at the enemy", "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 2 to 7", Aimed, "Costs 10 mana", "Cooldown 12 s");
+            AssertLines(_facts.Skill(charge), "Rushes at the enemy", "Damage 100% of physical attack", "Can't do anything", "Duration 1.5 s", "Range 2 to 6", Aimed, "Costs 10 mana", "Cooldown 12 s");
+            AssertLines(_facts.Skill(charge, 2), "Rushes at the enemy", "Damage 100% of physical attack", "Can't do anything", "Duration 1.5 s", "Range 2 to 7", Aimed, "Costs 10 mana", "Cooldown 12 s");
         }
 
         /// <summary>A skill that raises a dead member (Plan 06 M7); each level names its own percent.</summary>
@@ -429,7 +429,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("whirlwind"), 1), "Damage 150% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
             Assert.That(_facts.Skill(Id("whirlwind"), 1), Is.EqualTo(_facts.Skill(Id("whirlwind"))), "a skill not known: its level 1");
 
-            AssertLines(_facts.Skill(Id("battle_cry"), 2), "Physical attack +30% for 10 s", "Radius 6", "Cooldown 15 s");
+            AssertLines(_facts.Skill(Id("battle_cry"), 2), "Physical attack +30%", "Duration 10 s", "Radius 6", "Cooldown 15 s");
 
             Assert.That(_facts.SkillLevel(Id("pack_mule"), 1), Is.Empty, "one level");
             Assert.That(_facts.Skill(Id("whirlwind"), 9), Is.EqualTo(_facts.Skill(Id("whirlwind"), 3)), "cut to the maximum");
@@ -490,8 +490,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// Each line is in its kind's color (Yura, 2026-12-25): what the skill does, how it is used, its mana,
-        /// its cooldown and the level line.
+        /// Each line is in its kind's color (Yura, 2026-12-25): what the skill does, how long its effect
+        /// lasts, how it is used, its mana, its cooldown and the level line.
         /// </summary>
         [Test]
         public void Skill_LineColors_ByKind()
@@ -499,6 +499,7 @@ namespace Pit.Tests.UI
             var colors = _config.SkillLineColors;
             string level = default(ColorTag).Of(colors.Level);
             string gain = default(ColorTag).Of(colors.Gain);
+            string duration = default(ColorTag).Of(colors.Duration);
             string use = default(ColorTag).Of(colors.Use);
             string mana = default(ColorTag).Of(colors.Mana);
             string cooldown = default(ColorTag).Of(colors.Cooldown);
@@ -508,6 +509,10 @@ namespace Pit.Tests.UI
             {
                 $"{gain}{Lob}</color>", $"{gain}Damage 400% of physical attack</color>", $"{use}Range 6</color>", $"{use}{Aimed}</color>",
                 $"{mana}Costs 10 mana</color>", $"{cooldown}Cooldown 8 s</color>",
+            }));
+            Assert.That(_facts.Skill(Id("battle_cry")).Split('\n'), Is.EqualTo(new[]
+            {
+                $"{gain}Physical attack +20%</color>", $"{duration}Duration 10 s</color>", $"{use}Radius 6</color>", $"{cooldown}Cooldown 15 s</color>",
             }));
             Assert.That(_facts.Skill(Id("war_stance"), 1).Split('\n'), Is.EqualTo(new[]
             {
@@ -529,7 +534,7 @@ namespace Pit.Tests.UI
         {
             const float Apart = 0.15f;
             var lines = _config.SkillLineColors;
-            var colors = new[] { lines.Level, lines.Gain, lines.Use, lines.Mana, lines.Cooldown, _config.DescriptionColor, _config.TextColor, _config.WarningColor };
+            var colors = new[] { lines.Level, lines.Gain, lines.Duration, lines.Use, lines.Mana, lines.Cooldown, _config.DescriptionColor, _config.TextColor, _config.WarningColor };
 
             Assert.That(colors.Select(color => color.a), Has.All.EqualTo(1f));
             for (int i = 0; i < colors.Length; i++)
@@ -596,14 +601,14 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_DamageOverTime_ScaledByLevel()
         {
-            AssertLines(_facts.Skill(Id("open_wound"), 2), "44% of physical attack per second for 6 s", "Range 3", Aimed, "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id("open_wound"), 2), "44% of physical attack per second", "Duration 6 s", "Range 3", Aimed, "Cooldown 1 s");
         }
 
         /// <summary>A strength that leaves less than a percent says 1%, as a hit takes at least 1.</summary>
         [Test]
         public void Skill_DamageOverTime_AtLeastOnePercent()
         {
-            AssertLines(_facts.Skill(Id("acid_drop"), 2), "1% of physical attack + 1% of magic attack per second for 3 s", "Range 3", Aimed, "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id("acid_drop"), 2), "1% of physical attack + 1% of magic attack per second", "Duration 3 s", "Range 3", Aimed, "Cooldown 1 s");
         }
 
         /// <summary>
@@ -841,7 +846,7 @@ namespace Pit.Tests.UI
 
                 _facts.Read();
 
-                AssertLines(_facts.Skill(Id("battle_cry")), "Physical attack +25% for 10 s", "Radius 6", "Cooldown 15 s");
+                AssertLines(_facts.Skill(Id("battle_cry")), "Physical attack +25%", "Duration 10 s", "Radius 6", "Cooldown 15 s");
                 AssertLines(_facts.Effect(Id("battle_cry_fx")), "Physical attack +25%");
             }
             finally
@@ -1094,7 +1099,7 @@ namespace Pit.Tests.UI
         private string WordsOf(string line)
         {
             var colors = _config.SkillLineColors;
-            foreach (var color in new[] { colors.Level, colors.Gain, colors.Use, colors.Mana, colors.Cooldown })
+            foreach (var color in new[] { colors.Level, colors.Gain, colors.Duration, colors.Use, colors.Mana, colors.Cooldown })
             {
                 string tag = default(ColorTag).Of(color);
                 if (line.StartsWith(tag, System.StringComparison.Ordinal) && line.EndsWith(ColorTag.End, System.StringComparison.Ordinal))

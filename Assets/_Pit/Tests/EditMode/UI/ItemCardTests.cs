@@ -170,7 +170,7 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
 
-            AssertBody("Consumable", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
+            AssertBody("Consumable", "Physical attack +30%", "Duration 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
         /// <summary>A bow says the shot it gives its holder after its stats, in their color, from the content's skill (Plan 06 M5).</summary>
@@ -207,7 +207,7 @@ namespace Pit.Tests.UI
             AssertLineColor("Right click: equip", config.HintColor);
 
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
-            AssertLineColor("Physical attack +30% for 20 s", config.ItemStatColor);
+            AssertLineColor("Physical attack +30%", config.ItemStatColor);
             AssertLineColor("Cooldown 3 s", config.ItemStatColor);
             AssertLineColor("Consumable", config.ItemKindColor);
             _slot.CanLock = false;

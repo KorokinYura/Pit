@@ -198,7 +198,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{assets.SkillDescription(Id("battle_cry"))}\nPhysical attack +20% for 10 s\nRadius 6\nCooldown 15 s"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{assets.SkillDescription(Id("battle_cry"))}\nPhysical attack +20%\nDuration 10 s\nRadius 6\nCooldown 15 s"));
             _stage.Panel.Leave(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 

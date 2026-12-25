@@ -11,6 +11,8 @@ namespace Pit.UI
         public Color Level;
         [Tooltip("What it does: whom it hits, damage, healing, effects, a passive's bonuses.")]
         public Color Gain;
+        [Tooltip("How long its effect lasts.")]
+        public Color Duration;
         [Tooltip("How it is used: its range or radius, that it is aimed, that it stays on.")]
         public Color Use;
         [Tooltip("What it costs or drains, and at how much mana a sleeping toggle wakes.")]

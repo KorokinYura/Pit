@@ -187,12 +187,12 @@ namespace Pit.Tests.UI
             stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
             stage.Refresh();
             stage.Hover(stage.View.Slots[0]);
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 1\n").And.Contain("Physical attack +20% for 10 s").And.EndWith("Cooldown 15 s"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 1\n").And.Contain("Physical attack +20%\nDuration 10 s").And.EndWith("Cooldown 15 s"));
 
             stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
             stage.Refresh();
 
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 3\n").And.Contain("Physical attack +30% for 10 s").And.EndWith("Cooldown 10 s"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 3\n").And.Contain("Physical attack +30%\nDuration 10 s").And.EndWith("Cooldown 10 s"));
         }
 
         /// <summary>The places of the first page whose slots are dimmed.</summary>

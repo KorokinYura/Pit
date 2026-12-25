@@ -394,13 +394,13 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(raise);
 
             Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 2\n{description}\nPhysical attack +25% for 10 s\nRadius 6\nCooldown 12 s\nNeeds: character level 2, 100 gold"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 2\n{description}\nPhysical attack +25%\nDuration 10 s\nRadius 6\nCooldown 12 s\nNeeds: character level 2, 100 gold"));
             Assert.That(tooltip.Description.text, Does.Contain($"\n{default(ColorTag).Of(config.DescriptionColor)}{default(RawText).Of(description)}</color>\n"), "the description in its color");
             Assert.That(tooltip.Description.text, Does.EndWith($"Needs: {warning}character level 2</color>, 100 gold"));
 
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
             _stage.Refresh();
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 3\n").And.Contain("Physical attack +30% for 10 s"), "redrawn under the pointer");
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 3\n").And.Contain("Physical attack +30%\nDuration 10 s"), "redrawn under the pointer");
 
             _stage.Panel.Leave(raise);
             _stage.Panel.Hover(Shown(view).Single(row => row.Drawn.Skill == new ContentId("toughness")));
@@ -418,11 +418,11 @@ namespace Pit.Tests.UI
             string description = _stage.Panel.Assets.SkillDescription(new ContentId("battle_cry"));
 
             _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 1\n{description}\nPhysical attack +20% for 10 s\nRadius 6\nCooldown 15 s"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 1\n{description}\nPhysical attack +20%\nDuration 10 s\nRadius 6\nCooldown 15 s"));
 
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 3);
             _stage.Refresh();
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 3\n{description}\nPhysical attack +30% for 10 s\nRadius 6\nCooldown 10 s"), "redrawn under the pointer");
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 3\n{description}\nPhysical attack +30%\nDuration 10 s\nRadius 6\nCooldown 10 s"), "redrawn under the pointer");
         }
 
         /// <summary>An icon shows its skill's level in the corner, where an item shows its +N; a skill of one level shows none.</summary>
