@@ -222,7 +222,7 @@ namespace Pit.Sim.AI
         /// </summary>
         private bool TryFindRemembered(Entity enemy, ref EnemyBlob definition, in UnitBody body, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
-            if (context.Memory.TryGet(enemy, out target)
+            if (context.Memory.TryRecall(enemy, body, out target)
                 && CanGetAt(enemy, ref definition, body, map.ToCell(body.Position), target, map, ref context, out canWalkTo))
             {
                 return true;

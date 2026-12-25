@@ -29,16 +29,14 @@ namespace Pit.Tests.Content.FieldWays
                 float sight = _stage.BetweenMiddles(enemy, _stage.AggroRangeOf(enemy));
                 foreach (var pair in _sample.Across(obstacles, 1f, sight, 1, isWanted))
                 {
-                    walks.Add(Seen(_stage.ChaseByEnemy(pair, enemy, isShot: false), sight));
+                    walks.Add(Judged(_stage.ChaseByEnemy(pair, enemy, isShot: false)));
                 }
 
                 foreach (bool isSlowed in new[] { false, true })
                 {
                     foreach (var pair in _sample.Across(obstacles, sight + 0.01f, _stage.ShotReach, 1, isWanted))
                     {
-                        var walk = _stage.ChaseByEnemy(pair, enemy, isShot: true, isSlowed);
-                        walk.MustArrive = walk.RememberedDetourPercent > _stage.Rules.DetourPercent;
-                        walks.Add(walk);
+                        walks.Add(Judged(_stage.ChaseByEnemy(pair, enemy, isShot: true, isSlowed)));
                     }
                 }
             }
@@ -51,13 +49,16 @@ namespace Pit.Tests.Content.FieldWays
         {
             float sight = _stage.BetweenMiddles(ShippedFieldStage.Rat, searchDistance);
             return _sample.Across(obstacles, 1f, sight, count, isWanted)
-                .Select(pair => Seen(_stage.ChaseByCharacter(pair, searchDistance), sight))
+                .Select(pair => Judged(_stage.ChaseByCharacter(pair, searchDistance)))
                 .ToList();
         }
 
-        private FieldChase Seen(FieldChase walk, float sight)
+        /// <summary>With what the rule promises for its way.</summary>
+        private FieldChase Judged(FieldChase walk)
         {
-            walk.MustArrive = walk.RememberedDetourPercent > _stage.Rules.DetourPercent && walk.Pair.Distance <= sight - _stage.TilesPerTick;
+            float share = _stage.Rules.DetourPercent;
+            walk.MustArrive = walk.RememberedDetourPercent > share;
+            walk.IsHardlyAbove = !walk.MustArrive && walk.DetourPercent > share;
             return walk;
         }
 
@@ -69,10 +70,12 @@ namespace Pit.Tests.Content.FieldWays
                 TestContext.WriteLine($"{kind.Key}: {kind.Count(walk => walk.HasArrived)} of {kind.Count()} arrived ({kind.Count(walk => walk.MustArrive && walk.HasArrived)} of the {kind.Count(walk => walk.MustArrive)} that must), {kind.Count(walk => walk.HasArrived && walk.MemoryTicks > 0)} of them only by memory; {kind.Count(walk => walk.WasPartial)} on a partial path; the longest way {kind.Max(walk => walk.Way):F1}, the most walk left {kind.Max(walk => walk.MostWalkLeft):F1}, the longest time {kind.Max(walk => walk.Ticks)} ticks");
             }
 
+            var hardlyAbove = walks.Where(walk => walk.IsHardlyAbove).ToList();
+            TestContext.WriteLine($"lost {walks.Count(walk => !walk.HasArrived)} of {walks.Count}; left out of those that must arrive, hardly above DetourPercent: {hardlyAbove.Count}, {hardlyAbove.Count(walk => !walk.HasArrived)} of them lost");
             TestContext.WriteLine($"the longest of all: {walks.OrderByDescending(walk => walk.Way).First()}");
             foreach (var walk in walks.Where(walk => !walk.HasArrived))
             {
-                TestContext.WriteLine($"  {(walk.MustArrive ? "MUST ARRIVE, " : "")}longer by {walk.DetourPercent:F0} %: {walk}");
+                TestContext.WriteLine($"  {(walk.MustArrive ? "MUST ARRIVE, " : walk.IsHardlyAbove ? "hardly above, " : "")}longer by {walk.DetourPercent:F0} %: {walk}");
             }
         }
     }

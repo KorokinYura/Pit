@@ -50,7 +50,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Every enemy that sees its target across the stream or a pond gets there, and so does one shot from beyond its aggro range,
-        /// slowed all the way or not.
+        /// slowed all the way or not. A way hardly longer than DetourPercent may be less than that after the first step, when it is first
+        /// measured, and its target may still be lost there: such pairs are counted and left out of what is asserted.
         /// </summary>
         [Test]
         public void Field_AcrossTheStream_EnemiesArrive()
@@ -132,8 +133,7 @@ namespace Pit.Tests.Content
             var anywhere = WalkableCells(stage, stride);
             foreach (float searchDistance in new[] { stage.Rules.DefaultSearchRadius, stage.Rules.MaxSearchRadius })
             {
-                // A step within the range, so that the first one doesn't lose it.
-                float within = stage.BetweenMiddles(ShippedFieldStage.Rat, searchDistance) - stage.TilesPerTick;
+                float within = stage.BetweenMiddles(ShippedFieldStage.Rat, searchDistance);
                 foreach (var camp in camps.All)
                 {
                     Print(stage, camps, walked, $"after {camp}", longest.ToEach(camp.Cells, within), searchDistance);

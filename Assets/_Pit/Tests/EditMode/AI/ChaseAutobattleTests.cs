@@ -33,6 +33,8 @@ namespace Pit.Tests.AI
         private const float ShotRange = 8f;
         /// <summary>Behind the leader, with the same way ahead.</summary>
         private static readonly float2 BehindAcross = new float2(4.5f, 10.5f);
+        /// <summary>Beside the wall and below the rat, 4.95 tiles from it, edge to edge. From here the way round leads down, away from it.</summary>
+        private static readonly float2 EdgeStart = Home - new float2(0.72f, math.sqrt(1f - 0.72f * 0.72f)) * 5.55f;
 
         [Test]
         public void Defend_RoundAWall_Arrives()
@@ -50,6 +52,57 @@ namespace Pit.Tests.AI
         public void Spread_RoundAWall_Arrives()
         {
             AssertArrivesRoundAWall(GroupTargetMode.Spread);
+        }
+
+        /// <summary>
+        /// The rat stands within the last step of the hero's search distance, and the way round starts away from it: after that one step
+        /// the hero no longer sees it, and goes on.
+        /// </summary>
+        [Test]
+        public void LastStepOfSight_WayRoundStartsAway_Arrives()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            sim.Tick();
+            Assert.That(IsAfter(sim, hero, rat), Is.True, "precondition: it sets out");
+            Assert.That(EdgeDistance(sim, hero, rat), Is.GreaterThan(SearchDistance), "precondition: it no longer sees the rat");
+
+            TickUntilHit(sim, rat);
+        }
+
+        [Test]
+        public void LastStepOfSight_TargetDiesInThatTick_Forgotten()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            sim.RequestDamage(rat, SturdyHp);
+            sim.Tick();
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(rat), "precondition: it set out");
+
+            sim.Tick();
+
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+        }
+
+        /// <summary>What ends a chase ends one that has only begun: here the player takes over in between.</summary>
+        [Test]
+        public void LastStepOfSight_ManualControlInBetween_Forgotten()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            sim.Observe(GroupOf(sim, hero));
+            sim.Teleport(hero, EdgeStart);
+            sim.EntityManager.SetComponentData(hero, default(ChasedTarget));
+            sim.EntityManager.SetComponentData(hero, default(PathState));
+            sim.Tick();
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(rat), "precondition: it set out");
+
+            sim.SetControlMode(hero, ControlMode.Manual);
+            AssertForgotten(sim, hero, rat);
+            sim.SetControlMode(hero, ControlMode.Auto);
+
+            AssertForgotten(sim, hero, rat);
         }
 
         /// <summary>The rat gets far away once only the memory holds it: the hero walks what it had left, and a step, then it stands.</summary>
@@ -494,6 +547,19 @@ namespace Pit.Tests.AI
             sim.SendGroup(sim.CreateGroup(hero), Field);
             sim.Teleport(hero, Across);
             return hero;
+        }
+
+        /// <summary>The hero beside the wall, where it has not yet seen the rat across.</summary>
+        private (Entity Hero, Entity Rat) PutAtTheEdgeOfSight(SimTestWorld sim)
+        {
+            var hero = sim.Hire("hero", "warrior");
+            sim.SetSearchRadius(hero, SearchDistance);
+            sim.SendGroup(sim.CreateGroup(hero), Field);
+            var rat = sim.TickUntilEnemyIn(Field);
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(Entity.Null), "precondition: from the entry it doesn't see the rat");
+            sim.Teleport(hero, EdgeStart);
+            Assert.That(EdgeDistance(sim, hero, rat), Is.InRange(SearchDistance - Step, SearchDistance), "precondition: within the last step of its search distance");
+            return (hero, rat);
         }
 
         /// <summary>A leader across the wall from the rat and a member behind it.</summary>

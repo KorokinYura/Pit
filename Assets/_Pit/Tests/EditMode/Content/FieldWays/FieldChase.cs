@@ -18,10 +18,15 @@ namespace Pit.Tests.Content.FieldWays
         public float Way { get; set; }
 
         /// <summary>
-        /// The rule promises that it arrives: its way was longer by DetourPercent still after the first step, when the memory first asks,
-        /// and that step didn't take it out of the range it saw its target in. Nobody else is remembered, as on open ground.
+        /// The rule promises that it arrives: its way was longer by DetourPercent still after the first step, when the memory first asks.
+        /// Nobody else is remembered, as on open ground.
         /// </summary>
         public bool MustArrive { get; set; }
+
+        /// <summary>
+        /// Its way was longer by DetourPercent when it set out and no longer after the first step: nothing promises that it arrives.
+        /// </summary>
+        public bool IsHardlyAbove { get; set; }
 
         /// <summary>How much longer than the straight line the way ahead was after the first step, in percent.</summary>
         public float RememberedDetourPercent { get; set; }

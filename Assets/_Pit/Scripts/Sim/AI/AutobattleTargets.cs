@@ -40,7 +40,8 @@ namespace Pit.Sim.AI
         /// </summary>
         public bool TryFindRemembered(Entity character, Entity leader, in NavGridView map, in SkillReach attackReach, ref DecisionContext context, out Entity target)
         {
-            if (!context.Memory.TryGet(character, out target))
+            var body = context.Body(character);
+            if (!context.Memory.TryRecall(character, body, out target))
             {
                 return false;
             }
@@ -48,7 +49,7 @@ namespace Pit.Sim.AI
             if (!LeashOf(character, leader, ref context).IsBeyond(context.Body(target))
                 && !context.IsDropped(context.DroppedTargets[character].Entries, target))
             {
-                var reach = new TargetReach(map, context.Body(character), attackReach, context.Line, context.Transforms, context.Radii);
+                var reach = new TargetReach(map, body, attackReach, context.Line, context.Transforms, context.Radii);
                 if (reach.CanReach(new TargetCandidate { Enemy = new SensedUnit { Unit = target } }))
                 {
                     return true;

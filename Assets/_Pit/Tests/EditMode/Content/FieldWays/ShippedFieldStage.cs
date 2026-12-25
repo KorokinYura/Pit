@@ -119,10 +119,8 @@ namespace Pit.Tests.Content.FieldWays
             return edgeDistance + _content.Value.Classes[_content.Value.FindClass(new ContentId(Warrior))].BodyRadius + BodyRadiusOf(enemy);
         }
 
-        /// <summary>What a character or an enemy at its ordinary speed walks in a second and in a tick.</summary>
+        /// <summary>What a character or an enemy at its ordinary speed walks in a second.</summary>
         public float TilesPerSecond => Sim.GetSingleton<MovementRules>().CalculateMoveSpeed(OrdinaryMoveSpeed);
-
-        public float TilesPerTick => TilesPerSecond / Sim.GetSingleton<SimConfig>().TicksPerSecond;
 
         /// <summary>The ways movement plans for a rat's body, which is as wide as a character's; nobody may decide here.</summary>
         public List<FieldWay> Measure(IReadOnlyList<FieldPair> pairs)

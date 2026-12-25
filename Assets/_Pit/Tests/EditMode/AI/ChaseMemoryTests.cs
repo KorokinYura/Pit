@@ -25,6 +25,10 @@ namespace Pit.Tests.AI
         private const int LostOnOpenGround = 31;
         private const int LostPastATree = 25;
         private const float BiteRange = 0.5f;
+        /// <summary>Beside the wall. From here the way round leads down.</summary>
+        private static readonly float2 EdgeStart = new float2(8.5f, 8.5f);
+        /// <summary>Across the wall and up, 4.95 tiles from there, edge to edge.</summary>
+        private static readonly float2 AtTheEdge = EdgeStart + new float2(-0.6f, 0.8f) * 5.55f;
         /// <summary>Farther than the rat sees, and less than to the hero far across.</summary>
         private const float ShotRange = 7.5f;
 
@@ -48,6 +52,89 @@ namespace Pit.Tests.AI
             Hit(sim, rat, hero);
 
             TickUntilBitten(sim, hero, rat);
+        }
+
+        /// <summary>
+        /// The hero stands within the last step of the rat's sight, and the way round starts away from it: after that one step the rat no
+        /// longer sees it. How long the way is shows only then, and the rat remembers it with the whole walk.
+        /// </summary>
+        [Test]
+        public void LastStepOfSight_WayRoundStartsAway_Arrives()
+        {
+            using var sim = NewSim(WithWall());
+            var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            sim.Tick();
+            AssertSetOutAndLost(sim, hero, rat);
+
+            sim.Tick();
+
+            var chase = ChaseOf(sim, rat);
+            float room = 1f + sim.GetSingleton<DecisionRules>().ChaseRoomPercent / 100f;
+            // The way where it stood when it decided: the step of this tick comes after.
+            Assert.That(chase.WalkLeft, Is.EqualTo((LengthAhead(sim, rat) + Step) * room).Within(0.05f), "the whole walk, nothing taken off yet");
+            Assert.That(chase.RememberedTick, Is.EqualTo(sim.CurrentTick));
+            sim.Tick();
+            Assert.That(ChaseOf(sim, rat).WalkLeft, Is.EqualTo(chase.WalkLeft - Step).Within(0.01f), "from then on it pays");
+            TickUntilBitten(sim, hero, rat);
+        }
+
+        /// <summary>
+        /// On open ground, or past one tree, the way isn't long: a hero that steps out of sight in the first tick is lost, as in any other.
+        /// So is one on a way hardly longer than DetourPercent, when a step takes it below that.
+        /// </summary>
+        [Test]
+        public void LastStepOfSight_WayNotLong_NothingRemembered([Values] bool isPastATree)
+        {
+            var content = WithField(20);
+            if (isPastATree)
+            {
+                FieldOf(content).BlockedCells.Add(new int2(7, 10));
+            }
+
+            using var sim = NewSim(content);
+            var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            sim.Tick();
+            sim.Teleport(hero, AtTheEdge + math.normalize(AtTheEdge - EdgeStart) * 0.4f);
+            AssertSetOutAndLost(sim, hero, rat);
+            Assert.That(sim.EntityManager.GetBuffer<PathWaypoint>(rat).Length > 1, Is.EqualTo(isPastATree), "precondition: a way round the tree");
+            Assert.That(ChaseOf(sim, rat).Unit, Is.EqualTo(hero), "precondition: noted");
+
+            sim.Tick();
+
+            Assert.That(TargetOf(sim, rat), Is.EqualTo(Entity.Null));
+            Assert.That(ChaseOf(sim, rat).Unit, Is.EqualTo(Entity.Null));
+        }
+
+        /// <summary>
+        /// The hero falls in the very tick the rat sets out after it, and lies there or gets up at once where it fell: the fall ends it, as
+        /// it ends a chase under way.
+        /// </summary>
+        [Test]
+        public void LastStepOfSight_TargetFallsInThatTick_Forgotten([Values] bool isBackAtOnce)
+        {
+            var content = WithWall();
+            FieldOf(content).EntryPosition = AtTheEdge;
+            using var sim = NewSim(content);
+            var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
+            sim.RequestDamage(hero, 100000);
+            sim.Tick();
+            Assert.That(ChaseOf(sim, rat).Unit, Is.EqualTo(hero), "precondition: it set out");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: fell");
+
+            if (isBackAtOnce)
+            {
+                sim.Rejoin(group);
+                Assert.That(math.distance(sim.LocalPosition(hero), AtTheEdge), Is.LessThan(0.5f), "precondition: up again where the way leads");
+                Assert.That(EdgeDistance(sim, rat, hero), Is.GreaterThan(AggroRange), "precondition: out of sight");
+            }
+            else
+            {
+                sim.Tick();
+            }
+
+            Assert.That(TargetOf(sim, rat), Is.EqualTo(Entity.Null));
+            Assert.That(ChaseOf(sim, rat).Unit, Is.EqualTo(Entity.Null));
         }
 
         /// <summary>A taunt lasts 60 ticks and is over on the way; this rat sees nobody by itself.</summary>
@@ -478,6 +565,30 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertWalksHome(sim, rat);
+        }
+
+        /// <summary>The rat and the hero in their places, before the rat sees it from there.</summary>
+        private (Entity Hero, Entity Rat) PutAtTheEdgeOfSight(SimTestWorld sim)
+        {
+            var hero = Solo(sim, AtTheEdge);
+            var rat = sim.TickUntilEnemyIn(Field);
+            // The sensor sees the physics world of the tick before.
+            sim.Tick(2);
+            Assert.That(TargetOf(sim, rat), Is.EqualTo(Entity.Null), "precondition: from its home it doesn't see the hero");
+            sim.Teleport(rat, EdgeStart);
+            Assert.That(EdgeDistance(sim, rat, hero), Is.InRange(AggroRange - Step, AggroRange), "precondition: within the last step of its sight");
+            return (hero, rat);
+        }
+
+        private void AssertSetOutAndLost(SimTestWorld sim, Entity hero, Entity rat)
+        {
+            Assert.That(TargetOf(sim, rat), Is.EqualTo(hero), "precondition: it sets out");
+            Assert.That(EdgeDistance(sim, rat, hero), Is.GreaterThan(AggroRange), "precondition: it no longer sees the hero");
+        }
+
+        private float LengthAhead(SimTestWorld sim, Entity unit)
+        {
+            return default(PathLength).From(sim.LocalPosition(unit) + sim.ToWorld(Field, float2.zero), sim.EntityManager.GetBuffer<PathWaypoint>(unit));
         }
 
         /// <summary>The stream, a rat that shoots over it as well as bites, and a hero that outlasts it.</summary>

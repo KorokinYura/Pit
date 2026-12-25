@@ -22,7 +22,7 @@
 ## The rule
 
 1. The *ordinary rules* are today's: an enemy's taunter, aggro range and last attacker; a character's pick by its group's target mode.
-2. A unit that walks after a target of the ordinary rules, on a way longer than the straight line by more than `DetourPercent`, remembers it together with a *walk left*: the length of the way still ahead, and `ChaseRoomPercent` more. Each tick in which that holds sets it anew, so it shrinks as the unit gets nearer.
+2. A unit that walks after a target of the ordinary rules, on a way longer than the straight line by more than `DetourPercent`, remembers it together with a *walk left*: the length of the way still ahead, and `ChaseRoomPercent` more. Each tick in which that holds sets it anew, so it shrinks as the unit gets nearer. It is after that target from the tick it sets out in, but how long the way is shows only a tick later, once movement has planned it. So that tick notes the target without a walk left, and in the very next one the way is measured by the same question also when the ordinary rules hold nobody any more: long, it is remembered with the whole walk, as if it were still held; not long, or not planned in between, it is forgotten. Whatever ends a memory ends the note. A way hardly longer than `DetourPercent` may be less than that after the first step, and a target at the very edge of sight may still be lost there.
 3. A tick in which the way is not that much longer neither renews nor ends the memory of the same target: a unit just round the corner still arrives.
 4. Only when the ordinary rules hold nobody is the remembered one the target. Each such tick takes the way the unit really went off the walk left: at most what it can walk in a tick at its present speed, at least `BlockedStepPercent` of that, and nothing while it is held (`PathState.IsHeld`: a stun, a swing, a push). At 0 it gives up. So waiting in a queue costs little, and one that others block for good still gives up, after at most four times the ticks as shipped. Being remembered alone never renews it, also when the path is searched again. So a slow costs no chase, and nobody is followed for longer than that way.
 5. It ends when the walk left is used up; when the target dies, falls, leaves the location or can no longer be got at; when the unit stands within the reach it fights at (an enemy's basic attack; a character's too, or its looped attack skills' while it holds the basic attack back), while a skill used on the way ends nothing; when the ordinary rules hold another one. For a character also when the player takes control by hand, with or without an order; when its search distance is made smaller or its group's mode is changed; and when the target is dropped (`DroppedTarget`).
@@ -82,7 +82,7 @@
 public struct ChasedTarget : IComponentData
 {
     public Entity Unit;          // Entity.Null: none
-    public float WalkLeft;       // world units; 0: given up
+    public float WalkLeft;       // world units; 0: given up, or only noted
     public uint RememberedTick;  // the last tick the ordinary rules held it on a long way; for "fallen since"
 }
 
@@ -97,8 +97,9 @@ public struct ChaseMemory
 {
     // The unit walks toward a target the ordinary rules hold (rules 2 and 3; another target replaces the old one).
     public void Remember(Entity unit, Entity target, in UnitBody body, float2 targetPosition);
-    // The remembered one, while there is walk left and it is alive here and has not fallen since. Writes nothing.
-    public bool TryGet(Entity unit, out Entity target);
+    // The remembered one, while there is walk left and it is alive here and has not fallen since; also the one noted in the last tick,
+    // when the way planned since is long. That one it writes down as remembered, and nothing else.
+    public bool TryRecall(Entity unit, in UnitBody body, out Entity target);
     // Once in a tick the remembered one is the target (rule 4).
     public void Spend(Entity unit);
     public void Forget(Entity unit);
@@ -111,7 +112,7 @@ public int ChaseRoomPercent;   // at least 0
 public int BlockedStepPercent; // 1 to 100
 ```
 
-`Remember` asks the cheap things first: no waypoints, a failed search or a single waypoint (a straight way) end the question, and an older memory of the same target stays; then whether `PathState.PlannedTarget` lies within `MovementRules.RetargetDistance` of the target, then the length. The straight line is measured to the last waypoint, so a target that moves makes no false detour. Decisions run before movement, so in the tick a unit sets out there is no path yet; it is remembered from the next one.
+`Remember` asks the cheap things first: no waypoints, a failed search or a single waypoint (a straight way) end the question, and an older memory of the same target stays; then whether `PathState.PlannedTarget` lies within `MovementRules.RetargetDistance` of the target, then the length. The straight line is measured to the last waypoint, so a target that moves makes no false detour. Decisions run before movement, so in the tick a unit sets out there is no path yet: the target is noted (`WalkLeft` 0, `RememberedTick` now), and remembered from the next tick on, held or not (`TryRecall`).
 
 Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25, `BlockedStepPercent` 25. Task 3 measures and may correct them.
 
@@ -163,7 +164,7 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25, `BlockedStepPercent`
 
 - [ ] **Step 1: how long ways are.** For pairs within the search distance on the shipped field, printed: the smoothed way against the straight line past a lone tree, past a group of trees, round a fence, round the water. `DetourPercent` lies above the lone trees, and only that is asserted: round fences and water the share runs down to nothing near their ends, where the way is as good as straight.
 - [ ] **Step 2: how long walking takes.** Units really walk sampled ways round the stream and the camp's fence, alone and twelve together; printed: the distance `Spend` would count against the way's length, and the longest a unit stood blocked. `ChaseRoomPercent` covers the slowest that isn't stuck. **If twelve together need more than 50, report before raising it.**
-- [ ] **Step 3: `Field_AcrossTheStream_Arrives`,** enemies and characters, sampled by a fixed seed, a slowed enemy among them. Every pair that begins within the aggro range or the search distance arrives, and every shot enemy whose way is longer by `DetourPercent`; the shot ones with a shorter way are printed, since they are lost as on open ground. It prints how many arrived only by memory, the longest way and the longest `WalkLeft`, and asserts that no path was partial.
+- [ ] **Step 3: `Field_AcrossTheStream_Arrives`,** enemies and characters, sampled by a fixed seed, a slowed enemy among them. Everyone arrives whose way is longer by `DetourPercent` still after the first step, when it is first measured, whether it saw its target, up to the very edge of its aggro range or search distance, or was shot. The others are printed, since they may be lost as on open ground; those whose way was longer when they set out, hardly above the share, are counted. It prints how many arrived only by memory, the longest way and the longest `WalkLeft`, and asserts that no path was partial.
 - [ ] **Step 4: `Field_WaysRound_PastOtherZones_Printed`:** the sampled ways of characters that come within `DefaultSearchRadius` of another enemy type's zone, for Yura's first point.
 - [ ] **Step 5: cost,** in an agreed quiet slot, in the order base, branch, branch, base: the two of Task 1, `BigField_FourGroups_TickUnderCeiling`, `BigField_LongWaysRound_Printed` (searches and closed cells too: here units chase longer), `BigField_ZoneRoundTheStream_TickUnderCeiling` with its walking round. Printed too: how many units a tick follow by memory alone and the searches of these, for a crowd whose target keeps moving (`LongWaysRound` clears the memory each round), and the worst tick and its cells for `BigField_FourGroups`, since a leader's remembered target may send its whole group on a long way at once. The ceilings stay.
 - [ ] **Step 6:** numbers into `measurements.md`; commit.
