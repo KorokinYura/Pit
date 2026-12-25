@@ -18,7 +18,7 @@ namespace Pit.Sim.Physics
         public int Key;
         /// <summary>A wall box's size on the ground plane, part of its cache key with <see cref="ColliderLibraryEditor.WallKey"/>; zero for a unit sphere.</summary>
         public float2 WallSize;
-        /// <summary>A wall box's layer (CollisionLayers.Wall or Water), the rest of its cache key; zero for a unit sphere.</summary>
+        /// <summary>A wall box's layer (CollisionLayers.Wall or Low), the rest of its cache key; zero for a unit sphere.</summary>
         public uint WallLayer;
         public BlobAssetReference<Collider> Collider;
     }
@@ -39,7 +39,7 @@ namespace Pit.Sim.Physics
             _entries = entries;
         }
 
-        /// <param name="passesUnits">The sphere of a unit on its charge, which passes through other units; walls and deep water stop it.</param>
+        /// <param name="passesUnits">The sphere of a unit on its charge, which passes through other units; walls and what is low stop it.</param>
         public BlobAssetReference<Collider> GetUnitSphere(float radius, TeamKind team, bool passesUnits = false)
         {
             // Radius in millimeters, times 10, plus one digit: the team's code, 2 more for a sphere that no unit stops.
@@ -62,7 +62,7 @@ namespace Pit.Sim.Physics
         /// A static wall box centered on its entity, <paramref name="size"/> on the ground plane and 1 unit tall on z; walls of
         /// one size and layer share it (a big map has many wall runs but few run lengths).
         /// </summary>
-        /// <param name="layer">CollisionLayers.Wall, or Water for a box that stops units but no shot.</param>
+        /// <param name="layer">CollisionLayers.Wall, or Low for a box that stops units but no shot.</param>
         public BlobAssetReference<Collider> GetWallBox(float2 size, uint layer)
         {
             for (int i = 0; i < _entries.Length; i++)

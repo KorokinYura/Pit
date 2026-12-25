@@ -17,8 +17,8 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// Four locations, each with a group of twelve archers on autobattle and twelve bandit archers on the other bank, 20 tiles away, a stream
-    /// or a fence between them whose one gap lies far to the side: 48 characters and 48 enemies that all look for a stand, after targets
-    /// that don't stop, since either side walks. Over the stream the characters have one; the fence stops shots, so nobody has on its own
+    /// or a wall between them whose one gap lies far to the side: 48 characters and 48 enemies that all look for a stand, after targets
+    /// that don't stop, since either side walks. Over the stream the characters have one; the wall stops shots, so nobody has on its own
     /// side and the searches run out. Every round puts everyone back; in its middle all enemies are moved along the barrier at once, so
     /// that every stand of the characters is lost.
     /// </summary>
@@ -53,9 +53,9 @@ namespace Pit.Tests.Performance
         private int _tick;
 
         /// <param name="hasStands">False: the same crowd with the rule of the stand switched off.</param>
-        public StandCrowd(bool isFence, bool hasStands)
+        public StandCrowd(bool isWall, bool hasStands)
         {
-            _sim = new SimTestWorld(Content(isFence));
+            _sim = new SimTestWorld(Content(isWall));
             try
             {
                 if (!hasStands)
@@ -161,7 +161,7 @@ namespace Pit.Tests.Performance
 
         private string KeyOf(int location) => $"crowd{location}";
 
-        private ContentDefinitions Content(bool isFence)
+        private ContentDefinitions Content(bool isWall)
         {
             var content = new BowContent().Create();
             content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxHp = UnitReset.SturdyHp;
@@ -180,13 +180,13 @@ namespace Pit.Tests.Performance
             for (int l = 0; l < LocationCount; l++)
             {
                 var location = new LocationDefinition { Key = KeyOf(l), Size = new int2(Size, Size), EntryPosition = new float2(1.5f, 1.5f) };
-                if (isFence)
+                if (isWall)
                 {
                     location.BlockedCells.AddRange(barrier);
                 }
                 else
                 {
-                    new TestContent().AddDeepWater(location, barrier);
+                    new TestContent().AddLow(location, barrier);
                 }
 
                 content.Locations.Add(location);

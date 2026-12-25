@@ -756,7 +756,7 @@ namespace Pit.Tests.Combat
 
         private ContentDefinitions WithWater(ContentDefinitions content, params int2[] cells)
         {
-            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == Arena), cells);
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == Arena), cells);
             return content;
         }
 

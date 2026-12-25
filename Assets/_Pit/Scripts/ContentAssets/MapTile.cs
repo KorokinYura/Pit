@@ -38,6 +38,9 @@ namespace Pit.ContentAssets
         [Tooltip("A ground nothing grows on (a road, dirt, cobbles, a stone floor, a sown field's soil, water): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
         public bool IsBare;
 
+        [Tooltip("Stops feet but not shots: a fence, a stump, a log. On a Walls tile only. Low is what stands up no higher than an arrow flies (PresentationConfig.ProjectileHeight); a test holds every tile's sprite to it.")]
+        public bool IsLow;
+
         [Tooltip("Water, on a Ground tile only. Deep stops feet but not shots; Shallow is waded through; Covered is the water under a bridge or a jetty, walked on dry.")]
         public WaterDepth Water;
 

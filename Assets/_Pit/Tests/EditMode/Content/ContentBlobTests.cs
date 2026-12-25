@@ -1669,32 +1669,32 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void Build_DeepWaterCells_OnlyThoseAreDeepWater()
+        public void Build_LowCells_OnlyThoseAreLow()
         {
             var definitions = new TestContent().Create();
             var definition = Location(definitions, "arena");
             definition.BlockedCells.Add(new int2(2, 3));
-            new TestContent().AddDeepWater(definition, new int2(4, 3), new int2(0, 9));
+            new TestContent().AddLow(definition, new int2(4, 3), new int2(0, 9));
 
             using var blob = new ContentBlobBuilder().Build(definitions);
 
             ref var arena = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("arena"))];
-            Assert.That(arena.IsDeepWater.Length, Is.EqualTo(arena.Walkable.Length));
-            for (int c = 0; c < arena.IsDeepWater.Length; c++)
+            Assert.That(arena.IsLow.Length, Is.EqualTo(arena.Walkable.Length));
+            for (int c = 0; c < arena.IsLow.Length; c++)
             {
-                Assert.That(arena.IsDeepWater[c], Is.EqualTo(c == 34 || c == 90), $"cell {c}");
+                Assert.That(arena.IsLow[c], Is.EqualTo(c == 34 || c == 90), $"cell {c}");
                 Assert.That(arena.Walkable[c], Is.EqualTo(c != 32 && c != 34 && c != 90), $"cell {c}");
             }
         }
 
-        /// <summary>Deep water is a kind of blocked cell: one that isn't blocked, or lies outside the map, is a mistake of whoever made the definition.</summary>
+        /// <summary>A low cell is a kind of blocked cell: one that isn't blocked, or lies outside the map, is a mistake of whoever made the definition.</summary>
         [TestCase(4, 3)]
         [TestCase(10, 3)]
         [TestCase(-1, 3)]
-        public void Build_DeepWaterCellNotBlocked_Throws(int x, int y)
+        public void Build_LowCellNotBlocked_Throws(int x, int y)
         {
             var definitions = new TestContent().Create();
-            Location(definitions, "arena").DeepWaterCells.Add(new int2(x, y));
+            Location(definitions, "arena").LowCells.Add(new int2(x, y));
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'arena'").And.Message.Contains(new int2(x, y).ToString()));
         }

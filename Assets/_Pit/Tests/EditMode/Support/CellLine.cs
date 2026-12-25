@@ -1,16 +1,17 @@
+using System;
 using Pit.Sim.Navigation;
 using Unity.Mathematics;
 
 namespace Pit.Tests.Support
 {
-    /// <summary>Tells the tests which places have water between them.</summary>
-    public sealed class WaterLine
+    /// <summary>Tells the tests which places have a cell of some kind between them, as water or a fence.</summary>
+    public sealed class CellLine
     {
         /// <summary>
-        /// Whether the straight line between two places on the map crosses a cell of deep water, their own cells included. It
-        /// walks the cells of the line and stops at the first one: no ray, about a read a cell.
+        /// Whether the straight line between two places on the map crosses a cell of the kind looked for, their own cells
+        /// included. It walks the cells of the line and stops at the first one: no ray, about a read a cell.
         /// </summary>
-        public bool IsBetween(in NavGridView map, float2 from, float2 to)
+        public bool IsBetween(in NavGridView map, Func<int2, bool> isOfKind, float2 from, float2 to)
         {
             var start = from - (map.ToWorld(int2.zero) - 0.5f);
             var way = to - from;
@@ -20,7 +21,7 @@ namespace Pit.Tests.Support
             var cellLength = 1f / math.abs(way);
             // The share of the line at which it enters the next column, and the next row.
             var next = math.select(start - cell, cell + 1 - start, way > 0f) * cellLength;
-            while (!map.IsDeepWater(cell))
+            while (!isOfKind(cell))
             {
                 if (math.all(cell == end))
                 {

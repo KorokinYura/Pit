@@ -733,7 +733,7 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// The big field with the bandit camp's fence between those who want to get at each other
+        /// The big field with the walled bandit camp between those who want to get at each other
         /// (<see cref="LongWaysRound"/>): bandits taunted from outside the camp, and three free raisers outside with their dead
         /// member inside, all on ways around that close many times the cells of a walled crowd location's. The other three groups
         /// fight on as in <see cref="BigField_FourGroups_TickUnderCeiling"/>; the walkers are the taunters. Printed only, with the
@@ -750,12 +750,12 @@ namespace Pit.Tests.Performance
             var ticks = run.Measure(MeasuredTicks);
 
             var ways = run.LongWays!;
-            TestContext.WriteLine($"[Stress] big field, long ways round the bandit camp's fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(ways.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, most cells in a tick {ticks.Searches.Max(tick => tick.ClosedCells)}, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}; {ways.Describe()}");
+            TestContext.WriteLine($"[Stress] big field, long ways round the walled bandit camp ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(ways.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, most cells in a tick {ticks.Searches.Max(tick => tick.ClosedCells)}, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}; {ways.Describe()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {ways.DescribeTick(tick)}"))}");
             TestContext.WriteLine($"[Stress]   {run.Memory.Describe()}");
             TestContext.WriteLine($"[Stress]   one wave of a taunt, {ways.DescribeWave(ticks.Ms, ticks.Searches)}");
-            Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the fence");
+            Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the camp's wall");
             Assert.That(ways.WalkingTaunted, Is.GreaterThan(FewestLongWayTaunted), "taunted bandits on their way");
             Assert.That(ways.WalkingRaisers, Is.GreaterThan(FewestLongWayRaisers), "raisers on their way to the body");
             run.AssertFightersFoughtThroughout();
@@ -802,7 +802,7 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The big field with all four groups on autobattle setting out in one tick after targets across the pond and the bandit camp's
-        /// fence (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they follow by
+        /// wall (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they follow by
         /// memory alone: in some ticks a whole group, in defend and focus mostly the leader. With bows they go to a place to shoot from
         /// on their own side instead, and lose it when their target walks away. The walkers stand. Under the same ceilings.
         /// Prints who follows by memory, the path requests by reason, those of members that keep to a walking leader and, from a round
@@ -817,7 +817,7 @@ namespace Pit.Tests.Performance
             var ticks = run.Measure(MeasuredTicks);
 
             var groups = run.GroupsRound!;
-            TestContext.WriteLine($"[Stress] big field, four groups {(withBows ? "with bows " : "")}on autobattle after {(areTargetsWalking ? "walking" : "standing")} targets across the pond and the fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(groups.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}, failed {ticks.Searches.Sum(tick => tick.FailedPaths)}; {ticks.DescribeMostCells()}");
+            TestContext.WriteLine($"[Stress] big field, four groups {(withBows ? "with bows " : "")}on autobattle after {(areTargetsWalking ? "walking" : "standing")} targets across the pond and the camp's wall ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(groups.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}, failed {ticks.Searches.Sum(tick => tick.FailedPaths)}; {ticks.DescribeMostCells()}");
             TestContext.WriteLine($"[Stress]   {groups.Describe()}; everyone {run.Memory.Describe()}");
             TestContext.WriteLine($"[Stress]   path requests by reason, {run.Reasons.Aggregate((sum, tick) => sum.Plus(tick)).DescribeShares()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
@@ -1290,7 +1290,8 @@ namespace Pit.Tests.Performance
 
             Assert.That(run.FewestOnScreen, Is.GreaterThan(10), "spread over the field: a few on the screen");
             Assert.That(run.MostOnScreen, Is.LessThan(125), "most of them off it");
-            AssertPropFade(run, faded: 200, writes: 6500);
+            // By the units on the screen: how many of the spread places it shows changes with every wall painted or taken away.
+            AssertPropFade(run, faded: 7 * run.FewestOnScreen, writes: 6500);
         }
 
         /// <summary>
@@ -2770,13 +2771,13 @@ namespace Pit.Tests.Performance
             var tiles = new TileBase[tileCount];
             tileCount = walls.GetTilesRangeNonAlloc(bounds.min, end, cells, tiles);
             var outline = FieldOutline(size);
-            var deepWater = FieldDeepWater();
+            var lowCells = FieldLowCells();
             var free = new List<float2>();
             for (int i = 0; i < tileCount; i++)
             {
                 var behind = cells[i] + new Vector3Int(1, 1, 0);
                 var wall = new float2(cells[i].x + 0.5f, cells[i].y + 0.5f);
-                if (outline.Distance(wall) < 0f && outline.Distance(wall + 1f) < 0f && !walls.HasTile(behind) && !deepWater.Contains(new int2(behind.x, behind.y)))
+                if (outline.Distance(wall) < 0f && outline.Distance(wall + 1f) < 0f && !walls.HasTile(behind) && !lowCells.Contains(new int2(behind.x, behind.y)))
                 {
                     free.Add(wall + 1f);
                 }
@@ -2880,18 +2881,18 @@ namespace Pit.Tests.Performance
             frame.Props.FindCovering(new UnityEngine.Rect(feet + body.position, body.size), feet, over);
         }
 
-        /// <summary>The field's cells within its outline with no Walls tile and no deep water, by row; cell centers, in local positions.</summary>
+        /// <summary>The field's cells within its outline with no Walls tile and nothing low, by row; cell centers, in local positions.</summary>
         private List<float2> FreePlaces(Tilemap walls, int2 size)
         {
             var outline = FieldOutline(size);
-            var deepWater = FieldDeepWater();
+            var lowCells = FieldLowCells();
             var free = new List<float2>();
             for (int y = 0; y < size.y; y++)
             {
                 for (int x = 0; x < size.x; x++)
                 {
                     var place = new float2(x + 0.5f, y + 0.5f);
-                    if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)) && !deepWater.Contains(new int2(x, y)))
+                    if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)) && !lowCells.Contains(new int2(x, y)))
                     {
                         free.Add(place);
                     }
@@ -2985,13 +2986,13 @@ namespace Pit.Tests.Performance
         private float2[] StandingByLowSide(Tilemap walls, float middle, int count)
         {
             const int reach = 30;
-            var deepWater = FieldDeepWater();
+            var lowCells = FieldLowCells();
             var standing = new List<float2>();
             for (int y = 0; standing.Count < count; y++)
             {
                 for (int x = (int)middle - reach; x < (int)middle + reach && standing.Count < count; x++)
                 {
-                    if (!walls.HasTile(new Vector3Int(x, y, 0)) && !deepWater.Contains(new int2(x, y)))
+                    if (!walls.HasTile(new Vector3Int(x, y, 0)) && !lowCells.Contains(new int2(x, y)))
                     {
                         standing.Add(new float2(x + 0.5f, y + 0.5f));
                     }
@@ -3009,11 +3010,11 @@ namespace Pit.Tests.Performance
             return FieldAsset().Edges.OutlineOf(size);
         }
 
-        /// <summary>The shipped field's cells of deep water, from the painted map: the drawn one's Ground has lost them.</summary>
-        private HashSet<int2> FieldDeepWater()
+        /// <summary>The shipped field's low cells, fences and deep water, from the painted map: the drawn one's Ground has lost the water.</summary>
+        private HashSet<int2> FieldLowCells()
         {
             var field = FieldAsset();
-            return new MapReader().Read(field.Map!, field.name, field.SpawnZones.Select(zone => zone.Tile!).ToArray(), isHub: false).DeepWaterCells.ToHashSet();
+            return new MapReader().Read(field.Map!, field.name, field.SpawnZones.Select(zone => zone.Tile!).ToArray(), isHub: false).LowCells.ToHashSet();
         }
 
         private LocationAsset FieldAsset()
@@ -3399,7 +3400,7 @@ namespace Pit.Tests.Performance
             /// <summary>
             /// Where the walkers are sent, by the field's near, right, top and left corner: the walkable cells nearest them
             /// when visual pass M3 painted the forest (2026-12-23). Moving one changes the case: which cell is farthest, and so
-            /// how often the walkers search the long way around the bandit camp's fence to the top one.
+            /// how often the walkers search the long way around the walled bandit camp to the top one.
             /// </summary>
             private readonly int2[] _cornerCells = { new int2(0, 0), new int2(187, 10), new int2(193, 194), new int2(11, 188) };
             private readonly float2[] _corners;
@@ -3444,18 +3445,18 @@ namespace Pit.Tests.Performance
             /// (<see cref="Reasons"/>).
             /// </param>
             /// <param name="longWaysRound">
-            /// The walkers taunt at the bandit camp's fence instead of walking, and the last group raises its dead member across it
+            /// The walkers taunt at the walled bandit camp instead of walking, and the last group raises its dead member across it
             /// instead of fighting (<see cref="LongWaysRound"/>).
             /// </param>
             /// <param name="zoneRoundTheStream">The walkers provoke a rat zone from across the stream instead of walking (<see cref="ZoneRoundTheStream"/>).</param>
             /// <param name="groupsRoundObstacles">
-            /// The groups go after targets across the pond and the bandit camp's fence instead of fighting in zones
+            /// The groups go after targets across the pond and the walled bandit camp instead of fighting in zones
             /// (<see cref="GroupsRoundObstacles"/>), and the walkers stand; counts why paths are asked for (<see cref="Reasons"/>).
             /// </param>
             /// <param name="areTargetsWalking">Those targets walk to and fro.</param>
             /// <param name="zonesRoundObstacles">
             /// The groups are what enemies search the way to and the places to shoot at, round the stream, a pond and the bandit camp's
-            /// fence, all in a tick of the walkers' orders (<see cref="ZonesRoundObstacles"/>).
+            /// wall, all in a tick of the walkers' orders (<see cref="ZonesRoundObstacles"/>).
             /// </param>
             public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false, bool groupsRoundObstacles = false, bool areTargetsWalking = false, bool zonesRoundObstacles = false)
             {
@@ -3466,6 +3467,11 @@ namespace Pit.Tests.Performance
                     content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
+                    if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
+                    {
+                        new WalledCamp().WallUp(content.Locations.Find(location => location.Key == FieldKey));
+                    }
+
                     if (zonesRoundObstacles)
                     {
                         room = new ClosedRoom(content.Locations.Find(location => location.Key == FieldKey), _roomCell).Middle;
@@ -3612,7 +3618,7 @@ namespace Pit.Tests.Performance
             /// <summary>The middle of a cell with a blocked one two cells along x and open ground the other way.</summary>
             public float2 BesideWall { get; }
 
-            /// <summary>What went on at the bandit camp's fence; null unless the run was made for it.</summary>
+            /// <summary>What went on at the walled bandit camp; null unless the run was made for it.</summary>
             public LongWaysRound? LongWays => _longWays;
 
             /// <summary>What went on by the stream; null unless the run was made for it.</summary>
@@ -4034,7 +4040,7 @@ namespace Pit.Tests.Performance
             }
 
             /// <summary>
-            /// The middle of the cell two before a wall (a blocked cell, but not deep water) along x, the nearest such place to the
+            /// The middle of the cell two before a wall (a blocked cell, but no low one) along x, the nearest such place to the
             /// field's middle: free from five cells before it to the one after it, and so are the rows beside it.
             /// </summary>
             private float2 OpenSideOfAWall(LocationDefinition field)
@@ -4044,7 +4050,7 @@ namespace Pit.Tests.Performance
                 bool IsFree(int2 cell) => math.all(cell >= 0) && math.all(cell < field.Size) && !blocked.Contains(cell);
                 bool IsOpen(int2 cell) => Enumerable.Range(-OpenCells, OpenCells + 2).All(x => Enumerable.Range(-1, 3).All(y => IsFree(cell + new int2(x, y))));
                 return (float2)field.BlockedCells
-                    .Except(field.DeepWaterCells)
+                    .Except(field.LowCells)
                     .Select(wall => wall - new int2(2, 0))
                     .Where(IsOpen)
                     .OrderBy(cell => math.distancesq((float2)cell, (float2)field.Size / 2f))

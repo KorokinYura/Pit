@@ -10,6 +10,7 @@ namespace Pit.Sim.Navigation
     /// </summary>
     public struct NavGridView
     {
+        private const int BesideCount = 8;
         private readonly BlobAssetReference<ContentBlob> _content;
         private readonly int _locationContentIndex;
         private readonly float2 _origin;
@@ -35,8 +36,8 @@ namespace Pit.Sim.Navigation
             return location.Walkable[cell.y * Size.x + cell.x];
         }
 
-        /// <summary>True for a cell that only deep water blocks: nobody stands on it, and a shot flies over it.</summary>
-        public bool IsDeepWater(int2 cell)
+        /// <summary>True for a cell that something low blocks, deep water or a fence: nobody stands on it, and a shot flies over it.</summary>
+        public bool IsLow(int2 cell)
         {
             if (math.any(cell < 0) || math.any(cell >= Size))
             {
@@ -44,7 +45,7 @@ namespace Pit.Sim.Navigation
             }
 
             ref var location = ref _content.Value.Locations[_locationContentIndex];
-            return location.IsDeepWater[cell.y * Size.x + cell.x];
+            return location.IsLow[cell.y * Size.x + cell.x];
         }
 
         /// <summary>True when both cells are walkable and a path between them exists (same connected region).</summary>
@@ -97,6 +98,57 @@ namespace Pit.Sim.Navigation
             return nearest < float.MaxValue;
         }
 
+        /// <summary>
+        /// Of the cells beside the place's cell that a path leads to from <paramref name="from"/>, on that cell's side of it, the one whose
+        /// center is the nearest to the place. Its side are the cells that follow each other round the place's cell from the one nearest to
+        /// <paramref name="from"/> (of two equally near, the one nearer to the place), up to the next blocked one either way. False when there is none.
+        /// </summary>
+        public bool TryFindConnectedCellBeside(int2 from, float2 place, out int2 cell)
+        {
+            cell = default;
+            var middle = ToCell(place);
+            int first = -1;
+            float nearest = float.MaxValue;
+            float nearestToPlace = float.MaxValue;
+            for (int i = 0; i < BesideCount; i++)
+            {
+                var candidate = middle + StepBeside(i);
+                float distance = math.distancesq(from, candidate);
+                float distanceToPlace = math.distancesq(ToWorld(candidate), place);
+                if ((distance < nearest || (distance == nearest && distanceToPlace < nearestToPlace)) && AreConnected(from, candidate))
+                {
+                    first = i;
+                    nearest = distance;
+                    nearestToPlace = distanceToPlace;
+                }
+            }
+
+            if (first < 0)
+            {
+                return false;
+            }
+
+            cell = middle + StepBeside(first);
+            for (int way = -1; way <= 1; way += 2)
+            {
+                for (int i = 1; i < BesideCount; i++)
+                {
+                    var candidate = middle + StepBeside(first + i * way);
+                    if (!IsWalkable(candidate))
+                    {
+                        break;
+                    }
+
+                    if (math.distancesq(ToWorld(candidate), place) < math.distancesq(ToWorld(cell), place))
+                    {
+                        cell = candidate;
+                    }
+                }
+            }
+
+            return true;
+        }
+
         public readonly int2 ToCell(float2 worldPosition)
         {
             return (int2)math.floor(worldPosition - _origin);
@@ -137,6 +189,13 @@ namespace Pit.Sim.Navigation
 
             walkableCell = default;
             return false;
+        }
+
+        /// <summary>The steps to the cells beside one, each next to the one before it, round and round: 0 is along x.</summary>
+        private int2 StepBeside(int index)
+        {
+            math.sincos(index * 2f * math.PI / BesideCount, out float sin, out float cos);
+            return (int2)math.round(new float2(cos, sin));
         }
     }
 }

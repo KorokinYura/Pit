@@ -110,7 +110,7 @@ namespace Pit.Tests.Movement
             var content = new TestContent().Create();
             var arena = content.Locations.Find(l => l.Key == Arena);
             arena.BlockedCells.AddRange(cells.BlockedCells);
-            arena.DeepWaterCells.AddRange(cells.DeepWaterCells);
+            arena.LowCells.AddRange(cells.LowCells);
             using var sim = NewSim(content);
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(8.5f, 1.5f));
@@ -1443,7 +1443,7 @@ namespace Pit.Tests.Movement
             var arena = content.Locations.Find(l => l.Key == Arena);
             if (isWater)
             {
-                new TestContent().AddDeepWater(arena, blocked.ToArray());
+                new TestContent().AddLow(arena, blocked.ToArray());
             }
             else
             {

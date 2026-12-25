@@ -35,39 +35,41 @@ namespace Pit.Tests.Combat
         private static readonly int2 Tree = new int2(4, 1);
 
         /// <summary>
-        /// Every cell of a shipped map that no path crosses stops a line over it, whatever stands there: a house, a tree, a
-        /// boulder, a fence. Only deep water doesn't.
+        /// Every cell of a shipped map that no path crosses stops a line over it when something tall stands there, a house, a tree, a
+        /// boulder, and lets it over a low thing, a fence, a stump, a log, and over deep water.
         /// </summary>
         [Test]
-        public void Line_WallTreeFence_Blocked()
+        public void Line_ShippedMaps_OnlyTallThingsBlock()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
             var content = new ContentAssetConverter(new MapReader()).Convert(assets);
             using var sim = new SimTestWorld(content, decisions: false, ticks: 2);
             var line = Line(sim);
-            var kinds = new HashSet<string>();
+            var blocking = new HashSet<string>();
+            var open = new HashSet<string>();
             foreach (var location in assets.OfType<LocationAsset>())
             {
                 var walls = location.Map!.Walls;
                 var read = content.Locations.Find(definition => definition.Key == location.name);
-                foreach (var cell in read.BlockedCells.Except(read.DeepWaterCells))
+                foreach (var cell in read.BlockedCells)
                 {
                     var tile = walls.GetTile(new UnityEngine.Vector3Int(cell.x, cell.y, 0));
-                    string kind = tile == null ? "no ground" : tile.name;
-                    kinds.Add(kind);
-
-                    // Across the walls' boxes, which run along x: from the cell below to the one above.
+                    // Over the cell alone, end to end.
                     var center = sim.ToWorld(location.name, cell + new float2(0.5f));
-                    if (line.IsClear(center - new float2(0f, 0.9f), center + new float2(0f, 0.9f)))
-                    {
-                        Assert.Fail($"{kind} at {cell} of {location.name} stops no line");
-                    }
+                    bool isClear = line.IsClear(center - new float2(0f, 0.49f), center + new float2(0f, 0.49f));
+                    (isClear ? open : blocking).Add(tile == null ? "no wall" : tile.name);
                 }
             }
 
-            foreach (string name in new[] { "house", "tree", "boulder", "fence" })
+            Assert.That(open.Intersect(blocking), Is.Empty, "each kind does the same everywhere");
+            foreach (string name in new[] { "house", "tree", "pine", "boulder", "well" })
             {
-                Assert.That(kinds, Has.Some.Contains(name), "precondition");
+                Assert.That(blocking, Has.Some.Contains(name));
+            }
+
+            foreach (string name in new[] { "fence_tile", "fence_y_tile", "fence_post", "fence_broken", "fence_y_broken", "stump", "log", "no wall" })
+            {
+                Assert.That(open, Has.Some.Contains(name));
             }
         }
 
@@ -142,7 +144,7 @@ namespace Pit.Tests.Combat
         public void Line_WallAndWaterOfOneLength_OnlyTheWallStops(int wallRow, int waterRow)
         {
             var content = ShotContent(new int2(4, wallRow), new int2(5, wallRow));
-            AddDeepWater(content, new int2(4, waterRow), new int2(5, waterRow));
+            AddLow(content, new int2(4, waterRow), new int2(5, waterRow));
             using var sim = NewSim(content);
             sim.Tick(2);
 
@@ -154,7 +156,7 @@ namespace Pit.Tests.Combat
         public void Shot_AcrossWater_NotThroughTheTreeBesideIt()
         {
             var content = ShotContent(new int2(4, 4));
-            AddDeepWater(content, Column(4, 0, 3));
+            AddLow(content, Column(4, 0, 3));
             using var sim = NewSim(content);
             var hero = Solo(sim);
             var overWater = sim.SpawnEnemy("rat", Arena, Far);
@@ -176,7 +178,7 @@ namespace Pit.Tests.Combat
         public void FarShore_NoWay_ShotAtOnce()
         {
             var content = ShotContent();
-            AddDeepWater(content, Column(4, 0, ArenaSize - 1));
+            AddLow(content, Column(4, 0, ArenaSize - 1));
             using var sim = NewAutobattle(content);
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, Far);
@@ -192,7 +194,7 @@ namespace Pit.Tests.Combat
         public void FarShore_NoWay_NoTargetForASword()
         {
             var content = ShotContent();
-            AddDeepWater(content, Column(4, 0, ArenaSize - 1));
+            AddLow(content, Column(4, 0, ArenaSize - 1));
             using var sim = new SimTestWorld(content, enemyDecisions: false);
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, Far);
@@ -551,9 +553,9 @@ namespace Pit.Tests.Combat
             return content;
         }
 
-        private void AddDeepWater(ContentDefinitions content, params int2[] cells)
+        private void AddLow(ContentDefinitions content, params int2[] cells)
         {
-            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == Arena), cells);
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == Arena), cells);
         }
 
         private SkillDefinition Skill(ContentDefinitions content, string key)

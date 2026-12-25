@@ -153,7 +153,7 @@ namespace Pit.Tests.AI
             const int size = 40;
             var bends = new[] { 0, 0, 1, 2, 3, 3, 2, 1 };
             var content = Open(size);
-            new TestContent().AddDeepWater(FieldOf(content), Enumerable.Range(1, size - 1).SelectMany(y => Enumerable.Range(7 + bends[y % bends.Length], width).Select(x => new int2(x, y))).ToArray());
+            new TestContent().AddLow(FieldOf(content), Enumerable.Range(1, size - 1).SelectMany(y => Enumerable.Range(7 + bends[y % bends.Length], width).Select(x => new int2(x, y))).ToArray());
             using var sim = NewSim(content);
             var hero = Heroes(sim, GroupTargetMode.Defend, new float2(5.5f, 1.5f))[0];
             sim.SetBasicAttackUse(hero, true);
@@ -507,7 +507,7 @@ namespace Pit.Tests.AI
                 firsts[y] = firsts[y - 1] - (y > 22 && y < 27 ? 2 : y > 30 && y < 36 ? 0 : 1);
             }
 
-            new TestContent().AddDeepWater(FieldOf(content), Enumerable.Range(1, size - 1).SelectMany(y => Enumerable.Range(firsts[y] - 1, 4).Where(x => x >= 0).Select(x => new int2(x, y))).ToArray());
+            new TestContent().AddLow(FieldOf(content), Enumerable.Range(1, size - 1).SelectMany(y => Enumerable.Range(firsts[y] - 1, 4).Where(x => x >= 0).Select(x => new int2(x, y))).ToArray());
             using var sim = NewSim(content);
             var archer = Archers(sim, GroupTargetMode.Defend, new float2(firsts[8] - 2.5f, 8.5f))[0];
             var rat = Rat(sim, new float2(firsts[20] + 4.5f, 20.5f));

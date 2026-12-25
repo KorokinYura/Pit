@@ -20,9 +20,9 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// The big field's heaviest tick by design. In the tick of the walkers' long searches 14 rats across the stream and 14 bandits inside
-    /// the camp's fence search the way round to a group in melee, which goes for them too; 8 archers across the pond and 8 inside the
-    /// fence, which set out a tick before, look for stands, and so do the characters with bows across the pond; and one of the watched group
-    /// is ordered at a rat in a closed room by the stream, whose search for a stand no way bounds. The archers behind the fence have none and spend the
+    /// the camp's wall (<see cref="WalledCamp"/>) search the way round to a group in melee, which goes for them too; 8 archers across the pond and 8 inside the
+    /// wall, which set out a tick before, look for stands, and so do the characters with bows across the pond; and one of the watched group
+    /// is ordered at a rat in a closed room by the stream, whose search for a stand no way bounds. The archers behind the wall have none and spend the
     /// tick's cells. Every round everyone is put back and forgets everything.
     /// </summary>
     public sealed class ZonesRoundObstacles
@@ -50,7 +50,7 @@ namespace Pit.Tests.Performance
         private readonly int2 _attackersCell;
         private int _tick;
 
-        /// <param name="groups">Four groups on autobattle, one after another, at the stream, the pond and twice at the fence.</param>
+        /// <param name="groups">Four groups on autobattle, one after another, at the stream, the pond and twice at the wall.</param>
         /// <param name="attacker">One of the watched group, on manual control.</param>
         /// <param name="room">The middle of a closed room (ClosedRoom).</param>
         public ZonesRoundObstacles(SimTestWorld sim, Entity[] groups, Entity attacker, int2 room)
@@ -72,7 +72,7 @@ namespace Pit.Tests.Performance
                 new Side(SpawnArchers(), Around(grid, new int2(188, 182), ArcherCount), groups.Skip(3 * GroupSize).ToArray(), Around(grid, new int2(191, 182), GroupSize), true),
             };
             int bow = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
-            // Those at the fence have none: their searches would spend the characters' cells of the tick before the order's turn.
+            // Those at the wall have none: their searches would spend the characters' cells of the tick before the order's turn.
             foreach (var shooter in _sides[1].Party.Append(attacker))
             {
                 sim.Equip(shooter, Bow, bow);

@@ -91,14 +91,14 @@ namespace Pit.Tests.Locations
             var first = new[] { new int2(2, 5), new int2(3, 5), new int2(4, 5) };
             var second = new[] { new int2(5, 5), new int2(6, 5), new int2(7, 5) };
             arena.BlockedCells.AddRange(isWaterFirst ? second : first);
-            new TestContent().AddDeepWater(arena, isWaterFirst ? first : second);
+            new TestContent().AddLow(arena, isWaterFirst ? first : second);
             using var sim = new SimTestWorld(content, decisions: false, ticks: 1);
 
             var wall = WallCollider(sim, isWaterFirst ? new float2(6.5f, 5.5f) : new float2(3.5f, 5.5f));
             var water = WallCollider(sim, isWaterFirst ? new float2(3.5f, 5.5f) : new float2(6.5f, 5.5f));
 
             Assert.That(wall.Value.GetCollisionFilter(), Is.EqualTo(default(CollisionLayers).ForStatic(CollisionLayers.Wall)));
-            Assert.That(water.Value.GetCollisionFilter(), Is.EqualTo(default(CollisionLayers).ForStatic(CollisionLayers.Water)));
+            Assert.That(water.Value.GetCollisionFilter(), Is.EqualTo(default(CollisionLayers).ForStatic(CollisionLayers.Low)));
             Assert.That(water.Value.CalculateAabb().Extents.x, Is.EqualTo(3f).Within(0.001f));
         }
 
@@ -109,7 +109,7 @@ namespace Pit.Tests.Locations
             var content = new TestContent().Create();
             var arena = content.Locations.Find(l => l.Key == "arena");
             arena.BlockedCells.AddRange(new[] { new int2(2, 5), new int2(3, 5), new int2(4, 5) });
-            new TestContent().AddDeepWater(arena, new int2(2, 3), new int2(3, 3), new int2(4, 3), new int2(5, 7), new int2(6, 7), new int2(7, 7));
+            new TestContent().AddLow(arena, new int2(2, 3), new int2(3, 3), new int2(4, 3), new int2(5, 7), new int2(6, 7), new int2(7, 7));
             using var sim = new SimTestWorld(content, decisions: false, ticks: 1);
 
             var water = WallCollider(sim, new float2(3.5f, 3.5f));

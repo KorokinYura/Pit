@@ -3,7 +3,7 @@ using Unity.Physics;
 namespace Pit.Sim.Physics
 {
     /// <summary>
-    /// Collision layers and filters. Walls and deep water collide with units; units collide with both and with all units, but for
+    /// Collision layers and filters. Walls and low obstacles collide with units; units collide with both and with all units, but for
     /// one on its charge, which passes through units.
     /// <c>default(CollisionLayers)</c> is enough to build filters.
     /// </summary>
@@ -12,14 +12,14 @@ namespace Pit.Sim.Physics
         public const uint Wall = 1u << 0;
         public const uint Player = 1u << 1;
         public const uint Enemy = 1u << 2;
-        /// <summary>Cells that only deep water blocks.</summary>
-        public const uint Water = 1u << 3;
+        /// <summary>Cells that something low blocks, deep water or a fence: it stops feet, and shots fly over it.</summary>
+        public const uint Low = 1u << 3;
 
         /// <summary>
         /// The layers no unit's body passes, on its charge either: what a unit collides with besides units, what a path's segments
         /// (PathSmoother) and a charge's way (ShotLine.IsWayClear) keep clear of. What stops a shot is <see cref="Wall"/> alone.
         /// </summary>
-        public const uint StopsBodies = Wall | Water;
+        public const uint StopsBodies = Wall | Low;
 
         private const uint Units = Player | Enemy;
 

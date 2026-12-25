@@ -17,7 +17,7 @@ namespace Pit.Sim.Setup
 {
     /// <summary>
     /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies
-    /// (one box per horizontal run of blocked cells of one kind, wall or deep water, plus four boundary walls;
+    /// (one box per horizontal run of blocked cells of one kind, tall or low, plus four boundary walls;
     /// boxes of one size and layer share a collider), then the
     /// registry and the ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
@@ -118,15 +118,15 @@ namespace Pit.Sim.Setup
 
                     // A run never holds both kinds: a shot is stopped by the one and flies over the other.
                     int runStart = x;
-                    bool isDeepWater = definition.IsDeepWater[y * size.x + x];
-                    while (x < size.x && !definition.Walkable[y * size.x + x] && definition.IsDeepWater[y * size.x + x] == isDeepWater)
+                    bool isLow = definition.IsLow[y * size.x + x];
+                    while (x < size.x && !definition.Walkable[y * size.x + x] && definition.IsLow[y * size.x + x] == isLow)
                     {
                         x++;
                     }
 
                     int runLength = x - runStart;
                     var center = new float2(runStart + runLength * 0.5f, y + 0.5f);
-                    CreateWall(ref commands, ref colliders, origin + center, new float2(runLength, 1f), isDeepWater ? CollisionLayers.Water : CollisionLayers.Wall, index);
+                    CreateWall(ref commands, ref colliders, origin + center, new float2(runLength, 1f), isLow ? CollisionLayers.Low : CollisionLayers.Wall, index);
                 }
             }
 

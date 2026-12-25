@@ -172,11 +172,11 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A long fence with a gap two rows from the archer, the hero right behind it: it goes only so far that it can shoot through the gap,
+        /// A long wall with a gap two rows from the archer, the hero right behind it: it goes only so far that it can shoot through the gap,
         /// and stays on its own side.
         /// </summary>
         [Test]
-        public void FenceWithAGap_ShootsThroughIt_FromItsOwnSide()
+        public void WallWithAGap_ShootsThroughIt_FromItsOwnSide()
         {
             var content = WithArchers(Open(), SeesAll);
             FieldOf(content).BlockedCells.AddRange(Enumerable.Range(0, 20).Where(y => y != 12).Select(y => new int2(8, y)));

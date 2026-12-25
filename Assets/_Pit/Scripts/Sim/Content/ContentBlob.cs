@@ -772,8 +772,8 @@ namespace Pit.Sim.Content
         public int2 Size;
         /// <summary>Index = y * Size.x + x.</summary>
         public BlobArray<bool> Walkable;
-        /// <summary>Cells that only deep water blocks (index as Walkable): not walkable, and a shot flies over them.</summary>
-        public BlobArray<bool> IsDeepWater;
+        /// <summary>Cells blocked by something low, deep water or a fence (index as Walkable): not walkable, and a shot flies over them.</summary>
+        public BlobArray<bool> IsLow;
         /// <summary>Connected region of each cell (index as Walkable); -1 for blocked cells. Equal labels = reachable.</summary>
         public BlobArray<int> Regions;
         /// <summary>In content order; the location's spawn slots follow it (LocationBootstrapSystem).</summary>

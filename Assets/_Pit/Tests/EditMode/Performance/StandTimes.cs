@@ -45,7 +45,7 @@ namespace Pit.Tests.Performance
             }
             else
             {
-                new TestContent().AddDeepWater(field, Enumerable.Range(0, 600).Select(i => new int2(97 + i % 3, i / 3)).ToArray());
+                new TestContent().AddLow(field, Enumerable.Range(0, 600).Select(i => new int2(97 + i % 3, i / 3)).ToArray());
             }
 
             if (where == "flood")

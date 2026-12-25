@@ -11,7 +11,7 @@ namespace Pit.Sim.Movement
         public float BaseMoveSpeed;
         /// <summary>
         /// A moving unit checks its path every this many ticks (PathState.RepathTick), and searches again when its target moved
-        /// a little, it is stuck or, on a complete path, a wall or deep water is in the way; a failed search is tried again after as many.
+        /// a little, it is stuck or, on a complete path, a wall or something low is in the way; a failed search is tried again after as many.
         /// </summary>
         public int RepathIntervalTicks;
         /// <summary>How close counts as reached, both for waypoints and for the stop point.</summary>

@@ -111,7 +111,7 @@ namespace Pit.Tests.Navigation
                         field.BlockedCells.Add(cell);
                         if (share < 0.1f)
                         {
-                            field.DeepWaterCells.Add(cell);
+                            field.LowCells.Add(cell);
                         }
                     }
                 }

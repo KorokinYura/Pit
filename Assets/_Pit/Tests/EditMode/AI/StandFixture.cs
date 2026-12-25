@@ -123,7 +123,7 @@ namespace Pit.Tests.AI
         {
             var content = Open(size);
             var span = to - from + 1;
-            new TestContent().AddDeepWater(FieldOf(content), Enumerable.Range(0, span.x * span.y).Select(i => from + new int2(i % span.x, i / span.x)).ToArray());
+            new TestContent().AddLow(FieldOf(content), Enumerable.Range(0, span.x * span.y).Select(i => from + new int2(i % span.x, i / span.x)).ToArray());
             return content;
         }
 

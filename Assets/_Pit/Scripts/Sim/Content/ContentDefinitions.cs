@@ -495,8 +495,8 @@ namespace Pit.Sim.Content
         /// <summary>Nav grid size in cells; one cell is one tile and one world unit.</summary>
         public int2 Size;
         public List<int2> BlockedCells = new List<int2>();
-        /// <summary>The blocked cells that only deep water blocks: they stop feet, not shots. Each is in <see cref="BlockedCells"/> too.</summary>
-        public List<int2> DeepWaterCells = new List<int2>();
+        /// <summary>The blocked cells with something low, deep water or a fence: they stop feet, not shots. Each is in <see cref="BlockedCells"/> too.</summary>
+        public List<int2> LowCells = new List<int2>();
         /// <summary>None in the hub.</summary>
         public List<SpawnZoneDefinition> SpawnZones = new List<SpawnZoneDefinition>();
         /// <summary>Local to the location.</summary>

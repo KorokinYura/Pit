@@ -38,3 +38,4 @@ MonoBehaviour:
   Blend: []
   Under: {fileID: 0}
   BlendOrder: 0
+  IsLow: 1

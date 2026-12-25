@@ -107,7 +107,7 @@ namespace Pit.Tests.Combat
         public void Push_AtWater_StopsBeforeIt()
         {
             var content = PushingContent();
-            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == Arena), new int2(8, 5));
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == Arena), new int2(8, 5));
 
             AssertPushStopsBefore(content, 8f);
         }

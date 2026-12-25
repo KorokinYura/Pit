@@ -400,7 +400,7 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
-        public void Read_DeepWater_Blocks()
+        public void Read_DeepWater_BlocksAndIsLow()
         {
             var map = _maps.Create(new int2(5, 4), new int2(4, 0));
             var deep = _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep);
@@ -412,7 +412,7 @@ namespace Pit.Tests.Authoring
 
             Assert.That(cells.Size, Is.EqualTo(new int2(5, 4)));
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(4, 0), new int2(2, 1), new int2(1, 2), new int2(3, 2) }), "with the walls, row by row");
-            Assert.That(cells.DeepWaterCells, Is.EqualTo(new[] { new int2(2, 1), new int2(1, 2), new int2(3, 2) }), "without the wall, row by row");
+            Assert.That(cells.LowCells, Is.EqualTo(new[] { new int2(2, 1), new int2(1, 2), new int2(3, 2) }), "without the wall, row by row");
         }
 
         [Test]
@@ -425,7 +425,7 @@ namespace Pit.Tests.Authoring
             var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
 
             Assert.That(cells.BlockedCells, Is.Empty);
-            Assert.That(cells.DeepWaterCells, Is.Empty, "only what stops feet is listed");
+            Assert.That(cells.LowCells, Is.Empty, "only what stops feet is listed");
         }
 
         [Test]
@@ -442,9 +442,46 @@ namespace Pit.Tests.Authoring
                 .With.Message.Contains("'field'").And.Message.Contains("(3, 2)").And.Message.Contains("pond_tile").And.Message.Contains(layer.ToString()).And.Message.Contains("water"));
         }
 
-        /// <summary>What stands in the water stops shots too, so the cell is the wall's.</summary>
         [Test]
-        public void Read_WallOnDeepWater_IsNoWater()
+        public void Read_LowWall_BlocksAndIsLow()
+        {
+            var map = _maps.Create(new int2(5, 4), new int2(4, 0));
+            var fence = LowTile("fence_tile", MapLayer.Walls);
+            _maps.Paint(map.Walls, new int2(3, 2), fence);
+            _maps.Paint(map.Walls, new int2(1, 2), fence);
+
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
+
+            Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(4, 0), new int2(1, 2), new int2(3, 2) }), "with the wall, row by row");
+            Assert.That(cells.LowCells, Is.EqualTo(new[] { new int2(1, 2), new int2(3, 2) }), "without the wall, row by row");
+        }
+
+        [Test]
+        public void Read_LowWallOnDeepWater_IsLow()
+        {
+            var map = _maps.Create(new int2(5, 4));
+            _maps.Paint(map.Ground, new int2(2, 1), _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep));
+            _maps.Paint(map.Walls, new int2(2, 1), LowTile("fence_tile", MapLayer.Walls));
+
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
+
+            Assert.That(cells.LowCells, Is.EqualTo(new[] { new int2(2, 1) }));
+        }
+
+        /// <summary>Only a tile that blocks can be low: on another layer the flag would say nothing.</summary>
+        [Test]
+        public void Read_LowOnAnotherLayer_Throws([Values(MapLayer.Ground, MapLayer.Decor, MapLayer.Zones)] MapLayer layer)
+        {
+            var map = _maps.Create(new int2(5, 4));
+            _maps.Paint(layer == MapLayer.Ground ? map.Ground : layer == MapLayer.Decor ? map.Decor : map.Zones, new int2(3, 2), LowTile("mat_tile", layer));
+
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(3, 2)").And.Message.Contains("mat_tile").And.Message.Contains(layer.ToString()).And.Message.Contains("low"));
+        }
+
+        /// <summary>What stands tall in the water stops shots, so the cell is the wall's.</summary>
+        [Test]
+        public void Read_WallOnDeepWater_IsNotLow()
         {
             var map = _maps.Create(new int2(5, 4), new int2(2, 1));
             var deep = _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep);
@@ -454,7 +491,7 @@ namespace Pit.Tests.Authoring
             var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
 
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(2, 1), new int2(3, 1) }));
-            Assert.That(cells.DeepWaterCells, Is.EqualTo(new[] { new int2(3, 1) }));
+            Assert.That(cells.LowCells, Is.EqualTo(new[] { new int2(3, 1) }));
         }
 
         /// <summary>As under a wall: a zone may be painted over a pond in one stroke. A bush may float on it.</summary>
@@ -490,6 +527,13 @@ namespace Pit.Tests.Authoring
             strip.Building = kind;
             strip.HoverSprite = _maps.CreateTile(name + "_lit", MapLayer.Walls, 32).sprite;
             return strip;
+        }
+
+        private MapTile LowTile(string name, MapLayer layer)
+        {
+            var tile = _maps.CreateTile(name, layer);
+            tile.IsLow = true;
+            return tile;
         }
 
         private MapTile WalkSpotTile()

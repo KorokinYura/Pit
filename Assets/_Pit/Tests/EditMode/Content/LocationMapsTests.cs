@@ -275,6 +275,39 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// A tile that blocks is low, so that shots fly over it, just when nothing of its sprite stands higher than an arrow flies: the
+        /// top of the picture over the far corner of the cell. A new tile can't be forgotten, nor one redrawn taller. Tall by
+        /// decision, whatever they measure: a boulder, which reaches a person's chest, and a hall's walls, the near ones cut low in the
+        /// picture alone so that they hide nobody.
+        /// </summary>
+        [Test]
+        public void WallTiles_LowJustWhenAnArrowFliesOver()
+        {
+            const float farCorner = 0.25f;
+            float arrow = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath).ProjectileHeight;
+            var low = new List<string>();
+            foreach (var guid in AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder }))
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid));
+                if (tile.Layer != MapLayer.Walls || tile.sprite == null)
+                {
+                    Assert.That(tile.IsLow, Is.False, $"{tile.name} is no tile that is seen to block");
+                    continue;
+                }
+
+                float height = TopOf(tile.sprite) - farCorner;
+                bool isTallByDecision = tile.name.StartsWith("hall_wall_") || tile.name == "boulder_tile";
+                Assert.That(tile.IsLow, Is.EqualTo(height <= arrow && !isTallByDecision), $"{tile.name} stands {height:F3} high, an arrow flies at {arrow}");
+                if (tile.IsLow)
+                {
+                    low.Add(tile.name);
+                }
+            }
+
+            Assert.That(low, Is.SupersetOf(new[] { "fence_tile", "stump_tile", "log_tile" }).And.No.Member("boulder_tile"));
+        }
+
         /// <summary>Whatever is no plant (a boulder, a fence, a building's strip and its lit copy, the ground and its blends) has no mask, so the wind leaves it.</summary>
         [Test]
         public void ThingsThatStandStill_HaveNoSwayMask()
@@ -1124,6 +1157,26 @@ namespace Pit.Tests.Content
             }
 
             return tiles;
+        }
+
+        /// <summary>
+        /// How far the topmost pixel of the sprite's picture is above its pivot, the middle of its cell, in units: for a building's strip that
+        /// of the whole building. Read from the PNG: the imported textures are not readable.
+        /// </summary>
+        private float TopOf(Sprite sprite)
+        {
+            var picture = new Texture2D(2, 2);
+            try
+            {
+                Assert.That(picture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))), Is.True, sprite.name);
+                var pixels = picture.GetPixels32();
+                int top = System.Array.FindLastIndex(pixels, pixel => pixel.a > 0) / picture.width + 1;
+                return (top - sprite.rect.y - sprite.pivot.y) / sprite.pixelsPerUnit;
+            }
+            finally
+            {
+                Object.DestroyImmediate(picture);
+            }
         }
 
         private SecondarySpriteTexture[] SecondaryTexturesOf(Sprite sprite)

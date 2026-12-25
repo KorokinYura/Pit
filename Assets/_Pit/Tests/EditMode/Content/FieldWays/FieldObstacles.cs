@@ -24,7 +24,7 @@ namespace Pit.Tests.Content.FieldWays
         public FieldObstacles(LocationDefinition field, LocationMap map)
         {
             _blocked = field.BlockedCells.ToHashSet();
-            _water = field.DeepWaterCells.ToHashSet();
+            _water = _blocked.Where(cell => !map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)) && map.Ground.GetTile(new Vector3Int(cell.x, cell.y, 0)) is MapTile { Water: WaterDepth.Deep }).ToHashSet();
             _fences = _blocked.Where(cell => map.Walls.GetTile(new Vector3Int(cell.x, cell.y, 0)) is { } tile && tile.name.StartsWith(FenceTiles)).ToHashSet();
             _loneTrees = _blocked.Where(cell => !_water.Contains(cell) && !_fences.Contains(cell) && IsAlone(cell)).ToHashSet();
             var cells = Enumerable.Range(0, field.Size.x * field.Size.y).Select(i => new int2(i % field.Size.x, i / field.Size.x)).ToList();
@@ -50,6 +50,8 @@ namespace Pit.Tests.Content.FieldWays
         {
             return _crossings.Contains(a) || _crossings.Contains(b) || _entrySide.Contains(a) == _entrySide.Contains(b);
         }
+
+        public bool IsWater(int2 cell) => _water.Contains(cell);
 
         /// <summary>The cells of one kind, in the order of the map.</summary>
         public int2[] CellsOf(ObstacleKind kind)

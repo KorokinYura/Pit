@@ -6,7 +6,7 @@ using Unity.Mathematics;
 
 namespace Pit.Tests.Navigation
 {
-    public sealed class WaterLineTests
+    public sealed class CellLineTests
     {
         /// <summary>Water on (4, 4) and (5, 4), a wall on (4, 7); the lines are local to the arena.</summary>
         [TestCase(1.5f, 4.5f, 8.5f, 4.5f, true, Description = "straight across")]
@@ -20,17 +20,17 @@ namespace Pit.Tests.Navigation
         [TestCase(1.5f, 4.5f, 3.9f, 4.5f, false, Description = "ends before it")]
         [TestCase(1.5f, 7.5f, 8.5f, 7.5f, false, Description = "a wall is no water")]
         [TestCase(2.5f, 2.5f, 2.5f, 2.5f, false, Description = "a point on land")]
-        public void IsBetween_CellsOnTheLine(float fromX, float fromY, float toX, float toY, bool isWater)
+        public void IsBetween_CellsOnTheLine(float fromX, float fromY, float toX, float toY, bool isBetween)
         {
             var definitions = new TestContent().Create();
             var arena = definitions.Locations.Find(location => location.Key == "arena");
             arena.BlockedCells.Add(new int2(4, 7));
-            new TestContent().AddDeepWater(arena, new int2(4, 4), new int2(5, 4));
+            new TestContent().AddLow(arena, new int2(4, 4), new int2(5, 4));
             var origin = new float2(2000f, 0f);
             using var content = new ContentBlobBuilder().Build(definitions);
             var map = new NavGridView(content, content.Value.FindLocation(new ContentId("arena")), origin);
 
-            Assert.That(new WaterLine().IsBetween(map, origin + new float2(fromX, fromY), origin + new float2(toX, toY)), Is.EqualTo(isWater));
+            Assert.That(new CellLine().IsBetween(map, map.IsLow, origin + new float2(fromX, fromY), origin + new float2(toX, toY)), Is.EqualTo(isBetween));
         }
     }
 }

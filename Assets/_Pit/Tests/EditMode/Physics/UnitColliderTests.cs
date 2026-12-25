@@ -9,7 +9,7 @@ namespace Pit.Tests.Physics
     public sealed class UnitColliderTests
     {
         private readonly CollisionFilter _wall = default(CollisionLayers).ForStatic(CollisionLayers.Wall);
-        private readonly CollisionFilter _water = default(CollisionLayers).ForStatic(CollisionLayers.Water);
+        private readonly CollisionFilter _water = default(CollisionLayers).ForStatic(CollisionLayers.Low);
 
         [Test]
         public void ForUnit_CollidesWithWallsWaterAndUnits([Values] TeamKind team)

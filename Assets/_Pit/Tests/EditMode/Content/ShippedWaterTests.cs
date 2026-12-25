@@ -354,11 +354,11 @@ namespace Pit.Tests.Content
                 var end = grid.ToWorld(to);
                 Assert.That(math.distance(start, end), Is.LessThanOrEqualTo(_shotReach));
                 Assert.That(grid.IsWalkable(from) && grid.IsWalkable(to), Is.True);
-                Assert.That(new WaterLine().IsBetween(grid, start, end), Is.True);
+                Assert.That(new CellLine().IsBetween(grid, grid.IsLow, start, end), Is.True);
                 for (float along = 0f; along <= 1f; along += 0.01f)
                 {
                     var cell = grid.ToCell(math.lerp(start, end, along));
-                    Assert.That(grid.IsWalkable(cell) || grid.IsDeepWater(cell), Is.True, $"a wall at {cell}");
+                    Assert.That(grid.IsWalkable(cell) || grid.IsLow(cell), Is.True, $"a wall at {cell}");
                 }
             }
         }

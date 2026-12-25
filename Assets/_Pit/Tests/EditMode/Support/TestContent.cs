@@ -399,11 +399,11 @@ namespace Pit.Tests.Support
             content.Locations.Add(new LocationDefinition { Key = "hub", Size = new int2(8, 8), EntryPosition = entry, IsHub = true });
         }
 
-        /// <summary>Puts deep water on these cells of the location, as the map reader gives it: blocked, and water.</summary>
-        public void AddDeepWater(LocationDefinition location, params int2[] cells)
+        /// <summary>Puts something low on these cells of the location, deep water or a fence, as the map reader gives it: blocked, and low.</summary>
+        public void AddLow(LocationDefinition location, params int2[] cells)
         {
             location.BlockedCells.AddRange(cells);
-            location.DeepWaterCells.AddRange(cells);
+            location.LowCells.AddRange(cells);
         }
 
         /// <summary>A spawn zone of one enemy (set <see cref="SpawnZoneDefinition.Count"/> for more) over the given cells.</summary>

@@ -758,7 +758,28 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(hero), new float2(3.5f, 2.5f)), Is.LessThan(0.15f));
         }
 
-        /// <summary>Only water has a shore: an order onto a wall ends without a step, as ever.</summary>
+        /// <summary>
+        /// A click on the far half of a fence one cell thick: the hero walks up to it on its own side, not round to the other, though the
+        /// click is nearer to that.
+        /// </summary>
+        [TestCase(2.5f, 3.5f)]
+        [TestCase(6.5f, 5.5f)]
+        public void MoveOrder_OnAFence_StaysOnItsSide(float from, float expected)
+        {
+            var content = new TestContent().Create();
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == "arena"), Enumerable.Range(0, 6).Select(y => new int2(4, y)).ToArray());
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "arena");
+            TakeControl(sim, hero);
+            sim.Teleport(hero, new float2(from, 2.5f));
+            float farHalf = from < 4.5f ? 4.9f : 4.1f;
+
+            sim.OrderManualMove(hero, new float2(farHalf, 3.5f));
+
+            Assert.That(OrderOf(sim, hero).Position, Is.EqualTo(sim.ToWorld("arena", new float2(expected, 3.5f))));
+        }
+
+        /// <summary>Only something low is walked up to: an order onto a wall ends without a step, as ever.</summary>
         [Test]
         public void MoveOrder_OnWall_EndsWithoutAStep()
         {
@@ -1466,7 +1487,7 @@ namespace Pit.Tests.AI
         {
             var content = new TestContent().Create();
             var cells = Enumerable.Range(0, 16).Select(i => new int2(3 + i % 4, 3 + i / 4)).ToArray();
-            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == "arena"), cells);
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == "arena"), cells);
             return content;
         }
 
