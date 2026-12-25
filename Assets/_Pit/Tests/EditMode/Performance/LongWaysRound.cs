@@ -40,7 +40,8 @@ namespace Pit.Tests.Performance
         private readonly int2 _banditsCell = new int2(188, 178);
         private readonly int2 _tauntersCell = new int2(191, 179);
         private readonly int2 _raisersCell = new int2(194, 170);
-        private readonly int2 _bodyCell = new int2(187, 174);
+        /// <summary>So deep in the camp that nobody raises it from outside the fence, which stops no resurrection.</summary>
+        private readonly int2 _bodyCell = new int2(182, 174);
 
         private readonly SimTestWorld _sim;
         private readonly Entity[] _taunters;
@@ -164,8 +165,16 @@ namespace Pit.Tests.Performance
             }
 
             var place = _sim.EntityManager.GetComponentData<LocalTransform>(fallen.Body).Position.xy;
-            return _group.Take(_group.Length - 1).Count(member => _sim.EntityManager.IsComponentEnabled<MoveIntent>(member)
-                && _sim.EntityManager.GetComponentData<MoveIntent>(member).TargetPosition.Equals(place));
+            return _group.Take(_group.Length - 1).Count(member => IsWalkingToRaise(member, place));
+        }
+
+        /// <summary>To the body, or to the place it chose to raise it from.</summary>
+        private bool IsWalkingToRaise(Entity member, float2 body)
+        {
+            var target = _sim.EntityManager.GetComponentData<MoveIntent>(member).TargetPosition;
+            var chosen = _sim.EntityManager.GetComponentData<ChosenStand>(member);
+            return _sim.EntityManager.IsComponentEnabled<MoveIntent>(member)
+                && (target.Equals(body) || (chosen.Answer == StandAnswer.Stand && target.Equals(chosen.Place)));
         }
 
         /// <summary>The first of the bandits that live inside the fence, in the order of their ids.</summary>

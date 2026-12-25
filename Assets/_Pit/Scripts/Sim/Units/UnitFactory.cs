@@ -162,6 +162,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<Stunned>(),
                 ComponentType.ReadWrite<Push>(),
                 ComponentType.ReadWrite<ChasedTarget>(),
+                ComponentType.ReadWrite<ChosenStand>(),
             };
         }
     }

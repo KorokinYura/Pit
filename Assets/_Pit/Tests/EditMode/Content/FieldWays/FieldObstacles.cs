@@ -18,6 +18,8 @@ namespace Pit.Tests.Content.FieldWays
         private readonly HashSet<int2> _water;
         private readonly HashSet<int2> _fences;
         private readonly HashSet<int2> _loneTrees;
+        private readonly HashSet<int2> _crossings;
+        private readonly HashSet<int2> _entrySide;
 
         public FieldObstacles(LocationDefinition field, LocationMap map)
         {
@@ -25,6 +27,28 @@ namespace Pit.Tests.Content.FieldWays
             _water = field.DeepWaterCells.ToHashSet();
             _fences = _blocked.Where(cell => map.Walls.GetTile(new Vector3Int(cell.x, cell.y, 0)) is { } tile && tile.name.StartsWith(FenceTiles)).ToHashSet();
             _loneTrees = _blocked.Where(cell => !_water.Contains(cell) && !_fences.Contains(cell) && IsAlone(cell)).ToHashSet();
+            var cells = Enumerable.Range(0, field.Size.x * field.Size.y).Select(i => new int2(i % field.Size.x, i / field.Size.x)).ToList();
+            _crossings = cells.Where(cell => !_blocked.Contains(cell) && map.Ground.GetTile(new Vector3Int(cell.x, cell.y, 0)) is MapTile { Water: not WaterDepth.None }).ToHashSet();
+            var dry = cells.Where(cell => !_blocked.Contains(cell) && !_crossings.Contains(cell)).ToHashSet();
+            _entrySide = PieceOf(dry, (int2)math.floor(field.EntryPosition));
+            var stream = PieceOf(_water.Concat(_crossings).ToHashSet(), _crossings.First());
+            StreamCells = CellsOf(ObstacleKind.Water).Where(stream.Contains).ToArray();
+            PondCells = CellsOf(ObstacleKind.Water).Except(StreamCells).ToArray();
+        }
+
+        /// <summary>The deep water of the stream, which has fords and a bridge, in the order of the map.</summary>
+        public int2[] StreamCells { get; }
+
+        /// <summary>The deep water of the ponds, which nobody crosses.</summary>
+        public int2[] PondCells { get; }
+
+        /// <summary>
+        /// The two cells lie on one bank of the stream: a way leads from one to the other over neither a ford nor the bridge. A cell in a
+        /// ford or on the bridge is on both.
+        /// </summary>
+        public bool AreOnOneBank(int2 a, int2 b)
+        {
+            return _crossings.Contains(a) || _crossings.Contains(b) || _entrySide.Contains(a) == _entrySide.Contains(b);
         }
 
         /// <summary>The cells of one kind, in the order of the map.</summary>
@@ -66,6 +90,26 @@ namespace Pit.Tests.Content.FieldWays
             }
 
             return kinds.Count == 1 ? kinds[0] : ObstacleKind.Mixed;
+        }
+
+        /// <summary>The cells joined to this one side by side.</summary>
+        private HashSet<int2> PieceOf(HashSet<int2> cells, int2 start)
+        {
+            var piece = new HashSet<int2> { start };
+            var open = new Queue<int2>(piece);
+            while (open.Count > 0)
+            {
+                var cell = open.Dequeue();
+                foreach (var step in new[] { new int2(1, 0), new int2(-1, 0), new int2(0, 1), new int2(0, -1) })
+                {
+                    if (cells.Contains(cell + step) && piece.Add(cell + step))
+                    {
+                        open.Enqueue(cell + step);
+                    }
+                }
+            }
+
+            return piece;
         }
 
         private ObstacleKind KindOf(int2 cell)

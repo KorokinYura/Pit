@@ -336,7 +336,7 @@ namespace Pit.Tests.Content.FieldWays
         }
 
         /// <summary>The character of this number, in the field on this cell as if it had just come; hired at its first use.</summary>
-        private Entity CharacterAt(int index, int2 cell)
+        public Entity CharacterAt(int index, int2 cell)
         {
             while (_characters.Count <= index)
             {
@@ -352,14 +352,16 @@ namespace Pit.Tests.Content.FieldWays
             return _characters[index];
         }
 
-        /// <summary>On its cell, on no way and after nobody.</summary>
+        /// <summary>On its cell, on no way, after nobody and with every skill ready.</summary>
         private void PutAnew(Entity unit, int2 cell)
         {
             Sim.Teleport(unit, Middle(cell));
             Sim.EntityManager.SetComponentData(unit, default(PhysicsVelocity));
             Sim.EntityManager.SetComponentData(unit, default(ChasedTarget));
+            Sim.EntityManager.SetComponentData(unit, default(ChosenStand));
             Sim.EntityManager.SetComponentData(unit, default(PathState));
             Sim.EntityManager.GetBuffer<PathWaypoint>(unit).Clear();
+            Sim.EntityManager.GetBuffer<SkillCooldown>(unit).Clear();
             Sim.EntityManager.SetComponentEnabled<MoveIntent>(unit, false);
             Sim.EntityManager.SetComponentEnabled<ActionIntent>(unit, false);
             Sim.EntityManager.SetComponentEnabled<Swing>(unit, false);
@@ -374,7 +376,7 @@ namespace Pit.Tests.Content.FieldWays
         }
 
         /// <summary>Gone, and its arrows too, which would hit the next one's target.</summary>
-        private void Remove(params Entity[] enemies)
+        public void Remove(params Entity[] enemies)
         {
             foreach (var enemy in enemies)
             {

@@ -29,8 +29,9 @@ namespace Pit.Sim.AI
     /// basic attack reaches it. With a target the enemy uses the first enemy-targeted skill that
     /// covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack covers it
     /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
-    /// covers the target, for a shot in range with its line blocked on toward the target; a swinging or pushed enemy
-    /// (BusyUnits) gets no ActionIntent until its swing has landed or the push is over. Without a target it walks back home.
+    /// covers the target, for a shot in range with its line blocked on toward the target; when the way there leads round something, a
+    /// basic attack that needn't be used beside its target sends it to the nearest place that covers it instead (Stands); a swinging or
+    /// pushed enemy (BusyUnits) gets no ActionIntent until its swing has landed or the push is over. Without a target it walks back home.
     /// Every enemy's EnemyTarget is set to its target, or Entity.Null without one, every tick. Enemies are processed
     /// per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
@@ -42,6 +43,13 @@ namespace Pit.Sim.AI
         private SkillUsability _usability;
         private BusyUnits _busy;
         private ChaseMemory _memory;
+        private Stands _stands;
+
+        /// <summary>Read-only diagnostics: what the latest update's searches for a stand cost. Never used for work.</summary>
+        public readonly StandSearchCounts LastStandSearches => _stands.Counts;
+
+        /// <summary>What the next tick's searches for a stand depend on besides components (Stands.QueueTicks); for the state's hash.</summary>
+        public readonly int StandQueueTicks => _stands.QueueTicks;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -50,6 +58,7 @@ namespace Pit.Sim.AI
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, HomePosition, SkillCooldown, LocationId>()
                 .WithAll<LastAttacker>()
                 .WithAllRW<EnemyTarget, ChasedTarget>()
+                .WithAllRW<ChosenStand>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
@@ -57,6 +66,7 @@ namespace Pit.Sim.AI
             _usability = new SkillUsability(ref state);
             _busy = new BusyUnits(ref state);
             _memory = new ChaseMemory(ref state);
+            _stands = new Stands(ref state);
             state.RequireForUpdate(_enemies);
             state.RequireForUpdate<DecisionRules>();
             state.RequireForUpdate<CombatRules>();
@@ -65,6 +75,12 @@ namespace Pit.Sim.AI
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<PhysicsWorldSingleton>();
+        }
+
+        [BurstCompile]
+        public void OnDestroy(ref SystemState state)
+        {
+            _stands.Dispose();
         }
 
         [BurstCompile]
@@ -78,6 +94,7 @@ namespace Pit.Sim.AI
             var movement = SystemAPI.GetSingleton<MovementRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             _memory.Update(ref state, rules, movement, tick);
+            _stands.Update(ref state, rules, movement, tick, rules.StandCellsPerTick);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -107,22 +124,26 @@ namespace Pit.Sim.AI
                 Busy = _busy,
                 Targets = SystemAPI.GetComponentLookup<EnemyTarget>(),
                 Memory = _memory,
+                Stands = _stands,
                 Sensed = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
+            context.Stands.EnsureFits(content, registry, locations);
             var comparer = new PersistentIdComparer(persistentIds);
             for (int index = 0; index < registry.Count; index++)
             {
                 var location = locations[registry.GetLocation(index)];
-                _enemies.SetSharedComponentFilter(new LocationId { Index = location.Index });
+                var filter = new LocationId { Index = location.Index };
+                _enemies.SetSharedComponentFilter(filter);
                 if (_enemies.IsEmpty)
                 {
                     continue;
                 }
 
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
+                context.Stands.BeginLocation(filter);
                 var enemies = _enemies.ToEntityArray(Allocator.Temp);
                 enemies.Sort(comparer);
                 for (int i = 0; i < enemies.Length; i++)
@@ -136,6 +157,8 @@ namespace Pit.Sim.AI
             }
 
             _enemies.ResetFilter();
+            // The copy's search memory may have grown, and it counted on.
+            _stands = context.Stands;
             context.Sensed.Dispose();
         }
 
@@ -149,6 +172,7 @@ namespace Pit.Sim.AI
             if (!hasTarget && !isRemembered)
             {
                 context.Memory.Forget(enemy);
+                context.Stands.Forget(enemy);
                 if (math.distance(body.Position, home) > context.Rules.ReturnHomeDistance)
                 {
                     context.Move(enemy, home, 0f);
@@ -176,17 +200,23 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.BasicAttackSkillId)];
-            var reach = context.ReachOf(enemy, ref basicAttack);
-            if (!canWalkTo || reach.Covers(body, targetBody, context.Line))
+            if (!canWalkTo)
             {
-                // In reach with no skill usable now, or a target it can't walk to that a skill reaches: hold position.
-                context.Memory.Forget(enemy);
+                // A skill reaches it from here, but none is usable now: it holds its position, and no ray is cast to know that.
                 context.MoveIntents.SetComponentEnabled(enemy, false);
+                context.Memory.Forget(enemy);
+                context.Stands.Forget(enemy);
                 return;
             }
 
-            context.Move(enemy, targetBody.Position, reach.StopDistanceTo(body, targetBody));
+            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.BasicAttackSkillId)];
+            if (context.Stands.WalkIntoReach(enemy, target, targetBody, context.ReachOf(enemy, ref basicAttack), map, context.Line, true))
+            {
+                // In reach with no skill usable now: it holds its position.
+                context.Memory.Forget(enemy);
+                return;
+            }
+
             if (hasTarget)
             {
                 context.Memory.Remember(enemy, target, body, targetBody.Position);
@@ -198,14 +228,16 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The enemy uses a skill. Only the basic attack's reach, the one it walks to, ends the chase. An own skill that reaches farther
-        /// doesn't: a remembered target is paid for, so one whose skills keep it standing there gives up in the end.
+        /// The enemy uses a skill. Only the basic attack's reach, the one it walks to, ends the chase and the way to a stand. An own
+        /// skill that reaches farther doesn't: a remembered target is paid for, so one whose skills keep it standing there gives up in
+        /// the end.
         /// </summary>
         private void KeepMemory(Entity enemy, Entity target, bool isRemembered, bool isBasicAttack, ref EnemyDecisionContext context)
         {
             if (isBasicAttack)
             {
                 context.Memory.Forget(enemy);
+                context.Stands.Forget(enemy);
             }
             else if (isRemembered)
             {
@@ -356,6 +388,8 @@ namespace Pit.Sim.AI
             public BusyUnits Busy;
             public ComponentLookup<EnemyTarget> Targets;
             public ChaseMemory Memory;
+            /// <summary>Where an enemy uses its basic attack from instead of going round something. The system takes it back at the end of its update.</summary>
+            public Stands Stands;
             /// <summary>Scratch list for sensor results, reused by every enemy.</summary>
             public NativeList<SensedUnit> Sensed;
 

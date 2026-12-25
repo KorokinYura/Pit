@@ -60,44 +60,6 @@ namespace Pit.Sim.Navigation
         }
 
         /// <summary>
-        /// Whether the straight line between two places on the map crosses a cell of deep water, their own cells included. It
-        /// walks the cells of the line and stops at the first one: no ray, about a read a cell.
-        /// </summary>
-        public bool IsDeepWaterBetween(float2 from, float2 to)
-        {
-            var start = from - _origin;
-            var way = to - from;
-            var cell = ToCell(from);
-            var end = ToCell(to);
-            var step = (int2)math.sign(way);
-            var cellLength = 1f / math.abs(way);
-            // The share of the line at which it enters the next column, and the next row.
-            var next = math.select(start - cell, cell + 1 - start, way > 0f) * cellLength;
-            while (!IsDeepWater(cell))
-            {
-                if (math.all(cell == end))
-                {
-                    return false;
-                }
-
-                // An axis that has arrived never steps on, so rounding can't lead past the end.
-                bool isColumnNext = cell.x != end.x && (cell.y == end.y || next.x < next.y);
-                if (isColumnNext)
-                {
-                    cell.x += step.x;
-                    next.x += cellLength.x;
-                }
-                else
-                {
-                    cell.y += step.y;
-                    next.y += cellLength.y;
-                }
-            }
-
-            return true;
-        }
-
-        /// <summary>
         /// The cell a path leads to from <paramref name="from"/> (<see cref="AreConnected"/>) whose center is the nearest to the
         /// place: rings of growing Chebyshev radius around the place's cell, until no farther ring can hold a nearer one; of
         /// equally near ones the first, row-major inside a ring. False when <paramref name="from"/> is blocked.

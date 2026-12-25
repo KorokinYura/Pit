@@ -238,6 +238,47 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("BlockedStepPercent"));
         }
 
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        public void CreateDecisionRules_MinStandRangeNotAboveZero_Throws(float range)
+        {
+            _authoring.MinStandRange = range;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("MinStandRange"));
+        }
+
+        [Test]
+        public void CreateDecisionRules_StandSearchCells_CopiedAndAboveZero()
+        {
+            _authoring.StandSearchCells = 7;
+            Assert.That(_authoring.CreateDecisionRules().StandSearchCells, Is.EqualTo(7));
+
+            _authoring.StandSearchCells = 0;
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("StandSearchCells"));
+        }
+
+        [Test]
+        public void CreateDecisionRules_StandCellsPerTick_CopiedAndAboveZero()
+        {
+            _authoring.StandCellsPerTick = 7;
+            Assert.That(_authoring.CreateDecisionRules().StandCellsPerTick, Is.EqualTo(7));
+
+            _authoring.StandCellsPerTick = 0;
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("StandCellsPerTick"));
+        }
+
+        /// <summary>
+        /// The melee skills reach half a tile, the resurrection scroll, the shortest of the ones used from a distance, 2 tiles.
+        /// </summary>
+        [Test]
+        public void ShippedConfig_MinStandRange_BetweenMeleeAndTheScroll()
+        {
+            using var subscene = new SimulationSubscene();
+
+            Assert.That(subscene.Find<SimConfigAuthoring>().CreateDecisionRules().MinStandRange, Is.EqualTo(1.5f));
+        }
+
         /// <summary>
         /// The shipped config, as the game bakes it: the search distance starts at 12 (Yura) and goes down to 5, the bandit
         /// archer's range (Yura), and an enemy that nobody hits for 5 seconds goes home (Yura).

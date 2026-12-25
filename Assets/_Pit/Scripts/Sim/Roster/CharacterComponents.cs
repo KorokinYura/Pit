@@ -138,15 +138,6 @@ namespace Pit.Sim.Roster
         /// one named be too close in the next, the words name that (ManualOrders).
         /// </summary>
         public bool IsWayBlocked;
-        /// <summary>
-        /// The walk for the waiting use goes to <see cref="UseStand"/>: its place is on deep water, or across it. Chosen once, as
-        /// the walk starts.
-        /// </summary>
-        public bool HasUseStand;
-        /// <summary>World position to use the waiting skill from, the center of a cell; read only with <see cref="HasUseStand"/>.</summary>
-        public float2 UseStand;
-        /// <summary>How many ticks in a row the character has stood still covering <see cref="UseStand"/>, short of its center.</summary>
-        public int StandStillTicks;
 
         public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
 

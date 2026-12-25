@@ -60,6 +60,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetComponentData<EnemyTarget>(enemy).Value, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<LastAttacker>(enemy).Unit, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<ChasedTarget>(enemy).Unit, Is.EqualTo(Entity.Null));
+                Assert.That(entities.GetComponentData<ChosenStand>(enemy), Is.EqualTo(new ChosenStand()));
                 AssertUnitValues(entities, enemy, position, position, TeamKind.Enemies, rat.BodyRadius, collider, rat.Stats.MaxHp);
             }
             finally
@@ -90,6 +91,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
                 Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
+                Assert.That(entities.GetComponentData<ChosenStand>(character), Is.EqualTo(new ChosenStand()));
                 Assert.That(entities.GetComponentData<DroppedTarget>(character).Entries.Length, Is.EqualTo(0));
                 AssertUnitValues(entities, character, position, home, TeamKind.Players, 0.4f, collider, 55);
             }
@@ -157,7 +159,7 @@ namespace Pit.Tests.Units
                 typeof(PhysicsDamping), typeof(PhysicsGravityFactor), typeof(PhysicsWorldIndex), typeof(Team), typeof(BodyRadius),
                 typeof(HomePosition), typeof(Health), typeof(LastDamagedBy), typeof(Dead), typeof(MoveIntent), typeof(PathState),
                 typeof(PathWaypoint), typeof(ActionIntent), typeof(ActiveEffect), typeof(LastSkillResult), typeof(Swing), typeof(Stunned),
-                typeof(Push), typeof(ChasedTarget),
+                typeof(Push), typeof(ChasedTarget), typeof(ChosenStand),
             };
         }
 

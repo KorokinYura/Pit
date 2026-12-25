@@ -172,6 +172,20 @@ namespace Pit.Tests.Support
             return World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
         }
 
+        /// <summary>What the characters' searches for a stand cost in the latest tick (Stands).</summary>
+        public StandSearchCounts CharacterStandSearches()
+        {
+            var handle = World.Unmanaged.GetExistingUnmanagedSystem<CharacterDecisionSystem>();
+            return World.Unmanaged.GetUnsafeSystemRef<CharacterDecisionSystem>(handle).LastStandSearches;
+        }
+
+        /// <summary>What the enemies' did.</summary>
+        public StandSearchCounts EnemyStandSearches()
+        {
+            var handle = World.Unmanaged.GetExistingUnmanagedSystem<EnemyDecisionSystem>();
+            return World.Unmanaged.GetUnsafeSystemRef<EnemyDecisionSystem>(handle).LastStandSearches;
+        }
+
         /// <summary>Replaces a singleton's value, e.g. other economy rules before the first tick.</summary>
         public void SetSingleton<T>(T value) where T : unmanaged, IComponentData
         {

@@ -5,6 +5,7 @@ using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Loot;
 using Pit.Sim.Movement;
+using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -30,8 +31,6 @@ namespace Pit.Sim.AI
         public int LocationIndex;
         public uint Tick;
         public float ReachDistance;
-        /// <summary>MovementRules.RepathIntervalTicks: ManualOrders counts by it how long a walk stands still.</summary>
-        public int RepathIntervalTicks;
         /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search a target is dropped (AutobattleTargets, RaiseTargets).</summary>
         public float RetargetDistance;
         public float LootSafeRadius;
@@ -80,6 +79,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<DroppedTarget> DroppedTargets;
         /// <summary>Whom a character goes round something after.</summary>
         public ChaseMemory Memory;
+        /// <summary>Where a character uses its skill from instead of going round something. The system takes it back at the end of its update.</summary>
+        public Stands Stands;
         public ComponentLookup<MoveIntent> MoveIntents;
         public ComponentLookup<ActionIntent> ActionIntents;
         /// <summary>A swing itself, for who reads what it lands (RaiseTargets); whether a unit may start something is Busy's answer.</summary>
@@ -262,7 +263,7 @@ namespace Pit.Sim.AI
             ManualOrders[character] = order;
         }
 
-        /// <summary>Ends the waiting hand use; the move or attack order goes on.</summary>
+        /// <summary>Ends the waiting hand use, and with it the stand it was walked to; the move or attack order goes on.</summary>
         public void ClearUse(Entity character)
         {
             var order = ManualOrders[character];
@@ -271,10 +272,8 @@ namespace Pit.Sim.AI
             order.UseAim = default;
             order.UseWalk = default;
             order.IsWayBlocked = false;
-            order.HasUseStand = false;
-            order.UseStand = default;
-            order.StandStillTicks = 0;
             ManualOrders[character] = order;
+            Stands.Forget(character);
         }
 
         public void RefuseUse(Entity character, in FixedString128Bytes reason)
@@ -296,11 +295,11 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Basic attack when its reach covers the target and it is usable, hold when it covers it and is not usable, otherwise
-        /// Approach, whose answer it gives: whether the reach covers the target.
+        /// WalkIntoReach, whose answer it gives: whether the reach covers the target.
         /// </summary>
-        public bool Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
+        public bool Engage(Entity character, Entity target, ref SkillBlob basicAttack, in NavGridView map, bool mayWalk)
         {
-            bool isCovered = Approach(character, target, ReachOf(character, ref basicAttack, 1), mayWalk);
+            bool isCovered = WalkIntoReach(character, target, Body(target), ReachOf(character, ref basicAttack, 1), map, mayWalk);
             if (isCovered && CanUse(character, ref basicAttack, default))
             {
                 Act(character, basicAttack.Id, target);
@@ -309,30 +308,10 @@ namespace Pit.Sim.AI
             return isCovered;
         }
 
-        /// <summary>
-        /// Stands when the reach covers the target, and then answers true; otherwise walks into range, and for a shot in range
-        /// with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false
-        /// (IsWalkHeld). The caller rules out SkillReach.IsTooClose first: a target nearer than the minimum is not covered, so
-        /// the character would walk nearer still.
-        /// </summary>
-        public bool Approach(Entity character, Entity target, in SkillReach reach, bool mayWalk)
+        /// <summary>Stands.WalkIntoReach along this context's lines. It may not walk while IsWalkHeld.</summary>
+        public bool WalkIntoReach(Entity character, Entity target, in UnitBody targetBody, in SkillReach reach, in NavGridView map, bool mayWalk)
         {
-            return Approach(character, Body(target), reach, mayWalk);
-        }
-
-        /// <summary>The same toward a target that may be no unit: a dead member's body is a point (FallenReach.TryFindPlace, radius 0).</summary>
-        public bool Approach(Entity character, in UnitBody targetBody, in SkillReach reach, bool mayWalk)
-        {
-            var body = Body(character);
-            bool isCovered = reach.Covers(body, targetBody, Line);
-            if (isCovered || !mayWalk)
-            {
-                MoveIntents.SetComponentEnabled(character, false);
-                return isCovered;
-            }
-
-            Move(character, targetBody.Position, reach.StopDistanceTo(body, targetBody));
-            return false;
+            return Stands.WalkIntoReach(character, target, targetBody, reach, map, Line, mayWalk);
         }
 
         /// <summary>

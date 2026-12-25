@@ -642,11 +642,15 @@ namespace Pit.Tests.AI
             return EdgeDistance(sim, character, rat) <= SlashRange;
         }
 
-        /// <summary>It walks to where the unit was when it decided.</summary>
+        /// <summary>It walks to where the unit was when it decided, or to the stand it holds for it (ChosenStand).</summary>
         private bool IsAfter(SimTestWorld sim, Entity character, Entity unit)
         {
+            var stand = sim.EntityManager.GetComponentData<ChosenStand>(character);
+            var place = stand.Answer == StandAnswer.Stand && stand.Target == unit
+                ? stand.Place
+                : sim.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy;
             return sim.EntityManager.IsComponentEnabled<MoveIntent>(character)
-                && math.distance(MoveTarget(sim, character), sim.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy) < Step + 0.01f;
+                && math.distance(MoveTarget(sim, character), place) < Step + 0.01f;
         }
 
         private bool HasPathFailed(SimTestWorld sim, Entity character)

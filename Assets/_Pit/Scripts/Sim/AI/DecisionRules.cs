@@ -24,6 +24,21 @@ namespace Pit.Sim.AI
         /// and the chase of one blocked for good still ends.
         /// </summary>
         public int BlockedStepPercent;
+        /// <summary>
+        /// A skill that reaches less than this (edge distance) has to be used beside its target, so its user goes round to it; one that
+        /// reaches as far is used from the nearest place that covers the target (Stands). Above the melee ranges.
+        /// </summary>
+        public float MinStandRange;
+        /// <summary>
+        /// What one search for such a place may cost while a way to the target exists: the cells it closes and its rays together. With no
+        /// way at all it is MovementRules.MaxSearchNodes.
+        /// </summary>
+        public int StandSearchCells;
+        /// <summary>
+        /// What all these searches of one tick may cost together, counted the same way, for each decision system; the one that passes it is still
+        /// finished. A skill used by hand never waits for it.
+        /// </summary>
+        public int StandCellsPerTick;
         /// <summary>A new character's SearchRadius (edge distance).</summary>
         public float DefaultSearchRadius;
         /// <summary>

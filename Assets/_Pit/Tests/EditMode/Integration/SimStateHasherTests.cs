@@ -119,6 +119,39 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new ChasedTarget { Unit = hero, WalkLeft = 3.5f, RememberedTick = 7 }));
         }
 
+        [Test]
+        public void ChosenStand_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "field");
+            var stand = new ChosenStand();
+
+            AssertStandChangesHash("target", (ref ChosenStand chosen) => chosen.Target = hero);
+            AssertStandChangesHash("target's place", (ref ChosenStand chosen) => chosen.TargetPosition = new float2(1f, 2f));
+            AssertStandChangesHash("when it was seen there", (ref ChosenStand chosen) => chosen.SeenTick = 3);
+            AssertStandChangesHash("range", (ref ChosenStand chosen) => chosen.Reach = new SkillReach(6f, 0f, false, false));
+            AssertStandChangesHash("minimum range", (ref ChosenStand chosen) => chosen.Reach = new SkillReach(6f, 2f, false, false));
+            AssertStandChangesHash("line", (ref ChosenStand chosen) => chosen.Reach = new SkillReach(6f, 2f, true, false));
+            AssertStandChangesHash("body-wide line", (ref ChosenStand chosen) => chosen.Reach = new SkillReach(6f, 2f, true, true));
+            AssertStandChangesHash("answer", (ref ChosenStand chosen) => chosen.Answer = StandAnswer.Stand);
+            AssertStandChangesHash("place", (ref ChosenStand chosen) => chosen.Place = new float2(3f, 4f));
+            AssertStandChangesHash("next look", (ref ChosenStand chosen) => chosen.AskAgainTick = 7);
+            AssertStandChangesHash("wait", (ref ChosenStand chosen) => chosen.WaitTicks = 5);
+            AssertStandChangesHash("turned", (ref ChosenStand chosen) => chosen.Turns = 1);
+            AssertStandChangesHash("stepped", (ref ChosenStand chosen) => chosen.Steps = 1);
+            AssertStandChangesHash("has a failed place", (ref ChosenStand chosen) => chosen.HasFailedPlace = true);
+            AssertStandChangesHash("failed place", (ref ChosenStand chosen) => chosen.FailedPlace = new float2(5f, 6f));
+
+            void AssertStandChangesHash(string name, StandEdit edit)
+            {
+                edit(ref stand);
+                AssertChangesHash(sim, name, () => sim.EntityManager.SetComponentData(hero, stand));
+            }
+        }
+
+        private delegate void StandEdit(ref ChosenStand stand);
+
         /// <summary>What the interface's commands touch: a group's order and location, control, the basic attack setting, the skill bar and the manual order.</summary>
         [Test]
         public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()
@@ -151,9 +184,6 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
             AssertChangesHash(sim, "waiting use's walk", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseWalk = UseWalk.Walking));
             AssertChangesHash(sim, "waiting use's blocked way", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsWayBlocked = true));
-            AssertChangesHash(sim, "waiting use has a stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.HasUseStand = true));
-            AssertChangesHash(sim, "waiting use's stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseStand = new float2(1f, 2f)));
-            AssertChangesHash(sim, "ticks stood still at the stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.StandStillTicks = 1));
         }
 
         /// <summary>

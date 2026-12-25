@@ -56,9 +56,16 @@ namespace Pit.Sim.AI
         private SkillHits _hits;
         private BusyUnits _busy;
         private ChaseMemory _memory;
+        private Stands _stands;
         private AutobattleTargets _targets;
         private LoopedSkills _loopedSkills;
         private ManualOrders _manualOrders;
+
+        /// <summary>Read-only diagnostics: what the latest update's searches for a stand cost. Never used for work.</summary>
+        public readonly StandSearchCounts LastStandSearches => _stands.Counts;
+
+        /// <summary>What the next tick's searches for a stand depend on besides components (Stands.QueueTicks); for the state's hash.</summary>
+        public readonly int StandQueueTicks => _stands.QueueTicks;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -68,7 +75,7 @@ namespace Pit.Sim.AI
                 .WithAll<SearchRadius, BasicAttackUse>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
-                .WithAllRW<ChasedTarget>()
+                .WithAllRW<ChasedTarget, ChosenStand>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
@@ -85,6 +92,7 @@ namespace Pit.Sim.AI
             _hits = new SkillHits(ref state);
             _busy = new BusyUnits(ref state);
             _memory = new ChaseMemory(ref state);
+            _stands = new Stands(ref state);
             _targets = new AutobattleTargets();
             _loopedSkills = new LoopedSkills();
             _manualOrders = new ManualOrders();
@@ -101,6 +109,12 @@ namespace Pit.Sim.AI
         }
 
         [BurstCompile]
+        public void OnDestroy(ref SystemState state)
+        {
+            _stands.Dispose();
+        }
+
+        [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             // Main-thread reads of bodies and of the previous tick's physics world.
@@ -113,6 +127,7 @@ namespace Pit.Sim.AI
             var movement = SystemAPI.GetSingleton<MovementRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             _memory.Update(ref state, rules, movement, tick);
+            _stands.Update(ref state, rules, movement, tick, rules.StandCellsPerTick);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -134,7 +149,6 @@ namespace Pit.Sim.AI
                 Rules = rules,
                 Tick = tick,
                 ReachDistance = movement.WaypointReachDistance,
-                RepathIntervalTicks = movement.RepathIntervalTicks,
                 RetargetDistance = movement.RetargetDistance,
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
@@ -173,6 +187,7 @@ namespace Pit.Sim.AI
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
                 Memory = _memory,
+                Stands = _stands,
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
@@ -189,6 +204,7 @@ namespace Pit.Sim.AI
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
+            context.Stands.EnsureFits(context.Content, registry, locations);
             var comparer = new PersistentIdComparer(persistentIds);
             for (int index = 0; index < registry.Count; index++)
             {
@@ -210,6 +226,7 @@ namespace Pit.Sim.AI
                 characters.Sort(comparer);
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
                 context.LocationIndex = location.Index;
+                context.Stands.BeginLocation(filter);
                 context.HasBodies = !_bodies.IsEmpty;
                 context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living, context.Rejoining);
                 for (int i = 0; i < characters.Length; i++)
@@ -243,6 +260,8 @@ namespace Pit.Sim.AI
             _enemies.ResetFilter();
             _bodies.ResetFilter();
             _groundItems.ResetFilter();
+            // The copy's search memory may have grown, and it counted on.
+            _stands = context.Stands;
             context.Candidates.Dispose();
             context.HitTargets.Dispose();
             context.Leaders.Dispose();
@@ -278,6 +297,7 @@ namespace Pit.Sim.AI
             if (leftOrder.Kind != ManualOrderKind.None || leftOrder.HasUse)
             {
                 context.ManualOrders[character] = new ManualOrder();
+                context.Stands.Forget(character);
             }
 
             var group = context.GroupMembers[character].Group;
@@ -311,32 +331,39 @@ namespace Pit.Sim.AI
                     context.Memory.Spend(character);
                 }
 
+                if (target != Entity.Null)
+                {
+                    context.Stands.ForgetWhenCovered(character, target, context.Body(target), context.Line);
+                }
+
                 return;
             }
 
             // The two walks elsewhere leave the memory as it is: the character follows nobody meanwhile.
-            if (context.HasBodies && !context.IsEnemyNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var place, out float stopDistance))
+            if (context.HasBodies && !context.IsEnemyNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var member, out var lying, out var raiseReach))
             {
-                context.Move(character, place, stopDistance);
+                context.WalkIntoReach(character, member, lying, raiseReach, map, true);
                 return;
             }
 
             if (TryFindLoot(character, map, items, ref context, out var loot))
             {
+                context.Stands.Forget(character);
                 context.Move(character, context.Transforms[loot].Position.xy, 0f);
                 return;
             }
 
             if (target == Entity.Null)
             {
+                context.Stands.Forget(character);
                 KeepToLeader(character, leader, ref context);
                 return;
             }
 
             bool mayWalk = !context.IsWalkHeld(character);
             bool isCovered = isHoldingBack
-                ? context.Approach(character, target, attackReach, mayWalk)
-                : context.Engage(character, target, ref basicAttack, mayWalk);
+                ? context.WalkIntoReach(character, target, context.Body(target), attackReach, map, mayWalk)
+                : context.Engage(character, target, ref basicAttack, map, mayWalk);
             if (isCovered)
             {
                 // It stands within the reach it fights at: the way round is over.

@@ -20,10 +20,10 @@ namespace Pit.Sim.AI
     /// for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
     /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="TooClose"/>,
-    /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/>, <see cref="NoClearWay"/> and <see cref="NoWayThere"/> from here too:
-    /// all but the first and the last, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses once the target is
-    /// settled and SkillUsability never returns. A use that names nothing for a skill that needs it is refused at the click
-    /// alone (IsUnaimed), so none ever waits.
+    /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/>, <see cref="NoClearWay"/>, <see cref="NoWayThere"/> and
+    /// <see cref="NoRoomThere"/> from here too: all but the first and the last two, as ShotLine.NotClear, for what
+    /// SkillHits.CollectStartTargets refuses once the target is settled and SkillUsability never returns. A use that names
+    /// nothing for a skill that needs it is refused at the click alone (IsUnaimed), so none ever waits.
     /// </summary>
     public struct HandUseRefusal
     {
@@ -56,6 +56,12 @@ namespace Pit.Sim.AI
 
         /// <summary>The one the player named is out of reach, and no path leads there (ManualOrders).</summary>
         public const string NoWayThere = "No way there.";
+
+        /// <summary>
+        /// No path leads to the target, and the only places to use the skill from stay taken by others, however long the character has
+        /// waited beside them (Stands.HasWaitedForRoom).
+        /// </summary>
+        public const string NoRoomThere = "No room there.";
 
         /// <summary>
         /// A charge at the one the player named finds no way its user's body fits through, and walking clears none: no path, the

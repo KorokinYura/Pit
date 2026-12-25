@@ -34,10 +34,13 @@ namespace Pit.Tests.Performance
         private const int LegTicks = 30;
         /// <summary>Edge to edge, one a player can set: the targets are nearer, the zones round about are not.</summary>
         private const float SearchDistance = 6f;
+        /// <summary>With bows for the groups by the pond, whose targets stand out of a bow's range.</summary>
+        private const float ArchersSearchDistance = 12f;
         /// <summary>How near its leader's place a member walks to that keeps to it.</summary>
         private const float ToLeaderDistance = 0.6f;
         private const int SturdyHp = 1_000_000;
         private const int ModeCount = 3;
+        private const int GroupsByThePond = 2;
         private const string FieldKey = "field";
         private const string Prey = "rat";
         private readonly int2[] _starts =
@@ -46,7 +49,8 @@ namespace Pit.Tests.Performance
             new int2(189, 173), new int2(189, 174), new int2(189, 175), new int2(189, 176), new int2(188, 173), new int2(188, 174), new int2(188, 175), new int2(188, 176),
         };
         /// <summary>Where each target stands, and the other end of its walk.</summary>
-        private readonly (int2 Place, int2 WalkEnd)[] _targetPlaces =
+        private readonly (int2 Place, int2 WalkEnd)[] _targetPlaces;
+        private readonly (int2 Place, int2 WalkEnd)[] _placesForMelee =
         {
             (new int2(6, 56), new int2(4, 62)), (new int2(7, 55), new int2(5, 62)), (new int2(191, 174), new int2(191, 181)), (new int2(191, 176), new int2(191, 183)),
         };
@@ -71,8 +75,10 @@ namespace Pit.Tests.Performance
         private int _round;
 
         /// <param name="members">Those of the first group, then of the second and so on; the first of each leads it.</param>
-        public GroupsRoundObstacles(SimTestWorld sim, Entity[] groups, Entity[] members, bool areTargetsWalking)
+        /// <param name="haveBows">The targets across the pond begin at the far end of their walk, since the members would shoot at once.</param>
+        public GroupsRoundObstacles(SimTestWorld sim, Entity[] groups, Entity[] members, bool areTargetsWalking, bool haveBows)
         {
+            _targetPlaces = _placesForMelee.Select((target, i) => haveBows && i < GroupsByThePond ? (target.WalkEnd, target.Place) : target).ToArray();
             _sim = sim;
             _groups = groups;
             _members = members;
@@ -81,9 +87,10 @@ namespace Pit.Tests.Performance
             var location = sim.EntityManager.GetComponentData<Location>(sim.GetLocation(FieldKey));
             var grid = new NavGridView(sim.GetSingleton<ContentDatabase>().Blob, location.ContentIndex, location.Origin);
             Assert.That(_starts.Concat(_targetPlaces.SelectMany(target => new[] { target.Place, target.WalkEnd })).Append(_hidden).Where(cell => !grid.IsWalkable(cell)), Is.Empty, "precondition: everyone stands on walkable cells");
-            foreach (var member in members)
+            for (int i = 0; i < members.Length; i++)
             {
-                sim.EntityManager.SetComponentData(member, new SearchRadius { Value = SearchDistance });
+                bool seesFar = haveBows && i / MembersPerGroup < GroupsByThePond;
+                sim.EntityManager.SetComponentData(members[i], new SearchRadius { Value = seesFar ? ArchersSearchDistance : SearchDistance });
             }
 
             _targets = _targetPlaces.Select(_ => sim.SpawnEnemy(Prey, FieldKey, Middle(_hidden))).ToArray();

@@ -1,3 +1,4 @@
+using System;
 using Pit.Sim.Physics;
 using Unity.Mathematics;
 
@@ -7,7 +8,7 @@ namespace Pit.Sim.Combat
     /// How far a user's skill reaches and whether it needs a clear line there (CombatRules.ReachOf makes it): the one range
     /// check of the skills used on an enemy, an ally or at a point, shared by the AI, a use by hand, the swing start and the impact.
     /// </summary>
-    public readonly struct SkillReach
+    public readonly struct SkillReach : IEquatable<SkillReach>
     {
         /// <summary>The farthest edge distance to the target.</summary>
         public readonly float Range;
@@ -25,6 +26,11 @@ namespace Pit.Sim.Combat
             MinRange = minRange;
             NeedsLine = needsLine;
             IsBodyWide = isBodyWide;
+        }
+
+        public bool Equals(SkillReach other)
+        {
+            return Range == other.Range && MinRange == other.MinRange && NeedsLine == other.NeedsLine && IsBodyWide == other.IsBodyWide;
         }
 
         /// <summary>The same range counted from the user's center, as it is for a skill used at a point.</summary>
