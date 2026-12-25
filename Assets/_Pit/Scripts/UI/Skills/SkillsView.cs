@@ -92,7 +92,7 @@ namespace Pit.UI.Skills
             NothingToLearn.color = config.DisabledTextColor;
             foreach (var grid in new[] { ActiveGrid, PassiveGrid })
             {
-                grid.Attach(config, assets, looks, tooltip, skillTooltip, _categories, _needsText);
+                grid.Attach(config, assets, looks, tooltip, skillTooltip, _categories);
                 grid.DragStarted = (skill, slot) => DragStarted?.Invoke(skill, slot);
                 grid.DragMoved = point => DragMoved?.Invoke(point);
                 grid.DragEnded = over => DragEnded?.Invoke(over);

@@ -19,7 +19,7 @@ namespace Pit.UI.Common
             Warning = tag.Of(config.WarningColor);
         }
 
-        /// <summary>"Level 2", "Next level:" and "Maximum level".</summary>
+        /// <summary>"Level 2".</summary>
         public string Level { get; }
 
         public string Description { get; }

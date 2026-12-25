@@ -407,9 +407,9 @@ namespace Pit.Tests.UI
             Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 1\n").And.Contain("\nMax health +10%\n"), "a skill to learn");
         }
 
-        /// <summary>A known skill's tooltip on its tab: its level, the description, this level's values, then the next level's values and needs.</summary>
+        /// <summary>A known skill's tooltip on its tab: its level, the description and that level's values, no other level's (Yura, 2026-12-25).</summary>
         [Test]
-        public void KnownSkill_Tooltip_LevelValuesThenNextLevelAndNeeds()
+        public void KnownSkill_Tooltip_ItsLevelAlone()
         {
             UseLevelledContent();
             Sim.Gold = 100;
@@ -418,12 +418,11 @@ namespace Pit.Tests.UI
             string description = _stage.Panel.Assets.SkillDescription(new ContentId("battle_cry"));
 
             _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 1\n{description}\nPhysical attack +20% for 10 s\nRadius 6\nCooldown 15 s"
-                + "\nNext level:\nPhysical attack +25%\nCooldown 12 s\nNeeds: character level 2, 100 gold"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 1\n{description}\nPhysical attack +20% for 10 s\nRadius 6\nCooldown 15 s"));
 
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 3);
             _stage.Refresh();
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 3\n").And.EndWith("Physical attack +30% for 10 s\nRadius 6\nCooldown 10 s\nMaximum level"), "redrawn under the pointer");
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 3\n{description}\nPhysical attack +30% for 10 s\nRadius 6\nCooldown 10 s"), "redrawn under the pointer");
         }
 
         /// <summary>An icon shows its skill's level in the corner, where an item shows its +N; a skill of one level shows none.</summary>

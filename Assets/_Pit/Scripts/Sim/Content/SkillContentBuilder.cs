@@ -358,9 +358,9 @@ namespace Pit.Sim.Content
         /// <summary>
         /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): the range in whole
         /// tenths, as the tooltip writes it (a passive and a Self skill show none), a damage percent, the heal, the mana restore,
-        /// the revive percent, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
-        /// "Next level:" always lists something. The mana cost doesn't count (M4): a raise that only costs more or less gives
-        /// nothing; a toggle's drain is a cost too.
+        /// the revive percent, the effect's strength, the cooldown or a passive modifier's flat or percent part, so
+        /// nobody pays for nothing. The mana cost doesn't count (M4): a raise that only costs more or less gives nothing; a toggle's
+        /// drain is a cost too.
         /// </summary>
         private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
         {

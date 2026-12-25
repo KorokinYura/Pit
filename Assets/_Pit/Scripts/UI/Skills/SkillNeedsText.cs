@@ -28,14 +28,9 @@ namespace Pit.UI.Skills
             _warning = default(ColorTag).Of(config.WarningColor);
         }
 
-        /// <summary>Empty for a row that takes nothing to learn or raise (a skill at its maximum level).</summary>
+        /// <summary>For a row of the Learn tab, which always takes something: "Needs: character level 9, 800 gold, Rare spellbook".</summary>
         public string Of(in SkillRow row)
         {
-            if (!row.IsLearnable && !row.IsRaisable)
-            {
-                return string.Empty;
-            }
-
             _text.Clear();
             _text.Append("Needs: ");
             Open(row.HasLevel);

@@ -107,7 +107,7 @@ namespace Pit.Tests.UI
         /// <summary>
         /// A shot says so in its own words, and its range is the character's where the tooltip knows one: the skill's own and
         /// the character's ShotRange (in tenths of a tile), as the simulation adds them (CombatRules.ReachOf). A blow's range
-        /// has no such bonus, and the next level's lines say neither, as its level changes neither.
+        /// has no such bonus.
         /// </summary>
         [Test]
         public void Shot_Tooltip_RangeWithBonus()
@@ -119,7 +119,6 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(aimed, 1, shotRange: 10), Lob, "Damage 400% of physical attack", "Range 7", Aimed, "Costs 10 mana", "Cooldown 8 s");
             AssertLines(_facts.Skill(aimed, 2, lacksMana: true, shotRange: 15), Lob, "Damage 440% of physical attack", "Range 7.5", Aimed, $"{warning}Costs 10 mana</color>", "Cooldown 8 s");
             Assert.That(_facts.Skill(aimed, 9, shotRange: 10), Is.EqualTo(_facts.Skill(aimed, 2, shotRange: 10)), "cut to the maximum");
-            AssertLines(_facts.NextLevel(aimed, 1), "Next level:", "Damage 440% of physical attack");
 
             Assert.That(_facts.Skill(Id("whirlwind"), 1, shotRange: 10), Is.SameAs(_facts.Skill(Id("whirlwind"))), "a blow reaches as far");
             Assert.That(_facts.Skill(Id("nothing"), 1, shotRange: 10), Is.Empty);
@@ -139,8 +138,7 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// An area skill says whom it hits, how far and, with a cap, how many, and that it is aimed when it goes to a place: not one
-        /// around its user (nor one whose area is an upgrade's, <see cref="UpgradedSkill_ShowsWorkingUpgrades"/>); the
-        /// next level's lines don't, as no level changes them.
+        /// around its user (nor one whose area is an upgrade's, <see cref="UpgradedSkill_ShowsWorkingUpgrades"/>).
         /// </summary>
         [Test]
         public void Area_Tooltip()
@@ -150,7 +148,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id(AreaContent.Sweep)), "Hits every enemy in front", "Damage 100% of physical attack", "Range 2, 90 degrees wide", Aimed, "Cooldown 1 s");
             AssertLines(_facts.Skill(Id("great_spin")), "Hits every enemy around", "Up to 5 targets", "Damage 80% of physical attack", "Radius 1.5", "Cooldown 8 s");
             AssertLines(_facts.Skill(Id("great_blast")), "Hits every enemy within 1.5 of the target", "Up to 5 targets", "Damage 80% of physical attack", "Range 3", Aimed, "Cooldown 8 s");
-            AssertLines(_facts.NextLevel(Id("great_spin"), 1), "Next level:", "Damage 95% of physical attack");
+            AssertLines(_facts.Skill(Id("great_spin"), 2), "Hits every enemy around", "Up to 5 targets", "Damage 95% of physical attack", "Radius 1.5", "Cooldown 8 s");
         }
 
         /// <summary>Several hits stand before what each deals, on every level's line (Plan 06 M6).</summary>
@@ -158,7 +156,7 @@ namespace Pit.Tests.UI
         public void Hits_Tooltip()
         {
             AssertLines(_facts.Skill(Id("twin_strike")), "2 hits, each 100% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
-            AssertLines(_facts.NextLevel(Id("twin_strike"), 1), "Next level:", "2 hits, each 120% of physical attack");
+            AssertLines(_facts.Skill(Id("twin_strike"), 2), "2 hits, each 120% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
             AssertLines(_facts.Skill(Id("triple_spin")), "Hits every enemy around", "3 hits, each 100% of physical attack + 50% of magic attack (magic)", "Radius 1", "Cooldown 6 s");
             AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "30% of physical attack per second for 5 s", "Range 0.5", Aimed, "Cooldown 6 s");
         }
@@ -176,8 +174,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The upgraded skill's lines with what the character's working upgrades add, on every level and in the next level's
-        /// lines, beside the shot range and the missing mana.
+        /// The upgraded skill's lines with what the character's working upgrades add, on every level, beside the shot range
+        /// and the missing mana.
         /// </summary>
         [Test]
         public void UpgradedSkill_ShowsWorkingUpgrades()
@@ -190,14 +188,11 @@ namespace Pit.Tests.UI
 
             AssertLines(_facts.Skill(storm, bonus: twice), "Hits every enemy around", "2 hits, each 80% of physical attack", "Radius 1", "Costs 12 mana", "Cooldown 8 s");
             AssertLines(_facts.Skill(storm, 2, bonus: twice), "Hits every enemy around", "2 hits, each 95% of physical attack", "Radius 1", "Costs 12 mana", "Cooldown 8 s");
-            AssertLines(_facts.NextLevel(storm, 1, twice), "Next level:", "2 hits, each 95% of physical attack");
-            AssertLines(_facts.NextLevel(storm, 2, twice), "Maximum level");
             AssertLines(_facts.Skill(storm, lacksMana: true, bonus: twice), "Hits every enemy around", "2 hits, each 80% of physical attack", "Radius 1", $"{warning}Costs 12 mana</color>", "Cooldown 8 s");
             AssertLines(_facts.Skill(shot, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 6", Aimed, "Cooldown 8 s");
             AssertLines(_facts.Skill(shot, shotRange: 10, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 7", Aimed, "Cooldown 8 s");
             AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "4 hits, each 100% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
             Assert.That(_facts.Skill(Id("nothing"), bonus: twice), Is.Empty);
-            Assert.That(_facts.NextLevel(Id("nothing"), 1, twice), Is.Empty);
         }
 
         /// <summary>
@@ -282,12 +277,12 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("bandage")), "Restores 30 health", "Cooldown 3 s");
         }
 
-        /// <summary>A heal that grows with its user's magic attack says so (Plan 06 M7), with the other parts before it, and in the next level's line.</summary>
+        /// <summary>A heal that grows with its user's magic attack says so (Plan 06 M7), with the other parts before it, on every level.</summary>
         [Test]
         public void Skill_Heal_PercentOfMagicAttack()
         {
             AssertLines(_facts.Skill(Id("magic_heal"), 1), "Restores 150% of magic attack as health", "Range 5", Aimed, "Costs 15 mana", "Cooldown 3 s");
-            AssertLines(_facts.NextLevel(Id("magic_heal"), 1), "Next level:", "Restores 180% of magic attack as health");
+            AssertLines(_facts.Skill(Id("magic_heal"), 2), "Restores 180% of magic attack as health", "Range 5", Aimed, "Costs 15 mana", "Cooldown 3 s");
             AssertLines(_facts.Skill(Id("full_heal")), "Restores 10% of maximum health and 5 health and 150% of magic attack as health", "Cooldown 30 s");
         }
 
@@ -374,7 +369,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id(TauntContent.Taunted)), "Attacks only the taunter", "Damage dealt -50%");
             AssertLines(_facts.Effect(Id(TauntContent.Taunted), 120, 0), "Attacks only the taunter", "Damage dealt -60%");
             AssertLines(_facts.Skill(taunt), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50% for 6 s", "Radius 4", "Cooldown 15 s");
-            AssertLines(_facts.NextLevel(taunt, 1), "Next level:", "Cooldown 13 s");
+            AssertLines(_facts.Skill(taunt, 2), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50% for 6 s", "Radius 4", "Cooldown 13 s");
         }
 
         /// <summary>A stun (Plan 06 M8), sure on every hit; and the stat that shortens it, named by its line.</summary>
@@ -394,13 +389,13 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id("shot_charm_fx"), 130, 0), "Shot's magic part +78%");
         }
 
-        /// <summary>A knockback (Plan 06 M8), the same on every level, so a next level doesn't name it.</summary>
+        /// <summary>A knockback (Plan 06 M8), the same on every level.</summary>
         [Test]
         public void Push_Tooltip()
         {
             var wave = Id(PushContent.Wave);
             AssertLines(_facts.Skill(wave), "Hits every enemy around", "Pushes 2.5 away", "Radius 2", "Cooldown 12 s");
-            AssertLines(_facts.NextLevel(wave, 1), "Next level:", "Cooldown 10 s");
+            AssertLines(_facts.Skill(wave, 2), "Hits every enemy around", "Pushes 2.5 away", "Radius 2", "Cooldown 10 s");
             AssertLines(_facts.Skill(Id(PushContent.Shove)), "Damage 100% of physical attack", "Pushes 1 away", "Range 1", Aimed, "Cooldown 1 s");
         }
 
@@ -410,42 +405,36 @@ namespace Pit.Tests.UI
         {
             var charge = Id(ChargeContent.Charge);
             AssertLines(_facts.Skill(charge), "Rushes at the enemy", "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 2 to 6", Aimed, "Costs 10 mana", "Cooldown 12 s");
-            AssertLines(_facts.NextLevel(charge, 1), "Next level:", "Range 2 to 7");
+            AssertLines(_facts.Skill(charge, 2), "Rushes at the enemy", "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 2 to 7", Aimed, "Costs 10 mana", "Cooldown 12 s");
         }
 
-        /// <summary>A skill that raises a dead member (Plan 06 M7); a level's raise names its own percent alone.</summary>
+        /// <summary>A skill that raises a dead member (Plan 06 M7); each level names its own percent.</summary>
         [Test]
         public void Resurrection_Tooltip()
         {
             var resurrection = Id(ReviveContent.Resurrection);
             AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", Aimed, "Costs 40 mana", "Cooldown 60 s");
-            AssertLines(_facts.NextLevel(resurrection, 1), "Next level:", "Raises a dead member of the group with 45% of health and mana");
+            AssertLines(_facts.Skill(resurrection, 2), "Raises a dead member of the group with 45% of health and mana", "Range 5", Aimed, "Costs 40 mana", "Cooldown 60 s");
         }
 
         /// <summary>
-        /// A known skill's tooltip by its level (Plan 06 M3 Task 4): "Level 2", what that level gives (its effect at the
-        /// level's strength), and under "Next level:" only the next level's lines that differ from this level's (no effect
-        /// duration or chance, and a range or a cooldown only when it changes).
+        /// A skill by its level (Plan 06 M3 Task 4): "Level 2" and what that level gives (its effect at the level's strength).
         /// A skill of one level has no level lines; a level past the maximum reads as the maximum.
         /// </summary>
         [Test]
-        public void Skill_Tooltip_LevelAndNextLevel()
+        public void Skill_Tooltip_ByLevel()
         {
             AssertLines(_facts.SkillLevel(Id("whirlwind"), 2), "Level 2");
             AssertLines(_facts.Skill(Id("whirlwind"), 2), "Damage 175% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
-            AssertLines(_facts.NextLevel(Id("whirlwind"), 2), "Next level:", "Damage 200% of physical attack");
             AssertLines(_facts.Skill(Id("whirlwind"), 1), "Damage 150% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
             Assert.That(_facts.Skill(Id("whirlwind"), 1), Is.EqualTo(_facts.Skill(Id("whirlwind"))), "a skill not known: its level 1");
 
             AssertLines(_facts.Skill(Id("battle_cry"), 2), "Physical attack +30% for 10 s", "Radius 6", "Cooldown 15 s");
-            AssertLines(_facts.NextLevel(Id("battle_cry"), 1), "Next level:", "Physical attack +30%");
 
             Assert.That(_facts.SkillLevel(Id("pack_mule"), 1), Is.Empty, "one level");
-            Assert.That(_facts.NextLevel(Id("pack_mule"), 1), Is.Empty);
             Assert.That(_facts.Skill(Id("whirlwind"), 9), Is.EqualTo(_facts.Skill(Id("whirlwind"), 3)), "cut to the maximum");
             Assert.That(_facts.SkillLevel(Id("nothing"), 1), Is.Empty);
             Assert.That(_facts.Skill(Id("nothing"), 2), Is.Empty);
-            Assert.That(_facts.NextLevel(Id("nothing"), 1), Is.Empty);
         }
 
         /// <summary>A skill with a minimum range (Plan 06 M8) says from where to where it is used.</summary>
@@ -456,16 +445,14 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("lunge"), 2), "Damage 100% of physical attack", "Range 2 to 7.5", Aimed, "Cooldown 12 s");
         }
 
-        /// <summary>A level that reaches farther says so among the next level's lines, a shot with its user's ShotRange as in the skill's own.</summary>
+        /// <summary>A level that reaches farther says so, a shot with its user's ShotRange added to it.</summary>
         [Test]
-        public void Skill_Tooltip_NextLevelsRange()
+        public void Skill_Tooltip_RangeOfTheLevel()
         {
-            AssertLines(_facts.NextLevel(Id("lunge"), 1), "Next level:", "Range 2 to 7.5");
-            AssertLines(_facts.NextLevel(Id("lunge"), 2), "Next level:", "Damage 120% of physical attack");
-            AssertLines(_facts.NextLevel(Id("far_shot"), 1), "Next level:", "Range 8");
-            AssertLines(_facts.NextLevel(Id("far_shot"), 1, shotRange: 10), "Next level:", "Range 9");
-            AssertLines(_facts.NextLevel(Id("far_shot"), 2, shotRange: 10), "Maximum level");
-            Assert.That(_facts.NextLevel(Id("lunge"), 1, shotRange: 10), Is.SameAs(_facts.NextLevel(Id("lunge"), 1)), "a blow reaches as far");
+            Assert.That(_facts.Skill(Id("far_shot"), 1), Does.Contain("Range 6"));
+            Assert.That(_facts.Skill(Id("far_shot"), 2), Does.Contain("Range 8"));
+            Assert.That(_facts.Skill(Id("far_shot"), 2, shotRange: 10), Does.Contain("Range 9"));
+            Assert.That(_facts.Skill(Id("lunge"), 2, shotRange: 10), Is.SameAs(_facts.Skill(Id("lunge"), 2)), "a blow reaches as far");
         }
 
         [Test]
@@ -473,26 +460,24 @@ namespace Pit.Tests.UI
         {
             AssertLines(_facts.SkillLevel(Id("whirlwind"), 3), "Level 3");
             AssertLines(_facts.Skill(Id("whirlwind"), 3), "Damage 200% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
-            AssertLines(_facts.NextLevel(Id("whirlwind"), 3), "Maximum level");
         }
 
         /// <summary>
-        /// What a use costs stands before the cooldown (Plan 06 M4), and among the next level's lines when it differs. A level
-        /// that costs nothing says nothing, except as the next level of one that costs some.
+        /// What a use costs stands before the cooldown (Plan 06 M4), each level's own. A level that costs nothing says nothing,
+        /// though the others cost some.
         /// </summary>
         [Test]
         public void Skill_Tooltip_ManaCost()
         {
             AssertLines(_facts.Skill(Id("mana_strike"), 1), "Damage 100% of physical attack", "Range 0.5", Aimed, "Costs 8 mana", "Cooldown 5 s");
-            AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
-            AssertLines(_facts.NextLevel(Id("mana_strike"), 2), "Next level:", "Damage 140% of physical attack", "Cooldown 4 s");
-            AssertLines(_facts.NextLevel(Id("mana_strike"), 3), "Next level:", "Costs 0 mana", "Cooldown 3 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 2), "Damage 120% of physical attack", "Range 0.5", Aimed, "Costs 9 mana", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 3), "Damage 140% of physical attack", "Range 0.5", Aimed, "Costs 9 mana", "Cooldown 4 s");
             AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", Aimed, "Cooldown 3 s");
         }
 
         /// <summary>
         /// While the character's mana is short, the level's own cost line is in UiConfig.WarningColor, as an unmet
-        /// requirement's; the rest of the text, the next level's cost and a skill that costs nothing stay as they are.
+        /// requirement's; the rest of the text and a skill that costs nothing stay as they are.
         /// </summary>
         [Test]
         public void Skill_LacksMana_CostInWarningColor()
@@ -500,14 +485,13 @@ namespace Pit.Tests.UI
             string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
             AssertLines(_facts.Skill(Id("mana_strike"), 1, lacksMana: true), "Damage 100% of physical attack", "Range 0.5", Aimed, $"{warning}Costs 8 mana</color>", "Cooldown 5 s");
             AssertLines(_facts.Skill(Id("mana_strike"), 2, lacksMana: true), "Damage 120% of physical attack", "Range 0.5", Aimed, $"{warning}Costs 9 mana</color>", "Cooldown 5 s");
-            AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
             Assert.That(_facts.Skill(Id("mana_strike"), 4, lacksMana: true), Is.SameAs(_facts.Skill(Id("mana_strike"), 4)), "free");
             Assert.That(_facts.Skill(Id("nothing"), 1, lacksMana: true), Is.Empty);
         }
 
         /// <summary>
-        /// Each line is in its kind's color (Yura, 2026-12-25), the next level's too: what the skill does, how it is used, its
-        /// mana, its cooldown and the level lines.
+        /// Each line is in its kind's color (Yura, 2026-12-25): what the skill does, how it is used, its
+        /// mana, its cooldown and the level line.
         /// </summary>
         [Test]
         public void Skill_LineColors_ByKind()
@@ -520,13 +504,11 @@ namespace Pit.Tests.UI
             string cooldown = default(ColorTag).Of(colors.Cooldown);
 
             Assert.That(_facts.SkillLevel(Id("aimed_shot"), 2), Is.EqualTo($"{level}Level 2</color>"));
-            Assert.That(_facts.NextLevel(Id("aimed_shot"), 2), Is.EqualTo($"{level}Maximum level</color>"));
             Assert.That(_facts.Skill(Id("aimed_shot")).Split('\n'), Is.EqualTo(new[]
             {
                 $"{gain}{Lob}</color>", $"{gain}Damage 400% of physical attack</color>", $"{use}Range 6</color>", $"{use}{Aimed}</color>",
                 $"{mana}Costs 10 mana</color>", $"{cooldown}Cooldown 8 s</color>",
             }));
-            Assert.That(_facts.NextLevel(Id("mana_strike"), 3).Split('\n'), Is.EqualTo(new[] { $"{level}Next level:</color>", $"{mana}Costs 0 mana</color>", $"{cooldown}Cooldown 3 s</color>" }));
             Assert.That(_facts.Skill(Id("war_stance"), 1).Split('\n'), Is.EqualTo(new[]
             {
                 $"{gain}Physical attack +25%</color>", $"{use}Stays on until switched off</color>", $"{mana}Drains 0.5 mana per second</color>",
@@ -560,16 +542,15 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A toggle (Plan 06 M4) says after its effect, which has no duration, how it works and what it drains; no level
-        /// changes how it works, so the next level names the drain only when it differs.
+        /// A toggle (Plan 06 M4) says after its effect, which has no duration, how it works and what its level drains; a
+        /// level that drains nothing names no drain.
         /// </summary>
         [Test]
         public void Toggle_Tooltip_Lines()
         {
             AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Stays on until switched off", "Drains 0.5 mana per second");
-            AssertLines(_facts.NextLevel(Id("war_stance"), 1), "Next level:", "Physical attack +30%");
-            AssertLines(_facts.NextLevel(Id("war_stance"), 2), "Next level:", "Physical attack +35%", "Drains 1.25 mana per second");
-            AssertLines(_facts.NextLevel(Id("war_stance"), 3), "Next level:", "Physical attack +40%", "Drains 0 mana per second");
+            AssertLines(_facts.Skill(Id("war_stance"), 2), "Physical attack +30%", "Stays on until switched off", "Drains 0.5 mana per second");
+            AssertLines(_facts.Skill(Id("war_stance"), 3), "Physical attack +35%", "Stays on until switched off", "Drains 1.25 mana per second");
             AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%", "Stays on until switched off");
         }
 
@@ -587,12 +568,12 @@ namespace Pit.Tests.UI
             AssertLines(_facts.AsleepToggle, "Asleep: wakes at 45% mana");
         }
 
-        /// <summary>A mana restore stands after a heal, and among the next level's lines when it differs.</summary>
+        /// <summary>A mana restore stands after a heal, each level's own.</summary>
         [Test]
         public void Skill_Tooltip_ManaRestore()
         {
             AssertLines(_facts.Skill(Id("deep_breath"), 1), "Restores 10% of maximum health", "Restores 20% of maximum mana", "Cooldown 30 s");
-            AssertLines(_facts.NextLevel(Id("deep_breath"), 1), "Next level:", "Restores 25% of maximum mana");
+            AssertLines(_facts.Skill(Id("deep_breath"), 2), "Restores 10% of maximum health", "Restores 25% of maximum mana", "Cooldown 30 s");
         }
 
         /// <summary>Damage over time that hits less often than every second says how often (Yura, 2026-12-23).</summary>
@@ -615,14 +596,14 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_DamageOverTime_ScaledByLevel()
         {
-            AssertLines(_facts.NextLevel(Id("open_wound"), 1), "Next level:", "44% of physical attack per second");
+            AssertLines(_facts.Skill(Id("open_wound"), 2), "44% of physical attack per second for 6 s", "Range 3", Aimed, "Cooldown 1 s");
         }
 
         /// <summary>A strength that leaves less than a percent says 1%, as a hit takes at least 1.</summary>
         [Test]
         public void Skill_DamageOverTime_AtLeastOnePercent()
         {
-            AssertLines(_facts.NextLevel(Id("acid_drop"), 1), "Next level:", "1% of physical attack + 1% of magic attack per second");
+            AssertLines(_facts.Skill(Id("acid_drop"), 2), "1% of physical attack + 1% of magic attack per second for 3 s", "Range 3", Aimed, "Cooldown 1 s");
         }
 
         /// <summary>
@@ -729,13 +710,11 @@ namespace Pit.Tests.UI
             _facts.Skill(whirlwind, 2);
             _facts.Skill(aimed, 1, lacksMana: true, shotRange: 10);
             _facts.SkillLevel(whirlwind, 2);
-            _facts.NextLevel(whirlwind, 2);
             // Twice: the first writes the text, the second is the first to compare its key, for which .NET makes each key part's
             // comparer once per process (EqualityComparer<SkillBonus>.Default).
             for (int i = 0; i < 2; i++)
             {
                 _facts.Skill(whirlwind, 1, bonus: bonus);
-                _facts.NextLevel(whirlwind, 1, bonus);
             }
 
             _facts.Use(item);
@@ -754,9 +733,7 @@ namespace Pit.Tests.UI
                 _facts.Skill(whirlwind, 2, lacksMana: true);
                 _facts.Skill(aimed, 1, lacksMana: true, shotRange: 10);
                 _facts.SkillLevel(whirlwind, 2);
-                _facts.NextLevel(whirlwind, 2);
                 _facts.Skill(whirlwind, 1, bonus: bonus);
-                _facts.NextLevel(whirlwind, 1, bonus);
                 _facts.Use(item);
                 _facts.Effect(effect);
                 _facts.Effect(skillEffect, 150, 0);

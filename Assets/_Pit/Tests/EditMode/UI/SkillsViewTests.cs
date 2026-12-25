@@ -210,7 +210,7 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// A known skill's own cost is in the warning color while the character's mana is short, on its tab, and follows the
-        /// mana under the pointer; the next level's cost never is, there or on the row that raises it, which says no other.
+        /// mana under the pointer; the row that raises it says the next level's cost, never in it, and neither says the other's.
         /// </summary>
         [Test]
         public void SkillTooltip_LacksMana_CostInWarningColor_FollowsTheMana()
@@ -230,7 +230,7 @@ namespace Pit.Tests.UI
             var tooltip = _stage.Parts.Tooltip;
 
             _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
-            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain($"\n{mana}Costs 13 mana</color>\n"));
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Not.Contain("Costs 13 mana"));
             Sim.SetMana(_stage.Hero, 12);
             _stage.Refresh();
             Assert.That(tooltip.Description.text, Does.Contain($"\n{mana}Costs 12 mana</color>\n"), "the mana came back");

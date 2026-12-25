@@ -2634,7 +2634,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Each raise changes at least one value its tooltip shows against the level before it (a damage percent, the heal, the
-        /// effect's strength, the cooldown, a passive modifier), so "Next level:" never stands alone.
+        /// effect's strength, the cooldown, a passive modifier), so nobody pays for nothing.
         /// </summary>
         [Test]
         public void Build_RaiseChangesNothing_Throws()

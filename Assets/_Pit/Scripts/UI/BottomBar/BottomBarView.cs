@@ -609,7 +609,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.ItemId.IsNone)
             {
-                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _user, slot.Availability, isWaitingForMana: IsWaitingForMana(slot));
+                _skillTooltip.Show(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _user, slot.Availability == SkillAvailability.LacksMana, IsWaitingForMana(slot));
             }
             else
             {

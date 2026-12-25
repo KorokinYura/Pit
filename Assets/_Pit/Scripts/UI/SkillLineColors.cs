@@ -7,7 +7,7 @@ namespace Pit.UI
     [Serializable]
     public struct SkillLineColors
     {
-        [Tooltip("\"Level 2\", \"Next level:\" and \"Maximum level\".")]
+        [Tooltip("\"Level 2\".")]
         public Color Level;
         [Tooltip("What it does: whom it hits, damage, healing, effects, a passive's bonuses.")]
         public Color Gain;

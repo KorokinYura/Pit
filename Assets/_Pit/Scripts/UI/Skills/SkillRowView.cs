@@ -236,7 +236,7 @@ namespace Pit.UI.Skills
             }
             else if (_isHovered)
             {
-                _skillTooltip.ShowReached(Rect, Rect, _drawn.Skill, _drawn.SkillLevel + 1, _user, _needs);
+                _skillTooltip.Show(Rect, Rect, _drawn.Skill, _drawn.SkillLevel + 1, _user, needs: _needs);
             }
             // The tooltip may be gone before this, with the scene.
             else if (_tooltip != null && (_tooltip.Hovered == Rect || _tooltip.Hovered == (RectTransform)Learn.transform))
