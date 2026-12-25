@@ -573,6 +573,42 @@ namespace Pit.Tests.AI
             WalkUntilUsed(sim, hero, second);
         }
 
+        /// <summary>
+        /// A place failed for the first skill, and the next one, of another reach, takes the stand over: a stand that does for it, or one it
+        /// has to keep for a while though it doesn't, its steps being used up. For the new reach the place is as good as any other.
+        /// </summary>
+        [TestCase(ShootContent.Shoot, Longshot)]
+        [TestCase(Longshot, ShootContent.Shoot)]
+        public void OtherReach_FreesTheFailedPlace(string first, string second)
+        {
+            using var sim = NewSim(WithStream());
+            var hero = Heroes(sim, GroupTargetMode.Defend, new float2(0.5f, 10.5f))[0];
+            sim.SetBasicAttackUse(hero, true);
+            sim.PutOnBar(hero, 0, first, isLooped: true);
+            Rat(sim, Across);
+            sim.Tick(3);
+            var chosen = StandOf(sim, hero);
+            Assert.That(chosen.Answer, Is.EqualTo(StandAnswer.Stand), "precondition");
+            (chosen.Steps, chosen.HasFailedPlace, chosen.FailedPlace) = (20, true, sim.ToWorld(Field, Shore));
+            sim.EntityManager.SetComponentData(hero, chosen);
+
+            sim.PutOnBar(hero, 0, second, isLooped: true);
+            sim.Tick();
+
+            var kept = StandOf(sim, hero);
+            Assert.That((math.all(kept.Place == chosen.Place), kept.Reach.Equals(chosen.Reach)), Is.EqualTo((true, false)), "precondition: the stand is kept, for the new reach");
+            Assert.That((kept.HasFailedPlace, kept.FailedPlace), Is.EqualTo((false, float2.zero)));
+            if (second == ShootContent.Shoot)
+            {
+                for (int tick = 0; tick < 30 && math.all(StandOf(sim, hero).Place == kept.Place); tick++)
+                {
+                    sim.Tick();
+                }
+
+                Assert.That(StandPlace(sim, hero), Is.EqualTo(Shore), "the place that failed for the other skill");
+            }
+        }
+
         /// <summary>One with a sword that waits for its looped shot goes where that one reaches from.</summary>
         [Test]
         public void HoldsBackItsBasicAttack_StandForItsLoopedReach()

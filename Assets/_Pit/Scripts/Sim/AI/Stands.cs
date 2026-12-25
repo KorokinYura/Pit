@@ -435,8 +435,7 @@ namespace Pit.Sim.AI
                 return LeaveLostStand(last, last, question, map, line);
             }
 
-            var kept = hasMoved ? SeenThere(last, question) : last;
-            kept.Reach = question.Reach;
+            var kept = ForReachOf(question, hasMoved ? SeenThere(last, question) : last);
             kept.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
             // For a unit that hasn't turned yet, a target that stands where it stood is no news.
             bool isNews = hasMoved || isNewReach || last.Turns > 0;
@@ -465,8 +464,7 @@ namespace Pit.Sim.AI
         {
             if (!MayStep(last, question.TargetBody))
             {
-                var held = last;
-                held.Reach = question.Reach;
+                var held = ForReachOf(question, last);
                 held.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
                 return held;
             }
@@ -488,6 +486,20 @@ namespace Pit.Sim.AI
         private byte OneMore(byte count)
         {
             return (byte)math.min(count + 1, byte.MaxValue);
+        }
+
+        /// <summary>The answer stays for the question's reach; the place that failed for another one is free again.</summary>
+        private ChosenStand ForReachOf(in Question question, in ChosenStand last)
+        {
+            var answer = last;
+            if (!last.Reach.Equals(question.Reach))
+            {
+                answer.Reach = question.Reach;
+                answer.HasFailedPlace = false;
+                answer.FailedPlace = default;
+            }
+
+            return answer;
         }
 
         /// <summary>The answer stays for a target that has moved: it is where it is seen now, and the next look is due in RepathIntervalTicks.</summary>
