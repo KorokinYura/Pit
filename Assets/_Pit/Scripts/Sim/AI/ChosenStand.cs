@@ -42,6 +42,11 @@ namespace Pit.Sim.AI
         /// target must have stood still, twice as long each time. After one that walks to the water and back it would else never arrive.
         /// </summary>
         public int Turns;
+        /// <summary>
+        /// How often it has left its way to one stand for another on the same side, counted as long as <see cref="Turns"/>. Some it may
+        /// make at once, following its target; after more it keeps each stand twice as long as the one before (Stands.MayStep).
+        /// </summary>
+        public int Steps;
         /// <summary>The unit stood on a stand and still didn't cover the target: <see cref="FailedPlace"/> is none until the target moves.</summary>
         public bool HasFailedPlace;
         /// <summary>World position of that cell's center; read only with <see cref="HasFailedPlace"/>.</summary>
@@ -62,7 +67,7 @@ namespace Pit.Sim.AI
         {
             return Target == other.Target && math.all(TargetPosition == other.TargetPosition) && SeenTick == other.SeenTick && Reach.Equals(other.Reach)
                 && Answer == other.Answer && math.all(Place == other.Place)
-                && Turns == other.Turns && HasFailedPlace == other.HasFailedPlace && math.all(FailedPlace == other.FailedPlace)
+                && Turns == other.Turns && Steps == other.Steps && HasFailedPlace == other.HasFailedPlace && math.all(FailedPlace == other.FailedPlace)
                 && AskAgainTick == other.AskAgainTick && WaitTicks == other.WaitTicks;
         }
     }

@@ -412,6 +412,7 @@ namespace Pit.Tests.Support
             Add((ulong)stand.AskAgainTick);
             Add(stand.WaitTicks);
             Add(stand.Turns);
+            Add(stand.Steps);
             Add(stand.HasFailedPlace ? 1 : 0);
             AddPosition(stand.FailedPlace);
 

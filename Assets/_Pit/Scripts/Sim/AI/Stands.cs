@@ -35,7 +35,7 @@ namespace Pit.Sim.AI
         /// </summary>
         private const float SeesStandDistance = 2f;
 
-        /// <summary>From here on the rest a further turn needs no longer grows: it is days long.</summary>
+        /// <summary>From here on the wait before a further turn or step no longer grows: it is days long.</summary>
         private const int MaxDoublings = 20;
 
         /// <summary>
@@ -43,6 +43,12 @@ namespace Pit.Sim.AI
         /// bends and the trees along it cost on the shipped field, whose stream takes far more to cross but beside its fords and bridge.
         /// </summary>
         private const float LongestBend = 3f;
+
+        /// <summary>
+        /// So many steps from stand to stand along one side a unit makes as fast as it looks for them: following a target that walks off
+        /// seldom takes more (on the shipped field a bound of 4 made it wait where it had better gone on).
+        /// </summary>
+        private const int FreeSteps = 8;
 
         /// <summary>A body with a larger radius is wide: it doesn't fit a cell between two blocked ones.</summary>
         private const float HalfCell = 0.5f;
@@ -202,6 +208,7 @@ namespace Pit.Sim.AI
             var before = _chosen[unit];
             var last = AskedFor(before, question);
             question.MayTurn = MayTurn(last, HasMoved(last, targetBody));
+            question.MayStep = MayStep(last, targetBody);
             var chosen = last.Answer == StandAnswer.Stand ? RenewStand(last, question, map, line) : RenewNoStand(last, question, map, line);
             chosen = CountTurn(last, chosen, question, map, line);
             if (!chosen.Equals(before))
@@ -233,7 +240,7 @@ namespace Pit.Sim.AI
         public void Forget(Entity unit)
         {
             var chosen = _chosen[unit];
-            if (chosen.Answer != StandAnswer.NotAsked || chosen.Turns > 0)
+            if (chosen.Answer != StandAnswer.NotAsked || chosen.Turns > 0 || chosen.Steps > 0)
             {
                 _chosen[unit] = default;
             }
@@ -297,9 +304,23 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// A unit may leave its stand for a target that moved off. After FreeSteps it keeps each one, going there and waiting there, until
+        /// the target is farther than RetargetDistance from where the stand reaches it, or RepathIntervalTicks have passed, both twice as
+        /// much after each step. So it still follows a target that walks off, and one that shuttles comes back while it is there.
+        /// </summary>
+        private bool MayStep(in ChosenStand last, in UnitBody targetBody)
+        {
+            int doublings = math.min(last.Steps - FreeSteps, MaxDoublings);
+            return doublings <= 0
+                || math.distance(last.TargetPosition, targetBody.Position) > _movement.RetargetDistance * (1 << doublings)
+                || _tick - last.SeenTick >= (long)_movement.RepathIntervalTicks << doublings;
+        }
+
+        /// <summary>
         /// The one place that tells a turn and counts it, whatever the renewal found it by: the unit was on its way to one place, a stand
         /// or the target itself, and the stand it has now lies on another side of water or a wall from there (IsRoundABend). One that only
-        /// follows its target along the shore doesn't turn. A unit that may not turn goes round to the target itself, if there is a way to it.
+        /// follows its target along the shore doesn't turn: that is a step, counted apart (MayStep). A unit that may not turn goes round to
+        /// the target itself, if there is a way to it.
         /// </summary>
         private ChosenStand CountTurn(in ChosenStand last, in ChosenStand chosen, in Question question, in NavGridView map, in ShotLine line)
         {
@@ -313,7 +334,9 @@ namespace Pit.Sim.AI
             var from = new UnitBody(wasToStand ? last.Place : last.TargetPosition, question.Body.Radius);
             if (line.IsWayClear(from, new UnitBody(chosen.Place, 0f)) || IsRoundABend(from.Position, chosen.Place, map, line))
             {
-                return chosen;
+                var stepped = chosen;
+                stepped.Steps++;
+                return stepped;
             }
 
             var turned = chosen;
@@ -352,9 +375,9 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The answer of a unit that has a stand. It searches anew when it is there and the target still isn't covered, and, looking once
-        /// in RepathIntervalTicks, when the stand no longer covers a target that moved or the reach is another, or somebody else stands on
-        /// it. A stand that still covers a target that moved is left only for one nearer than a long way left to it, since the target may
-        /// have come up to this side, and as often as MayTurn allows.
+        /// in RepathIntervalTicks, when the stand no longer covers a target that moved or the reach is another, as often as MayStep
+        /// allows, or when somebody else stands on it. A stand that still covers a target that moved is left only for one nearer than a long
+        /// way left to it, since the target may have come up to this side, and as often as MayTurn allows.
         /// </summary>
         private ChosenStand RenewStand(in ChosenStand last, in Question question, in NavGridView map, in ShotLine line)
         {
@@ -369,6 +392,11 @@ namespace Pit.Sim.AI
                     return LeaveFailedStand(last, question, hasMoved || isNewReach, map, line);
                 }
 
+                if (!question.MayStep)
+                {
+                    return Held(last);
+                }
+
                 return TrySearch(last, question, map, line, int.MaxValue, out var next) ? next : last;
             }
 
@@ -377,9 +405,14 @@ namespace Pit.Sim.AI
                 return last;
             }
 
-            bool isLost = ((hasMoved || isNewReach) && !WithRoomToStop(question).Covers(there, question.TargetBody, line))
-                || (distance <= SeesStandDistance && IsTaken(question.Unit, there));
-            if (isLost)
+            bool isTaken = distance <= SeesStandDistance && IsTaken(question.Unit, there);
+            bool isLost = (hasMoved || isNewReach) && !WithRoomToStop(question).Covers(there, question.TargetBody, line);
+            if (isLost && !isTaken && !question.MayStep)
+            {
+                return Held(last);
+            }
+
+            if (isLost || isTaken)
             {
                 return TrySearch(last, question, map, line, int.MaxValue, out var another) ? another : last;
             }
@@ -404,6 +437,14 @@ namespace Pit.Sim.AI
             return nearer.Answer == StandAnswer.Stand ? nearer : kept;
         }
 
+        /// <summary>The unit keeps its stand though that doesn't do now; the next look is due in RepathIntervalTicks.</summary>
+        private ChosenStand Held(in ChosenStand last)
+        {
+            var held = last;
+            held.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
+            return held;
+        }
+
         /// <summary>The answer stays for a target that has moved: it is where it is seen now, and the next look is due in RepathIntervalTicks.</summary>
         private ChosenStand SeenThere(in ChosenStand last, in Question question)
         {
@@ -424,6 +465,11 @@ namespace Pit.Sim.AI
         /// </summary>
         private ChosenStand LeaveFailedStand(in ChosenStand last, in Question question, bool isNews, in NavGridView map, in ShotLine line)
         {
+            if (isNews && !question.MayStep)
+            {
+                return Held(last);
+            }
+
             var failed = last;
             failed.TargetPosition = question.TargetBody.Position;
             failed.Reach = question.Reach;
@@ -580,6 +626,7 @@ namespace Pit.Sim.AI
                 TargetPosition = question.TargetBody.Position,
                 Reach = question.Reach,
                 Turns = last.Turns,
+                Steps = last.Steps,
                 SeenTick = _tick,
                 HasFailedPlace = hasFailedPlace,
                 FailedPlace = hasFailedPlace ? last.FailedPlace : default,
@@ -715,6 +762,8 @@ namespace Pit.Sim.AI
             public bool MayWait;
             /// <summary>It may leave the way it is on (Stands.MayTurn).</summary>
             public bool MayTurn;
+            /// <summary>It may leave its stand for one on the same side (Stands.MayStep).</summary>
+            public bool MayStep;
         }
     }
 }

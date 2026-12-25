@@ -142,6 +142,40 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
+        /// On a bank that bends the rat shuttles a step to the water and back without a rest, as often as the archer looks for a stand: each
+        /// look finds another place a few steps away, on the same shore, and each time the archer turned to it.
+        /// </summary>
+        [Test]
+        public void TargetShuttlesAStep_ShootsAtLast()
+        {
+            const int step = 5;
+            const int width = 4;
+            const int size = 40;
+            var bends = new[] { 0, 0, 1, 2, 3, 3, 2, 1 };
+            var content = Open(size);
+            new TestContent().AddDeepWater(FieldOf(content), Enumerable.Range(1, size - 1).SelectMany(y => Enumerable.Range(7 + bends[y % bends.Length], width).Select(x => new int2(x, y))).ToArray());
+            using var sim = NewSim(content);
+            var hero = Heroes(sim, GroupTargetMode.Defend, new float2(5.5f, 1.5f))[0];
+            sim.SetBasicAttackUse(hero, true);
+            sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
+            var near = new float2(13f, 10.5f);
+            var rat = sim.SpawnEnemy("rat", Field, near);
+            uint before = SwingOf(sim, hero).StartTick;
+            int tick = 0;
+            for (; tick < LongEnough && SwingOf(sim, hero).StartTick == before; tick++)
+            {
+                if (tick % step == 0)
+                {
+                    sim.OrderMove(rat, tick / step % 2 == 0 ? near + new float2(12f, 0f) : near);
+                }
+
+                sim.Tick();
+            }
+
+            Assert.That(tick, Is.LessThan(100), $"the hero is at {sim.LocalPosition(hero)}, its stand {StandPlace(sim, hero)}");
+        }
+
+        /// <summary>
         /// The archer has had its one turn and goes on round. Nobody clicks for it, so once the rat has stood still at the water for a while
         /// it may turn again: from the way to the far stand it holds, and, with the small budget, from the way to the rat itself.
         /// </summary>
