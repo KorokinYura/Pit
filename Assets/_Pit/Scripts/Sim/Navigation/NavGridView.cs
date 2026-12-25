@@ -10,6 +10,7 @@ namespace Pit.Sim.Navigation
     /// </summary>
     public struct NavGridView
     {
+        private const int BesideCount = 8;
         private readonly BlobAssetReference<ContentBlob> _content;
         private readonly int _locationContentIndex;
         private readonly float2 _origin;
@@ -99,25 +100,46 @@ namespace Pit.Sim.Navigation
 
         /// <summary>
         /// Of the cells beside the place's cell that a path leads to from <paramref name="from"/>, on that cell's side of it, the one whose
-        /// center is the nearest to the place; of equally near ones the first, row-major. False when there is none.
+        /// center is the nearest to the place. Its side are the cells that follow each other round the place's cell from the one nearest to
+        /// <paramref name="from"/>, up to the next blocked one either way. False when there is none.
         /// </summary>
         public bool TryFindConnectedCellBeside(int2 from, float2 place, out int2 cell)
         {
             cell = default;
             var middle = ToCell(place);
-            float nearest = float.MaxValue;
-            for (int i = 0; i < 9; i++)
+            int first = -1;
+            for (int i = 0; i < BesideCount; i++)
             {
-                var step = new int2(i % 3 - 1, i / 3 - 1);
-                float distance = math.distance(ToWorld(middle + step), place);
-                if (math.any(step != 0) && math.dot(step, from - middle) >= 0 && distance < nearest && AreConnected(from, middle + step))
+                if (AreConnected(from, middle + StepBeside(i)) && (first < 0 || math.distancesq(from, middle + StepBeside(i)) < math.distancesq(from, middle + StepBeside(first))))
                 {
-                    nearest = distance;
-                    cell = middle + step;
+                    first = i;
                 }
             }
 
-            return nearest < float.MaxValue;
+            if (first < 0)
+            {
+                return false;
+            }
+
+            cell = middle + StepBeside(first);
+            for (int way = -1; way <= 1; way += 2)
+            {
+                for (int i = 1; i < BesideCount; i++)
+                {
+                    var candidate = middle + StepBeside(first + i * way);
+                    if (!IsWalkable(candidate))
+                    {
+                        break;
+                    }
+
+                    if (math.distancesq(ToWorld(candidate), place) < math.distancesq(ToWorld(cell), place))
+                    {
+                        cell = candidate;
+                    }
+                }
+            }
+
+            return true;
         }
 
         public readonly int2 ToCell(float2 worldPosition)
@@ -160,6 +182,13 @@ namespace Pit.Sim.Navigation
 
             walkableCell = default;
             return false;
+        }
+
+        /// <summary>The steps to the cells beside one, each next to the one before it, round and round: 0 is along x.</summary>
+        private int2 StepBeside(int index)
+        {
+            math.sincos(index * 2f * math.PI / BesideCount, out float sin, out float cos);
+            return (int2)math.round(new float2(cos, sin));
         }
     }
 }

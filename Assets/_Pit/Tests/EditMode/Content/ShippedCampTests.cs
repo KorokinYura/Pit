@@ -31,7 +31,7 @@ namespace Pit.Tests.Content
         public void Camp_FromAnySide_IsNoLongWayIn()
         {
             const float mostTiles = 35f;
-            // The ways differ by less than this once they are smoothed.
+            // The longest from cell to cell; smoothing only shortens a way, and all of them about alike.
             const int candidates = 50;
             using var stage = new ShippedFieldStage(ShippedFieldStage.Deciding.Nobody);
             var cells = new FieldCamps(stage.Zones).All.Where(camp => camp.Kind == Bandit).SelectMany(camp => camp.Cells).ToList();

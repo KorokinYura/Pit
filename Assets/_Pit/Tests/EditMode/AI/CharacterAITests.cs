@@ -779,7 +779,7 @@ namespace Pit.Tests.AI
             Assert.That(OrderOf(sim, hero).Position, Is.EqualTo(sim.ToWorld("arena", new float2(expected, 3.5f))));
         }
 
-        /// <summary>Only water has a shore: an order onto a wall ends without a step, as ever.</summary>
+        /// <summary>Only something low is walked up to: an order onto a wall ends without a step, as ever.</summary>
         [Test]
         public void MoveOrder_OnWall_EndsWithoutAStep()
         {

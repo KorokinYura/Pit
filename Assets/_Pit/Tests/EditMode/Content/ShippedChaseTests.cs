@@ -206,7 +206,11 @@ namespace Pit.Tests.Content
         {
             Assert.That(walks, Is.Not.Empty, "precondition: pairs were found");
             survey.Print(walks);
-            Assert.That(walks.Count(walk => walk.HasArrived && walk.MemoryTicks > 0), isMemoryNeeded ? Is.Positive : Is.Not.Negative, "precondition: some arrived only by memory");
+            if (isMemoryNeeded)
+            {
+                Assert.That(walks.Count(walk => walk.HasArrived && walk.MemoryTicks > 0), Is.Positive, "precondition: some arrived only by memory");
+            }
+
             Assert.That(walks.Where(walk => walk.MustArrive && !walk.HasArrived), Is.Empty, "did not arrive");
             Assert.That(walks.Where(walk => walk.WasPartial), Is.Empty, "a search ran out of its budget");
         }

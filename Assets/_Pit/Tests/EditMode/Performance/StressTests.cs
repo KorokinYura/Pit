@@ -755,7 +755,7 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {ways.DescribeTick(tick)}"))}");
             TestContext.WriteLine($"[Stress]   {run.Memory.Describe()}");
             TestContext.WriteLine($"[Stress]   one wave of a taunt, {ways.DescribeWave(ticks.Ms, ticks.Searches)}");
-            Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the fence");
+            Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the camp's wall");
             Assert.That(ways.WalkingTaunted, Is.GreaterThan(FewestLongWayTaunted), "taunted bandits on their way");
             Assert.That(ways.WalkingRaisers, Is.GreaterThan(FewestLongWayRaisers), "raisers on their way to the body");
             run.AssertFightersFoughtThroughout();
@@ -802,7 +802,7 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The big field with all four groups on autobattle setting out in one tick after targets across the pond and the bandit camp's
-        /// fence (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they follow by
+        /// wall (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they follow by
         /// memory alone: in some ticks a whole group, in defend and focus mostly the leader. With bows they go to a place to shoot from
         /// on their own side instead, and lose it when their target walks away. The walkers stand. Under the same ceilings.
         /// Prints who follows by memory, the path requests by reason, those of members that keep to a walking leader and, from a round
@@ -817,7 +817,7 @@ namespace Pit.Tests.Performance
             var ticks = run.Measure(MeasuredTicks);
 
             var groups = run.GroupsRound!;
-            TestContext.WriteLine($"[Stress] big field, four groups {(withBows ? "with bows " : "")}on autobattle after {(areTargetsWalking ? "walking" : "standing")} targets across the pond and the fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(groups.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}, failed {ticks.Searches.Sum(tick => tick.FailedPaths)}; {ticks.DescribeMostCells()}");
+            TestContext.WriteLine($"[Stress] big field, four groups {(withBows ? "with bows " : "")}on autobattle after {(areTargetsWalking ? "walking" : "standing")} targets across the pond and the camp's wall ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(groups.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}, failed {ticks.Searches.Sum(tick => tick.FailedPaths)}; {ticks.DescribeMostCells()}");
             TestContext.WriteLine($"[Stress]   {groups.Describe()}; everyone {run.Memory.Describe()}");
             TestContext.WriteLine($"[Stress]   path requests by reason, {run.Reasons.Aggregate((sum, tick) => sum.Plus(tick)).DescribeShares()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
@@ -3455,7 +3455,7 @@ namespace Pit.Tests.Performance
             /// <param name="areTargetsWalking">Those targets walk to and fro.</param>
             /// <param name="zonesRoundObstacles">
             /// The groups are what enemies search the way to and the places to shoot at, round the stream, a pond and the bandit camp's
-            /// fence, all in a tick of the walkers' orders (<see cref="ZonesRoundObstacles"/>).
+            /// wall, all in a tick of the walkers' orders (<see cref="ZonesRoundObstacles"/>).
             /// </param>
             public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false, bool groupsRoundObstacles = false, bool areTargetsWalking = false, bool zonesRoundObstacles = false)
             {

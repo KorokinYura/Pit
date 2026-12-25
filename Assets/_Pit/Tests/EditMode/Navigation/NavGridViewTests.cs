@@ -107,6 +107,34 @@ namespace Pit.Tests.Navigation
             Assert.That(map.TryFindConnectedCellNear(new int2(5, 5), place, out _), Is.False, "from a blocked cell");
         }
 
+        /// <summary>
+        /// A fence one cell thick with a gap at its far end: from wherever one stands, near the place or far along the fence, the cell is on
+        /// one's own side, though the place is on the other half of the fence's cell. The same for a fence along the other axis.
+        /// </summary>
+        [Test]
+        public void FindConnectedCellBeside_AFence_KeepsToTheSide([Values(0, 2, 3, 5, 7)] int fromX, [Values(0, 2, 4, 8)] int fromY, [Values(0.1f, 0.9f)] float x, [Values(0.1f, 0.9f)] float y, [Values] bool isTurned)
+        {
+            var map = ArenaWithWalls(new int2[0], Enumerable.Range(0, 9).Select(i => isTurned ? new int2(i, 4) : new int2(4, i)).ToArray());
+            var from = new int2(fromX, fromY);
+            var place = new float2(4f + x, 3f + y);
+            var corner = map.ToWorld(int2.zero) - 0.5f;
+
+            Assert.That(map.TryFindConnectedCellBeside(isTurned ? from.yx : from, corner + (isTurned ? place.yx : place), out var cell), Is.True);
+
+            Assert.That(isTurned ? cell.yx : cell, Is.EqualTo(new int2(fromX < 4 ? 3 : 5, 3)));
+        }
+
+        /// <summary>Round the end of a fence there is one side: the nearest cell to the place.</summary>
+        [Test]
+        public void FindConnectedCellBeside_TheEndOfAFence_NearestToThePlace()
+        {
+            var map = ArenaWithWalls(new int2[0], new int2(4, 0), new int2(4, 1), new int2(4, 2), new int2(4, 3));
+
+            Assert.That(map.TryFindConnectedCellBeside(new int2(2, 3), map.ToWorld(new int2(4, 3)) + new float2(0.4f, 0f), out var cell), Is.True);
+
+            Assert.That(cell, Is.EqualTo(new int2(5, 3)));
+        }
+
         private NavGridView Arena(int2? wall = null)
         {
             return ArenaWithWalls(wall.HasValue ? new[] { wall.Value } : new int2[0]);

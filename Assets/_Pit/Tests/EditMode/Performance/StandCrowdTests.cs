@@ -49,7 +49,7 @@ namespace Pit.Tests.Performance
             Assert.That(crowd.Stands.Characters.Concat(crowd.Stands.Enemies).Max(tick => crowd.Stands.CostOf(tick)), Is.LessThanOrEqualTo(most), "cells and rays of one system in a tick");
             Assert.That(math.cmin(crowd.Stands.LongestWait), Is.Positive, "precondition: in both systems some waited for a turn");
             var answers = crowd.Stands.Answers;
-            Assert.That(answers.GetValueOrDefault(StandAnswer.Stand) > answers.GetValueOrDefault(StandAnswer.NotKnown) + answers.GetValueOrDefault(StandAnswer.None), Is.EqualTo(!isWall), "precondition: over the stream most have a stand, at the fence most have none");
+            Assert.That(answers.GetValueOrDefault(StandAnswer.Stand) > answers.GetValueOrDefault(StandAnswer.NotKnown) + answers.GetValueOrDefault(StandAnswer.None), Is.EqualTo(!isWall), "precondition: over the stream most have a stand, at the wall most have none");
         }
 
         /// <summary>
