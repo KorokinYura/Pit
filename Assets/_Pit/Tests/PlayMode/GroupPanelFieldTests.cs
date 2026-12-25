@@ -11,6 +11,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -186,6 +187,10 @@ namespace Pit.Tests.PlayMode
             if (_charactersBefore != null)
             {
                 yield return Settle();
+                // The village shown before the hired go: opening after that and before the next tick, it would make walkers of them
+                // from a roster read while they lived.
+                var walkers = _game.Container.Resolve<HubWalkers>();
+                yield return Wait(() => walkers.IsShown);
                 // Left when the wait for the recall or the disband timed out.
                 Array.ForEach(Groups(), _game.World.EntityManager.DestroyEntity);
                 Array.ForEach(Hired(), _game.World.EntityManager.DestroyEntity);
