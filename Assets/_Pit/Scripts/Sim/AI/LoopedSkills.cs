@@ -28,10 +28,8 @@ namespace Pit.Sim.AI
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
         /// for the next slot. So is a buff that costs mana while there is nothing to fight (IsWorthItsMana).
         /// </summary>
-        /// <param name="usedOn">Whom the skill is used on: the target only when it reaches it. Entity.Null for a consumable.</param>
-        public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context, out Entity usedOn)
+        public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
-            usedOn = Entity.Null;
             var bar = context.SkillBars[character];
             for (int slot = 0; slot < bar.Length; slot++)
             {
@@ -68,7 +66,6 @@ namespace Pit.Sim.AI
                     && TryChooseSkillTarget(character, target, ref skill, ref context, out var skillTarget))
                 {
                     context.Act(character, skillId, skillTarget);
-                    usedOn = skillTarget;
                     return true;
                 }
             }

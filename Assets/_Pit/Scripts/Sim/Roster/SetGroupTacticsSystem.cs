@@ -60,6 +60,12 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                if (i + 1 < keys.Length && requests[keys[i + 1].Index].Group == request.Group && default(GroupTargetModes).IsKnown(requests[keys[i + 1].Index].Mode))
+                {
+                    // A later one of the same group wins: only the last is set, and compared with what was.
+                    continue;
+                }
+
                 if (request.Mode != tactics[request.Group].Mode)
                 {
                     ForgetTargets(members[request.Group], ref chased);

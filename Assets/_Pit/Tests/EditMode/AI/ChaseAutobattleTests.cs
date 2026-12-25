@@ -1,9 +1,12 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -25,6 +28,9 @@ namespace Pit.Tests.AI
         private const float SlashRange = 0.5f;
         /// <summary>Of the rat: nobody kills it but a test.</summary>
         private const int SturdyHp = 1_000_000;
+        private const string BattleCry = "battle_cry";
+        /// <summary>Farther than the hero looks, and enough to reach over the stream on a part of the way.</summary>
+        private const float ShotRange = 8f;
         /// <summary>Behind the leader, with the same way ahead.</summary>
         private static readonly float2 BehindAcross = new float2(4.5f, 10.5f);
 
@@ -50,7 +56,7 @@ namespace Pit.Tests.AI
         [Test]
         public void TargetGetsAway_GivenUp()
         {
-            using var sim = NewSim(WithWall(BigField));
+            using var sim = NewSimWithStandingRats(WithWall(BigField));
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
@@ -79,7 +85,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Arrived_Forgets()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilHit(sim, rat);
@@ -97,7 +103,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Member_RememberedBeyondTheLeash_TurnsBack()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var (leader, member) = Pair(sim, GroupTargetMode.Defend, leaderDistance: 3f, memberDistance: SearchDistance);
             sim.Teleport(leader, new float2(3.5f, 10.5f));
             sim.Teleport(member, Across);
@@ -116,7 +122,7 @@ namespace Pit.Tests.AI
         [Test]
         public void ManualControlOnTheWay_WinsAndForgets([Values] bool withOrder)
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             sim.Observe(GroupOf(sim, hero));
@@ -136,26 +142,63 @@ namespace Pit.Tests.AI
             AssertForgotten(sim, hero, rat);
         }
 
-        /// <summary>A setting made to the value it has is no change.</summary>
+        /// <summary>One that looks less far gives up what it no longer looks for; one that looks farther goes on.</summary>
         [Test]
-        public void SearchDistanceChanged_Forgotten()
+        public void SearchDistanceMadeSmaller_Forgotten()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
 
+            sim.SetSearchRadius(hero, SearchDistance + 0.5f);
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(rat), "made larger");
+            Assert.That(IsAfter(sim, hero, rat), Is.True, "made larger");
             sim.SetSearchRadius(hero, SearchDistance);
-            Assert.That(IsAfter(sim, hero, rat), Is.True, "nothing changed");
-            sim.SetSearchRadius(hero, SearchDistance - 1f);
 
             AssertForgotten(sim, hero, rat);
+        }
+
+        /// <summary>The largest of a tick's requests is what is set, so a smaller one beside it changes nothing.</summary>
+        [Test]
+        public void SearchDistance_SmallerAndSameInOneTick_GoesOn()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var hero = Solo(sim, SearchDistance);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+
+            sim.Queue(new SetSearchRadiusRequest { Character = hero, Value = SearchDistance });
+            sim.Queue(new SetSearchRadiusRequest { Character = hero, Value = SearchDistance - 1f });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(hero).Value, Is.EqualTo(SearchDistance), "precondition");
+            Assert.That(IsAfter(sim, hero, rat), Is.True);
+        }
+
+        /// <summary>The same for the mode: the last one in the requests' order is what is set.</summary>
+        [Test]
+        public void GroupMode_OtherAndSameInOneTick_GoesOn()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var hero = Solo(sim, SearchDistance);
+            var group = GroupOf(sim, hero);
+            sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+
+            sim.Queue(new SetGroupTacticsRequest { Group = group, Mode = GroupTargetMode.Focus });
+            sim.Queue(new SetGroupTacticsRequest { Group = group, Mode = GroupTargetMode.Spread });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Spread), "precondition");
+            Assert.That(IsAfter(sim, hero, rat), Is.True);
         }
 
         [Test]
         public void GroupModeChanged_Forgotten()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var (leader, member) = Pair(sim, GroupTargetMode.Defend, SearchDistance, memberDistance: SearchDistance + 1f);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, member, rat, SearchDistance + 1f);
@@ -173,7 +216,7 @@ namespace Pit.Tests.AI
         [Test]
         public void TargetDropped_Forgotten()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
@@ -198,7 +241,7 @@ namespace Pit.Tests.AI
         [Test]
         public void TargetDies_Forgotten()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
@@ -214,7 +257,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Recalled_Forgotten()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
@@ -236,7 +279,7 @@ namespace Pit.Tests.AI
         public void AnotherPicked_ForgetsTheFirst([Values] bool withLoot)
         {
             const float distance = 6f;
-            using var sim = NewSim(WithWall(BigField));
+            using var sim = NewSimWithStandingRats(WithWall(BigField));
             Assert.That(sim.GetSingleton<SimConfig>().LootSafeRadius, Is.LessThan(5.5f), "precondition: the other is not near");
             var hero = Solo(sim, distance);
             var rat = sim.TickUntilEnemyIn(Field);
@@ -262,7 +305,7 @@ namespace Pit.Tests.AI
         [Test]
         public void LootOnTheWay_AsToday()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
@@ -282,15 +325,14 @@ namespace Pit.Tests.AI
         public void CostlyBuffOnTheWay_Used_StillArrives()
         {
             var content = WithWall();
-            content.Skills.Find(skill => skill.Key == "battle_cry").ManaCost = 12;
-            using var sim = NewSim(content);
+            content.Skills.Find(skill => skill.Key == BattleCry).ManaCost = 12;
+            using var sim = NewSimWithStandingRats(content);
             var hero = Solo(sim, SearchDistance);
-            EmptyBar(sim, hero);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
             int mana = sim.EntityManager.GetComponentData<Mana>(hero).Current;
 
-            sim.PutOnBar(hero, 0, "battle_cry", isLooped: true);
+            sim.PutOnBar(hero, 0, BattleCry, isLooped: true);
             sim.Tick(2);
 
             Assert.That(sim.EntityManager.GetComponentData<Mana>(hero).Current, Is.EqualTo(mana - 12));
@@ -298,31 +340,113 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A skill that reaches the remembered one is an attack like any other, and ends the chase: here an arrow over the stream, from
-        /// farther than the hero looks.
+        /// Only the reach the hero fights at ends the chase. An arrow over the stream, from farther than the hero looks, leaves it on
+        /// its way.
         /// </summary>
         [Test]
-        public void SkillReachesOnTheWay_Forgets()
+        public void SkillOnTheWay_StillArrives()
         {
-            const float range = 8f;
-            using var sim = NewSim(new ShootContent().Add(WithStream(), range));
+            using var sim = NewSimWithStandingRats(new ShootContent().Add(WithStream(), ShotRange));
             var hero = Solo(sim, SearchDistance);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
-            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThan(range), "precondition");
+            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThan(ShotRange), "precondition");
 
             sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
+            TickUntilHit(sim, rat);
+
+            Assert.That(EdgeDistance(sim, hero, rat), Is.GreaterThan(SearchDistance), "precondition: hit from afar");
+            TickUntilInReach(sim, hero, rat);
+        }
+
+        /// <summary>A shot is ready while the hero still swings a buff: it doesn't leave, and the chase goes on.</summary>
+        [Test]
+        public void SkillReadyWhileBusy_StillRemembers()
+        {
+            var content = new ShootContent().Add(WithStream(), ShotRange);
+            content.Skills.Find(skill => skill.Key == BattleCry).ImpactTicks = 10;
+            using var sim = NewSimWithStandingRats(content);
+            var hero = Solo(sim, SearchDistance);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+            sim.PutOnBar(hero, 0, BattleCry, isLooped: true);
             sim.Tick(2);
 
-            AssertForgotten(sim, hero, rat);
+            sim.PutOnBar(hero, 1, ShootContent.Shoot, isLooped: true);
+            sim.Tick(2);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "precondition: busy");
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(hero).SkillId, Is.EqualTo(new ContentId(BattleCry)), "precondition: with the buff");
+            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThan(ShotRange), "precondition: the shot covers the rat");
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(rat));
+        }
+
+        /// <summary>One that holds back its basic attack fights at its looped shot's reach: there it stands, and the chase is over.</summary>
+        [Test]
+        public void HoldsBackBasicAttack_ArrivesAtItsSkillsReach_Forgets()
+        {
+            const float range = 3f;
+            using var sim = NewSimWithStandingRats(new ShootContent().Add(WithWall(), range, cooldownTicks: 30));
+            var hero = Solo(sim, SearchDistance);
+            sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
+            sim.SetBasicAttackUse(hero, true);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+
             TickUntilHit(sim, rat);
+
+            Assert.That(EdgeDistance(sim, hero, rat), Is.InRange(range - 2f * Step, range), "it stands at its reach");
+            AssertForgotten(sim, hero, rat);
+        }
+
+        /// <summary>The hero may walk on in the tick it uses a buff in, so that step is paid for too.</summary>
+        [Test]
+        public void BuffOnTheWay_TickIsPaidFor()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var hero = Solo(sim, SearchDistance);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+            var battleCry = new ContentId(BattleCry);
+            sim.PutOnBar(hero, 0, BattleCry, isLooped: true);
+            float walkLeft = ChaseOf(sim, hero).WalkLeft;
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().Any(cooldown => cooldown.SkillId == battleCry), Is.True, "precondition: used in this tick");
+            Assert.That(ChaseOf(sim, hero).WalkLeft, Is.EqualTo(walkLeft - Step).Within(0.01f));
+        }
+
+        /// <summary>With no enemy near the hero goes to a dead member it can raise, then on after the rat.</summary>
+        [Test]
+        public void BodyToRaiseOnTheWay_RaisedThenGoesOn()
+        {
+            using var sim = NewSimWithStandingRats(new ReviveContent().Add(WithWall()));
+            var (hero, member) = Pair(sim, GroupTargetMode.Defend, SearchDistance, memberDistance: 3f);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+            sim.Teleport(member, sim.LocalPosition(hero) - new float2(4f, 0f));
+            sim.RequestDamage(member, 100000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(member), Is.True, "precondition: dead");
+            sim.Give(hero, ReviveContent.Scroll, 1);
+            sim.PutOnBar(hero, 0, itemKey: ReviveContent.Scroll, isLooped: true);
+            float walkLeft = ChaseOf(sim, hero).WalkLeft;
+
+            sim.Tick();
+            Assert.That(IsAfter(sim, hero, rat), Is.False, "it goes to the body");
+            Assert.That(ChaseOf(sim, hero).WalkLeft, Is.EqualTo(walkLeft), "which costs the chase nothing");
+            sim.Tick(30);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(member), Is.False, "raised");
+            TickUntilInReach(sim, hero, rat);
         }
 
         /// <summary>The member has a rat of its own beside it, yet goes for the one only its leader's memory holds.</summary>
         [Test]
         public void LeaderRemembers_FocusFollows()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var (leader, member) = Pair(sim, GroupTargetMode.Focus, SearchDistance, memberDistance: 15f);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, leader, rat);
@@ -339,7 +463,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Spread_RememberedIsClaimed()
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var (leader, member) = Pair(sim, GroupTargetMode.Spread, SearchDistance, memberDistance: 15f);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, leader, rat);
@@ -352,10 +476,14 @@ namespace Pit.Tests.AI
             Assert.That(IsAfter(sim, member, other), Is.True);
         }
 
-        /// <summary>A world in which the enemies stand, after its first tick.</summary>
-        private new SimTestWorld NewSim(ContentDefinitions content)
+        /// <summary>
+        /// A world in which the enemies stand, after its first tick. The warriors start without Battle cry on their bars: a test that
+        /// wants a buff puts it there.
+        /// </summary>
+        private SimTestWorld NewSimWithStandingRats(ContentDefinitions content)
         {
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = SturdyHp;
+            content.Classes.Find(definition => definition.Key == "warrior").Skills.Remove(BattleCry);
             return new SimTestWorld(content, enemyDecisions: false, ticks: 1);
         }
 
@@ -383,17 +511,13 @@ namespace Pit.Tests.AI
             return (leader, member);
         }
 
-        private void EmptyBar(SimTestWorld sim, Entity character)
-        {
-            for (int slot = 0; slot < sim.EntityManager.GetBuffer<SkillBarSlot>(character).Length; slot++)
-            {
-                sim.PutOnBar(character, slot);
-            }
-        }
-
+        /// <summary>
+        /// In defend and focus the member may get there by following its leader, so this proves the leader's memory; the tests of the
+        /// leash and of the mode prove a member's.
+        /// </summary>
         private void AssertArrivesRoundAWall(GroupTargetMode mode)
         {
-            using var sim = NewSim(WithWall());
+            using var sim = NewSimWithStandingRats(WithWall());
             var (leader, member) = Pair(sim, mode, SearchDistance, SearchDistance + 1f);
             var rat = sim.TickUntilEnemyIn(Field);
             float farthest = 0f;
@@ -429,6 +553,16 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(HealthOf(sim, rat), Is.LessThan(SturdyHp), "it arrives");
+        }
+
+        private void TickUntilInReach(SimTestWorld sim, Entity character, Entity rat)
+        {
+            for (int tick = 0; tick < LongEnough && !IsInReach(sim, character, rat); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(IsInReach(sim, character, rat), Is.True, $"it arrives; it is at {sim.LocalPosition(character)}");
         }
 
         private void AssertForgotten(SimTestWorld sim, Entity character, Entity rat)

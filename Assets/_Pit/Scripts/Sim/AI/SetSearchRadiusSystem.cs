@@ -12,7 +12,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Sets a character's SearchRadius, anywhere, clamped to DecisionRules.MinSearchRadius…MaxSearchRadius. A
     /// non-character or a value that is not a number is rejected. Requests are applied by character PersistentId, then
-    /// value, so the largest of several for one character wins. A changed one ends the chase of a target the character remembers.
+    /// value, so the largest of several for one character wins. One made smaller ends the chase of a target the character
+    /// remembers.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SetThresholdSystem))]
@@ -55,9 +56,15 @@ namespace Pit.Sim.AI
                     continue;
                 }
 
+                if (i + 1 < requests.Length && requests[i + 1].Request.Character == request.Character)
+                {
+                    // The last one of a character is the largest: only that is set, and compared with what was.
+                    continue;
+                }
+
                 float radius = math.clamp(request.Value, rules.MinSearchRadius, rules.MaxSearchRadius);
                 // In the hub, or dead, it is no unit and remembers nobody.
-                if (radius != radii[request.Character].Value && chased.HasComponent(request.Character))
+                if (radius < radii[request.Character].Value && chased.HasComponent(request.Character))
                 {
                     chased[request.Character] = default;
                 }

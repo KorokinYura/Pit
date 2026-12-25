@@ -297,38 +297,17 @@ namespace Pit.Sim.AI
                 attackReach = context.ReachOf(character, ref basicAttack, 1);
             }
 
-            var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
-            bool isPicked = target != Entity.Null;
-            bool isRemembered = !isPicked && _targets.TryFindRemembered(character, leader, map, attackReach, ref context, out target);
-            if (isPicked)
-            {
-                context.Memory.ForgetOthers(character, target);
-            }
-            else if (!isRemembered)
-            {
-                context.Memory.Forget(character);
-            }
-            else if (mode == GroupTargetMode.Spread)
-            {
-                // A picked one is claimed by the pick.
-                context.Leaders.Claim(group, target);
-            }
-
-            // From here on a remembered target counts as a picked one.
+            var target = FindTarget(character, group, mode, leader, map, enemies, attackReach, ref context, out bool isRemembered);
             if (context.Leaders.IsLeader(character, group))
             {
                 context.Leaders.SetLeaderTarget(group, target);
             }
 
-            if (_loopedSkills.TryUseLoopedSkill(character, target, ref context, out var usedOn))
+            if (_loopedSkills.TryUseLoopedSkill(character, target, ref context))
             {
-                if (usedOn == target)
+                if (isRemembered)
                 {
-                    context.Memory.Forget(character);
-                }
-                else if (isRemembered)
-                {
-                    // A buff or a potion on the way: the character may walk on in this tick, so it is paid for.
+                    // Used on the way, also on the target itself: the character may walk on in this tick, so it is paid for.
                     context.Memory.Spend(character);
                 }
 
@@ -360,16 +339,45 @@ namespace Pit.Sim.AI
                 : context.Engage(character, target, ref basicAttack, mayWalk);
             if (isCovered)
             {
+                // It stands within the reach it fights at: the way round is over.
                 context.Memory.Forget(character);
             }
-            else if (isPicked)
-            {
-                context.Memory.Remember(character, target, context.Body(character), context.Body(target).Position);
-            }
-            else
+            else if (isRemembered)
             {
                 context.Memory.Spend(character);
             }
+            else
+            {
+                context.Memory.Remember(character, target, context.Body(character), context.Body(target).Position);
+            }
+        }
+
+        /// <summary>
+        /// The enemy the group's mode picks (AutobattleTargets.FindReachableTarget), else the one the character remembers
+        /// (TryFindRemembered), which from there on counts as a picked one: in spread it is claimed too. Entity.Null without
+        /// either. A pick ends the memory of any other enemy; with neither, whatever was remembered is forgotten.
+        /// </summary>
+        private Entity FindTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context, out bool isRemembered)
+        {
+            isRemembered = false;
+            var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
+            if (target != Entity.Null)
+            {
+                context.Memory.ForgetOthers(character, target);
+                return target;
+            }
+
+            isRemembered = _targets.TryFindRemembered(character, leader, map, attackReach, ref context, out target);
+            if (!isRemembered)
+            {
+                context.Memory.Forget(character);
+            }
+            else if (mode == GroupTargetMode.Spread)
+            {
+                context.Leaders.Claim(group, target);
+            }
+
+            return target;
         }
 
         /// <summary>

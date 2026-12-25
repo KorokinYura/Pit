@@ -25,8 +25,8 @@ namespace Pit.Sim.AI
     /// SkillReach: in range, and for a shot with a clear line); with none there, the unit that damaged it last (LastAttacker),
     /// at any distance, for DecisionRules.RetaliationTicks after its last hit, while it is alive in the location, has not
     /// fallen since and can be got at in the same way; with none of these, the one it goes round something after (ChaseMemory), for as
-    /// long as that way was and a share more, while it is still alive there, has not fallen since and can be got at, until a
-    /// skill reaches it. With a target the enemy uses the first enemy-targeted skill that
+    /// long as that way was and a share more, while it is still alive there, has not fallen since and can be got at, until its
+    /// basic attack reaches it. With a target the enemy uses the first enemy-targeted skill that
     /// covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack covers it
     /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
     /// covers the target, for a shot in range with its line blocked on toward the target; a swinging or pushed enemy
@@ -165,7 +165,7 @@ namespace Pit.Sim.AI
             var targetBody = context.Body(target);
             if (TryPickSkill(enemy, ref definition, body, targetBody, ref context, out var skillId))
             {
-                context.Memory.Forget(enemy);
+                KeepMemory(enemy, target, isRemembered, isBasicAttack: skillId == definition.BasicAttackSkillId, ref context);
                 context.MoveIntents.SetComponentEnabled(enemy, false);
                 if (!context.Busy.IsBusy(enemy))
                 {
@@ -194,6 +194,26 @@ namespace Pit.Sim.AI
             else
             {
                 context.Memory.Spend(enemy);
+            }
+        }
+
+        /// <summary>
+        /// The enemy uses a skill. Only the basic attack's reach, the one it walks to, ends the chase. An own skill that reaches farther
+        /// doesn't: a remembered target is paid for, so one whose skills keep it standing there gives up in the end.
+        /// </summary>
+        private void KeepMemory(Entity enemy, Entity target, bool isRemembered, bool isBasicAttack, ref EnemyDecisionContext context)
+        {
+            if (isBasicAttack)
+            {
+                context.Memory.Forget(enemy);
+            }
+            else if (isRemembered)
+            {
+                context.Memory.Spend(enemy);
+            }
+            else
+            {
+                context.Memory.ForgetOthers(enemy, target);
             }
         }
 

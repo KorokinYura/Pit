@@ -16,7 +16,7 @@ namespace Pit.Sim.AI
     /// of the way ahead and ChaseRoomPercent more to walk. Once the ordinary rules hold nobody, it follows the remembered one until
     /// that walk is used up. Being remembered alone never renews it, so the chase ends however far the target runs. The way is read
     /// from the waypoints movement already follows, and what the unit walks from its velocity: no search and no ray.
-    /// The decision system says what happened to the unit (another target, an attack that reached, no way left); this struct only
+    /// The decision system says what happened to the unit (another target, the reach it fights at, no way left); this struct only
     /// keeps the count. A decision system creates it in OnCreate and updates it at the start of every OnUpdate, after completing its
     /// dependency; pass it by ref.
     /// </summary>

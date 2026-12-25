@@ -24,6 +24,9 @@ namespace Pit.Tests.AI
         /// <summary>The ticks an enemy ran after a faster one on ground without a long way, measured on the code before ChaseMemory.</summary>
         private const int LostOnOpenGround = 31;
         private const int LostPastATree = 25;
+        private const float BiteRange = 0.5f;
+        /// <summary>Farther than the rat sees, and less than to the hero far across.</summary>
+        private const float ShotRange = 7.5f;
 
         [Test]
         public void Enemy_AggroRoundAWall_Arrives()
@@ -405,6 +408,61 @@ namespace Pit.Tests.AI
             Assert.That(ChaseOf(sim, rat).Unit, Is.EqualTo(Entity.Null));
         }
 
+        /// <summary>
+        /// An own skill that reaches farther than the bite, and than the rat sees, is used on the way and ends nothing: only the bite's
+        /// reach does.
+        /// </summary>
+        [Test]
+        public void OwnSkillOnTheWay_StillArrives()
+        {
+            using var sim = NewSim(WithShootingRat(cooldownTicks: 10));
+            var hero = Solo(sim, Across);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOutOfSight(sim, hero, rat);
+            int health = HealthOf(sim, hero);
+
+            float nearest = float.MaxValue;
+            bool isShotFromAfar = false;
+            for (int tick = 0; tick < LongEnough && nearest > BiteRange; tick++)
+            {
+                sim.Tick();
+                nearest = math.min(nearest, EdgeDistance(sim, rat, hero));
+                isShotFromAfar |= nearest > AggroRange && HealthOf(sim, hero) < health;
+            }
+
+            Assert.That(nearest, Is.LessThanOrEqualTo(BiteRange), $"the rat is at {sim.LocalPosition(rat)}, after {TargetOf(sim, rat)}");
+            Assert.That(isShotFromAfar, Is.True, "precondition: it shot on the way");
+        }
+
+        /// <summary>
+        /// A skill that is ready in every tick keeps the rat standing where it reaches the hero, out of its aggro range. It pays the
+        /// share of a blocked one meanwhile, so it gives up in the end.
+        /// </summary>
+        [Test]
+        public void OwnSkillAlwaysReady_GivenUp()
+        {
+            using var sim = NewSim(WithShootingRat(cooldownTicks: 1));
+            var hero = Solo(sim, FarAcross);
+            var rat = sim.TickUntilEnemyIn(Field);
+            Hit(sim, rat, hero);
+            sim.Tick(2);
+            Assert.That(ChaseOf(sim, rat).Unit, Is.EqualTo(hero), "precondition: on a long way");
+            sim.EntityManager.SetComponentData(rat, default(LastAttacker));
+            int most = (int)(ChaseOf(sim, rat).WalkLeft / Step * 100f / sim.GetSingleton<DecisionRules>().BlockedStepPercent) + 2;
+
+            float nearest = float.MaxValue;
+            int ticks = 0;
+            for (; ticks <= most && TargetOf(sim, rat) == hero; ticks++)
+            {
+                sim.Tick();
+                nearest = math.min(nearest, EdgeDistance(sim, rat, hero));
+            }
+
+            TestContext.WriteLine($"given up after {ticks} ticks of {most}, {nearest:F2} from the hero at the nearest");
+            Assert.That(TargetOf(sim, rat), Is.EqualTo(Entity.Null));
+            Assert.That(nearest, Is.InRange(AggroRange, ShotRange), "precondition: it stood and shot");
+        }
+
         /// <summary>The hero gets into a corner that walls close off.</summary>
         [Test]
         public void WayGone_WalksHome()
@@ -420,6 +478,15 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertWalksHome(sim, rat);
+        }
+
+        /// <summary>The stream, a rat that shoots over it as well as bites, and a hero that outlasts it.</summary>
+        private ContentDefinitions WithShootingRat(int cooldownTicks)
+        {
+            var content = new ShootContent().Add(WithStream(), ShotRange, cooldownTicks);
+            content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(ShootContent.Shoot);
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxHp = 1_000_000;
+            return content;
         }
 
         /// <summary>The hero runs off to the right, faster than the rat: how many ticks the rat is after it.</summary>
