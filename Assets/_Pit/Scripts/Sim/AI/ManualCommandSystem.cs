@@ -240,6 +240,8 @@ namespace Pit.Sim.AI
                 order.UseWalk = UseWalk.Allowed;
                 order.IsWayBlocked = false;
                 SystemAPI.SetComponent(user, order);
+                // What the player clicks is a new question, on the same target too.
+                SystemAPI.SetComponent(user, new ChosenStand());
             }
 
             requests.Dispose();
@@ -266,7 +268,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Replaces the character's move or attack order. A hand use it walks for is dropped without a word; one that waits goes on
-        /// waiting, but no longer walks: this order is the later one, over a use of the same tick too.
+        /// waiting, but no longer walks: this order is the later one, over a use of the same tick too. The place chosen to fight from is
+        /// forgotten, for an order on the same target too: the player corrects the character with it.
         /// </summary>
         private void SetOrder(ref SystemState state, Entity character, ManualOrderKind kind, float2 position, Entity target)
         {
@@ -281,6 +284,7 @@ namespace Pit.Sim.AI
             }
 
             SystemAPI.SetComponent(character, order);
+            SystemAPI.SetComponent(character, new ChosenStand());
         }
 
         /// <summary>

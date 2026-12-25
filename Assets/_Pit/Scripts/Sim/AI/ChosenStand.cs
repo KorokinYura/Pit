@@ -19,7 +19,8 @@ namespace Pit.Sim.AI
 
     /// <summary>
     /// The place a unit walks to so as to use a skill on its target from there instead of going round to it, or that there is none.
-    /// Only <see cref="Stands"/> reads and writes it. The target may be gone since. Not saved: a loaded unit chooses anew.
+    /// Only <see cref="Stands"/> reads and writes it, and ManualCommandSystem empties it for a new order or use. The
+    /// target may be gone since. Not saved: a loaded unit chooses anew.
     /// </summary>
     public struct ChosenStand : IComponentData, IEquatable<ChosenStand>
     {
@@ -34,10 +35,12 @@ namespace Pit.Sim.AI
         public SkillReach Reach;
         public StandAnswer Answer;
         /// <summary>
-        /// The unit has turned off once from a stand that still did, for a nearer one. It does so only once for a target: after one that
-        /// walks to the water and back it would else turn each time, and never arrive.
+        /// The unit has turned off its way round once, for a nearer stand. It does so only once until the skill covers the target or the
+        /// order ends: after a target that walks to the water and back it would else turn each time, and never arrive.
         /// </summary>
         public bool HasTurned;
+        /// <summary>It had a stand and lost it, and goes round: another stand from here on is a turn.</summary>
+        public bool HasLostStand;
         /// <summary>The unit stood on a stand and still didn't cover the target: <see cref="FailedPlace"/> is none until the target moves.</summary>
         public bool HasFailedPlace;
         /// <summary>World position of that cell's center; read only with <see cref="HasFailedPlace"/>.</summary>
@@ -58,7 +61,7 @@ namespace Pit.Sim.AI
         {
             return Target == other.Target && math.all(TargetPosition == other.TargetPosition) && Reach.Equals(other.Reach)
                 && Answer == other.Answer && math.all(Place == other.Place)
-                && HasTurned == other.HasTurned && HasFailedPlace == other.HasFailedPlace && math.all(FailedPlace == other.FailedPlace)
+                && HasTurned == other.HasTurned && HasLostStand == other.HasLostStand && HasFailedPlace == other.HasFailedPlace && math.all(FailedPlace == other.FailedPlace)
                 && AskAgainTick == other.AskAgainTick && WaitTicks == other.WaitTicks;
         }
     }

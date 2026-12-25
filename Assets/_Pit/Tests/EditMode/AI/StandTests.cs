@@ -398,12 +398,14 @@ namespace Pit.Tests.AI
 
         /// <summary>
         /// The rat walks to the water and back, in reach of the own shore half of the time: the archer turns off, back once, and
-        /// off again, but not each time, and shoots.
+        /// off again, but not each time, and shoots. With the small budget no search finds a stand on the far bank: off the shore the
+        /// archer walks to the rat itself.
         /// </summary>
         [Test]
-        public void TargetWalksToAndFro_ArcherDoesNot([Values(5, 10, 20, 40)] int halfTicks)
+        public void TargetWalksToAndFro_ArcherDoesNot([Values(5, 10, 20, 40)] int halfTicks, [Values(600, 40)] int budget)
         {
             using var sim = NewSim(WithStream());
+            SetStandBudget(sim, budget);
             var archer = Archer(sim, Bank);
             var rat = Rat(sim, Across);
             sim.OrderManualAttack(archer, rat);
@@ -427,6 +429,59 @@ namespace Pit.Tests.AI
 
             Assert.That(SwingOf(sim, archer).Target, Is.EqualTo(rat), $"it is at {sim.LocalPosition(archer)} after {turns} turns");
             Assert.That(turns, Is.LessThanOrEqualTo(3), $"used after {tick} ticks");
+        }
+
+        /// <summary>The same rat comes to the water at last and stays there: the archer shoots, from whichever bank.</summary>
+        [Test]
+        public void TargetWalksToAndFro_ThenStays_Shot([Values(600, 40)] int budget, [Values(20, 40, 60)] int stayTick)
+        {
+            using var sim = NewSim(WithStream());
+            SetStandBudget(sim, budget);
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, Across);
+            sim.OrderManualAttack(archer, rat);
+            uint before = SwingOf(sim, archer).StartTick;
+            for (int tick = 0; tick < stayTick && SwingOf(sim, archer).StartTick == before; tick++)
+            {
+                if (tick % 5 == 0)
+                {
+                    sim.OrderMove(rat, tick % 10 == 0 ? new float2(17.5f, 10.5f) : Across);
+                }
+
+                sim.Tick();
+            }
+
+            if (SwingOf(sim, archer).StartTick == before)
+            {
+                sim.Teleport(rat, Across);
+                WalkUntilUsed(sim, archer, BowContent.Shot);
+            }
+
+            Assert.That(SwingOf(sim, archer).Target, Is.EqualTo(rat));
+        }
+
+        /// <summary>
+        /// The archer has turned once and doesn't by itself again, though the rat stands at the water by now; the player's click, on the
+        /// same rat, sends it to the own shore.
+        /// </summary>
+        [Test]
+        public void HasTurned_PlayerClicksAgain_ChoosesAnew([Values] bool isOrder)
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, new float2(17.5f, 10.5f));
+            Aim(sim, archer, rat, isOrder);
+            sim.Tick(4);
+            var chosen = StandOf(sim, archer);
+            chosen.HasTurned = true;
+            sim.EntityManager.SetComponentData(archer, chosen);
+            sim.Teleport(rat, Across);
+            sim.Tick(8);
+            Assert.That(StandPlace(sim, archer).x, Is.GreaterThan(FarBank), "precondition: it goes on round");
+
+            Aim(sim, archer, rat, isOrder);
+
+            AssertUsedFromTheShore(sim, archer, isOrder ? BowContent.Shot : ShootContent.Shoot, rat, within: 8f);
         }
 
         /// <summary>
@@ -460,6 +515,69 @@ namespace Pit.Tests.AI
 
             sim.Teleport(heroes[1], new float2(1.5f, 1.5f));
             WalkUntilUsed(sim, heroes[0], use == "place" ? Rain : use == "order" ? BowContent.Shot : ShootContent.Shoot);
+        }
+
+        /// <summary>
+        /// The friend stays on the only cell: a use is refused beside it once the wait for another look is at its longest, an attack
+        /// order goes on trying.
+        /// </summary>
+        [Test]
+        public void OnlyStandHeldForGood_UseRefused_OrderStays([Values("order", "unit", "place")] string use)
+        {
+            using var sim = NewSim(WithWater(new int2(7, 0), new int2(use == "place" ? 13 : 9, 19)));
+            var heroes = Heroes(sim, Bank, Shore);
+            sim.Equip(heroes[0], BowContent.ShortBow, 0);
+            if (use == "place")
+            {
+                Press(sim, heroes[0], Rain, PlaceAim(sim, new float2(12.35f, 10.5f)));
+            }
+            else
+            {
+                Aim(sim, heroes[0], Rat(sim, new float2(12.95f, 10.5f)), use == "order");
+            }
+
+            int ticks = 0;
+            do
+            {
+                sim.Tick();
+                ticks++;
+            }
+            while (ticks < 300 && sim.RejectionReasons().Length == 0);
+
+            var order = sim.EntityManager.GetComponentData<ManualOrder>(heroes[0]);
+            if (use == "order")
+            {
+                Assert.That((ticks, order.Kind), Is.EqualTo((300, ManualOrderKind.Attack)));
+                return;
+            }
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "No room there." }));
+            Assert.That((order.HasUse, IsWalking(sim, heroes[0]), StandOf(sim, heroes[0])), Is.EqualTo((false, false, default(ChosenStand))));
+            Assert.That(ticks, Is.GreaterThan(60), "not before it waited");
+        }
+
+        /// <summary>
+        /// Searches that ran out have made the wait its longest before one finds the held cell: the use isn't refused far from it, the
+        /// wait beside it counts from the start.
+        /// </summary>
+        [Test]
+        public void HeldStandFoundAfterLongWait_NotRefusedAtOnce()
+        {
+            using var sim = NewSim(WithWater(new int2(7, 0), new int2(9, 19)));
+            var heroes = Heroes(sim, Bank, Shore);
+            sim.Equip(heroes[0], BowContent.ShortBow, 0);
+            Aim(sim, heroes[0], Rat(sim, new float2(12.95f, 10.5f)), false);
+            sim.Tick(2);
+            var chosen = StandOf(sim, heroes[0]);
+            chosen.Answer = StandAnswer.NotKnown;
+            chosen.WaitTicks = 1000;
+            chosen.AskAgainTick = 0;
+            sim.EntityManager.SetComponentData(heroes[0], chosen);
+
+            sim.Tick(2);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertStand(sim, heroes[0], Shore);
         }
 
         /// <summary>

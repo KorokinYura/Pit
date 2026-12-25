@@ -420,6 +420,7 @@ namespace Pit.Tests.Support
                 Add((ulong)stand.AskAgainTick);
                 Add(stand.WaitTicks);
                 Add(stand.HasTurned ? 1 : 0);
+                Add(stand.HasLostStand ? 1 : 0);
                 Add(stand.HasFailedPlace ? 1 : 0);
                 AddPosition(stand.FailedPlace);
                 var charge = entities.GetComponentData<Charge>(unit);

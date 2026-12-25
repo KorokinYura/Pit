@@ -198,7 +198,7 @@ namespace Pit.Sim.AI
         /// budget) the second failed search in a row says it, since the target may move and the first may have been bad luck. A point on
         /// a blocked cell but for deep water, or off the map, is no way at once too: nobody looks for a place. Units don't count for a
         /// path, so one that stands in the way fails none. No path is NoWayThere, but for a charge in range whose way is blocked
-        /// NoClearWay.
+        /// NoClearWay; with nothing but places others don't leave it is NoRoomThere in the end.
         /// </summary>
         /// <param name="start">Why it can't be used from here: out of range, or its line or way blocked.</param>
         private bool TryWalkToUse(Entity character, ManualOrder order, SkillUseResult start, Entity target, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out FixedString128Bytes reason)
@@ -219,6 +219,12 @@ namespace Pit.Sim.AI
             bool isPlaceBlocked = aim.IsPlace && !map.IsWalkable(cell) && !map.IsDeepWater(cell);
             float2 stand = default;
             bool hasStand = !isPlaceBlocked && context.Stands.TryFind(character, target, targetBody, reach, map, context.Line, out stand);
+            if (hasStand && context.Stands.HasWaitedForRoom(character))
+            {
+                reason = HandUseRefusal.NoRoomThere;
+                return false;
+            }
+
             bool isNowhere = isPlaceBlocked || (!hasStand && context.Stands.HasNoWay(body.Position, targetBody.Position, map));
             // A search counts only once this walk began: the last one may have been for an order.
             bool hasJustFailed = order.IsWalkingToUse && context.HasWalkJustFailed(character, out _);

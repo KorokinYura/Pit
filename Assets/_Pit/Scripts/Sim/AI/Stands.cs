@@ -139,6 +139,16 @@ namespace Pit.Sim.AI
             return chosen.Answer == StandAnswer.Stand || (chosen.Answer == StandAnswer.NotKnown && question.HasNoWay);
         }
 
+        /// <summary>
+        /// The unit's place is one that somebody else stands on, for want of a free one, and it has looked for another beside it until the
+        /// wait between two looks was at its longest.
+        /// </summary>
+        public bool HasWaitedForRoom(Entity unit)
+        {
+            var chosen = _chosen[unit];
+            return chosen.Answer == StandAnswer.Stand && chosen.WaitTicks >= _decisions.UnreachableRetryTicks;
+        }
+
         /// <summary>When the order, the use or the target ends, or the skill covers the target.</summary>
         public void Forget(Entity unit)
         {
@@ -172,48 +182,49 @@ namespace Pit.Sim.AI
         /// covers a target that moved is left only for one nearer than a long way left to it, since the target may have come up to this
         /// side, and only once.
         /// </summary>
-        private ChosenStand RenewStand(ChosenStand chosen, in Question question, in NavGridView map, in ShotLine line)
+        private ChosenStand RenewStand(in ChosenStand last, in Question question, in NavGridView map, in ShotLine line)
         {
-            var there = new UnitBody(chosen.Place, question.Body.Radius);
-            float distance = math.distance(question.Body.Position, chosen.Place);
-            bool hasMoved = HasMoved(chosen, question.TargetBody);
+            var there = new UnitBody(last.Place, question.Body.Radius);
+            float distance = math.distance(question.Body.Position, last.Place);
+            bool hasMoved = HasMoved(last, question.TargetBody);
             if (distance <= _movement.WaypointReachDistance)
             {
-                return chosen.Reach.Covers(there, question.TargetBody, line)
-                    ? LeaveFailedStand(chosen, question, hasMoved, map, line)
-                    : Search(chosen, question, map, line, int.MaxValue);
+                return last.Reach.Covers(there, question.TargetBody, line)
+                    ? LeaveFailedStand(last, question, hasMoved, map, line)
+                    : Search(last, question, map, line, int.MaxValue);
             }
 
-            if (!IsDue(chosen, hasMoved))
+            if (!IsDue(last, hasMoved))
             {
-                return chosen;
+                return last;
             }
 
-            bool isLost = (hasMoved && !WithRoomToStop(chosen.Reach).Covers(there, question.TargetBody, line))
+            bool isLost = (hasMoved && !WithRoomToStop(last.Reach).Covers(there, question.TargetBody, line))
                 || (distance <= SeesStandDistance && IsTaken(question.Unit, there));
             if (isLost)
             {
-                return Search(chosen, question, map, line, int.MaxValue);
+                return Search(last, question, map, line, int.MaxValue);
             }
 
-            chosen.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
+            var kept = last;
+            kept.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
             if (!hasMoved)
             {
-                return chosen;
+                return kept;
             }
 
-            chosen.TargetPosition = question.TargetBody.Position;
-            chosen.HasFailedPlace = false;
-            chosen.FailedPlace = default;
-            chosen.WaitTicks = 0;
-            if (chosen.HasTurned || !_way.LeadsTo(question.Unit, chosen.Place) || !_way.IsLong(question.Unit, question.Body.Position, out float way))
+            kept.TargetPosition = question.TargetBody.Position;
+            kept.HasFailedPlace = false;
+            kept.FailedPlace = default;
+            kept.WaitTicks = 0;
+            if (last.HasTurned || !_way.LeadsTo(question.Unit, last.Place) || !_way.IsLong(question.Unit, question.Body.Position, out float way))
             {
-                return chosen;
+                return kept;
             }
 
-            var nearer = Search(chosen, question, map, line, CostOf(way));
+            var nearer = Search(kept, question, map, line, CostOf(way));
             nearer.HasTurned = true;
-            return nearer.Answer == StandAnswer.Stand ? nearer : chosen;
+            return nearer.Answer == StandAnswer.Stand ? nearer : kept;
         }
 
         /// <summary>
@@ -221,33 +232,43 @@ namespace Pit.Sim.AI
         /// would only find it again: it is out until the target moves. If the same happens on the next one, there is none until then; so
         /// two such cells never send the unit back and forth.
         /// </summary>
-        private ChosenStand LeaveFailedStand(ChosenStand chosen, in Question question, bool hasMoved, in NavGridView map, in ShotLine line)
+        private ChosenStand LeaveFailedStand(in ChosenStand last, in Question question, bool hasMoved, in NavGridView map, in ShotLine line)
         {
-            bool isSecond = chosen.HasFailedPlace && !hasMoved;
-            chosen.TargetPosition = question.TargetBody.Position;
-            chosen.HasFailedPlace = true;
-            chosen.FailedPlace = chosen.Place;
-            if (!isSecond)
+            var failed = last;
+            failed.TargetPosition = question.TargetBody.Position;
+            failed.HasFailedPlace = true;
+            failed.FailedPlace = last.Place;
+            if (!last.HasFailedPlace || hasMoved)
             {
-                return Search(chosen, question, map, line, int.MaxValue);
+                return Search(failed, question, map, line, int.MaxValue);
             }
 
-            chosen.Answer = StandAnswer.None;
-            chosen.WaitTicks = 0;
-            chosen.AskAgainTick = ChosenStand.WhenTargetMoves;
-            return chosen;
+            failed.Answer = StandAnswer.None;
+            failed.HasLostStand = true;
+            failed.WaitTicks = 0;
+            failed.AskAgainTick = ChosenStand.WhenTargetMoves;
+            return failed;
         }
 
         /// <summary>
         /// The answer of a unit without a stand: it searches when it never did or its wait is over, and there is reason to. Where a search
-        /// that ran out has led it, with no way on, it asks at once.
+        /// that ran out has led it, with no way on, it asks at once. One that goes round since it lost its stand turns back for another
+        /// only once (HasTurned): after that it walks to the target itself.
         /// </summary>
-        private ChosenStand RenewNoStand(in ChosenStand chosen, in Question question, in NavGridView map, in ShotLine line)
+        private ChosenStand RenewNoStand(in ChosenStand last, in Question question, in NavGridView map, in ShotLine line)
         {
-            bool isDue = chosen.Answer == StandAnswer.NotAsked
-                || IsDue(chosen, HasMoved(chosen, question.TargetBody))
-                || (question.HasNoWay && HasArrivedWhereItRanOut(chosen, question));
-            return isDue && IsAsked(question, out int maxCost) ? Search(chosen, question, map, line, maxCost) : chosen;
+            bool isTurn = last.HasLostStand && !question.HasNoWay;
+            bool isDue = last.Answer == StandAnswer.NotAsked
+                || IsDue(last, HasMoved(last, question.TargetBody))
+                || (question.HasNoWay && HasArrivedWhereItRanOut(last, question));
+            if (!isDue || (isTurn && last.HasTurned) || !IsAsked(question, out int maxCost))
+            {
+                return last;
+            }
+
+            var chosen = Search(last, question, map, line, maxCost);
+            chosen.HasTurned |= isTurn && chosen.Answer == StandAnswer.Stand;
+            return chosen;
         }
 
         private bool HasArrivedWhereItRanOut(in ChosenStand chosen, in Question question)
@@ -353,8 +374,10 @@ namespace Pit.Sim.AI
                 case PathResult.Found:
                     chosen.Answer = StandAnswer.Stand;
                     chosen.Place = map.ToWorld(cell);
-                    // For one that somebody holds a free one is looked for again, later and later.
-                    chosen.WaitTicks = search.IsHeld ? chosen.WaitTicks : 0;
+                    // For one that somebody holds a free one is looked for again, later and later. That wait starts here: the one before
+                    // was for another answer, and a use is refused by its length (HasWaitedForRoom).
+                    int heldWait = last.Answer == StandAnswer.Stand ? chosen.WaitTicks : _movement.RepathIntervalTicks;
+                    chosen.WaitTicks = search.IsHeld ? heldWait : 0;
                     _taken.Add(new StandingUnit { Unit = question.Unit, Body = new UnitBody(chosen.Place, question.Body.Radius) });
                     break;
 
@@ -374,6 +397,7 @@ namespace Pit.Sim.AI
             }
 
             bool holdsUntilMove = chosen.Answer == StandAnswer.None && hasFailedPlace;
+            chosen.HasLostStand = chosen.Answer != StandAnswer.Stand && (last.HasLostStand || last.Answer == StandAnswer.Stand);
             chosen.AskAgainTick = holdsUntilMove ? ChosenStand.WhenTargetMoves : _tick + (uint)math.max(chosen.WaitTicks, _movement.RepathIntervalTicks);
             return chosen;
         }
