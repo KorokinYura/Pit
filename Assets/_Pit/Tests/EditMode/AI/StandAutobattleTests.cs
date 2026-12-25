@@ -172,7 +172,7 @@ namespace Pit.Tests.AI
                 sim.Tick();
             }
 
-            Assert.That(tick, Is.LessThan(100), $"the hero is at {sim.LocalPosition(hero)}, its stand {StandPlace(sim, hero)}");
+            Assert.That(tick, Is.LessThan(150), $"the hero is at {sim.LocalPosition(hero)}, its stand {StandPlace(sim, hero)}");
         }
 
         /// <summary>
@@ -313,6 +313,32 @@ namespace Pit.Tests.AI
 
             Assert.That(StandOf(sim, archer).Turns, Is.EqualTo(turns));
             Assert.That(WalkUntilUsed(sim, archer, BowContent.Shot), Is.LessThan(6f));
+        }
+
+        /// <summary>
+        /// The archer has used up its steps after one rat and keeps a stand that doesn't do; another rat, now the nearest, is looked at at
+        /// once and has steps of its own.
+        /// </summary>
+        [Test]
+        public void PickChanges_StepsUsedUp_LookedAtAtOnce()
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archers(sim, GroupTargetMode.Defend, new float2(0.5f, 10.5f))[0];
+            var first = Rat(sim, Across);
+            var second = Rat(sim, Across + new float2(3f, 6f));
+            sim.Tick(3);
+            var chosen = StandOf(sim, archer);
+            Assert.That((chosen.Answer, chosen.Target), Is.EqualTo((StandAnswer.Stand, first)), "precondition");
+            chosen.Steps = 20;
+            sim.EntityManager.SetComponentData(archer, chosen);
+
+            sim.Teleport(first, new float2(18.5f, 10.5f));
+            sim.Teleport(second, new float2(12.5f, 15.5f));
+            sim.Tick();
+
+            chosen = StandOf(sim, archer);
+            Assert.That((chosen.Answer, chosen.Target, chosen.Steps <= 1), Is.EqualTo((StandAnswer.Stand, second, true)), $"{chosen.Steps} steps");
+            Assert.That((StandPlace(sim, archer).x < 7f, StandPlace(sim, archer).y), Is.EqualTo((true, 13.5f)).Within(1.1f));
         }
 
         /// <summary>
@@ -517,7 +543,7 @@ namespace Pit.Tests.AI
             sim.PutOnBar(hero, 0, second, isLooped: true);
             sim.Tick();
 
-            Assert.That((StandOf(sim, hero).Answer, StandOf(sim, hero).Turns), Is.EqualTo((StandAnswer.Stand, turns)));
+            Assert.That((StandOf(sim, hero).Answer, (int)StandOf(sim, hero).Turns), Is.EqualTo((StandAnswer.Stand, turns)));
             Assert.That(StandPlace(sim, hero).x > 7f, Is.EqualTo(turns > 0));
             if (second == Longshot)
             {

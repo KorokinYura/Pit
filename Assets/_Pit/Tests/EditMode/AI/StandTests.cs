@@ -27,6 +27,9 @@ namespace Pit.Tests.AI
         private static readonly float2 BehindGaps = new float2(12.5f, 8.6f);
         private static readonly float2 SecondGap = new float2(6.5f, 7.5f);
 
+        /// <summary>How many ticks Stands keeps a stand that no longer does, with a look to spare.</summary>
+        private const int LongestHold = 25;
+
         [Test]
         public void Order_AcrossTheStream_StepsToTheShore_Shoots()
         {
@@ -447,6 +450,80 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(SwingOf(sim, archer).Target, Is.EqualTo(rat));
+        }
+
+        /// <summary>
+        /// The rat walks far along the other bank, just out of the archer's reach and as fast, and stops. The archer follows on its own shore
+        /// and never waits longer than Stands keeps a stand that doesn't do (<see cref="LongestHold"/>), so the shot comes as soon as the
+        /// way there allows.
+        /// </summary>
+        [Test]
+        public void TargetWalksFar_ThenStays_Shot([Values(25, 45, 60)] int tiles)
+        {
+            const int patience = 1000;
+            var content = WithWater(new int2(7, 1), new int2(9, 79), size: 80);
+            using var sim = NewSim(content);
+            var archer = Archer(sim, Shore);
+            var start = Across + new float2(0f, 3f);
+            var rat = Rat(sim, start);
+            var goal = start + new float2(0f, tiles);
+            sim.OrderManualAttack(archer, rat);
+            sim.OrderMove(rat, goal);
+            uint before = SwingOf(sim, archer).StartTick;
+            float left = 0f;
+            int stopped = -1;
+            int idle = 0;
+            int longestIdle = 0;
+            int tick = 0;
+            for (; tick < patience && SwingOf(sim, archer).StartTick == before; tick++)
+            {
+                var place = sim.LocalPosition(archer);
+                sim.Tick();
+                idle = math.distance(place, sim.LocalPosition(archer)) < 0.01f ? idle + 1 : 0;
+                longestIdle = math.max(longestIdle, idle);
+                if (stopped < 0 && math.distance(sim.LocalPosition(rat), goal) < 0.2f)
+                {
+                    stopped = tick;
+                    left = goal.y - sim.LocalPosition(archer).y;
+                }
+            }
+
+            string text = $"idle for {longestIdle} ticks at the most, shot {tick - stopped} ticks after the rat stopped {left:F1} tiles ahead, at {sim.LocalPosition(archer)}";
+            TestContext.WriteLine(text);
+            Assert.That((stopped >= 0, SwingOf(sim, archer).StartTick != before), Is.EqualTo((true, true)), text);
+            Assert.That(longestIdle, Is.LessThanOrEqualTo(LongestHold), text);
+            Assert.That(tick - stopped, Is.LessThanOrEqualTo(left / 0.25f + LongestHold + 10), text);
+            Assert.That(sim.LocalPosition(archer).x, Is.LessThan(7f), "from its own shore");
+        }
+
+        /// <summary>
+        /// Somebody stands on each stand the archer nears: it looks for another every time, which is no step after its target and uses up
+        /// none (ChosenStand.Steps).
+        /// </summary>
+        [Test]
+        public void StandsTaken_NoStepsUsedUp()
+        {
+            using var sim = NewSim(WithStream());
+            var heroes = Heroes(sim, new float2(2.5f, 10.5f), new float2(1.5f, 1.5f), new float2(0.5f, 1.5f), new float2(2.5f, 1.5f));
+            sim.Equip(heroes[0], BowContent.ShortBow, 0);
+            var rat = Rat(sim, Across);
+            WalkToStand(sim, heroes[0], rat, Shore);
+            int taken = 0;
+            uint before = SwingOf(sim, heroes[0]).StartTick;
+            for (int tick = 0; tick < 100 && SwingOf(sim, heroes[0]).StartTick == before; tick++)
+            {
+                var stand = StandPlace(sim, heroes[0]);
+                if (taken < heroes.Length - 1 && math.distance(sim.LocalPosition(heroes[0]), stand) is > 1.2f and < 2f)
+                {
+                    sim.Teleport(heroes[++taken], stand);
+                }
+
+                sim.Tick();
+                Assert.That(StandOf(sim, heroes[0]).Steps, Is.Zero, $"after {taken} were taken");
+            }
+
+            Assert.That(taken, Is.GreaterThan(1), "precondition");
+            Assert.That(SwingOf(sim, heroes[0]).StartTick, Is.Not.EqualTo(before));
         }
 
         /// <summary>

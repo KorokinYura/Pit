@@ -35,7 +35,7 @@ namespace Pit.Sim.AI
         /// </summary>
         private const float SeesStandDistance = 2f;
 
-        /// <summary>From here on the wait before a further turn or step no longer grows: it is days long.</summary>
+        /// <summary>From here on the wait before a further turn no longer grows: it is days long.</summary>
         private const int MaxDoublings = 20;
 
         /// <summary>
@@ -49,6 +49,13 @@ namespace Pit.Sim.AI
         /// seldom takes more (on the shipped field a bound of 4 made it wait where it had better gone on).
         /// </summary>
         private const int FreeSteps = 8;
+
+        /// <summary>
+        /// After its free steps a unit keeps each stand for so many looks (RepathIntervalTicks), or until the target is so many times
+        /// RetargetDistance off: time to get there and for a target that shuttles as fast as it looks to come back. A slower one it
+        /// meets at its stand anyway.
+        /// </summary>
+        private const int HeldLooks = 4;
 
         /// <summary>A body with a larger radius is wide: it doesn't fit a cell between two blocked ones.</summary>
         private const float HalfCell = 0.5f;
@@ -208,7 +215,6 @@ namespace Pit.Sim.AI
             var before = _chosen[unit];
             var last = AskedFor(before, question);
             question.MayTurn = MayTurn(last, HasMoved(last, targetBody));
-            question.MayStep = MayStep(last, targetBody);
             var chosen = last.Answer == StandAnswer.Stand ? RenewStand(last, question, map, line) : RenewNoStand(last, question, map, line);
             chosen = CountTurn(last, chosen, question, map, line);
             if (!chosen.Equals(before))
@@ -273,7 +279,8 @@ namespace Pit.Sim.AI
         /// What the unit knows, as an answer to this question. Another unit to go after is as one target that moved there, and another
         /// reach as a target that got out of the one before: either is looked at at once, a stand that does for it too is kept, and so are
         /// the turns, since a unit whose targets or skills take turns must arrive as well. The answer has the reach it was found for until
-        /// that look, which may have to wait for the tick's cells. For a use at a place another place is a new question.
+        /// that look, which may have to wait for the tick's cells. After another unit it has its free steps again. For a use at a place
+        /// another place is a new question.
         /// </summary>
         private ChosenStand AskedFor(in ChosenStand last, in Question question)
         {
@@ -289,6 +296,11 @@ namespace Pit.Sim.AI
             }
 
             var asked = last;
+            if (last.Target != question.Target)
+            {
+                asked.Steps = 0;
+            }
+
             asked.Target = question.Target;
             asked.AskAgainTick = _tick;
             asked.WaitTicks = 0;
@@ -305,22 +317,21 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A unit may leave its stand for a target that moved off. After FreeSteps it keeps each one, going there and waiting there, until
-        /// the target is farther than RetargetDistance from where the stand reaches it, or RepathIntervalTicks have passed, both twice as
-        /// much after each step. So it still follows a target that walks off, and one that shuttles comes back while it is there.
+        /// A unit may leave its stand for a target that moved off. After FreeSteps it keeps each one, going there and waiting there, as
+        /// HeldLooks tells. So it still follows a target that walks off, one that shuttles comes back while it is there, and one that
+        /// stops out of reach is waited for a moment only.
         /// </summary>
         private bool MayStep(in ChosenStand last, in UnitBody targetBody)
         {
-            int doublings = math.min(last.Steps - FreeSteps, MaxDoublings);
-            return doublings <= 0
-                || math.distance(last.TargetPosition, targetBody.Position) > _movement.RetargetDistance * (1 << doublings)
-                || _tick - last.SeenTick >= (long)_movement.RepathIntervalTicks << doublings;
+            return last.Steps < FreeSteps
+                || math.distance(last.TargetPosition, targetBody.Position) > HeldLooks * _movement.RetargetDistance
+                || _tick - last.SeenTick >= HeldLooks * _movement.RepathIntervalTicks;
         }
 
         /// <summary>
         /// The one place that tells a turn and counts it, whatever the renewal found it by: the unit was on its way to one place, a stand
         /// or the target itself, and the stand it has now lies on another side of water or a wall from there (IsRoundABend). One that only
-        /// follows its target along the shore doesn't turn: that is a step, counted apart (MayStep). A unit that may not turn goes round to
+        /// follows its target along the shore doesn't turn: that is a step (LeaveLostStand). A unit that may not turn goes round to
         /// the target itself, if there is a way to it.
         /// </summary>
         private ChosenStand CountTurn(in ChosenStand last, in ChosenStand chosen, in Question question, in NavGridView map, in ShotLine line)
@@ -335,9 +346,7 @@ namespace Pit.Sim.AI
             var from = new UnitBody(wasToStand ? last.Place : last.TargetPosition, question.Body.Radius);
             if (line.IsWayClear(from, new UnitBody(chosen.Place, 0f)) || IsRoundABend(from.Position, chosen.Place, map, line))
             {
-                var stepped = chosen;
-                stepped.Steps++;
-                return stepped;
+                return chosen;
             }
 
             var turned = chosen;
@@ -348,7 +357,7 @@ namespace Pit.Sim.AI
                 return turned;
             }
 
-            turned.Turns++;
+            turned.Turns = OneMore(turned.Turns);
             return turned;
         }
 
@@ -376,7 +385,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The answer of a unit that has a stand. It searches anew when it is there and the target still isn't covered, and, looking once
-        /// in RepathIntervalTicks, when the stand no longer covers a target that moved or the reach is another, as often as MayStep
+        /// in RepathIntervalTicks, when the stand no longer covers a target that moved or the reach is another, both as LeaveLostStand
         /// allows, or when somebody else stands on it. A stand that still covers a target that moved is left only for one nearer than a long
         /// way left to it, since the target may have come up to this side, and as often as MayTurn allows.
         /// </summary>
@@ -393,12 +402,7 @@ namespace Pit.Sim.AI
                     return LeaveFailedStand(last, question, hasMoved || isNewReach, map, line);
                 }
 
-                if (!question.MayStep)
-                {
-                    return Held(last);
-                }
-
-                return TrySearch(last, question, map, line, int.MaxValue, out var next) ? next : last;
+                return LeaveLostStand(last, last, question, map, line);
             }
 
             if (!IsDue(last, hasMoved))
@@ -406,16 +410,16 @@ namespace Pit.Sim.AI
                 return last;
             }
 
-            bool isTaken = distance <= SeesStandDistance && IsTaken(question.Unit, there);
-            bool isLost = (hasMoved || isNewReach) && !WithRoomToStop(question).Covers(there, question.TargetBody, line);
-            if (isLost && !isTaken && !question.MayStep)
-            {
-                return Held(last);
-            }
-
-            if (isLost || isTaken)
+            if (distance <= SeesStandDistance && IsTaken(question.Unit, there))
             {
                 return TrySearch(last, question, map, line, int.MaxValue, out var another) ? another : last;
+            }
+
+            // A stand that was kept though it was lost is asked about at every look: it has the reach of the question by then.
+            bool isNewQuestion = hasMoved || isNewReach || last.Steps >= FreeSteps;
+            if (isNewQuestion && !WithRoomToStop(question).Covers(there, question.TargetBody, line))
+            {
+                return LeaveLostStand(last, last, question, map, line);
             }
 
             var kept = hasMoved ? SeenThere(last, question) : last;
@@ -438,12 +442,39 @@ namespace Pit.Sim.AI
             return nearer.Answer == StandAnswer.Stand ? nearer : kept;
         }
 
-        /// <summary>The unit keeps its stand though that doesn't do now; the next look is due in RepathIntervalTicks.</summary>
-        private ChosenStand Held(in ChosenStand last)
+        /// <summary>
+        /// The stand no longer does, since the target moved or the reach is another: the unit steps on to another one, and the step is
+        /// counted, or, while it may not (MayStep), keeps this one until the next look. The one place that asks and counts steps: a stand
+        /// left because somebody took it or for a nearer one is none.
+        /// </summary>
+        /// <param name="known">The <paramref name="last"/> answer with what the search is to know besides.</param>
+        private ChosenStand LeaveLostStand(in ChosenStand last, in ChosenStand known, in Question question, in NavGridView map, in ShotLine line)
         {
-            var held = last;
-            held.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
-            return held;
+            if (!MayStep(last, question.TargetBody))
+            {
+                var held = last;
+                held.Reach = question.Reach;
+                held.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
+                return held;
+            }
+
+            if (!TrySearch(known, question, map, line, int.MaxValue, out var next))
+            {
+                return last;
+            }
+
+            if (next.Answer != StandAnswer.Stand || !math.all(next.Place == last.Place))
+            {
+                next.Steps = OneMore(next.Steps);
+            }
+
+            return next;
+        }
+
+        /// <summary>Counts on to the most a byte holds.</summary>
+        private byte OneMore(byte count)
+        {
+            return (byte)math.min(count + 1, byte.MaxValue);
         }
 
         /// <summary>The answer stays for a target that has moved: it is where it is seen now, and the next look is due in RepathIntervalTicks.</summary>
@@ -466,18 +497,18 @@ namespace Pit.Sim.AI
         /// </summary>
         private ChosenStand LeaveFailedStand(in ChosenStand last, in Question question, bool isNews, in NavGridView map, in ShotLine line)
         {
-            if (isNews && !question.MayStep)
-            {
-                return Held(last);
-            }
-
             var failed = last;
             failed.TargetPosition = question.TargetBody.Position;
             failed.Reach = question.Reach;
             failed.SeenTick = _tick;
             failed.HasFailedPlace = true;
             failed.FailedPlace = last.Place;
-            if (!last.HasFailedPlace || isNews)
+            if (isNews)
+            {
+                return LeaveLostStand(last, failed, question, map, line);
+            }
+
+            if (!last.HasFailedPlace)
             {
                 return TrySearch(failed, question, map, line, int.MaxValue, out var next) ? next : last;
             }
@@ -764,8 +795,6 @@ namespace Pit.Sim.AI
             public bool MayWait;
             /// <summary>It may leave the way it is on (Stands.MayTurn).</summary>
             public bool MayTurn;
-            /// <summary>It may leave its stand for one on the same side (Stands.MayStep).</summary>
-            public bool MayStep;
         }
     }
 }

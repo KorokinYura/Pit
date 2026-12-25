@@ -41,12 +41,12 @@ namespace Pit.Sim.AI
         /// order ends or it goes after nobody; another target changes nothing. The first time it does so at once; before another turn the
         /// target must have stood still, twice as long each time. After one that walks to the water and back it would else never arrive.
         /// </summary>
-        public int Turns;
+        public byte Turns;
         /// <summary>
-        /// How often it has left its way to one stand for another on the same side, counted as long as <see cref="Turns"/>. Some it may
-        /// make at once, following its target; after more it keeps each stand twice as long as the one before (Stands.MayStep).
+        /// How often it has left a stand that no longer did, following this target, counted as long as <see cref="Turns"/> but anew for
+        /// another target. Some it may leave at once; after them it keeps each for a while (Stands.MayStep).
         /// </summary>
-        public int Steps;
+        public byte Steps;
         /// <summary>The unit stood on a stand and still didn't cover the target: <see cref="FailedPlace"/> is none until the target moves.</summary>
         public bool HasFailedPlace;
         /// <summary>World position of that cell's center; read only with <see cref="HasFailedPlace"/>.</summary>
