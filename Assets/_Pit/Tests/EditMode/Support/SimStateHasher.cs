@@ -47,6 +47,8 @@ namespace Pit.Tests.Support
             Add(sim.GetSingleton<PlayerWallet>().Gold);
             Add((ulong)sim.GetSingleton<SimRandom>().Value.state);
             Add(sim.GetSingleton<PersistentIdAllocator>().NextValue);
+            var world = sim.World.Unmanaged;
+            Add(world.GetUnsafeSystemRef<CharacterDecisionSystem>(world.GetExistingUnmanagedSystem<CharacterDecisionSystem>()).StandQueueTicks);
             Add(ObservedGroupId(sim));
             AddPlayerState(sim);
             foreach (var character in SortedByPersistentId<Character>(sim))
@@ -421,7 +423,6 @@ namespace Pit.Tests.Support
                 Add((ulong)stand.AskAgainTick);
                 Add(stand.WaitTicks);
                 Add(stand.Turns);
-                Add(stand.HasLostStand ? 1 : 0);
                 Add(stand.HasFailedPlace ? 1 : 0);
                 AddPosition(stand.FailedPlace);
                 var charge = entities.GetComponentData<Charge>(unit);

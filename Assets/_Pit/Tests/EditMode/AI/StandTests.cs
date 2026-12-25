@@ -700,6 +700,23 @@ namespace Pit.Tests.AI
             AssertStand(sim, archer, new float2(7.5f, 12.5f));
         }
 
+        /// <summary>The tick has no cells left: a use by hand is searched for all the same, an attack order waits.</summary>
+        [Test]
+        public void OutOfCells_UseByHandNeverWaits([Values] bool isOrder)
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, Across);
+            var rules = sim.GetSingleton<DecisionRules>();
+            rules.StandCellsPerTick = 0;
+            sim.SetSingleton(rules);
+
+            Aim(sim, archer, rat, isOrder);
+
+            Assert.That(CountSearches(sim, 4, () => { }), Is.EqualTo(isOrder ? 0 : 1));
+            Assert.That(StandOf(sim, archer).Answer, Is.EqualTo(isOrder ? StandAnswer.NotAsked : StandAnswer.Stand));
+        }
+
         /// <summary>Two archers ordered at once don't go to one cell.</summary>
         [Test]
         public void TwoArchers_TwoStands()

@@ -3,16 +3,21 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
 
 namespace Pit.Tests.AI
 {
@@ -114,36 +119,25 @@ namespace Pit.Tests.AI
         [Test]
         public void TargetToAndFro_ShootsAtLast([Values(4, 6, 10, 20)] int walkTicks, [Values(0, 6, 11, 25)] int restTicks, [Values(600, 40)] int budget)
         {
-            using var sim = NewSim(WithStream());
-            SetStandBudget(sim, budget);
-            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
-            var rat = Rat(sim, Across);
-            uint before = SwingOf(sim, archer).StartTick;
-            int turns = 0;
-            var way = float2.zero;
-            int tick = 0;
-            for (; tick < LongEnough && SwingOf(sim, archer).StartTick == before; tick++)
-            {
-                int half = walkTicks + restTicks;
-                if (tick % half == 0)
-                {
-                    sim.OrderMove(rat, tick / half % 2 == 0 ? new float2(17.5f, 10.5f) : Across);
-                }
-                else if (tick % half == walkTicks)
-                {
-                    sim.EntityManager.SetComponentEnabled<MoveIntent>(rat, false);
-                }
+            var (ticks, turns) = ToAndFro(new Rhythm { Reach = 6f, Water = 3, Size = 20, Near = Across.x, Far = 17.5f, WalkTicks = walkTicks, RestTicks = restTicks, Budget = budget });
 
-                var place = sim.LocalPosition(archer);
-                sim.Tick();
-                var step = sim.LocalPosition(archer) - place;
-                turns += math.dot(step, way) < 0f ? 1 : 0;
-                way = step;
-            }
+            Assert.That((turns <= 4, ticks < 150), Is.EqualTo((true, true)), $"{turns} turns, used after {ticks} ticks");
+        }
 
-            TestContext.WriteLine($"{turns} turns in {tick} ticks, the archer at {sim.LocalPosition(archer)}");
-            Assert.That(SwingOf(sim, archer).Target, Is.EqualTo(rat), $"it is at {sim.LocalPosition(archer)} after {turns} turns");
-            Assert.That((turns <= 4, tick < 150), Is.EqualTo((true, true)), $"{turns} turns, used after {tick} ticks");
+        /// <summary>
+        /// The same where a stand on the far bank doesn't reach the rat by the water, so each stand is lost in turn: over narrow water,
+        /// with a rat that walks far or a short reach.
+        /// </summary>
+        [TestCase(6f, 1, 20, 8.5f, 18.5f, 24, 6)]
+        [TestCase(6f, 1, 40, 8.5f, 23.5f, 24, 6)]
+        [TestCase(3f, 1, 20, 8.5f, 13.5f, 16, 6)]
+        [TestCase(3f, 1, 20, 8.5f, 13.5f, 16, 11)]
+        [TestCase(6f, 3, 40, 10.5f, 20.5f, 24, 11)]
+        public void TargetFarToAndFro_ShootsAtLast(float reach, int water, int size, float near, float far, int walkTicks, int restTicks)
+        {
+            var (ticks, turns) = ToAndFro(new Rhythm { Reach = reach, Water = water, Size = size, Near = near, Far = far, WalkTicks = walkTicks, RestTicks = restTicks, Budget = 600 });
+
+            Assert.That((turns <= 5, ticks < 200), Is.EqualTo((true, true)), $"{turns} turns, used after {ticks} ticks");
         }
 
         /// <summary>
@@ -161,12 +155,13 @@ namespace Pit.Tests.AI
             var chosen = StandOf(sim, archer);
             Assert.That(chosen.Answer, Is.EqualTo(budget == 600 ? StandAnswer.Stand : StandAnswer.NotKnown), "precondition");
             chosen.Turns = 1;
-            chosen.HasLostStand = budget != 600;
             sim.EntityManager.SetComponentData(archer, chosen);
 
             sim.Teleport(rat, Across);
+            int rest = sim.GetSingleton<MovementRules>().RepathIntervalTicks << 1;
+            CountSearches(sim, rest, () => Assert.That(StandOf(sim, archer).Turns, Is.EqualTo(1), "not before the rat has stood still for long enough"));
 
-            Assert.That(WalkUntilUsed(sim, archer, BowContent.Shot), Is.LessThan(16f));
+            Assert.That(WalkUntilUsed(sim, archer, BowContent.Shot), Is.LessThan(14f));
             Assert.That(sim.LocalPosition(archer).x, Is.LessThan(7f), "from its own shore");
         }
 
@@ -252,6 +247,142 @@ namespace Pit.Tests.AI
             sim.SetSingleton(rules);
             sim.Tick();
             Assert.That((StandOf(sim, archer).Answer, StandPlace(sim, archer).y > 11f), Is.EqualTo((StandAnswer.Stand, true)));
+        }
+
+        /// <summary>
+        /// Two rats across the stream take turns at being the nearest. The archer's stand has both in reach, so it stays on its straight
+        /// way there, and only a new target's way is remembered, if it is long.
+        /// </summary>
+        [Test]
+        public void PickChanges_StandCoversBoth_Kept()
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            var first = Rat(sim, Across);
+            var second = Rat(sim, Across + new float2(1.5f, 0f));
+            sim.Tick(3);
+            AssertStand(sim, archer, Shore);
+            int turns = StandOf(sim, archer).Turns;
+
+            for (int swap = 0; swap < 3; swap++)
+            {
+                sim.Teleport(first, Across + new float2(swap % 2 == 0 ? 0.8f : 0f, 0f));
+                sim.Teleport(second, Across + new float2(swap % 2 == 0 ? 0f : 0.8f, 0f));
+                sim.Tick();
+                var nearest = swap % 2 == 0 ? second : first;
+                AssertStand(sim, archer, Shore);
+                Assert.That(StandOf(sim, archer).Target, Is.EqualTo(nearest), "of the unit it goes after now");
+                Assert.That(math.distance(sim.EntityManager.GetComponentData<MoveIntent>(archer).TargetPosition, StandOf(sim, archer).Place), Is.LessThan(0.01f));
+                Assert.That(ChaseOf(sim, archer).WalkLeft, Is.Zero, "a short way");
+            }
+
+            Assert.That(StandOf(sim, archer).Turns, Is.EqualTo(turns));
+            Assert.That(WalkUntilUsed(sim, archer, BowContent.Shot), Is.LessThan(6f));
+        }
+
+        /// <summary>
+        /// The stand lies round a long bend: the way there is remembered for the rat the archer goes after now, not only for the first.
+        /// </summary>
+        [Test]
+        public void PickChanges_LongWayToTheStand_RememberedForTheOther()
+        {
+            var content = WithStream();
+            FieldOf(content).BlockedCells.AddRange(Enumerable.Range(1, 6).Select(x => new int2(x, 13)));
+            using var sim = NewSim(content);
+            var archer = Archers(sim, GroupTargetMode.Defend, new float2(5.5f, 14.5f))[0];
+            var first = Rat(sim, Across);
+            var second = Rat(sim, Across + new float2(1.5f, 0f));
+            sim.Tick(6);
+            var stand = StandOf(sim, archer).Place;
+            Assert.That((StandOf(sim, archer).Answer, ChaseOf(sim, archer).Unit), Is.EqualTo((StandAnswer.Stand, first)), "precondition");
+
+            sim.Teleport(first, Across + new float2(1.5f, 0f));
+            sim.Teleport(second, Across);
+            sim.Tick();
+
+            Assert.That((StandOf(sim, archer).Target, math.all(StandOf(sim, archer).Place == stand)), Is.EqualTo((second, true)));
+            Assert.That((ChaseOf(sim, archer).Unit, ChaseOf(sim, archer).WalkLeft > 5f), Is.EqualTo((second, true)));
+        }
+
+        /// <summary>
+        /// Four groups of twelve and cells for three a tick: whoever asked early doesn't come again before the others had their turn. One
+        /// round takes sixteen ticks.
+        /// </summary>
+        [Test]
+        public void FarMoreAskersThanCells_EveryoneGetsATurn()
+        {
+            const int groups = 4;
+            using var sim = NewSim(WithWater(new int2(42, 1), new int2(44, 59), size: 60));
+            var archers = Enumerable.Range(0, groups).SelectMany(group => Archers(sim, GroupTargetMode.Spread, Enumerable.Range(0, 12).Select(i => new float2(0.5f + i % 3, 32.5f + 4 * group + i / 3)).ToArray())).ToArray();
+            Rat(sim, new float2(58.5f, 40.5f));
+            var last = new int[archers.Length];
+            int longest = 0;
+            for (int tick = 1; tick <= 60; tick++)
+            {
+                var before = archers.Select(archer => StandOf(sim, archer).AskAgainTick).ToArray();
+                sim.Tick();
+                for (int i = 0; i < archers.Length; i++)
+                {
+                    if (StandOf(sim, archers[i]).AskAgainTick != before[i])
+                    {
+                        last[i] = tick;
+                    }
+
+                    longest = math.max(longest, tick - last[i]);
+                }
+            }
+
+            TestContext.WriteLine($"the longest time between two turns of one archer is {longest} ticks");
+            Assert.That(archers.Select(archer => StandOf(sim, archer).Answer), Is.All.EqualTo(StandAnswer.NotKnown), "precondition: they run out");
+            Assert.That(longest, Is.LessThanOrEqualTo(24));
+        }
+
+        /// <summary>
+        /// Enemies decide before the characters: what the searches of one decision system cost, however much one of them runs over, is
+        /// taken from its own share.
+        /// </summary>
+        [Test]
+        public void TwoSystems_EachItsOwnCells()
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archers(sim, GroupTargetMode.Defend, Bank)[0];
+            var rat = Rat(sim, Across);
+            var rules = sim.GetSingleton<DecisionRules>();
+            rules.StandCellsPerTick = 0;
+            sim.SetSingleton(rules);
+            sim.Tick(4);
+            Assert.That(StandOf(sim, archer).Answer, Is.EqualTo(StandAnswer.NotAsked), "precondition: on its way round, without an answer");
+
+            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<CharacterDecisionSystem>();
+            ref var state = ref sim.World.Unmanaged.ResolveSystemStateRef(handle);
+            var first = new Stands(ref state);
+            var second = new Stands(ref state);
+            try
+            {
+                Assert.That((Asks(ref first, ref state), Asks(ref second, ref state)), Is.EqualTo((true, true)));
+            }
+            finally
+            {
+                first.Dispose();
+                second.Dispose();
+            }
+
+            bool Asks(ref Stands stands, ref SystemState system)
+            {
+                sim.EntityManager.SetComponentData(archer, new ChosenStand());
+                var content = sim.GetSingleton<ContentDatabase>().Blob;
+                using var query = sim.EntityManager.CreateEntityQuery(typeof(LocationRegistry));
+                var registry = new LocationLookup(sim.EntityManager.GetBuffer<LocationEntry>(query.GetSingletonEntity(), true));
+                var locations = system.GetComponentLookup<Location>(true);
+                var id = sim.EntityManager.GetSharedComponent<LocationId>(archer);
+                var location = locations[registry.GetLocation(id.Index)];
+                stands.Update(ref system, rules, sim.GetSingleton<MovementRules>(), sim.CurrentTick, 1);
+                stands.EnsureFits(content, registry, locations);
+                stands.BeginLocation(id);
+                var body = new UnitBody(sim.EntityManager.GetComponentData<LocalTransform>(rat).Position.xy, sim.EntityManager.GetComponentData<BodyRadius>(rat).Value);
+                var collisionWorld = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
+                return stands.TryFind(archer, rat, body, new SkillReach(6f, 0f, true, false), new NavGridView(content, location.ContentIndex, location.Origin), new ShotLine(collisionWorld), true, out _);
+            }
         }
 
         /// <summary>One with a sword that waits for its looped shot goes where that one reaches from.</summary>
@@ -357,6 +488,58 @@ namespace Pit.Tests.AI
             Assert.That(StandOf(sim, archer), Is.EqualTo(default(ChosenStand)));
         }
 
+        /// <summary>How the rat walks to and fro along the archer's row, and where.</summary>
+        private struct Rhythm
+        {
+            public float Reach;
+            /// <summary>How many columns of water, from the seventh on; the ford is the lowest row.</summary>
+            public int Water;
+            public int Size;
+            public float Near;
+            public float Far;
+            public int WalkTicks;
+            public int RestTicks;
+            public int Budget;
+        }
+
+        /// <summary>A hero that waits for its looped shot goes after the rat: how many ticks until it shoots, and how often it turned back meanwhile.</summary>
+        private (int Ticks, int Turns) ToAndFro(in Rhythm rhythm)
+        {
+            const int patience = 500;
+            var content = WithWater(new int2(7, 1), new int2(6 + rhythm.Water, rhythm.Size - 1), rhythm.Size);
+            content.Skills.Find(skill => skill.Key == ShootContent.Shoot).Range = rhythm.Reach;
+            using var sim = NewSim(content);
+            SetStandBudget(sim, rhythm.Budget);
+            var hero = Heroes(sim, GroupTargetMode.Defend, Bank)[0];
+            sim.SetBasicAttackUse(hero, true);
+            sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
+            var rat = Rat(sim, new float2(rhythm.Near, Bank.y));
+            uint before = SwingOf(sim, hero).StartTick;
+            int turns = 0;
+            var way = float2.zero;
+            int tick = 0;
+            for (; tick < patience && SwingOf(sim, hero).StartTick == before; tick++)
+            {
+                int half = rhythm.WalkTicks + rhythm.RestTicks;
+                if (tick % half == 0)
+                {
+                    sim.OrderMove(rat, new float2(tick / half % 2 == 0 ? rhythm.Far : rhythm.Near, Bank.y));
+                }
+                else if (tick % half == rhythm.WalkTicks)
+                {
+                    sim.EntityManager.SetComponentEnabled<MoveIntent>(rat, false);
+                }
+
+                var place = sim.LocalPosition(hero);
+                sim.Tick();
+                var step = sim.LocalPosition(hero) - place;
+                turns += math.dot(step, way) < 0f ? 1 : 0;
+                way = step;
+            }
+
+            return (tick, turns);
+        }
+
         /// <summary>Ticks until each has used its basic attack; how far each walked until then.</summary>
         private float[] WalkUntilAllUsed(SimTestWorld sim, Entity[] archers, out int ticks)
         {
@@ -404,7 +587,7 @@ namespace Pit.Tests.AI
         private Entity[] Heroes(SimTestWorld sim, GroupTargetMode mode, params float2[] places)
         {
             var heroes = places.Select((_, i) => sim.Hire($"hero {i}", "warrior")).ToArray();
-            sim.ActiveCharacterLimit = places.Length;
+            sim.ActiveCharacterLimit += places.Length;
             var group = sim.CreateGroup(heroes);
             sim.SetGroupTargetMode(group, mode);
             sim.SendGroup(group, Field);

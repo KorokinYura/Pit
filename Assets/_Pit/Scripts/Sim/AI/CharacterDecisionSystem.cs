@@ -64,6 +64,9 @@ namespace Pit.Sim.AI
         /// <summary>Read-only diagnostics: what the latest update's searches for a stand cost. Never used for work.</summary>
         public readonly StandSearchCounts LastStandSearches => _stands.Counts;
 
+        /// <summary>What the next tick's searches for a stand depend on besides components (Stands.QueueTicks); for the state's hash.</summary>
+        public readonly int StandQueueTicks => _stands.QueueTicks;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {

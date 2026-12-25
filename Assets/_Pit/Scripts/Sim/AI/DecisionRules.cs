@@ -35,7 +35,7 @@ namespace Pit.Sim.AI
         /// </summary>
         public int StandSearchCells;
         /// <summary>
-        /// What all these searches of one tick may cost together, counted the same way (StandBudget); the one that passes it is still
+        /// What all these searches of one tick may cost together, counted the same way, for each decision system; the one that passes it is still
         /// finished. A skill used by hand never waits for it.
         /// </summary>
         public int StandCellsPerTick;

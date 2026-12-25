@@ -19,7 +19,8 @@ namespace Pit.Sim.AI
 
     /// <summary>
     /// The place a unit walks to so as to use a skill on its target from there instead of going round to it, or that there is none.
-    /// Only <see cref="Stands"/> reads and writes it, and ManualCommandSystem empties it for a new order or use and a change of control. The
+    /// Only <see cref="Stands"/> writes it, and ManualCommandSystem empties it for a new order or use and a change of control; ChaseMemory
+    /// reads where the unit walks. The
     /// target may be gone since. Not saved: a loaded unit chooses anew.
     /// </summary>
     public struct ChosenStand : IComponentData, IEquatable<ChosenStand>
@@ -37,13 +38,11 @@ namespace Pit.Sim.AI
         public SkillReach Reach;
         public StandAnswer Answer;
         /// <summary>
-        /// How often the unit has turned off its way round for a nearer stand, until the skill covers the target or the order ends. Once
-        /// it does so as soon as it sees one; before another turn the target must have stood still, twice as long each time. After one
-        /// that walks to the water and back, with whatever rests, the unit would else turn each time, and never arrive.
+        /// How often the unit has turned off its way for a stand on another side (Stands.CountTurn), until a skill covers its target, the
+        /// order ends or it goes after nobody; another target changes nothing. The first time it does so at once; before another turn the
+        /// target must have stood still, twice as long each time. After one that walks to the water and back it would else never arrive.
         /// </summary>
         public int Turns;
-        /// <summary>It had a stand and lost it, and goes round: another stand from here on is a turn.</summary>
-        public bool HasLostStand;
         /// <summary>The unit stood on a stand and still didn't cover the target: <see cref="FailedPlace"/> is none until the target moves.</summary>
         public bool HasFailedPlace;
         /// <summary>World position of that cell's center; read only with <see cref="HasFailedPlace"/>.</summary>
@@ -64,7 +63,7 @@ namespace Pit.Sim.AI
         {
             return Target == other.Target && math.all(TargetPosition == other.TargetPosition) && SeenTick == other.SeenTick && Reach.Equals(other.Reach)
                 && Answer == other.Answer && math.all(Place == other.Place)
-                && Turns == other.Turns && HasLostStand == other.HasLostStand && HasFailedPlace == other.HasFailedPlace && math.all(FailedPlace == other.FailedPlace)
+                && Turns == other.Turns && HasFailedPlace == other.HasFailedPlace && math.all(FailedPlace == other.FailedPlace)
                 && AskAgainTick == other.AskAgainTick && WaitTicks == other.WaitTicks;
         }
     }

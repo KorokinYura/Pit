@@ -20,8 +20,9 @@ namespace Pit.Sim.AI
     /// moves away from it, somebody takes the place, or it doesn't do after all; without a stand it is asked again later and later. Only with no way at all does
     /// a place somebody stands on do, when there is no free one, and only then may a search cost more than DecisionRules.StandSearchCells.
     /// A skill that has to be beside its target (DecisionRules.MinStandRange) and a charge go round as ever. The caller asks only
-    /// while the skill doesn't cover the target, and overrides its walk with the place. The searches of a tick share a number of cells
-    /// (StandBudget): once they are spent, whoever still asks keeps the answer it had, asks again in the next tick, and goes on as before.
+    /// while the skill doesn't cover the target, and overrides its walk with the place. The searches of a tick share a number of cells,
+    /// each decision system its own: once they are spent, whoever still asks keeps the answer it had, asks again in the next tick, and goes
+    /// on as before. While many wait like that, whoever had its search asks again later (QueueTicks), so that everybody has a turn.
     /// A decision system creates it in OnCreate, updates it at the start of every OnUpdate after completing its dependency, tells it each
     /// location (BeginLocation) and disposes it.
     /// It holds the search's memory: a copy that has searched must be written back over the original.
@@ -34,13 +35,15 @@ namespace Pit.Sim.AI
         /// </summary>
         private const float SeesStandDistance = 2f;
 
+        /// <summary>From here on the rest a further turn needs no longer grows: it is days long.</summary>
+        private const int MaxDoublings = 20;
+
         private ComponentLookup<ChosenStand> _chosen;
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<BodyRadius> _radii;
         private ComponentLookup<MoveIntent> _moveIntents;
         private PlannedWay _way;
         private EntityQuery _units;
-        private EntityQuery _budget;
         private PathScratch _scratch;
         private NativeList<StandingUnit> _taken;
         private NativeList<UnitBody> _near;
@@ -49,6 +52,8 @@ namespace Pit.Sim.AI
         private MovementRules _movement;
         private uint _tick;
         private int _cellsPerTick;
+        private int _refused;
+        private int _queueTicks;
         private StandSearchCounts _counts;
 
         /// <summary>Takes the lookups it needs; call in the system's OnCreate.</summary>
@@ -65,7 +70,6 @@ namespace Pit.Sim.AI
                 .WithPresent<MoveIntent>()
                 .WithDisabled<Dead>()
                 .Build(ref state);
-            _budget = new EntityQueryBuilder(Allocator.Temp).WithAllRW<StandBudget>().Build(ref state);
             _scratch = new PathScratch(0);
             _taken = new NativeList<StandingUnit>(64, Allocator.Persistent);
             _near = new NativeList<UnitBody>(16, Allocator.Persistent);
@@ -74,10 +78,13 @@ namespace Pit.Sim.AI
         /// <summary>Read-only diagnostics: what the searches since the last <see cref="Update"/> cost. Never used for work.</summary>
         public readonly StandSearchCounts Counts => _counts;
 
-        /// <param name="cellsPerTick">
-        /// How far this system's searches may bring what the tick's have cost. One that decides before another leaves it a share by
-        /// taking a smaller number.
-        /// </param>
+        /// <summary>
+        /// How many ticks it takes to serve those the latest tick refused a search, at the pace of that tick. All of this struct that the
+        /// next tick depends on.
+        /// </summary>
+        public readonly int QueueTicks => _refused / math.max(1, _counts.Searches);
+
+        /// <param name="cellsPerTick">What this system's searches of the tick may cost together: its own share, which no other can spend.</param>
         public void Update(ref SystemState state, in DecisionRules decisions, in MovementRules movement, uint tick, int cellsPerTick)
         {
             _chosen.Update(ref state);
@@ -89,6 +96,8 @@ namespace Pit.Sim.AI
             _movement = movement;
             _tick = tick;
             _cellsPerTick = cellsPerTick;
+            _queueTicks = QueueTicks;
+            _refused = 0;
             _counts = default;
         }
 
@@ -139,12 +148,20 @@ namespace Pit.Sim.AI
                 HasNoWay = HasNoWay(body.Position, targetBody.Position, map),
                 MayWait = mayWait,
             };
-            var last = _chosen[unit];
-            var chosen = IsSame(last, question) ? last : default;
-            chosen = chosen.Answer == StandAnswer.Stand ? RenewStand(chosen, question, map, line) : RenewNoStand(chosen, question, map, line);
-            if (!chosen.Equals(last))
+            var before = _chosen[unit];
+            var last = AskedFor(before, question);
+            question.MayTurn = MayTurn(last, HasMoved(last, targetBody));
+            var chosen = last.Answer == StandAnswer.Stand ? RenewStand(last, question, map, line) : RenewNoStand(last, question, map, line);
+            chosen = CountTurn(last, chosen, question, line);
+            if (!chosen.Equals(before))
             {
                 _chosen[unit] = chosen;
+            }
+
+            if (chosen.Answer == StandAnswer.Stand && !math.all(chosen.Place == before.Place))
+            {
+                // For whoever decides after it in this tick.
+                _taken.Add(new StandingUnit { Unit = unit, Body = new UnitBody(chosen.Place, body.Radius) });
             }
 
             place = chosen.Place;
@@ -164,7 +181,8 @@ namespace Pit.Sim.AI
         /// <summary>When the order, the use or the target ends, or the skill covers the target.</summary>
         public void Forget(Entity unit)
         {
-            if (_chosen[unit].Answer != StandAnswer.NotAsked)
+            var chosen = _chosen[unit];
+            if (chosen.Answer != StandAnswer.NotAsked || chosen.Turns > 0)
             {
                 _chosen[unit] = default;
             }
@@ -181,11 +199,73 @@ namespace Pit.Sim.AI
             return map.IsDeepWater(goal) || (map.IsWalkable(start) && map.IsWalkable(goal) && !map.AreConnected(start, goal));
         }
 
-        private bool IsSame(in ChosenStand chosen, in Question question)
+        /// <summary>
+        /// What the unit knows, as an answer to this question. Another unit to go after with the same reach is as one target that moved
+        /// there, and looked at at once: a stand that covers it too is kept. Any other question is a new one. The turns are kept in either
+        /// case: a unit whose targets take turns must arrive as well.
+        /// </summary>
+        private ChosenStand AskedFor(in ChosenStand last, in Question question)
         {
+            bool isUnit = last.Target != Entity.Null && question.Target != Entity.Null;
             // A place never moves: another one is another question.
-            return chosen.Target == question.Target && chosen.Reach.Equals(question.Reach)
-                && (question.Target != Entity.Null || math.all(chosen.TargetPosition == question.TargetBody.Position));
+            bool isSamePlace = last.Target == question.Target && math.all(last.TargetPosition == question.TargetBody.Position);
+            if (last.Reach.Equals(question.Reach) && (isUnit || isSamePlace))
+            {
+                var same = last;
+                if (last.Target != question.Target)
+                {
+                    same.Target = question.Target;
+                    same.AskAgainTick = _tick;
+                    same.WaitTicks = 0;
+                }
+
+                return same;
+            }
+
+            return last.Turns == 0
+                ? default
+                : new ChosenStand { Target = question.Target, TargetPosition = question.TargetBody.Position, Reach = question.Reach, SeenTick = _tick, Turns = last.Turns };
+        }
+
+        /// <summary>
+        /// A unit on its way may turn off it: the first time at once, then only for a target that has stood still for RepathIntervalTicks,
+        /// twice as long after each turn. So it arrives in the end, whatever the target does.
+        /// </summary>
+        private bool MayTurn(in ChosenStand last, bool hasMoved)
+        {
+            return last.Turns == 0 || (!hasMoved && _tick - last.SeenTick >= (long)_movement.RepathIntervalTicks << math.min(last.Turns, MaxDoublings));
+        }
+
+        /// <summary>
+        /// The one place that tells a turn and counts it, whatever the renewal found it by: the unit was on its way to one place, a stand
+        /// or the target itself, and the stand it has now lies behind water or a wall from there. One that only follows its target along
+        /// the shore doesn't turn. A unit that may not turn goes round to the target itself, if there is a way to it.
+        /// </summary>
+        private ChosenStand CountTurn(in ChosenStand last, in ChosenStand chosen, in Question question, in ShotLine line)
+        {
+            bool isOnItsWay = last.Answer != StandAnswer.NotAsked || last.Turns > 0;
+            bool wasToStand = last.Answer == StandAnswer.Stand;
+            if (!isOnItsWay || chosen.Answer != StandAnswer.Stand || (wasToStand && math.all(chosen.Place == last.Place)))
+            {
+                return chosen;
+            }
+
+            var from = new UnitBody(wasToStand ? last.Place : last.TargetPosition, question.Body.Radius);
+            if (line.IsWayClear(from, new UnitBody(chosen.Place, 0f)))
+            {
+                return chosen;
+            }
+
+            var turned = chosen;
+            if (!question.MayTurn && !question.HasNoWay)
+            {
+                turned = SeenThere(last, question);
+                turned.Answer = StandAnswer.None;
+                return turned;
+            }
+
+            turned.Turns++;
+            return turned;
         }
 
         /// <summary>
@@ -225,7 +305,7 @@ namespace Pit.Sim.AI
             kept.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
             // For a unit that hasn't turned yet, a target that stands where it stood is no news.
             bool isNews = hasMoved || last.Turns > 0;
-            if (!isNews || !MayTurn(last, hasMoved) || !_way.LeadsTo(question.Unit, last.Place) || !_way.IsLong(question.Unit, question.Body.Position, out float way))
+            if (!isNews || !question.MayTurn || !_way.LeadsTo(question.Unit, last.Place) || !_way.IsLong(question.Unit, question.Body.Position, out float way))
             {
                 return kept;
             }
@@ -235,18 +315,9 @@ namespace Pit.Sim.AI
                 return last;
             }
 
-            nearer.Turns++;
             kept.SeenTick = _tick;
+            kept.AskAgainTick = _tick + (uint)(_movement.RepathIntervalTicks + _queueTicks);
             return nearer.Answer == StandAnswer.Stand ? nearer : kept;
-        }
-
-        /// <summary>
-        /// The unit may leave its way round for a nearer stand: the first time at once, then only for a target that has stood still for
-        /// RepathIntervalTicks, twice as long after each turn. So it arrives in the end, whatever the target's rests.
-        /// </summary>
-        private bool MayTurn(in ChosenStand last, bool hasMoved)
-        {
-            return last.Turns == 0 || (!hasMoved && _tick - last.SeenTick >= (long)_movement.RepathIntervalTicks << last.Turns);
         }
 
         /// <summary>The answer stays for a target that has moved: it is where it is seen now, and the next look is due in RepathIntervalTicks.</summary>
@@ -280,7 +351,6 @@ namespace Pit.Sim.AI
             }
 
             failed.Answer = StandAnswer.None;
-            failed.HasLostStand = true;
             failed.WaitTicks = 0;
             failed.AskAgainTick = ChosenStand.WhenTargetMoves;
             return failed;
@@ -288,12 +358,10 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The answer of a unit without a stand: it searches when it never did or its wait is over, and there is reason to. Where a search
-        /// that ran out has led it, with no way on, it asks at once. One that goes round since it lost its stand turns back for another
-        /// as often as MayTurn allows; else it walks to the target itself.
+        /// that ran out has led it, with no way on, it asks at once. While it may not turn (MayTurn), it walks to the target itself.
         /// </summary>
         private ChosenStand RenewNoStand(in ChosenStand last, in Question question, in NavGridView map, in ShotLine line)
         {
-            bool isTurn = last.HasLostStand && !question.HasNoWay;
             bool hasMoved = HasMoved(last, question.TargetBody);
             bool isDue = last.Answer == StandAnswer.NotAsked
                 || IsDue(last, hasMoved)
@@ -303,7 +371,7 @@ namespace Pit.Sim.AI
                 return last;
             }
 
-            if (isTurn && !MayTurn(last, hasMoved))
+            if (!question.MayTurn && !question.HasNoWay)
             {
                 return hasMoved ? SeenThere(last, question) : last;
             }
@@ -311,11 +379,6 @@ namespace Pit.Sim.AI
             if (!IsAsked(question, out int maxCost) || !TrySearch(last, question, map, line, maxCost, out var chosen))
             {
                 return last;
-            }
-
-            if (isTurn && chosen.Answer == StandAnswer.Stand)
-            {
-                chosen.Turns++;
             }
 
             return chosen;
@@ -387,10 +450,9 @@ namespace Pit.Sim.AI
         /// <param name="maxCost">A stand's way must be shorter; int.MaxValue: any will do.</param>
         private bool TrySearch(in ChosenStand last, in Question question, in NavGridView map, in ShotLine line, int maxCost, out ChosenStand chosen)
         {
-            var budget = _budget.GetSingleton<StandBudget>();
-            int spentCells = budget.Tick == _tick ? budget.SpentCells : 0;
-            if (question.MayWait && spentCells >= _cellsPerTick)
+            if (question.MayWait && _counts.ClosedCells + _counts.Rays >= _cellsPerTick)
             {
+                _refused++;
                 chosen = default;
                 return false;
             }
@@ -417,7 +479,6 @@ namespace Pit.Sim.AI
             _counts.Searches++;
             _counts.ClosedCells += _scratch.LastClosedCount;
             _counts.Rays += search.Rays;
-            _budget.SetSingleton(new StandBudget { Tick = _tick, SpentCells = spentCells + _scratch.LastClosedCount + search.Rays });
 
             // A unit that walks on after a search that ran out gets nearer to a stand it could find, so its wait doesn't grow.
             bool isGettingNearer = result == PathResult.Partial && !question.HasNoWay;
@@ -442,7 +503,6 @@ namespace Pit.Sim.AI
                     // was for another answer, and a use is refused by its length (HasWaitedForRoom).
                     int heldWait = last.Answer == StandAnswer.Stand ? chosen.WaitTicks : _movement.RepathIntervalTicks;
                     chosen.WaitTicks = search.IsHeld ? heldWait : 0;
-                    _taken.Add(new StandingUnit { Unit = question.Unit, Body = new UnitBody(chosen.Place, question.Body.Radius) });
                     break;
 
                 case PathResult.Partial:
@@ -461,8 +521,7 @@ namespace Pit.Sim.AI
             }
 
             bool holdsUntilMove = chosen.Answer == StandAnswer.None && hasFailedPlace;
-            chosen.HasLostStand = chosen.Answer != StandAnswer.Stand && (last.HasLostStand || last.Answer == StandAnswer.Stand);
-            chosen.AskAgainTick = holdsUntilMove ? ChosenStand.WhenTargetMoves : _tick + (uint)math.max(chosen.WaitTicks, _movement.RepathIntervalTicks);
+            chosen.AskAgainTick = holdsUntilMove ? ChosenStand.WhenTargetMoves : _tick + (uint)(math.max(chosen.WaitTicks, _movement.RepathIntervalTicks) + _queueTicks);
             return true;
         }
 
@@ -553,6 +612,8 @@ namespace Pit.Sim.AI
             public bool HasNoWay;
             /// <summary>The tick's cells being spent, it is answered in a later one.</summary>
             public bool MayWait;
+            /// <summary>It may leave the way it is on (Stands.MayTurn).</summary>
+            public bool MayTurn;
         }
     }
 }
