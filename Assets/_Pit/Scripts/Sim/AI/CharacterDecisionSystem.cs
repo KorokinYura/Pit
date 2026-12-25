@@ -331,6 +331,11 @@ namespace Pit.Sim.AI
                     context.Memory.Spend(character);
                 }
 
+                if (target != Entity.Null)
+                {
+                    context.Stands.ForgetWhenCovered(character, target, context.Body(target), context.Line);
+                }
+
                 return;
             }
 

@@ -254,6 +254,19 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// The unit uses a skill on its way: when the reach it walks to its stand for covers the target now, the way is over, whatever the
+        /// target does during the swing. One that only a longer reach covers it walks on to.
+        /// </summary>
+        public void ForgetWhenCovered(Entity unit, Entity target, in UnitBody targetBody, in ShotLine line)
+        {
+            var chosen = _chosen[unit];
+            if (chosen.Answer != StandAnswer.NotAsked && chosen.Target == target && chosen.Reach.Covers(BodyOf(unit), targetBody, line))
+            {
+                _chosen[unit] = default;
+            }
+        }
+
+        /// <summary>
         /// No path can exist: the two are on walkable cells of regions that nothing joins (NavGridView.AreConnected), or the target is on
         /// deep water.
         /// </summary>

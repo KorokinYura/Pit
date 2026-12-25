@@ -341,6 +341,26 @@ namespace Pit.Tests.AI
             Assert.That((StandPlace(sim, archer).x < 7f, StandPlace(sim, archer).y), Is.EqualTo((true, 13.5f)).Within(1.1f));
         }
 
+        /// <summary>The looped shot it walked for ends the way to the stand in that tick, whatever its target does during the swing.</summary>
+        [Test]
+        public void LoopedShotUsed_StandForgotten()
+        {
+            using var sim = NewSim(WithStream());
+            var hero = Heroes(sim, GroupTargetMode.Defend, Bank)[0];
+            sim.SetBasicAttackUse(hero, true);
+            sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
+            Rat(sim, Across);
+            sim.Tick(3);
+            var chosen = StandOf(sim, hero);
+            Assert.That(chosen.Answer, Is.EqualTo(StandAnswer.Stand), "precondition");
+            (chosen.Turns, chosen.Steps) = (2, 3);
+            sim.EntityManager.SetComponentData(hero, chosen);
+
+            WalkUntilUsed(sim, hero, ShootContent.Shoot);
+
+            Assert.That(StandOf(sim, hero), Is.EqualTo(default(ChosenStand)));
+        }
+
         /// <summary>
         /// The stand lies round a long bend: the way there is remembered for the rat the archer goes after now, not only for the first.
         /// </summary>
