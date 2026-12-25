@@ -534,6 +534,29 @@ namespace Pit.Tests.UI
             Assert.That(_facts.AsleepToggle, Is.EqualTo($"{mana}Asleep: wakes at 30% mana</color>"));
             Assert.That(_facts.Skill(Id("toughness")), Is.EqualTo($"{gain}Max health +10%</color>"), "a passive's bonus");
             Assert.That(_facts.Skill(Id("pack_mule")), Is.EqualTo($"{gain}Inventory +10 slots</color>"));
+
+            // An item's text and an effect's have colors of their own.
+            Assert.That(_facts.Use(Id("heal_potion")), Is.Not.Empty.And.Not.Contain("<color"));
+            Assert.That(_facts.Use(Id(ReviveContent.Scroll)), Is.Not.Empty.And.Not.Contain("<color"));
+            Assert.That(_facts.Effect(Id("poison")), Is.Not.Empty.And.Not.Contain("<color"));
+        }
+
+        /// <summary>The shipped colors of a skill's lines are opaque and far enough apart (RGB distance) to tell, as the item card's are.</summary>
+        [Test]
+        public void UiConfig_SkillLineColors_OpaqueAndApart()
+        {
+            const float Apart = 0.15f;
+            var lines = _config.SkillLineColors;
+            var colors = new[] { lines.Level, lines.Gain, lines.Use, lines.Mana, lines.Cooldown, _config.DescriptionColor, _config.TextColor, _config.WarningColor };
+
+            Assert.That(colors.Select(color => color.a), Has.All.EqualTo(1f));
+            for (int i = 0; i < colors.Length; i++)
+            {
+                for (int j = i + 1; j < colors.Length; j++)
+                {
+                    Assert.That(Vector4.Distance(colors[i], colors[j]), Is.GreaterThanOrEqualTo(Apart), $"{colors[i]} and {colors[j]}");
+                }
+            }
         }
 
         /// <summary>

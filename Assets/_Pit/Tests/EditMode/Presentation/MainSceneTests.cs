@@ -229,10 +229,6 @@ namespace Pit.Tests.Presentation
             };
             Assert.That(colors, Is.Unique);
             Assert.That(colors, Has.All.Matches<Color>(color => color.a == 1f), "opaque");
-            var lines = config.SkillLineColors;
-            var lineColors = new[] { lines.Level, lines.Gain, lines.Use, lines.Mana, lines.Cooldown, config.DescriptionColor, config.TextColor, config.WarningColor };
-            Assert.That(lineColors, Is.Unique, "a skill's lines are told apart");
-            Assert.That(lineColors, Has.All.Matches<Color>(color => color.a == 1f), "opaque");
             Assert.That(config.CooldownColor.a, Is.GreaterThan(0f).And.LessThan(1f), "the icon shows through its cooldown");
             Assert.That(config.DimColor.a, Is.GreaterThan(0f).And.LessThan(1f), "and through its dimming");
             Assert.That(config.DimmedSlotColor.a, Is.GreaterThan(0f).And.LessThan(config.DimColor.a), "a dimmed slot's grey icon shows through, lighter");
