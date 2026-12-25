@@ -308,45 +308,10 @@ namespace Pit.Sim.AI
             return isCovered;
         }
 
-        /// <summary>
-        /// The one place an attack order and autobattle set the walk to a target, a unit or a dead member's body: as Approach, but to the
-        /// place the reach covers it from on this side of whatever stands between, when there is one (Stands).
-        /// </summary>
+        /// <summary>Stands.WalkIntoReach along this context's lines. It may not walk while IsWalkHeld.</summary>
         public bool WalkIntoReach(Entity character, Entity target, in UnitBody targetBody, in SkillReach reach, in NavGridView map, bool mayWalk)
         {
-            if (Approach(character, targetBody, reach, mayWalk))
-            {
-                Stands.Forget(character);
-                return true;
-            }
-
-            if (mayWalk && Stands.TryFind(character, target, targetBody, reach, map, Line, true, out var stand))
-            {
-                Move(character, stand, 0f);
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Stands when the reach covers the target, and then answers true; otherwise walks into range, and for a shot in range
-        /// with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false
-        /// (IsWalkHeld). The caller rules out SkillReach.IsTooClose first: a target nearer than the minimum is not covered, so
-        /// the character would walk nearer still. The target may be no unit: a dead member's body is a point (FallenReach.TryFindPlace,
-        /// radius 0).
-        /// </summary>
-        public bool Approach(Entity character, in UnitBody targetBody, in SkillReach reach, bool mayWalk)
-        {
-            var body = Body(character);
-            bool isCovered = reach.Covers(body, targetBody, Line);
-            if (isCovered || !mayWalk)
-            {
-                MoveIntents.SetComponentEnabled(character, false);
-                return isCovered;
-            }
-
-            Move(character, targetBody.Position, reach.StopDistanceTo(body, targetBody));
-            return false;
+            return Stands.WalkIntoReach(character, target, targetBody, reach, map, Line, mayWalk);
         }
 
         /// <summary>

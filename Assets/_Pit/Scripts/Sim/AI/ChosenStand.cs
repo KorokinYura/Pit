@@ -20,8 +20,7 @@ namespace Pit.Sim.AI
     /// <summary>
     /// The place a unit walks to so as to use a skill on its target from there instead of going round to it, or that there is none.
     /// Only <see cref="Stands"/> writes it, and ManualCommandSystem empties it for a new order or use and a change of control; ChaseMemory
-    /// reads where the unit walks. The
-    /// target may be gone since. Not saved: a loaded unit chooses anew.
+    /// reads where the unit walks. The target may be gone since. Not saved: a loaded unit chooses anew.
     /// </summary>
     public struct ChosenStand : IComponentData, IEquatable<ChosenStand>
     {

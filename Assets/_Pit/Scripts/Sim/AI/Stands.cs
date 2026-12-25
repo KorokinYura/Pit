@@ -44,6 +44,9 @@ namespace Pit.Sim.AI
         /// </summary>
         private const float LongestBend = 3f;
 
+        /// <summary>A body with a larger radius is wide: it doesn't fit a cell between two blocked ones.</summary>
+        private const float HalfCell = 0.5f;
+
         private ComponentLookup<ChosenStand> _chosen;
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<BodyRadius> _radii;
@@ -69,7 +72,7 @@ namespace Pit.Sim.AI
             _chosen = state.GetComponentLookup<ChosenStand>();
             _transforms = state.GetComponentLookup<LocalTransform>(true);
             _radii = state.GetComponentLookup<BodyRadius>(true);
-            _moveIntents = state.GetComponentLookup<MoveIntent>(true);
+            _moveIntents = state.GetComponentLookup<MoveIntent>();
             _way = new PlannedWay(ref state);
             _units = new EntityQueryBuilder(Allocator.Temp)
                 .WithAll<LocationId, LocalTransform, BodyRadius>()
@@ -128,6 +131,48 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// The one place where whoever goes after a target sets out to it: an enemy, a character on autobattle and one with an attack
+        /// order. As <see cref="Approach"/>, but to the place the reach covers the target from on this side of whatever stands between,
+        /// when there is one. Answers whether the reach covers the target.
+        /// </summary>
+        /// <param name="target">A unit, or a dead member whose body is the <paramref name="targetBody"/>.</param>
+        public bool WalkIntoReach(Entity unit, Entity target, in UnitBody targetBody, in SkillReach reach, in NavGridView map, in ShotLine line, bool mayWalk)
+        {
+            if (Approach(unit, targetBody, reach, line, mayWalk))
+            {
+                Forget(unit);
+                return true;
+            }
+
+            if (mayWalk && TryFind(unit, target, targetBody, reach, map, line, true, out var place))
+            {
+                Move(unit, place, 0f);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The unit stands when the reach covers the target, and then this answers true; otherwise it walks into range, and for a shot in
+        /// range with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false. The
+        /// caller rules out SkillReach.IsTooClose first: a target nearer than the minimum is not covered, so the unit would walk nearer
+        /// still. The target may be no unit: a dead member's body is a point (FallenReach.TryFindPlace, radius 0).
+        /// </summary>
+        public bool Approach(Entity unit, in UnitBody targetBody, in SkillReach reach, in ShotLine line, bool mayWalk)
+        {
+            var body = BodyOf(unit);
+            bool isCovered = reach.Covers(body, targetBody, line);
+            if (isCovered || !mayWalk)
+            {
+                _moveIntents.SetComponentEnabled(unit, false);
+                return isCovered;
+            }
+
+            Move(unit, targetBody.Position, reach.StopDistanceTo(body, targetBody));
+            return false;
+        }
+
+        /// <summary>
         /// The place to walk to instead of to the target, which the skill doesn't cover from here. False: go on as without a stand. With
         /// no way to the target at all that means there is none; a search that ran out then gives a place on the way to where one may be.
         /// </summary>
@@ -143,7 +188,7 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            var body = new UnitBody(_transforms[unit].Position.xy, _radii[unit].Value);
+            var body = BodyOf(unit);
             var question = new Question
             {
                 Unit = unit,
@@ -203,6 +248,17 @@ namespace Pit.Sim.AI
             var start = map.ToCell(from);
             var goal = map.ToCell(to);
             return map.IsDeepWater(goal) || (map.IsWalkable(start) && map.IsWalkable(goal) && !map.AreConnected(start, goal));
+        }
+
+        private UnitBody BodyOf(Entity unit)
+        {
+            return new UnitBody(_transforms[unit].Position.xy, _radii[unit].Value);
+        }
+
+        private void Move(Entity unit, float2 place, float stopDistance)
+        {
+            _moveIntents[unit] = new MoveIntent { TargetPosition = place, StopDistance = stopDistance };
+            _moveIntents.SetComponentEnabled(unit, true);
         }
 
         /// <summary>
@@ -306,7 +362,7 @@ namespace Pit.Sim.AI
             float distance = math.distance(question.Body.Position, last.Place);
             bool hasMoved = HasMoved(last, question.TargetBody);
             bool isNewReach = !last.Reach.Equals(question.Reach);
-            if (distance <= _movement.WaypointReachDistance)
+            if (distance <= RoomToStop(question.Body.Radius))
             {
                 if (question.Reach.Covers(there, question.TargetBody, line))
                 {
@@ -321,7 +377,7 @@ namespace Pit.Sim.AI
                 return last;
             }
 
-            bool isLost = ((hasMoved || isNewReach) && !WithRoomToStop(question.Reach).Covers(there, question.TargetBody, line))
+            bool isLost = ((hasMoved || isNewReach) && !WithRoomToStop(question).Covers(there, question.TargetBody, line))
                 || (distance <= SeesStandDistance && IsTaken(question.Unit, there));
             if (isLost)
             {
@@ -415,7 +471,7 @@ namespace Pit.Sim.AI
 
         private bool HasArrivedWhereItRanOut(in ChosenStand chosen, in Question question)
         {
-            return chosen.Answer == StandAnswer.NotKnown && math.distance(question.Body.Position, chosen.Place) <= _movement.WaypointReachDistance;
+            return chosen.Answer == StandAnswer.NotKnown && math.distance(question.Body.Position, chosen.Place) <= RoomToStop(question.Body.Radius);
         }
 
         /// <summary>
@@ -494,7 +550,7 @@ namespace Pit.Sim.AI
 
             bool isFresh = last.Answer == StandAnswer.NotAsked || HasMoved(last, question.TargetBody) || !last.Reach.Equals(question.Reach);
             bool hasFailedPlace = last.HasFailedPlace && !isFresh;
-            var reach = WithRoomToStop(question.Reach);
+            var reach = WithRoomToStop(question);
             CollectNear(question.Unit, question.TargetBody.Position, reach.Range + question.TargetBody.Radius + 2f * question.Body.Radius);
             var search = new StandSearch
             {
@@ -576,11 +632,21 @@ namespace Pit.Sim.AI
             chosen.Answer = HasArrivedWhereItRanOut(last, question) ? StandAnswer.None : StandAnswer.NotKnown;
         }
 
-        /// <summary>The reach from anywhere a walk to a point may end: up to WaypointReachDistance beside it.</summary>
-        private SkillReach WithRoomToStop(in SkillReach reach)
+        /// <summary>The question's reach from anywhere the unit's walk to a cell's center may end.</summary>
+        private SkillReach WithRoomToStop(in Question question)
         {
-            float room = _movement.WaypointReachDistance;
+            var reach = question.Reach;
+            float room = RoomToStop(question.Body.Radius);
             return new SkillReach(reach.Range - room, reach.MinRange > 0f ? reach.MinRange + room : 0f, reach.NeedsLine, reach.IsBodyWide);
+        }
+
+        /// <summary>
+        /// How far beside a cell's center a walk there may end: up to WaypointReachDistance, and for a body wider than a cell as far as
+        /// what blocks the cells beside it, in a corner on two sides, holds it off.
+        /// </summary>
+        private float RoomToStop(float bodyRadius)
+        {
+            return _movement.WaypointReachDistance + math.SQRT2 * math.max(0f, bodyRadius - HalfCell);
         }
 
         /// <summary>Another unit stands, or will, where the unit's body would have to be.</summary>

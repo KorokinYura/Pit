@@ -48,6 +48,7 @@ namespace Pit.Tests.Support
             Add((ulong)sim.GetSingleton<SimRandom>().Value.state);
             Add(sim.GetSingleton<PersistentIdAllocator>().NextValue);
             var world = sim.World.Unmanaged;
+            Add(world.GetUnsafeSystemRef<EnemyDecisionSystem>(world.GetExistingUnmanagedSystem<EnemyDecisionSystem>()).StandQueueTicks);
             Add(world.GetUnsafeSystemRef<CharacterDecisionSystem>(world.GetExistingUnmanagedSystem<CharacterDecisionSystem>()).StandQueueTicks);
             Add(ObservedGroupId(sim));
             AddPlayerState(sim);

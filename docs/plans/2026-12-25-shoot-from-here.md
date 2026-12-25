@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** Task 1 and 2 done, Task 3 next. Branch `shoot-from-here`.
+**Status:** Task 1 and 2 done, Task 3 in work: Step 1 built. Branch `shoot-from-here`.
 
 **Goal:** a unit whose way to its target leads round something goes to the nearest place from which its skill reaches that target, and round only when there is no such place.
 
@@ -78,7 +78,7 @@
 - English only; numbers live in the config, the docs name the field (`CLAUDE.md` rule 13). The starting values above (`MinStandRange`, `StandSearchCells`, `StandCellsPerTick`) are set in the task that first uses them and confirmed by Task 3's runs.
 - No managed allocation, no structural change.
 - Ceilings stay as they are. `main` is merged before any speed run.
-- `ChosenStand` is hashed (`SimStateHasher`) and not saved: a loaded unit chooses anew. Until Task 3 only characters have it (`PlayerTypes`); then the enemies' chunk capacity is printed and `Enemy_ChunkHoldsSixteen` holds.
+- `ChosenStand` is hashed (`SimStateHasher`) and not saved: a loaded unit chooses anew. Since Task 3 every unit has it (`UnitFactory.StateTypes`): with it an enemy's chunk held 15, and with four `SkillCooldown` entries in the chunk instead of eight it holds 16 again (`Enemy_ChunkHoldsSixteen`).
 - Test runs: `docs/process.md`, "Test runs". Work in the clone `E:\MyProjects\Pit-visual`, no open editor there.
 
 ## Review Focus
@@ -101,7 +101,7 @@
 - `ChosenStand : IComponentData`: `Entity Target`, `float2 TargetPosition`, `SkillReach Reach` (another reach is another question), `StandAnswer Answer` (`NotAsked`, `Stand`, `None`, `NotKnown`), `float2 Place`, `uint AskAgainTick`, `int WaitTicks`, `bool HasFailedPlace`, `float2 FailedPlace`, and since Task 2 `int Turns` (before it `bool HasTurned` and `bool HasLostStand`) and `uint SeenTick` (as built; no test needed `Round`). A use at a place has `Entity.Null` and is told apart by `Answer` and `TargetPosition`.
 - `Stands.TryFind(Entity unit, Entity target, in UnitBody targetBody, in SkillReach reach, in NavGridView map, in ShotLine line, bool mayWait, out float2 place)`: keeps, renews or searches by rules 2 to 7; false: go on as today. Taken cells are collected once a location and tick, at the first search.
 - `Stands.Forget(Entity unit)`: when the order, the use or the target ends.
-- `DecisionContext.Approach` stays. A caller whose reach doesn't cover the target asks `TryFind` and walks there with `Move(place, 0)` instead: since Task 2 `DecisionContext.WalkIntoReach`, for attack orders and autobattle.
+- `DecisionContext.Approach` stays. A caller whose reach doesn't cover the target asks `TryFind` and walks there with `Move(place, 0)` instead: since Task 2 in one place for attack orders and autobattle, since Task 3 `Stands.WalkIntoReach`, for enemies too.
 
 - [ ] **Step 1: tests,** red: `Order_AcrossTheStream_StepsToTheShore_Shoots`, the same for a named skill, a heal and a raise; `NearestByWayWalked_NotAcrossTheWater`; `None_GoesRound`; `CutOff_ButAStand_Used`; `CutOff_None_Refused`; `Charge_GoesRound`, `Melee_GoesRound`; `LoneTree_NothingAsked`; `FarOrder_StillTarget_FindsTheShore`; `FarPlaceOnWater_StillUsed`; `FarPlaceOnTree_StillRefused`; `TargetMoved_StandStillCovers_Kept`, `TargetMoved_StandLost_ChoosesAnew`; `TargetMovedLessThanRetarget_NotStuck`; `BodyOffCenter_LineBlocked_GoesRound`; `StandHeld_ChoosesAnother`; `OrderAndUse_DifferentReaches_EachItsOwn`; `SearchRanOut_AsksAgain`; the search against a full one on random maps (fixed seed).
 - [ ] **Step 2: write it;** ask in the two places that set a walk to a target: `ManualOrders`' attack order and `TryWalkToUse`.

@@ -242,7 +242,7 @@ namespace Pit.Sim.AI
             }
             else
             {
-                context.Approach(character, targetBody, aim.IsPlace ? reach.FromCenterOf(body) : reach, true);
+                context.Stands.Approach(character, targetBody, aim.IsPlace ? reach.FromCenterOf(body) : reach, context.Line, true);
             }
 
             return true;
