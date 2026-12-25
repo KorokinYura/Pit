@@ -15,7 +15,8 @@ namespace Pit.Tests.AI
     /// What the tests of an enemy that goes round something after its target share. The rat stands at its home (10.5, 10.5) of the
     /// field, sees 5 tiles, bites from 0.5 and walks a quarter of a tile a tick; the characters make no decisions. What it goes round
     /// fills column 7 but for the lowest row, so its way to whoever stands across is about 20 tiles, 80 ticks: out of its aggro range,
-    /// and longer than the 50 ticks a hit is answered for.
+    /// and longer than the 50 ticks a hit is answered for. <see cref="ChaseAutobattleTests"/> turns it round on the same field: there the
+    /// characters decide and the rat stands.
     /// </summary>
     public abstract class ChaseFixture
     {
@@ -188,9 +189,9 @@ namespace Pit.Tests.AI
             return walked;
         }
 
-        protected ChasedTarget ChaseOf(SimTestWorld sim, Entity enemy)
+        protected ChasedTarget ChaseOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<ChasedTarget>(enemy);
+            return sim.EntityManager.GetComponentData<ChasedTarget>(unit);
         }
 
         /// <summary>

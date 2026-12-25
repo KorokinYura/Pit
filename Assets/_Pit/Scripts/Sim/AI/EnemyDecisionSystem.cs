@@ -144,7 +144,7 @@ namespace Pit.Sim.AI
             var body = context.Body(enemy);
             bool hasTarget = TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo);
             // Without a target of the ordinary rules it goes on after the one it remembers.
-            bool isRemembered = !hasTarget && TryFindRemembered(enemy, ref definition, map, ref context, out target, out canWalkTo);
+            bool isRemembered = !hasTarget && TryFindRemembered(enemy, ref definition, body, map, ref context, out target, out canWalkTo);
             context.Targets[enemy] = new EnemyTarget { Value = target };
             if (!hasTarget && !isRemembered)
             {
@@ -200,9 +200,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The target the enemy remembers (ChaseMemory), when it can get at it (CanGetAt, asked last: it may cast a ray).
         /// </summary>
-        private bool TryFindRemembered(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
+        private bool TryFindRemembered(Entity enemy, ref EnemyBlob definition, in UnitBody body, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
-            var body = context.Body(enemy);
             if (context.Memory.TryGet(enemy, out target)
                 && CanGetAt(enemy, ref definition, body, map.ToCell(body.Position), target, map, ref context, out canWalkTo))
             {

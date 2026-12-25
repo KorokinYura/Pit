@@ -7,9 +7,12 @@ using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Village;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -358,6 +361,54 @@ namespace Pit.Tests.Content
                     Assert.That(grid.IsWalkable(cell) || grid.IsDeepWater(cell), Is.True, $"a wall at {cell}");
                 }
             }
+        }
+
+        /// <summary>
+        /// Two cells within the default search distance of each other with the stream between them. The way round over the bridge leads
+        /// out of that distance; the character on autobattle still gets there. The rat stands, alone on the field.
+        /// </summary>
+        [Test]
+        public void Field_AutobattleAcrossTheStream_Arrives()
+        {
+            const int longEnough = 400;
+            const int sturdyHp = 1_000_000;
+            var from = new int2(26, 44);
+            var to = new int2(21, 33);
+            using var sim = NewSimWithoutZones(sturdyHp);
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), FieldKey);
+            sim.Teleport(hero, (float2)from + 0.5f);
+            var rat = sim.SpawnEnemy("rat", FieldKey, (float2)to + 0.5f);
+            float searchDistance = sim.EntityManager.GetComponentData<SearchRadius>(hero).Value;
+            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThanOrEqualTo(searchDistance), "precondition: it sees the rat");
+
+            float farthest = 0f;
+            int ticks = 0;
+            for (; ticks < longEnough && sim.EntityManager.GetComponentData<Health>(rat).Current == sturdyHp; ticks++)
+            {
+                sim.Tick();
+                farthest = math.max(farthest, EdgeDistance(sim, hero, rat));
+            }
+
+            string where = $"after {ticks} ticks it is at {sim.LocalPosition(hero)}, {EdgeDistance(sim, hero, rat):F1} from the rat, {farthest:F2} at most, and sees {searchDistance}";
+            TestContext.WriteLine(where);
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(sturdyHp), where);
+            Assert.That(farthest, Is.GreaterThan(searchDistance), "precondition: the way leads out of its search distance");
+        }
+
+        /// <summary>The game as shipped but for the field's zones and the rats' health; the enemies stand.</summary>
+        private SimTestWorld NewSimWithoutZones(int ratHealth)
+        {
+            using var subscene = new SimulationSubscene();
+            var content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
+            content.Locations.Find(location => location.Key == FieldKey).SpawnZones.Clear();
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
+            return new SimTestWorld(content, settings: subscene.Find<SimConfigAuthoring>(), enemyDecisions: false);
+        }
+
+        private float EdgeDistance(SimTestWorld sim, Entity a, Entity b)
+        {
+            return math.distance(sim.LocalPosition(a), sim.LocalPosition(b)) - sim.EntityManager.GetComponentData<BodyRadius>(a).Value - sim.EntityManager.GetComponentData<BodyRadius>(b).Value;
         }
 
         private ref LocationBlob Location(LocationAsset location)

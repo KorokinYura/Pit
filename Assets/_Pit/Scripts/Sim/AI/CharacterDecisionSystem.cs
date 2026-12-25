@@ -28,14 +28,16 @@ namespace Pit.Sim.AI
     /// A manually controlled character of the observed group follows its orders (ManualOrders); every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
     /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
-    /// enemy of its location picked by the group's target mode (AutobattleTargets), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back to its group
-    /// (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode: GroupLeaders makes
-    /// it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the tick, has already
-    /// ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk toward a new target
-    /// waits for the failed search's RepathTick (DecisionContext.IsWalkHeld).
+    /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something
+    /// after (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its
+    /// way back to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
+    /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
+    /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk
+    /// toward a new target waits for the failed search's RepathTick (DecisionContext.IsWalkHeld).
     /// A character that holds back its basic attack (BasicAttackUse) fights at the reach of its looped attack skills instead
     /// and only waits there between them, as long as one of them could strike once ready (LoopedSkills.TryFindAttackReach).
-    /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body).
+    /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body); a
+    /// remembered enemy may be farther.
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
     /// a clear line.
     /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
@@ -53,6 +55,7 @@ namespace Pit.Sim.AI
         private SkillLevels _levels;
         private SkillHits _hits;
         private BusyUnits _busy;
+        private ChaseMemory _memory;
         private AutobattleTargets _targets;
         private LoopedSkills _loopedSkills;
         private ManualOrders _manualOrders;
@@ -65,6 +68,7 @@ namespace Pit.Sim.AI
                 .WithAll<SearchRadius, BasicAttackUse>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
+                .WithAllRW<ChasedTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
@@ -80,6 +84,7 @@ namespace Pit.Sim.AI
             _levels = new SkillLevels(ref state);
             _hits = new SkillHits(ref state);
             _busy = new BusyUnits(ref state);
+            _memory = new ChaseMemory(ref state);
             _targets = new AutobattleTargets();
             _loopedSkills = new LoopedSkills();
             _manualOrders = new ManualOrders();
@@ -104,6 +109,10 @@ namespace Pit.Sim.AI
             _levels.Update(ref state);
             _hits.Update(ref state);
             _busy.Update(ref state);
+            var rules = SystemAPI.GetSingleton<DecisionRules>();
+            var movement = SystemAPI.GetSingleton<MovementRules>();
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
+            _memory.Update(ref state, rules, movement, tick);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -113,7 +122,6 @@ namespace Pit.Sim.AI
             var healths = SystemAPI.GetComponentLookup<Health>(true);
             var stats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
-            var movement = SystemAPI.GetSingleton<MovementRules>();
             var combat = SystemAPI.GetSingleton<CombatRules>();
             var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             var line = new ShotLine(collisionWorld);
@@ -123,8 +131,8 @@ namespace Pit.Sim.AI
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
-                Rules = SystemAPI.GetSingleton<DecisionRules>(),
-                Tick = SystemAPI.GetSingleton<SimClock>().Tick,
+                Rules = rules,
+                Tick = tick,
                 ReachDistance = movement.WaypointReachDistance,
                 RepathIntervalTicks = movement.RepathIntervalTicks,
                 RetargetDistance = movement.RetargetDistance,
@@ -164,6 +172,7 @@ namespace Pit.Sim.AI
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
+                Memory = _memory,
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
@@ -258,6 +267,8 @@ namespace Pit.Sim.AI
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(basicAttackId)];
             if (context.IsFollowingOrders(character))
             {
+                // The player took over: given back to autobattle, it doesn't take the old target up again.
+                context.Memory.Forget(character);
                 _manualOrders.FollowManualOrder(character, map, ref basicAttack, ref context);
                 return;
             }
@@ -287,16 +298,44 @@ namespace Pit.Sim.AI
             }
 
             var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
+            bool isPicked = target != Entity.Null;
+            bool isRemembered = !isPicked && _targets.TryFindRemembered(character, leader, map, attackReach, ref context, out target);
+            if (isPicked)
+            {
+                context.Memory.ForgetOthers(character, target);
+            }
+            else if (!isRemembered)
+            {
+                context.Memory.Forget(character);
+            }
+            else if (mode == GroupTargetMode.Spread)
+            {
+                // A picked one is claimed by the pick.
+                context.Leaders.Claim(group, target);
+            }
+
+            // From here on a remembered target counts as a picked one.
             if (context.Leaders.IsLeader(character, group))
             {
                 context.Leaders.SetLeaderTarget(group, target);
             }
 
-            if (_loopedSkills.TryUseLoopedSkill(character, target, ref context))
+            if (_loopedSkills.TryUseLoopedSkill(character, target, ref context, out var usedOn))
             {
+                if (usedOn == target)
+                {
+                    context.Memory.Forget(character);
+                }
+                else if (isRemembered)
+                {
+                    // A buff or a potion on the way: the character may walk on in this tick, so it is paid for.
+                    context.Memory.Spend(character);
+                }
+
                 return;
             }
 
+            // The two walks elsewhere leave the memory as it is: the character follows nobody meanwhile.
             if (context.HasBodies && !context.IsEnemyNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var place, out float stopDistance))
             {
                 context.Move(character, place, stopDistance);
@@ -316,13 +355,21 @@ namespace Pit.Sim.AI
             }
 
             bool mayWalk = !context.IsWalkHeld(character);
-            if (isHoldingBack)
+            bool isCovered = isHoldingBack
+                ? context.Approach(character, target, attackReach, mayWalk)
+                : context.Engage(character, target, ref basicAttack, mayWalk);
+            if (isCovered)
             {
-                context.Approach(character, target, attackReach, mayWalk);
-                return;
+                context.Memory.Forget(character);
             }
-
-            context.Engage(character, target, ref basicAttack, mayWalk);
+            else if (isPicked)
+            {
+                context.Memory.Remember(character, target, context.Body(character), context.Body(target).Position);
+            }
+            else
+            {
+                context.Memory.Spend(character);
+            }
         }
 
         /// <summary>

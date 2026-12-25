@@ -81,7 +81,16 @@ namespace Pit.Sim.AI
             {
                 _chased[unit] = new ChasedTarget { Unit = target, WalkLeft = way * (1f + _decisions.ChaseRoomPercent / 100f), RememberedTick = _tick };
             }
-            else if (_chased[unit].Unit != target)
+            else
+            {
+                ForgetOthers(unit, target);
+            }
+        }
+
+        /// <summary>The ordinary rules hold this target, whether the unit walks toward it or not: a memory of another one goes.</summary>
+        public void ForgetOthers(Entity unit, Entity target)
+        {
+            if (_chased[unit].Unit != target)
             {
                 Forget(unit);
             }

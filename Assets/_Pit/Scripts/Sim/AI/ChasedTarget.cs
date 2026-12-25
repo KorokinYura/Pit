@@ -4,8 +4,9 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// The target a unit goes round something after, and how much farther it follows that one once the ordinary rules hold nobody.
-    /// Only ChaseMemory reads and writes it. The target may have died, left the location or been destroyed since. Not saved: a
-    /// loaded unit has set out after nobody yet.
+    /// Only ChaseMemory reads and writes it, but for the systems that empty it when a setting it was picked by changes
+    /// (SetSearchRadiusSystem, SetGroupTacticsSystem). The target may have died, left the location or been destroyed
+    /// since. Not saved: a loaded unit has set out after nobody yet.
     /// </summary>
     public struct ChasedTarget : IComponentData
     {
