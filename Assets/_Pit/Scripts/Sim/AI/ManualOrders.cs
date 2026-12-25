@@ -19,9 +19,6 @@ namespace Pit.Sim.AI
     /// </summary>
     internal struct ManualOrders
     {
-        /// <summary>IsStandReached: far longer than letting a file of walkers pass takes, which is about a second: 20 ticks, 2 s, as shipped.</summary>
-        private const int StandStillIntervals = 4;
-
         /// <summary>
         /// Spread: a manually controlled character that follows its orders (IsFollowingOrders) and is ordered to attack a
         /// living enemy of this location claims that enemy for its group before anyone decides, as an autobattle pick
@@ -62,23 +59,26 @@ namespace Pit.Sim.AI
             switch (order.Kind)
             {
                 case ManualOrderKind.Move:
+                    context.Stands.Forget(character);
                     FollowMoveOrder(character, order.Position, ref context);
                     return;
 
                 case ManualOrderKind.Attack:
                     if (isAttacking)
                     {
-                        context.Engage(character, order.Target, ref basicAttack, true);
+                        FollowAttackOrder(character, order.Target, map, ref basicAttack, ref context);
                         return;
                     }
 
                     // The target died or left: the order is done.
+                    context.Stands.Forget(character);
                     context.EndOrder(character);
                     context.MoveIntents.SetComponentEnabled(character, false);
                     return;
 
                 default:
                     // No order: never move, but hit the nearest enemy its attack covers from here.
+                    context.Stands.Forget(character);
                     context.MoveIntents.SetComponentEnabled(character, false);
                     if (context.CanUse(character, ref basicAttack, default))
                     {
@@ -90,6 +90,22 @@ namespace Pit.Sim.AI
                     }
 
                     return;
+            }
+        }
+
+        /// <summary>
+        /// Fights the ordered enemy from where the basic attack covers it: from the nearest place on this side of whatever stands
+        /// between (Stands), or walks on toward it.
+        /// </summary>
+        private void FollowAttackOrder(Entity character, Entity target, in NavGridView map, ref SkillBlob basicAttack, ref DecisionContext context)
+        {
+            if (context.Engage(character, target, ref basicAttack, true))
+            {
+                context.Stands.Forget(character);
+            }
+            else if (context.Stands.TryFind(character, target, context.Body(target), context.ReachOf(character, ref basicAttack, 1), map, context.Line, out var stand))
+            {
+                context.Move(character, stand, 0f);
             }
         }
 
@@ -175,15 +191,14 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Walks toward the one or the point the player named until the skill reaches it, as an attack order does
-        /// (DecisionContext.Approach); the walk ends a move order. False with the reason when the character would walk for
-        /// nothing: the one named would not take the buff, or no path leads there. That is known at once from the map's connected
-        /// regions; where they say nothing (a search out of its budget) the second failed search in a row says it, since the
-        /// target may move and the first may have been bad luck. A point where nobody can stand stays there, so that is no way at
-        /// once too, but for one on deep water: to it, and to a point across deep water, the walk goes to a shore the skill reaches
-        /// it from (TryFindStand), chosen once, as it starts; with none, or there without being able to use it, that is no way
-        /// either. Units don't count for a path, so one that stands in the way fails none. No path is
-        /// NoWayThere, but for a charge in range whose way is blocked NoClearWay.
+        /// Walks toward the one or the point the player named until the skill reaches it, or to the place it reaches it from on this
+        /// side of whatever stands between (Stands), as an attack order does; the walk ends a move order. False with the reason when the
+        /// character would walk for nothing: the one named would not take the buff, or no path leads there and there is no such place.
+        /// That no path leads there is known at once from the map's connected regions; where they say nothing (a search out of its
+        /// budget) the second failed search in a row says it, since the target may move and the first may have been bad luck. A point on
+        /// a blocked cell but for deep water, or off the map, is no way at once too: nobody looks for a place. Units don't count for a
+        /// path, so one that stands in the way fails none. No path is NoWayThere, but for a charge in range whose way is blocked
+        /// NoClearWay.
         /// </summary>
         /// <param name="start">Why it can't be used from here: out of range, or its line or way blocked.</param>
         private bool TryWalkToUse(Entity character, ManualOrder order, SkillUseResult start, Entity target, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out FixedString128Bytes reason)
@@ -204,20 +219,15 @@ namespace Pit.Sim.AI
                 reach = reach.FromCenterOf(body);
             }
 
-            bool isStarting = !order.IsWalkingToUse;
-            if (isStarting && !TryChooseStand(character, ref order, aim, ref skill, level, map, ref context))
-            {
-                reason = HandUseRefusal.NoWayThere;
-                return false;
-            }
-
-            bool isStandReached = order.HasUseStand && !isStarting && IsStandReached(character, ref order, ref context);
-            bool isNowhere = !order.HasUseStand
-                && ((aim.IsPlace && !map.IsWalkable(map.ToCell(aim.Place))) || IsCutOff(body.Position, targetBody.Position, map));
+            var cell = map.ToCell(targetBody.Position);
+            bool isPlaceBlocked = aim.IsPlace && !map.IsWalkable(cell) && !map.IsDeepWater(cell);
+            float2 stand = default;
+            bool hasStand = !isPlaceBlocked && context.Stands.TryFind(character, target, targetBody, reach, map, context.Line, out stand);
+            bool isNowhere = isPlaceBlocked || (!hasStand && context.Stands.HasNoWay(body.Position, targetBody.Position, map));
             // A search counts only once this walk began: the last one may have been for an order.
             bool hasJustFailed = order.IsWalkingToUse && context.HasWalkJustFailed(character, out _);
             bool hasFailedBefore = order.UseWalk == UseWalk.SearchFailed;
-            if (isStandReached || isNowhere || (hasJustFailed && hasFailedBefore))
+            if (isNowhere || (hasJustFailed && hasFailedBefore))
             {
                 if (order.IsWayBlocked && skill.IsCharge)
                 {
@@ -240,9 +250,9 @@ namespace Pit.Sim.AI
             }
 
             context.ManualOrders[character] = order;
-            if (order.HasUseStand)
+            if (hasStand)
             {
-                context.Move(character, order.UseStand, 0f);
+                context.Move(character, stand, 0f);
             }
             else
             {
@@ -250,99 +260,6 @@ namespace Pit.Sim.AI
             }
 
             return true;
-        }
-
-        /// <summary>
-        /// As the walk starts: for a place on or across deep water the shore to use the skill from (TryFindStand) goes into the
-        /// order. False when there is none; true as well for a use that needs none.
-        /// </summary>
-        private bool TryChooseStand(Entity character, ref ManualOrder order, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context)
-        {
-            if (!aim.IsPlace || !IsOnOrAcrossWater(context.Body(character).Position, aim.Place, map))
-            {
-                return true;
-            }
-
-            order.HasUseStand = TryFindStand(character, aim, ref skill, level, map, ref context, out order.UseStand);
-            return order.HasUseStand;
-        }
-
-        /// <summary>
-        /// The walk to the order's stand is over: the character is there, or it covers the stand and has stood still for
-        /// StandStillIntervals repath intervals (somebody holds its center for good). A shorter stop is no end, unlike a move
-        /// order's (HasArrived): a walker also stands still while it lets another one pass. Counts the ticks in the order.
-        /// They are ticks in a row: whoever is held from its way in between (a swing, a push) begins anew.
-        /// </summary>
-        private bool IsStandReached(Entity character, ref ManualOrder order, ref DecisionContext context)
-        {
-            if (context.Paths[character].IsHeld)
-            {
-                // Whoever was busy comes by here in its first free tick: movement held it in the tick before.
-                order.StandStillTicks = 0;
-                return false;
-            }
-
-            if (math.distance(context.Body(character).Position, order.UseStand) <= context.ReachDistance)
-            {
-                return true;
-            }
-
-            order.StandStillTicks = HasArrived(character, order.UseStand, ref context) ? order.StandStillTicks + 1 : 0;
-            return order.StandStillTicks >= StandStillIntervals * context.RepathIntervalTicks;
-        }
-
-        /// <summary>
-        /// The point is on deep water, or on ground one can stand on with deep water on the straight line there. One on a wall or
-        /// outside the map is neither.
-        /// </summary>
-        private bool IsOnOrAcrossWater(float2 from, float2 point, in NavGridView map)
-        {
-            var cell = map.ToCell(point);
-            return map.IsDeepWater(cell) || (map.IsWalkable(cell) && map.IsDeepWaterBetween(from, point));
-        }
-
-        /// <summary>
-        /// Where to use the skill at the place from: of the cells the character can walk to whose center has the place in reach, with
-        /// ReachDistance to spare as a walk may end that far from it, and for a shot a clear line, the one nearest to the character,
-        /// as the crow flies (of equally near ones the first, row-major). It looks only at the cells within reach of the place, and
-        /// casts a ray only for one nearer than the best so far.
-        /// </summary>
-        private bool TryFindStand(Entity character, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out float2 stand)
-        {
-            stand = default;
-            float range = context.ReachOf(character, ref skill, level).Range - context.ReachDistance;
-            var user = context.Body(character).Position;
-            var start = map.ToCell(user);
-            var low = math.max(map.ToCell(aim.Place - range), int2.zero);
-            var high = math.min(map.ToCell(aim.Place + range), map.Size - 1);
-            float nearest = float.MaxValue;
-            for (int y = low.y; y <= high.y; y++)
-            {
-                for (int x = low.x; x <= high.x; x++)
-                {
-                    var cell = new int2(x, y);
-                    var center = map.ToWorld(cell);
-                    float distance = math.distance(user, center);
-                    if (distance < nearest
-                        && math.distance(center, aim.Place) <= range
-                        && map.AreConnected(start, cell)
-                        && aim.IsLineClear(center, ref skill, context.Line))
-                    {
-                        nearest = distance;
-                        stand = center;
-                    }
-                }
-            }
-
-            return nearest < float.MaxValue;
-        }
-
-        /// <summary>Both stand on walkable cells of regions that no path joins (NavGridView.AreConnected).</summary>
-        private bool IsCutOff(float2 from, float2 to, in NavGridView map)
-        {
-            var start = map.ToCell(from);
-            var goal = map.ToCell(to);
-            return map.IsWalkable(start) && map.IsWalkable(goal) && !map.AreConnected(start, goal);
         }
 
         /// <summary>The living unit's body, or for a skill that raises the place the dead member lies at.</summary>

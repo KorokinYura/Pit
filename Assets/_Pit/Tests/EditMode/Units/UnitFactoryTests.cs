@@ -85,11 +85,12 @@ namespace Pit.Tests.Units
                 commands.Playback(entities);
                 commands.Dispose();
 
-                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen), typeof(Charge) }));
+                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(ChosenStand), typeof(Mana), typeof(HealthRegen), typeof(Charge) }));
                 Assert.That(entities.IsComponentEnabled<Charge>(character), Is.False);
                 Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
                 Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
+                Assert.That(entities.GetComponentData<ChosenStand>(character), Is.EqualTo(new ChosenStand()));
                 Assert.That(entities.GetComponentData<DroppedTarget>(character).Entries.Length, Is.EqualTo(0));
                 AssertUnitValues(entities, character, position, home, TeamKind.Players, 0.4f, collider, 55);
             }

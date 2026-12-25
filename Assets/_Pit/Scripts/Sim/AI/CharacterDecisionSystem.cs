@@ -56,9 +56,13 @@ namespace Pit.Sim.AI
         private SkillHits _hits;
         private BusyUnits _busy;
         private ChaseMemory _memory;
+        private Stands _stands;
         private AutobattleTargets _targets;
         private LoopedSkills _loopedSkills;
         private ManualOrders _manualOrders;
+
+        /// <summary>Read-only diagnostics: what the latest update's searches for a stand cost. Never used for work.</summary>
+        public readonly StandSearchCounts LastStandSearches => _stands.Counts;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -68,7 +72,7 @@ namespace Pit.Sim.AI
                 .WithAll<SearchRadius, BasicAttackUse>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
-                .WithAllRW<ChasedTarget>()
+                .WithAllRW<ChasedTarget, ChosenStand>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
@@ -85,6 +89,7 @@ namespace Pit.Sim.AI
             _hits = new SkillHits(ref state);
             _busy = new BusyUnits(ref state);
             _memory = new ChaseMemory(ref state);
+            _stands = new Stands(ref state);
             _targets = new AutobattleTargets();
             _loopedSkills = new LoopedSkills();
             _manualOrders = new ManualOrders();
@@ -101,6 +106,12 @@ namespace Pit.Sim.AI
         }
 
         [BurstCompile]
+        public void OnDestroy(ref SystemState state)
+        {
+            _stands.Dispose();
+        }
+
+        [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             // Main-thread reads of bodies and of the previous tick's physics world.
@@ -113,6 +124,7 @@ namespace Pit.Sim.AI
             var movement = SystemAPI.GetSingleton<MovementRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             _memory.Update(ref state, rules, movement, tick);
+            _stands.Update(ref state, rules, movement, tick);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -134,7 +146,6 @@ namespace Pit.Sim.AI
                 Rules = rules,
                 Tick = tick,
                 ReachDistance = movement.WaypointReachDistance,
-                RepathIntervalTicks = movement.RepathIntervalTicks,
                 RetargetDistance = movement.RetargetDistance,
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
@@ -173,6 +184,7 @@ namespace Pit.Sim.AI
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
                 Memory = _memory,
+                Stands = _stands,
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
@@ -210,6 +222,7 @@ namespace Pit.Sim.AI
                 characters.Sort(comparer);
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
                 context.LocationIndex = location.Index;
+                context.Stands.BeginLocation(filter);
                 context.HasBodies = !_bodies.IsEmpty;
                 context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living, context.Rejoining);
                 for (int i = 0; i < characters.Length; i++)
@@ -243,6 +256,8 @@ namespace Pit.Sim.AI
             _enemies.ResetFilter();
             _bodies.ResetFilter();
             _groundItems.ResetFilter();
+            // Its search memory grew and counted on in the copy.
+            _stands = context.Stands;
             context.Candidates.Dispose();
             context.HitTargets.Dispose();
             context.Leaders.Dispose();
@@ -280,6 +295,7 @@ namespace Pit.Sim.AI
                 context.ManualOrders[character] = new ManualOrder();
             }
 
+            context.Stands.Forget(character);
             var group = context.GroupMembers[character].Group;
             // On its way back to its group it fights near the leader and walks to it, whatever the group's mode.
             var mode = !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)

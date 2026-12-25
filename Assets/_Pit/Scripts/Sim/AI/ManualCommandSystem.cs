@@ -239,9 +239,6 @@ namespace Pit.Sim.AI
                 order.UseAim = request.Aim;
                 order.UseWalk = UseWalk.Allowed;
                 order.IsWayBlocked = false;
-                order.HasUseStand = false;
-                order.UseStand = default;
-                order.StandStillTicks = 0;
                 SystemAPI.SetComponent(user, order);
             }
 

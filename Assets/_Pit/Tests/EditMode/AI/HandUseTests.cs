@@ -154,17 +154,14 @@ namespace Pit.Tests.AI
 
         /// <summary>
         /// A tree stands in the way, and the walk around it brings the character nearer than the minimum before the way is free:
-        /// what stopped the use was the tree, and the words say so. A shot with a minimum has its own.
+        /// what stopped the use was the tree, and the words say so.
         /// </summary>
-        [TestCase(ChargeContent.Charge, "No clear way.")]
-        [TestCase(ShootContent.Shoot, "No clear shot.")]
-        public void ByHand_WayBlocked_WalkEndsTooClose_NamesTheWay(string skill, string words)
+        [Test]
+        public void ByHand_WayBlocked_WalkEndsTooClose_NamesTheWay()
         {
-            var content = BlockedContent();
-            content.Skills.Find(definition => definition.Key == skill).MinRange = 2f;
-            using var sim = HandUseWorld(content);
+            using var sim = HandUseWorld(BlockedContent());
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, skill);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(4.7f, 1.5f));
             sim.Tick();
 
@@ -176,9 +173,33 @@ namespace Pit.Tests.AI
                 sim.Tick();
             }
 
-            AssertRefused(sim, hero, words);
-            AssertNotCharged(sim, hero, skill);
+            AssertRefused(sim, hero, "No clear way.");
+            AssertNotCharged(sim, hero, ChargeContent.Charge);
             Assert.That(math.distance(sim.LocalPosition(hero), sim.LocalPosition(rat)) - 0.6f, Is.InRange(1.6f, 2f), "precondition: just inside the minimum");
+        }
+
+        /// <summary>A shot with a minimum range in the same place: it is taken from beside the tree, before the walk brings it too near.</summary>
+        [Test]
+        public void ByHand_ShotBlocked_MinRange_StepsAsideAndShoots()
+        {
+            var content = BlockedContent();
+            content.Skills.Find(definition => definition.Key == ShootContent.Shoot).MinRange = 2f;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ShootContent.Shoot);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(4.7f, 1.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+            Assert.That((IsWaiting(sim, hero), sim.EntityManager.IsComponentEnabled<MoveIntent>(hero)), Is.EqualTo((true, true)), "precondition: it walks to clear the way");
+            for (int tick = 0; tick < 40 && IsWaiting(sim, hero); tick++)
+            {
+                sim.Tick();
+                Assert.That(Rejections(sim), Is.Empty, $"tick {tick}");
+            }
+
+            Assert.That(SwingOf(sim, hero).SkillId, Is.EqualTo(new ContentId(ShootContent.Shoot)));
         }
 
         /// <summary>The walk cleared the way, and only then did the enemy come too near: that is all the words say.</summary>

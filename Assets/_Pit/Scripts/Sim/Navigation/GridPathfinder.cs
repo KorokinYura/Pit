@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Unity.Collections;
 using Unity.Mathematics;
 
@@ -12,11 +13,13 @@ namespace Pit.Sim.Navigation
     /// (expanded); when the budget runs out first the result is <see cref="PathResult.Partial"/>, a path to the closed
     /// cell with the lowest estimate to the goal (ties: the one closed first). A walkable start whose region (baked in
     /// <see cref="NavGridView"/>) does not hold the goal is NotFound before any search. Burst-compatible; all memory comes from a
-    /// reused <see cref="PathScratch"/>, so a search touches only the cells it reaches.
+    /// reused <see cref="PathScratch"/>, so a search touches only the cells it reaches. Its steps and its heap serve
+    /// <see cref="StandSearch"/> too.
     /// </summary>
     public struct GridPathfinder
     {
-        private const int StraightCost = 10;
+        internal const int DirectionCount = 8;
+        internal const int StraightCost = 10;
         private const int DiagonalCost = 14;
 
         /// <summary>
@@ -96,17 +99,9 @@ namespace Pit.Sim.Navigation
                     nearestIndex = node.Index;
                 }
 
-                for (int direction = 0; direction < 8; direction++)
+                for (int direction = 0; direction < DirectionCount; direction++)
                 {
-                    var step = Direction(direction);
-                    var next = cell + step;
-                    if (!map.IsWalkable(next))
-                    {
-                        continue;
-                    }
-
-                    bool diagonal = step.x != 0 && step.y != 0;
-                    if (diagonal && (!map.IsWalkable(new int2(next.x, cell.y)) || !map.IsWalkable(new int2(cell.x, next.y))))
+                    if (!TryStep(map, cell, direction, out var next, out int stepCost))
                     {
                         continue;
                     }
@@ -117,7 +112,7 @@ namespace Pit.Sim.Navigation
                         continue;
                     }
 
-                    int cost = costs[node.Index] + (diagonal ? DiagonalCost : StraightCost);
+                    int cost = costs[node.Index] + stepCost;
                     if (stamps[nextIndex] == stamp && cost >= costs[nextIndex])
                     {
                         continue;
@@ -145,6 +140,27 @@ namespace Pit.Sim.Navigation
 
             Reverse(ref cells);
             return result;
+        }
+
+        /// <summary>One step from a cell: only onto a walkable one, and diagonally only past two walkable corners.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal bool TryStep(in NavGridView map, int2 cell, int direction, out int2 next, out int cost)
+        {
+            var step = Direction(direction);
+            next = cell + step;
+            cost = StraightCost;
+            if (!map.IsWalkable(next))
+            {
+                return false;
+            }
+
+            if (step.x == 0 || step.y == 0)
+            {
+                return true;
+            }
+
+            cost = DiagonalCost;
+            return map.IsWalkable(new int2(next.x, cell.y)) && map.IsWalkable(new int2(cell.x, next.y));
         }
 
         private int Estimate(int2 from, int2 to)
@@ -177,7 +193,7 @@ namespace Pit.Sim.Navigation
         }
 
         // Binary min-heap ordered by score, then by estimate to the goal, then by insertion sequence.
-        private void Push(ref NativeList<OpenNode> heap, OpenNode node)
+        internal void Push(ref NativeList<OpenNode> heap, OpenNode node)
         {
             heap.Add(node);
             int child = heap.Length - 1;
@@ -194,7 +210,7 @@ namespace Pit.Sim.Navigation
             }
         }
 
-        private OpenNode Pop(ref NativeList<OpenNode> heap)
+        internal OpenNode Pop(ref NativeList<OpenNode> heap)
         {
             var top = heap[0];
             int last = heap.Length - 1;

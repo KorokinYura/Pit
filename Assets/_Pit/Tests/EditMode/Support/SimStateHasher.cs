@@ -410,9 +410,15 @@ namespace Pit.Tests.Support
                 AddAim(sim, order.UseAim);
                 Add((int)order.UseWalk);
                 Add(order.IsWayBlocked ? 1 : 0);
-                Add(order.HasUseStand ? 1 : 0);
-                AddPosition(order.UseStand);
-                Add(order.StandStillTicks);
+                var stand = entities.GetComponentData<ChosenStand>(unit);
+                Add(IdOf(sim, stand.Target));
+                AddPosition(stand.TargetPosition);
+                AddPosition(new float2(stand.Reach.Range, stand.Reach.MinRange));
+                Add((stand.Reach.NeedsLine ? 1 : 0) + (stand.Reach.IsBodyWide ? 2 : 0));
+                Add((int)stand.Answer);
+                AddPosition(stand.Place);
+                Add((ulong)stand.AskAgainTick);
+                Add(stand.WaitTicks);
                 var charge = entities.GetComponentData<Charge>(unit);
                 Add(entities.IsComponentEnabled<Charge>(unit) ? 1 : 0);
                 Add(IdOf(sim, charge.Target));

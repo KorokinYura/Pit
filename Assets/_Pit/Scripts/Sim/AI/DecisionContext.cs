@@ -30,8 +30,6 @@ namespace Pit.Sim.AI
         public int LocationIndex;
         public uint Tick;
         public float ReachDistance;
-        /// <summary>MovementRules.RepathIntervalTicks: ManualOrders counts by it how long a walk stands still.</summary>
-        public int RepathIntervalTicks;
         /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search a target is dropped (AutobattleTargets, RaiseTargets).</summary>
         public float RetargetDistance;
         public float LootSafeRadius;
@@ -80,6 +78,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<DroppedTarget> DroppedTargets;
         /// <summary>Whom a character goes round something after.</summary>
         public ChaseMemory Memory;
+        /// <summary>Where a character uses its skill from instead of going round something. The system takes it back at the end of its update.</summary>
+        public Stands Stands;
         public ComponentLookup<MoveIntent> MoveIntents;
         public ComponentLookup<ActionIntent> ActionIntents;
         /// <summary>A swing itself, for who reads what it lands (RaiseTargets); whether a unit may start something is Busy's answer.</summary>
@@ -262,7 +262,7 @@ namespace Pit.Sim.AI
             ManualOrders[character] = order;
         }
 
-        /// <summary>Ends the waiting hand use; the move or attack order goes on.</summary>
+        /// <summary>Ends the waiting hand use, and with it the stand it was walked to; the move or attack order goes on.</summary>
         public void ClearUse(Entity character)
         {
             var order = ManualOrders[character];
@@ -271,10 +271,8 @@ namespace Pit.Sim.AI
             order.UseAim = default;
             order.UseWalk = default;
             order.IsWayBlocked = false;
-            order.HasUseStand = false;
-            order.UseStand = default;
-            order.StandStillTicks = 0;
             ManualOrders[character] = order;
+            Stands.Forget(character);
         }
 
         public void RefuseUse(Entity character, in FixedString128Bytes reason)

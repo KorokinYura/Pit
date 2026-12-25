@@ -4,7 +4,7 @@ using Unity.Collections;
 namespace Pit.Sim.Navigation
 {
     /// <summary>
-    /// Search memory reused by every A* search: per-cell arrays sized to the largest grid searched so far, and the open
+    /// Search memory reused by every A* search (GridPathfinder, StandSearch): per-cell arrays sized to the largest grid searched so far, and the open
     /// heap. Nothing is cleared between searches: a cell's cost and parent belong to the current search only when its
     /// stamp equals that search's number (likewise for closed cells), so a search touches only the cells it reaches.
     /// The stamps are cleared only when the search counter wraps. Persistent memory: the owner disposes it.
@@ -24,7 +24,7 @@ namespace Pit.Sim.Navigation
         /// </summary>
         public uint LastStamp;
         /// <summary>
-        /// How many cells the latest <see cref="GridPathfinder.FindPath"/> closed (0 when it answered without a search):
+        /// How many cells the latest <see cref="GridPathfinder.FindPath"/> or <see cref="StandSearch.Find"/> closed (0 when it answered without a search):
         /// diagnostics for measurements, never used for work.
         /// </summary>
         public int LastClosedCount;

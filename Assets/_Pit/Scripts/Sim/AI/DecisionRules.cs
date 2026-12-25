@@ -24,6 +24,11 @@ namespace Pit.Sim.AI
         /// and the chase of one blocked for good still ends.
         /// </summary>
         public int BlockedStepPercent;
+        /// <summary>
+        /// A skill that reaches less than this (edge distance) has to be used beside its target, so its user goes round to it; one that
+        /// reaches as far is used from the nearest place that covers the target (Stands). Above the melee ranges.
+        /// </summary>
+        public float MinStandRange;
         /// <summary>A new character's SearchRadius (edge distance).</summary>
         public float DefaultSearchRadius;
         /// <summary>

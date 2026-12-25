@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -267,7 +268,7 @@ namespace Pit.Tests.AI
             WalkUntilUsed(sim, hero, skill);
 
             Assert.That(math.distance(sim.LocalPosition(hero), OnPond), Is.InRange(range - 0.3f, range + 0.001f), "as soon as it reaches");
-            Assert.That((OrderOf(sim, hero).HasUseStand, OrderOf(sim, hero).UseStand), Is.EqualTo((false, float2.zero)), "the use took it along");
+            Assert.That(StandOf(sim, hero), Is.EqualTo(default(ChosenStand)), "the use took it along");
             TickUntilLanded(sim);
             AssertLandedAt(sim, hero, skill, OnPond);
         }
@@ -284,7 +285,7 @@ namespace Pit.Tests.AI
 
             Press(sim, hero, PlaceAim(sim, place));
             sim.Tick();
-            AssertStand(sim, hero, new float2(5.5f, 3.5f));
+            AssertStand(sim, hero, new float2(5.5f, 7.5f));
             WalkUntilUsed(sim, hero, Fireball);
             TickUntilLanded(sim);
 
@@ -302,7 +303,7 @@ namespace Pit.Tests.AI
 
             Press(sim, hero, PlaceAim(sim, OnPond));
             sim.Tick();
-            AssertStand(sim, hero, new float2(5.5f, 3.5f));
+            AssertStand(sim, hero, new float2(5.5f, 7.5f));
             WalkUntilUsed(sim, hero, Blast);
         }
 
@@ -353,7 +354,7 @@ namespace Pit.Tests.AI
             int mana = ManaOf(sim, hero);
             Press(sim, hero, PlaceAim(sim, OnPond));
             sim.Tick(2);
-            Assert.That((OrderOf(sim, hero).HasUseStand, IsWalking(sim, hero)), Is.EqualTo((true, true)), "precondition: on its way");
+            Assert.That((StandOf(sim, hero).Answer, IsWalking(sim, hero)), Is.EqualTo((StandAnswer.Stand, true)), "precondition: on its way");
 
             if (isAttack)
             {
@@ -364,7 +365,7 @@ namespace Pit.Tests.AI
                 sim.OrderManualMove(hero, new float2(5.5f, 5.5f));
             }
 
-            Assert.That((OrderOf(sim, hero).HasUseStand, OrderOf(sim, hero).UseStand), Is.EqualTo((false, float2.zero)));
+            Assert.That(StandOf(sim, hero), Is.EqualTo(default(ChosenStand)));
             AssertDroppedSilently(sim, hero, mana, skill: Fireball);
         }
 
@@ -413,34 +414,10 @@ namespace Pit.Tests.AI
 
         /// <summary>
         /// A walker that lets another one pass stands still for some ticks: covering the shore cell's center, but not there yet, it
-        /// keeps its use. Held for good it is refused in the end.
+        /// keeps its use, however long it takes: nobody holds the cell.
         /// </summary>
         [Test]
-        public void StandsStillBesideTheShoreCell_KeepsTheUse_NotForEver()
-        {
-            using var sim = AimWorld(Pond());
-            var hero = ShoreAimer(sim, Fireball);
-            int mana = ManaOf(sim, hero);
-            Press(sim, hero, PlaceAim(sim, new float2(8.35f, 5.5f)));
-            sim.Tick();
-            AssertStand(sim, hero, new float2(4.5f, 5.5f));
-
-            StandBesideTheStand(sim, hero, 8);
-            for (int tick = 0; tick < 40 && OrderOf(sim, hero).HasUse; tick++)
-            {
-                HoldBesideTheStand(sim, hero);
-                sim.Tick();
-            }
-
-            AssertNamedRefused(sim, hero, Fireball, mana, "No way there.");
-        }
-
-        /// <summary>
-        /// Only ticks in a row count: after a step, or a push that holds it from its way, a walker beside the shore cell's center
-        /// begins its wait anew, though both waits together are longer than one may be.
-        /// </summary>
-        [Test]
-        public void StandsStillBesideTheShoreCell_InterruptedInBetween_KeepsTheUse([Values] bool isPushed)
+        public void StandsStillBesideTheShoreCell_KeepsTheUse()
         {
             using var sim = AimWorld(Pond());
             var hero = ShoreAimer(sim, Fireball);
@@ -448,26 +425,13 @@ namespace Pit.Tests.AI
             sim.Tick();
             AssertStand(sim, hero, new float2(4.5f, 5.5f));
 
-            // Three of the four intervals after which it gives up.
-            int wait = 3 * sim.GetSingleton<MovementRules>().RepathIntervalTicks;
-            StandBesideTheStand(sim, hero, wait);
-            if (isPushed)
-            {
-                PushFromTheStand(sim, hero);
-            }
-            else
-            {
-                HoldBesideTheStand(sim, hero);
-                sim.EntityManager.SetComponentData(hero, new PhysicsVelocity { Linear = new float3(1f, 0f, 0f) });
-                sim.Tick();
-            }
-
-            StandBesideTheStand(sim, hero, wait);
+            StandBesideTheStand(sim, hero, 40);
+            TickUntilUsed(sim, hero, Fireball);
         }
 
-        /// <summary>Another member stands on the very shore cell the walker needs: it makes room.</summary>
+        /// <summary>Another member stands on the nearest shore cell: the walker takes the next one.</summary>
         [Test]
-        public void ShoreCellTakenByAMember_StillUsed()
+        public void ShoreCellTakenByAMember_AnotherOneUsed()
         {
             using var sim = AimWorld(Pond());
             var hero = sim.Hire("hero", "warrior");
@@ -480,7 +444,7 @@ namespace Pit.Tests.AI
 
             Press(sim, hero, PlaceAim(sim, new float2(8.35f, 5.5f)));
             sim.Tick();
-            AssertStand(sim, hero, new float2(4.5f, 5.5f));
+            AssertStand(sim, hero, new float2(5.5f, 5.5f));
             uint before = SwingOf(sim, hero).StartTick;
             for (int tick = 0; tick < 60 && SwingOf(sim, hero).StartTick == before; tick++)
             {
@@ -491,30 +455,24 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, hero).StartTick, Is.Not.EqualTo(before), $"the hero is at {sim.LocalPosition(hero)}, the member at {sim.LocalPosition(member)}");
         }
 
-        /// <summary>The reach shrinks on the way, so the shore it walked to is too far off: nothing is left to walk to.</summary>
+        /// <summary>The reach shrinks on the way, so the shore it walks to is too far off: it chooses one the new reach does for.</summary>
         [Test]
-        public void OutOfReachOnArrival_Refused()
+        public void ReachShrinksOnTheWay_ChoosesAnew_Used()
         {
             using var sim = AimWorld(Pond());
             var hero = ShoreAimer(sim, Fireball);
             sim.AddModifier(hero, StatType.ShotRange, 10);
             sim.Teleport(hero, new float2(0.5f, 5.5f));
             sim.Tick();
-            int mana = ManaOf(sim, hero);
             Press(sim, hero, PlaceAim(sim, new float2(8.35f, 5.5f)));
             sim.Tick();
             AssertStand(sim, hero, new float2(3.5f, 5.5f));
 
             sim.AddModifier(hero, StatType.ShotRange, -10);
-            for (int tick = 0; tick < 30 && OrderOf(sim, hero).HasUse; tick++)
-            {
-                Assert.That(sim.RejectionReasons(), Is.Empty, $"tick {tick}");
-                sim.Tick();
-            }
+            sim.Tick(2);
+            AssertStand(sim, hero, new float2(4.5f, 5.5f));
 
-            AssertNamedRefused(sim, hero, Fireball, mana, "No way there.");
-            Assert.That(math.distance(sim.LocalPosition(hero), new float2(3.5f, 5.5f)), Is.LessThan(0.11f), "it got there first");
-            Assert.That(IsWalking(sim, hero), Is.False);
+            WalkUntilUsed(sim, hero, Fireball);
         }
 
         /// <summary>
@@ -531,7 +489,8 @@ namespace Pit.Tests.AI
             var place = new float2(8.5f, 5.5f);
 
             Press(sim, hero, PlaceAim(sim, place));
-            sim.Tick();
+            // The way round is known once it is planned, in the tick it sets out.
+            sim.Tick(2);
             AssertStand(sim, hero, new float2(5.5f, 5.5f));
             WalkUntilUsed(sim, hero, Fireball);
 
@@ -556,10 +515,15 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A place nobody can walk to, out of reach: in a closed room, on a blocked cell, outside the map. Said at once, without a step.
+        /// A place nobody can walk to, out of reach: in a closed room whose walls stop the fireball, on a blocked cell, outside the map.
+        /// Said at once, without a step.
         /// </summary>
-        [Test]
-        public void Place_NoWayThere_RefusedAtOnce([Values(Blast, Fireball)] string skill, [Values("room", "wall", "outside")] string where)
+        [TestCase(Fireball, "room")]
+        [TestCase(Blast, "wall")]
+        [TestCase(Fireball, "wall")]
+        [TestCase(Blast, "outside")]
+        [TestCase(Fireball, "outside")]
+        public void Place_NoWayThere_RefusedAtOnce(string skill, string where)
         {
             using var sim = AimWorld(ClosedRoom());
             var hero = Aimer(sim, skill);
@@ -1228,11 +1192,28 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.01f), "it stands, and goes on standing");
         }
 
-        /// <summary>In a closed room: said at the click, without a step. The order given before goes on.</summary>
+        /// <summary>In a closed room, but a wall doesn't stop the skill: from beside the wall it reaches.</summary>
+        [Test]
+        public void ClosedRoom_ReachedFromOutside_WalksUpAndUses([Values] bool isPlace)
+        {
+            string skill = isPlace ? Blast : Bolt;
+            using var sim = AimWorld(ClosedRoom());
+            var hero = Aimer(sim, skill);
+            var place = new float2(9.5f, 9.5f);
+            var rat = Rats(sim, place)[0];
+            sim.Tick();
+
+            Press(sim, hero, isPlace ? PlaceAim(sim, place) : UnitAim(rat));
+            WalkUntilUsed(sim, hero, skill);
+        }
+
+        /// <summary>In a closed room, out of reach from anywhere outside: said at the click, without a step. The order given before goes on.</summary>
         [Test]
         public void NoWayThere_RefusedAtOnce([Values] bool isMoveOrdered)
         {
-            using var sim = AimWorld(ClosedRoom());
+            var content = ClosedRoom();
+            Skill(content, Bolt).Range = 0.5f;
+            using var sim = AimWorld(content);
             var hero = Aimer(sim, Bolt);
             var rat = Rats(sim, new float2(9.5f, 9.5f))[0];
             sim.Tick();
@@ -1897,27 +1878,17 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>A push away from the water, until it is over.</summary>
-        private void PushFromTheStand(SimTestWorld sim, Entity hero)
-        {
-            sim.Queue(new PushRequest { Target = hero, Direction = new float2(-1f, 0f), Distance = 1f });
-            HoldBesideTheStand(sim, hero);
-            sim.Tick();
-            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(hero), Is.True, "precondition: pushed");
-            for (int tick = 0; tick < 10 && sim.EntityManager.IsComponentEnabled<Push>(hero); tick++)
-            {
-                sim.Tick();
-            }
-
-            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(hero), Is.False, "precondition: the push is over");
-        }
-
         /// <summary>The hero walks to this place of the arena to use the waiting skill from it.</summary>
         private void AssertStand(SimTestWorld sim, Entity hero, float2 stand)
         {
-            var order = OrderOf(sim, hero);
-            Assert.That((order.HasUseStand, order.UseStand), Is.EqualTo((true, sim.ToWorld(Arena, stand))), $"refusals: {string.Join(" ", sim.RejectionReasons())}");
+            var chosen = StandOf(sim, hero);
+            Assert.That((chosen.Answer, chosen.Place), Is.EqualTo((StandAnswer.Stand, sim.ToWorld(Arena, stand))), $"refusals: {string.Join(" ", sim.RejectionReasons())}");
             Assert.That(IsWalking(sim, hero), Is.True);
+        }
+
+        private ChosenStand StandOf(SimTestWorld sim, Entity hero)
+        {
+            return sim.EntityManager.GetComponentData<ChosenStand>(hero);
         }
 
         private bool IsWalking(SimTestWorld sim, Entity unit)

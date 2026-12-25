@@ -139,6 +139,7 @@ namespace Pit.Sim.Units
             {
                 ComponentType.ReadWrite<ManualOrder>(),
                 ComponentType.ReadWrite<DroppedTarget>(),
+                ComponentType.ReadWrite<ChosenStand>(),
                 ComponentType.ReadWrite<Mana>(),
                 ComponentType.ReadWrite<HealthRegen>(),
                 ComponentType.ReadWrite<Charge>(),

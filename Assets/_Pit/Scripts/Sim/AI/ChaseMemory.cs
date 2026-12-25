@@ -1,5 +1,4 @@
 using Pit.Sim.Movement;
-using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -27,7 +26,7 @@ namespace Pit.Sim.AI
     {
         private ComponentLookup<ChasedTarget> _chased;
         private ComponentLookup<PathState> _paths;
-        private BufferLookup<PathWaypoint> _waypoints;
+        private PlannedWay _way;
         private ComponentLookup<FinalStats> _stats;
         private ComponentLookup<PhysicsVelocity> _velocities;
         private ComponentLookup<Fallen> _fallen;
@@ -48,7 +47,7 @@ namespace Pit.Sim.AI
             this = default;
             _chased = state.GetComponentLookup<ChasedTarget>();
             _paths = state.GetComponentLookup<PathState>(true);
-            _waypoints = state.GetBufferLookup<PathWaypoint>(true);
+            _way = new PlannedWay(ref state);
             _stats = state.GetComponentLookup<FinalStats>(true);
             _velocities = state.GetComponentLookup<PhysicsVelocity>(true);
             _fallen = state.GetComponentLookup<Fallen>(true);
@@ -62,7 +61,7 @@ namespace Pit.Sim.AI
         {
             _chased.Update(ref state);
             _paths.Update(ref state);
-            _waypoints.Update(ref state);
+            _way.Update(ref state, decisions, movement);
             _stats.Update(ref state);
             _velocities.Update(ref state);
             _fallen.Update(ref state);
@@ -85,7 +84,7 @@ namespace Pit.Sim.AI
         /// <param name="body">The unit's.</param>
         public void Remember(Entity unit, Entity target, in UnitBody body, float2 targetPosition)
         {
-            if (HasPathTo(unit, targetPosition))
+            if (_way.LeadsTo(unit, targetPosition))
             {
                 if (!TryRememberLongWay(unit, target, body))
                 {
@@ -124,7 +123,7 @@ namespace Pit.Sim.AI
             bool isNoted = chased.WalkLeft <= 0f && chased.RememberedTick + 1 == _tick;
             if (chased.Unit != Entity.Null && (chased.WalkLeft > 0f || isNoted)
                 && Living.IsStillAliveInLocationOf(chased.Unit, unit, chased.RememberedTick, _fallen)
-                && (!isNoted || (HasPathTo(unit, _transforms[chased.Unit].Position.xy) && TryRememberLongWay(unit, chased.Unit, body))))
+                && (!isNoted || (_way.LeadsTo(unit, _transforms[chased.Unit].Position.xy) && TryRememberLongWay(unit, chased.Unit, body))))
             {
                 target = chased.Unit;
                 return true;
@@ -164,34 +163,13 @@ namespace Pit.Sim.AI
             }
         }
 
-        /// <summary>Movement has planned the unit's way to where the target is. Not in the tick it sets out: movement comes after this.</summary>
-        private bool HasPathTo(Entity unit, float2 targetPosition)
-        {
-            if (_waypoints[unit].Length == 0)
-            {
-                return false;
-            }
-
-            var path = _paths.GetRefRO(unit);
-            return !path.ValueRO.PathFailed && math.distance(path.ValueRO.PlannedTarget, targetPosition) <= _movement.RetargetDistance;
-        }
-
         /// <summary>
         /// Remembers the target the unit's path leads to with the whole walk, when the way ahead is longer than the straight line by
-        /// more than DetourPercent. That line is measured to the path's end, so a target that moved since makes no false detour. Most
-        /// units walk straight, on a single waypoint, and end the question there.
+        /// more than DetourPercent (PlannedWay.IsLong).
         /// </summary>
         private bool TryRememberLongWay(Entity unit, Entity target, in UnitBody body)
         {
-            var waypoints = _waypoints[unit];
-            if (waypoints.Length <= 1)
-            {
-                return false;
-            }
-
-            float way = default(PathLength).From(body.Position, waypoints);
-            float straight = math.distance(body.Position, waypoints[waypoints.Length - 1].Position);
-            if (way <= straight * (1f + _decisions.DetourPercent / 100f))
+            if (!_way.IsLong(unit, body.Position, out float way))
             {
                 return false;
             }
