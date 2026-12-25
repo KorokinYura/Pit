@@ -131,10 +131,10 @@ namespace Pit.Tests.UI
         {
             const string bold = "<b>Lobs";
             _aimedShot.ShotText = bold;
-            Assert.That(FirstLineOfAimedShot(), Is.EqualTo(default(RawText).AppendName(new StringBuilder(), bold).ToString()));
+            AssertLines(FirstLineOfAimedShot(), default(RawText).AppendName(new StringBuilder(), bold).ToString());
 
             _aimedShot.ShotText = "";
-            Assert.That(FirstLineOfAimedShot(), Is.EqualTo("Damage 400% of physical attack"));
+            AssertLines(FirstLineOfAimedShot(), "Damage 400% of physical attack");
         }
 
         /// <summary>
@@ -423,7 +423,7 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A known skill's tooltip by its level (Plan 06 M3 Task 4): "Level 2/3", what that level gives (its effect at the
+        /// A known skill's tooltip by its level (Plan 06 M3 Task 4): "Level 2", what that level gives (its effect at the
         /// level's strength), and under "Next level:" only the next level's lines that differ from this level's (no effect
         /// duration or chance, and a range or a cooldown only when it changes).
         /// A skill of one level has no level lines; a level past the maximum reads as the maximum.
@@ -431,7 +431,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_Tooltip_LevelAndNextLevel()
         {
-            Assert.That(_facts.SkillLevel(Id("whirlwind"), 2), Is.EqualTo("Level 2/3"));
+            AssertLines(_facts.SkillLevel(Id("whirlwind"), 2), "Level 2");
             AssertLines(_facts.Skill(Id("whirlwind"), 2), "Damage 175% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
             AssertLines(_facts.NextLevel(Id("whirlwind"), 2), "Next level:", "Damage 200% of physical attack");
             AssertLines(_facts.Skill(Id("whirlwind"), 1), "Damage 150% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
@@ -464,16 +464,16 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(Id("lunge"), 2), "Next level:", "Damage 120% of physical attack");
             AssertLines(_facts.NextLevel(Id("far_shot"), 1), "Next level:", "Range 8");
             AssertLines(_facts.NextLevel(Id("far_shot"), 1, shotRange: 10), "Next level:", "Range 9");
-            Assert.That(_facts.NextLevel(Id("far_shot"), 2, shotRange: 10), Is.EqualTo("Maximum level"));
+            AssertLines(_facts.NextLevel(Id("far_shot"), 2, shotRange: 10), "Maximum level");
             Assert.That(_facts.NextLevel(Id("lunge"), 1, shotRange: 10), Is.SameAs(_facts.NextLevel(Id("lunge"), 1)), "a blow reaches as far");
         }
 
         [Test]
         public void Skill_Tooltip_AtMax()
         {
-            Assert.That(_facts.SkillLevel(Id("whirlwind"), 3), Is.EqualTo("Level 3/3"));
+            AssertLines(_facts.SkillLevel(Id("whirlwind"), 3), "Level 3");
             AssertLines(_facts.Skill(Id("whirlwind"), 3), "Damage 200% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
-            Assert.That(_facts.NextLevel(Id("whirlwind"), 3), Is.EqualTo("Maximum level"));
+            AssertLines(_facts.NextLevel(Id("whirlwind"), 3), "Maximum level");
         }
 
         /// <summary>
@@ -506,6 +506,37 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// Each line is in its kind's color (Yura, 2026-12-25), the next level's too: what the skill does, how it is used, its
+        /// mana, its cooldown and the level lines.
+        /// </summary>
+        [Test]
+        public void Skill_LineColors_ByKind()
+        {
+            var colors = _config.SkillLineColors;
+            string level = default(ColorTag).Of(colors.Level);
+            string gain = default(ColorTag).Of(colors.Gain);
+            string use = default(ColorTag).Of(colors.Use);
+            string mana = default(ColorTag).Of(colors.Mana);
+            string cooldown = default(ColorTag).Of(colors.Cooldown);
+
+            Assert.That(_facts.SkillLevel(Id("aimed_shot"), 2), Is.EqualTo($"{level}Level 2</color>"));
+            Assert.That(_facts.NextLevel(Id("aimed_shot"), 2), Is.EqualTo($"{level}Maximum level</color>"));
+            Assert.That(_facts.Skill(Id("aimed_shot")).Split('\n'), Is.EqualTo(new[]
+            {
+                $"{gain}{Lob}</color>", $"{gain}Damage 400% of physical attack</color>", $"{use}Range 6</color>", $"{use}{Aimed}</color>",
+                $"{mana}Costs 10 mana</color>", $"{cooldown}Cooldown 8 s</color>",
+            }));
+            Assert.That(_facts.NextLevel(Id("mana_strike"), 3).Split('\n'), Is.EqualTo(new[] { $"{level}Next level:</color>", $"{mana}Costs 0 mana</color>", $"{cooldown}Cooldown 3 s</color>" }));
+            Assert.That(_facts.Skill(Id("war_stance"), 1).Split('\n'), Is.EqualTo(new[]
+            {
+                $"{gain}Physical attack +25%</color>", $"{use}Stays on until switched off</color>", $"{mana}Drains 0.5 mana per second</color>",
+            }));
+            Assert.That(_facts.AsleepToggle, Is.EqualTo($"{mana}Asleep: wakes at 30% mana</color>"));
+            Assert.That(_facts.Skill(Id("toughness")), Is.EqualTo($"{gain}Max health +10%</color>"), "a passive's bonus");
+            Assert.That(_facts.Skill(Id("pack_mule")), Is.EqualTo($"{gain}Inventory +10 slots</color>"));
+        }
+
+        /// <summary>
         /// A toggle (Plan 06 M4) says after its effect, which has no duration, how it works and what it drains; no level
         /// changes how it works, so the next level names the drain only when it differs.
         /// </summary>
@@ -523,14 +554,14 @@ namespace Pit.Tests.UI
         [Test]
         public void AsleepToggle_ShareOfRegenRules()
         {
-            Assert.That(_facts.AsleepToggle, Is.EqualTo("Asleep: wakes at 30% mana"));
+            AssertLines(_facts.AsleepToggle, "Asleep: wakes at 30% mana");
 
             var rules = _sim.GetSingleton<RegenRules>();
             rules.ToggleWakePercent = 45;
             _sim.SetSingleton(rules);
             _facts.Read();
 
-            Assert.That(_facts.AsleepToggle, Is.EqualTo("Asleep: wakes at 45% mana"));
+            AssertLines(_facts.AsleepToggle, "Asleep: wakes at 45% mana");
         }
 
         /// <summary>A mana restore stands after a heal, and among the next level's lines when it differs.</summary>
@@ -1055,9 +1086,25 @@ namespace Pit.Tests.UI
             return facts.Skill(Id("aimed_shot")).Split('\n')[0];
         }
 
+        /// <summary>The lines' words, without their kinds' colors (Skill_LineColors_ByKind has those); the warning color stays.</summary>
         private void AssertLines(string text, params string[] lines)
         {
-            Assert.That(text.Split('\n'), Is.EqualTo(lines));
+            Assert.That(text.Split('\n').Select(WordsOf), Is.EqualTo(lines));
+        }
+
+        private string WordsOf(string line)
+        {
+            var colors = _config.SkillLineColors;
+            foreach (var color in new[] { colors.Level, colors.Gain, colors.Use, colors.Mana, colors.Cooldown })
+            {
+                string tag = default(ColorTag).Of(color);
+                if (line.StartsWith(tag, System.StringComparison.Ordinal) && line.EndsWith(ColorTag.End, System.StringComparison.Ordinal))
+                {
+                    return line.Substring(tag.Length, line.Length - tag.Length - ColorTag.End.Length);
+                }
+            }
+
+            return line;
         }
 
         private GearTypes Holding(WeaponType held)

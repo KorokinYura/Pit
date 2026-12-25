@@ -209,8 +209,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A known skill's own cost is in the warning color while the character's mana is short, on its tab and on the row that
-        /// raises it, and follows the mana under the pointer; the next level's cost never is.
+        /// A known skill's own cost is in the warning color while the character's mana is short, on its tab, and follows the
+        /// mana under the pointer; the next level's cost never is, there or on the row that raises it, which says no other.
         /// </summary>
         [Test]
         public void SkillTooltip_LacksMana_CostInWarningColor_FollowsTheMana()
@@ -223,23 +223,23 @@ namespace Pit.Tests.UI
             _stage = null!;
             _stage = new InventoryStage(content: content);
             string warning = default(ColorTag).Of(_stage.Panel.Ui.Config.WarningColor);
+            string mana = default(ColorTag).Of(_stage.Panel.Ui.Config.SkillLineColors.Mana);
             Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
             Sim.SetMana(_stage.Hero, 11);
             var view = Open();
             var tooltip = _stage.Parts.Tooltip;
 
             _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
-            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"));
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain($"\n{mana}Costs 13 mana</color>\n"));
             Sim.SetMana(_stage.Hero, 12);
             _stage.Refresh();
-            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"), "the mana came back");
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{mana}Costs 12 mana</color>\n"), "the mana came back");
 
             ShowTab(view, SkillTab.Learn);
             _stage.Panel.Hover(view.Rows.Single(row => row.gameObject.activeSelf && row.Drawn.Skill == Id("battle_cry")));
-            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"));
             Sim.SetMana(_stage.Hero, 11);
             _stage.Refresh();
-            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"), "the mana went");
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{mana}Costs 13 mana</color>\n").And.Not.Contain("Costs 12 mana").And.Not.Contain($"{warning}Costs"), "the level it would reach");
         }
 
         [Test]

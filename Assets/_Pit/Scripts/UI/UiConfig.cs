@@ -51,7 +51,7 @@ namespace Pit.UI
         public Color TextShadowColor;
         [Tooltip("An item's name by rarity, indexed by the rarity value divided by 10 (common first); apart from the slots' RarityColors.")]
         public Color[] RarityNameColors = new Color[0];
-        [Tooltip("An item card's description line: a little dimmer than the text.")]
+        [Tooltip("The description line of an item's card and of a skill's tooltip: a little dimmer than the text.")]
         public Color DescriptionColor;
 
         [Tooltip("An item's name on its card and in its tooltip, whatever its rarity (Yura, 2026-12-21); the rarity shows only in the slot's frame.")]
@@ -71,6 +71,8 @@ namespace Pit.UI
         public Color SetLitColor;
         [Tooltip("An item card's set block: a set piece not worn, a step not reached; dimmer than the text.")]
         public Color SetDimColor;
+        [Tooltip("A skill's tooltip by the kind of its lines (Yura, 2026-12-25); its description is in DescriptionColor, what it needs in TextColor.")]
+        public SkillLineColors SkillLineColors;
 
         [Tooltip("Behind the selected part of a text field's text; translucent.")]
         public Color SelectionColor;

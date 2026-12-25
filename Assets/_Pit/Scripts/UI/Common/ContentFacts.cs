@@ -76,6 +76,7 @@ namespace Pit.UI.Common
         {
             _config = config;
             _assets = assets;
+            Markup = new SkillMarkup(config);
             // Owned by the world and disposed with it.
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
@@ -119,17 +120,23 @@ namespace Pit.UI.Common
             _text.Clear().Append(" / ");
             AppendSeconds(_text, _regenIntervalTicks);
             PerInterval = _text.ToString();
-            AsleepToggle = $"Asleep: wakes at {_toggleWakePercent}% mana";
+            AsleepToggle = $"{Markup.Mana}Asleep: wakes at {_toggleWakePercent}% mana{ColorTag.End}";
             Build(ref content.Blob.Value);
         }
+
+        /// <summary>The colors of a skill's lines.</summary>
+        public SkillMarkup Markup { get; }
 
         /// <summary>How a regeneration's number ends, by the regeneration step's length: " / 5 s".</summary>
         public string PerInterval { get; private set; } = "";
 
-        /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana".</summary>
+        /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana", in <see cref="Markup"/>'s color.</summary>
         public string AsleepToggle { get; private set; } = "";
 
-        /// <summary>What a skill gives on a level (1: as learning gives it), cut into 1…its maximum; empty for an unknown one.</summary>
+        /// <summary>
+        /// What a skill gives on a level (1: as learning gives it), cut into 1…its maximum, each line in its kind's color
+        /// (<see cref="Markup"/>); empty for an unknown one.
+        /// </summary>
         /// <param name="lacksMana">The character's mana is short of the cost: its line is in <see cref="UiConfig.WarningColor"/>.</param>
         /// <param name="shotRange">The character's ShotRange, in tenths of a tile, for a shot's range; 0 for the skill's own.</param>
         /// <param name="bonus">What the character's working upgrades add to the skill (<see cref="SkillUser.BonusOf"/>); none for the skill's own hits and area.</param>
@@ -146,11 +153,11 @@ namespace Pit.UI.Common
             return range != 0 || !bonus.IsNone ? UsersSkill(skill, index + 1, lacksMana, range, bonus, own) : own;
         }
 
-        /// <summary>"Level 2/5", the level cut into 1…the maximum; empty for a skill of one level and an unknown one.</summary>
+        /// <summary>"Level 2", in <see cref="Markup"/>'s color, the level cut into 1…the maximum; empty for a skill of one level and an unknown one.</summary>
         public string SkillLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Titles[texts.IndexOf(level)] : string.Empty;
 
         /// <summary>
-        /// "Next level:" and the next level's lines that differ from this level's (no aiming, an effect without its duration and
+        /// "Next level:" and the next level's lines, each in its kind's color, that differ from this level's (no aiming, an effect without its duration and
         /// chance, a reach or a cooldown only when it changes); "Maximum level" on the last; empty for a skill of one level and an
         /// unknown one.
         /// </summary>
@@ -257,7 +264,7 @@ namespace Pit.UI.Common
                 return own;
             }
 
-            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, isUse: false, lacksMana ? default(ColorTag).Of(_config.WarningColor) : "", shotRange, bonus);
+            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, isUse: false, lacksMana, shotRange, bonus);
             _usersSkills[key] = text;
             return text;
         }
@@ -320,7 +327,6 @@ namespace Pit.UI.Common
             _setOfItems.Clear();
             _setPieces.Clear();
             _needs.Clear();
-            string warning = default(ColorTag).Of(_config.WarningColor);
             // First: the skills' effect lines read them.
             for (int i = 0; i < blob.Effects.Length; i++)
             {
@@ -335,10 +341,10 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Skills.Length; i++)
             {
                 ref var skill = ref blob.Skills[i];
-                _levels[skill.Id] = LevelTextsOf(ref blob, ref skill, warning);
+                _levels[skill.Id] = LevelTextsOf(ref blob, ref skill);
                 if (default(SkillRequirements).IsBound(ref skill))
                 {
-                    _needs[skill.Id] = NeedsOf(ref skill, warning);
+                    _needs[skill.Id] = NeedsOf(ref skill);
                 }
             }
 
@@ -414,7 +420,7 @@ namespace Pit.UI.Common
         }
 
         /// <summary>The requirement lines for each way the gear can fall short, by the unmet bits.</summary>
-        private Needs NeedsOf(ref SkillBlob skill, string warning)
+        private Needs NeedsOf(ref SkillBlob skill)
         {
             var texts = new string[(WeaponUnmet | ArmorUnmet) + 1];
             for (int unmet = 0; unmet < texts.Length; unmet++)
@@ -422,14 +428,14 @@ namespace Pit.UI.Common
                 _text.Clear();
                 if (skill.Weapons != WeaponType.None)
                 {
-                    AppendNeed("Weapon: ", (unmet & WeaponUnmet) != 0, warning);
+                    AppendNeed("Weapon: ", (unmet & WeaponUnmet) != 0);
                     default(GearNames).AppendWeapons(_text, skill.Weapons);
                     CloseNeed((unmet & WeaponUnmet) != 0);
                 }
 
                 if (skill.Armors != ArmorType.None)
                 {
-                    AppendNeed("Armor: ", (unmet & ArmorUnmet) != 0, warning);
+                    AppendNeed("Armor: ", (unmet & ArmorUnmet) != 0);
                     default(GearNames).AppendArmors(_text, skill.Armors);
                     CloseNeed((unmet & ArmorUnmet) != 0);
                 }
@@ -440,12 +446,12 @@ namespace Pit.UI.Common
             return new Needs(skill.Weapons, skill.Armors, texts);
         }
 
-        private void AppendNeed(string label, bool isUnmet, string warning)
+        private void AppendNeed(string label, bool isUnmet)
         {
             NewLine();
             if (isUnmet)
             {
-                _text.Append(warning);
+                _text.Append(Markup.Warning);
             }
 
             _text.Append(label);
@@ -459,17 +465,17 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>Every level's texts of a skill: what it gives, its "Level 2/5" line and what the next level gives.</summary>
-        private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill, string warning)
+        /// <summary>Every level's texts of a skill: what it gives, its "Level 2" line and what the next level gives.</summary>
+        private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill)
         {
             int count = skill.MaxLevel;
             var texts = new LevelTexts(skill.IsShot, values: new string[count], lackingMana: new string[count], titles: new string[count], next: new string[count]);
             for (int level = 1; level <= count; level++)
             {
                 texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isUse: false);
-                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isUse: false, warning) : texts.Values[level - 1];
-                texts.Titles[level - 1] = count > 1 ? $"Level {level}/{count}" : string.Empty;
-                texts.Next[level - 1] = count == 1 ? string.Empty : level == count ? "Maximum level" : NextLevelOf(ref blob, ref skill, level + 1);
+                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isUse: false, lacksMana: true) : texts.Values[level - 1];
+                texts.Titles[level - 1] = count > 1 ? $"{Markup.Level}Level {level}{ColorTag.End}" : string.Empty;
+                texts.Next[level - 1] = count == 1 ? string.Empty : level == count ? $"{Markup.Level}Maximum level{ColorTag.End}" : NextLevelOf(ref blob, ref skill, level + 1);
             }
 
             return texts;
@@ -489,7 +495,7 @@ namespace Pit.UI.Common
             AppendLevel(ref blob, ref skill, level, isUse: false, isWhole: false, shotRange: shotRange, bonus: bonus);
             string[] next = _text.ToString().Split('\n');
             _text.Clear();
-            _text.Append("Next level:");
+            _text.Append(Markup.Level).Append("Next level:").Append(ColorTag.End);
             for (int i = 0; i < next.Length; i++)
             {
                 if (i >= current.Length || next[i] != current[i])
@@ -501,15 +507,16 @@ namespace Pit.UI.Common
             return _text.ToString();
         }
 
-        /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
-        /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
+        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead, and no colors (its item's text has its own).</param>
+        /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse, string costColor = "", int shotRange = 0, SkillBonus bonus = default)
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
         {
             var number = default(NumberText);
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true, costColor, shotRange, bonus);
+            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true, lacksMana, shotRange, bonus);
+            int start = _text.Length;
             if (skill.InventorySlotBonus > 0)
             {
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
@@ -525,6 +532,7 @@ namespace Pit.UI.Common
                 AppendUpgrade(ref skill, ref blob.Skills[blob.FindSkill(skill.UpgradedSkillId)]);
             }
 
+            Paint(start, Markup.Gain, isUse);
             return _text.ToString();
         }
 
@@ -532,20 +540,21 @@ namespace Pit.UI.Common
         /// What a level gives, a line each: a charge's run, a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
         /// deal it), how far it pushes, heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed
         /// by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
-        /// modifiers.
+        /// modifiers. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
-        /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
+        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead, and no colors.</param>
         /// <param name="isWhole">
         /// With what no level changes: a charge's run, a shot's words, an area, several hits without damage, a push, that it is aimed, that a
         /// toggle stays on, and an effect's duration and chance. False for a next level's lines.
         /// </param>
-        /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
+        /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole, string costColor = "", int shotRange = 0, SkillBonus bonus = default)
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;
+            int start = _text.Length;
             if (isWhole && !isUse && skill.IsCharge)
             {
                 NewLine().Append("Rushes at the enemy");
@@ -597,6 +606,8 @@ namespace Pit.UI.Common
                 AppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent, isWhole);
             }
 
+            Paint(start, Markup.Gain, isUse);
+            start = _text.Length;
             // The user of what raises the dead goes to the body, so a consumable names that range too.
             if (!isUse || skill.Target == SkillTarget.FallenAlly)
             {
@@ -612,6 +623,8 @@ namespace Pit.UI.Common
                 NewLine().Append("Stays on until switched off");
             }
 
+            Paint(start, Markup.Use, isUse);
+            start = _text.Length;
             // A next level's lines are compared by place, so they name a drain or a cost of 0 too when another level has one.
             if (level.ManaDrain > 0 || (!isWhole && skill.IsToggle))
             {
@@ -620,18 +633,39 @@ namespace Pit.UI.Common
 
             if (level.ManaCost > 0 || (!isWhole && CostsMana(ref skill)))
             {
-                default(NumberText).AppendWhole(NewLine().Append(costColor).Append("Costs "), level.ManaCost).Append(" mana").Append(costColor.Length > 0 ? ColorTag.End : "");
+                default(NumberText).AppendWhole(NewLine().Append("Costs "), level.ManaCost).Append(" mana");
             }
 
+            Paint(start, lacksMana ? Markup.Warning : Markup.Mana, isUse);
+            start = _text.Length;
             if (level.CooldownTicks > 0)
             {
                 AppendSeconds(NewLine().Append("Cooldown "), level.CooldownTicks);
             }
 
+            Paint(start, Markup.Cooldown, isUse);
+            start = _text.Length;
             for (int i = 0; i < level.PassiveModifiers.Length; i++)
             {
                 AppendModifier(level.PassiveModifiers[i], "\n");
             }
+
+            Paint(start, Markup.Gain, isUse);
+        }
+
+        /// <summary>Colors the lines written from a place on, each by itself: a next level's lines are picked one by one.</summary>
+        /// <param name="start">The text's length before them.</param>
+        /// <param name="isUse">A consumable's use, which stays plain.</param>
+        private void Paint(int start, string color, bool isUse)
+        {
+            if (isUse || _text.Length == start)
+            {
+                return;
+            }
+
+            // Past the break that ends the line before them.
+            int first = _text[start] == '\n' ? start + 1 : start;
+            _text.Insert(first, color).Replace("\n", $"{ColorTag.End}\n{color}", first, _text.Length - first).Append(ColorTag.End);
         }
 
         /// <summary>On any of its levels.</summary>

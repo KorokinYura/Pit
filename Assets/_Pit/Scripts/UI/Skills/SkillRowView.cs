@@ -11,7 +11,7 @@ namespace Pit.UI.Skills
 {
     /// <summary>
     /// One skill of the Learn list: a skill to learn, or a known skill's next level ("Whirlwind → level 3"), with what
-    /// learning or raising it takes and the button (Learn or Raise); its slot doesn't drag. Its tooltip tells it in full;
+    /// learning or raising it takes and the button (Learn or Raise); its slot doesn't drag. Its tooltip tells that level in full;
     /// over the button of one that can't be learned or raised, what is missing. It writes only what changed and decides
     /// nothing.
     /// </summary>
@@ -234,13 +234,9 @@ namespace Pit.UI.Skills
             {
                 _tooltip.Show((RectTransform)Learn.transform, Rect, _missing, "");
             }
-            else if (_isHovered && _drawn.IsKnown)
-            {
-                _skillTooltip.ShowKnown(Rect, Rect, _drawn.Skill, _drawn.SkillLevel, _user, _drawn.Availability, _needs);
-            }
             else if (_isHovered)
             {
-                _skillTooltip.Show(Rect, Rect, _drawn.Skill, _user, _needs);
+                _skillTooltip.ShowReached(Rect, Rect, _drawn.Skill, _drawn.SkillLevel + 1, _user, _needs);
             }
             // The tooltip may be gone before this, with the scene.
             else if (_tooltip != null && (_tooltip.Hovered == Rect || _tooltip.Hovered == (RectTransform)Learn.transform))
