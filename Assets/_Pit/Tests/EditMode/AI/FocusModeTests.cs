@@ -161,7 +161,7 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void Focus_ManualLeader_GroupNotWatched_PicksByDefend()
+        public void Focus_ManualLeader_GroupNotWatched_KeepsItsOrder()
         {
             using var sim = FocusWorld();
             var (leader, member) = Pair(sim, "arena");
@@ -170,18 +170,18 @@ namespace Pit.Tests.AI
             sim.SetControlMode(leader, ControlMode.Manual);
             sim.Teleport(leader, new float2(1.5f, 1.5f));
             sim.Teleport(member, new float2(8.5f, 1.5f));
-            var nearLeader = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
             sim.SpawnEnemy("rat", "arena", new float2(8.5f, 4.5f));
             var ordered = sim.SpawnEnemy("rat", "arena", new float2(5f, 8.5f));
             sim.OrderManualAttack(leader, ordered);
             sim.Teleport(leader, new float2(1.5f, 1.5f));
             sim.Teleport(member, new float2(8.5f, 1.5f));
 
-            // The hub view: nobody's group is watched, so the order no longer counts.
+            // The hub view: nobody's group is watched, and the order still counts.
             sim.Observe(Entity.Null);
 
-            Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, nearLeader)), "the leader picks by the defend rule");
-            Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, nearLeader)), "and the group follows that pick");
+            Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, ordered)), "the leader goes for the ordered one");
+            Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, ordered)), "and the group with it");
         }
 
         /// <summary>

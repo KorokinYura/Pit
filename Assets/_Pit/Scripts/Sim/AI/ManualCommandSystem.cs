@@ -17,8 +17,9 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a
     /// waiting hand use), skill-bar slots used by hand and move and attack orders only for a manually controlled character of
-    /// the observed group that is in a location; anything else is rejected. An accepted move order breaks off the character's
-    /// swing or charge (ActionBreaker; its cooldown stays spent); an attack order or a mode change does not. A slot use is kept
+    /// the observed group that is in a location; anything else is rejected. An order goes on when the player watches another
+    /// group. An accepted move order breaks off the character's swing or charge (ActionBreaker; its cooldown stays spent);
+    /// an attack order or a mode change does not. A slot use is kept
     /// in the ManualOrder beside the move or attack order until CharacterDecisionSystem uses it: in the same tick, for a busy
     /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
     /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then slot uses, then orders, so all can arrive in the same tick.

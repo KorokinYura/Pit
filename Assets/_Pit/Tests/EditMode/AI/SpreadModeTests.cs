@@ -121,7 +121,7 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void Spread_ManualMemberTarget_Reserved()
+        public void Spread_ManualMemberTarget_Reserved([Values] bool isWatched)
         {
             using var sim = SpreadWorld();
             // The manual member is not the leader: it decides after the leader, yet its target is reserved first.
@@ -130,7 +130,8 @@ namespace Pit.Tests.AI
             var other = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 8.5f));
             sim.OrderManualAttack(manual, ordered);
 
-            sim.Tick();
+            // One tick either way.
+            sim.Observe(isWatched ? sim.EntityManager.GetComponentData<GroupMember>(manual).Group : Entity.Null);
 
             Assert.That(MoveTarget(sim, manual), Is.EqualTo(Position(sim, ordered)), "precondition: the manual member follows its order");
             Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, other)), "the leader leaves the reserved rat");

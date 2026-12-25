@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
@@ -898,7 +899,7 @@ namespace Pit.Tests.AI
 
         /// <summary>Every new order ends the walk at once and without a word, and nothing is spent.</summary>
         [Test]
-        public void Walk_NewOrder_DropsTheUse([Values("move", "attack", "autobattle", "unwatched", "recall", "death")] string change)
+        public void Walk_NewOrder_DropsTheUse([Values("move", "attack", "autobattle", "recall", "death")] string change)
         {
             using var sim = AimWorld();
             var (hero, rats, mana) = WalkingToFarRat(sim);
@@ -916,10 +917,6 @@ namespace Pit.Tests.AI
 
                 case "autobattle":
                     sim.SetControlMode(hero, ControlMode.Auto);
-                    break;
-
-                case "unwatched":
-                    sim.Observe(Entity.Null);
                     break;
 
                 case "recall":
@@ -940,6 +937,43 @@ namespace Pit.Tests.AI
             }
 
             AssertDroppedSilently(sim, hero, mana);
+        }
+
+        /// <summary>The player looks elsewhere: the hero walks on and uses the skill on the one named.</summary>
+        [Test]
+        public void Walk_GroupUnwatched_WalksOnAndUses()
+        {
+            using var sim = AimWorld();
+            var (hero, rats, _) = WalkingToFarRat(sim);
+
+            sim.Observe(Entity.Null);
+
+            WalkUntilUsedOn(sim, hero, Bolt, rats[1]);
+        }
+
+        /// <summary>A use that ends unused says why only to a player who watches it: a message over another place would explain nothing.</summary>
+        [Test]
+        public void Walk_TargetDies_SaysWhyOnlyWhenWatched([Values] bool isWatched)
+        {
+            using var sim = AimWorld();
+            var (hero, rats, mana) = WalkingToFarRat(sim);
+            if (!isWatched)
+            {
+                sim.Observe(Entity.Null);
+            }
+
+            Assert.That(OrderOf(sim, hero).HasUse, Is.True, "precondition: still on its way");
+            sim.RequestDamage(rats[1], Lethal);
+            var said = new List<string>();
+            for (int i = 0; i < 5; i++)
+            {
+                sim.Tick();
+                said.AddRange(sim.RejectionReasons());
+            }
+
+            Assert.That(said, Is.EqualTo(isWatched ? new[] { HandUseRefusal.NoEnemyThere } : new string[0]));
+            Assert.That(OrderOf(sim, hero).HasUse, Is.False);
+            AssertNothingSpent(sim, hero, Bolt, mana);
         }
 
         [Test]

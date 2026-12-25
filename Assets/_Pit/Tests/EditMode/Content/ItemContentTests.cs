@@ -578,6 +578,8 @@ namespace Pit.Tests.Content
             ref var slash = ref content.Skills[content.FindSkill(new ContentId("slash"))];
             Assert.That((shot.IsBasicAttack, shot.IsShot, shot.Target, shot.Kind, shot.AtLevel(1).Range), Is.EqualTo((true, true, SkillTarget.Enemy, SkillKind.Physical, 6f)));
             Assert.That((shot.EffectId.IsNone, shot.AtLevel(1).MagicDamagePercent), Is.EqualTo((true, 0)), "a plain physical arrow");
+            ref var banditShot = ref content.Skills[content.FindSkill(new ContentId("bandit_shot"))];
+            Assert.That((shot.ProjectileSpeed, banditShot.ProjectileSpeed), Is.EqualTo((18f, 18f)), "an enemy's arrow is as fast");
             Assert.That(shot.AtLevel(1).DamagePercent, Is.GreaterThan(slash.AtLevel(1).DamagePercent));
             Assert.That(shot.AtLevel(1).CooldownTicks, Is.GreaterThan(slash.AtLevel(1).CooldownTicks));
             Assert.That(shot.ImpactTicks, Is.InRange(1, shot.AtLevel(1).CooldownTicks), "the bow is drawn first");
@@ -909,7 +911,7 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("serrated_arrow"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "serrated_arrow ships");
             ref var arrow = ref content.Skills[index];
-            Assert.That((arrow.Target, arrow.AtLevel(1).Range, arrow.ProjectileSpeed, arrow.ImpactTicks, arrow.HitCount, arrow.AreaRadius), Is.EqualTo((SkillTarget.Enemy, 6f, 12f, 4, 1, 0f)));
+            Assert.That((arrow.Target, arrow.AtLevel(1).Range, arrow.ProjectileSpeed, arrow.ImpactTicks, arrow.HitCount, arrow.AreaRadius), Is.EqualTo((SkillTarget.Enemy, 6f, 18f, 4, 1, 0f)));
             Assert.That((arrow.Kind, arrow.Weapons, arrow.EffectId, arrow.EffectChancePermille, arrow.MaxLevel), Is.EqualTo((SkillKind.Physical, WeaponType.PhysicalBow, new ContentId("bleeding"), 1000, 3)));
             for (int level = 1; level <= 3; level++)
             {
@@ -1159,7 +1161,7 @@ namespace Pit.Tests.Content
             foreach (var (key, weapon, kind, percents) in shots)
             {
                 ref var shot = ref content.Skills[content.FindSkill(new ContentId(key))];
-                Assert.That((shot.IsShot, shot.Target, shot.AtLevel(1).Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, 6f, 12f, 4)), key);
+                Assert.That((shot.IsShot, shot.Target, shot.AtLevel(1).Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, 6f, 18f, 4)), key);
                 Assert.That((shot.Kind, shot.Weapons, shot.Armors, shot.EffectId.IsNone, shot.MaxLevel), Is.EqualTo((kind, weapon, ArmorType.None, true, 3)), key);
                 for (int level = 1; level <= 3; level++)
                 {
@@ -1189,7 +1191,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
 
             ref var hobbling = ref content.Skills[content.FindSkill(new ContentId("hobbling_shot"))];
-            Assert.That((hobbling.Target, hobbling.Kind, hobbling.AtLevel(1).Range, hobbling.ProjectileSpeed, hobbling.ImpactTicks, hobbling.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 12f, 4, 0f)));
+            Assert.That((hobbling.Target, hobbling.Kind, hobbling.AtLevel(1).Range, hobbling.ProjectileSpeed, hobbling.ImpactTicks, hobbling.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 18f, 4, 0f)));
             Assert.That((hobbling.Weapons, hobbling.EffectId, hobbling.EffectChancePermille), Is.EqualTo((WeaponType.PhysicalBow, new ContentId("hobbled"), 1000)));
             AssertLevels(ref hobbling, new[] { 100, 115, 130 }, new[] { 100, 100, 100 }, 10, 100);
             Assert.That((NeedsOf(hobbling.AtLevel(2).Needs), NeedsOf(hobbling.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
@@ -1260,14 +1262,14 @@ namespace Pit.Tests.Content
             var bows = WeaponType.PhysicalBow | WeaponType.MagicBow;
 
             ref var frost = ref content.Skills[content.FindSkill(new ContentId("frost_arrow"))];
-            Assert.That((frost.Target, frost.Kind, frost.AtLevel(1).Range, frost.ProjectileSpeed, frost.ImpactTicks, frost.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 6f, 12f, 4, 0f)));
+            Assert.That((frost.Target, frost.Kind, frost.AtLevel(1).Range, frost.ProjectileSpeed, frost.ImpactTicks, frost.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 6f, 18f, 4, 0f)));
             Assert.That((frost.Weapons, frost.EffectId, frost.EffectChancePermille), Is.EqualTo((bows, new ContentId("chilled"), 1000)));
             AssertLevels(ref frost, new[] { 100, 110, 120 }, new[] { 100, 100, 100 }, 10, 100, new[] { 100, 110, 120 });
             Assert.That((NeedsOf(frost.AtLevel(2).Needs), NeedsOf(frost.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
             AssertEffect(ref content, "chilled", true, 40, (StatType.MoveSpeed, 0, -30), (StatType.AttackSpeed, 0, -30));
 
             ref var burst = ref content.Skills[content.FindSkill(new ContentId("bursting_arrow"))];
-            Assert.That((burst.Target, burst.Kind, burst.AtLevel(1).Range, burst.ProjectileSpeed, burst.ImpactTicks, burst.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 6f, 12f, 4, 1.5f)));
+            Assert.That((burst.Target, burst.Kind, burst.AtLevel(1).Range, burst.ProjectileSpeed, burst.ImpactTicks, burst.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 6f, 18f, 4, 1.5f)));
             Assert.That((burst.Weapons, burst.EffectId.IsNone, burst.MaxTargets), Is.EqualTo((bows, true, 0)));
             AssertLevels(ref burst, new[] { 100, 110, 120 }, new[] { 100, 100, 100 }, 15, 100, new[] { 150, 165, 180 });
             Assert.That((NeedsOf(burst.AtLevel(2).Needs), NeedsOf(burst.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));

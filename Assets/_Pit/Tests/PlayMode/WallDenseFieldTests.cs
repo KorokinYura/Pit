@@ -89,11 +89,11 @@ namespace Pit.Tests.PlayMode
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
         // Arrows in the air in every measured frame: as many as the screen may hold characters to shoot them, all at once. That
-        // is a volley's peak, harsher than play, where 50 archers keep about 10 to 14 in the air.
+        // is a volley's peak, harsher than play, where 50 archers keep about 7 to 10 in the air.
         private const int ArrowCount = 50;
-        // An arrow this near its target (tiles) turns to another one: more than it and the target walk toward each other in
-        // the three ticks the longest frame may hold (Maximum Allowed Timestep), so none lands.
-        private const float ArrowTurnDistance = 5f;
+        // An arrow this near its target (tiles) turns to another one: more than it (18 tiles a second) and the target cover
+        // toward each other in the three ticks the longest frame may hold (Maximum Allowed Timestep), so none lands.
+        private const float ArrowTurnDistance = 6.5f;
         // The details' frames, printed only: frames without them first (the items get their views, the bars of the unhurt go), then this
         // many tick frames with them on.
         private const int DetailsWarmUpFrames = 30;

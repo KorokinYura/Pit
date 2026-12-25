@@ -862,8 +862,9 @@ namespace Pit.Tests.AI
             AssertNotUsed(sim, hero, "drink_rage");
         }
 
+        /// <summary>What the player asked for is done, whatever the view shows by then.</summary>
         [Test]
-        public void UseSlot_GroupUnwatchedWhilePending_Dropped()
+        public void UseSlot_GroupUnwatchedWhilePending_UsedAfterTheSwing()
         {
             using var sim = HandUseWorld(SlowContent());
             var hero = Hero(sim);
@@ -874,11 +875,10 @@ namespace Pit.Tests.AI
             Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
 
             sim.Observe(Entity.Null);
-            Assert.That(IsWaiting(sim, hero), Is.False);
-            sim.Observe(GroupOf(sim, hero));
-            TickUntil(sim, landed + 2);
+            Assert.That(IsWaiting(sim, hero), Is.True);
+            TickUntil(sim, landed);
 
-            AssertNotUsed(sim, hero, "drink_rage");
+            AssertUsedNow(sim, hero, "drink_rage");
         }
 
         /// <summary>The player clicks on what the last tick showed: a character that died in it.</summary>
