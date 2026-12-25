@@ -1,5 +1,6 @@
 using System;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -16,7 +17,8 @@ namespace Pit.Sim.AI
     /// The one rule of a unit that can reach its target from this side of whatever stands between, water or a fence: when its way to
     /// the target leads round something (PlannedWay), or there is none, it goes to the nearest place its skill covers the target from
     /// (StandSearch), and round only when there is no such place. The answer is held in ChosenStand and asked for anew when the target
-    /// moves away from it, somebody takes the place, or it doesn't do after all; without a stand it is asked again later and later.
+    /// moves away from it, somebody takes the place, or it doesn't do after all; without a stand it is asked again later and later. Only with no way at all does
+    /// a place somebody stands on do, when there is no free one, and only then may a search cost more than DecisionRules.StandSearchCells.
     /// A skill that has to be beside its target (DecisionRules.MinStandRange) and a charge go round as ever. The caller asks only
     /// while the skill doesn't cover the target, and overrides its walk with the place. A decision system creates it in OnCreate,
     /// updates it at the start of every OnUpdate after completing its dependency, tells it each location (BeginLocation) and disposes it.
@@ -38,6 +40,7 @@ namespace Pit.Sim.AI
         private EntityQuery _units;
         private PathScratch _scratch;
         private NativeList<StandingUnit> _taken;
+        private NativeList<UnitBody> _near;
         private bool _isTakenKnown;
         private DecisionRules _decisions;
         private MovementRules _movement;
@@ -60,6 +63,7 @@ namespace Pit.Sim.AI
                 .Build(ref state);
             _scratch = new PathScratch(0);
             _taken = new NativeList<StandingUnit>(64, Allocator.Persistent);
+            _near = new NativeList<UnitBody>(16, Allocator.Persistent);
         }
 
         /// <summary>Read-only diagnostics: what the searches since the last <see cref="Update"/> cost. Never used for work.</summary>
@@ -78,6 +82,12 @@ namespace Pit.Sim.AI
             _counts = default;
         }
 
+        /// <summary>Grows the search memory to the largest open location's grid; call before the first location.</summary>
+        public void EnsureFits(BlobAssetReference<ContentBlob> content, in LocationLookup registry, in ComponentLookup<Location> locations)
+        {
+            _scratch.EnsureFits(content, registry, locations);
+        }
+
         /// <summary>The units asked about from here on are in this location.</summary>
         public void BeginLocation(in LocationId location)
         {
@@ -89,14 +99,15 @@ namespace Pit.Sim.AI
         {
             _scratch.Dispose();
             _taken.Dispose();
+            _near.Dispose();
         }
 
         /// <summary>
-        /// The place to walk to instead of to the target, which the reach doesn't cover from here. False: go on as without a stand. With
+        /// The place to walk to instead of to the target, which the skill doesn't cover from here. False: go on as without a stand. With
         /// no way to the target at all that means there is none; a search that ran out then gives a place on the way to where one may be.
         /// </summary>
         /// <param name="target">Entity.Null for a use at a place, whose point is the <paramref name="targetBody"/>.</param>
-        /// <param name="reach">For a place counted from the user's center (SkillReach.FromCenterOf).</param>
+        /// <param name="reach">The skill's own, for a use at a place too.</param>
         public bool TryFind(Entity unit, Entity target, in UnitBody targetBody, in SkillReach reach, in NavGridView map, in ShotLine line, out float2 place)
         {
             place = default;
@@ -107,21 +118,25 @@ namespace Pit.Sim.AI
             }
 
             var body = new UnitBody(_transforms[unit].Position.xy, _radii[unit].Value);
-            var chosen = _chosen[unit];
-            if (!IsSameQuestion(chosen, target, targetBody.Position, reach))
+            var question = new Question
             {
-                chosen = default;
+                Unit = unit,
+                Target = target,
+                Body = body,
+                TargetBody = targetBody,
+                Reach = target == Entity.Null ? reach.FromCenterOf(body) : reach,
+                HasNoWay = HasNoWay(body.Position, targetBody.Position, map),
+            };
+            var last = _chosen[unit];
+            var chosen = IsSame(last, question) ? last : default;
+            chosen = chosen.Answer == StandAnswer.Stand ? RenewStand(chosen, question, map, line) : RenewNoStand(chosen, question, map, line);
+            if (!chosen.Equals(last))
+            {
+                _chosen[unit] = chosen;
             }
 
-            bool hasNoWay = HasNoWay(body.Position, targetBody.Position, map);
-            if (!IsHeld(ref chosen, unit, body, targetBody, line) && IsAsked(unit, body, targetBody, chosen, hasNoWay, out int maxCost))
-            {
-                chosen = Search(chosen, unit, target, body, targetBody, reach, map, line, maxCost);
-            }
-
-            _chosen[unit] = chosen;
             place = chosen.Place;
-            return chosen.Answer == StandAnswer.Stand || (chosen.Answer == StandAnswer.NotKnown && hasNoWay);
+            return chosen.Answer == StandAnswer.Stand || (chosen.Answer == StandAnswer.NotKnown && question.HasNoWay);
         }
 
         /// <summary>When the order, the use or the target ends, or the skill covers the target.</summary>
@@ -144,69 +159,115 @@ namespace Pit.Sim.AI
             return map.IsDeepWater(goal) || (map.IsWalkable(start) && map.IsWalkable(goal) && !map.AreConnected(start, goal));
         }
 
-        private bool IsSameQuestion(in ChosenStand chosen, Entity target, float2 targetPosition, in SkillReach reach)
+        private bool IsSame(in ChosenStand chosen, in Question question)
         {
             // A place never moves: another one is another question.
-            return chosen.Target == target && chosen.Reach.Equals(reach) && (target != Entity.Null || math.all(chosen.TargetPosition == targetPosition));
-        }
-
-        /// <summary>The answer still holds, or its time to be looked at again has not come.</summary>
-        private bool IsHeld(ref ChosenStand chosen, Entity unit, in UnitBody body, in UnitBody targetBody, in ShotLine line)
-        {
-            switch (chosen.Answer)
-            {
-                case StandAnswer.Stand:
-                    return IsStandHeld(ref chosen, unit, body, targetBody, line);
-
-                case StandAnswer.None:
-                case StandAnswer.NotKnown:
-                    return chosen.AskAgainTick == ChosenStand.WhenTargetMoves ? !HasMoved(chosen, targetBody) : _tick < chosen.AskAgainTick;
-
-                default:
-                    return false;
-            }
+            return chosen.Target == question.Target && chosen.Reach.Equals(question.Reach)
+                && (question.Target != Entity.Null || math.all(chosen.TargetPosition == question.TargetBody.Position));
         }
 
         /// <summary>
-        /// On the stand, and the target still isn't covered: the target moved a little, and another stand is due at once, or the line is
-        /// clear from the cell's center and not from the body beside it, and no search would find better, so there is none until the
-        /// target moves. On the way there, once in RepathIntervalTicks: a target that moved is still covered from there, and nobody else
-        /// stands there.
+        /// The answer of a unit that has a stand. It searches anew when it is there and the target still isn't covered, and, looking once
+        /// in RepathIntervalTicks, when the stand no longer covers a target that moved, or somebody else stands on it. A stand that still
+        /// covers a target that moved is left only for one nearer than a long way left to it, since the target may have come up to this
+        /// side, and only once.
         /// </summary>
-        private bool IsStandHeld(ref ChosenStand chosen, Entity unit, in UnitBody body, in UnitBody targetBody, in ShotLine line)
+        private ChosenStand RenewStand(ChosenStand chosen, in Question question, in NavGridView map, in ShotLine line)
         {
-            var there = new UnitBody(chosen.Place, body.Radius);
-            float distance = math.distance(body.Position, chosen.Place);
+            var there = new UnitBody(chosen.Place, question.Body.Radius);
+            float distance = math.distance(question.Body.Position, chosen.Place);
+            bool hasMoved = HasMoved(chosen, question.TargetBody);
             if (distance <= _movement.WaypointReachDistance)
             {
-                if (!chosen.Reach.Covers(there, targetBody, line))
-                {
-                    return false;
-                }
-
-                chosen.Answer = StandAnswer.None;
-                chosen.TargetPosition = targetBody.Position;
-                chosen.AskAgainTick = ChosenStand.WhenTargetMoves;
-                return true;
+                return chosen.Reach.Covers(there, question.TargetBody, line)
+                    ? LeaveFailedStand(chosen, question, hasMoved, map, line)
+                    : Search(chosen, question, map, line, int.MaxValue);
             }
 
-            if (_tick < chosen.AskAgainTick)
+            if (!IsDue(chosen, hasMoved))
             {
-                return true;
+                return chosen;
+            }
+
+            bool isLost = (hasMoved && !WithRoomToStop(chosen.Reach).Covers(there, question.TargetBody, line))
+                || (distance <= SeesStandDistance && IsTaken(question.Unit, there));
+            if (isLost)
+            {
+                return Search(chosen, question, map, line, int.MaxValue);
             }
 
             chosen.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
-            if (HasMoved(chosen, targetBody))
+            if (!hasMoved)
             {
-                if (!WithRoomToStop(chosen.Reach).Covers(there, targetBody, line))
-                {
-                    return false;
-                }
-
-                chosen.TargetPosition = targetBody.Position;
+                return chosen;
             }
 
-            return distance > SeesStandDistance || !NewSearch(unit).IsTaken(there);
+            chosen.TargetPosition = question.TargetBody.Position;
+            chosen.HasFailedPlace = false;
+            chosen.FailedPlace = default;
+            chosen.WaitTicks = 0;
+            if (chosen.HasTurned || !_way.LeadsTo(question.Unit, chosen.Place) || !_way.IsLong(question.Unit, question.Body.Position, out float way))
+            {
+                return chosen;
+            }
+
+            var nearer = Search(chosen, question, map, line, CostOf(way));
+            nearer.HasTurned = true;
+            return nearer.Answer == StandAnswer.Stand ? nearer : chosen;
+        }
+
+        /// <summary>
+        /// The skill covers the target from the cell's center and not from the body a little beside it, so a search that counts this cell
+        /// would only find it again: it is out until the target moves. If the same happens on the next one, there is none until then; so
+        /// two such cells never send the unit back and forth.
+        /// </summary>
+        private ChosenStand LeaveFailedStand(ChosenStand chosen, in Question question, bool hasMoved, in NavGridView map, in ShotLine line)
+        {
+            bool isSecond = chosen.HasFailedPlace && !hasMoved;
+            chosen.TargetPosition = question.TargetBody.Position;
+            chosen.HasFailedPlace = true;
+            chosen.FailedPlace = chosen.Place;
+            if (!isSecond)
+            {
+                return Search(chosen, question, map, line, int.MaxValue);
+            }
+
+            chosen.Answer = StandAnswer.None;
+            chosen.WaitTicks = 0;
+            chosen.AskAgainTick = ChosenStand.WhenTargetMoves;
+            return chosen;
+        }
+
+        /// <summary>
+        /// The answer of a unit without a stand: it searches when it never did or its wait is over, and there is reason to. Where a search
+        /// that ran out has led it, with no way on, it asks at once.
+        /// </summary>
+        private ChosenStand RenewNoStand(in ChosenStand chosen, in Question question, in NavGridView map, in ShotLine line)
+        {
+            bool isDue = chosen.Answer == StandAnswer.NotAsked
+                || IsDue(chosen, HasMoved(chosen, question.TargetBody))
+                || (question.HasNoWay && HasArrivedWhereItRanOut(chosen, question));
+            return isDue && IsAsked(question, out int maxCost) ? Search(chosen, question, map, line, maxCost) : chosen;
+        }
+
+        private bool HasArrivedWhereItRanOut(in ChosenStand chosen, in Question question)
+        {
+            return chosen.Answer == StandAnswer.NotKnown && math.distance(question.Body.Position, chosen.Place) <= _movement.WaypointReachDistance;
+        }
+
+        /// <summary>
+        /// The answer is to be looked at again: its wait is over, or, however long that is, the target has moved and RepathIntervalTicks
+        /// have passed since it was asked.
+        /// </summary>
+        private bool IsDue(in ChosenStand chosen, bool hasMoved)
+        {
+            if (chosen.AskAgainTick == ChosenStand.WhenTargetMoves)
+            {
+                return hasMoved;
+            }
+
+            long askedTick = (long)chosen.AskAgainTick - chosen.WaitTicks;
+            return _tick >= chosen.AskAgainTick || (hasMoved && _tick >= askedTick + _movement.RepathIntervalTicks);
         }
 
         private bool HasMoved(in ChosenStand chosen, in UnitBody targetBody)
@@ -215,70 +276,122 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// There is reason to look for a stand: no way to the target, a stand that was lost, or a way planned there that leads round
+        /// A unit without a stand has reason to look for one: there is no way to the target, or the way planned there leads round
         /// something or ends short of it.
         /// </summary>
         /// <param name="maxCost">The way left round, which a stand must save something of; int.MaxValue when it isn't known.</param>
-        private bool IsAsked(Entity unit, in UnitBody body, in UnitBody targetBody, in ChosenStand chosen, bool hasNoWay, out int maxCost)
+        private bool IsAsked(in Question question, out int maxCost)
         {
             maxCost = int.MaxValue;
-            if (hasNoWay || chosen.Answer == StandAnswer.Stand)
+            if (question.HasNoWay)
             {
                 return true;
             }
 
-            if (!_way.LeadsTo(unit, targetBody.Position))
+            if (!_way.LeadsTo(question.Unit, question.TargetBody.Position))
             {
                 return false;
             }
 
-            if (_way.IsPartial(unit))
+            if (_way.IsPartial(question.Unit))
             {
                 return true;
             }
 
-            bool isLong = _way.IsLong(unit, body.Position, out float way);
-            maxCost = (int)(way * GridPathfinder.StraightCost);
+            bool isLong = _way.IsLong(question.Unit, question.Body.Position, out float way);
+            maxCost = CostOf(way);
             return isLong;
         }
 
-        private ChosenStand Search(in ChosenStand last, Entity unit, Entity target, in UnitBody body, in UnitBody targetBody, in SkillReach reach, in NavGridView map, in ShotLine line, int maxCost)
+        private int CostOf(float way)
         {
-            var search = NewSearch(unit);
-            search.User = body;
-            search.Target = targetBody;
-            search.Reach = WithRoomToStop(reach);
-            search.Line = line;
-            search.MaxCost = maxCost;
-            search.MaxCells = _movement.MaxSearchNodes;
+            return (int)(way * GridPathfinder.StraightCost);
+        }
+
+        /// <param name="last">The answer so far: how long it was waited for, which cell failed, how far a search that ran out got.</param>
+        /// <param name="maxCost">A stand's way must be shorter; int.MaxValue: any will do.</param>
+        private ChosenStand Search(in ChosenStand last, in Question question, in NavGridView map, in ShotLine line, int maxCost)
+        {
+            bool isFresh = last.Answer == StandAnswer.NotAsked || HasMoved(last, question.TargetBody);
+            bool hasFailedPlace = last.HasFailedPlace && !isFresh;
+            var reach = WithRoomToStop(question.Reach);
+            CollectNear(question.Unit, question.TargetBody.Position, reach.Range + question.TargetBody.Radius + 2f * question.Body.Radius);
+            var search = new StandSearch
+            {
+                User = question.Body,
+                Target = question.TargetBody,
+                Reach = reach,
+                Line = line,
+                Taken = _near.AsArray(),
+                TouchDistance = _movement.WaypointReachDistance,
+                MaxCost = maxCost,
+                MaxCells = question.HasNoWay ? _movement.MaxSearchNodes : _decisions.StandSearchCells,
+                MayTakeHeld = question.HasNoWay && maxCost == int.MaxValue,
+                HasFailedCell = hasFailedPlace,
+                FailedCell = map.ToCell(last.FailedPlace),
+            };
             var result = search.Find(map, ref _scratch, out var cell);
             _counts.Searches++;
             _counts.ClosedCells += _scratch.LastClosedCount;
             _counts.Rays += search.Rays;
 
-            var chosen = new ChosenStand { Target = target, TargetPosition = targetBody.Position, Reach = reach };
-            if (result == PathResult.Found)
+            // A unit that walks on after a search that ran out gets nearer to a stand it could find, so its wait doesn't grow.
+            bool isGettingNearer = result == PathResult.Partial && !question.HasNoWay;
+            int lastWait = isFresh || isGettingNearer ? 0 : last.WaitTicks;
+            var chosen = new ChosenStand
             {
-                chosen.Answer = StandAnswer.Stand;
-                chosen.Place = map.ToWorld(cell);
-                chosen.AskAgainTick = _tick + (uint)_movement.RepathIntervalTicks;
-                _taken.Add(new StandingUnit { Unit = unit, Body = new UnitBody(chosen.Place, body.Radius) });
-                return chosen;
+                Target = question.Target,
+                TargetPosition = question.TargetBody.Position,
+                Reach = question.Reach,
+                HasTurned = last.HasTurned,
+                HasFailedPlace = hasFailedPlace,
+                FailedPlace = hasFailedPlace ? last.FailedPlace : default,
+                WaitTicks = math.max(_movement.RepathIntervalTicks, math.min(2 * lastWait, _decisions.UnreachableRetryTicks)),
+            };
+            switch (result)
+            {
+                case PathResult.Found:
+                    chosen.Answer = StandAnswer.Stand;
+                    chosen.Place = map.ToWorld(cell);
+                    // For one that somebody holds a free one is looked for again, later and later.
+                    chosen.WaitTicks = search.IsHeld ? chosen.WaitTicks : 0;
+                    _taken.Add(new StandingUnit { Unit = question.Unit, Body = new UnitBody(chosen.Place, question.Body.Radius) });
+                    break;
+
+                case PathResult.Partial:
+                    chosen.Answer = StandAnswer.NotKnown;
+                    chosen.Place = map.ToWorld(cell);
+                    if (question.HasNoWay && !isFresh && last.Answer == StandAnswer.NotKnown)
+                    {
+                        KeepNearerPlace(ref chosen, last, question);
+                    }
+
+                    break;
+
+                default:
+                    chosen.Answer = StandAnswer.None;
+                    break;
             }
 
-            if (result == PathResult.Partial)
-            {
-                chosen.Answer = StandAnswer.NotKnown;
-                chosen.Place = map.ToWorld(cell);
-            }
-            else
-            {
-                chosen.Answer = StandAnswer.None;
-            }
-
-            chosen.WaitTicks = math.max(_movement.RepathIntervalTicks, math.min(2 * last.WaitTicks, _decisions.UnreachableRetryTicks));
-            chosen.AskAgainTick = _tick + (uint)chosen.WaitTicks;
+            bool holdsUntilMove = chosen.Answer == StandAnswer.None && hasFailedPlace;
+            chosen.AskAgainTick = holdsUntilMove ? ChosenStand.WhenTargetMoves : _tick + (uint)math.max(chosen.WaitTicks, _movement.RepathIntervalTicks);
             return chosen;
+        }
+
+        /// <summary>
+        /// Walking on from place to place, a unit must get nearer to the target each time: one that doesn't keeps the place it walks to,
+        /// and once there it is at the end of what searches can find.
+        /// </summary>
+        private void KeepNearerPlace(ref ChosenStand chosen, in ChosenStand last, in Question question)
+        {
+            var target = question.TargetBody.Position;
+            if (math.distance(chosen.Place, target) < math.distance(last.Place, target))
+            {
+                return;
+            }
+
+            chosen.Place = last.Place;
+            chosen.Answer = HasArrivedWhereItRanOut(last, question) ? StandAnswer.None : StandAnswer.NotKnown;
         }
 
         /// <summary>The reach from anywhere a walk to a point may end: up to WaypointReachDistance beside it.</summary>
@@ -288,8 +401,15 @@ namespace Pit.Sim.AI
             return new SkillReach(reach.Range - room, reach.MinRange > 0f ? reach.MinRange + room : 0f, reach.NeedsLine, reach.IsBodyWide);
         }
 
-        /// <summary>A search that knows who stands where: collected once a location and tick, by the first that needs it.</summary>
-        private StandSearch NewSearch(Entity unit)
+        /// <summary>Another unit stands, or will, where the unit's body would have to be.</summary>
+        private bool IsTaken(Entity unit, in UnitBody there)
+        {
+            CollectNear(unit, there.Position, there.Radius - _movement.WaypointReachDistance);
+            return _near.Length > 0;
+        }
+
+        /// <summary>The others whose body reaches nearer to the place than this. Who stands where is collected once a location and tick.</summary>
+        private void CollectNear(Entity unit, float2 place, float distance)
         {
             if (!_isTakenKnown)
             {
@@ -297,7 +417,15 @@ namespace Pit.Sim.AI
                 _isTakenKnown = true;
             }
 
-            return new StandSearch { Unit = unit, Taken = _taken.AsArray(), TouchDistance = _movement.WaypointReachDistance };
+            _near.Clear();
+            for (int i = 0; i < _taken.Length; i++)
+            {
+                var other = _taken[i];
+                if (other.Unit != unit && math.distance(other.Body.Position, place) < distance + other.Body.Radius)
+                {
+                    _near.Add(other.Body);
+                }
+            }
         }
 
         /// <summary>Whoever stands still takes its own place, whoever walks to a stand that one; a passer-by takes none.</summary>
@@ -322,6 +450,19 @@ namespace Pit.Sim.AI
             }
 
             units.Dispose();
+        }
+
+        /// <summary>Who wants to use what on whom, from where to where.</summary>
+        private struct Question
+        {
+            public Entity Unit;
+            public Entity Target;
+            public UnitBody Body;
+            public UnitBody TargetBody;
+            /// <summary>For a use at a place counted from the user's center.</summary>
+            public SkillReach Reach;
+            /// <summary>No path leads to the target (Stands.HasNoWay).</summary>
+            public bool HasNoWay;
         }
     }
 }

@@ -1,7 +1,6 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Physics;
 using Unity.Collections;
-using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Pit.Sim.Navigation
@@ -24,22 +23,28 @@ namespace Pit.Sim.Navigation
         /// <summary>Taken off the straight line for what positions are rounded by, far from the world's origin.</summary>
         private const float RoundingMargin = 0.01f;
 
-        public Entity Unit;
         public UnitBody User;
         public UnitBody Target;
         /// <summary>The skill's, already less what the walk may end short of the cell's center.</summary>
         public SkillReach Reach;
         public ShotLine Line;
-        /// <summary>Who stands where; the user's own entry doesn't count.</summary>
-        public NativeArray<StandingUnit> Taken;
+        /// <summary>The others that stand, or will, where they may be in the way of a stand.</summary>
+        public NativeArray<UnitBody> Taken;
         /// <summary>By how much two bodies may overlap there and nobody is in the way: a walk may end that far beside the center.</summary>
         public float TouchDistance;
         /// <summary>Only a stand with a way shorter than this, in the pathfinder's cost, is worth it.</summary>
         public int MaxCost;
-        /// <summary>How many cells it may close.</summary>
+        /// <summary>What it may cost: the cells it closes and the lines it asks for together. A ray costs less than a cell.</summary>
         public int MaxCells;
+        /// <summary>With no free cell to stand on, the nearest that another unit takes up will do.</summary>
+        public bool MayTakeHeld;
+        /// <summary><see cref="FailedCell"/> doesn't count.</summary>
+        public bool HasFailedCell;
+        public int2 FailedCell;
         /// <summary>How many lines the search asked for; written by <see cref="Find"/>.</summary>
         public int Rays;
+        /// <summary>The cell found is one that another unit takes up; written by <see cref="Find"/>.</summary>
+        public bool IsHeld;
 
         /// <summary>From how far off, center to center, the target is still in range.</summary>
         private float CenterRange => Reach.Range + User.Radius + Target.Radius;
@@ -50,7 +55,23 @@ namespace Pit.Sim.Navigation
         /// </summary>
         public PathResult Find(in NavGridView map, ref PathScratch scratch, out int2 cell)
         {
+            IsHeld = false;
+            var result = FindFree(map, ref scratch, out cell, out var held);
+            if (result == PathResult.Found || !IsHeld)
+            {
+                IsHeld = false;
+                return result;
+            }
+
+            cell = held;
+            return PathResult.Found;
+        }
+
+        /// <param name="held">The nearest cell that would do but for the unit on it; read only with IsHeld.</param>
+        private PathResult FindFree(in NavGridView map, ref PathScratch scratch, out int2 cell, out int2 held)
+        {
             cell = default;
+            held = default;
             Rays = 0;
             scratch.LastClosedCount = 0;
             var start = map.ToCell(User.Position);
@@ -88,7 +109,7 @@ namespace Pit.Sim.Navigation
                     return PathResult.NotFound;
                 }
 
-                if (scratch.LastClosedCount >= MaxCells)
+                if (scratch.LastClosedCount + Rays >= MaxCells)
                 {
                     return PathResult.Partial;
                 }
@@ -98,7 +119,7 @@ namespace Pit.Sim.Navigation
                 var current = new int2(node.Index % size.x, node.Index / size.x);
                 if (IsCandidate(map, current))
                 {
-                    if (Covers(map, current))
+                    if (Covers(map, current, ref held))
                     {
                         cell = current;
                         return PathResult.Found;
@@ -186,27 +207,35 @@ namespace Pit.Sim.Navigation
         private bool IsCandidate(in NavGridView map, int2 cell)
         {
             var there = At(map, cell);
-            return map.IsWalkable(cell) && Reach.IsInRange(there, Target) && !Reach.IsTooClose(there, Target);
+            return map.IsWalkable(cell) && !(HasFailedCell && math.all(cell == FailedCell)) && Reach.IsInRange(there, Target) && !Reach.IsTooClose(there, Target);
         }
 
-        private bool Covers(in NavGridView map, int2 cell)
+        private bool Covers(in NavGridView map, int2 cell, ref int2 held)
         {
             var there = At(map, cell);
-            if (IsTaken(there))
+            bool isTaken = IsTaken(there);
+            if (isTaken && (!MayTakeHeld || IsHeld))
             {
                 return false;
             }
 
             Rays += Reach.NeedsLine ? 1 : 0;
-            return Reach.HasClearLine(there, Target, Line);
+            bool isClear = Reach.HasClearLine(there, Target, Line);
+            if (isTaken && isClear)
+            {
+                IsHeld = true;
+                held = cell;
+            }
+
+            return isClear && !isTaken;
         }
 
         /// <summary>Another unit stands, or will, where the user's body would have to be.</summary>
-        public bool IsTaken(in UnitBody there)
+        private bool IsTaken(in UnitBody there)
         {
             for (int i = 0; i < Taken.Length; i++)
             {
-                if (Taken[i].Unit != Unit && math.distance(there.Position, Taken[i].Body.Position) < there.Radius + Taken[i].Body.Radius - TouchDistance)
+                if (math.distance(there.Position, Taken[i].Position) < there.Radius + Taken[i].Radius - TouchDistance)
                 {
                     return true;
                 }

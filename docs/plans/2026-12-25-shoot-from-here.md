@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** draft, reviewed 2026-12-25 (architecture, performance, design; their findings are in). Branch `shoot-from-here`; code starts once PR #102 (chase memory) is merged and Yura has seen the two questions below.
+**Status:** Task 1 done, in review fixes. Branch `shoot-from-here`.
 
 **Goal:** a unit whose way to its target leads round something goes to the nearest place from which its skill reaches that target, and round only when there is no such place.
 
@@ -17,6 +17,7 @@
 ## Decided
 
 - **[Yura, 2026-12-24]** Ideally, whoever can reach the enemy from its own shore shoots without going round.
+- **[Yura, 2026-12-25]** The rule is for all: enemies with bows get it too. On today's field it shows little: the bandits' camps have fences, which stop arrows, and no water.
 - Everything else here is **[builder]**. It is read as one general rule: whatever stands between, water or a fence.
 
 ## The rule
@@ -27,15 +28,15 @@
    - no path can exist: the two are cut off from each other (`IsCutOff`), or the place is on deep water. Any other blocked place is refused as today.
 
    On open ground and past a lone tree nothing is asked and nothing changes. On autobattle a target whose path fails is dropped, as today.
-3. **Where:** the nearest cell by the way walked from whose center the skill covers the target: in range with `ReachDistance` to spare, not nearer than `MinRange`, the line clear, and nobody else standing still on it or holding it as its stand. Its way must be shorter than the way left round (when there is one), so nobody turns back for a place that saves nothing.
-4. **Three answers.** *A stand:* the unit walks there. *None* (the search looked at everything worth it): it goes round; a use by hand no path leads to is refused as today ("No way there."). *Not known* (the search ran out of its bounds): it goes on as today and asks again, also when the target stands still. Nothing is refused because a search ran out.
+3. **Where:** the nearest cell by the way walked from whose center the skill covers the target: in range with `ReachDistance` to spare, not nearer than `MinRange`, the line clear, and nobody else standing still on it or holding it as its stand. Its way must be shorter than the way left round (when there is one), so nobody turns back for a place that saves nothing. With no way to the target at all and no free cell, the nearest one somebody stands on will do: a friend there is no reason to refuse.
+4. **Three answers.** *A stand:* the unit walks there. *None* (the search looked at everything worth it): it goes round; a use by hand no path leads to is refused as today ("No way there."). *Not known* (the search ran out of its bounds): it goes on as today and asks again, also when the target stands still. Nothing is refused because a search ran out: with no way to the target the unit walks to where the search got nearest to the range and asks again there at once. Only when that gets it no nearer is the answer none.
 5. **It stops as soon as the skill covers the target,** also before the stand: that is asked every tick already.
 6. **Asked again,** at most once in `RepathIntervalTicks`:
-   - The target has moved more than `RetargetDistance` since the answer: a stand that still covers it is kept, with the new position (one ray); otherwise the unit chooses anew.
-   - The unit is on its stand and doesn't cover the target: at once. Does the cell's center cover it, only the body doesn't, that cell counts as none until the target moves.
-   - It has stood still beside a stand that somebody holds, for `StandStillIntervals`.
-   - After "none" and "not known" the wait doubles each time, up to `UnreachableRetryTicks`; a stand found resets it.
-7. **Fair turns:** the searches of one tick share `StandCellsPerTick` closed cells, both decision systems together. When they are spent, whoever still asks walks on as today. A unit that has had its search waits until everybody who asked has had one (a round, `ChosenStand.Round`). Only a use by hand never waits.
+   - The target has moved more than `RetargetDistance` since the answer: a stand that no longer covers it is chosen anew. One that still does is kept, with the new position (one ray), but when the way left to it is long the unit looks for a nearer one, since the target may have come up to this side. It turns off like that once for a target, or one that walks to the water and back would turn it each time.
+   - The unit is on its stand and doesn't cover the target: at once. Does the cell's center cover it, only the body doesn't, that cell counts as none until the target moves, and the next one is chosen. If the same happens there, there is none until the target moves.
+   - Somebody else stands on the stand, seen from 2 tiles off.
+   - After "none" the wait doubles each time, up to `UnreachableRetryTicks`, and so it does after "not known" with no way to the target. A unit that walks on round after "not known" gets nearer all the time, so its wait doesn't grow. A free stand resets the wait, and so does a target that has moved more than `RetargetDistance`: it is asked for after `RepathIntervalTicks`.
+7. **Fair turns:** the searches of one tick share `StandCellsPerTick` cells, a ray counted as one, both decision systems together. When they are spent, whoever still asks walks on as today. A unit that has had its search waits until everybody who asked has had one (a round, `ChosenStand.Round`). Only a use by hand never waits.
 
 **With the chase memory.** *Whom* and *where* stay apart: `ChaseMemory` names the target, `Stands` the place. The memory reads the way to where the unit walks for its target, the stand if it holds one, else the target itself; the straight line is measured to the same place.
 - A stand close by is a short way: no detour, nothing new is remembered. An older memory of the same target stays as it is.
@@ -53,14 +54,13 @@
 
 ## For Yura
 
-1. **Do enemies with bows get the rule too?** Recommended: yes, a rule for one side only would be a special case. On today's field it shows little: the bandits' camps have fences, which stop arrows, and no water. Tasks 1 and 2 don't depend on the answer.
-2. **The archer stays on this bank while the warrior goes round and fights alone. Fine?** Recommended: yes for now, since it follows from the wish; look at it in play.
+1. **The archer stays on this bank while the warrior goes round and fights alone. Fine?** Recommended: yes for now, since it follows from the wish; look at it in play.
 
 ## Cost
 
-- **The search** is best-first: the way walked plus a lower bound of the way still missing to the range, so the first cell it closes that covers the target is the nearest. Counted offline on simplified maps: 20 to 110 cells and 1 ray over a stream at 12 to 20 tiles, 140 to 550 cells and up to 50 rays along a fence of 13 to 25 tiles (0.4 µs a cell, `measurements.md`).
-- **Its bounds,** for units that decide themselves: `StandSearchCells` (600) and `StandSearchRays` (96). An attack order and a use by hand get `MaxSearchNodes` and no ray limit, as the search for a place on water has today.
-- **A tick:** `StandCellsPerTick` (1600, about 0.65 ms) and the rays, whose time Task 1 measures; one search may run over it.
+- **The search** is best-first: the way walked plus a lower bound of the way still missing to the range, so the first cell it closes that covers the target is the nearest. Counted offline on simplified maps: 20 to 110 cells and 1 ray over a stream at 12 to 20 tiles, 140 to 550 cells and up to 50 rays along a fence of 13 to 25 tiles (measured in Task 1: 0.33 µs a cell, 0.25 µs a ray).
+- **Its bound:** `StandSearchCells` (600), a ray counted as one cell, for everybody while a way to the target exists, orders and uses by hand too. With no way at all it is `MaxSearchNodes`.
+- **A tick:** `StandCellsPerTick` (1600, about 0.55 ms), rays among them; one search may run over it.
 - **The trigger** compares the length of the way with the straight line; orders don't measure it today, so that is new for them.
 - The first long search to the target still happens, since the trigger needs it; only the later ones of the way round are saved.
 - **Memory:** a `PathScratch` a system, 640 KB on 200 x 200, sized in `OnUpdate` as movement does.
@@ -73,7 +73,7 @@
 
 ## Global Constraints
 
-- English only; numbers live in the config, the docs name the field (`CLAUDE.md` rule 13). The starting values above (`MinStandRange`, `StandSearchCells`, `StandSearchRays`, `StandCellsPerTick`) are set in Task 1 and confirmed by Task 3's runs.
+- English only; numbers live in the config, the docs name the field (`CLAUDE.md` rule 13). The starting values above (`MinStandRange`, `StandSearchCells`, `StandCellsPerTick`) are set in the task that first uses them and confirmed by Task 3's runs.
 - No managed allocation, no structural change.
 - Ceilings stay as they are. `main` is merged before any speed run.
 - `ChosenStand` is hashed (`SimStateHasher`) and not saved: a loaded unit chooses anew. Until Task 3 only characters have it (`PlayerTypes`); then the enemies' chunk capacity is printed and `Enemy_ChunkHoldsSixteen` holds.
@@ -96,14 +96,14 @@
 **Files:** create `Sim/Navigation/StandSearch.cs`, `Sim/AI/Stands.cs`, `Sim/AI/ChosenStand.cs`; change `ManualOrders.cs`, `ManualCommandSystem.cs`, `DecisionContext.cs`, `CharacterDecisionSystem.cs` (owns `Stands` and its scratch), `CharacterComponents.cs` (`UseStand` and its fields go), `DecisionRules.cs`, `SimConfigAuthoring.cs`, `Simulation.unity`, `UnitFactory.PlayerTypes`, `SimStateHasher`; tests `Navigation/StandSearchTests.cs`, `AI/StandTests.cs`, `AI/AimedUseTests.cs`, `AI/HandUseTests.cs`.
 
 **Interfaces:**
-- `ChosenStand : IComponentData`: `Entity Target`, `float2 TargetPosition`, `SkillReach Reach` (another reach is another question), `StandAnswer Answer` (`NotAsked`, `Stand`, `None`, `NotKnown`), `float2 Place`, `uint AskAgainTick`, `int Waits`, `uint Round`, `int StandStillTicks`. A use at a place has `Entity.Null` and is told apart by `Answer` and `TargetPosition`.
+- `ChosenStand : IComponentData`: `Entity Target`, `float2 TargetPosition`, `SkillReach Reach` (another reach is another question), `StandAnswer Answer` (`NotAsked`, `Stand`, `None`, `NotKnown`), `float2 Place`, `uint AskAgainTick`, `int WaitTicks`, `bool HasTurned`, `bool HasFailedPlace`, `float2 FailedPlace` (as built; `uint Round` in Task 2 if a test needs it). A use at a place has `Entity.Null` and is told apart by `Answer` and `TargetPosition`.
 - `Stands.TryFind(Entity unit, Entity target, in UnitBody targetBody, in SkillReach reach, in NavGridView map, StandAsker asker, out float2 place)`: keeps, renews or searches by rules 2 to 7; false: go on as today. Taken cells are collected once a location and tick, at the first search.
 - `Stands.Forget(Entity unit)`: when the order, the use or the target ends.
 - `DecisionContext.Approach` stays. A caller whose reach doesn't cover the target asks `TryFind` and walks there with `Move(place, 0)` instead.
 
 - [ ] **Step 1: tests,** red: `Order_AcrossTheStream_StepsToTheShore_Shoots`, the same for a named skill, a heal and a raise; `NearestByWayWalked_NotAcrossTheWater`; `None_GoesRound`; `CutOff_ButAStand_Used`; `CutOff_None_Refused`; `Charge_GoesRound`, `Melee_GoesRound`; `LoneTree_NothingAsked`; `FarOrder_StillTarget_FindsTheShore`; `FarPlaceOnWater_StillUsed`; `FarPlaceOnTree_StillRefused`; `TargetMoved_StandStillCovers_Kept`, `TargetMoved_StandLost_ChoosesAnew`; `TargetMovedLessThanRetarget_NotStuck`; `BodyOffCenter_LineBlocked_GoesRound`; `StandHeld_ChoosesAnother`; `OrderAndUse_DifferentReaches_EachItsOwn`; `SearchRanOut_AsksAgain`; the search against a full one on random maps (fixed seed).
 - [ ] **Step 2: write it;** ask in the two places that set a walk to a target: `ManualOrders`' attack order and `TryWalkToUse`.
-  Keep the state small: `Round`, `Waits` and `StandStillTicks` go in only when a test fails without them (`MoreAskersThanCells_EveryoneGetsATurn`, `StandHeld_ChoosesAnother`, everyone finding none); what isn't needed stays out, here or in Task 2, and the report says so.
+  Keep the state small: `Round` and the like go in only when a test fails without them (`MoreAskersThanCells_EveryoneGetsATurn`, `StandHeld_ChoosesAnother`, everyone finding none); what isn't needed stays out, here or in Task 2, and the report says so.
 - [ ] **Step 3: the old one goes:** `TryFindStand`, `IsOnOrAcrossWater`, `HasUseStand`, `UseStand`, `ManualOrder.StandStillTicks`. Tests whose rule changes are listed with the reason, `OutOfReachOnArrival_Refused` and the room cases of the two `…NoWayThere_RefusedAtOnce` among them.
 - [ ] **Step 4:** green (`StandSearch|StandTests|AimedUse|HandUse|ManualOrder|SimStateHasher|SimConfigAuthoring`), a ray's and a search's time printed, format, commit.
 
@@ -119,7 +119,7 @@
 - [ ] **Step 2: write it,** one place in `Decide` where the walk is set. Every test of the chase memory stays green unchanged.
 - [ ] **Step 3:** green (`Stand|Chase|Autobattle|CharacterAI|DefendMode|FocusMode|SpreadMode|BasicAttackUse`), format, commit.
 
-### Task 3: Enemies with bows (if Yura agrees), the field, the cost, the docs
+### Task 3: Enemies with bows, the field, the cost, the docs
 
 **Reviewers:** architecture (Step 1), performance, design
 

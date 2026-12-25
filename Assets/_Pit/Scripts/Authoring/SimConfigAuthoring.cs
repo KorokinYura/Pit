@@ -145,6 +145,9 @@ namespace Pit.Authoring
         [Min(0f)]
         [Tooltip("A skill that reaches at least this far (edge distance) is used from the nearest place that covers its target when water or a fence stands between; one that reaches less has to be beside its target, so its user goes round. Above the melee ranges, at most the resurrection scroll's.")]
         public float MinStandRange = 1.5f;
+        [Min(1)]
+        [Tooltip("How much one search for such a place may cost while there is a way round: the map cells it looks at and its lines of sight together. One that runs out changes nothing: the unit walks on and asks again. With no way at all the path search's own limit (MaxSearchNodes) holds.")]
+        public int StandSearchCells = 600;
         [Min(0f)]
         [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
         public float DefaultSearchRadius = 12f;
@@ -340,7 +343,7 @@ namespace Pit.Authoring
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
         /// RegroupStopDistance ≤ RegroupDistance, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
-        /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100 and MinStandRange &gt; 0.
+        /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0 and StandSearchCells ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
         {
@@ -384,6 +387,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs MinStandRange ({MinStandRange}) > 0.");
             }
 
+            if (StandSearchCells < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs StandSearchCells ({StandSearchCells}) >= 1.");
+            }
+
             return new DecisionRules
             {
                 ReturnHomeDistance = ReturnHomeDistance,
@@ -392,6 +400,7 @@ namespace Pit.Authoring
                 ChaseRoomPercent = ChaseRoomPercent,
                 BlockedStepPercent = BlockedStepPercent,
                 MinStandRange = MinStandRange,
+                StandSearchCells = StandSearchCells,
                 DefaultSearchRadius = DefaultSearchRadius,
                 MinSearchRadius = MinSearchRadius,
                 MaxSearchRadius = MaxSearchRadius,

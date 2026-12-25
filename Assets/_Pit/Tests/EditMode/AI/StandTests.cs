@@ -35,6 +35,8 @@ namespace Pit.Tests.AI
         private static readonly float2 Across = new float2(12.5f, 10.5f);
         /// <summary>The cell on the own shore nearest to <see cref="Bank"/> that has <see cref="Across"/> in range.</summary>
         private static readonly float2 Shore = new float2(6.5f, 10.5f);
+        private static readonly float2 BehindGaps = new float2(12.5f, 8.6f);
+        private static readonly float2 SecondGap = new float2(6.5f, 7.5f);
 
         [Test]
         public void Order_AcrossTheStream_StepsToTheShore_Shoots()
@@ -210,7 +212,6 @@ namespace Pit.Tests.AI
             var rat = Rat(sim, new float2(32.5f, 20.5f));
             sim.SetSearchBudget(60);
             sim.OrderManualAttack(archer, rat);
-            sim.Tick();
             Assert.That(sim.EntityManager.GetComponentData<PathState>(archer).IsPartial, Is.True, "precondition: the path ends short");
 
             float walked = WalkUntilUsed(sim, archer, BowContent.Shot);
@@ -220,7 +221,8 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The search for a stand runs out too: nothing is known, so the archer walks on and asks again, a few times on the whole way.
+        /// The search for a stand runs out too: nothing is known, so the archer walks on and asks again every few ticks, as each step
+        /// brings it nearer to a stand it could find.
         /// </summary>
         [Test]
         public void SearchRanOut_AsksAgain()
@@ -229,15 +231,17 @@ namespace Pit.Tests.AI
             var archer = Archer(sim, new float2(2.5f, 20.5f));
             var rat = Rat(sim, new float2(32.5f, 20.5f));
             sim.SetSearchBudget(12);
+            SetStandBudget(sim, 12);
             sim.OrderManualAttack(archer, rat);
             sim.Tick();
             Assert.That(StandOf(sim, archer).Answer, Is.EqualTo(StandAnswer.NotKnown), "precondition: it ran out");
             uint before = SwingOf(sim, archer).StartTick;
 
-            int searches = CountSearches(sim, 200, () => { }, () => SwingOf(sim, archer).StartTick != before);
+            int longest = 0;
+            CountSearches(sim, 200, () => longest = math.max(longest, StandOf(sim, archer).Answer == StandAnswer.NotKnown ? (int)(StandOf(sim, archer).AskAgainTick - sim.CurrentTick) : 0), () => SwingOf(sim, archer).StartTick != before);
 
             Assert.That((SwingOf(sim, archer).Target, sim.LocalPosition(archer).x < 27f), Is.EqualTo((rat, true)), $"it is at {sim.LocalPosition(archer)}");
-            Assert.That(searches, Is.InRange(1, 6));
+            Assert.That(longest, Is.EqualTo(sim.GetSingleton<MovementRules>().RepathIntervalTicks));
         }
 
         /// <summary>To a place on water leads no path, so the use would stand still: it walks on to where the search got.</summary>
@@ -251,9 +255,11 @@ namespace Pit.Tests.AI
             Press(sim, hero, Rain, PlaceAim(sim, new float2(28.5f, 20.5f)));
             sim.Tick();
             Assert.That(StandOf(sim, hero).Answer, Is.EqualTo(StandAnswer.NotKnown), "precondition: it ran out");
-            float walked = WalkUntilUsed(sim, hero, Rain);
+            int idle = 0;
+            float walked = WalkUntilUsed(sim, hero, Rain, () => idle += IsWalking(sim, hero) ? 0 : 1);
 
             Assert.That(walked, Is.LessThan(24f), "straight there");
+            Assert.That(idle, Is.LessThanOrEqualTo(3), "where the search got to it asks again at once");
         }
 
         [Test]
@@ -303,7 +309,7 @@ namespace Pit.Tests.AI
 
         /// <summary>
         /// Through a gap in a wall, over water, the line is clear by a hair from the cell's center and not from the body a little beside
-        /// it. No search finds better, so that is no stand while the rat stays: the archer goes round.
+        /// it. That cell is none while the rat stays, and the next one is on the other side of the wall: the archer goes round.
         /// </summary>
         [Test]
         public void BodyOffCenter_LineBlocked_GoesRound()
@@ -318,10 +324,273 @@ namespace Pit.Tests.AI
 
             sim.Teleport(archer, Shore - new float2(0f, 0.07f));
             sim.Tick();
-            Assert.That(StandOf(sim, archer).Answer, Is.EqualTo(StandAnswer.None), $"it is at {sim.LocalPosition(archer)}");
+            Assert.That((StandOf(sim, archer).Answer, StandPlace(sim, archer).x > 7f), Is.EqualTo((StandAnswer.Stand, true)), $"it is at {sim.LocalPosition(archer)}");
 
             float walked = WalkUntilUsed(sim, archer, BowContent.Shot);
             Assert.That(walked, Is.GreaterThan(8f), "round, to where the line is clear");
+        }
+
+        /// <summary>
+        /// The same with a second gap in the wall: only the cell that didn't do is out, and the archer steps to the next one, whether or
+        /// not a way leads round, by an order and by a use.
+        /// </summary>
+        [Test]
+        public void BodyOffCenter_AnotherClearCell_TakesIt([Values] bool isCutOff, [Values] bool isOrder)
+        {
+            using var sim = NewSim(WithTwoGaps(isCutOff));
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, BehindGaps);
+            Aim(sim, archer, rat, isOrder);
+            sim.Tick(2);
+            AssertStand(sim, archer, Shore);
+
+            sim.Teleport(archer, Shore - new float2(0f, 0.07f));
+            sim.Tick();
+            AssertStand(sim, archer, SecondGap);
+
+            AssertUsedFromTheShore(sim, archer, isOrder ? BowContent.Shot : ShootContent.Shoot, rat);
+        }
+
+        /// <summary>The body misses the line on the second cell too: there is none until the target moves, not the first one again.</summary>
+        [Test]
+        public void BodyOffCenter_SecondCellToo_NoneUntilTheTargetMoves([Values] bool isCutOff, [Values] bool isOrder)
+        {
+            using var sim = NewSim(WithTwoGaps(isCutOff));
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, BehindGaps);
+            Aim(sim, archer, rat, isOrder);
+            sim.Tick(2);
+            sim.Teleport(archer, Shore - new float2(0f, 0.07f));
+            sim.Tick();
+            AssertStand(sim, archer, SecondGap);
+
+            sim.Teleport(archer, SecondGap + new float2(0f, 0.09f));
+            sim.Tick();
+
+            if (isCutOff && !isOrder)
+            {
+                Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "No way there." }));
+                return;
+            }
+
+            Assert.That((StandOf(sim, archer).Answer, StandOf(sim, archer).AskAgainTick), Is.EqualTo((StandAnswer.None, ChosenStand.WhenTargetMoves)));
+            Assert.That(IsWalking(sim, archer), Is.EqualTo(!isCutOff), "round, if there is a way");
+        }
+
+        /// <summary>
+        /// The rat was far from the water, and the archer on its way round to it; the rat comes up to the water. The far bank would still
+        /// do, but the own one is nearer.
+        /// </summary>
+        [Test]
+        public void TargetComesUpToTheWater_TurnsToTheOwnShore()
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, new float2(17.5f, 10.5f));
+            sim.OrderManualAttack(archer, rat);
+            sim.Tick(4);
+            Assert.That((StandOf(sim, archer).Answer, StandPlace(sim, archer).x > FarBank), Is.EqualTo((StandAnswer.Stand, true)), "precondition: over there");
+
+            sim.Teleport(rat, Across);
+
+            AssertUsedFromTheShore(sim, archer, BowContent.Shot, rat, within: 8f);
+        }
+
+        /// <summary>
+        /// The rat walks to the water and back, in reach of the own shore half of the time: the archer turns off, back once, and
+        /// off again, but not each time, and shoots.
+        /// </summary>
+        [Test]
+        public void TargetWalksToAndFro_ArcherDoesNot([Values(5, 10, 20, 40)] int halfTicks)
+        {
+            using var sim = NewSim(WithStream());
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, Across);
+            sim.OrderManualAttack(archer, rat);
+            uint before = SwingOf(sim, archer).StartTick;
+            int turns = 0;
+            var way = float2.zero;
+            int tick = 0;
+            for (; tick < 200 && SwingOf(sim, archer).StartTick == before; tick++)
+            {
+                if (tick % halfTicks == 0)
+                {
+                    sim.OrderMove(rat, tick / halfTicks % 2 == 0 ? new float2(17.5f, 10.5f) : Across);
+                }
+
+                var place = sim.LocalPosition(archer);
+                sim.Tick();
+                var step = sim.LocalPosition(archer) - place;
+                turns += math.dot(step, way) < 0f ? 1 : 0;
+                way = step;
+            }
+
+            Assert.That(SwingOf(sim, archer).Target, Is.EqualTo(rat), $"it is at {sim.LocalPosition(archer)} after {turns} turns");
+            Assert.That(turns, Is.LessThanOrEqualTo(3), $"used after {tick} ticks");
+        }
+
+        /// <summary>
+        /// One cell is in range and a friend stands on it: there is no way to the target, so the archer goes there all the same, by an
+        /// order, a use on the unit and one at a place on the water. It isn't refused beside it, and shoots once the friend has gone.
+        /// </summary>
+        [Test]
+        public void OnlyStandHeldByAFriend_GoesThereAllTheSame([Values("order", "unit", "place")] string use)
+        {
+            using var sim = NewSim(WithWater(new int2(7, 0), new int2(use == "place" ? 13 : 9, 19)));
+            var heroes = Heroes(sim, Bank, Shore);
+            sim.Equip(heroes[0], BowContent.ShortBow, 0);
+            // The skill at a place reaches 6 tiles from the user's center.
+            var rat = use == "place" ? Entity.Null : Rat(sim, new float2(12.95f, 10.5f));
+            if (use == "place")
+            {
+                Press(sim, heroes[0], Rain, PlaceAim(sim, new float2(12.35f, 10.5f)));
+            }
+            else
+            {
+                Aim(sim, heroes[0], rat, use == "order");
+            }
+
+            sim.Tick(2);
+            AssertStand(sim, heroes[0], Shore);
+            for (int tick = 0; tick < 60; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.RejectionReasons(), Is.Empty, $"tick {tick}");
+            }
+
+            sim.Teleport(heroes[1], new float2(1.5f, 1.5f));
+            WalkUntilUsed(sim, heroes[0], use == "place" ? Rain : use == "order" ? BowContent.Shot : ShootContent.Shoot);
+        }
+
+        /// <summary>
+        /// The search runs out in a pocket between walls every time, and gets no nearer than the pocket's end: the use is refused there,
+        /// it doesn't wait in silence.
+        /// </summary>
+        [Test]
+        public void SearchRanOut_NoNearer_RefusedThere()
+        {
+            var content = WithWater(new int2(27, 0), new int2(29, 39), size: 40);
+            FieldOf(content).BlockedCells.AddRange(Enumerable.Range(14, 13).Select(y => new int2(15, y)));
+            FieldOf(content).BlockedCells.AddRange(Enumerable.Range(8, 7).SelectMany(x => new[] { new int2(x, 14), new int2(x, 26) }));
+            using var sim = NewSim(content);
+            var hero = Archer(sim, new float2(2.5f, 20.5f));
+            sim.SetSearchBudget(12);
+
+            Press(sim, hero, Rain, PlaceAim(sim, new float2(28.5f, 20.5f)));
+            int ticks = 0;
+            do
+            {
+                sim.Tick();
+                ticks++;
+            }
+            while (ticks < 200 && sim.RejectionReasons().Length == 0);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "No way there." }), $"it is at {sim.LocalPosition(hero)}");
+            Assert.That(math.distance(sim.LocalPosition(hero), new float2(14.5f, 20.5f)), Is.LessThan(0.2f), "at the pocket's end");
+            Assert.That(ticks, Is.LessThan(70), "as soon as it is there");
+        }
+
+        /// <summary>Asked for the fifth time and more, the wait is long; a target that comes to the water ends it.</summary>
+        [Test]
+        public void CutOff_None_TargetComesIntoReach_AskedAtOnce()
+        {
+            using var sim = NewSim(WithWater(new int2(7, 0), new int2(9, 19)));
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, new float2(17.5f, 10.5f));
+            sim.OrderManualAttack(archer, rat);
+            sim.Tick(165);
+            Assert.That(StandOf(sim, archer).AskAgainTick, Is.GreaterThan(sim.CurrentTick + 20), "precondition: a long wait");
+
+            sim.Teleport(rat, Across);
+            sim.Tick(2);
+
+            AssertStand(sim, archer, Shore);
+        }
+
+        /// <summary>
+        /// While there is a way round, no search costs more than StandSearchCells, one for a stand that was lost neither: the rat goes off
+        /// every few ticks.
+        /// </summary>
+        [Test]
+        public void WithAWayRound_NoSearchCostsMoreThanItsBudget()
+        {
+            const int budget = 40;
+            using var sim = NewSim(WithWater(new int2(27, 1), new int2(29, 39), size: 40));
+            var archer = Archer(sim, new float2(2.5f, 5.5f));
+            var rat = Rat(sim, new float2(32.5f, 5.5f));
+            SetStandBudget(sim, budget);
+            sim.OrderManualAttack(archer, rat);
+            int most = 0;
+            for (int tick = 0; tick < 100; tick++)
+            {
+                if (tick % 10 == 9)
+                {
+                    sim.Teleport(rat, new float2(32.5f, tick % 20 == 9 ? 25.5f : 5.5f));
+                }
+
+                sim.Tick();
+                var counts = CountsOf(sim);
+                most = math.max(most, counts.ClosedCells + counts.Rays);
+            }
+
+            Assert.That(most, Is.InRange(1, budget));
+        }
+
+        /// <summary>
+        /// MinStandRange is asked of the skill, not of what is left of its reach from the user's center: 1.6 is enough at a place too.
+        /// </summary>
+        [Test]
+        public void ShortReachAtAPlace_CountsTheSkillsOwnRange()
+        {
+            var content = WithWater(new int2(7, 0), new int2(9, 19));
+            content.Skills.Find(skill => skill.Key == Rain).Range = 1.6f;
+            using var sim = NewSim(content);
+            var hero = Archer(sim, Bank);
+
+            Press(sim, hero, Rain, PlaceAim(sim, new float2(7.5f, 10.5f)));
+            WalkUntilUsed(sim, hero, Rain);
+
+            Assert.That(sim.LocalPosition(hero).x, Is.LessThan(7f));
+        }
+
+        /// <summary>A long fence that ends a few rows off: the archer steps past its end, no farther than the line needs.</summary>
+        [Test]
+        public void Fence_StepsPastItsEnd_Shoots()
+        {
+            var content = Open();
+            FieldOf(content).BlockedCells.AddRange(Enumerable.Range(4, 16).Select(y => new int2(8, y)));
+            using var sim = NewSim(content);
+            var archer = Archer(sim, new float2(6.5f, 7.5f));
+            var rat = Rat(sim, new float2(10.5f, 5.5f));
+
+            sim.OrderManualAttack(archer, rat);
+            float walked = WalkUntilUsed(sim, archer, BowContent.Shot);
+
+            Assert.That((SwingOf(sim, archer).Target, sim.LocalPosition(archer).x < 8f), Is.EqualTo((rat, true)), $"it is at {sim.LocalPosition(archer)}");
+            Assert.That(walked, Is.LessThan(7f));
+        }
+
+        /// <summary>
+        /// The rat steps off a little, no new answer is due by its place, and the archer already stands on its stand: it goes to another
+        /// at once, on a spit of land it passed over before.
+        /// </summary>
+        [Test]
+        public void TargetMovedLessThanRetarget_AnotherStandAtOnce()
+        {
+            var content = WithStream();
+            var spit = new int2(7, 12);
+            FieldOf(content).BlockedCells.RemoveAll(cell => cell.Equals(spit));
+            FieldOf(content).DeepWaterCells.RemoveAll(cell => cell.Equals(spit));
+            using var sim = NewSim(content);
+            var archer = Archer(sim, Bank);
+            var rat = Rat(sim, new float2(13f, 10.5f));
+            WalkToStand(sim, archer, rat, Shore);
+
+            sim.Teleport(archer, Shore);
+            sim.Teleport(rat, new float2(13.3f, 10.8f));
+            sim.Tick();
+
+            AssertStand(sim, archer, new float2(7.5f, 12.5f));
         }
 
         /// <summary>Two archers ordered at once don't go to one cell.</summary>
@@ -480,8 +749,33 @@ namespace Pit.Tests.AI
 
         private int SearchesOf(SimTestWorld sim)
         {
+            return CountsOf(sim).Searches;
+        }
+
+        private StandSearchCounts CountsOf(SimTestWorld sim)
+        {
             var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<CharacterDecisionSystem>();
-            return sim.World.Unmanaged.GetUnsafeSystemRef<CharacterDecisionSystem>(handle).LastStandSearches.Searches;
+            return sim.World.Unmanaged.GetUnsafeSystemRef<CharacterDecisionSystem>(handle).LastStandSearches;
+        }
+
+        private void SetStandBudget(SimTestWorld sim, int cells)
+        {
+            var rules = sim.GetSingleton<DecisionRules>();
+            rules.StandSearchCells = cells;
+            sim.SetSingleton(rules);
+        }
+
+        /// <summary>An attack order, or the named skill by hand; both reach as far.</summary>
+        private void Aim(SimTestWorld sim, Entity hero, Entity target, bool isOrder)
+        {
+            if (isOrder)
+            {
+                sim.Queue(new ManualAttackRequest { Character = hero, Target = target });
+            }
+            else
+            {
+                Press(sim, hero, ShootContent.Shoot, UnitAim(target));
+            }
         }
 
         private ChosenStand StandOf(SimTestWorld sim, Entity hero)
@@ -582,6 +876,20 @@ namespace Pit.Tests.AI
             var content = Open(size);
             var span = to - from + 1;
             new TestContent().AddDeepWater(FieldOf(content), Enumerable.Range(0, span.x * span.y).Select(i => from + new int2(i % span.x, i / span.x)).ToArray());
+            return content;
+        }
+
+        /// <summary>
+        /// A wall in column 7 with two gaps of a cell, over water, in the rows 10 and 7. From <see cref="Shore"/> and
+        /// <see cref="SecondGap"/> alone the line to <see cref="BehindGaps"/> is clear, from each by a hair. Without the cut-off its lowest
+        /// row is open.
+        /// </summary>
+        private ContentDefinitions WithTwoGaps(bool isCutOff)
+        {
+            var content = Open();
+            FieldOf(content).BlockedCells.AddRange(Enumerable.Range(isCutOff ? 0 : 1, isCutOff ? 20 : 19).Where(y => y != 10 && y != 7).Select(y => new int2(7, y)));
+            FieldOf(content).BlockedCells.Add(new int2(8, 8));
+            new TestContent().AddDeepWater(FieldOf(content), new int2(7, 10), new int2(7, 7));
             return content;
         }
 

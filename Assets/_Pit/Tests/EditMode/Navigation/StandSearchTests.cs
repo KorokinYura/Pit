@@ -8,12 +8,13 @@ using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
 
 namespace Pit.Tests.Navigation
 {
     /// <summary>
-    /// The search for the nearest place a skill covers its target from, on bare grids: the skill needs no line here (StandTests has the
-    /// lines), and whom a place is refused for stands on it.
+    /// The search for the nearest place a skill covers its target from, on bare grids without a line to ask for, and on ones in the
+    /// physics world with it.
     /// </summary>
     public sealed class StandSearchTests
     {
@@ -87,6 +88,74 @@ namespace Pit.Tests.Navigation
             Assert.That(new[] { found, none, limited }, Is.All.GreaterThan(50), "precondition: every answer was asked for");
         }
 
+        /// <summary>The same for a skill that needs a clear line, among walls and water in the physics world.</summary>
+        [Test]
+        public void RandomMaps_WithALine_AsNearAsAFullSearch()
+        {
+            const int size = 20;
+            var random = new Random(20261226);
+            int found = 0, none = 0, turnedByLine = 0;
+            for (int i = 0; i < 12; i++)
+            {
+                var content = new TestContent().Create();
+                var field = content.Locations.Find(definition => definition.Key == "field");
+                field.Size = new int2(size, size);
+                field.SpawnZones.Clear();
+                var entry = (int2)math.floor(field.EntryPosition);
+                for (int index = 0; index < size * size; index++)
+                {
+                    var cell = new int2(index % size, index / size);
+                    float share = random.NextFloat();
+                    if (share < 0.25f && !cell.Equals(entry))
+                    {
+                        field.BlockedCells.Add(cell);
+                        if (share < 0.1f)
+                        {
+                            field.DeepWaterCells.Add(cell);
+                        }
+                    }
+                }
+
+                using var sim = new SimTestWorld(content);
+                sim.Tick(3);
+                var blob = sim.GetSingleton<ContentDatabase>().Blob;
+                var map = new NavGridView(blob, blob.Value.FindLocation(new ContentId("field")), sim.ToWorld("field", float2.zero));
+                var line = new ShotLine(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld);
+                for (int question = 0; question < 60; question++)
+                {
+                    var search = new StandSearch
+                    {
+                        User = new UnitBody(map.ToWorld(random.NextInt2(int2.zero, size)), Radius),
+                        Target = new UnitBody(sim.ToWorld("field", random.NextFloat2(0f, size)), Radius),
+                        Reach = new SkillReach(random.NextFloat(2f, 6f), 0f, true, false),
+                        Line = line,
+                        TouchDistance = Touch,
+                        MaxCost = NoLimit,
+                        MaxCells = NoLimit,
+                    };
+                    var ways = WaysFrom(map, map.ToCell(search.User.Position));
+                    int nearest = NearestCovered(map, search, ways);
+
+                    var result = search.Find(map, ref _scratch, out var cell);
+
+                    string which = $"map {i}, question {question}";
+                    Assert.That(result, Is.EqualTo(nearest == NoLimit ? PathResult.NotFound : PathResult.Found), which);
+                    if (nearest == NoLimit)
+                    {
+                        none++;
+                        continue;
+                    }
+
+                    found++;
+                    turnedByLine += search.Rays > 1 ? 1 : 0;
+                    Assert.That(IsCovered(map, search, cell), Is.True, $"{which}: {cell}");
+                    Assert.That(ways[cell.y * size + cell.x], Is.EqualTo(nearest), $"{which}: {cell}");
+                }
+            }
+
+            Assert.That(new[] { found, none, turnedByLine }, Is.All.GreaterThan(50), "precondition: every answer was asked for");
+        }
+
         /// <summary>
         /// Straight over the wall a cell in range is 2 tiles away and 17 to walk; the one taken is 4 tiles down the own side.
         /// </summary>
@@ -118,14 +187,24 @@ namespace Pit.Tests.Navigation
         {
             var map = Blocked(60, Column(12, 0, 59));
             var search = NewSearch(from: new float2(2.5f, 10.5f), target: new float2(14.5f, 10f), range: 2.6f);
-            using var taken = new NativeList<StandingUnit>(Allocator.Temp);
-            taken.Add(Standing(new float2(11.5f, 9.5f)));
-            taken.Add(Standing(new float2(11.5f, 10.5f)));
+            using var taken = new NativeList<UnitBody>(Allocator.Temp);
+            taken.Add(new UnitBody(new float2(11.5f, 9.5f), Radius));
+            taken.Add(new UnitBody(new float2(11.5f, 10.5f), Radius));
             search.Taken = taken.AsArray();
 
             Assert.That(search.Find(map, ref _scratch, out _), Is.EqualTo(PathResult.NotFound));
-
             Assert.That(_scratch.LastClosedCount, Is.LessThan(60));
+
+            search.MayTakeHeld = true;
+            Assert.That((search.Find(map, ref _scratch, out var cell), cell, search.IsHeld), Is.EqualTo((PathResult.Found, new int2(11, 10), true)), "the nearest of them");
+
+            search.Taken = taken.AsArray().GetSubArray(1, 1);
+            Assert.That((search.Find(map, ref _scratch, out cell), cell, search.IsHeld), Is.EqualTo((PathResult.Found, new int2(11, 9), false)), "a free one before a nearer held one");
+
+            search.HasFailedCell = true;
+            search.FailedCell = new int2(11, 9);
+            search.MayTakeHeld = false;
+            Assert.That(search.Find(map, ref _scratch, out _), Is.EqualTo(PathResult.NotFound), "the one that failed is out");
         }
 
         [Test]
@@ -171,13 +250,13 @@ namespace Pit.Tests.Navigation
             var there = new UnitBody(map.ToWorld(cell), search.User.Radius);
             foreach (var other in search.Taken)
             {
-                if (math.distance(other.Body.Position, there.Position) < other.Body.Radius + there.Radius - Touch)
+                if (math.distance(other.Position, there.Position) < other.Radius + there.Radius - Touch)
                 {
                     return false;
                 }
             }
 
-            return map.IsWalkable(cell) && search.Reach.IsInRange(there, search.Target) && !search.Reach.IsTooClose(there, search.Target);
+            return map.IsWalkable(cell) && search.Reach.Covers(there, search.Target, search.Line);
         }
 
         /// <summary>The cost of the shortest way to every cell, a blocked one to start on included, by going over the whole map until nothing gets shorter.</summary>
@@ -229,20 +308,15 @@ namespace Pit.Tests.Navigation
             return Blocked(size, blocked.ToArray());
         }
 
-        private NativeList<StandingUnit> RandomBodies(ref Random random, int size, int count)
+        private NativeList<UnitBody> RandomBodies(ref Random random, int size, int count)
         {
-            var bodies = new NativeList<StandingUnit>(Allocator.Temp);
+            var bodies = new NativeList<UnitBody>(Allocator.Temp);
             for (int i = 0; i < count; i++)
             {
-                bodies.Add(Standing(random.NextFloat2(0f, size)));
+                bodies.Add(new UnitBody(random.NextFloat2(0f, size), Radius));
             }
 
             return bodies;
-        }
-
-        private StandingUnit Standing(float2 place)
-        {
-            return new StandingUnit { Unit = new Entity { Index = 1, Version = 1 }, Body = new UnitBody(place, Radius) };
         }
 
         private int2[] Column(int x, int fromY, int toY)

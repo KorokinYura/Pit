@@ -137,6 +137,9 @@ namespace Pit.Tests.Integration
             AssertStandChangesHash("place", (ref ChosenStand chosen) => chosen.Place = new float2(3f, 4f));
             AssertStandChangesHash("next look", (ref ChosenStand chosen) => chosen.AskAgainTick = 7);
             AssertStandChangesHash("wait", (ref ChosenStand chosen) => chosen.WaitTicks = 5);
+            AssertStandChangesHash("turned", (ref ChosenStand chosen) => chosen.HasTurned = true);
+            AssertStandChangesHash("has a failed place", (ref ChosenStand chosen) => chosen.HasFailedPlace = true);
+            AssertStandChangesHash("failed place", (ref ChosenStand chosen) => chosen.FailedPlace = new float2(5f, 6f));
 
             void AssertStandChangesHash(string name, StandEdit edit)
             {

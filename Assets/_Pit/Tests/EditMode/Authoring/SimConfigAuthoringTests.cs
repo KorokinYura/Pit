@@ -248,6 +248,16 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("MinStandRange"));
         }
 
+        [Test]
+        public void CreateDecisionRules_StandSearchCells_CopiedAndAboveZero()
+        {
+            _authoring.StandSearchCells = 7;
+            Assert.That(_authoring.CreateDecisionRules().StandSearchCells, Is.EqualTo(7));
+
+            _authoring.StandSearchCells = 0;
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("StandSearchCells"));
+        }
+
         /// <summary>
         /// The melee skills reach half a tile, the resurrection scroll, the shortest of the ones used from a distance, 2 tiles.
         /// </summary>

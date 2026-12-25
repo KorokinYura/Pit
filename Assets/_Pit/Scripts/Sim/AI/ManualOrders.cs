@@ -214,10 +214,6 @@ namespace Pit.Sim.AI
             var body = context.Body(character);
             var targetBody = aim.IsPlace ? new UnitBody(aim.Place, 0f) : BodyOf(target, ref skill, ref context);
             var reach = context.ReachOf(character, ref skill, level);
-            if (aim.IsPlace)
-            {
-                reach = reach.FromCenterOf(body);
-            }
 
             var cell = map.ToCell(targetBody.Position);
             bool isPlaceBlocked = aim.IsPlace && !map.IsWalkable(cell) && !map.IsDeepWater(cell);
@@ -256,7 +252,7 @@ namespace Pit.Sim.AI
             }
             else
             {
-                context.Approach(character, targetBody, reach, true);
+                context.Approach(character, targetBody, aim.IsPlace ? reach.FromCenterOf(body) : reach, true);
             }
 
             return true;

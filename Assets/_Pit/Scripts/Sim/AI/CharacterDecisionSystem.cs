@@ -201,6 +201,7 @@ namespace Pit.Sim.AI
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
+            context.Stands.EnsureFits(context.Content, registry, locations);
             var comparer = new PersistentIdComparer(persistentIds);
             for (int index = 0; index < registry.Count; index++)
             {
@@ -256,7 +257,7 @@ namespace Pit.Sim.AI
             _enemies.ResetFilter();
             _bodies.ResetFilter();
             _groundItems.ResetFilter();
-            // Its search memory grew and counted on in the copy.
+            // The copy's search memory may have grown, and it counted on.
             _stands = context.Stands;
             context.Candidates.Dispose();
             context.HitTargets.Dispose();

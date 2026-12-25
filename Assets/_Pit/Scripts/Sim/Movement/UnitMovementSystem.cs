@@ -139,7 +139,7 @@ namespace Pit.Sim.Movement
                 EndedPushes = new NativeList<Entity>(16, Allocator.Temp),
             };
             var comparer = new PersistentIdComparer(_persistentIds);
-            EnsureScratchFits(content, registry);
+            _scratch.EnsureFits(content, registry, _locations);
             _searches = default;
 
             for (int index = 0; index < registry.Count; index++)
@@ -162,19 +162,6 @@ namespace Pit.Sim.Movement
             step.Cells.Dispose();
             step.Neighbors.Dispose();
             step.EndedPushes.Dispose();
-        }
-
-        /// <summary>Grows the search memory to the largest open location's grid; it is reallocated only when that grows.</summary>
-        private void EnsureScratchFits(BlobAssetReference<ContentBlob> content, in LocationLookup registry)
-        {
-            int largest = 0;
-            for (int index = 0; index < registry.Count; index++)
-            {
-                var size = content.Value.Locations[_locations[registry.GetLocation(index)].ContentIndex].Size;
-                largest = math.max(largest, size.x * size.y);
-            }
-
-            _scratch.EnsureCapacity(largest);
         }
 
         private void UpdateLookups(ref SystemState state)

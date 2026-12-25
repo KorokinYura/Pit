@@ -29,6 +29,11 @@ namespace Pit.Sim.AI
         /// reaches as far is used from the nearest place that covers the target (Stands). Above the melee ranges.
         /// </summary>
         public float MinStandRange;
+        /// <summary>
+        /// What one search for such a place may cost while a way to the target exists: the cells it closes and its rays together. With no
+        /// way at all it is MovementRules.MaxSearchNodes.
+        /// </summary>
+        public int StandSearchCells;
         /// <summary>A new character's SearchRadius (edge distance).</summary>
         public float DefaultSearchRadius;
         /// <summary>

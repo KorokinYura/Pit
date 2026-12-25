@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Tests.Content.FieldWays;
+using Pit.Tests.Support;
 using Unity.Mathematics;
 using Deciding = Pit.Tests.Content.FieldWays.ShippedFieldStage.Deciding;
 
@@ -267,7 +268,7 @@ namespace Pit.Tests.Content
             // Anything may stand on the line beside the water; the others are looked at alone.
             return pair => stage.Grid.AreConnected(pair.From, pair.To)
                 && (kind == ObstacleKind.Water
-                    ? stage.Grid.IsDeepWaterBetween((float2)pair.From + 0.5f, (float2)pair.To + 0.5f)
+                    ? new WaterLine().IsBetween(stage.Grid, (float2)pair.From + 0.5f, (float2)pair.To + 0.5f)
                     : stage.Obstacles.Between(pair) == kind);
         }
     }
