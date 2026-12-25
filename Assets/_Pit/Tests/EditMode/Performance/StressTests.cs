@@ -800,9 +800,10 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The big field with all four groups on autobattle setting out in one tick after targets across the pond and the bandit camp's
-        /// fence (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they
-        /// follow by memory alone. The walkers stand. Under the same ceilings. Prints who follows by memory, the path requests by reason, those of members that keep
-        /// to a walking leader and, from a round more, measured system by system, where the time goes.
+        /// fence (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they follow by
+        /// memory alone: in some ticks a whole group, in defend and focus mostly the leader. The walkers stand. Under the same ceilings.
+        /// Prints who follows by memory, the path requests by reason, those of members that keep to a walking leader and, from a round
+        /// more, measured system by system, where the time goes.
         /// </summary>
         [Test]
         public void BigField_GroupsRoundObstacles_TickUnderCeiling([Values] bool areTargetsWalking)
@@ -824,6 +825,11 @@ namespace Pit.Tests.Performance
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(groups.SettingOut, Is.Not.Empty.And.All.EqualTo(groups.MemberCount), "all members search in one tick");
             Assert.That(groups.ByMemoryInMode, Has.All.GreaterThan(MeasuredTicks / 2), "member ticks by memory alone in each mode");
+            Assert.That(groups.WholeGroupsInMode, Has.All.Positive, "in each mode, ticks in which a whole group follows by memory alone");
+            foreach (var mode in new[] { GroupTargetMode.Defend, GroupTargetMode.Focus })
+            {
+                Assert.That(groups.LeadersByMemoryInMode[(int)mode] * 2, Is.GreaterThan(groups.ByMemoryInMode[(int)mode]), $"{mode}: mostly the leader follows by memory");
+            }
 
             var splits = new List<Dictionary<string, double>>();
             run.Measure(GroupsRoundObstacles.RoundTicks, splits);

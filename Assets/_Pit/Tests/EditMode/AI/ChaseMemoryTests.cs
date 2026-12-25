@@ -219,6 +219,33 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
+        /// The hero, seen all the way, is suddenly a tile farther on, so a new path is due: how long that one is shows a tick later. Until
+        /// then the walk left stays, and no note takes its place.
+        /// </summary>
+        [Test]
+        public void TargetMovedOn_NewPathDue_WalkLeftStays()
+        {
+            var content = WithWall();
+            content.Enemies.Find(enemy => enemy.Key == "rat").AggroRange = 30f;
+            using var sim = NewSim(content);
+            var hero = Solo(sim, Across);
+            var rat = sim.TickUntilEnemyIn(Field);
+            sim.Tick(5);
+            float walkLeft = ChaseOf(sim, rat).WalkLeft;
+            Assert.That(walkLeft, Is.GreaterThan(AggroRange), "precondition: a long way");
+            Assert.That(sim.GetSingleton<MovementRules>().RetargetDistance, Is.LessThan(1f), "precondition: a tile is far enough for a new path");
+
+            sim.Teleport(hero, Across + new float2(0f, 1f));
+            sim.Tick();
+
+            Assert.That(TargetOf(sim, rat), Is.EqualTo(hero), "precondition: still held");
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).SearchTick, Is.EqualTo(sim.CurrentTick), "precondition: searched anew after the decision");
+            Assert.That(ChaseOf(sim, rat).WalkLeft, Is.EqualTo(walkLeft));
+            sim.Tick();
+            Assert.That(ChaseOf(sim, rat).RememberedTick, Is.EqualTo(sim.CurrentTick), "then the new way is measured");
+        }
+
+        /// <summary>
         /// The target runs on for good, so the way is searched again and again. That renews nothing: from the last tick the ordinary
         /// rules held it, the rat walks what it had left then, and a step.
         /// </summary>

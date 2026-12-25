@@ -71,6 +71,24 @@ namespace Pit.Tests.Content
             WalkCharacters(stage, ObstacleKind.Water, pairs, stage.Rules.DefaultSearchRadius);
         }
 
+        /// <summary>The same rule round the field's fences, whose ways are the longest: nothing in it is about water.</summary>
+        [Test]
+        public void Field_RoundAFence_Arrive([Values] bool areCharacters)
+        {
+            const int enemyPairsOfAKind = 12;
+            const int characterPairs = 24;
+            using var stage = new ShippedFieldStage(areCharacters ? Deciding.Characters : Deciding.Enemies);
+
+            if (areCharacters)
+            {
+                WalkCharacters(stage, ObstacleKind.Fence, characterPairs, stage.Rules.DefaultSearchRadius);
+            }
+            else
+            {
+                WalkEnemies(stage, ObstacleKind.Fence, enemyPairsOfAKind);
+            }
+        }
+
         /// <summary>
         /// ChaseRoomPercent covers what a walk costs until the target is seen again, with eleven others in the way too. The world gives far
         /// more room, so that one who needed more would show how much. Printed too: what the whole walk costs beyond the way.

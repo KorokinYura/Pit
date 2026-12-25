@@ -19,7 +19,8 @@ namespace Pit.Tests.Performance
     /// <summary>
     /// Four groups on autobattle on the shipped field that all set out in one tick after a target they see across something: two over
     /// the pond by its west border, two through the bandit camp's east fence, each on a way of 40 to 75 tiles that leads out of their
-    /// search distance, so that the memory (ChaseMemory) holds the target. Every round everyone is put back and forgets everything; the
+    /// search distance, so that the memory (ChaseMemory) holds the target. In every mode whole groups follow by memory alone in some
+    /// ticks, in spread often; in defend and focus it is mostly the leader, and the others mostly walk to it or after its target. Every round everyone is put back and forgets everything; the
     /// groups take the three modes in turn, another one each round. The targets do nothing but stand, or walk to and fro on their side.
     /// </summary>
     public sealed class GroupsRoundObstacles
@@ -63,6 +64,9 @@ namespace Pit.Tests.Performance
         // How many ticks into its round each counted tick was.
         private readonly List<int> _roundTicks = new List<int>();
         private readonly int[] _byMemoryInMode = new int[ModeCount];
+        private readonly int[] _leadersByMemoryInMode = new int[ModeCount];
+        private readonly int[] _mostOfOneGroupInMode = new int[ModeCount];
+        private readonly int[] _wholeGroupsInMode = new int[ModeCount];
         private int _tick;
         private int _round;
 
@@ -94,6 +98,15 @@ namespace Pit.Tests.Performance
 
         /// <summary>The members that followed by memory alone, summed over the counted ticks, by their group's mode.</summary>
         public IReadOnlyList<int> ByMemoryInMode => _byMemoryInMode;
+
+        /// <summary>How many of those were their group's leader.</summary>
+        public IReadOnlyList<int> LeadersByMemoryInMode => _leadersByMemoryInMode;
+
+        /// <summary>Each group in each counted tick in which all its members followed by memory alone, summed by the group's mode.</summary>
+        public IReadOnlyList<int> WholeGroupsInMode => _wholeGroupsInMode;
+
+        /// <summary>The most members of one group that followed by memory alone in the same counted tick, by the group's mode.</summary>
+        public IReadOnlyList<int> MostOfOneGroupInMode => _mostOfOneGroupInMode;
 
         /// <summary>The members that searched for a path in each tick in which all groups set out.</summary>
         public IEnumerable<int> SettingOut => Waves.Select(tick => _searching[tick]);
@@ -153,15 +166,20 @@ namespace Pit.Tests.Performance
             var toLeader = Enumerable.Range(0, _members.Length).Where(IsWalkingToLeader).ToList();
             _toLeader.Add(toLeader.Count);
             _searchesToLeader.Add(toLeader.Count(i => IsSearching(_members[i])));
-            for (int i = 0; i < _members.Length; i++)
+            for (int g = 0; g < _groups.Length; g++)
             {
-                _byMemoryInMode[(int)ModeOf(i / MembersPerGroup)] += memory.IsFollowing(_members[i]) ? 1 : 0;
+                int mode = (int)ModeOf(g);
+                int following = _members.Skip(g * MembersPerGroup).Take(MembersPerGroup).Count(memory.IsFollowing);
+                _byMemoryInMode[mode] += following;
+                _leadersByMemoryInMode[mode] += memory.IsFollowing(_members[g * MembersPerGroup]) ? 1 : 0;
+                _wholeGroupsInMode[mode] += following == MembersPerGroup ? 1 : 0;
+                _mostOfOneGroupInMode[mode] = math.max(_mostOfOneGroupInMode[mode], following);
             }
         }
 
         public string Describe()
         {
-            return $"members following by memory alone {_byMemory.Average():F2} a tick (most {_byMemory.Max()} of {_members.Length}), in member ticks {string.Join(", ", _byMemoryInMode.Select((count, mode) => $"{(GroupTargetMode)mode} {count}"))}";
+            return $"members following by memory alone {_byMemory.Average():F2} a tick (most {_byMemory.Max()} of {_members.Length}), in member ticks {string.Join(", ", _byMemoryInMode.Select((count, mode) => $"{(GroupTargetMode)mode} {count} ({_leadersByMemoryInMode[mode]} the leader's, most of one group at once {_mostOfOneGroupInMode[mode]} of {MembersPerGroup}, a whole group in {_wholeGroupsInMode[mode]} group ticks)"))}";
         }
 
         /// <summary>
