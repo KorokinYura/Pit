@@ -9,8 +9,7 @@ namespace Pit.Tests.Support
     /// <summary>
     /// From how far an enemy of a location can be shot with a content's skills and classes: the farthest shot at enemies of any level,
     /// with all the ShotRange a class can learn, between the centers of the widest shooter and the widest enemy that lives there.
-    /// Left out: a burst (<see cref="SkillBlob.ExtraAreaRadius"/>, bursting_shot), which hits an enemy from farther still. The share of the
-    /// chase time that ShippedWaterTests leaves over is for that one too.
+    /// Left out: a burst (<see cref="SkillBlob.ExtraAreaRadius"/>, bursting_shot), which hits an enemy from farther still.
     /// </summary>
     public sealed class LongestShot
     {

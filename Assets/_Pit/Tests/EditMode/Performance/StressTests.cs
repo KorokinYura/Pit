@@ -637,6 +637,7 @@ namespace Pit.Tests.Performance
             var ticks = run.Measure(MeasuredTicks);
 
             TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {ticks.Describe()}, spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {ticks.LivingEnemies.Min()}, average {ticks.LivingEnemies.Average():F1}; {run.DescribeShots()}");
+            TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}; {ticks.DescribeMostCells()}; {run.Memory.Describe()}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
@@ -750,6 +751,7 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] big field, long ways round the bandit camp's fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(ways.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, most cells in a tick {ticks.Searches.Max(tick => tick.ClosedCells)}, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}; {ways.Describe()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {ways.DescribeTick(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   {run.Memory.Describe()}");
             TestContext.WriteLine($"[Stress]   one wave of a taunt, {ways.DescribeWave(ticks.Ms, ticks.Searches)}");
             Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the fence");
             Assert.That(ways.WalkingTaunted, Is.GreaterThan(FewestLongWayTaunted), "taunted bandits on their way");
@@ -777,6 +779,7 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] big field, a zone provoked from across the stream ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(zone.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; {zone.Describe()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {zone.DescribeTick(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   {run.Memory.Describe()}");
             TestContext.WriteLine($"[Stress]   one wave, {zone.DescribeWave(ticks.Ms, ticks.Searches)}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
@@ -792,7 +795,41 @@ namespace Pit.Tests.Performance
 
             zone.BeginWalkingRound();
             var walking = run.Measure(ZoneRoundTheStream.RoundTicks);
-            TestContext.WriteLine($"[Stress]   a round with a shooter that walks along the shore: {walking.Describe(zone.DescribeTick(walking.SlowestFirst[0]))}; {walking.DescribeSearches(SlowestTicks)}; {zone.Describe()}");
+            TestContext.WriteLine($"[Stress]   a round with a shooter that walks along the shore: {walking.Describe(zone.DescribeTick(walking.SlowestFirst[0]))}; {walking.DescribeSearches(SlowestTicks)}; {zone.Describe()}; {run.Memory.Describe(MeasuredTicks)}");
+        }
+
+        /// <summary>
+        /// The big field with all four groups on autobattle setting out in one tick after targets across the pond and the bandit camp's
+        /// fence (<see cref="GroupsRoundObstacles"/>), in every mode; where the way leads out of their search distance they
+        /// follow by memory alone. The walkers stand. Under the same ceilings. Prints who follows by memory, the path requests by reason, those of members that keep
+        /// to a walking leader and, from a round more, measured system by system, where the time goes.
+        /// </summary>
+        [Test]
+        public void BigField_GroupsRoundObstacles_TickUnderCeiling([Values] bool areTargetsWalking)
+        {
+            using var run = new BigFieldRun(groupsRoundObstacles: true, areTargetsWalking: areTargetsWalking);
+            run.Run(WarmUpTicks);
+
+            var ticks = run.Measure(MeasuredTicks);
+
+            var groups = run.GroupsRound!;
+            TestContext.WriteLine($"[Stress] big field, four groups on autobattle after {(areTargetsWalking ? "walking" : "standing")} targets across the pond and the fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(groups.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}, failed {ticks.Searches.Sum(tick => tick.FailedPaths)}; {ticks.DescribeMostCells()}");
+            TestContext.WriteLine($"[Stress]   {groups.Describe()}; everyone {run.Memory.Describe()}");
+            TestContext.WriteLine($"[Stress]   path requests by reason, {run.Reasons.Aggregate((sum, tick) => sum.Plus(tick)).DescribeShares()}");
+            TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
+            TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {groups.DescribeTick(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   all set out: {groups.DescribeWaves(ticks.Ms, ticks.Searches)}");
+            TestContext.WriteLine($"[Stress]   {groups.DescribeKeepingToLeader(ticks.Ms, ticks.Searches)}");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            Assert.That(groups.SettingOut, Is.Not.Empty.And.All.EqualTo(groups.MemberCount), "all members search in one tick");
+            Assert.That(groups.ByMemoryInMode, Has.All.GreaterThan(MeasuredTicks / 2), "member ticks by memory alone in each mode");
+
+            var splits = new List<Dictionary<string, double>>();
+            run.Measure(GroupsRoundObstacles.RoundTicks, splits);
+            string decisions = nameof(CharacterDecisionSystem);
+            double[] decisionMs = splits.Select(split => split.Single(entry => entry.Key.Split('.').Last() == decisions).Value).ToArray();
+            TestContext.WriteLine($"[Stress]   a round more, system by system (ms per tick): {Split(Sum(splits), splits.Count)}; {decisions} {decisionMs.Average():F4}, at most {decisionMs.Max():F4}");
         }
 
         /// <summary>
@@ -3263,6 +3300,13 @@ namespace Pit.Tests.Performance
                     $"the {slowest} slowest ticks: {string.Join("; ", SlowestFirst.Take(slowest).Select(tick => $"{tick}: {Ms[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells, most in one {Searches[tick].MostClosedCells}"))}";
             }
 
+            /// <summary>The tick whose path requests closed the most cells.</summary>
+            public string DescribeMostCells()
+            {
+                int most = Enumerable.Range(0, Ms.Length).OrderByDescending(tick => Searches[tick].ClosedCells).First();
+                return $"most cells in tick {most}: {Searches[most].Searches} requests closing {Searches[most].ClosedCells} cells, {Ms[most]:F3} ms";
+            }
+
             /// <summary>The average, the p99 and the worst tick, with where that one fell and its path requests.</summary>
             public string Describe()
             {
@@ -3328,6 +3372,7 @@ namespace Pit.Tests.Performance
             private readonly int _costlySkillMana;
             private readonly LongWaysRound? _longWays;
             private readonly ZoneRoundTheStream? _roundTheStream;
+            private readonly GroupsRoundObstacles? _groupsRound;
             private readonly PathRequestReasons? _reasons;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
@@ -3351,7 +3396,12 @@ namespace Pit.Tests.Performance
             /// instead of fighting (<see cref="LongWaysRound"/>).
             /// </param>
             /// <param name="zoneRoundTheStream">The walkers provoke a rat zone from across the stream instead of walking (<see cref="ZoneRoundTheStream"/>).</param>
-            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false)
+            /// <param name="groupsRoundObstacles">
+            /// The groups go after targets across the pond and the bandit camp's fence instead of fighting in zones
+            /// (<see cref="GroupsRoundObstacles"/>), and the walkers stand; counts why paths are asked for (<see cref="Reasons"/>).
+            /// </param>
+            /// <param name="areTargetsWalking">Those targets walk to and fro.</param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false, bool zoneRoundTheStream = false, bool groupsRoundObstacles = false, bool areTargetsWalking = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -3394,6 +3444,7 @@ namespace Pit.Tests.Performance
                     _sim.Gold = 1_000_000_000L;
                     _sim.ActiveCharacterLimit = (zones.Length + 1) * GroupSize;
                     _fighters = new Entity[zones.Length * GroupSize];
+                    var groups = new Entity[zones.Length];
                     for (int g = 0; g < zones.Length; g++)
                     {
                         var members = new Entity[GroupSize];
@@ -3403,7 +3454,8 @@ namespace Pit.Tests.Performance
                             _fighters[g * GroupSize + m] = members[m];
                         }
 
-                        _sim.SendGroup(_sim.CreateGroup(members), FieldKey);
+                        groups[g] = _sim.CreateGroup(members);
+                        _sim.SendGroup(groups[g], FieldKey);
                     }
 
                     _walkers = Enumerable.Range(0, zones.Length).Select(i => _sim.Hire($"walker{i}", "warrior")).ToArray();
@@ -3460,11 +3512,16 @@ namespace Pit.Tests.Performance
                         _roundTheStream = new ZoneRoundTheStream(_sim, _walkers);
                     }
 
+                    if (groupsRoundObstacles)
+                    {
+                        _groupsRound = new GroupsRoundObstacles(_sim, groups, _fighters, areTargetsWalking);
+                    }
+
                     _xp = new XpTotals(_sim.GetSingleton<LevelingRules>());
                     var rules = _sim.GetSingleton<MovementRules>();
                     MaxSearchNodes = rules.MaxSearchNodes;
                     RepathIntervalTicks = rules.RepathIntervalTicks;
-                    if (archers)
+                    if (archers || groupsRoundObstacles)
                     {
                         _reasons = new PathRequestReasons(_sim);
                     }
@@ -3490,6 +3547,12 @@ namespace Pit.Tests.Performance
 
             /// <summary>What went on by the stream; null unless the run was made for it.</summary>
             public ZoneRoundTheStream? RoundTheStream => _roundTheStream;
+
+            /// <summary>What the groups did that go round something; null unless the run was made for it.</summary>
+            public GroupsRoundObstacles? GroupsRound => _groupsRound;
+
+            /// <summary>The units that followed their target by memory alone, in each measured tick.</summary>
+            public MemoryFollowers Memory { get; } = new MemoryFollowers();
 
             public double SpawnTickMs { get; }
 
@@ -3525,7 +3588,7 @@ namespace Pit.Tests.Performance
             /// <summary>The projectiles in the air after each measured tick.</summary>
             public List<int> Flying { get; } = new List<int>();
 
-            /// <summary>Why the units asked for their paths, in each measured tick; only in the archers' field.</summary>
+            /// <summary>Why the units asked for their paths, in each measured tick; only for the archers and the groups that go round something.</summary>
             public List<PathRequestReasons.Requests> Reasons { get; } = new List<PathRequestReasons.Requests>();
 
             public int FighterCount => _fighters.Length;
@@ -3567,6 +3630,7 @@ namespace Pit.Tests.Performance
                     _reasons?.Count(_sim);
                     _longWays?.Look(isCounted: false);
                     _roundTheStream?.Look(isCounted: false);
+                    LookAtMemory(isCounted: false);
                 }
             }
 
@@ -3621,6 +3685,7 @@ namespace Pit.Tests.Performance
                     CountStances();
                     _longWays?.Look(isCounted: true);
                     _roundTheStream?.Look(isCounted: true);
+                    LookAtMemory(isCounted: true);
                     if (split != null)
                     {
                         splits!.Add(split);
@@ -3821,6 +3886,12 @@ namespace Pit.Tests.Performance
                 }
             }
 
+            private void LookAtMemory(bool isCounted)
+            {
+                Memory.Look(_sim, isCounted);
+                _groupsRound?.Look(Memory, isCounted);
+            }
+
             private void Step()
             {
                 if (_longWays != null)
@@ -3832,6 +3903,12 @@ namespace Pit.Tests.Performance
                 if (_roundTheStream != null)
                 {
                     _roundTheStream.Step();
+                    return;
+                }
+
+                if (_groupsRound != null)
+                {
+                    _groupsRound.Step();
                     return;
                 }
 
