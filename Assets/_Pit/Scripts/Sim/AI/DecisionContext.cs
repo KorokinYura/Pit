@@ -34,6 +34,7 @@ namespace Pit.Sim.AI
         /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search a target is dropped (AutobattleTargets, RaiseTargets).</summary>
         public float RetargetDistance;
         public float LootSafeRadius;
+        /// <summary>The group the player watches: only its refused hand uses are told (RefuseUse), what anyone does never depends on it.</summary>
         public Entity ObservedGroup;
         public BlobAssetReference<ContentBlob> Content;
         public UnitSensor Sensor;
@@ -110,10 +111,10 @@ namespace Pit.Sim.AI
             return Leaders.IsLeader(character, GroupMembers[character].Group);
         }
 
-        /// <summary>Manually controlled and in the observed group: it follows its ManualOrder instead of autobattle.</summary>
+        /// <summary>Manually controlled, whether its group is observed or not: it follows its ManualOrder instead of autobattle.</summary>
         public bool IsFollowingOrders(Entity character)
         {
-            return ObservedGroup != Entity.Null && GroupMembers[character].Group == ObservedGroup && Controls[character].Mode == ControlMode.Manual;
+            return Controls[character].Mode == ControlMode.Manual;
         }
 
         /// <summary>The members a Group or Ally skill reaches, from this context's lookups.</summary>
@@ -276,9 +277,15 @@ namespace Pit.Sim.AI
             Stands.Forget(character);
         }
 
+        /// <summary>Ends the waiting hand use; the player is told why only while the character's group is the observed one.</summary>
         public void RefuseUse(Entity character, in FixedString128Bytes reason)
         {
             ClearUse(character);
+            if (GroupMembers[character].Group != ObservedGroup)
+            {
+                return;
+            }
+
             if (!Refusals.IsCreated)
             {
                 Refusals = new EntityCommandBuffer(Allocator.Temp);

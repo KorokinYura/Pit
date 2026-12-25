@@ -816,15 +816,48 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.None));
         }
 
+        /// <summary>Manual control doesn't turn into autobattle while the player looks elsewhere (Yura, 2026-12-25).</summary>
         [Test]
-        public void Manual_NotObserved_BehavesAsAuto()
+        public void Manual_NotObserved_BehavesAsObserved()
         {
             ulong auto = RunInField(ControlMode.Auto, observe: false);
             ulong manualElsewhere = RunInField(ControlMode.Manual, observe: false);
             ulong manualObserved = RunInField(ControlMode.Manual, observe: true);
 
-            Assert.That(manualElsewhere, Is.EqualTo(auto));
-            Assert.That(manualObserved, Is.Not.EqualTo(auto), "an observed manual hero without orders stands still");
+            Assert.That(manualElsewhere, Is.EqualTo(manualObserved));
+            Assert.That(manualElsewhere, Is.Not.EqualTo(auto), "a manual hero without orders stands still");
+        }
+
+        /// <summary>The view goes to the hub or to another group and comes back: the hero walks on to where it was sent.</summary>
+        [Test]
+        public void MoveOrder_ViewGoesAwayAndComesBack_WalksOn([Values] bool toOtherGroup)
+        {
+            using var sim = new SimTestWorld();
+            var hero = Solo(sim, "arena");
+            TakeControl(sim, hero);
+            var elsewhere = Entity.Null;
+            if (toOtherGroup)
+            {
+                elsewhere = sim.CreateGroup(sim.Hire("other", "warrior"));
+                sim.SendGroup(elsewhere, "cellar");
+            }
+
+            var place = new float2(8.5f, 8.5f);
+            sim.OrderManualMove(hero, place);
+            sim.Tick(3);
+
+            foreach (var watched in new[] { elsewhere, sim.EntityManager.GetComponentData<GroupMember>(hero).Group })
+            {
+                var before = sim.LocalPosition(hero);
+                sim.Observe(watched);
+                sim.Tick(3);
+                Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+                Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(math.distance(before, place) - 0.5f), "it walks on");
+            }
+
+            sim.Tick(60);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.15f));
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
         }
 
         [Test]
@@ -1274,7 +1307,8 @@ namespace Pit.Tests.AI
             sim.Observe(observe ? group : Entity.Null);
             sim.SendGroup(group, "field");
             sim.Tick(500);
-            // The hash includes the control mode; what is compared is the outcome.
+            // The hash includes the watched group and the control mode; what is compared is the outcome.
+            sim.Observe(Entity.Null);
             sim.EntityManager.SetComponentData(hero, new Control { Mode = ControlMode.Auto });
             return new SimStateHasher().Hash(sim);
         }

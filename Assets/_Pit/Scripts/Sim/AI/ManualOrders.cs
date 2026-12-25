@@ -11,8 +11,8 @@ using Unity.Mathematics;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// A manually controlled character of the observed group follows its ManualOrder, after a skill-bar slot used by hand
-    /// that waits in it (TryHandUse), for which it walks up to the one or the point the player named (TryWalkToUse).
+    /// A manually controlled character follows its ManualOrder, after a skill-bar slot used by hand that waits in it
+    /// (TryHandUse), for which it walks up to the one or the point the player named (TryWalkToUse).
     /// Orders ignore the character's SearchRadius.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point; a use ends when no path leads to its target.
@@ -47,7 +47,7 @@ namespace Pit.Sim.AI
             var group = context.GroupMembers[character].Group;
             if (isAttacking && context.Leaders.IsLeader(character, group))
             {
-                // A watched manual leader's attack order is its group's focus target, also while it walks to use a slot and in the tick it does.
+                // A manual leader's attack order is its group's focus target, also while it walks to use a slot and in the tick it does.
                 context.Leaders.SetLeaderTarget(group, order.Target);
             }
 

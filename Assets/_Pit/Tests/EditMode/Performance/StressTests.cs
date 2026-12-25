@@ -3375,7 +3375,7 @@ namespace Pit.Tests.Performance
         /// (the spawn tick, timed). The shipped warrior is made sturdy (only its MaxHp), so nobody dies during a measurement.
         /// Four groups of four warriors fight in four zones (the first rat zone, the first and last wolf zones and the first
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
-        /// the watched group in manual control (only the watched group keeps manual orders), one starting in each of those
+        /// the watched group in manual control (only the watched group takes orders), one starting in each of those
         /// zones; every <see cref="OrderIntervalTicks"/> ticks each is ordered to the one of four cells by the field's
         /// corners that is farthest from it, so its paths are nearly as long as the field allows; one such order searches
         /// once, or once a leg. The cells are fixed, so a repainted border doesn't send the walkers another way.
