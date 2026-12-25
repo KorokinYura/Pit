@@ -18,14 +18,14 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// Four groups on autobattle on the shipped field that all set out in one tick after a target they see across something: two over
-    /// the pond by its west border, two through the bandit camp's east fence, each on a way of 40 to 75 tiles that leads out of their
+    /// the pond by its west border, two through the walled bandit camp's east side, each on a way of 40 to 75 tiles that leads out of their
     /// search distance, so that the memory (ChaseMemory) holds the target. In every mode whole groups follow by memory alone in some
     /// ticks, in spread often; in defend and focus it is mostly the leader, and the others mostly walk to it or after its target. Every round everyone is put back and forgets everything; the
     /// groups take the three modes in turn, another one each round. The targets do nothing but stand, or walk to and fro on their side.
     /// </summary>
     public sealed class GroupsRoundObstacles
     {
-        /// <summary>Most of the way round the fence, all of that round the pond.</summary>
+        /// <summary>Most of the way round the camp, all of that round the pond.</summary>
         public const int RoundTicks = 200;
         // The ticks of a round in which something is done, before the simulation's.
         private const int HideTick = 0;

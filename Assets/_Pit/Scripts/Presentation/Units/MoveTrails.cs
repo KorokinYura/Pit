@@ -21,7 +21,7 @@ namespace Pit.Presentation.Units
     /// run or a push counts, its last one too, and none before it. A view is drawn a tick behind: the dust is left as the step
     /// starts, at the drawn feet, and the streaks, which reach back over the step, a tick later, as the drawn runner has made
     /// it. A move order takes the runner over before the tick's step, which then has none. A step too short to walk
-    /// (<see cref="PresentationConfig.MoveThreshold"/>), as of a unit held by a wall or deep water, leaves none; nor does one in the
+    /// (<see cref="PresentationConfig.MoveThreshold"/>), as of a unit held by a wall or something low, leaves none; nor does one in the
     /// shallows, which splash instead (<see cref="WaterSteps"/>).
     /// Reads the world only on a new tick, and only the units that charge or are pushed.
     /// </summary>

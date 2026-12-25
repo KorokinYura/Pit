@@ -277,8 +277,9 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// A tile that blocks is low, so that shots fly over it, just when nothing of its sprite stands higher than an arrow flies: the
-        /// top of the picture over the far corner of the cell. A new tile can't be forgotten, nor one redrawn taller. A hall's walls are
-        /// whole walls, the near ones cut low in the picture alone so that they hide nobody.
+        /// top of the picture over the far corner of the cell. A new tile can't be forgotten, nor one redrawn taller. Tall by
+        /// decision, whatever they measure: a boulder, which reaches a person's chest, and a hall's walls, the near ones cut low in the
+        /// picture alone so that they hide nobody.
         /// </summary>
         [Test]
         public void WallTiles_LowJustWhenAnArrowFliesOver()
@@ -296,8 +297,8 @@ namespace Pit.Tests.Content
                 }
 
                 float height = TopOf(tile.sprite) - farCorner;
-                bool isHallWall = tile.name.StartsWith("hall_wall_");
-                Assert.That(tile.IsLow, Is.EqualTo(height <= arrow && !isHallWall), $"{tile.name} stands {height:F3} high, an arrow flies at {arrow}");
+                bool isTallByDecision = tile.name.StartsWith("hall_wall_") || tile.name == "boulder_tile";
+                Assert.That(tile.IsLow, Is.EqualTo(height <= arrow && !isTallByDecision), $"{tile.name} stands {height:F3} high, an arrow flies at {arrow}");
                 if (tile.IsLow)
                 {
                     low.Add(tile.name);

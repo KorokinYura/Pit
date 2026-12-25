@@ -17,7 +17,7 @@ using Unity.Transforms;
 namespace Pit.Tests.Performance
 {
     /// <summary>
-    /// The bandit camp's east fence on the shipped field, between those who want to get at each other: taunters outside (on
+    /// The east side of the shipped field's bandit camp, walled (<see cref="WalledCamp"/>), between those who want to get at each other: taunters outside (on
     /// manual control), whose taunt reaches over it to the bandits inside, so that their way leads around through a gate; and a
     /// group with one member dead inside and the others outside, who all can raise it and walk there. Every round puts the
     /// bandits and the raisers back on their places, so that the ways stay long.

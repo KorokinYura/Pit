@@ -97,6 +97,29 @@ namespace Pit.Sim.Navigation
             return nearest < float.MaxValue;
         }
 
+        /// <summary>
+        /// Of the cells beside the place's cell that a path leads to from <paramref name="from"/>, on that cell's side of it, the one whose
+        /// center is the nearest to the place; of equally near ones the first, row-major. False when there is none.
+        /// </summary>
+        public bool TryFindConnectedCellBeside(int2 from, float2 place, out int2 cell)
+        {
+            cell = default;
+            var middle = ToCell(place);
+            float nearest = float.MaxValue;
+            for (int i = 0; i < 9; i++)
+            {
+                var step = new int2(i % 3 - 1, i / 3 - 1);
+                float distance = math.distance(ToWorld(middle + step), place);
+                if (math.any(step != 0) && math.dot(step, from - middle) >= 0 && distance < nearest && AreConnected(from, middle + step))
+                {
+                    nearest = distance;
+                    cell = middle + step;
+                }
+            }
+
+            return nearest < float.MaxValue;
+        }
+
         public readonly int2 ToCell(float2 worldPosition)
         {
             return (int2)math.floor(worldPosition - _origin);
