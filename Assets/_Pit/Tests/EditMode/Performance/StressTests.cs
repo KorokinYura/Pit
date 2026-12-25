@@ -1290,7 +1290,8 @@ namespace Pit.Tests.Performance
 
             Assert.That(run.FewestOnScreen, Is.GreaterThan(10), "spread over the field: a few on the screen");
             Assert.That(run.MostOnScreen, Is.LessThan(125), "most of them off it");
-            AssertPropFade(run, faded: 200, writes: 6500);
+            // By the units on the screen: how many of the spread places it shows changes with every wall painted or taken away.
+            AssertPropFade(run, faded: 7 * run.FewestOnScreen, writes: 6500);
         }
 
         /// <summary>
