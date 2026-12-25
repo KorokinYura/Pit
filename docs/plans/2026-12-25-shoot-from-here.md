@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** Tasks 1 to 3 done; the review of the whole and the full runs are left. Branch `shoot-from-here`.
+**Status:** **done** (2026-12-25, PR #104). Branch `shoot-from-here`.
 
 **Goal:** a unit whose way to its target leads round something goes to the nearest place from which its skill reaches that target, and round only when there is no such place.
 
