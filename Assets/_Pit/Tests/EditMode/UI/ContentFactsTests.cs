@@ -475,6 +475,13 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", Aimed, "Cooldown 3 s");
         }
 
+        /// <summary>An effect that does nothing a line could say has no "Duration" line either.</summary>
+        [Test]
+        public void Skill_EffectWithNothingToSay_NoDuration()
+        {
+            AssertLines(_facts.Skill(Id("hum")), "Cooldown 1 s");
+        }
+
         /// <summary>
         /// While the character's mana is short, the level's own cost line is in UiConfig.WarningColor, as an unmet
         /// requirement's; the rest of the text and a skill that costs nothing stay as they are.
@@ -524,6 +531,7 @@ namespace Pit.Tests.UI
 
             // An item's text and an effect's have colors of their own.
             Assert.That(_facts.Use(Id("heal_potion")), Is.Not.Empty.And.Not.Contain("<color"));
+            Assert.That(_facts.Use(Id("rage_potion")), Does.Contain("Duration 20 s").And.Not.Contain("<color"));
             Assert.That(_facts.Use(Id(ReviveContent.Scroll)), Is.Not.Empty.And.Not.Contain("<color"));
             Assert.That(_facts.Effect(Id("poison")), Is.Not.Empty.And.Not.Contain("<color"));
         }
@@ -1034,6 +1042,8 @@ namespace Pit.Tests.UI
                 Effect = "wound",
                 Raises = { new SkillLevelDefinition { Level = 2, CooldownTicks = 10, EffectPowerPercent = 110 } },
             });
+            content.Skills.Add(new SkillDefinition { Key = "hum", Target = SkillTarget.Self, CooldownTicks = 10, Effect = "hum_fx" });
+            content.Effects.Add(new EffectDefinition { Key = "hum_fx", DurationTicks = 50 });
             content.Skills.Add(new SkillDefinition { Key = "blow_horn", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "battle_cry_fx" });
             content.Effects.Add(new EffectDefinition { Key = "venom", IsDebuff = true, DurationTicks = 60, HitMagicAttackPercent = 50, HitIntervalTicks = 30 });
             content.Effects.Add(new EffectDefinition { Key = "acid", IsDebuff = true, DurationTicks = 30, HitAttackPercent = 30, HitMagicAttackPercent = 20, HitIntervalTicks = 10 });

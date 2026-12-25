@@ -208,6 +208,7 @@ namespace Pit.Tests.UI
 
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
             AssertLineColor("Physical attack +30%", config.ItemStatColor);
+            AssertLineColor("Duration 20 s", config.ItemStatColor);
             AssertLineColor("Cooldown 3 s", config.ItemStatColor);
             AssertLineColor("Consumable", config.ItemKindColor);
             _slot.CanLock = false;
