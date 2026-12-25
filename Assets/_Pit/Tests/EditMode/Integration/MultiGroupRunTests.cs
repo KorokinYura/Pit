@@ -46,12 +46,12 @@ namespace Pit.Tests.Integration
         }
 
         [Test]
-        public void UnobservedManual_BehavesAsAuto_WhileAnotherGroupIsObserved()
+        public void ObservedGroup_DoesNotChangeOutcome_WhenOneIsManual()
         {
-            ulong auto = RunWithOtherGroupObserved(ControlMode.Auto);
-            ulong manual = RunWithOtherGroupObserved(ControlMode.Manual);
+            ulong observed = RunWithManual(observesManual: true);
+            ulong unobserved = RunWithManual(observesManual: false);
 
-            Assert.That(manual, Is.EqualTo(auto));
+            Assert.That(unobserved, Is.EqualTo(observed));
         }
 
         /// <summary>
@@ -215,23 +215,24 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>
-        /// An observed warrior in the field and, in the cellar, two warriors whose first one has the given control mode;
-        /// the state hash after 2000 ticks.
+        /// A warrior on autobattle in the field and, in the cellar, two warriors whose first one is on manual control without
+        /// an order, with one of the two groups observed; the state hash after 2000 ticks, in the hub view.
         /// </summary>
-        private ulong RunWithOtherGroupObserved(ControlMode mode)
+        private ulong RunWithManual(bool observesManual)
         {
             using var sim = new SimTestWorld();
-            var observed = sim.Hire("observed", "warrior");
+            var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             var c = sim.Hire("c", "warrior");
-            sim.EntityManager.SetComponentData(b, new Control { Mode = mode });
-            var observedGroup = sim.CreateGroup(observed);
-            sim.SendGroup(observedGroup, "field");
-            sim.SendGroup(sim.CreateGroup(b, c), "cellar");
-            sim.Observe(observedGroup);
+            sim.EntityManager.SetComponentData(b, new Control { Mode = ControlMode.Manual });
+            var autoGroup = sim.CreateGroup(a);
+            var manualGroup = sim.CreateGroup(b, c);
+            sim.SendGroup(autoGroup, "field");
+            sim.SendGroup(manualGroup, "cellar");
+            sim.Observe(observesManual ? manualGroup : autoGroup);
             sim.Tick(2000);
-            // The hash includes the control mode; what is compared is the outcome.
-            sim.EntityManager.SetComponentData(b, new Control { Mode = ControlMode.Auto });
+            // The hash includes the watched group; what is compared is the outcome.
+            sim.Observe(Entity.Null);
             return new SimStateHasher().Hash(sim);
         }
 

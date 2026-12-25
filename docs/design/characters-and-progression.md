@@ -81,7 +81,7 @@ Decided for the content plans (Plans 06 to 09, see `docs/plans/roadmap.md`). Bui
 ## Control modes
 
 - Each character switches between manual control and autobattle with a UI button. **[Yura]**
-- Manual control works only for the watched group. A manually controlled character that the camera does not watch behaves as on autobattle. **[builder]**
+- **Manual control stays manual [Yura, 2026-12-25; replaces "a manually controlled character that the camera does not watch behaves as on autobattle"].** A manually controlled character does the same whether the player watches it, another group or the village: it goes on with its order, and without one it stands. **[builder]** Orders are given only to the watched group. Standing, it hits only an enemy its basic attack covers from there, as when watched. A use by hand that waits, or that it walks for, goes on too; when it ends unused while its group is not watched, no reason is shown. So a group left alone under manual control doesn't look for enemies, heal itself, drink potions or pick up loot; for that it is switched to autobattle. Orders are not saved and end with a death or a Recall: after a load, a Send or a Rejoin such a character stands at the entry until the player orders it on (after a Rejoin it doesn't walk back to its group by itself).
 - Under manual control the player walks a character to a point and orders attacks; see interface for the controls and combat for autobattle.
 - A character on autobattle takes no orders from the player; it has to be switched to manual control first. **[Yura, 2026-12-04]**
 - A save whose control mode for a character is unknown loads that character on autobattle, with a warning. **[builder]**

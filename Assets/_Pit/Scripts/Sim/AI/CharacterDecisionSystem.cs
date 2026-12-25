@@ -25,10 +25,10 @@ namespace Pit.Sim.AI
     /// first, then the other characters, each by PersistentId, so a group shares its leader's pick and its spread claims
     /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
     /// claimed for their spread groups (ManualOrders.ReserveManualTarget).
-    /// A manually controlled character of the observed group follows its orders (ManualOrders); every other character runs
-    /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
-    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
-    /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something
+    /// A manually controlled character follows its orders (ManualOrders), whether the player watches its group or not; every
+    /// other character runs autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while
+    /// no enemy is near, the walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground
+    /// loot, then a reachable enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something
     /// after (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its
     /// way back to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
     /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
@@ -290,14 +290,6 @@ namespace Pit.Sim.AI
                 context.Memory.Forget(character);
                 _manualOrders.FollowManualOrder(character, map, ref basicAttack, ref context);
                 return;
-            }
-
-            // Orders and waiting hand uses belong to the observed manual character; one left from before must not resume later.
-            var leftOrder = context.ManualOrders[character];
-            if (leftOrder.Kind != ManualOrderKind.None || leftOrder.HasUse)
-            {
-                context.ManualOrders[character] = new ManualOrder();
-                context.Stands.Forget(character);
             }
 
             var group = context.GroupMembers[character].Group;
