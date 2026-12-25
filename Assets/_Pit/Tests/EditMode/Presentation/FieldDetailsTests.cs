@@ -98,6 +98,21 @@ namespace Pit.Tests.Presentation
             Assert.That(_details.IsShown, Is.False);
         }
 
+        /// <summary>Alt+Esc brings the game back with Alt still down, which the input system then reads as a press.</summary>
+        [Test]
+        public void FocusBack_AltStillDown_ShowsUntilReleased()
+        {
+            _screen.IsFocused = false;
+            NextFrame();
+            _screen.IsFocused = true;
+            NextFrame();
+
+            Press(Key.LeftAlt);
+            Assert.That(_details.IsShown, Is.True);
+            Release();
+            Assert.That(_details.IsShown, Is.False);
+        }
+
         [Test]
         public void WhileTyping_Ignored()
         {
@@ -105,8 +120,13 @@ namespace Pit.Tests.Presentation
             try
             {
                 var field = CreateField(parent.transform);
+                Press(Key.LeftAlt);
+                Assert.That(_details.IsShown, Is.True, "precondition: held");
                 _input.Focus(field);
                 Assert.That(_controls.IsTyping, Is.True, "precondition: the field has the keyboard");
+                NextFrame();
+                Assert.That(_details.IsShown, Is.False, "typing ends the hold");
+                Release();
 
                 Press(Key.LeftAlt);
                 Assert.That(_details.IsShown, Is.False);

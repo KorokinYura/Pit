@@ -36,7 +36,8 @@ namespace Pit.Presentation.Input
                 return;
             }
 
-            // Only a new press starts a hold, so none is left over after a loss of the keyboard.
+            // Only a press starts a hold, so none is left over when the release was never seen. An Alt still down when the
+            // window gets the keyboard back reads as a press.
             var key = _controls.Actions.World.Details;
             bool isTaken = isLost || _controls.IsTyping || _controls.IsModal;
             IsShown = !isTaken && key.IsPressed() && (IsShown || _controls.IsPressed(key));

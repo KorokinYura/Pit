@@ -546,10 +546,13 @@ namespace Pit.Tests.PlayMode
             AssertOpenWindows(0);
             Assert.That(LootNames(), Is.Zero, "no names without Alt");
             Shoot("26-field-loot");
+            int bars = HealthBars();
+            Assert.That(bars, Is.GreaterThan(0).And.LessThan(_game.Container.Resolve<UnitViews>().Visible.Count), "a bar over the wounded alone");
 
             var details = _game.Container.Resolve<FieldDetails>();
             yield return HoldAlt();
             Assert.That(LootNames(), Is.GreaterThanOrEqualTo(labelled), "a name over every item dropped");
+            Assert.That(HealthBars(), Is.EqualTo(bars), "no more bars with Alt");
             Shoot("27-field-details");
 
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
@@ -4376,6 +4379,13 @@ namespace Pit.Tests.PlayMode
             var middle = (Vector2)scene.ViewRoot.InverseTransformPoint(scene.Camera.transform.position);
             units.Sort((a, b) => (a.Feet - middle).sqrMagnitude.CompareTo((b.Feet - middle).sqrMagnitude));
             return units;
+        }
+
+        /// <summary>How many of the drawn units show a health bar.</summary>
+        private int HealthBars()
+        {
+            var units = _game.Container.Resolve<UnitViews>();
+            return units.Visible.Count(unit => units.TryGetView(unit.Entity, out var view) && view.IsHealthBarShown);
         }
 
         /// <summary>The units on the screen are whole but the two nearest to its middle: a bar half empty and one nearly.</summary>
