@@ -5,8 +5,9 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// Test content with bows (Plan 06 M5): bow_shot, an arrow of 250% physical that reaches 6 tiles, leaves 4 ticks into
-    /// the swing, flies 1.2 tiles a tick and cools down 30 ticks; short_bow (physical, +3 attack) and rune_bow (magic,
-    /// +4 attack and +8 magic attack), both two-handed with that shot.
+    /// the swing, flies 1.2 tiles a tick (slower than the shipped arrows, so the crowds keep more in the air) and cools
+    /// down 30 ticks; short_bow (physical, +3 attack) and rune_bow (magic, +4 attack and +8 magic attack), both two-handed
+    /// with that shot.
     /// </summary>
     public sealed class BowContent
     {
