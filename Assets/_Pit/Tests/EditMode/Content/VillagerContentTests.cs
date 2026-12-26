@@ -135,6 +135,21 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { whole }), Throws.ArgumentException.With.Message.Contains("no appearance asset"));
         }
 
+        /// <summary>A villager holds nothing: an appearance whose bodies have no clips for that is refused, naming villager, set, asset and body.</summary>
+        [Test]
+        public void VillagersBody_WithoutOneHanded_Refused()
+        {
+            var appearance = Object.Instantiate(_appearance);
+            _created.Add(appearance);
+            appearance.name = "bare";
+            appearance.MaleBody.Sets.RemoveAll(entry => entry.Set == WeaponSet.OneHanded);
+            var hub = Location("hub", isHub: true);
+            hub.Villagers.Add(Copy(new ShippedHub().Asset().Villagers[0]));
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { hub, appearance }),
+                Throws.ArgumentException.With.Message.Contains("'broken'").And.Message.Contains("OneHanded").And.Message.Contains("'bare'").And.Message.Contains("Male body"));
+        }
+
         /// <summary>A villager only stands and walks, so its pieces need no other clip.</summary>
         [Test]
         public void VillagersPiece_NeedsOnlyIdleAndWalk()

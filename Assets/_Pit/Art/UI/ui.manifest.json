@@ -4993,12 +4993,12 @@
       "note": "in the doll panel, between the two columns, above the bottom row"
     },
     "portrait": {
-      "x": 57,
-      "y": 36,
+      "x": 49,
+      "y": 28,
       "w": 82,
       "h": 116,
       "scale": 1,
-      "note": "in the doll panel: the unit frame's top left (82x116, one sheet pixel per art pixel, pivot at the feet: the frame's bottom edge, y 152), so the feet stand on portrait_back's floor band; facing right, idle"
+      "note": "in the doll panel: the unit frame's top left (82x116, 128 to a world unit, pivot at the feet: the frame's bottom edge, y 144), so the feet stand on portrait_back's floor band; facing right, idle"
     },
     "bag": {
       "columns": 5,
@@ -6764,12 +6764,12 @@
       "scale": 2,
       "frame": {
         "x": 4,
-        "y": 7,
+        "y": -5,
         "w": 164,
         "h": 232
       },
-      "feetY": 239,
-      "note": "the 82x116 unit frame at scale 2, its bottom edge (the feet) at feetY, 6 px into the floor (y 233); the helmet slot left empty; never dimmed",
+      "feetY": 227,
+      "note": "the 82x116 unit frame at scale 2, its bottom edge (the point between the feet) at feetY, the nearer sole 6 px into the floor (y 233); the helmet slot left empty; never dimmed",
       "plate": {
         "x": 8,
         "y": 243,

@@ -304,9 +304,9 @@ def tavern_block():
                           "and Apply off",
         },
         "portrait": {"x": mid["x"], "y": mid["y"], "w": mid["w"], "h": mid["h"], "sprite": "tavern_backdrop",
-                     "outline": True, "scale": 2, "frame": {"x": 4, "y": 7, "w": 164, "h": 232}, "feetY": 239,
-                     "note": "the 82x116 unit frame at scale 2, its bottom edge (the feet) at feetY, 6 px into the "
-                             "floor (y 233); the helmet slot left empty; never dimmed",
+                     "outline": True, "scale": 2, "frame": {"x": 4, "y": -5, "w": 164, "h": 232}, "feetY": 227,
+                     "note": "the 82x116 unit frame at scale 2, its bottom edge (the point between the feet) at "
+                             "feetY, the nearer sole 6 px into the floor (y 233); the helmet slot left empty; never dimmed",
                      "plate": {"x": 8, "y": mid["h"] - 20, "w": mid["w"] - 16, "h": 16, "sprite": "row",
                                "align": "center", "color": "title", "note": "the character's name, cut with an ellipsis"}},
         "editor": {

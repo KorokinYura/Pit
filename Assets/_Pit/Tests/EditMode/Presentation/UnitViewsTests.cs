@@ -263,6 +263,20 @@ namespace Pit.Tests.Presentation
             Assert.That(Vector2.Distance(frame.bounds.max - fill.bounds.max, new Vector2(pixel, pixel)), Is.LessThan(1e-4f));
         }
 
+        /// <summary>The bar of a look that says its frame hangs over it, however its sprites are cut.</summary>
+        [Test]
+        public void HealthBar_OverTheLooksFrame()
+        {
+            var look = _rig.ShippedBodyOf(_sim, _hero);
+            Assert.That(look.Frame.yMax, Is.Not.EqualTo(look.Idle.Frames[0].bounds.max.y).Within(0.01f), "precondition: it is not the sprite's top");
+            Wound(_hero);
+
+            DrawAtAlpha(1f);
+
+            var bar = ViewOf(_hero).transform.Find("HealthBar/Frame").GetComponent<SpriteRenderer>();
+            Assert.That(bar.bounds.min.y - ViewOf(_hero).transform.position.y, Is.EqualTo(look.Frame.yMax + _rig.Config.HealthBarOffset).Within(1e-4f));
+        }
+
         [Test]
         public void FullHealth_NoBar_WoundedHasOne()
         {

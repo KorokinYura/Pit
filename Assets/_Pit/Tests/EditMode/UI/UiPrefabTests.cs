@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
@@ -277,6 +278,19 @@ namespace Pit.Tests.UI
             var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Inventory).Prefab;
 
             Assert.That(prefab.GetComponent<InventoryView>(), Is.Not.Null);
+        }
+
+        /// <summary>The drawing stands where the manifest says, whole on its background's floor.</summary>
+        [Test]
+        public void InventoryWindow_DrawingOnTheFloor()
+        {
+            var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Inventory).Prefab.GetComponent<InventoryView>();
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["inventory"]!;
+            var back = Block(manifest["portraitBack"]!);
+            var drawing = Place((RectTransform)view.Portrait.transform);
+
+            Assert.That(drawing, Is.EqualTo(Block(manifest["portrait"]!)));
+            Assert.That(drawing.yMax + DeepestSole(), Is.LessThanOrEqualTo(back.yMax), "the nearer foot too");
         }
 
         [Test]
@@ -1176,6 +1190,8 @@ namespace Pit.Tests.UI
                 ["Plate"] = Block(portrait["plate"]!),
             });
             Assert.That((float)frame["y"]! + (float)frame["h"]!, Is.EqualTo((float)portrait["feetY"]!), "precondition: the frame's bottom is the feet");
+            Assert.That((float)portrait["feetY"]! + (scale * DeepestSole()), Is.LessThanOrEqualTo((float)portrait["plate"]!["y"]!), "whole above the name");
+            Assert.That(prefab.transform.Find("Content/Portrait").GetComponent<RectMask2D>(), Is.Not.Null, "a long weapon is cut at the backdrop's edge");
 
             // The list: the viewport holds the rows from the first row's corner, every pitch, rows of them.
             var list = classes["list"]!;
@@ -1798,6 +1814,14 @@ namespace Pit.Tests.UI
         private Rect Place(RectTransform part)
         {
             return new Rect(part.anchoredPosition.x, -part.anchoredPosition.y, part.rect.width, part.rect.height);
+        }
+
+        /// <summary>How far under the feet's point a standing body reaches, in a portrait's own canvas units.</summary>
+        private float DeepestSole()
+        {
+            const float unitsPerWorldUnit = 128f;
+            var appearance = new ShippedContent().LoadCatalog().Assets.OfType<AppearanceAsset>().Single();
+            return appearance.MaleBody.Sets.Concat(appearance.FemaleBody.Sets).SelectMany(entry => entry.Look.Idle.Frames).Max(sprite => -sprite.bounds.min.y * unitsPerWorldUnit);
         }
 
         private Rect Block(JToken block)

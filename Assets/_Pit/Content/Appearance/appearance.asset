@@ -130,9 +130,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -253,9 +253,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -383,9 +383,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -456,9 +456,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -580,9 +580,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -703,9 +703,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -833,9 +833,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -906,9 +906,9 @@ MonoBehaviour:
         Frame:
           serializedVersion: 2
           x: -0.3203125
-          y: 0
+          y: -0.078125
           width: 0.640625
-          height: 0.90625
+          height: 0.921875
         Tint: {r: 1, g: 1, b: 1, a: 1}
         ShadowWidth: 0.46875
         Trail: 0
@@ -6326,16 +6326,16 @@ MonoBehaviour:
   SkinTones:
   - Key: skin_light
     DisplayName: Light
-    Color: {r: 0.9411765, g: 0.76862746, b: 0.6431373, a: 1}
+    Color: {r: 0.9098039, g: 0.78431374, b: 0.6666667, a: 1}
   - Key: skin_fair
     DisplayName: Fair
-    Color: {r: 0.8862745, g: 0.6745098, b: 0.5254902, a: 1}
+    Color: {r: 0.8392157, g: 0.7058824, b: 0.5568628, a: 1}
   - Key: skin_tan
     DisplayName: Tan
-    Color: {r: 0.76862746, g: 0.54901963, b: 0.39215687, a: 1}
+    Color: {r: 0.7372549, g: 0.5568628, b: 0.40784314, a: 1}
   - Key: skin_dark
     DisplayName: Dark
-    Color: {r: 0.54901963, g: 0.3764706, b: 0.27450982, a: 1}
+    Color: {r: 0.6117647, g: 0.44705883, b: 0.3372549, a: 1}
   FemaleChancePermille: 500
   BeardChancePermille: 500
   MaleNames:

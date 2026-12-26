@@ -268,13 +268,13 @@ INVENTORY = {'w': 424,
                   'from y 4 every 38; the bottom row at y 156, columns from x 4 every 38'},
  'portraitBack': {'x': 42, 'y': 4, 'w': 112, 'h': 150, 'sprite': 'portrait_back',
                   'note': 'in the doll panel, between the two columns, above the bottom row'},
- 'portrait': {'x': 57,
-              'y': 36,
+ 'portrait': {'x': 49,
+              'y': 28,
               'w': 82,
               'h': 116,
               'scale': 1,
-              'note': "in the doll panel: the unit frame's top left (82x116, one sheet pixel per art pixel, pivot at "
-                      "the feet: the frame's bottom edge, y 152), so the feet stand on portrait_back's floor band; "
+              'note': "in the doll panel: the unit frame's top left (82x116, 128 to a world unit, pivot at "
+                      "the feet: the frame's bottom edge, y 144), so the feet stand on portrait_back's floor band; "
                       "facing right, idle"},
  'bag': {'columns': 5,
          'x': 200,

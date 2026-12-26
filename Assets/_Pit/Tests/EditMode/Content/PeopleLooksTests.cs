@@ -182,20 +182,36 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>One frame for a person in every set: a click hits, a bar hangs and grass stands the same whatever is held. A head with any helmet is in it.</summary>
+        /// <summary>A bare body's sheet is neutral: its tint is the whole tone.</summary>
         [Test]
-        public void Frame_OneForEverySet_AboveEveryHelmet()
+        public void SkinTones_TheManifestsColors()
+        {
+            var tones = (JObject)_manifest["appearance"]!["skinTones"]!;
+            Assert.That(_appearance.SkinTones.Select(tone => tone.Key), Is.EqualTo(tones.Properties().Select(tone => tone.Name)));
+            foreach (var tone in _appearance.SkinTones)
+            {
+                Color32 color = tone.Color;
+                Assert.That(new int[] { color.r, color.g, color.b, color.a }, Is.EqualTo(tones[tone.Key]!.Select(value => (int)value).Append(255)), tone.Key);
+            }
+        }
+
+        /// <summary>
+        /// One frame for a person in every set: a click hits, a bar hangs and grass stands the same whatever is held. It goes from the
+        /// lowest sole of idle and walk, so that a click on a foot hits, to two pixels over the tallest helmet, as the bandit's does.
+        /// </summary>
+        [Test]
+        public void Frame_OneForEverySet_FromTheSolesToOverEveryHelmet()
         {
             var bodies = _appearance.MaleBody.Sets.Concat(_appearance.FemaleBody.Sets).Select(entry => entry.Look).ToList();
             var frame = bodies[0].Frame;
             Assert.That(bodies.Select(body => body.Frame), Is.All.EqualTo(frame));
-            Assert.That(frame.yMin, Is.Zero, "from the feet");
-            var helmets = _assets.OfType<ItemAsset>().Where(item => item.Equipment == EquipmentType.Helmet).Select(item => item.Look.Worn.Of(WeaponSet.OneHanded)!.Idle.Frames[0]).ToList();
+            float pixel = 1f / (float)_manifest["pixelsPerUnit"]!;
+            float lowestSole = bodies.SelectMany(body => body.Idle.Frames.Concat(body.Walk.Frames)).Min(sprite => -sprite.pivot.y / sprite.pixelsPerUnit);
+            Assert.That(frame.yMin, Is.EqualTo(lowestSole).Within(1e-4f), "from the lowest sole");
+            var helmets = _assets.OfType<ItemAsset>().Where(item => item.Equipment == EquipmentType.Helmet).Select(item => item.Look.Worn).ToList();
             Assert.That(helmets, Is.Not.Empty);
-            foreach (var helmet in helmets)
-            {
-                Assert.That((helmet.rect.height - helmet.pivot.y) / helmet.pixelsPerUnit, Is.InRange(frame.yMax - 0.15f, frame.yMax), helmet.name);
-            }
+            float tallest = helmets.SelectMany(helmet => helmet.Sets).SelectMany(entry => entry.Clips.Idle.Frames).Max(sprite => (sprite.rect.height - sprite.pivot.y) / sprite.pixelsPerUnit);
+            Assert.That(frame.yMax, Is.EqualTo(tallest + (2f * pixel)).Within(1e-4f), "over the tallest helmet");
         }
 
         /// <summary>The order the sheets are drawn for: what each hides of the one under it is left out of neither.</summary>

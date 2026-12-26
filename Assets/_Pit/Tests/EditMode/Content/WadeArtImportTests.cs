@@ -90,16 +90,17 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every shipped body, facing either way, idle, in every step of its walk and in every frame of a swing: all of it that is
+        /// Every shipped body, facing either way, idle, in every step of its walk and, a person's, in every frame of a swing: all of it that is
         /// lower than the water comes is under its patch, whose streaks also reach below its soles; and the water leaves two thirds of
-        /// it dry. Only the tips of the widest stances, one to three pixels, come out at the patch's sides.
+        /// it dry. Only in a swing do the tips of the widest stances, one to three pixels, come out at the patch's sides,
+        /// and a pixel of the cloth cloak's hem in two steps of its walk.
         /// </summary>
         [Test]
         public void ShippedLooks_FeetUnderTheirPatch()
         {
             var config = new ShippedPresentation().LoadConfig();
             var standers = new Standers(null!, null!, config);
-            foreach (var (name, look, worn) in Bodies())
+            foreach (var (name, look, steady, swinging) in Bodies())
             {
                 var (halfWidth, isTall, soles) = standers.BodyOf(look);
                 int lowest = -Mathf.RoundToInt(soles * config.ArtPixelsPerUnit);
@@ -112,11 +113,12 @@ namespace Pit.Tests.Content
                 }
 
                 // What the body hides in a frame is a clear pixel.
-                foreach (var sprite in worn.Where(sprite => PixelsOf(sprite).Count > 0))
+                foreach (var sprite in steady.Concat(swinging).Distinct().Where(sprite => PixelsOf(sprite).Count > 0))
                 {
                     var body = PixelsOf(sprite);
+                    bool isSwing = !steady.Contains(sprite);
                     Assert.That(body.Min(pixel => pixel.y), Is.GreaterThanOrEqualTo(lowest), $"{sprite.name}: nothing under the soles");
-                    foreach (var pixel in body.Select(pixel => pixel - new Vector2Int(0, lowest)).Where(pixel => pixel.y < depth && !IsTip(pixel)))
+                    foreach (var pixel in body.Select(pixel => pixel - new Vector2Int(0, lowest)).Where(pixel => pixel.y < depth && !(isSwing && IsTip(pixel)) && !IsHem(sprite, pixel)))
                     {
                         var mirrored = new Vector2Int(-1 - pixel.x, pixel.y);
                         Assert.That(patches.All(patch => patch.Contains(pixel) && patch.Contains(mirrored)), Is.True, $"{sprite.name} at {pixel} is dry");
@@ -127,6 +129,9 @@ namespace Pit.Tests.Content
 
                 // How far aside of its middle a person's patch covers both ways, and three pixels more.
                 bool IsTip(Vector2Int pixel) => soles > 0f && Mathf.Max(pixel.x, -1 - pixel.x) is >= 14 and <= 16;
+
+                // Blown back, at the water's edge.
+                bool IsHem(Sprite sprite, Vector2Int pixel) => sprite.name.StartsWith("cloth_cloak_") && pixel == new Vector2Int(-15, depth - 1);
             }
         }
 
@@ -155,14 +160,14 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bodies, humans with the boots, the cloak and the clothes on their legs too; what a hand holds may hang into the water.</summary>
-        private List<(string Name, BodyLook Look, List<Sprite> Worn)> Bodies()
+        /// <summary>The bodies, the enemies' without their strikes, which leap out of the patch, humans with the boots, the cloak and the clothes on their legs too; what a hand holds may hang into the water.</summary>
+        private List<(string Name, BodyLook Look, List<Sprite> Steady, List<Sprite> Swinging)> Bodies()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
-            var bodies = new List<(string, BodyLook, List<Sprite>)>();
+            var bodies = new List<(string, BodyLook, List<Sprite>, List<Sprite>)>();
             foreach (var enemy in assets.OfType<EnemyAsset>())
             {
-                bodies.Add((enemy.name, enemy.Look, FramesInWater(enemy.Look.Idle, enemy.Look.Walk).ToList()));
+                bodies.Add((enemy.name, enemy.Look, FramesOf(enemy.Look.Idle, enemy.Look.Walk), new List<Sprite>()));
             }
 
             var gear = assets.OfType<ItemAsset>().Where(item => item.Equipment is EquipmentType.Boots or EquipmentType.Cloak).Select(item => item.Look.Worn).Where(worn => !worn.IsEmpty).ToList();
@@ -172,9 +177,10 @@ namespace Pit.Tests.Content
             {
                 foreach (var body in sets.Sets)
                 {
-                    var worn = gear.Select(clips => clips.Of(body.Set)!).SelectMany(clips => FramesInWater(clips.Swings.Select(swing => swing.Clip).Append(clips.Idle).Append(clips.Walk).ToArray()));
+                    var worn = gear.Select(clips => clips.Of(body.Set)!).ToList();
                     var look = body.Look;
-                    bodies.Add(($"{name} {body.Set}", look, FramesInWater(look.Swings.Select(swing => swing.Clip).Append(look.Idle).Append(look.Ready).Append(look.Walk).ToArray()).Concat(worn).ToList()));
+                    var steady = FramesOf(look.Idle, look.Ready, look.Walk).Concat(worn.SelectMany(clips => FramesOf(clips.Idle, clips.Ready, clips.Walk))).ToList();
+                    bodies.Add(($"{name} {body.Set}", look, steady, SwingsOf(look.Swings).Concat(worn.SelectMany(clips => SwingsOf(clips.Swings))).ToList()));
                 }
             }
 
@@ -182,10 +188,9 @@ namespace Pit.Tests.Content
             return bodies;
         }
 
-        private IEnumerable<Sprite> FramesInWater(params SpriteClip[] clips)
-        {
-            return clips.SelectMany(clip => clip.Frames);
-        }
+        private List<Sprite> FramesOf(params SpriteClip[] clips) => clips.SelectMany(clip => clip.Frames).ToList();
+
+        private List<Sprite> SwingsOf(List<SwingClip> swings) => FramesOf(swings.Select(swing => swing.Clip).ToArray());
 
         /// <summary>What a sprite draws, in art pixels from its pivot (up and to the right), as its picture's file has it.</summary>
         private HashSet<Vector2Int> PixelsOf(Sprite sprite)

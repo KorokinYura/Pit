@@ -2333,11 +2333,11 @@ namespace Pit.Tests.Performance
         /// </summary>
         /// <param name="mostLayers">
         /// The shown layers of the target with the most: an enemy's body; a member's body, both hands, headwear, armor, gloves, boots,
-        /// the cloak's two and the beard; without the off hand, which is hidden on a lying one.
+        /// the cloak's two and the beard, the same on a lying one.
         /// </param>
         [TestCase("holy_bolt", SkillTarget.Enemy, 1)]
         [TestCase("heal", SkillTarget.Ally, 10)]
-        [TestCase("resurrection", SkillTarget.FallenAlly, 9)]
+        [TestCase("resurrection", SkillTarget.FallenAlly, 10)]
         public void AimedUnitHighlight_AnotherTargetEveryFrame_SyncUnderCeiling(string skill, SkillTarget kind, int mostLayers)
         {
             const int unitCount = 500;

@@ -227,7 +227,7 @@ namespace Pit.Presentation.Units
             }
 
             bool isOver = layer == UnitLayer.CloakOver;
-            gear = Fit(isOver ? look.Over : look.Worn, new DrawnBody(body, WeaponSet.OneHanded), $"Villager '{villager.name}': its {layer} piece has {(isOver ? nameof(GearLook.Over) : nameof(GearLook.Worn))} clips", look.Tint, isVillager: true);
+            gear = Fit(isOver ? look.Over : look.Worn, new DrawnBody(body, WeaponSet.OneHanded), $"Villager '{villager.name}': its {layer} piece has {(isOver ? nameof(GearLook.Over) : nameof(GearLook.Worn))} clips", look.Tint, SwingTrail.None, (clips, drawn) => clips.VillagerMisfits(drawn));
             _pieces.Add(key, gear);
             return gear;
         }
@@ -263,7 +263,7 @@ namespace Pit.Presentation.Units
                 return _hidden;
             }
 
-            return Fit(option.Look, body, $"The {kind} '{option.Key}' has clips", Color.white);
+            return Fit(option.Look, body, $"The {kind} '{option.Key}' has clips", Color.white, SwingTrail.None, (clips, drawn) => clips.Misfits(drawn));
         }
 
         private WornGear Check(ContentId itemId, UnitLayer layer, DrawnBody body)
@@ -281,14 +281,14 @@ namespace Pit.Presentation.Units
             }
 
             var (sets, kind) = SetsFor(look, layer, item.Equipment);
-            return Fit(sets, body, $"Item '{item.name}' has {kind} clips", look.Tint, look.Trail);
+            return Fit(sets, body, $"Item '{item.name}' has {kind} clips", look.Tint, look.Trail, (clips, drawn) => clips.Misfits(drawn));
         }
 
         /// <summary>
         /// The clips of the body's set, drawn with a tint when they fit the body; a piece without any hides the layer, one without
-        /// that set's or with clips that don't fit hides it with a warning.
+        /// that set's or with clips that don't fit, those <paramref name="misfitsOf"/> names, hides it with a warning.
         /// </summary>
-        private WornGear Fit(GearSets? sets, DrawnBody body, string owner, Color tint, SwingTrail trail = SwingTrail.None, bool isVillager = false)
+        private WornGear Fit(GearSets? sets, DrawnBody body, string owner, Color tint, SwingTrail trail, Func<GearClips, BodyLook, IReadOnlyList<string>> misfitsOf)
         {
             if (sets == null || sets.IsEmpty)
             {
@@ -302,7 +302,7 @@ namespace Pit.Presentation.Units
                 return _hidden;
             }
 
-            var misfits = isVillager ? clips.VillagerMisfits(body.Look) : clips.Misfits(body.Look);
+            var misfits = misfitsOf(clips, body.Look);
             if (misfits.Count > 0)
             {
                 Debug.LogWarning($"{owner} ({string.Join(", ", misfits)}) that don't match the body's frame counts (or are incomplete); it is not drawn.");

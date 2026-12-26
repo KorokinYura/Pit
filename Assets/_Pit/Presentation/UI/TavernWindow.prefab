@@ -2440,7 +2440,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 4, y: -7}
+  m_AnchoredPosition: {x: 4, y: 5}
   m_SizeDelta: {x: 82, y: 116}
   m_Pivot: {x: 0, y: 1}
 --- !u!223 &6426698658004108239
@@ -7921,6 +7921,7 @@ GameObject:
   - component: {fileID: 1438840849350428242}
   - component: {fileID: 4293562688811493351}
   - component: {fileID: 5364226870912772321}
+  - component: {fileID: 4821703366915520487}
   m_Layer: 5
   m_Name: Portrait
   m_TagString: Untagged
@@ -7987,6 +7988,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4821703366915520487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6309452095570050846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &6353909054838116466
 GameObject:
   m_ObjectHideFlags: 0

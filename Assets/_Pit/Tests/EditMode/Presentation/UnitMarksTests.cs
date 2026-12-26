@@ -85,6 +85,19 @@ namespace Pit.Tests.Presentation
             Assert.That(mark.transform.lossyScale, Is.EqualTo(Vector3.one), "at the art's own size");
         }
 
+        /// <summary>The sign of a look that says its frame hangs over it, however its sprites are cut.</summary>
+        [Test]
+        public void MarkOverTheLooksFrame()
+        {
+            Apply(_tank, TauntContent.Taunted);
+            Draw();
+
+            var view = ViewOf(_tank);
+            var look = view.Look!;
+            Assert.That(look.Frame.yMax, Is.Not.EqualTo(look.Idle.Frames[0].bounds.max.y).Within(0.01f), "precondition: it is not the sprite's top");
+            Assert.That(view.MarkRenderer!.bounds.min.y - view.Root.transform.position.y, Is.EqualTo(look.Frame.yMax + Gap).Within(1e-4f));
+        }
+
         [Test]
         public void Ends_MarkGone()
         {
@@ -454,7 +467,7 @@ namespace Pit.Tests.Presentation
 
         private float BodyTop(UnitView view)
         {
-            return view.Look!.Idle.Frames[0].bounds.max.y;
+            return view.Look!.MeasuredFrame.yMax;
         }
 
         private void AssertMarkAboveBar(UnitView view)

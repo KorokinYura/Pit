@@ -575,8 +575,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The bandit is as high as a person's frame: its first idle frame, over which its health bar sits, is as big, so the bars of
-        /// a fight are at one height.
+        /// The bandit is as wide as a person's frame and hardly higher, so the bars of a fight are at about one height.
         /// </summary>
         [Test]
         public void Bandit_AsBigAsAPersonsFrame()
@@ -585,12 +584,9 @@ namespace Pit.Tests.Content
 
             foreach (var body in Bodies(ShippedAppearance()))
             {
-                AssertAlike(body.MeasuredFrame, bandit.MeasuredFrame);
-            }
-
-            void AssertAlike(Rect frame, Rect other)
-            {
-                Assert.That(new[] { frame.x, frame.y, frame.width, frame.height }, Is.EqualTo(new[] { other.x, other.y, other.width, other.height }).Within(1e-5f));
+                var person = body.MeasuredFrame;
+                Assert.That(new[] { person.x, person.width }, Is.EqualTo(new[] { bandit.MeasuredFrame.x, bandit.MeasuredFrame.width }).Within(1e-5f));
+                Assert.That(bandit.MeasuredFrame.yMax - person.yMax, Is.InRange(0f, 0.07f), "the top");
             }
         }
 
