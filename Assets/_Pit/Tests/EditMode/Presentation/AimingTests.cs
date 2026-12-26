@@ -198,7 +198,7 @@ namespace Pit.Tests.Presentation
             _stage.Aim(AimingStage.Cone, Place);
             Assert.That((light.enabled, Framed().Single()), Is.EqualTo((true, AimingStage.Cone)));
 
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.OnScreen(Place));
             _stage.Draw();
             Assert.That(light.enabled, Is.True);
             Assert.That(Framed(), Is.Empty);
@@ -246,15 +246,85 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Cone), Is.True);
         }
 
+        /// <summary>One click calls the aiming off and is the order it would be without one.</summary>
         [Test]
-        public void RightClick_Ends()
+        public void RightClick_OnGround_EndsAndWalks()
         {
             _stage.Aim(AimingStage.Cone, Place);
 
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.OnScreen(Place));
+            _stage.Draw();
+
+            Assert.That((_stage.Aiming.IsOn, _stage.Shape.IsShown), Is.EqualTo((false, false)));
+            Assert.That(Framed(), Is.Empty);
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character), Is.EqualTo((SentCommandKind.Move, _stage.Hero)));
+            Assert.That(math.distance(sent.Position, _stage.Bar.Watched.Origin + Place), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void RightClick_OnEnemy_EndsAndAttacks()
+        {
+            var rat = _stage.AddRat(Place);
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.Order(_stage.BodyOnScreen(rat));
+
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character, sent.Target), Is.EqualTo((SentCommandKind.Attack, _stage.Hero, rat)));
+        }
+
+        [Test]
+        public void RightClick_OffTheMap_OnlyEnds()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.Order(_stage.OnScreen(new float2(-2.5f, 3.5f)));
             _stage.Draw();
 
             AssertEnded();
+        }
+
+        [Test]
+        public void RightClick_OnOtherGroupsCharacter_EndsAndWalks()
+        {
+            var stranger = _stage.Sim.Hire("stranger", "warrior");
+            _stage.Sim.SendGroup(_stage.Sim.CreateGroup(stranger), "arena");
+            _stage.Move(stranger, Place);
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.Order(_stage.BodyOnScreen(stranger));
+
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character), Is.EqualTo((SentCommandKind.Move, _stage.Hero)));
+        }
+
+        [Test]
+        public void RightClick_OnAlly_EndsAndFollows()
+        {
+            var ally = _stage.Bar.Heroes[1];
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.Order(_stage.BodyOnScreen(ally));
+
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character, sent.Target), Is.EqualTo((SentCommandKind.Follow, _stage.Hero, ally)));
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
+        }
+
+        [Test]
+        public void RightClick_OnItself_OnlyEnds()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.Order(_stage.BodyOnScreen(_stage.Hero));
+            _stage.Draw();
+
+            AssertEnded();
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
         }
 
         /// <summary>The aimed slot, another one or an empty one: the click ends the aiming and loops nothing; the next one loops as ever.</summary>
@@ -265,7 +335,7 @@ namespace Pit.Tests.Presentation
             _stage.Bar.OverUi.IsOver = true;
             _stage.PointAt(Place);
 
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.OnScreen(Place));
             _stage.Bar.Click(_stage.Bar.View.Slots[slot], PointerEventData.InputButton.Right);
             _stage.Draw();
 
@@ -283,9 +353,10 @@ namespace Pit.Tests.Presentation
             _stage.Aim(AimingStage.Cone, Place);
             _stage.Bar.OverUi.IsOver = true;
 
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.OnScreen(Place));
 
             Assert.That(_stage.Aiming.IsOn, Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
         }
 
         [Test]
@@ -612,17 +683,19 @@ namespace Pit.Tests.Presentation
             AssertNamed(stage, (RaiseSlot, AimKind.Unit, lying));
         }
 
+        /// <summary>Only what raises finds a body: for an order it is the ground it lies on.</summary>
         [Test]
-        public void Raise_RightClick_Ends()
+        public void Raise_RightClickOnBody_EndsAndWalks()
         {
             using var stage = RaisingStage();
-            stage.Fall((stage.Bar.Heroes[1], _near));
+            var member = stage.Bar.Heroes[1];
+            stage.Fall((member, _near));
             stage.Press(RaiseSlot);
 
-            stage.Orders.CancelAim();
+            stage.Orders.Order(stage.FallenOnScreen(member));
 
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(stage.Bar.Orders.Sent.Single().Kind, Is.EqualTo(SentCommandKind.Move));
         }
 
         [Test]

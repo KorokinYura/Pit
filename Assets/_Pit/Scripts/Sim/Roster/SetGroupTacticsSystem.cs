@@ -13,7 +13,7 @@ namespace Pit.Sim.Roster
     /// A changed mode ends the chases of targets the members remember.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(SetBasicAttackUseSystem))]
+    [UpdateAfter(typeof(SetAutoAttackSystem))]
     public partial struct SetGroupTacticsSystem : ISystem
     {
         private EntityQuery _requests;

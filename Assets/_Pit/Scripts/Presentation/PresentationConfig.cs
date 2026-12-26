@@ -355,7 +355,7 @@ namespace Pit.Presentation
         [Tooltip("Width of the range's ring, inward, in ground tiles; at least a pixel at MaxZoom on a 1080p screen, as AimEdgeWidth.")]
         [Min(0f)]
         public float AimRangeWidth;
-        [Tooltip("How long left clicks do nothing once an aiming ended by a click or by itself, in seconds of real time, so that the second click of a double click, or one on its way, doesn't select, attack or walk. It holds for clicks on the world, and after an aiming at an ally or a dead member also for those on the members' entries of the group panel.")]
+        [Tooltip("How long left clicks do nothing once an aiming ended by a click or by itself, in seconds of real time, so that the second click of a double click, or one on its way, selects nobody. It holds for clicks on the world, and after an aiming at an ally or a dead member also for those on the members' entries of the group panel.")]
         [Min(0f)]
         public float AimClickGuard;
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]

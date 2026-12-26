@@ -276,17 +276,20 @@ namespace Pit.Tests.Presentation
             AssertSent(slots.Select(slot => (slot, AimKind.None, Entity.Null)).ToArray());
         }
 
+        /// <summary>The skill isn't used on the one under the cursor: an enemy is attacked, an ally followed.</summary>
         [Test]
-        public void RightClick_Ends([Values(Plain, Arrow, Mend)] int slot)
+        public void RightClick_OnTarget_EndsAndOrders([Values(Plain, Arrow, Mend)] int slot)
         {
-            Hover(AddTarget(slot));
+            var target = AddTarget(slot);
+            Hover(target);
             _stage.Press(slot);
 
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.BodyOnScreen(target));
             _stage.Draw();
 
             Assert.That(_stage.Aiming.IsOn, Is.False);
-            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+            var expected = slot == Mend ? SentCommandKind.Follow : SentCommandKind.Attack;
+            Assert.That(_stage.Bar.Orders.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(new[] { (expected, target) }));
         }
 
         [Test]

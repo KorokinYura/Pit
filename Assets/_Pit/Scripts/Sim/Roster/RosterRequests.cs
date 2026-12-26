@@ -109,6 +109,15 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
+    /// Applies only to a manually controlled character of the observed group, after another living member of it in its location.
+    /// </summary>
+    public struct ManualFollowRequest : IComponentData
+    {
+        public Entity Character;
+        public Entity Ally;
+    }
+
+    /// <summary>
     /// Uses a skill-bar slot once by hand; applies only to a manually controlled character of the observed group, alive in
     /// a location. Names the skill or the item the player saw in the slot: a slot that holds something else by now is
     /// refused.
@@ -171,6 +180,13 @@ namespace Pit.Sim.Roster
     {
         public Entity Character;
         public bool IsHeldBack;
+    }
+
+    /// <summary>Sets a character's AutoAttack, anywhere.</summary>
+    public struct SetAutoAttackRequest : IComponentData
+    {
+        public Entity Character;
+        public bool IsOn;
     }
 
     /// <summary>Sets a character's whole look, anywhere; an unknown option or a beard on a female body is rejected.</summary>

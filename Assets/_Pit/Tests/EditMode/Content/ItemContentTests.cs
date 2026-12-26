@@ -1228,7 +1228,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "arcane_archer ships");
             ref var arcane = ref content.Classes[index];
             ref var archer = ref content.Classes[content.FindClass(new ContentId("archer"))];
-            Assert.That((arcane.IsStarter, arcane.HoldsBackBasicAttack), Is.EqualTo((false, false)));
+            Assert.That((arcane.IsStarter, arcane.HoldsBackBasicAttack, arcane.AutoAttacks), Is.EqualTo((false, false, true)));
             var stats = archer.BaseStats;
             (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MaxMana) = (75, 11, 14, 2, 110);
             Assert.That(arcane.BaseStats, Is.EqualTo(stats), "the rest is the archer's");
@@ -1312,7 +1312,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "elemental_mage ships");
             ref var mage = ref content.Classes[index];
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            Assert.That((mage.IsStarter, mage.HoldsBackBasicAttack), Is.EqualTo((false, true)));
+            Assert.That((mage.IsStarter, mage.HoldsBackBasicAttack, mage.AutoAttacks, warrior.AutoAttacks), Is.EqualTo((false, true, false, true)));
             var stats = warrior.BaseStats;
             (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 8, 16, 2, 2, 120);
             Assert.That(mage.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
@@ -1398,7 +1398,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "healer ships");
             ref var healer = ref content.Classes[index];
             ref var mage = ref content.Classes[content.FindClass(new ContentId("elemental_mage"))];
-            Assert.That((healer.IsStarter, healer.HoldsBackBasicAttack), Is.EqualTo((false, true)));
+            Assert.That((healer.IsStarter, healer.HoldsBackBasicAttack, healer.AutoAttacks), Is.EqualTo((false, true, false)));
             var (stats, growth) = (mage.BaseStats, mage.GrowthPerLevel);
             (stats.MaxHp, growth.MaxHp) = (80, 8);
             Assert.That((healer.BaseStats, healer.GrowthPerLevel), Is.EqualTo((stats, growth)), "the rest is the mage's");

@@ -70,6 +70,7 @@ namespace Pit.Tests.Combat
             var hero = Solo(sim, BowContent.ShortBow);
             sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
             sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SetAutoAttack(hero, !isAttackOrdered);
             var rat = sim.SpawnEnemy("rat", Arena, Far);
             if (isAttackOrdered)
             {

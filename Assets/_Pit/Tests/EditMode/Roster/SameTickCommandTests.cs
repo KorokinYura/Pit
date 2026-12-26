@@ -146,6 +146,52 @@ namespace Pit.Tests.Roster
         }
 
         [Test]
+        public void ManualFollowTwice_SameResultWhateverTheOrder([Values(false, true)] bool reversed)
+        {
+            using var sim = new SimTestWorld();
+            var (hero, first, second) = OrderedTrio(sim);
+
+            foreach (var ally in reversed ? new[] { second, first } : new[] { first, second })
+            {
+                sim.Queue(new ManualFollowRequest { Character = hero, Ally = ally });
+            }
+
+            sim.Tick();
+
+            var order = sim.EntityManager.GetComponentData<ManualOrder>(hero);
+            Assert.That((order.Kind, order.Target), Is.EqualTo((ManualOrderKind.Follow, second)), "the ally hired later has the larger PersistentId");
+        }
+
+        /// <summary>Of several kinds in one tick the attack stays, then the follow order, whatever came first.</summary>
+        [Test]
+        public void ManualOrdersOfSeveralKinds_MoveThenFollowThenAttack([Values] bool hasAttack, [Values] bool reversed)
+        {
+            using var sim = new SimTestWorld();
+            var (hero, ally, _) = OrderedTrio(sim);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            var orders = new List<System.Action>
+            {
+                () => sim.Queue(new ManualMoveRequest { Character = hero, Position = sim.ToWorld("arena", new float2(1.5f, 6.5f)) }),
+                () => sim.Queue(new ManualFollowRequest { Character = hero, Ally = ally }),
+            };
+            if (hasAttack)
+            {
+                orders.Add(() => sim.Queue(new ManualAttackRequest { Character = hero, Target = rat }));
+            }
+
+            if (reversed)
+            {
+                orders.Reverse();
+            }
+
+            orders.ForEach(order => order());
+            sim.Tick();
+
+            var last = sim.EntityManager.GetComponentData<ManualOrder>(hero);
+            Assert.That((last.Kind, last.Target, last.IsHoldingPlace), Is.EqualTo(hasAttack ? (ManualOrderKind.Attack, rat, false) : (ManualOrderKind.Follow, ally, true)));
+        }
+
+        [Test]
         public void ObserveTwice_SameResultWhateverTheOrder([Values(false, true)] bool reversed)
         {
             using var sim = new SimTestWorld();
@@ -191,6 +237,19 @@ namespace Pit.Tests.Roster
                     Assert.That(distance, Is.GreaterThanOrEqualTo(0.6f - 1e-3f), $"members {i} and {j} overlap");
                 }
             }
+        }
+
+        /// <summary>A watched group in the arena, the first of it under manual control.</summary>
+        private (Entity Hero, Entity First, Entity Second) OrderedTrio(SimTestWorld sim)
+        {
+            var hero = sim.Hire("a", "warrior");
+            var first = sim.Hire("b", "warrior");
+            var second = sim.Hire("c", "warrior");
+            var group = sim.CreateGroup(hero, first, second);
+            sim.SendGroup(group, "arena");
+            sim.Observe(group);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            return (hero, first, second);
         }
 
         private void QueueCreateGroup(SimTestWorld sim, Entity[] characters)

@@ -52,6 +52,7 @@ namespace Pit.Sim.AI
         public ComponentLookup<Dead> Dead;
         /// <summary>Whether a dead member's body can be raised, and where it lies.</summary>
         public FallenReach FallenReach;
+        public ComponentLookup<Fallen> Fallen;
         /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise.</summary>
         public bool HasBodies;
         public ComponentLookup<Team> Teams;
@@ -75,6 +76,7 @@ namespace Pit.Sim.AI
         public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
         public ComponentLookup<BasicAttackUse> BasicAttackUses;
+        public ComponentLookup<AutoAttack> AutoAttacks;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
         public ComponentLookup<DroppedTarget> DroppedTargets;
@@ -111,8 +113,11 @@ namespace Pit.Sim.AI
             return Leaders.IsLeader(character, GroupMembers[character].Group);
         }
 
-        /// <summary>Manually controlled, whether its group is observed or not: it follows its ManualOrder instead of autobattle.</summary>
-        public bool IsFollowingOrders(Entity character)
+        /// <summary>
+        /// Manually controlled, whether its group is observed or not: it carries out its ManualOrder, or attacks by itself
+        /// (AutoAttack), instead of autobattle.
+        /// </summary>
+        public bool IsUnderOrders(Entity character)
         {
             return Controls[character].Mode == ControlMode.Manual;
         }
@@ -254,7 +259,7 @@ namespace Pit.Sim.AI
             ActionIntents.SetComponentEnabled(unit, true);
         }
 
-        /// <summary>Ends the move or attack order; a waiting hand use goes on waiting.</summary>
+        /// <summary>Ends the move, attack or follow order; a waiting hand use goes on waiting.</summary>
         public void EndOrder(Entity character)
         {
             var order = ManualOrders[character];
@@ -264,7 +269,37 @@ namespace Pit.Sim.AI
             ManualOrders[character] = order;
         }
 
-        /// <summary>Ends the waiting hand use, and with it the stand it was walked to; the move or attack order goes on.</summary>
+        /// <summary>
+        /// The character holds its place no more (ManualOrder.IsHoldingPlace): its auto-attack may walk up to enemies.
+        /// </summary>
+        public void EndHold(Entity character)
+        {
+            var order = ManualOrders[character];
+            order.IsHoldingPlace = false;
+            ManualOrders[character] = order;
+        }
+
+        /// <summary>
+        /// The order remembers whom the character attacks by itself (Entity.Null: nobody), and a leader's is its group's focus
+        /// target.
+        /// </summary>
+        public void SetAutoTarget(Entity character, Entity target)
+        {
+            var order = ManualOrders[character];
+            if (order.AutoTarget != target)
+            {
+                order.AutoTarget = target;
+                ManualOrders[character] = order;
+            }
+
+            var group = GroupMembers[character].Group;
+            if (Leaders.IsLeader(character, group))
+            {
+                Leaders.SetLeaderTarget(group, target);
+            }
+        }
+
+        /// <summary>Ends the waiting hand use, and with it the stand it was walked to; the order beside it goes on.</summary>
         public void ClearUse(Entity character)
         {
             var order = ManualOrders[character];
@@ -294,10 +329,48 @@ namespace Pit.Sim.AI
             new CommandRejections(Refusals).Reject(reason);
         }
 
+        /// <summary>The character walks nowhere, and the place it was to fight from is forgotten.</summary>
+        public void Stay(Entity character)
+        {
+            Stands.Forget(character);
+            MoveIntents.SetComponentEnabled(character, false);
+        }
+
         public void Move(Entity unit, float2 targetPosition, float stopDistance)
         {
             MoveIntents[unit] = new MoveIntent { TargetPosition = targetPosition, StopDistance = stopDistance };
             MoveIntents.SetComponentEnabled(unit, true);
+        }
+
+        /// <summary>Whether a way over the map leads from the character to the other unit (NavGridView.AreConnected).</summary>
+        public bool CanWalkTo(Entity character, Entity other, in NavGridView map)
+        {
+            return map.AreConnected(map.ToCell(Transforms[character].Position.xy), map.ToCell(Transforms[other].Position.xy));
+        }
+
+        /// <summary>
+        /// Walks to the other unit while farther than <paramref name="distance"/> from it, or while a walk the character was already
+        /// on has not yet brought it within <paramref name="stopDistance"/> (edge distances). Near enough, or with nobody to keep to
+        /// (Entity.Null), it stands, and the answer is false. "Already on a walk" reads whether the character's MoveIntent from the
+        /// last tick is still enabled: the only memory this rule has, so every other decision that leaves the character standing
+        /// must disable it.
+        /// </summary>
+        public bool KeepTo(Entity character, Entity other, float distance, float stopDistance)
+        {
+            if (other != Entity.Null)
+            {
+                var body = Body(other);
+                float away = Body(character).EdgeDistanceTo(body);
+                if (away > distance || (away > stopDistance && MoveIntents.IsComponentEnabled(character)))
+                {
+                    // The stop distance is measured to the other's center, so its radius is added to reach its edge.
+                    Move(character, body.Position, stopDistance + body.Radius);
+                    return true;
+                }
+            }
+
+            MoveIntents.SetComponentEnabled(character, false);
+            return false;
         }
 
         /// <summary>

@@ -4,7 +4,7 @@ using Pit.Sim.Stats;
 
 namespace Pit.Presentation.Stats
 {
-    /// <summary>One character's stats and the four settings of its autobattle.</summary>
+    /// <summary>One character's stats and its settings.</summary>
     public readonly struct StatsSnapshot : IEquatable<StatsSnapshot>
     {
         public readonly RosterCharacter Character;
@@ -21,7 +21,10 @@ namespace Pit.Presentation.Stats
         /// <summary>It doesn't use its basic attack while its looped attack skills cool down.</summary>
         public readonly bool HoldsBackBasicAttack;
 
-        public StatsSnapshot(in RosterCharacter character, in StatBlock stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool holdsBackBasicAttack)
+        /// <summary>Under manual control and without an order it attacks enemies nearby.</summary>
+        public readonly bool AutoAttacks;
+
+        public StatsSnapshot(in RosterCharacter character, in StatBlock stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool holdsBackBasicAttack, bool autoAttacks)
         {
             Character = character;
             Stats = stats;
@@ -31,6 +34,7 @@ namespace Pit.Presentation.Stats
             MinSearchRadius = minSearchRadius;
             MaxSearchRadius = maxSearchRadius;
             HoldsBackBasicAttack = holdsBackBasicAttack;
+            AutoAttacks = autoAttacks;
         }
 
         public bool Equals(StatsSnapshot other)
@@ -42,7 +46,8 @@ namespace Pit.Presentation.Stats
                 && SearchRadius == other.SearchRadius
                 && MinSearchRadius == other.MinSearchRadius
                 && MaxSearchRadius == other.MaxSearchRadius
-                && HoldsBackBasicAttack == other.HoldsBackBasicAttack;
+                && HoldsBackBasicAttack == other.HoldsBackBasicAttack
+                && AutoAttacks == other.AutoAttacks;
         }
 
         public override bool Equals(object? obj)
@@ -52,7 +57,7 @@ namespace Pit.Presentation.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius, HoldsBackBasicAttack);
+            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius, HoldsBackBasicAttack, AutoAttacks);
         }
     }
 }

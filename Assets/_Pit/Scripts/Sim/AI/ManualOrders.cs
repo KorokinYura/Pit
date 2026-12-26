@@ -15,19 +15,22 @@ namespace Pit.Sim.AI
     /// (TryHandUse), for which it walks up to the one or the point the player named (TryWalkToUse).
     /// Orders ignore the character's SearchRadius.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
-    /// ends on arrival or when no path leads to the point; a use ends when no path leads to its target.
+    /// ends on arrival or when no path leads to the point; a follow order goes on until the ally dies or
+    /// leaves; a use ends when no path leads to its target.
     /// </summary>
     internal struct ManualOrders
     {
+        private AutobattleTargets _targets;
+
         /// <summary>
-        /// Spread: a manually controlled character that follows its orders (IsFollowingOrders) and is ordered to attack a
+        /// Spread: a manually controlled character that is under orders (IsUnderOrders) and is ordered to attack a
         /// living enemy of this location claims that enemy for its group before anyone decides, as an autobattle pick
         /// would, so the group's autobattle members take other enemies while any is left.
         /// </summary>
         public void ReserveManualTarget(Entity character, ref DecisionContext context)
         {
             var order = context.ManualOrders[character];
-            if (order.Kind != ManualOrderKind.Attack || !context.IsFollowingOrders(character))
+            if (order.Kind != ManualOrderKind.Attack || !context.IsUnderOrders(character))
             {
                 return;
             }
@@ -40,56 +43,66 @@ namespace Pit.Sim.AI
             }
         }
 
-        public void FollowManualOrder(Entity character, in NavGridView map, ref SkillBlob basicAttack, ref DecisionContext context)
+        /// <summary>
+        /// Carries out the order and the hand use. False when there is neither (a use refused just now is none any more), or when
+        /// it stands by the ally it follows, so the character may attack by itself (AutoAttack); a busy one whose use waits stands.
+        /// </summary>
+        public bool TryCarryOut(Entity character, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
         {
             var order = context.ManualOrders[character];
+            if (order.Kind == ManualOrderKind.Follow && !IsAllyHere(character, order.Target, ref context))
+            {
+                // Asked in every tick, a walk for a use included: the ally may be back before it ends. Nobody gave the character a
+                // place of its own, so it holds none.
+                context.EndOrder(character);
+                context.EndHold(character);
+                order = context.ManualOrders[character];
+            }
+
             bool isAttacking = order.Kind == ManualOrderKind.Attack && IsLivingEnemyHere(character, order.Target, ref context);
             var group = context.GroupMembers[character].Group;
-            if (isAttacking && context.Leaders.IsLeader(character, group))
+            var target = isAttacking ? order.Target : order.AutoTarget;
+            if (context.Leaders.IsLeader(character, group) && (isAttacking || IsLivingEnemyHere(character, target, ref context)))
             {
-                // A manual leader's attack order is its group's focus target, also while it walks to use a slot and in the tick it does.
-                context.Leaders.SetLeaderTarget(group, order.Target);
+                // Whom a manual leader attacks is its group's focus target, also while it walks to use a slot and in the tick it does.
+                context.Leaders.SetLeaderTarget(group, target);
             }
 
             if (TryHandUse(character, order, isAttacking ? order.Target : Entity.Null, map, ref context))
             {
-                return;
+                return true;
             }
 
             switch (order.Kind)
             {
                 case ManualOrderKind.Move:
                     context.Stands.Forget(character);
-                    FollowMoveOrder(character, order.Position, ref context);
-                    return;
+                    WalkToPlace(character, order.Position, ref context);
+                    return true;
 
                 case ManualOrderKind.Attack:
                     if (isAttacking)
                     {
                         context.Engage(character, order.Target, ref basicAttack, map, true);
-                        return;
+                        return true;
                     }
 
                     // The target died or left: the order is done.
-                    context.Stands.Forget(character);
                     context.EndOrder(character);
-                    context.MoveIntents.SetComponentEnabled(character, false);
-                    return;
+                    context.Stay(character);
+                    return true;
+
+                case ManualOrderKind.Follow:
+                    return TryFollowAlly(character, order.Target, map, enemies, ref basicAttack, ref context);
 
                 default:
-                    // No order: never move, but hit the nearest enemy its attack covers from here.
-                    context.Stands.Forget(character);
-                    context.MoveIntents.SetComponentEnabled(character, false);
-                    if (context.CanUse(character, ref basicAttack, default))
+                    if (!context.ManualOrders[character].HasUse)
                     {
-                        var enemy = context.HandTargets.NearestEnemy(character, context.ReachOf(character, ref basicAttack, 1));
-                        if (enemy != Entity.Null)
-                        {
-                            context.Act(character, basicAttack.Id, enemy);
-                        }
+                        return false;
                     }
 
-                    return;
+                    context.Stay(character);
+                    return true;
             }
         }
 
@@ -170,6 +183,12 @@ namespace Pit.Sim.AI
             }
 
             context.ClearUse(character);
+            // With a move or follow order still running it goes on holding: a heal on a retreat doesn't send it back to the enemies.
+            if (order.UseItemId.IsNone && order.Kind == ManualOrderKind.None)
+            {
+                context.EndHold(character);
+            }
+
             context.Act(character, skill.Id, target, order.UseItemId, aim);
             return true;
         }
@@ -236,6 +255,8 @@ namespace Pit.Sim.AI
             }
 
             context.ManualOrders[character] = order;
+            // Nobody pays for this walk from the chase of the auto-attack, so it ends it.
+            context.Memory.Forget(character);
             if (hasStand)
             {
                 context.Move(character, stand, 0f);
@@ -392,7 +413,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>Walks to the ordered point; the order ends on arrival, when stuck covering it, or when no path leads there.</summary>
-        private void FollowMoveOrder(Entity character, float2 position, ref DecisionContext context)
+        private void WalkToPlace(Entity character, float2 position, ref DecisionContext context)
         {
             var path = context.Paths[character];
             bool unreachable = path.PathFailed && math.distance(path.PlannedTarget, position) <= context.ReachDistance;
@@ -407,6 +428,46 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// Whether the character walks after the ally (DecisionContext.KeepTo). It stands while near it (IsNearEnough), or while
+        /// no way leads there.
+        /// </summary>
+        private bool TryFollowAlly(Entity character, Entity ally, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
+        {
+            // Only a walk of the last tick may be over: KeepTo starts none this near, and a first tick would look stuck.
+            if (context.MoveIntents.IsComponentEnabled(character) && IsNearEnough(character, ally, map, enemies, ref basicAttack, ref context))
+            {
+                context.MoveIntents.SetComponentEnabled(character, false);
+            }
+
+            var reachable = context.CanWalkTo(character, ally, map) ? ally : Entity.Null;
+            if (!context.KeepTo(character, reachable, context.Rules.FollowDistance, context.Rules.FollowStopDistance))
+            {
+                return false;
+            }
+
+            // It leaves whom it attacked from the spot, and the group with it.
+            context.Stands.Forget(character);
+            context.SetAutoTarget(character, Entity.Null);
+            return true;
+        }
+
+        /// <summary>
+        /// Near the ally, a walk to it is over before the character is as near as it may get: it can hit an enemy from here, or
+        /// bodies hold it off. Without this it would shove for good, and never hit back. A failed search ends the walk by itself.
+        /// </summary>
+        private bool IsNearEnough(Entity character, Entity ally, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
+        {
+            if (context.Body(character).EdgeDistanceTo(context.Body(ally)) > context.Rules.FollowDistance)
+            {
+                return false;
+            }
+
+            return (!context.Paths[character].IsHeld && IsStandingStill(character, ref context))
+                || (context.AutoAttacks[character].IsOn
+                    && _targets.FindCoveredTarget(character, context.ManualOrders[character].AutoTarget, map, enemies, context.ReachOf(character, ref basicAttack, 1), ref context) != Entity.Null);
+        }
+
+        /// <summary>
         /// The walk to the point is over. A body stuck while covering the point also counts: the exact spot may be too close to a
         /// wall to stand on. One held from its way (PathState.IsHeld) stands still too, or flies over the point, and goes on after
         /// that. Not asked in the tick a walk starts: a body that covers the point has not moved yet, as if it were stuck.
@@ -415,8 +476,24 @@ namespace Pit.Sim.AI
         {
             var body = context.Body(character);
             float distance = math.distance(body.Position, position);
-            bool isStuck = math.length(context.Velocities[character].Linear) < context.ReachDistance;
-            return !context.Paths[character].IsHeld && (distance <= context.ReachDistance || (distance <= body.Radius && isStuck));
+            return !context.Paths[character].IsHeld
+                && (distance <= context.ReachDistance || (distance <= body.Radius && IsStandingStill(character, ref context)));
+        }
+
+        /// <summary>The body hardly moved in the last step.</summary>
+        private bool IsStandingStill(Entity character, ref DecisionContext context)
+        {
+            return math.length(context.Velocities[character].Linear) < context.ReachDistance;
+        }
+
+        /// <summary>
+        /// A living member of the character's group here, and in the last tick too: a Rejoin may raise one before anybody sees it
+        /// dead.
+        /// </summary>
+        private bool IsAllyHere(Entity character, Entity ally, ref DecisionContext context)
+        {
+            return new LivingUnits(context.Teams, context.Dead, context.Entities).IsStillAliveInLocationOf(ally, character, context.Tick - 1, context.Fallen)
+                && IsInGroupOf(character, ally, ref context);
         }
 
         private bool IsLivingEnemyHere(Entity character, Entity target, ref DecisionContext context)

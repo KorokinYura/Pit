@@ -45,6 +45,7 @@ namespace Pit.Tests.Save
             sim.SetHealThreshold(a, 35);
             sim.SetManaThreshold(a, 45);
             sim.SetBasicAttackUse(a, true);
+            sim.SetAutoAttack(a, false);
             sim.Put(sim.InventoryOf(a), 25, "rat_tail", 5, isLocked: true);
             equippedSword = CreateInstance(sim, "iron_sword", 2);
             sim.Put(sim.EquipmentOf(a), 0, "iron_sword", 1, instance: equippedSword);
