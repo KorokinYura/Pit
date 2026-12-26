@@ -26,6 +26,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [interface-village-windows.md](interface-village-windows.md) | The stash, shop, quests, forge and tavern windows (the character editor: Hire and Appearance) |
 | [interface-settings-and-debug.md](interface-settings-and-debug.md) | The settings window (top bar gear or `Esc`), the statistics in the corner, the save message, the path line (Off, Selected or All), the debug panel |
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
+| [weapon-motions.md](weapon-motions.md) | Planned: stances and strikes by weapon, dual wield |
 | [demo.md](demo.md) | Planned: the demo for Yura's friends: what is in it, the story, the eight locations, the bosses, the siege with allied soldiers, the sound |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the main menu with save slots, the start of a new game, the training |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |

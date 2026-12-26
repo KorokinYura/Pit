@@ -6,7 +6,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 - **A hit's damage** has two parts: physical attack × the skill's `DamagePercent` minus defense, and magic attack × its `MagicDamagePercent` minus magic defense. **[Yura]** Each part stops at 0 by itself; the sum is at least `MinDamage` when either percent is above 0, and a skill with neither deals no damage.
 - **Order:** the two parts are added up, then the damage spread, then the crit, last the attacker's `DamageDealt` (percent; again never below `MinDamage`). One number per hit.
-- **Magic attack and magic defense [Yura]** are stats like the others, shown in the stats window beside "Physical attack" and "Physical defense". Armor gives defense, jewelry magic defense.
+- **Magic attack and magic defense [Yura]** are stats like the others, shown in the stats window. Armor gives defense, jewelry magic defense.
 - Every basic attack is physical, a staff's and a bow's too **[Yura]**; only a bow's shot can carry a magic part (`ShotMagic`, see Bows).
 - The rat king has a purely magic melee strike (`spark_strike`), so that magic defense matters in play. **[Yura]**
 - Attack speed shortens the basic attack's cooldown; no speed changes a skill's own cooldown. **[Yura]**
@@ -93,7 +93,8 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A skill may land several hits (`HitCount`, plus upgrades). Mana and cooldown are spent once, each hit rolls its own damage, crit and effect chance, and the rest is lost when the target is dead or gone. **[Yura]** They come `HitIntervalTicks` apart, shortened by the same speed as the impact.
 - Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand).
 - An area around the user and a cone look anew for whoever is in them at each hit; an area around a target ends with its target.
-- A shot sends one projectile per hit and none once its target is dead, gone or, unless named by hand, out of range; those in the air fly on.
+- A shot sends one projectile per hit, none once its target is dead, gone or (not one named by hand) out of range.
+- Planned: [dual wield](weapon-motions.md#dual-wield).
 
 ## Area hits
 

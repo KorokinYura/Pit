@@ -16,7 +16,8 @@ What is being built now and what comes next. The rules are in `docs/design/`, ho
 |---|---|
 | 06 — combat mechanics | done |
 | 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged) done; next M2 (the mage), then M3 (the healer) and M4 (melee), each detailed with Yura before it starts; the shaman and the Runekeeper after the demo |
-| 08 — the demo | an outline: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. Next: its M1, then Plan 07 M2; the order of the two plans is in its table |
+| 08 — the demo | an outline: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. It starts after Plan 09: its M1, then Plan 07 M2; the order of the two plans is in its table |
+| 09 — characters redrawn | [the plan](2026-12-26-character-redraw.md); its art is being drawn. It comes before Plan 08 (Yura, 2026-12-26) |
 | Balance pass | at the demo's end (Plan 08 M8); notes for it: [balance-report.md](../architecture/balance-report.md) |
 
 Plan 07 also shows the shared skill book rule (one book teaches skills of several classes): the Rare spellbook teaches the warrior's Crushing blow (Whirlwind) and the mage's Ice spikes.
