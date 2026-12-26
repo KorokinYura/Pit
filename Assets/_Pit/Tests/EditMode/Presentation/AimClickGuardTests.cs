@@ -37,6 +37,9 @@ namespace Pit.Tests.Presentation
 
         private Entity Member => _stage.Bar.Heroes[1];
 
+        /// <summary>A member no slot is used on: a click on this one selects it, unless it is held back.</summary>
+        private Entity Other => _stage.Bar.Heroes[2];
+
         private float Guard => _stage.Rig.Config.AimClickGuard;
 
         [SetUp]
@@ -44,6 +47,7 @@ namespace Pit.Tests.Presentation
         {
             _stage = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
             _stage.ArmToRaise();
+            _stage.Move(Other, _stage.Center + new float2(-2f, 2f));
         }
 
         [TearDown]
@@ -53,10 +57,7 @@ namespace Pit.Tests.Presentation
             _stage = null!;
         }
 
-        /// <summary>
-        /// The second click on the healed member would select it, on the enemy order an attack, on the ground a walk. Once the
-        /// guard is over the same click does it.
-        /// </summary>
+        /// <summary>The second click would select whom it lands on. Once the guard is over the same click does it.</summary>
         [Test]
         public void DoubleClick_SecondDoesNothing_LaterOneDoes([Values(Plain, Circle, Mend, RaiseSlot)] int slot)
         {
@@ -66,33 +67,31 @@ namespace Pit.Tests.Presentation
             AssertOnlyUses(1);
             Assert.That(_stage.Aiming.IsOn, Is.False, "precondition: used");
 
-            _stage.Orders.Click(point);
+            _stage.Orders.Click(_stage.BodyOnScreen(Other));
             _stage.Draw(Soon);
-            _stage.Orders.Click(point);
+            _stage.Orders.Click(_stage.BodyOnScreen(Other));
             AssertOnlyUses(1);
 
             _stage.Draw(Guard);
-            _stage.Orders.Click(point);
-            AssertWorldClicked(slot == Mend ? Member : Entity.Null);
+            AssertClickSelects(Other);
         }
 
         /// <summary>The click was on its way when the skill began to cool down.</summary>
         [Test]
         public void EndedByItself_ClickDoesNothing_LaterOneDoes([Values(Plain, Circle, Mend, RaiseSlot)] int slot)
         {
-            var point = PointFor(slot);
+            PointFor(slot);
             _stage.Press(slot);
             _stage.Cool(slot, 100);
             _stage.Draw(Soon);
             Assert.That(_stage.Aiming.IsOn, Is.False, "precondition: ended");
 
             _stage.Draw(Soon);
-            _stage.Orders.Click(point);
+            _stage.Orders.Click(_stage.BodyOnScreen(Other));
             AssertOnlyUses(0);
 
             _stage.Draw(Guard);
-            _stage.Orders.Click(point);
-            AssertWorldClicked(slot == Mend ? Member : Entity.Null);
+            AssertClickSelects(Other);
         }
 
         /// <summary>The user goes to autobattle before the frame sees it: the click ends the aiming, and the next one is still its own.</summary>
@@ -125,26 +124,38 @@ namespace Pit.Tests.Presentation
             AssertOnlyUses(0);
 
             _stage.Draw(Guard);
-            _stage.Orders.Click(point);
-            AssertWorldClicked(Member);
+            AssertClickSelects(Member);
         }
 
         [Test]
-        public void EndedOtherwise_ClickIsAnOrder([Values] Ending ending, [Values(Plain, Mend)] int slot)
+        public void EndedOtherwise_ClickSelectsAtOnce([Values] Ending ending, [Values(Plain, Mend)] int slot)
         {
-            var stranger = _stage.Sim.Hire("stranger", "warrior");
-            var others = _stage.Sim.CreateGroup(stranger);
+            _stage.Sim.ActiveCharacterLimit = 5;
+            var (stranger, second) = (_stage.Sim.Hire("stranger", "warrior"), _stage.Sim.Hire("second", "warrior"));
+            var others = _stage.Sim.CreateGroup(stranger, second);
             _stage.Sim.SendGroup(others, "arena");
-            _stage.Sim.SetControlMode(stranger, ControlMode.Manual);
             _stage.Move(stranger, new float2(8.5f, 8.5f));
+            _stage.Move(second, _ground);
             _stage.Press(slot);
             Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");
 
             End(ending, others);
             Assert.That(_stage.Aiming.IsOn, Is.False, "precondition: ended");
-            _stage.Orders.Click(_stage.OnScreen(_ground));
 
-            Assert.That(_stage.Bar.Orders.Sent.Last().Kind, Is.EqualTo(SentCommandKind.Move));
+            AssertClickSelects(ending == Ending.OtherGroup ? second : Other);
+        }
+
+        /// <summary>Only left clicks are: an order right after the strike is given.</summary>
+        [Test]
+        public void RightClick_NeverHeldBack()
+        {
+            _stage.Press(Circle);
+            _stage.Orders.Click(PointFor(Circle));
+            Assert.That(_stage.Aiming.HoldsClicks, Is.True, "precondition: just struck");
+
+            _stage.Orders.Order(_stage.OnScreen(_ground));
+
+            Assert.That(_stage.Bar.Orders.Sent.Select(command => command.Kind), Is.EqualTo(new[] { SentCommandKind.UseSlot, SentCommandKind.Move }));
         }
 
         /// <summary>A slot pressed within the guard aims, its click is its own, and one it gives up leaves nothing held.</summary>
@@ -160,10 +171,9 @@ namespace Pit.Tests.Presentation
             AssertOnlyUses(2);
 
             _stage.Press(Plain);
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.OnScreen(_ground));
             Assert.That(_stage.Aiming.IsOn, Is.False, "a right click is never held back");
-            _stage.Orders.Click(_stage.OnScreen(_ground));
-            Assert.That(_stage.Bar.Orders.Sent.Last().Kind, Is.EqualTo(SentCommandKind.Move));
+            AssertClickSelects(Other);
         }
 
         /// <summary>A refused click ends nothing, so the next one strikes at once.</summary>
@@ -188,7 +198,7 @@ namespace Pit.Tests.Presentation
                     _stage.Aiming.TryCancel();
                     break;
                 case Ending.RightClick:
-                    _stage.Orders.CancelAim();
+                    _stage.Orders.Order(_stage.OnScreen(_ground));
                     break;
                 case Ending.OtherCharacter:
                     Assert.That(_stage.Bar.Selection.TrySelect(Member), Is.True);
@@ -227,16 +237,13 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
         }
 
-        /// <summary>The click selected this character, or for none ordered the hero to attack or walk.</summary>
-        private void AssertWorldClicked(Entity selected)
+        private void AssertClickSelects(Entity character)
         {
-            if (selected != Entity.Null)
-            {
-                Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(selected));
-                return;
-            }
+            Assert.That(_stage.Bar.Selection.Selected, Is.Not.EqualTo(character), "precondition");
 
-            Assert.That(_stage.Bar.Orders.Sent.Last().Kind, Is.EqualTo(SentCommandKind.Attack).Or.EqualTo(SentCommandKind.Move));
+            _stage.Orders.Click(_stage.BodyOnScreen(character));
+
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(character));
         }
     }
 }

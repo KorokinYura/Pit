@@ -4,7 +4,7 @@ namespace Pit.Presentation.Input
     {
         /// <summary>Nothing to act on: off the map, or in the hub view anything but a building with a window.</summary>
         None = 0,
-        /// <summary>The map's floor or walls, or a character of another group (a click there walks).</summary>
+        /// <summary>The map's floor or walls, or a character of another group (a right click there walks).</summary>
         Ground = 10,
         /// <summary>A character of the watched group, or a walker of the player's character in the hub view.</summary>
         OwnCharacter = 20,
