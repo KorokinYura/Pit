@@ -534,7 +534,7 @@ namespace Pit.Tests.UI
             Assert.That(_facts.Effect(Id("poison")), Is.Not.Empty.And.Not.Contain("<color"));
         }
 
-        /// <summary>The shipped colors of a skill's lines are opaque and far enough apart (RGB distance) to tell, as the item card's are.</summary>
+        /// <summary>The shipped colors of a skill's and an item's lines are opaque and far enough apart (RGB distance) to tell, as the item card's are.</summary>
         [Test]
         public void UiConfig_LineColors_OpaqueAndApart()
         {

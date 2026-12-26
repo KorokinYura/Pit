@@ -1190,7 +1190,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(card.IsOpen, Is.True, "the potion's card is open");
             card.Box.Description.ForceMeshUpdate();
             Assert.That(card.Box.Description.GetParsedText(), Does.Contain("\nDuration "), "how long its buff lasts");
-            Shoot("101-item-card-potion");
+            Shoot("118-item-card-potion");
         }
 
         /// <summary>
