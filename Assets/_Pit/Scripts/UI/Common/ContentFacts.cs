@@ -32,6 +32,9 @@ namespace Pit.UI.Common
         // Kept whole on a line, in a text that reads markup.
         private const string NoBreak = "<nobr>";
         private const string NoBreakEnd = "</nobr>";
+        // The damage types, by the attack a part scales with.
+        private const string PhysicalDamage = "Physical damage ";
+        private const string MagicDamage = "Magic damage ";
 
         private readonly UiConfig _config;
         // Only for the content's words: an upgraded skill's name, its own and the one an upgrade gives it.
@@ -547,39 +550,45 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Damage 150%" (<see cref="AppendDamage"/>), of several hits "2 hits, each 100%", or "2 hits" alone when they deal none;
-        /// no line for a single hit without damage.
+        /// "Physical damage 150%" and "Magic damage 50%", a line for each attack the skill scales with, of several hits "Physical
+        /// damage 2 x 100%"; "2 hits" when they deal none, and no line for a single one without damage.
         /// </summary>
         private void AppendHits(ref SkillLevelBlob level, int hits)
         {
-            if (hits > 1)
+            if (!level.Damages)
             {
-                default(NumberText).AppendWhole(NewLine(), hits).Append(" hits");
-                if (level.Damages)
+                if (hits > 1)
                 {
-                    AppendAttackPercents(_text.Append(", each "), level.DamagePercent, level.MagicDamagePercent);
+                    default(NumberText).AppendWhole(NewLine(), hits).Append(" hits");
                 }
+
+                return;
             }
-            else if (level.Damages)
+
+            if (level.DamagePercent > 0)
             {
                 NewLine();
-                AppendDamage(level.DamagePercent, level.MagicDamagePercent);
+                AppendDamage(PhysicalDamage, level.DamagePercent, hits);
+            }
+
+            if (level.MagicDamagePercent > 0)
+            {
+                NewLine();
+                AppendDamage(MagicDamage, level.MagicDamagePercent, hits);
             }
         }
 
-        /// <summary>
-        /// "Damage 150%" of physical attack, "Magic damage 150%" of magic attack, "Damage 100% physical + 50% magic" of both.
-        /// </summary>
-        private void AppendDamage(int physical, int magic)
+        /// <summary>"Physical damage 150%", of several hits "Physical damage 2 x 100%".</summary>
+        private void AppendDamage(string type, int percent, int hits = 1)
         {
-            if (physical > 0)
+            var number = default(NumberText);
+            _text.Append(type);
+            if (hits > 1)
             {
-                AppendAttackPercents(_text.Append("Damage "), physical, magic);
+                number.AppendWhole(_text, hits).Append(" x ");
             }
-            else
-            {
-                default(NumberText).AppendWhole(_text.Append("Magic damage "), magic).Append('%');
-            }
+
+            number.AppendWhole(_text, percent).Append('%');
         }
 
         /// <summary>
@@ -667,8 +676,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it stuns or taunts, each modifier and the damage over time ("Damage 40% per second", "Magic damage 50%
-        /// every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
+        /// That it stuns or taunts, each modifier and the damage over time ("Physical damage 40% per second", "Magic
+        /// damage 50% every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
         /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("6 damage per second"); 0 elsewhere.</param>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent, int hitDamage = 0)
@@ -694,45 +703,45 @@ namespace Pit.UI.Common
                 return;
             }
 
-            Separate(separator, start);
             if (hitDamage > 0)
             {
+                Separate(separator, start);
                 default(NumberText).AppendWhole(_text, hitDamage).Append(" damage");
-            }
-            else
-            {
-                AppendDamage(HitPercentAt(effect.HitAttackPercent, powerPercent), HitPercentAt(effect.HitMagicAttackPercent, powerPercent));
+                AppendInterval(effect.HitIntervalTicks);
+                return;
             }
 
-            if (effect.HitIntervalTicks == _ticksPerSecond)
+            AppendHitPart(PhysicalDamage, effect.HitAttackPercent, effect.HitIntervalTicks, separator, start, powerPercent);
+            AppendHitPart(MagicDamage, effect.HitMagicAttackPercent, effect.HitIntervalTicks, separator, start, powerPercent);
+        }
+
+        /// <summary>One attack's part of the damage over time, "Physical damage 40% per second"; nothing for a part of 0.</summary>
+        private void AppendHitPart(string type, int percent, int intervalTicks, string separator, int start, int powerPercent)
+        {
+            if (percent > 0)
+            {
+                Separate(separator, start);
+                AppendDamage(type, HitPercentAt(percent, powerPercent));
+                AppendInterval(intervalTicks);
+            }
+        }
+
+        private void AppendInterval(int ticks)
+        {
+            if (ticks == _ticksPerSecond)
             {
                 _text.Append(" per second");
             }
             else
             {
-                AppendSeconds(_text.Append(" every "), effect.HitIntervalTicks);
+                AppendSeconds(_text.Append(" every "), ticks);
             }
         }
 
-        /// <summary>A hit's percent of attack at a strength, at least 1 for a part it has, as its damage is at least 1.</summary>
+        /// <summary>A hit's percent of attack at a strength, at least 1, as its damage is at least 1.</summary>
         private int HitPercentAt(int percent, int powerPercent)
         {
-            return percent > 0 ? math.max(1, _rules.ScaleByPower(percent, powerPercent)) : 0;
-        }
-
-        /// <summary>"100%", "50% magic", "100% physical + 50% magic": physical attack alone goes without its name.</summary>
-        private void AppendAttackPercents(StringBuilder text, int physical, int magic)
-        {
-            var number = default(NumberText);
-            if (physical > 0)
-            {
-                number.AppendWhole(text, physical).Append(magic > 0 ? "% physical + " : "%");
-            }
-
-            if (magic > 0)
-            {
-                number.AppendWhole(text, magic).Append("% magic");
-            }
+            return math.max(1, _rules.ScaleByPower(percent, powerPercent));
         }
 
         /// <summary>A flat part and a percent part, each as "Physical attack +3" and "Physical attack +20%".</summary>

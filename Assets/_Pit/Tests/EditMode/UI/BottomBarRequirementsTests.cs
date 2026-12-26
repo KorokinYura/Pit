@@ -146,13 +146,13 @@ namespace Pit.Tests.UI
             stage.SetSlot(stage.Hero, 0, skillKey: ArcherContent.PowerShot);
             stage.Refresh();
             stage.Hover(stage.View.Slots[0]);
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nDamage ").And.Not.Contain("Hits every enemy"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nPhysical damage ").And.Not.Contain("Hits every enemy"));
 
             stage.Sim.SetKnownLevel(stage.Hero, "burst", 1);
             stage.Sim.Tick();
             stage.Refresh();
 
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nHits every enemy within 1 of the target\nDamage "));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nHits every enemy within 1 of the target\nPhysical damage "));
         }
 
         /// <summary>Its name too: an upgrade that renames the skill, learned under the pointer, and the next character's own name.</summary>
