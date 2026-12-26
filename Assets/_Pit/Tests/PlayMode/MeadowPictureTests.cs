@@ -78,7 +78,7 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator ItemInAMeadow_IsNotCovered([Values("meadow_grass_tile", "meadow_grass_high_tile", "wheat_tile")] string tile, [Values(false, true)] bool isWide)
         {
-            yield return Photograph(tile, isWide, ItemHeight, (pressers, place) => new[] { pressers.Lying(default, ItemAt(place)) }, (drawn, place, offset) =>
+            yield return Photograph(tile, isWide, ItemHeight, (pressers, place) => new[] { pressers.Item(default, ItemAt(place)) }, (drawn, place, offset) =>
             {
                 Assert.That(ShareSeen(drawn, place, 0, ItemHeight), Is.EqualTo(1f), $"{offset} up the strip");
             }, isOnGround: true);
@@ -103,7 +103,7 @@ namespace Pit.Tests.PlayMode
                     items[i].transform.position = (Vector3)feet[i];
                 }
 
-                pressed.Press(feet.Select(foot => pressers.Lying(default, ItemAt(foot))).ToArray());
+                pressed.Press(feet.Select(foot => pressers.Item(default, ItemAt(foot))).ToArray());
 
                 var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
 
@@ -129,7 +129,7 @@ namespace Pit.Tests.PlayMode
             var place = Middle + new Vector2Int(3, 10);
             var foot = (Vector2)(_tiles.FootOf(0) + place) / TilePhotographs.TexelsPerUnit;
             item.transform.position = (Vector3)foot;
-            pressed.Press(new[] { _game.Container.Resolve<GrassPressers>().Lying(default, ItemAt(foot)) });
+            pressed.Press(new[] { _game.Container.Resolve<GrassPressers>().Item(default, ItemAt(foot)) });
             var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
             item.enabled = false;
             var without = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
@@ -158,7 +158,7 @@ namespace Pit.Tests.PlayMode
             var itemFoot = foot + new Vector2(0f, (float)before / TilePhotographs.TexelsPerUnit);
             unit.transform.position = (Vector3)foot;
             item.transform.position = (Vector3)itemFoot;
-            pressed.Press(new[] { pressers.Standing(default, look, foot), pressers.Lying(default, ItemAt(itemFoot)) });
+            pressed.Press(new[] { pressers.Standing(default, look, foot), pressers.Item(default, ItemAt(itemFoot)) });
 
             var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
 

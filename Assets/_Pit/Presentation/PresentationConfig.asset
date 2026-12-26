@@ -199,9 +199,18 @@ MonoBehaviour:
   GrassPressed: 0.62
   GrassFlat: 0.86
   GrassTallUnit: 0.7
-  GrassPressAside: 0.19
-  GrassPressBehind: 0.35
-  GrassPressBefore: 0.2
+  GrassTallReach:
+    Aside: 0.15
+    Behind: 0.315
+    Before: 0.18
+  GrassLowReach:
+    Aside: 0.17
+    Behind: 0.315
+    Before: 0.18
+  GrassLootReach:
+    Aside: 0.125
+    Behind: 0.23
+    Before: 0.16
   GrassPressEdge: 0.4
   GrassPressLean: 0.5
   GrassPressRoots: 0.5

@@ -57,7 +57,7 @@ namespace Pit.Presentation.Map
 
             foreach (var pair in _loot)
             {
-                Add(Lying(new StampKey(StampSource.Loot, pair.Key), pair.Value.IconRect));
+                Add(Item(new StampKey(StampSource.Loot, pair.Key), pair.Value.IconRect));
             }
 
             void AddLying(StampKey key, UnitView view)
@@ -66,7 +66,7 @@ namespace Pit.Presentation.Map
                 // Mirrored when it faces left.
                 float middle = figure.center.x * view.Layers.localScale.x;
                 var place = new Vector2(view.Position.x + middle - figure.width * 0.5f, view.Position.y + figure.yMin);
-                Add(Lying(key, new Rect(place, figure.size)));
+                Add(Body(key, new Rect(place, figure.size)));
             }
 
             void Add(in PressStamp stamp)
@@ -82,28 +82,41 @@ namespace Pit.Presentation.Map
         internal PressStamp Standing(StampKey key, BodyLook look, float2 feet)
         {
             var body = _standers.BodyOf(look);
+            var reach = body.IsTall ? _config.GrassTallReach : _config.GrassLowReach;
             return new PressStamp
             {
                 Key = key,
                 Foot = feet,
-                HalfWidth = body.HalfWidth + _config.GrassPressAside,
-                Behind = _config.GrassPressBehind,
-                Before = _config.GrassPressBefore,
+                HalfWidth = body.HalfWidth + reach.Aside,
+                Behind = reach.Behind,
+                Before = reach.Before,
                 Blades = body.IsTall ? 0f : 1f,
                 Loss = body.IsTall ? _config.GrassPressed : _config.GrassFlat,
             };
         }
 
-        /// <summary>The stamp of a body or an item, from the lowest pixels of its picture up to past its highest: grass that stands among them would cover it.</summary>
-        internal PressStamp Lying(StampKey key, Rect picture)
+        /// <summary>The stamp of a dead character or a corpse.</summary>
+        internal PressStamp Body(StampKey key, Rect picture)
+        {
+            return Lying(key, picture, _config.GrassLowReach);
+        }
+
+        /// <summary>The stamp of an item on the ground.</summary>
+        internal PressStamp Item(StampKey key, Rect icon)
+        {
+            return Lying(key, icon, _config.GrassLootReach);
+        }
+
+        /// <summary>The stamp of what lies, from the lowest pixels of its picture up to past its highest: grass that stands among them would cover it.</summary>
+        private PressStamp Lying(StampKey key, Rect picture, in PressReach reach)
         {
             return new PressStamp
             {
                 Key = key,
                 Foot = new float2(picture.center.x, picture.yMin),
-                HalfWidth = picture.width * 0.5f + _config.GrassPressAside,
-                Behind = picture.height + _config.GrassPressBehind,
-                Before = _config.GrassPressBefore,
+                HalfWidth = picture.width * 0.5f + reach.Aside,
+                Behind = picture.height + reach.Behind,
+                Before = reach.Before,
                 Blades = 1f,
                 Loss = _config.GrassFlat,
             };

@@ -179,7 +179,7 @@ namespace Pit.Presentation
         public float MaxWindStep;
 
         [Header("Grass")]
-        [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with some of the grass behind, in the high ones more (GrassPressBehind presses it down).")]
+        [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with some of the grass behind, in the high ones more (the Behind of GrassTallReach and GrassLowReach presses it down).")]
         [Min(0f)]
         public float GrassWideZoom;
         [Tooltip("The most of those strips made in a frame for the meadows beside the screen, before the camera gets there; those on the screen are made at once. More are ready sooner and cost each of these frames more.")]
@@ -205,8 +205,8 @@ namespace Pit.Presentation
         [Tooltip("How fast tall grass goes down under who steps into it: higher is faster; after 1 / this many seconds about a third of the way is left. The seconds here and below are unscaled.")]
         [Min(0.1f)]
         public float GrassPressSpeed;
-        [Tooltip("How long trodden grass stays down once nobody is on it (seconds).")]
-        [Min(0f)]
+        [Tooltip("How long trodden grass stays down once nobody is on it (seconds). Whoever walks slowly leaves a new patch behind each time, so a shorter one costs more.")]
+        [Min(0.05f)]
         public float GrassHoldSeconds;
         [Tooltip("How long it then takes to rise (seconds).")]
         [Min(0.01f)]
@@ -220,15 +220,12 @@ namespace Pit.Presentation
         [Tooltip("Whoever is drawn at least this high (units, the pixels of the first idle frame) is seen over the grass and presses it to GrassPressed; for lower ones, bodies and loot it lies flat, and also as far toward the viewer as its blades are high. Between the beasts and the humans.")]
         [Min(0f)]
         public float GrassTallUnit;
-        [Tooltip("How far the pressed patch reaches past the drawn body on each side (units).")]
-        [Min(0f)]
-        public float GrassPressAside;
-        [Tooltip("How far it reaches up the screen from the feet (units): the grass there too may be drawn over who stands before it (GrassWideZoom).")]
-        [Min(0.01f)]
-        public float GrassPressBehind;
-        [Tooltip("How far it reaches down the screen, toward the viewer (units).")]
-        [Min(0.01f)]
-        public float GrassPressBefore;
+        [Tooltip("How far tall grass is pressed around who is at least GrassTallUnit high.")]
+        public PressReach GrassTallReach;
+        [Tooltip("The same around a lower one, a body and a corpse. Much less, and in waist-high grass a rat is no longer seen well enough at the wide zooms (MeadowPictureTests).")]
+        public PressReach GrassLowReach;
+        [Tooltip("The same around loot.")]
+        public PressReach GrassLootReach;
         [Tooltip("The outer share of the patch, in which the grass goes over from all the way down to standing.")]
         [Range(0.05f, 1f)]
         public float GrassPressEdge;
