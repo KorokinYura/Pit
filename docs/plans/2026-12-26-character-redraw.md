@@ -35,7 +35,7 @@
 2. An item without art for a set (a new or broken look). The figure still moves and the game logs it once. → M2.
 3. Thick armor with a shield, a cloak and a big weapon together, in every frame. No hand, blade or strap shows through or floats. → M1 Task 3.
 4. A character killed or raised in any stance. It falls and gets up without a jump, with its gear. → M1 Task 2, M2.
-5. The first of the two dual blows kills the target. The second hits nobody and the swing ends as other swings do. → M2.
+5. The first of the two dual blows kills the target. The second goes into the air, as Double strike's does. → M2.
 
 ---
 
@@ -85,7 +85,7 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 Branch `characters-in-game`, which holds M1's art. Task 1 is drawn in the cloud, the rest is built on Yura's PC. Until M3 the bandits and the beasts keep their old sheets.
 
-How it fits together: a character's body has one `BodyLook` for each weapon set, and an item one `GearClips` for each set. The hands choose the set once, when the look is chosen; from there a view holds the `BodyLook` of its set as it does today, so the animator, the portraits and the corpses need to know nothing of sets.
+How it fits together: a character's body has one `BodyLook` for each weapon set, and an item one `GearClips` for each set. The hands choose the set once, when the look is chosen; from there a view holds the `BodyLook` of its set as it does today, so the animator and the corpses need to know nothing of sets.
 
 ### Task 1: the villagers' clothes on the new skeleton
 
@@ -100,21 +100,24 @@ The villagers are drawn on the characters' bodies, so they can't wait for M3.
 
 ### Task 2: the sheets imported, the set chosen by the hands
 
-**Reviewers:** architecture, performance. **Read:** design weapon-motions.md, character-graphics.md; guidelines structure, content, views-and-maps, testing; architecture art-pipeline.md, presentation-units-and-world.md.
+**Reviewers:** architecture, design, performance, ui. **Read:** design weapon-motions.md, character-graphics.md; guidelines structure, content, views-and-maps, testing; architecture art-pipeline.md, presentation-units-and-world.md.
 
 **Produces:**
 
 - `WeaponSet` in `ContentAssets`: `OneHanded = 0`, `Dual = 10`, `TwoHanded = 20`, `Spear = 30`, `SpearShield = 40`, `Bow = 50`, `Staff = 60`, never renumbered.
-- `SwingClip { SwingMotion Motion; SpriteClip Clip; int[] HitFrames; }`. `BodyLook.Swings` and `GearClips.Swings` (lists of it; gear leaves the hit frames empty) replace `Attack`, `Shoot`, `Cast` and their hit frames; the enemies', the classes' and the fallback's looks are moved over. `Strike` is the attack of whatever is held, a shot for a bow, so `SwingMotion.Shoot` goes.
+- `SwingClip { SwingMotion Motion; SpriteClip Clip; int[] HitFrames; }`. `BodyLook.Swings` and `GearClips.Swings` (lists of it; gear leaves the hit frames empty) replace `Attack`, `Shoot`, `Cast` and their hit frames; the enemies', the classes' and the fallback's looks are moved over. `Strike` is the attack of whatever is held, a shot for a bow, so `SwingMotion.Shoot` goes and the skills that named it strike.
+- All values of Task 4 and `Ready` of Task 3 are declared here, so that the import fills them; until those tasks nothing plays them, and a clip with two hit frames plays to its first one and then its last frame.
 - `BodyLook.Frame`, a `Rect` in world units from the feet: what a click hits and what the health bar, a sign over the head, the hit effects and tall grass measure the body by. Empty: the first idle frame's bounds. The people's is today's frame.
 - `AppearanceAsset.MaleBody` and `FemaleBody` hold a `BodyLook` for each set, an item's `Worn`, `OffHand` and `Over` and a hairstyle's or beard's look a `GearClips` for each set.
-- `GearLook.Set`: the set a main hand holding this item moves with. `WeaponSet HeldSet.Of(equipment)`: `Dual` with a one-handed weapon in each hand, else the main hand's, `OneHanded` for an empty one.
-- `UnitClip`: `Idle`, `Walk`, `Swing`, `Die`; the view keeps the motion of its swing.
+- `HeldSet` tells a character's set from its hands' `WeaponType` (`ItemAsset.Weapon`, through `ContentAssetIndex`): a bow `Bow`; a two-handed staff `Staff`; a two-handed sword or axe `TwoHanded`; a spear `Spear`, beside a shield `SpearShield`; a one-handed weapon in each hand `Dual`; everything else `OneHanded`.
+- `UnitClip`: `Idle`, `Walk`, `Swing`, `Die`; the view keeps the motion it plays, which is `Strike` when the asked one is missing.
 
-- [ ] Tests: `HeldSet` for each row of the design's table, empty hands and a lone off hand; a body or an item without the held set's clips: the body stands in `OneHanded`, the item isn't drawn, each logged once; the weapon changed in the middle of a swing: every layer shows the new set at the clip's same moment, or its strike; a villager's piece needs only idle and walk; every sprite's rectangle, pivot and pixels per unit equal the manifest's, and every look's frames are the manifest's.
+- [ ] Tests: `HeldSet` for each row of the design's table, empty hands and a lone off hand; a body without the held set stands in `OneHanded` with all its gear, an item without it is alone not drawn, each logged once; a look with a single `BodyLook` (a class's, the fallback) counts as `OneHanded`; the weapon changed in the middle of a swing: every layer shows the new set at the clip's same moment, or its strike.
+- [ ] Tests: a villager's piece needs only `OneHanded`'s idle and walk, in `UnitLayers` and in the bake (`ContentAssetConverter.CheckOutfit`), and a broken one is still refused; a portrait shows the new set's idle after a weapon change; every shipped skill's `Motion` is a defined value; in each look the hit frames rise and lie inside their clip, no motion is there twice and `Strike` is there; every sprite's rectangle, pivot and pixels per unit equal the manifest's, and every look's frames are the manifest's.
+- [ ] `Art/People/` joins `UnitsAtlas`. Old and new sheets together may need a second page until Task 6.
 - [ ] Import with a throwaway batchmode script that builds every look from `frames` (art-pipeline.md, Import).
-- [ ] What reads a sprite's own size: the outline keeps its width on the screen (`TargetOutlineWidth` counts sheet pixels), a recoil still settles on whole art pixels, wading still fits the feet.
-- [ ] Character graphics: 64 pixels per unit in place of the sentence about twice the detail (Yura's yes, 2026-12-26).
+- [ ] What reads a sprite's own size: the outline is as wide on a person as on a rat, whose sheet has twice the pixels, and as wide as today (`TargetOutlineWidth` counts the map's art pixels, `ArtPixelsPerUnit`); a portrait (`CharacterPortrait.Fit`, the inventory, the tavern's editor and its rows' head crop) keeps its size on the canvas; a recoil still settles on whole art pixels, wading still fits the feet.
+- [ ] Character graphics says what is built: the clip set, looks by set, the click area, the leading hand on the far side, and 64 pixels per unit in place of the sentence about twice the detail (Yura's yes, 2026-12-26). The off hand is drawn on a fallen body, falling with its hand (Yura's yes, 2026-12-26): `HideOffHand` goes.
 
 ### Task 3: the fight stance
 
@@ -122,32 +125,33 @@ The villagers are drawn on the characters' bodies, so they can't wait for M3.
 
 **Produces:** `BodyLook.Ready` and `GearClips.Ready` (may be empty: idle), `UnitClip.Ready`, `PresentationConfig.ReadySeconds` = 4 (an archer's three seconds between shots fit in).
 
-- [ ] Tests: a character that stands within `ReadySeconds` of its last swing's impact stands ready, later idle; it walks and comes back to the stance in that time; a cancelled swing counts too; a view just taken, a portrait, a villager and an enemy stand idle; a stun and a push freeze the stance.
+- [ ] Tests: a character that stands within `ReadySeconds` of its last swing's impact stands ready, later idle; it walks and comes back to the stance in that time; a cancelled swing counts from its cancel; a swing without a clip (a potion, a scroll, a stance) neither starts nor ends it; a stun or a push that breaks a swing off freezes the stance's first frame, not idle's; a view just taken, a portrait, a villager and an enemy stand idle.
 
 ### Task 4: a motion for each skill
 
 **Reviewers:** architecture, design. **Read:** design weapon-motions.md, character-graphics.md, combat.md (Several hits in one use); guidelines content, testing.
 
-**Produces:** `SwingMotion`: `Strike = 0`, `Cast = 20`, `Sweep = 30` (Cleave), `Spin = 40` (Blade storm), `Heavy = 50` (Crushing blow, Charge's blow), `Double = 60` (Double strike), `PowerShot = 70` (Power shot), `Shout = 80` (Battle cry, Taunt, Second wind, Hunter's zeal). The other shots keep the bow's strike. A swing's clip with several hit frames plays from one to the next over the time between the hits, evenly.
+**Produces:** `SwingMotion`: `Strike = 0`, `Cast = 20`, `Sweep = 30` (Cleave), `Spin = 40` (Blade storm), `Heavy = 50` (Crushing blow, key `whirlwind`, and Charge's blow), `Double = 60` (Double strike), `PowerShot = 70` (Power shot), `Shout = 80` (Battle cry, Taunt, Second wind, Hunter's zeal). The other shots keep the bow's strike. `Swing.HitIndex` (0 for a use's first hit) tells the animator which blow it draws. Between two drawn hits the frames share the time evenly, without `HitHoldSeconds`; so the two-handed Double strike runs faster than drawn, to fit 0.3 s (Yura's yes, 2026-12-26).
 
-- [ ] Tests: every shipped skill that a set can use has its motion's clip in that set, else it strikes; the second hit's frame shows at the second impact at any attack speed; more hits than hit frames (an upgraded Blade storm) wind up again as today; a use that ends after its first hit doesn't play the second blow: the hit frame, then the clip's last frame; `Cast` and `Shout` leave no weapon's trail.
-- [ ] The two-handed Double strike's clip fits the game's `HitIntervalTicks` by the rule above; nothing else is needed if Yura keeps the interval.
+- [ ] Tests: every shipped skill that a set can use has its motion's clip in that set, else it strikes; the second hit's frame shows at the second impact at any attack speed; a view first seen between the hits, or after a frame of several ticks, draws the right blow; more hits than hit frames (an upgraded Blade storm) wind up to the last one again as today; a use whose first hit reached nobody shows that hit frame and then the clip's last frame, not the second blow.
+- [ ] Tests: one whose first hit killed plays the second into the air; `Cast` and `Shout` leave no weapon's trail, a strike in their place does.
 
 ### Task 5: dual wield
 
 **Reviewers:** architecture, design, performance. **Read:** design weapon-motions.md (Dual wield), combat.md; guidelines systems, items, requests, content, testing.
 
-**Produces:** `DualWieldWeaponPercent` = 60 and `DualWieldHitIntervalTicks` = 3 on `SimConfigAuthoring` and the rules singletons.
+**Produces:** `DualWieldWeaponPercent` = 60 (`StatRules`) and `DualWieldHitIntervalTicks` = 3 (`CombatRules`), both set on `SimConfigAuthoring`; `Swing.IsDual`, fixed at the start, from which come the second hit and its interval; a share on `HitOrigin` that only the damage formula reads, so that an effect counts from the whole attack. `SimStateHasher` hashes what `Swing` gains.
 
 - [ ] Tests, the weapons' part: attack 3 and 3 give 3 (3.6 rounded down once), not 1 + 1; enhancement counts inside it; magic attack too; other stats of a weapon stay whole; one weapon in either hand, or one with a shield, stays whole; the second one taken off restores the first.
-- [ ] Tests, the two blows: a basic attack that is a blow, with a weapon in each hand, lands twice, `DualWieldHitIntervalTicks` apart, shortened by attack speed; attack 11 against defense 3 deals 6 − 2 and 5 − 1; each blow rolls its spread, crit and effect chance; at least `MinDamage` each; a target killed by the first blow takes no second, and neither does one that left; a weapon taken off between the blows doesn't change them; a skill, a shot and an enemy's attack are as before; an order, a stun and a push break off the second blow.
+- [ ] Tests, the two blows: a basic attack that is a blow, with a weapon in each hand, lands twice, `DualWieldHitIntervalTicks` apart, shortened by attack speed; attack 11 against defense 3 deals 6 − 2 and 5 − 1; each blow rolls its spread, crit and effect chance; at least `MinDamage` each; a target killed by the first blow takes no second, and neither does one that left.
+- [ ] Tests: a weapon taken off between the blows changes neither their number nor the halves, only the attack they count from (combat.md: the stats at the impact); a skill, a shot and an enemy's attack are as before; a move order, a stun and a push break off the second blow, an attack order waits for it, and so do autobattle's potions and skills; a save made between the blows loads without the second.
 - [ ] The stats window shows the attack that results.
 
 ### Task 6: speed, pictures, the old art out
 
 **Reviewers:** architecture, performance. **Read:** guidelines performance-tests, testing; architecture art-pipeline.md.
 
-- [ ] The old people's and villagers' sheets, `units_art.py` and what only it uses are removed (what `bandit.py` and `bandit_archer.py` import stays until M3); `UnitsAtlas` packs what is left, on as few pages as before.
+- [ ] The old people's and villagers' sheets, `units_art.py` and what only it uses are removed (what `bandit.py` and `bandit_archer.py` import stays until M3); `UnitsAtlas` packs what is left on one page, of 4096 pixels if 2048 are too few.
 - [ ] The rendered crowd tests against `main`, the full suites and the screenshot tour ("Test runs"); pictures of the tour and a moving one of each set for Yura.
 - [ ] The design docs say what is built.
 
