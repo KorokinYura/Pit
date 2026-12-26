@@ -44,8 +44,8 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - The attack is taken once, when the effect lands (a shot's, when it left); the source's later death or change of gear changes nothing. A hit is at least 1.
 - It ignores defense and `MinDamage` **[Yura]**, and never crits or spreads.
 - **It hits on the shared tick clock**, at multiples of `HitIntervalTicks`, not counted from the application, so a refresh never holds the next hit back. The duration must be a multiple of the interval. **[Yura]**
-- Poison hits every few seconds, not every second. **[Yura]** Another interval keeps its total damage about the same.
-- **The stronger one stays.** Of two bleedings on one unit the one with more damage per second stays; an equal or stronger one replaces the held one and starts its time anew, a weaker one does nothing, whoever applied them. **[Yura]** The same for poison on poison and later burning on burning; different effects don't meet, both hit.
+- Poison hits every few seconds, not every second. **[Yura]**
+- **The stronger one stays.** Of two bleedings on one unit the one with more damage per second stays; an equal or stronger one replaces the held one and starts its time anew, a weaker one does nothing, whoever applied them; poison doesn't add up either. **[Yura]** The same for poison on poison and later burning on burning; different effects don't meet, both hit.
 - Skill level and time left don't count in that comparison. A bleeding whose source is dead or gone still keeps off a weaker one, and its kill is credited to nobody.
 - Damage without a source is applied after all damage with one in the same moment, so a living attacker's blow takes the kill. **[Yura]**
 
@@ -68,7 +68,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ### Planned: temperament
 
-- **Aggressive** (today's behavior): attacks any character within its aggro range. **Passive:** ignores characters until one attacks it, then fights back against that one. **[Yura]** A field of every enemy type; others may come later.
+- **Aggressive** (today's behavior): attacks any character within its aggro range. **[Yura]** **Passive:** ignores characters until one attacks it, then fights back against that one. **[Yura]** A field of every enemy type; others may come later. **[Yura]**
 - **Social**, a flag beside either: when a character attacks an enemy within its `AssistRange`, it joins the fight against that character, even if it is passive. **[Yura]**
 - To attack means that a hit or a debuff attempt reaches the enemy, also a debuff that fails to land. A passive enemy calms down once its attacker is dead or out of its aggro range, but finishes a chase round something first.
 - **Leash:** an enemy farther than `LeashRange` (per type) from its home drops its target and walks home; on the way it picks no target. **[Yura]** It doesn't heal on the way.
@@ -78,7 +78,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## Hit timing
 
-- **Nothing is instant but consumables and toggles.** An attack starts a swing, a skill a cast, and the damage lands at the impact, on the hit frame of the animation. **[Yura]** Attack speed shortens the time to impact of basic attacks and physical skills, cast speed that of magic skills (by `Kind`, also when the skill only heals or buffs). **[Yura]** Neither speed counts below `MinSpeedPercent`.
+- **Nothing is instant but consumables and toggles. [Yura]** An attack starts a swing, a skill a cast, and the damage lands at the impact, on the hit frame of the animation. **[Yura]** Attack speed shortens the time to impact of basic attacks and physical skills, cast speed that of magic skills (by `Kind`, also when the skill only heals or buffs). **[Yura]** Neither speed counts below `MinSpeedPercent`.
 - The time to impact is content (`ImpactTicks`; 0 lands in the tick of the start). The cooldown starts and the mana is spent when the swing starts, and both stay spent when it is lost.
 - **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted. A shot's clear line is not asked for again. A resurrection's target is a dead member, still in the same death.
 - **A target the player named by hand** for a skill on one enemy or ally isn't lost by walking away: once the swing has begun, every hit lands on it however far it went, unless it died or left. **[Yura]** The range counts only at the start. **[Yura]** Basic attacks and autobattle's uses do ask for it again.
@@ -104,7 +104,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Around the user and in a cone, a use with nobody in the area is refused and costs nothing, unless it is aimed at a place; whoever is there at the impact is hit.
 - **A shot that bursts.** A shot with an area bursts at its target, or, with the target gone, where that one last was. **[Yura]** The burst is around where the target stands when the shot arrives, hurts only the shooter's enemies, and happens also with nobody there or after the shooter died.
 - Autobattle uses an area skill on a single enemy too and doesn't wait for a crowd. The force wave goes on any enemy near, not only on the target. **[Yura]**
-- **Aimed at a place [Yura].** By hand, a cone and a skill with an `AreaRadius` of its own (Cleave, Fireball) are aimed at a place; Blade storm goes at once. Out of range or line the character walks up first, but a cone points there from where the character stands.
+- **Aimed at a place.** By hand, a cone and a skill with an `AreaRadius` of its own (Cleave, Fireball) are aimed at a place; Blade storm goes at once. **[Yura]** Out of range or line the character walks up first **[Yura]**, but a cone points there from where the character stands.
 - A use at a place needs nobody there and still costs its mana and cooldown; the place is fixed when the swing starts. An area that only an upgrade gives doesn't make a skill an aimed one. Autobattle and enemies always use a skill on a target.
 
 ## Control effects
@@ -208,7 +208,7 @@ When a looped slot is needed:
 
 ### The group's leader
 
-- **The leader is the first member in the group's order [Yura]**, of those alive in the location. When it falls or leaves, the next one leads at once. A manual character leads only when it is first.
+- **The leader** is the first member in the group's order. **[Yura]** Only those alive in the location count: when it falls or leaves, the next one leads at once. A manual character leads only when it is first.
 - A member that can't walk to its leader searches and stands on its own.
 - A member back with Rejoin first walks to its group; until it is there, the first living member not on its way back leads. **[Yura]** On its way it fights as a member in defend, whatever the mode.
 
