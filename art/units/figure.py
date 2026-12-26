@@ -116,13 +116,9 @@ class Figure:
 
 
 def skull(kind):
-    is_slim = kind == "female"
-    jaw = ellipsoid((0, -5.6, 2.6), (5.4, 4.5, 5.6)) if is_slim else ellipsoid((0, -5.8, 2.4), (6.9, 4.6, 6.4))
-    shape = melt(1.8, ellipsoid((0, 1.4, 0), SKULLS[kind]), jaw)
-    if is_slim:
-        return melt(.5, shape, capsule((0, -.2, 9.4), (0, -3.2, 10.2), .8, 1.1))
-    shape = melt(.5, shape, capsule((0, -.2, 9.4), (0, -3.2, 10.8), .8, 1.7))
-    return melt(1.0, shape, capsule((-4.6, 2.4, 8.4), (4.6, 2.4, 8.4), 1.3))
+    """A smooth head with a small chin; the nose is only painted (face), because a modeled one hangs over the mouth."""
+    slim = .86 if kind == "female" else 1
+    return melt(1.2, ellipsoid((0, 1.4, 0), SKULLS[kind]), ellipsoid((0, -5.4, 2.8), (5.7 * slim, 4.7, 5.8)))
 
 
 def bare(figure):
@@ -151,63 +147,82 @@ def bare(figure):
     return figure.settle(parts)
 
 
+# The face around its middle, the sixth column of the third row: B brow, K eye, L lips, digits the tones of the skin ramp.
+FACES = {"male": ["BBB....BB",
+                  ".........",
+                  ".KK....KK",
+                  ".KK....KK",
+                  ".........",
+                  ".....52..",
+                  ".........",
+                  ".........",
+                  "...111..."],
+         "female": [".BB....BB.",
+                    "..........",
+                    "KKK....KKK",
+                    ".KK....KK.",
+                    "..........",
+                    ".....52...",
+                    "..........",
+                    "..........",
+                    "...LLL...."]}
+
+
+def _skin_tones(head, middle, tipped):
+    """The tone of the ramp for every pixel of a head: an even front with a shadow under the near cheek, at the far edge and
+    under the chin. Lit by its volume, the small head gets a blown-up cheek. middle: the head's (column, row); tipped: its roll."""
+    row, column = np.indices(head.shape)
+    right, down = column - middle[0], row - middle[1]
+    across, below = right * math.cos(tipped) + down * math.sin(tipped), down * math.cos(tipped) - right * math.sin(tipped)
+    next_column, next_row, second_row = (np.pad(head, ((0, y), (0, x)))[y:, x:] for y, x in ((0, 1), (1, 0), (2, 0)))
+    tone = np.full(head.shape, 4)
+    tone[(below > 1) & (across < -5.6 + (below - 1) * 1.1)] = 3
+    tone[(below < -6) & (abs(across + 3) + abs(below + 9.5) * 1.2 < 5)] = 5
+    tone[across > 8.4 - np.maximum(0, below - 2) * .5] = 3
+    tone[~next_column & (below <= -2)] = 3
+    tone[~next_column & (below > -2)] = 2
+    tone[(below > 5) & ~(next_row & second_row)] = 3
+    tone[(below > 3) & ~next_row] = 2
+    return tone
+
+
 def face(figure, parts):
-    """The painter (solid.render) of the eyes, brows and mouth on the head among the parts, where it is seen."""
+    """The painter (solid.render) of the head among the parts: its even skin, eyes, brows, nose and mouth, where the face is seen."""
     head_part = next(i for i, part in enumerate(parts) if part.name == "head")
-    skin, is_slim = RAMPS["skin_neutral"], figure.kind == "female"
-    ink, white, brow = vec(22, 14, 22), vec(255, 255, 255), vec(44, 30, 28)
+    skin = RAMPS["skin_neutral"]
+    colors = {"K": vec(22, 14, 22), "B": vec(58, 38, 30), "L": vec(176, 72, 78), **{str(i): tone for i, tone in enumerate(skin)}}
     origin, axes = figure.whole()
 
     def seen(x, y, z):
         point = figure.head_center + figure.head @ vec(x, y, z)
-        point = point if axes is None else origin + axes @ point
-        column, row = project(point)
-        return column, row
+        return project(point if axes is None else origin + axes @ point)
 
     def paint(color, owner):
         facing = (figure.head if axes is None else axes @ figure.head) @ vec(0, 0, 1)
-        if facing[2] < .55:
+        if facing[2] < -.2:
             return
         head = owner == head_part
+        middle, front = seen(0, 0, 0), seen(-1.9, 1, 9.2)
+        tones = _skin_tones(head, (middle[0] - 2, front[1]) if not figure.pose.fall else middle, math.radians(86 * figure.pose.fall))
+        color[head, :3] = np.clip(skin, 0, 255)[tones[head]]
 
-        def dot(at, x, y, tone):
-            column, row = at[0] + x, at[1] + y
+        def dot(column, row, mark):
             if 0 <= row < head.shape[0] and 0 <= column < head.shape[1] and head[row, column]:
-                color[row, column, :3] = np.clip(tone, 0, 255)
+                color[row, column, :3] = np.clip(colors[mark], 0, 255)
 
-        near, far = seen(-3.9, .2, 9.2), seen(3.9, .2, 9.2)
-        far = far[0], near[1] if figure.pose.fall == 0 else far[1]
-        mouth = seen(0, -6.3, 8.8)
-        if figure.pose.fall > .3:      # closed eyes and a mouth on a head that lies: lines along its own upright axis
-            for at in (near, far):
-                for y in (-1, 0, 1):
-                    dot(at, 0, y, ink)
-            for y in (-1, 0):
-                dot(mouth, 0, y, skin[1])
+        if facing[2] < .55:            # a side view shows one eye
+            column, row = seen(4.2 * (NEAR if facing[0] > 0 else FAR_SIDE), 1, 8.4)
+            for x in (0, 1):
+                for y, mark in ((-3, "B"), (-1, "K"), (0, "K")):
+                    dot(column + x, row + y, mark)
             return
-        # The near eye is three wide, the far one two; the white lies on the near side, so the look goes where the unit faces.
-        for at, columns in ((near, (-1, 0, 1)), (far, (-1, 0))):
-            for y in (0, 1):
-                if at is near:
-                    dot(at, -1, y, white)
-                    dot(at, 0, y, ink)
-                    dot(at, 1, y, ink)
-                else:
-                    dot(at, -1, y, ink)
-                    dot(at, 0, y, ink)
-                    dot(at, 1, y, skin[3])
-            for x in columns:
-                dot(at, x, -1, ink if is_slim or x != columns[0] else skin[1])
-                dot(at, x, 2, skin[2])
-            for x in columns if is_slim else (columns[0] - 1, *columns):
-                dot(at, x, -3 if is_slim else -2, brow)
-            if is_slim:
-                dot(at, columns[0] - 1 if at is near else columns[-1] + 1, -1, ink)
-            else:
-                for x in columns[1:]:
-                    dot(at, x, -1, brow)
-        for x in (-1, 0, 1):
-            dot(mouth, x, 0, vec(168, 56, 74) if is_slim else skin[1])
-        dot(mouth, 0, 1, vec(236, 128, 130) if is_slim else skin[2])
+        if figure.pose.fall > .3:      # closed eyes and a mouth on a head that lies: lines along its own upright axis
+            for (column, row), length, mark in ((seen(-5.6, -.6, 9.2), 3, "K"), (seen(1.8, -.6, 9.2), 3, "K"), (seen(-2.6, -6.6, 8.8), 2, "1")):
+                for y in range(length):
+                    dot(column, row + y - 1, mark)
+            return
+        for y, line in enumerate(FACES[figure.kind]):
+            for x, mark in enumerate(line):
+                if mark != ".":
+                    dot(front[0] + x - 5, front[1] + y - 3, mark)
     return paint
-

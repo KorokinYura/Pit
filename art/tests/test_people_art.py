@@ -68,6 +68,26 @@ class LayersTests(unittest.TestCase):
                     outlines.add((pixels.shape, shown(pixels).tobytes()))
             self.assertEqual(len(outlines), 1, name)
 
+    def test_a_face_that_is_seen_has_eyes(self):
+        for kind in figure.WIDTHS:
+            for motion_set, clip in (("one_handed", "idle"), ("one_handed", "spin"), ("one_handed", "die")):
+                for i in range(motions.CLIPS[motion_set][clip]):
+                    shape, stand = Posed(motions.pose(motion_set, clip, i)).figure(kind)
+                    axes = shape.whole()[1]
+                    facing = (shape.head if axes is None else axes @ shape.head)[2, 2]
+                    painted = solid.render(stand.parts, figure.face(shape, stand.parts))
+                    head = next(n for n, part in enumerate(stand.parts) if part.name == "head")
+                    eyes = (painted.color[painted.owner == head][:, :3] == (22, 14, 22)).all(1).sum()
+                    self.assertEqual(eyes > 2, facing > -.2, (kind, clip, i, eyes))
+
+    def test_the_cheeks_of_a_face_are_even(self):
+        """The skin between the near ear and the nose has one tone: shading by volume blows the cheek up."""
+        for kind in figure.WIDTHS:
+            shape, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
+            painted = solid.render(stand.parts, figure.face(shape, stand.parts)).color
+            column, row = solid.project(shape.head_center)
+            self.assertEqual(len({tuple(tone) for tone in painted[row + 5:row + 7, column - 4:column + 2, :3].reshape(-1, 3)}), 1, kind)
+
     def test_the_skin_is_light_enough_for_a_tint(self):
         for kind in figure.WIDTHS:
             _, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
