@@ -27,6 +27,7 @@ WIDTH, PAD = 1024, 2     # of a sheet, and between its frames
 STACK = ("Cloak", "Body", "Boots", "Armor", "Gloves", "CloakOver", "Beard", "Hair", "Helmet", "OffHand", "MainHand")   # bottom first
 FRAME_RATES = {"idle": 4, "ready": 4, "walk": 10, "die": 8, "attack": 10, "cast": 10, "sweep": 12, "spin": 14, "heavy": 10, "double": 12,
                "bash": 10, "power_shot": 10, "shout": 8}
+OWN_RATES = {("two_handed", "double"): 16}     # where a set's clip has a tempo of its own
 # A set is drawn once an item can be held in its leading hand.
 SETS = tuple(name for name in motions.SETS if any(name in main for _, main, _ in weapons.HELD.values()))
 
@@ -198,7 +199,7 @@ def write(art_root):
     out.mkdir(parents=True, exist_ok=True)
     drawn = _drawn()
     manifest = {"pixelsPerUnit": PIXELS_PER_UNIT, "filter": "point", "sets": list(SETS), "clips": {name: motions.CLIPS[name] for name in SETS},
-                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {clip: rate for clip, rate in FRAME_RATES.items() if any(clip in motions.CLIPS[name] for name in SETS)}, "layerOrder": list(STACK),
+                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {name: {clip: OWN_RATES.get((name, clip), FRAME_RATES[clip]) for clip in motions.CLIPS[name]} for name in SETS}, "layerOrder": list(STACK),
                 "items": ITEMS, "appearance": APPEARANCE, "sheets": {}}
     for name in SHEETS:
         sheet, manifest["sheets"][name] = _sheet(name, drawn)

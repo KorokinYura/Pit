@@ -15,6 +15,7 @@ import solid
 
 SHIPPED = Path(__file__).parents[2] / "Assets/_Pit/Art/People"
 GRASS, ZOOM = (74, 92, 56), 3
+TICK = 40    # milliseconds; fine enough to skip no frame of the fastest clip
 BASIC = ["cloth_armor", "cloth_boots"]
 HERO = {   # who shows each set's moves: (body, skin, sheets)
     "one_handed": ("body_male", "skin_fair", ["hair_short", "beard_short", "leather_armor", "cloth_gloves", "cloth_boots", "iron_sword", "wooden_shield"]),
@@ -93,13 +94,13 @@ def looks(wardrobe):
 
 def moves(wardrobe, motion_set):
     """Frames of a moving picture in which every clip of the set runs beside the others."""
-    clips, rates = wardrobe.manifest["clips"][motion_set], wardrobe.manifest["frameRates"]
+    clips, rates = wardrobe.manifest["clips"][motion_set], wardrobe.manifest["frameRates"][motion_set]
     pictures = {clip: [wardrobe.dressed(*HERO[motion_set], motion_set, clip, i) for i in range(count)] for clip, count in clips.items()}
     out = []
-    for tick in range(24):
+    for tick in range(60):
         cells = []
         for clip, frames in pictures.items():
-            i = int(tick / 10 * rates[clip])
+            i = int(tick * TICK / 1000 * rates[clip] + 1e-6)
             is_loop = clip in ("idle", "ready", "walk")
             is_over = not is_loop and clip != "die" and i >= len(frames)
             cells.append((clip, pictures["ready"][0] if is_over else frames[i % len(frames) if is_loop else min(i, len(frames) - 1)]))
@@ -115,7 +116,7 @@ def main(folder):
         frames = moves(wardrobe, motion_set)
         palette = frames[4].quantize(255, dither=Image.Dither.NONE)
         frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
-        frames[0].save(out / f"moves_{motion_set}.gif", save_all=True, append_images=frames[1:], duration=100, loop=0)
+        frames[0].save(out / f"moves_{motion_set}.gif", save_all=True, append_images=frames[1:], duration=TICK, loop=0)
 
 
 if __name__ == "__main__":

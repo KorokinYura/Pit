@@ -151,10 +151,21 @@ _TWO_SWING = [_lunge(.1, main_hand=(14, 25, 7), main_way=(12, 0), grip=6.6, lean
               _lunge(1, main_hand=(17.6, 21.6, 9), main_way=(82, 0), grip=6.6, lean=2.8, yaw=20),
               _lunge(1.1, main_hand=(15.6, 15.6, 10), main_way=(105, 4), grip=6.6, lean=3, yaw=18),
               _lunge(.4, main_hand=(10, 15.6, 11), main_way=(76, 6), grip=6.6, lean=1, yaw=26)]
-_TWO_BACK = [_lunge(.8, main_hand=(8, 16, 12), main_way=(140, 30), grip=6.6, lean=1.6, yaw=16),
-             _lunge(1.2, main_hand=(17.6, 22, 8), main_way=(78, 0), grip=6.6, lean=3, yaw=26),
-             _lunge(.9, main_hand=(15.6, 27, 6), main_way=(34, -8), grip=6.6, lean=1.8, yaw=32),
-             _lunge(.3, main_hand=(9, 17, 11), main_way=(54, 4), grip=6.6, lean=.6, yaw=28)]
+# Two blows from above. The heavy head never turns back: it swings on past the feet, on the viewer's side, and up into the second blow.
+_TWO_DOUBLE = [_lunge(.1, main_hand=(14, 25, 7), main_way=(12, 0), grip=6.6, lean=-1, yaw=28),
+               _lunge(0, main_hand=(14.4, 30, 5), main_way=(-20, -12), grip=6.6, lean=-2.4, yaw=32),
+               _lunge(.6, main_hand=(17, 28.6, 7), main_way=(34, -4), grip=6.6, lean=.8, yaw=26),
+               _lunge(1, main_hand=(17.6, 21.6, 9), main_way=(84, 0), grip=6.6, lean=2.8, yaw=20),
+               _lunge(1.1, main_hand=(14.6, 16.6, 11), main_way=(128, 14), grip=6.6, lean=3, yaw=16),
+               _lunge(.9, main_hand=(9, 16, 13), main_way=(176, 34), grip=6, lean=1.6, yaw=8, main_elbow=ELBOW_OUT),
+               _lunge(.5, main_hand=(4, 18, 13), main_way=(226, 32), grip=5.4, lean=-.2, yaw=0, main_elbow=ELBOW_OUT, off_elbow=(-1, -.4, .2)),
+               _lunge(.2, main_hand=(3.4, 22.6, 12), main_way=(276, 12), grip=5.4, lean=-1.6, yaw=2, main_elbow=ELBOW_OUT, off_elbow=(-1, -.4, .2)),
+               _lunge(.1, main_hand=(11.4, 33, 7), main_way=(328, -8), grip=6, lean=-2.4, yaw=18),
+               _lunge(.7, main_hand=(16.4, 29, 7), main_way=(384, -4), grip=6.6, lean=.8, yaw=26),
+               _lunge(1.2, main_hand=(18.4, 21.4, 9), main_way=(448, 0), grip=6.6, lean=3.4, yaw=20),
+               _lunge(1.2, main_hand=(16, 15.6, 10), main_way=(466, 4), grip=6.6, lean=3.4, yaw=18),
+               _lunge(.8, main_hand=(13, 15.4, 11), main_way=(452, 5), grip=6.6, lean=2, yaw=22),
+               _lunge(.4, main_hand=(9.6, 16, 11), main_way=(428, 6), grip=6.6, lean=.8, yaw=26)]
 _TWO_SWEEP = [_lunge(.1, main_hand=(6, 18, 12), main_way=(-40, 24), grip=6.0, lean=-.8, yaw=6, off_elbow=(-1, -.4, .2)),
               _lunge(0, main_hand=(1, 19.4, 13), main_way=(-76, 6), grip=5.0, lean=-2, yaw=-6, main_elbow=ELBOW_OUT, off_elbow=(-1, -.4, .2)),
               _lunge(0, main_hand=(.4, 19.6, 13), main_way=(-82, 4), grip=5.0, lean=-2.4, yaw=-8, main_elbow=ELBOW_OUT, off_elbow=(-1, -.4, .2)),
@@ -236,7 +247,7 @@ _BLADES = {  # the warrior's skills, for each set that can hold a sword or an ax
     "one_handed": {"sweep": (_SWEEP, [5]), "spin": (_spin(_BLOW[2]), [3]), "heavy": (_OVERHEAD, [3]), "double": (_BLOW[:4] + _BACKHAND, [2, 5])},
     "dual": {"sweep": (_SWEEP, [5]), "spin": (_spin(_DUAL_OVERHEAD[3]), [3]), "heavy": (_DUAL_OVERHEAD, [3]), "double": (_DUAL_BLOWS, [1, 4])},
     "two_handed": {"sweep": (_TWO_SWEEP, [5]), "spin": (_spin(_TWO_SWING[2]), [3]), "heavy": (_TWO_OVERHEAD, [3]),
-                   "double": (_TWO_SWING[:4] + _TWO_BACK, [2, 5])},
+                   "double": (_TWO_DOUBLE, [3, 10])},
 }
 _STRIKES = {
     "one_handed": {"attack": (_BLOW, [2]), "cast": (_HAND_CAST, [4]), **_BLADES["one_handed"]},
