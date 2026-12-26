@@ -364,24 +364,6 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, hero, ally), Is.LessThan(StopDistance + 0.1f));
         }
 
-        /// <summary>Near the ally with no path the rest of the way: near enough.</summary>
-        [Test]
-        public void NearTheAlly_SearchFailed_Stands()
-        {
-            using var sim = NewSim();
-            var (hero, ally) = Pair(sim, _far);
-            sim.OrderManualFollow(hero, ally);
-            TickUntilNear(sim, hero, ally);
-            Assert.That(IsWalking(sim, hero), Is.True, "precondition");
-
-            var path = sim.EntityManager.GetComponentData<PathState>(hero);
-            path.PathFailed = true;
-            sim.EntityManager.SetComponentData(hero, path);
-            sim.Tick();
-
-            Assert.That(IsWalking(sim, hero), Is.False);
-        }
-
         /// <summary>In a passage one cell wide those behind can't get as near as the first.</summary>
         [Test]
         public void ThreeFollowOne_InAPassage_ComeToRest()

@@ -289,6 +289,7 @@ namespace Pit.Tests.Performance
 
                 run.AssertTanksSurvived();
                 run.AssertManual();
+                Assert.That(run.BasicAttacks, Is.Positive, "tanks attacked by themselves");
                 if (!arms.IsHoldingPlace)
                 {
                     Assert.That(run.AutoTargets.Average(), Is.GreaterThan(12 * ArchersPerLocation / 2), "tanks with a target of their own");

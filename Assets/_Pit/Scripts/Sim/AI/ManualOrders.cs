@@ -452,8 +452,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Near the ally, a walk to it is over before the character is as near as it may get: it can hit an enemy from here, no
-        /// path leads on, or bodies hold it off. Without this it would shove for good, and never hit back.
+        /// Near the ally, a walk to it is over before the character is as near as it may get: it can hit an enemy from here, or
+        /// bodies hold it off. Without this it would shove for good, and never hit back. A failed search ends the walk by itself.
         /// </summary>
         private bool IsNearEnough(Entity character, Entity ally, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
         {
@@ -462,9 +462,7 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            var path = context.Paths[character];
-            return path.PathFailed
-                || (!path.IsHeld && IsStandingStill(character, ref context))
+            return (!context.Paths[character].IsHeld && IsStandingStill(character, ref context))
                 || (context.AutoAttacks[character].IsOn
                     && _targets.FindCoveredTarget(character, context.ManualOrders[character].AutoTarget, map, enemies, context.ReachOf(character, ref basicAttack, 1), ref context) != Entity.Null);
         }
