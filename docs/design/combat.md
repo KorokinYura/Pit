@@ -35,7 +35,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **No skill or consumable puts a debuff on its user. [Yura]** Only a skill used on enemies may have one (checked by the bake). A drawback is a buff with a negative modifier, as in the stances. Planned: Ignite's burning ([classes.md](classes.md)) and a weapon's on-hit effect land on enemies, so each gets a field of its own instead of the skill's `Effect`.
 - Characters and enemies both have debuffs, but of the enemies only the strong ones; this holds for control and damage over time too. **[Yura]**
 - A debuff's chance is lowered by the target's debuff resist; buffs always land. **[Yura]** The formula: chance × `HalfChanceResist` / (`HalfChanceResist` + resist).
-- **An effect the target already has is refreshed, not stacked**, and whoever refreshes it becomes its source.
+- **An effect the target already has is refreshed, not stacked**, and whoever refreshes it becomes its source. **[Yura]**
 - A refresh, or a buff of the same exclusive group (see [skills.md](skills.md), Exclusive buffs), needs an equal or higher level. At an equal level the longer one stays: the new one lands only if it would last at least as long as the held one still has. **[Yura]** Damage over time and stuns have their own rules below.
 
 ### Damage over time
@@ -209,7 +209,7 @@ When a looped slot is needed:
 ### The group's leader
 
 - **The leader** is the first member in the group's order. **[Yura]** Only those alive in the location count: when it falls or leaves, the next one leads at once. A manual character leads only when it is first.
-- A member that can't walk to its leader searches and stands on its own.
+- A member that can't walk to its leader searches and stands on its own. **[Yura]**
 - A member back with Rejoin first walks to its group; until it is there, the first living member not on its way back leads. **[Yura]** On its way it fights as a member in defend, whatever the mode.
 
 ### Unreachable target
