@@ -181,9 +181,9 @@ namespace Pit.Tests.Support
             Config.GrassPressed = 0.6f;
             Config.GrassFlat = 0.8f;
             Config.GrassTallUnit = 0.7f;
-            Config.GrassPressAside = 0.2f;
-            Config.GrassPressBehind = 0.2f;
-            Config.GrassPressBefore = 0.15f;
+            Config.GrassTallReach = new PressReach { Aside = 0.2f, Behind = 0.2f, Before = 0.15f };
+            Config.GrassLowReach = new PressReach { Aside = 0.25f, Behind = 0.22f, Before = 0.16f };
+            Config.GrassLootReach = new PressReach { Aside = 0.1f, Behind = 0.12f, Before = 0.08f };
             Config.GrassPressEdge = 0.5f;
             Config.GrassPressLean = 0.4f;
             Config.GrassPressRoots = 0.5f;

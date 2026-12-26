@@ -158,6 +158,27 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void EachKind_ReachesPastItsPicture_ByItsOwnReach()
+        {
+            var man = _rig.Assets.Appearance!.MaleBody;
+            var rat = _rig.Catalog.Assets.OfType<EnemyAsset>().First(enemy => enemy.name == "rat").Look;
+            var picture = new Rect(1f, 2f, 0.5f, 0.25f);
+            var pressers = new GrassPressers(_standers, _frame.Units, _frame.Bodies, _loot, new SpriteFigures(), _rig.Config);
+
+            AssertReach(pressers.Standing(default, man, 0f), man.ShadowWidth, 0f, _rig.Config.GrassTallReach);
+            AssertReach(pressers.Standing(default, rat, 0f), rat.ShadowWidth, 0f, _rig.Config.GrassLowReach);
+            AssertReach(pressers.Body(default, picture), picture.width, picture.height, _rig.Config.GrassLowReach);
+            AssertReach(pressers.Item(default, picture), picture.width, picture.height, _rig.Config.GrassLootReach);
+
+            void AssertReach(PressStamp stamp, float width, float height, PressReach reach)
+            {
+                Assert.That(stamp.HalfWidth, Is.EqualTo(width / 2f + reach.Aside).Within(0.0001f));
+                Assert.That(stamp.Behind, Is.EqualTo(height + reach.Behind).Within(0.0001f));
+                Assert.That(stamp.Before, Is.EqualTo(reach.Before).Within(0.0001f));
+            }
+        }
+
+        [Test]
         public void Body_PressesFlat_AsLongAsItLies()
         {
             Draw();
@@ -361,7 +382,7 @@ namespace Pit.Tests.Presentation
         public void RatBehindTheMeadow_PressesTheBladesBeforeIt()
         {
             DrawMeadow(_patch, _patchStart);
-            _sim.SpawnEnemy("rat", "field", PlaceOf(new float2(4f, PatchTop + _rig.Config.GrassPressBefore + 0.1f)));
+            _sim.SpawnEnemy("rat", "field", PlaceOf(new float2(4f, PatchTop + _rig.Config.GrassLowReach.Before + 0.1f)));
             _sim.Tick();
 
             Draw();
@@ -419,7 +440,7 @@ namespace Pit.Tests.Presentation
             {
                 foreach (var sprite in look.Die.Frames)
                 {
-                    AssertFits(pressers.Lying(default, figures.BoundsOf(sprite)), sprite.name);
+                    AssertFits(pressers.Body(default, figures.BoundsOf(sprite)), sprite.name);
                 }
 
                 AssertFits(pressers.Standing(default, look, 0f), look.Idle.Frames[0].name);
