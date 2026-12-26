@@ -170,18 +170,19 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
 
-            AssertBody("Consumable", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
+            AssertBody("Consumable", "Physical attack +30%", "Duration 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
-        /// <summary>A bow says the shot it gives its holder after its stats, in their color, from the content's skill (Plan 06 M5).</summary>
+        /// <summary>A bow says how its shot goes after its stats, in a skill's lines and colors, from the content's skill (Plan 06 M5), without the damage (Yura, 2026-12-26).</summary>
         [Test]
         public void Card_Bow_ItsShotAfterTheStats()
         {
-            const string shot = "Shoots an arrow: 250% of physical attack, range 6, every 3 s";
             Open(new ShownItem(_stage.ShortBow, place: ItemPlace.Inventory));
 
-            AssertBody("Physical bow · Rank 0", "Physical attack 3", shot, "About the Short bow.", "Price 120", "Right click: equip");
-            AssertLineColor(shot, _stage.Ui.Config.ItemStatColor);
+            AssertBody("Physical bow · Rank 0", "Physical attack 3", "Range 6", "Cooldown 3 s", "About the Short bow.", "Price 120", "Right click: equip");
+            var colors = _stage.Ui.Config.LineColors;
+            AssertLineColor("Range 6", colors.Use);
+            AssertLineColor("Cooldown 3 s", colors.Cooldown);
         }
 
         /// <summary>
@@ -196,10 +197,10 @@ namespace Pit.Tests.UI
             Card.Open(_slot);
 
             AssertLineColor(SwordKind, config.ItemKindColor);
-            AssertLineColor("Max health 4", config.ItemStatColor);
-            AssertLineColor("Physical attack 8 (6 ", config.ItemStatColor, "Physical attack 8 (6 +2)");
+            AssertLineColor("Max health 4", config.LineColors.Gain);
+            AssertLineColor("Physical attack 8 (6 ", config.LineColors.Gain, "Physical attack 8 (6 +2)");
             AssertColor(LineStart("Physical attack 8 (6 +2)") + "Physical attack 8 (6 ".Length, "+2".Length, config.EnhancementColor, "the enhancement's part");
-            AssertColor(LineStart("Physical attack 8 (6 +2)") + "Physical attack 8 (6 +2".Length, 1, config.ItemStatColor, "the bracket");
+            AssertColor(LineStart("Physical attack 8 (6 +2)") + "Physical attack 8 (6 +2".Length, 1, config.LineColors.Gain, "the bracket");
             AssertLineColor("About the Fine sword.", config.DescriptionColor);
             Assert.That(Parsed(), Does.Not.Contain("Enhancement"), "no enhancement line");
             AssertLineColor("Locked", config.WarningColor);
@@ -207,8 +208,9 @@ namespace Pit.Tests.UI
             AssertLineColor("Right click: equip", config.HintColor);
 
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
-            AssertLineColor("Physical attack +30% for 20 s", config.ItemStatColor);
-            AssertLineColor("Cooldown 3 s", config.ItemStatColor);
+            AssertLineColor("Physical attack +30%", config.LineColors.Gain);
+            AssertLineColor("Duration 20 s", config.LineColors.Duration);
+            AssertLineColor("Cooldown 3 s", config.LineColors.Cooldown);
             AssertLineColor("Consumable", config.ItemKindColor);
             _slot.CanLock = false;
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopGood));
@@ -314,10 +316,12 @@ namespace Pit.Tests.UI
             var colors = new (string Name, Color Color)[]
             {
                 (nameof(config.ItemNameColor), config.ItemNameColor), (nameof(config.ItemKindColor), config.ItemKindColor),
-                (nameof(config.EnhancementColor), config.EnhancementColor), (nameof(config.ItemStatColor), config.ItemStatColor),
+                (nameof(config.EnhancementColor), config.EnhancementColor), (nameof(config.LineColors.Gain), config.LineColors.Gain),
                 (nameof(config.DescriptionColor), config.DescriptionColor), (nameof(config.PriceColor), config.PriceColor),
                 (nameof(config.HintColor), config.HintColor), (nameof(config.SetLitColor), config.SetLitColor),
                 (nameof(config.SetDimColor), config.SetDimColor), (nameof(config.WarningColor), config.WarningColor),
+                (nameof(config.LineColors.Duration), config.LineColors.Duration), (nameof(config.LineColors.Use), config.LineColors.Use),
+                (nameof(config.LineColors.Cooldown), config.LineColors.Cooldown),
             };
 
             Assert.That(colors.Select(color => color.Color.a), Has.All.EqualTo(1f));

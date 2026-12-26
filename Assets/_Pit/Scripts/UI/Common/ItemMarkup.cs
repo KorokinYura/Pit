@@ -11,7 +11,7 @@ namespace Pit.UI.Common
             var tag = default(ColorTag);
             Kind = tag.Of(config.ItemKindColor);
             Enhancement = tag.Of(config.EnhancementColor);
-            Stat = tag.Of(config.ItemStatColor);
+            Stat = tag.Of(config.LineColors.Gain);
             Description = tag.Of(config.DescriptionColor);
             Price = tag.Of(config.PriceColor);
             Hint = tag.Of(config.HintColor);
@@ -24,7 +24,7 @@ namespace Pit.UI.Common
         /// <summary>The +N before the name and the enhancement's part of a stat.</summary>
         public string Enhancement { get; }
 
-        /// <summary>The stat lines and what using it gives.</summary>
+        /// <summary>The stat lines; what using it gives has its lines' colors (<see cref="LineMarkup"/>).</summary>
         public string Stat { get; }
 
         public string Description { get; }

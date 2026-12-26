@@ -29,7 +29,6 @@ MonoBehaviour:
   HitIntervalTicks: 0
   ProjectileSpeed: 10
   ProjectileSprite: {fileID: 21300000, guid: 1277095aee6071f4fa8f591a077ada53, type: 3}
-  ShotText: Shoots a bolt of light
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0

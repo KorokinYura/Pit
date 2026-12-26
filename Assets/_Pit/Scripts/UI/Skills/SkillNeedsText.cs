@@ -10,7 +10,7 @@ namespace Pit.UI.Skills
     /// isn't read as the skill's level): as its tooltip says it after what it gives, on one line, "Needs: character level 9,
     /// 800 gold, Rare spellbook", the parts the character doesn't meet in <see cref="UiConfig.WarningColor"/> (for a body
     /// that reads markup: the book's name goes in as it is, RawText); the row's level need; and what is missing, for the
-    /// button's tooltip. Called when a row is drawn or a tooltip shown, never each frame.
+    /// button's tooltip. Called when a row is drawn, never each frame.
     /// </summary>
     public sealed class SkillNeedsText
     {
@@ -28,14 +28,9 @@ namespace Pit.UI.Skills
             _warning = default(ColorTag).Of(config.WarningColor);
         }
 
-        /// <summary>Empty for a row that takes nothing to learn or raise (a skill at its maximum level).</summary>
+        /// <summary>For a row of the Learn tab, which always takes something: "Needs: character level 9, 800 gold, Rare spellbook".</summary>
         public string Of(in SkillRow row)
         {
-            if (!row.IsLearnable && !row.IsRaisable)
-            {
-                return string.Empty;
-            }
-
             _text.Clear();
             _text.Append("Needs: ");
             Open(row.HasLevel);

@@ -127,7 +127,7 @@ namespace Pit.Tests.UI
             stage.SetSlot(stage.Hero, 0, skillKey: ArcherContent.PowerShot);
             stage.Refresh();
             stage.Hover(stage.View.Slots[0]);
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nShoots an arrow\n").And.Contain("\nRange 6\n"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nRange 6\n"));
 
             stage.Sim.SetKnownLevel(stage.Hero, ArcherContent.EagleEye, 1);
             stage.Sim.Tick(2);
@@ -146,13 +146,13 @@ namespace Pit.Tests.UI
             stage.SetSlot(stage.Hero, 0, skillKey: ArcherContent.PowerShot);
             stage.Refresh();
             stage.Hover(stage.View.Slots[0]);
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nShoots an arrow\nDamage "));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nPhysical damage ").And.Not.Contain("Hits every enemy"));
 
             stage.Sim.SetKnownLevel(stage.Hero, "burst", 1);
             stage.Sim.Tick();
             stage.Refresh();
 
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nShoots an arrow\nHits every enemy within 1 of the target\nDamage "));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nHits every enemy within 1 of the target\nPhysical damage "));
         }
 
         /// <summary>Its name too: an upgrade that renames the skill, learned under the pointer, and the next character's own name.</summary>
@@ -179,7 +179,7 @@ namespace Pit.Tests.UI
             Assert.That(stage.Tooltip.Name.text, Is.EqualTo(own), "the other hero knows no upgrade");
         }
 
-        /// <summary>A skill's tooltip on the bar says its known level (Plan 06 M3), and says it again when the skill is raised under the pointer.</summary>
+        /// <summary>A skill's tooltip on the bar says its known level alone (Plan 06 M3; Yura, 2026-12-25), and says it again when the skill is raised under the pointer.</summary>
         [Test]
         public void Slot_Tooltip_KnownLevel_FollowsARaise()
         {
@@ -187,12 +187,12 @@ namespace Pit.Tests.UI
             stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
             stage.Refresh();
             stage.Hover(stage.View.Slots[0]);
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 1/3\n").And.Contain("Physical attack +20% for 10 s").And.Contain("Next level:"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 1\n").And.Contain("Physical attack +20%\nDuration 10 s").And.Contain("\nCooldown 15 s\n"));
 
             stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
             stage.Refresh();
 
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 3/3\n").And.Contain("Physical attack +30% for 10 s").And.EndWith("Maximum level"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 3\n").And.Contain("Physical attack +30%\nDuration 10 s").And.Contain("\nCooldown 10 s\n"));
         }
 
         /// <summary>The places of the first page whose slots are dimmed.</summary>

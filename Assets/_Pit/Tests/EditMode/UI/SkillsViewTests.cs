@@ -198,7 +198,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{assets.SkillDescription(Id("battle_cry"))}\nPhysical attack +20% for 10 s\nRadius 6\nCooldown 15 s"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Physical attack +20%\nDuration 10 s\nRadius 6\nCooldown 15 s\n{assets.SkillDescription(Id("battle_cry"))}"));
             _stage.Panel.Leave(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 
@@ -209,8 +209,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A known skill's own cost is in the warning color while the character's mana is short, on its tab and on the row that
-        /// raises it, and follows the mana under the pointer; the next level's cost never is.
+        /// A known skill's own cost is in the warning color while the character's mana is short, on its tab, and follows the
+        /// mana under the pointer; the row that raises it says the next level's cost, never in it, and neither says the other's.
         /// </summary>
         [Test]
         public void SkillTooltip_LacksMana_CostInWarningColor_FollowsTheMana()
@@ -223,23 +223,23 @@ namespace Pit.Tests.UI
             _stage = null!;
             _stage = new InventoryStage(content: content);
             string warning = default(ColorTag).Of(_stage.Panel.Ui.Config.WarningColor);
+            string mana = default(ColorTag).Of(_stage.Panel.Ui.Config.LineColors.Mana);
             Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
             Sim.SetMana(_stage.Hero, 11);
             var view = Open();
             var tooltip = _stage.Parts.Tooltip;
 
             _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
-            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"));
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Not.Contain("Costs 13 mana"));
             Sim.SetMana(_stage.Hero, 12);
             _stage.Refresh();
-            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"), "the mana came back");
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{mana}Costs 12 mana</color>\n"), "the mana came back");
 
             ShowTab(view, SkillTab.Learn);
             _stage.Panel.Hover(view.Rows.Single(row => row.gameObject.activeSelf && row.Drawn.Skill == Id("battle_cry")));
-            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"));
             Sim.SetMana(_stage.Hero, 11);
             _stage.Refresh();
-            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"), "the mana went");
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{mana}Costs 13 mana</color>\n").And.Not.Contain("Costs 12 mana").And.Not.Contain($"{warning}Costs"), "the level it would reach");
         }
 
         [Test]
@@ -564,7 +564,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Pack mule"));
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith(row.Description.text + "\n"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.Contain($"\n{row.Description.text}"));
             _stage.Panel.Leave(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 
@@ -577,9 +577,9 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.Name.text, Is.EqualTo("Toughness"));
         }
 
-        /// <summary>The skill's own words, what it gives from the content, then what learning it needs.</summary>
+        /// <summary>What it gives from the content, the skill's own words, then what learning it needs.</summary>
         [Test]
-        public void SkillTooltip_DescriptionThenFactsThenMore()
+        public void SkillTooltip_FactsThenDescriptionThenMore()
         {
             var view = Open();
             ShowTab(view, SkillTab.Learn);
@@ -587,7 +587,7 @@ namespace Pit.Tests.UI
             var assets = _stage.Panel.Assets;
 
             _stage.Panel.Hover(view.Rows[Toughness]);
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nNeeds: character level 2"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"Max health +10%\n{assets.SkillDescription(Id("toughness"))}\nNeeds: character level 2"));
         }
 
         [Test]

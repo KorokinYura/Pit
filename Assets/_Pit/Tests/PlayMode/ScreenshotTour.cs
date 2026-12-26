@@ -335,7 +335,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the bow's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots an arrow: "), "the shot it gives");
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("\nRange "), "how far its shot flies");
             Shoot("37-item-card-bow");
         }
 
@@ -1131,7 +1131,7 @@ namespace Pit.Tests.PlayMode
             yield return OpenSkills(hero);
             var grid = ShownSkills();
             yield return ShootSkillTip(grid, heal, "of magic attack as health", "69-heal-tip");
-            yield return ShootSkillTip(grid, shot, "of magic attack", "70-holy-bolt-tip");
+            yield return ShootSkillTip(grid, shot, "Magic damage ", "70-holy-bolt-tip");
             yield return ShootSkillTip(grid, resurrection, "Raises a dead member of the group with ", "71-resurrection-tip");
         }
 
@@ -1150,8 +1150,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the wand, then that of the content's
-        /// first item that raises a dead member, put into its bag. The hero is put back after.
+        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the wand, then those of the content's
+        /// first item that raises a dead member and its first one that gives a buff, put into its bag. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator HealerItemCards()
@@ -1159,7 +1159,8 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
-            int place = PutRaisingItemInBag(hero);
+            int scroll = PutInBag(hero, ConsumableTrigger.FallenMember);
+            int potion = PutInBag(hero, ConsumableTrigger.EffectMissing);
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
@@ -1177,12 +1178,19 @@ namespace Pit.Tests.PlayMode
             Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("Wand"), "the kind line names the weapon's type");
             Shoot("73-item-card-wand");
 
-            Click(view.Bag[place].Slot);
+            Click(view.Bag[scroll].Slot);
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the scroll's card is open");
             card.Box.Description.ForceMeshUpdate();
             Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Raises a dead member of the group with "), "what it does");
             Shoot("74-item-card-scroll");
+
+            Click(view.Bag[potion].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the potion's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("\nDuration "), "how long its buff lasts");
+            Shoot("118-item-card-potion");
         }
 
         /// <summary>
@@ -1324,7 +1332,7 @@ namespace Pit.Tests.PlayMode
             BecomeArcher(hero);
             var shot = OverTimeShotOf(hero);
             yield return OpenSkills(hero);
-            yield return ShootSkillTip(ShownSkills(), shot, "of physical attack per second", "103-serrated-arrow-tip");
+            yield return ShootSkillTip(ShownSkills(), shot, "% per second", "103-serrated-arrow-tip");
         }
 
         /// <summary>
@@ -1501,7 +1509,7 @@ namespace Pit.Tests.PlayMode
             AssertDimmed(dimmed, true, "the shot tied to another bow");
 
             yield return Hover(lit);
-            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Shoots an arrow"));
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("\nRange "));
             Shoot("40-archer-shot");
             Leave(lit);
 
@@ -4235,26 +4243,26 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// A setup shortcut: one of the content's first item that raises a dead member in the first free slot of the hero's bag.
+        /// A setup shortcut: one of the content's first item used on a trigger in the first free slot of the hero's bag.
         /// Returns the slot; the tear-down empties it.
         /// </summary>
-        private int PutRaisingItemInBag(Entity hero)
+        private int PutInBag(Entity hero, ConsumableTrigger trigger)
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var items = ref query.GetSingleton<ContentDatabase>().Blob.Value.Items;
-            ContentId raising = default;
-            for (int i = 0; i < items.Length && raising.IsNone; i++)
+            ContentId item = default;
+            for (int i = 0; i < items.Length && item.IsNone; i++)
             {
-                raising = items[i].UseTrigger == ConsumableTrigger.FallenMember ? items[i].Id : default;
+                item = !items[i].UseSkillId.IsNone && items[i].UseTrigger == trigger ? items[i].Id : default;
             }
 
-            Assert.That(raising.IsNone, Is.False, "an item that raises a dead member");
+            Assert.That(item.IsNone, Is.False, $"an item used on {trigger}");
             var bag = entityManager.GetBuffer<InventorySlot>(hero);
             int free = Array.FindIndex(bag.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray(), slot => slot.IsEmpty);
             Assert.That(free, Is.GreaterThanOrEqualTo(0), "a free slot in the bag");
             var previous = bag[free];
-            bag[free] = new InventorySlot { ItemId = raising, Count = 1 };
+            bag[free] = new InventorySlot { ItemId = item, Count = 1 };
             _restore += () =>
             {
                 if (entityManager.Exists(hero))

@@ -822,7 +822,7 @@ namespace Pit.Tests.UI
 
             string description = _stage.Assets.EffectDescription(new ContentId("poison"));
             Assert.That(description, Is.Not.Empty, "precondition");
-            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Is.EqualTo($"{description}\n3 damage per second\n5 s left"));
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Is.EqualTo($"{description}\nPhysical damage 3 per second\n5 s left"));
         }
 
         /// <summary>A stronger archer's bleeding in place of the first one's: the open tooltip says the new damage (Plan 07 M1).</summary>
@@ -834,12 +834,12 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             LayOut();
             _stage.Hover(IconsOf(_stage.Shown[0].EffectRows[0])[0]);
-            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\n3 damage per second\n5 s left"), "precondition");
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\nPhysical damage 3 per second\n5 s left"), "precondition");
 
             _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).HitDamage = 9;
             _stage.Refresh();
 
-            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\n9 damage per second\n5 s left"));
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\nPhysical damage 9 per second\n5 s left"));
         }
 
         /// <summary>A toggle's effect has no end (Plan 06 M4): it lasts while its toggle works.</summary>
@@ -892,7 +892,7 @@ namespace Pit.Tests.UI
             var tooltip = _stage.Tooltip;
             string name = tooltip.Name.text;
             var body = new System.Text.StringBuilder(tooltip.Description.text);
-            Assert.That(body.ToString(), Does.EndWith("3 damage per second\n5 s left"), "precondition");
+            Assert.That(body.ToString(), Does.EndWith("Physical damage 3 per second\n5 s left"), "precondition");
             var rect = (RectTransform)icon.transform;
 
             int ownText = AllocationsOf(() => tooltip.ShowBeside(rect, rect, name, body));

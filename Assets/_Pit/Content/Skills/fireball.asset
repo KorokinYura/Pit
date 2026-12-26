@@ -27,7 +27,6 @@ MonoBehaviour:
   ImpactTicks: 5
   ProjectileSpeed: 9
   ProjectileSprite: {fileID: 21300000, guid: bb5a09ed37e5c5e43afb6fc49e31fd31, type: 3}
-  ShotText: Throws a ball of fire
   AreaRadius: 1.5
   AreaClip:
     Frames:

@@ -314,7 +314,7 @@ namespace Pit.Tests.UI
             stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
             stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
             stage.Refresh();
-            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\nDrains 0.5 mana per second\n{Asleep}\n"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain($"\nDrains 0.5 mana per second\n{Asleep}\n"));
 
             stage.Sim.SetMana(stage.Hero, 100);
             stage.Sim.Tick();
@@ -366,10 +366,11 @@ namespace Pit.Tests.UI
             stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
             stage.SetSlot(stage.Hero, 1, skillKey: "whirlwind");
             string warning = default(ColorTag).Of(stage.Ui.Config.WarningColor);
+            string mana = default(ColorTag).Of(stage.Ui.Config.LineColors.Mana);
             stage.Sim.SetMana(stage.Hero, 12);
             stage.Refresh();
             stage.Hover(stage.View.Slots[0]);
-            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 12 mana\n").And.Not.Contain(warning), "exactly the cost");
+            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\n{mana}Costs 12 mana</color>\n").And.Not.Contain(warning), "exactly the cost");
 
             stage.Sim.SetMana(stage.Hero, 11);
             stage.Refresh();
@@ -377,12 +378,12 @@ namespace Pit.Tests.UI
 
             stage.Sim.SetMana(stage.Hero, 12);
             stage.Refresh();
-            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 12 mana\n").And.Not.Contain(warning), "the mana came back");
+            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\n{mana}Costs 12 mana</color>\n").And.Not.Contain(warning), "the mana came back");
 
             stage.Sim.SetMana(stage.Hero, 0);
             stage.Refresh();
             stage.Hover(stage.View.Slots[1]);
-            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 8 mana\n").And.Contain($"{warning}Weapon: "), "it lacks more than mana");
+            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\n{mana}Costs 8 mana</color>\n").And.Contain($"{warning}Weapon: "), "it lacks more than mana");
         }
 
         [Test]

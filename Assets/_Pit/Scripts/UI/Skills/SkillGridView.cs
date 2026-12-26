@@ -13,8 +13,8 @@ namespace Pit.UI.Skills
     /// <summary>
     /// One tab of known skills: per category with a known skill a header one unit tall, then its skills' slots in rows,
     /// so the list scrolls by whole units; a skill of more than one level shows its level in the slot's corner. Headers and
-    /// slots are made on demand and reused; each writes only what changed. A slot's tooltip tells the skill at its level,
-    /// with its next level's values and needs. It tells the window what the player did; it decides nothing.
+    /// slots are made on demand and reused; each writes only what changed. A slot's tooltip tells the skill at its level.
+    /// It tells the window what the player did; it decides nothing.
     /// </summary>
     public sealed class SkillGridView : MonoBehaviour
     {
@@ -32,7 +32,7 @@ namespace Pit.UI.Skills
         public int Columns;
 
         private readonly List<ContentId> _skills = new List<ContentId>();
-        // The shown skills' rows, in the order of _skills: their levels and next levels' needs, for the tooltips.
+        // The shown skills' rows, in the order of _skills: their levels and what they lack, for the tooltips.
         private readonly List<SkillRow> _shown = new List<SkillRow>();
         private readonly List<SlotView> _slots = new List<SlotView>();
         // What each slot shows; None: nothing drawn yet.
@@ -56,7 +56,6 @@ namespace Pit.UI.Skills
         private Tooltip _tooltip = null!;
         private SkillTooltip _skillTooltip = null!;
         private SkillCategories _categories = null!;
-        private SkillNeedsText _needsText = null!;
         private bool _isPassive;
         // What the skills' tooltips are told the character brings to them.
         private SkillUser _user;
@@ -80,10 +79,9 @@ namespace Pit.UI.Skills
         public Action<GameObject?>? DragEnded { get; set; }
 
         /// <summary>Once, when the view is made.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillCategories categories, SkillNeedsText needsText)
+        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillCategories categories)
         {
             _config = config;
-            _needsText = needsText;
             _categories = categories;
             _assets = assets;
             _looks = looks;
@@ -176,7 +174,7 @@ namespace Pit.UI.Skills
             Scroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, unit * Pitch);
             bool isUserChanged = !user.Equals(_user);
             _user = user;
-            // Another weapon or body armor turns a requirement line on or off, another shot range changes a shot's, an upgrade its skill's lines and name; another level, need or too little mana changes the rest.
+            // Another weapon or body armor turns a requirement line on or off, another shot range changes a shot's, an upgrade its skill's lines and name; another level or too little mana changes the rest.
             if (_hovered >= 0 && _hovered < _shown.Count && (isUserChanged || !hovered.Equals(_shown[_hovered])))
             {
                 ShowTooltip(_hovered);
@@ -254,12 +252,12 @@ namespace Pit.UI.Skills
             }
         }
 
-        /// <summary>The skill at its level, its next level's values and what raising it takes.</summary>
+        /// <summary>The skill at its level.</summary>
         private void ShowTooltip(int index)
         {
             var row = _shown[index];
             var slot = _slots[index];
-            _skillTooltip.ShowKnown(slot.Rect, slot.Rect, row.Skill, row.SkillLevel, _user, row.Availability, _needsText.Of(row));
+            _skillTooltip.Show(slot.Rect, slot.Rect, row.Skill, row.SkillLevel, _user, row.Availability == SkillAvailability.LacksMana);
         }
 
         private void HideFrom(int headers, int slots)

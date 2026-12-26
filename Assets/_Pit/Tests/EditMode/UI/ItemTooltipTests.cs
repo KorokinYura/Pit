@@ -45,7 +45,7 @@ namespace Pit.Tests.UI
             Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword"));
             Assert.That(Tooltip.Name.color, Is.EqualTo(_stage.Ui.Config.ItemNameColor));
             AssertBody("Physical attack 6");
-            AssertColor(0, "Physical attack 6".Length, _stage.Ui.Config.ItemStatColor, "a stat line");
+            AssertColor(0, "Physical attack 6".Length, _stage.Ui.Config.LineColors.Gain, "a stat line");
 
             Show(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
             Assert.That(Tooltip.Name.text, Is.EqualTo("Plain ring"));
@@ -61,7 +61,7 @@ namespace Pit.Tests.UI
             AssertBody("Max health 6", "Physical attack 9 (6 +3)");
             int bracket = "Max health 6\nPhysical attack 9 (6 ".Length;
             AssertColor(bracket, 2, _stage.Ui.Config.EnhancementColor, "the enhancement's part");
-            AssertColor(bracket - 1, 1, _stage.Ui.Config.ItemStatColor, "before it");
+            AssertColor(bracket - 1, 1, _stage.Ui.Config.LineColors.Gain, "before it");
         }
 
         [Test]
@@ -81,7 +81,8 @@ namespace Pit.Tests.UI
 
             Assert.That(Tooltip.Name.text, Is.EqualTo("Healing potion"));
             AssertBody("Restores 40% of maximum health", "Cooldown 3 s");
-            AssertColor(0, 1, _stage.Ui.Config.ItemStatColor, "what using it gives");
+            AssertColor(0, 1, _stage.Ui.Config.LineColors.Gain, "what using it gives");
+            AssertColor("Restores 40% of maximum health\n".Length, "Cooldown 3 s".Length, _stage.Ui.Config.LineColors.Cooldown, "its cooldown, as a skill's");
         }
 
         [Test]
