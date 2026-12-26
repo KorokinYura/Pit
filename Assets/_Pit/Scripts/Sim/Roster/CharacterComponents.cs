@@ -118,7 +118,8 @@ namespace Pit.Sim.Roster
     /// The player's current order for a manually controlled character: a move or attack order, and beside it a skill-bar
     /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
     /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
-    /// walk ends a move order and a new order drops a use the character walks for.
+    /// walk ends a move order and a new order drops a use the character walks for. AutoTarget alone is no order but the AI's own
+    /// pick (AutoAttack): it is kept here because it ends with the orders.
     /// </summary>
     public struct ManualOrder : IComponentData
     {
@@ -140,8 +141,8 @@ namespace Pit.Sim.Roster
         public bool IsWayBlocked;
 
         /// <summary>
-        /// The enemy the character attacks by itself while it has no order (AutoAttack); Entity.Null for none. A new order ends it. It
-        /// may have died, left the location or been destroyed since.
+        /// The enemy the character attacks by itself while it has no order (AutoAttack); Entity.Null for none. A new order ends it, and
+        /// so does switching the auto-attack off. It may have died, left the location or been destroyed since.
         /// </summary>
         public Entity AutoTarget;
 

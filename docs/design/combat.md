@@ -176,27 +176,27 @@ When a looped slot is needed:
 - On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character, so on a large map it doesn't run across the whole of it. **[Yura]** Manual orders and the auto-attack ignore it.
 - It starts at `DefaultSearchRadius` **[Yura]** and lies within `MinSearchRadius`…`MaxSearchRadius`. The spacing of the spawn zones holds for the default: with a raised one a group may be drawn into the next zone, by the player's choice. **[Yura]**
 - It doesn't limit whom the basic attack reaches from where the character stands, nor the one it already goes round something after.
-- **Nothing hits a character from outside its search distance. [Yura]** So no enemy skill, a bandit archer's shot or an area included, reaches farther than `MinSearchRadius` (checked by the bake), and no effect used on an enemy may raise `ShotRange`.
+- **Nothing hits a character from outside its search distance. [Yura]** So no enemy skill, a bandit archer's shot or an area included, reaches farther than `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks both), and no effect used on an enemy may raise `ShotRange`.
 - A saved value below the minimum loads as the minimum, silently **[Yura]**; other wrong ones are clamped with a warning.
 
 ### Using a skill from this side
 
 - **Whoever can reach its target from its own side of water, a fence or a grove does so and doesn't go round**, enemies too. **[Yura]**
-- It counts when the way there is longer than the straight line by `DetourPercent`, or there is none. With no way at all only an order or a use by hand looks for a place; an enemy and autobattle leave such a target.
+- It counts when the way there is longer than the straight line by `DetourPercent`, or there is none. With no way at all only an order or a use by hand looks for a place; an enemy, autobattle and auto-attack leave such a target.
 - The place is the nearest by the way walked: in range, with a clear line for a shot, nobody on it or on the way. Who finds no room goes round instead of waiting.
-- For attack orders, skills by hand (a heal and a raise too), autobattle, its walk to a body to raise, and enemies whose basic attack is a shot. Not for a charge or a skill with a range below `MinStandRange`: these have to be beside their target.
-- A place that still reaches the target is kept. A unit turns back from its way round only once, later only when the target has stood still for a while, so a target that shuttles along the bank can't keep it from ever arriving.
+- For attack orders, skills by hand (a heal and a raise too), autobattle, its walk to a body to raise, auto-attack, and enemies whose basic attack is a shot. Not for a charge or a skill with a range below `MinStandRange`: these have to be beside their target.
+- A place that still reaches the target is kept. A unit turns back from its way round only once, later only when the target has stood still for a while.
 - The searches of one tick have limits (`StandCellsPerTick` for enemies and as much again for characters, `StandSearchCells` for one search); whoever has to wait goes on as before.
 - A group can split over water: the archer stays, the warrior goes round. The leash to the leader counts to the enemy, not to the place.
 
 ### Going round something after a target
 
-- **A character on autobattle or auto-attacking and an enemy that go round something remember their target until they get there**, whatever stands between them. **[Yura]**
+- **A character on autobattle and an enemy that go round something remember their target until they get there**, whatever stands between them. **[Yura]** So does an auto-attacking one.
 - The target is remembered from the first step of a way longer than the straight line by `DetourPercent`; the unit goes on after it only when the usual rules hold nobody.
-- The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more: it trails one that walks on for that long and no longer.
+- The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more.
 - The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step, so one blocked for good still gives up.
 - With a place chosen on this side, the way to that place counts, and one close by is no way round: an archer that sees its target only over water gives it up sooner, as on open ground.
-- It ends when the walk is used up, the target dies, falls or leaves, the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, an order, a smaller search distance, another group mode, or the target dropped as unreachable.
+- It ends when the walk is used up, the target dies, falls or leaves, the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off, an order, a walk to use a skill by hand, a smaller search distance, another group mode, or the target dropped as unreachable.
 - A remembered enemy counts as a picked one for skills and modes; loot and a body to raise still come first. The leader and a character in spread have no leash, so they stay where the chase took them.
 - An enemy comes on past `RetaliationTicks` and past a taunt's end while it goes round something. Nothing of it is saved.
 

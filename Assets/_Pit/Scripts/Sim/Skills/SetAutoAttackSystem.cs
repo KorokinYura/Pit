@@ -1,4 +1,5 @@
 using System;
+using Pit.Sim.AI;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Unity.Burst;
@@ -8,8 +9,9 @@ using Unity.Entities;
 namespace Pit.Sim.Skills
 {
     /// <summary>
-    /// Sets a character's AutoAttack, anywhere. A non-character is rejected. Requests are applied by character
-    /// PersistentId, then value, so of several for one character in one tick switching it on wins.
+    /// Sets a character's AutoAttack, anywhere. A non-character is rejected. Requests are ordered by character
+    /// PersistentId, then value, and only a character's last one counts, so of several in one tick switching it on wins. Switched
+    /// off, a character forgets at once whom it attacked by itself and went round something after.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SetBasicAttackUseSystem))]
@@ -30,6 +32,9 @@ namespace Pit.Sim.Skills
             // Main-thread component writes.
             state.CompleteDependency();
             var settings = SystemAPI.GetComponentLookup<AutoAttack>();
+            var controls = SystemAPI.GetComponentLookup<Control>(true);
+            var orders = SystemAPI.GetComponentLookup<ManualOrder>();
+            var chased = SystemAPI.GetComponentLookup<ChasedTarget>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -43,7 +48,20 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
+                if (i + 1 < requests.Length && requests[i + 1].Request.Character == request.Character)
+                {
+                    continue;
+                }
+
                 settings[request.Character] = new AutoAttack { IsOn = request.IsOn };
+                // On autobattle the chase isn't the auto-attack's; in the hub, or dead, the character is no unit and attacks nobody.
+                if (!request.IsOn && controls[request.Character].Mode == ControlMode.Manual && orders.HasComponent(request.Character))
+                {
+                    var order = orders[request.Character];
+                    order.AutoTarget = Entity.Null;
+                    orders[request.Character] = order;
+                    chased[request.Character] = default;
+                }
             }
 
             requests.Dispose();

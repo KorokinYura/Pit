@@ -178,11 +178,11 @@ namespace Pit.Tests.UI
             Sim.SetAutoAttack(peaceful, false);
             var view = Open(_hero);
             var sent = _stage.CharacterOrders.AutoAttacks;
-            Assert.That(view.AutoAttackName.text, Is.EqualTo("Auto-attack"));
+            Assert.That(view.AutoAttackName.text, Is.EqualTo("Auto-attack without autobattle"));
             AssertBox(view.AutoAttack, true);
             _stage.Hover(view.AutoAttack);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-attack"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Without autobattle and with no order, walks up to enemies nearby and attacks them. Off: stands and doesn't fight back."));
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-attack without autobattle"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. Off: stands and doesn't fight back."));
             Assert.That(sent, Is.Empty);
 
             _stage.Click(view.AutoAttack);
@@ -209,6 +209,21 @@ namespace Pit.Tests.UI
             AssertBox(reopened.AutoAttack, false);
             _stage.Click(reopened.AutoAttack);
             Assert.That(sent, Is.EqualTo(new[] { (_hero, false), (peaceful, true) }), "the closed window's click is gone");
+        }
+
+        /// <summary>Each box waits only for its own order.</summary>
+        [Test]
+        public void BothBoxes_ClickedInOneTick_BothSent()
+        {
+            var view = Open(_hero);
+
+            _stage.Click(view.BasicAttack);
+            _stage.Click(view.AutoAttack);
+
+            Assert.That(_stage.CharacterOrders.BasicAttackUses, Is.EqualTo(new[] { (_hero, true) }));
+            Assert.That(_stage.CharacterOrders.AutoAttacks, Is.EqualTo(new[] { (_hero, false) }));
+            AssertBox(view.BasicAttack, false);
+            AssertBox(view.AutoAttack, false);
         }
 
         /// <summary>"Drink mana at", under the heal threshold's: a slider and an order of its own.</summary>

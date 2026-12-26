@@ -270,6 +270,7 @@ namespace Pit.Tests.AI
             var hero = Solo(sim, isHeldBack: true, Whirlwind);
             var rat = sim.SpawnEnemy("rat", Arena, _beside);
             sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SetAutoAttack(hero, false);
             sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
 
             sim.OrderManualAttack(hero, rat);

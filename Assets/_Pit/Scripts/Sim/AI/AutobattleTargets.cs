@@ -30,8 +30,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The same without a group's mode, a leader to keep to or the character's own search distance: <paramref name="held"/> while it
-        /// is such a candidate within <paramref name="radius"/>, else the nearest one.
+        /// The same without a group's mode, a leader to keep to or the character's own search distance: of the candidates within
+        /// <paramref name="radius"/>, or covered from here, <paramref name="held"/> or the nearest (TargetPick.PickNearest).
         /// </summary>
         public Entity FindNearestTarget(Entity character, Entity held, float radius, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
         {

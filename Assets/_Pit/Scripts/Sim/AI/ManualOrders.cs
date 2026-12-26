@@ -234,6 +234,8 @@ namespace Pit.Sim.AI
             }
 
             context.ManualOrders[character] = order;
+            // Nobody pays for this walk from the chase of the auto-attack, so it ends it.
+            context.Memory.Forget(character);
             if (hasStand)
             {
                 context.Move(character, stand, 0f);

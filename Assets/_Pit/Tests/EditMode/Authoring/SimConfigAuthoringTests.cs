@@ -324,12 +324,16 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
-        public void CreateDecisionRules_AutoAttackRadius_CopiedAndAboveZero()
+        public void CreateDecisionRules_AutoAttackRadius_CopiedAndNotBelowMinSearchRadius()
         {
-            _authoring.AutoAttackRadius = 3f;
-            Assert.That(_authoring.CreateDecisionRules().AutoAttackRadius, Is.EqualTo(3f));
+            _authoring.MinSearchRadius = 4f;
+            foreach (float radius in new[] { 4f, 6f })
+            {
+                _authoring.AutoAttackRadius = radius;
+                Assert.That(_authoring.CreateDecisionRules().AutoAttackRadius, Is.EqualTo(radius));
+            }
 
-            foreach (float radius in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
+            foreach (float radius in new[] { 3.9f, 0f, float.NaN, float.PositiveInfinity })
             {
                 _authoring.AutoAttackRadius = radius;
                 Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("AutoAttackRadius"), $"{radius}");

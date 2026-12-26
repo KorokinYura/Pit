@@ -50,7 +50,7 @@ namespace Pit.Sim.AI
         public float MaxSearchRadius;
         /// <summary>
         /// How far from its body (edge distance) a manually controlled character without an order looks for an enemy to walk up to
-        /// and attack (AutoAttack); above 0. Its SearchRadius has no part in it.
+        /// and attack (AutoAttack); at least MinSearchRadius. Its SearchRadius has no part in it.
         /// </summary>
         public float AutoAttackRadius;
         /// <summary>

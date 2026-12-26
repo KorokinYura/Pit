@@ -22,8 +22,10 @@ namespace Pit.Tests.Performance
     /// Four groups on autobattle on the shipped field that all set out in one tick after a target they see across something: two over
     /// the pond by its west border, two through the walled bandit camp's east side, each on a way of 40 to 75 tiles that leads out of their
     /// search distance, so that the memory (ChaseMemory) holds the target. In every mode whole groups follow by memory alone in some
-    /// ticks, in spread often; in defend and focus it is mostly the leader, and the others mostly walk to it or after its target. Every round everyone is put back and forgets everything; the
-    /// groups take the three modes in turn, another one each round. The targets do nothing but stand, or walk to and fro on their side.
+    /// ticks, in spread often; in defend and focus it is mostly the leader, and the others mostly walk to it or after its target. The
+    /// members' bars are empty, so they do nothing but walk and strike. Every round everyone is put back and forgets everything, the
+    /// zones' enemies are sent home, and the groups take the three modes in turn, another one each round. The targets do nothing but
+    /// stand, or walk to and fro on their side.
     /// </summary>
     public sealed class GroupsRoundObstacles
     {

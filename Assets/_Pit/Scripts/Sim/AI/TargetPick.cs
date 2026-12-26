@@ -49,17 +49,34 @@ namespace Pit.Sim.AI
             }
         }
 
-        /// <summary>The held one while it is a reachable candidate, else the nearest.</summary>
+        /// <summary>
+        /// Whom the attack covers from here comes first, so nobody is passed unhurt: the held one, else the nearest. With nobody
+        /// covered the held one while it can be walked to, else the nearest that can.
+        /// </summary>
         public Entity PickNearest(Entity held, NativeList<TargetCandidate> candidates, in TargetReach reach)
         {
-            if (IsReachableCandidate(candidates, held, reach))
+            int heldIndex = IndexOf(candidates, held);
+            if (heldIndex >= 0 && reach.CoversFromHere(candidates[heldIndex]))
             {
                 return held;
             }
 
             for (int i = 0; i < candidates.Length; i++)
             {
-                if (reach.CanReach(candidates[i]))
+                if (i != heldIndex && reach.CoversFromHere(candidates[i]))
+                {
+                    return candidates[i].Enemy.Unit;
+                }
+            }
+
+            if (heldIndex >= 0 && reach.CanWalkTo(candidates[heldIndex]))
+            {
+                return held;
+            }
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (reach.CanWalkTo(candidates[i]))
                 {
                     return candidates[i].Enemy.Unit;
                 }
@@ -124,20 +141,22 @@ namespace Pit.Sim.AI
 
         private bool IsReachableCandidate(NativeList<TargetCandidate> candidates, Entity enemy, in TargetReach reach)
         {
-            if (enemy == Entity.Null)
-            {
-                return false;
-            }
+            int index = IndexOf(candidates, enemy);
+            return index >= 0 && reach.CanReach(candidates[index]);
+        }
 
-            for (int i = 0; i < candidates.Length; i++)
+        /// <summary>-1 for none, as for Entity.Null.</summary>
+        private int IndexOf(NativeList<TargetCandidate> candidates, Entity enemy)
+        {
+            for (int i = 0; i < candidates.Length && enemy != Entity.Null; i++)
             {
                 if (candidates[i].Enemy.Unit == enemy)
                 {
-                    return reach.CanReach(candidates[i]);
+                    return i;
                 }
             }
 
-            return false;
+            return -1;
         }
     }
 
@@ -168,9 +187,23 @@ namespace Pit.Sim.AI
 
         public bool CanReach(in TargetCandidate candidate)
         {
-            var enemy = new UnitBody(_transforms[candidate.Enemy.Unit].Position.xy, _radii[candidate.Enemy.Unit].Value);
-            return (!candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(enemy.Position)))
-                || _attackReach.Covers(_body, enemy, _line);
+            return CanWalkTo(candidate) || CoversFromHere(candidate);
+        }
+
+        public bool CanWalkTo(in TargetCandidate candidate)
+        {
+            return !candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(BodyOf(candidate).Position));
+        }
+
+        /// <summary>For a shot in range this costs a ray.</summary>
+        public bool CoversFromHere(in TargetCandidate candidate)
+        {
+            return _attackReach.Covers(_body, BodyOf(candidate), _line);
+        }
+
+        private UnitBody BodyOf(in TargetCandidate candidate)
+        {
+            return new UnitBody(_transforms[candidate.Enemy.Unit].Position.xy, _radii[candidate.Enemy.Unit].Value);
         }
     }
 }
