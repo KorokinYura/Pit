@@ -104,14 +104,22 @@ class LayersTests(unittest.TestCase):
             shape, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
             painted = solid.render(stand.parts, figure.face(shape, stand.parts)).color
             column, row = solid.project(shape.head_center)
-            self.assertEqual(len({tuple(tone) for tone in painted[row + 3:row + 7, column - 6:column - 2, :3].reshape(-1, 3)}), 1, kind)
+            self.assertEqual(len({tuple(tone) for tone in painted[row + 4:row + 7, column - 6:column - 2, :3].reshape(-1, 3)}), 1, kind)
+
+    def test_nothing_sticks_out_at_a_womans_temple(self):
+        """From the hairline down the far edge of the bare head only goes in, one pixel at a time."""
+        shape, stand = Posed(motions.pose("one_handed", "idle", 0)).figure("female")
+        picture = solid.render(stand.parts)
+        _, row = solid.project(shape.head_center)
+        far_edge = [int(np.where(line >= 0)[0].max()) for line in picture.owner[row - 4:row + 9]]
+        self.assertTrue(set(np.diff(far_edge)) <= {0, -1}, far_edge)
 
     def test_the_skin_is_light_enough_for_a_tint(self):
         for kind in figure.WIDTHS:
             shape, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
             picture = solid.render(stand.parts, figure.face(shape, stand.parts))
             head = next(i for i, part in enumerate(stand.parts) if part.name == "head")
-            self.assertGreater(picture.color[picture.owner == head][:, :3].min(1).max(), 204, kind)
+            self.assertGreater(np.median(picture.color[picture.owner == head][:, :3].max(1)), 204, kind)
 
     def test_no_leg_comes_through_the_skirt(self):
         """Above the hem a leg may only show at the slit between two folds."""

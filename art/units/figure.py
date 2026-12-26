@@ -117,8 +117,9 @@ class Figure:
 
 def skull(kind):
     """A smooth head with a small chin; the nose is only painted (face), because a modeled one hangs over the mouth."""
-    slim = .86 if kind == "female" else 1
-    return melt(1.6, ellipsoid((0, 1.4, 0), SKULLS[kind]), ellipsoid((0, -5.6, 2.6), (6.1 * slim, 4.7, 6.0)))
+    if kind == "female":      # narrower than the hair needs, else the far temple sticks out beside the eye
+        return melt(1.6, ellipsoid((0, .4, 0), (8.0, 10.5, 9.0)), ellipsoid((0, -5.6, 2.6), (5.2, 4.7, 6.0)))
+    return melt(2.0, ellipsoid((0, 1.4, 0), SKULLS[kind]), ellipsoid((0, -5.7, 2.5), (6.4, 4.6, 6.2)))
 
 
 def bare(figure):
@@ -142,20 +143,20 @@ def bare(figure):
         parts.append(Part(skin, ellipsoid(hand, (2.5, 2.7, 2.6)), bias=.05))
     parts.append(Part(skin, capsule(figure.raised((0, 25, .6)), figure.raised((0, 31, .8)), 2.6 if is_slim else 3.2)))
     parts.append(Part(skin, figure.on_head(skull(figure.kind)), bias=.06, keeps_lone_pixels=True, name="head"))
-    for side in SIDES:
-        parts.append(Part(skin, figure.on_head(ellipsoid((side * 9.6, -1.0, -.6), (1.4, 2.7, 1.9))), bias=.05))
+    for side, reach in ((NEAR, 8.7 if is_slim else 9.6), (FAR_SIDE, 7.4 if is_slim else 9.6)):      # a woman's far ear stays behind the temple
+        parts.append(Part(skin, figure.on_head(ellipsoid((side * reach, -1.0, -.6), (1.4, 2.7, 1.9))), bias=.05))
     return figure.settle(parts)
 
 
 # The face around its middle, the seventh column of the fourth row: B brow, K eye, L and l lips, digits the tones of the skin
-# ramp (the lightest is the white of an eye). The whites lie on the near side, so the look goes where the unit faces.
+# ramp: 5 is the white of the near eye, on its near side, and the ridge of the nose.
 FACES = {"male": [".............",
                   "..BBBB...BBB.",
                   "...1BB....1B.",
-                  "...5KK..5.KK3",
+                  "...5KK..55KK3",
                   "...5KK..55KK.",
-                  "...222..552..",
-                  ".........2...",
+                  "...222..554..",
+                  ".........22..",
                   ".............",
                   "......111....",
                   "......2......"],
@@ -171,13 +172,22 @@ FACES = {"male": [".............",
                     "......l......"]}
 
 
-def _skin_tones(head, middle, tipped):
-    """The tone of the ramp for every pixel of a head: an even front with a shadow under the near cheek, at the far edge and
-    under the chin. Lit by its volume, the small head gets a blown-up cheek. middle: the head's (column, row); tipped: its roll."""
+def _skin_tones(kind, head, middle, tipped):
+    """The tone of the skin ramp for every pixel of a head: large even planes, because the light of its volume blows up the
+    cheek of so small a head. The man's face is darker, with a touch of shadow low on the cheek; the woman's is light, shaded
+    along the jaw. middle: the column and row of the head's center; tipped: its roll."""
     row, column = np.indices(head.shape)
     right, down = column - middle[0], row - middle[1]
     across, below = right * math.cos(tipped) - down * math.sin(tipped), down * math.cos(tipped) + right * math.sin(tipped)
     next_column, next_row, second_row = (np.pad(head, ((0, y), (0, x)))[y:, x:] for y, x in ((0, 1), (1, 0), (2, 0)))
+    if kind == "male":
+        tone = np.full(head.shape, 3)
+        tone[((across + 4) / 9) ** 2 + ((below + 5) / 8.6) ** 2 < 1] = 4
+        tone[((across + 4) / 5.6) ** 2 + ((below + 5.5) / 6) ** 2 < 1] = 5
+        tone[(below > 6.5) & (across > 4.5 - np.maximum(0, below - 9) * 2.5)] = 2
+        tone[(abs(across + 3.5) < 2.2) & (abs(below - 9 - (across + 3.5) * .5) < .6)] = 2
+        return tone
+    across, below = across - 2, below - 5
     tone = np.full(head.shape, 4)
     tone[(below > 1) & (across < -5.6 + (below - 1) * 1.1)] = 3
     tone[(below < -6) & (abs(across + 3) + abs(below + 9.5) * 1.2 < 5)] = 5
@@ -206,8 +216,9 @@ def face(figure, parts):
         if facing[2] < -.2:
             return
         head = owner == head_part
-        middle, front = seen(0, 0, 0), seen(-1.9, .2, 9.2)
-        tones = _skin_tones(head, (middle[0] + 2, front[1] + 1) if not figure.pose.fall else middle, math.radians(86 * figure.pose.fall))
+        way = -1 if facing[0] < -.3 else 1      # a head turned the other way shows the mirrored face
+        front = seen(-1.9 * way, .2, 9.2)
+        tones = _skin_tones(figure.kind, head, seen(0, 0, 0), math.radians(86 * figure.pose.fall))
         color[head, :3] = np.clip(skin, 0, 255)[tones[head]]
 
         def dot(column, row, mark):
@@ -228,5 +239,5 @@ def face(figure, parts):
         for y, line in enumerate(FACES[figure.kind]):
             for x, mark in enumerate(line):
                 if mark != ".":
-                    dot(front[0] + x - 6, front[1] + y - 3, mark)
+                    dot(front[0] + (x - 6) * way, front[1] + y - 3, mark)
     return paint

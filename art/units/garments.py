@@ -107,9 +107,8 @@ def hair_bob(figure):
 # ---------- beards ----------
 
 def _beard(figure, *shapes):
-    """Opened at the mouth, which is painted on the bare face."""
-    shape = cut(melt(1.0, *shapes), ellipsoid((-1.9, -5.9, 9.6), (1.7, .9, 3.4)))
-    return figure.settle([Part("hair_brown", figure.on_head(shape), "Beard", texture=_locks(figure, 6, .12))])
+    """Covers the mouth."""
+    return figure.settle([Part("hair_brown", figure.on_head(melt(1.0, *shapes)), "Beard", texture=_locks(figure, 6, .12))])
 
 
 _MUSTACHE = capsule((-3.4, -4.7, 9.0), (3.4, -4.7, 9.0), 1.25)
