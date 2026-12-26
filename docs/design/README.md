@@ -6,7 +6,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 
 **Numbers are not copied here.** Balance values live in content assets (`Assets/_Pit/Content/`) and in the simulation config (`SimConfigAuthoring` on the config object in `Assets/_Pit/Scenes/SubScenes/Simulation.unity`). This document names the field or the asset instead, so it never goes stale when a value is tuned.
 
-**Who decided:** **[Yura]** — Yura said or chose it (with the date when known). **[builder]** — the builder decided and Yura can change it. Untagged rules were proposed in the design discussion and accepted. **Planned** marks a decided rule that is not built yet.
+**Who decided:** **[Yura]** — Yura decided it, and only Yura changes it. After a bullet's bold lead it covers the whole bullet, after a sentence only that sentence. **No mark** — an agent decided it, and an agent may change it. The files not shortened yet still carry **[builder]**, which means the same as no mark. **Planned** marks a decided rule that is not built yet.
 
 Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-design.md`) on 2026-12-03 and brought up to date with every decision recorded in Plans 01 and 02.
 
