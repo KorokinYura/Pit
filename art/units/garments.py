@@ -186,21 +186,22 @@ def _folds(around, y):
 class _Suit:
     """A garment's trunk, skirt, trousers, sleeves and belt; the pieces over them are added by each armor."""
 
-    def __init__(self, figure, ramp, hem=7.8, texture=None, sleeve=None, forearm=None):
+    def __init__(self, figure, ramp, hem=7.8, texture=None, sleeve=None, forearm=None, legs="pants"):
         self.figure, bob = figure, figure.pose.bob
         self.belt = 14.8 + bob * .7
         self.parts = []
-        self.add(ramp, lathe([(hem, 9.0, 7.2), (11, 8.0, 6.2), (14 + bob * .6, 7.0, 5.2)], _folds), texture=texture)
+        # The skirt lies over the thighs, so a knee that comes forward carries it along.
+        thighs = [capsule(figure.hip[side], figure.knee[side], 5.0, 4.8) for side in SIDES]
+        self.add(ramp, melt(1.0, lathe([(hem, 9.0, 7.2), (11, 8.0, 6.2), (14 + bob * .6, 7.0, 5.2)], _folds), both(melt(.6, *thighs), above(hem))), texture=texture)
         self.add(ramp, figure.trunk(.9, _folds), texture=texture)
         for side in SIDES:
             hip, knee, cuff = figure.hip[side], figure.knee[side], figure.shin(side)
-            self.add("pants", melt(.8, capsule(hip, knee, 4.0, 3.6), capsule(knee, cuff, 3.6, 3.2)))
+            self.add(legs, melt(.8, capsule(hip, knee, 4.0, 3.6), capsule(knee, cuff, 3.6, 3.2)), texture=_mail if legs == "mail" else None, bias=-.12, name="leg")
             shoulder, elbow, hand = figure.shoulder[side], figure.elbow[side], figure.hand[side]
             cloth = sleeve or ramp
             weave = _mail if cloth == "mail" else None
             if forearm:
-                wide = .8 if forearm == "robe" else 0.0
-                self._place(forearm, capsule(elbow, hand - (hand - elbow) * .12, 2.9 + wide, 2.5 + 1.1 * (wide > 0)), _mail if forearm == "mail" else None)
+                self._place(forearm, capsule(elbow, hand - (hand - elbow) * .12, 2.9, 2.5), _mail if forearm == "mail" else None)
             self._place(cloth, melt(.8, capsule(shoulder, elbow - (elbow - shoulder) * .06, 3.8, 3.5), ellipsoid(shoulder, (3.9,) * 3)), weave)
 
     def _place(self, ramp, shape, texture=None, **look):
@@ -245,7 +246,7 @@ def leather_armor(figure):
 
 
 def iron_armor(figure):
-    suit = _Suit(figure, "mail", hem=8.6, texture=_mail, forearm="mail")
+    suit = _Suit(figure, "mail", hem=8.6, texture=_mail, forearm="mail", legs="mail")
     bob, lean = figure.pose.bob, figure.pose.lean
     suit.buckle_belt("steel")
     suit.add("steel", suit.over_torso(2.0, band(17.4 + bob, 27 + bob)), bias=-.03)
@@ -255,6 +256,9 @@ def iron_armor(figure):
             x, y, z = figure.shoulder_in_body(side)
             plate = cut(ellipsoid((0, 0, 0), (radius, radius * .88, radius)), box((0, -4.4, 0), (7, 3.2, 7)))
             suit.add("steel", placed(plate, (x + side * layer * .7, y + .4 - 2.7 * layer, z), rotation(roll=-side * 28)), bias=-.02 * layer)
+    for side in SIDES:
+        x, y, z = figure.knee[side]
+        suit.add("steel", ellipsoid((x, y - .4, z + 1.4), (3.4, 2.9, 3.4)), bias=.04)
     suit.add("mail", ellipsoid(figure.raised((0, 26.6, .2)), (7.6, 3.0, 6.4)), texture=_mail)
     return suit.done()
 

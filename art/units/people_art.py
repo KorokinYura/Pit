@@ -27,7 +27,7 @@ WIDTH, PAD = 1024, 2     # of a sheet, and between its frames
 STACK = ("Cloak", "Body", "Boots", "Armor", "Gloves", "CloakOver", "Beard", "Hair", "Helmet", "OffHand", "MainHand")   # bottom first
 FRAME_RATES = {"idle": 4, "ready": 4, "walk": 10, "die": 8, "attack": 10, "cast": 10, "sweep": 12, "spin": 14, "heavy": 10, "double": 12,
                "bash": 10, "power_shot": 10, "shout": 8}
-OWN_RATES = {("two_handed", "double"): 16}     # where a set's clip has a tempo of its own
+OWN_RATES = {("two_handed", "double"): 15}     # where a set's clip has a tempo of its own
 # A set is drawn once an item can be held in its leading hand.
 SETS = tuple(name for name in motions.SETS if any(name in main for _, main, _ in weapons.HELD.values()))
 

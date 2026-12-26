@@ -75,6 +75,17 @@ class LayersTests(unittest.TestCase):
             head = next(i for i, part in enumerate(stand.parts) if part.name == "head")
             self.assertGreater(picture.color[picture.owner == head][:, :3].min(1).max(), 204, kind)
 
+    def test_no_leg_comes_through_the_skirt(self):
+        """Above the hem a leg may only show at the slit between two folds."""
+        for frame in [frame for frame in FRAMES if frame[1] in ("ready", "walk", "attack")]:
+            shape = figure.Figure(motions.pose(*frame))
+            for draw, hem in ((garments.cloth_armor, 7.8), (garments.iron_armor, 8.6)):
+                parts = draw(shape)
+                depth, owner = solid.trace(parts)
+                is_leg = np.array([part.name == "leg" for part in parts] + [False])[owner]
+                height = (solid.RAYS[is_leg] + depth[is_leg][:, None] * solid.INTO)[:, 1]
+                self.assertLessEqual((height > hem + .5).sum(), 2, (*frame, draw.__name__))
+
     def test_layers_stack_into_the_whole_figure(self):
         frames = FRAMES[::3]
         armors = [garments.ARMOR[k % len(garments.ARMOR)].__name__ for k in range(len(frames))]
