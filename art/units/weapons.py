@@ -22,12 +22,7 @@ def _held(figure, side, pieces):
     way = figure.main_way if side == FAR_SIDE else figure.off_way
     layer = "MainHand" if side == FAR_SIDE else "OffHand"
     axes = _axes(way)
-    return figure.settle([Part(ramp, placed(shape, figure.hand[side], axes), layer, bias, _flat, is_lined) for ramp, shape, bias, is_lined in pieces])
-
-
-def _flat(p, x, y):
-    """Small parts keep every pixel: no cleaning of lone ones."""
-    return 0 * p[..., 0]
+    return figure.settle([Part(ramp, placed(shape, figure.hand[side], axes), layer, bias, is_lined=is_lined, keeps_lone_pixels=True) for ramp, shape, bias, is_lined in pieces])
 
 
 def _blade(reach, half_width, metal):
@@ -80,7 +75,7 @@ def _bow(figure, wood, cord, tips=None):
     grip = hand + vec(1.0, .6, 1)
     axes = _axes(_bow_way(pose.draw is not None))
     is_drawn = bool(pose.draw)
-    parts = [Part(wood, placed(chain(limb, [.8, 1.1, 1.6, 1.7, 1.6, 1.1, .8]), grip, axes), "MainHand", texture=_flat),
+    parts = [Part(wood, placed(chain(limb, [.8, 1.1, 1.6, 1.7, 1.6, 1.1, .8]), grip, axes), "MainHand", keeps_lone_pixels=True),
              Part("leather_dark", placed(capsule((3, -2.4, 0), (3, 2.4, 0), 2.1), grip, axes), "MainHand")]
     if tips:
         parts += [Part(tips, placed(ellipsoid(end, (1.4, 1.6, 1.3)), grip, axes), "MainHand", bias=.1) for end in (limb[0], limb[-1])]

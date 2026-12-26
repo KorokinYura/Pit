@@ -9,18 +9,15 @@ from dataclasses import dataclass
 import numpy as np
 
 import motions
-from solid import RAMPS, Part, both, box, capsule, above, ellipsoid, grow, lathe, melt, placed, project, ramp, rotation, snapped, vec
+from solid import RAMPS, Part, both, capsule, above, ellipsoid, grow, lathe, melt, placed, project, rotation, snapped, vec
 
 NEAR, FAR_SIDE = -1, 1
 SIDES = (NEAR, FAR_SIDE)
 WIDTHS = {"male": 7.7, "female": 6.6}     # the shoulders; gear is drawn on the male skeleton and covers both
 SKULLS = {"male": (9.6, 9.8, 9.8), "female": (9.1, 9.5, 9.4)}
 
-# The bare body is drawn in the neutral skin and multiplied by a tone in the game, so the tones are the lightest skin.
+# What the body, drawn in the neutral skin, is multiplied by in the game.
 SKIN_TONES = {"skin_light": (232, 200, 170), "skin_fair": (214, 180, 142), "skin_tan": (188, 142, 104), "skin_dark": (156, 114, 86)}
-_LIGHTEST = RAMPS["skin"][-1]
-RAMPS["skin_neutral"] = (RAMPS["skin"] / _LIGHTEST * 255).clip(0, 255)
-RAMPS["underwear"] = (ramp("3a3432", "5a524c", "7e7468", "a09684", "bab09a", "d2c8b0") / _LIGHTEST * 255).clip(0, 255)
 
 
 def _way(roll, tip):
@@ -148,7 +145,7 @@ def bare(figure):
         parts.append(Part(skin, melt(.8, capsule(shoulder, elbow, radius, radius * .9), ellipsoid(shoulder, (radius + .5,) * 3))))
         parts.append(Part(skin, ellipsoid(hand, (2.5, 2.7, 2.6)), bias=.05))
     parts.append(Part(skin, capsule(figure.raised((0, 25, .6)), figure.raised((0, 31, .8)), 2.6 if is_slim else 3.2)))
-    parts.append(Part(skin, figure.on_head(skull(figure.kind)), bias=.06, texture=lambda p, x, y: 0 * p[..., 0], name="head"))
+    parts.append(Part(skin, figure.on_head(skull(figure.kind)), bias=.06, keeps_lone_pixels=True, name="head"))
     for side in SIDES:
         parts.append(Part(skin, figure.on_head(ellipsoid((side * 9.6, -1.0, -.6), (1.4, 2.7, 1.9))), bias=.05))
     return figure.settle(parts)

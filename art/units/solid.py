@@ -10,8 +10,9 @@ from typing import Callable, Optional
 
 import numpy as np
 
-WIDTH, HEIGHT = 120, 100  # the canvas, in art pixels
-FOOT = 14                 # rows below the ground line: feet and blades that come nearer to the viewer reach below it
+BLOCK = 4                 # the side of the blocks of pixels the tracer first tries with one wide ray
+WIDTH, HEIGHT = 120, 108  # the canvas, in art pixels: whole blocks
+FOOT = 22                 # rows below the ground line: feet and blades that come nearer to the viewer reach below it
 PITCH = math.radians(18)
 LIGHT = np.array([-0.58, 0.62, 0.53]) / np.linalg.norm([-0.58, 0.62, 0.53])
 OUTLINE = np.array([16, 11, 7], np.uint8)
@@ -65,6 +66,12 @@ RAMPS = {
     "hair_ginger": ramp("36150e", "5e2a16", "8a441e", "b4662c", "d48c44", "eeb468"),
     "hair_auburn": ramp("200c0a", "3a1611", "5c2618", "7e3a20", "9c5230", "ba7448"),
 }
+
+
+# The bare body is multiplied by a skin tone in the game, so it is drawn as light as it can be.
+_LIGHTEST = RAMPS["skin"][-1]
+RAMPS["skin_neutral"] = (RAMPS["skin"] / _LIGHTEST * 255).clip(0, 255)
+RAMPS["underwear"] = (ramp("3a3432", "5a524c", "7e7468", "a09684", "bab09a", "d2c8b0") / _LIGHTEST * 255).clip(0, 255)
 
 
 # ---------- shapes ----------
@@ -204,15 +211,16 @@ class Part:
     shape: Callable
     layer: str = "Body"
     bias: float = 0.0                       # lighter or darker than its light
-    texture: Optional[Callable] = None      # (points, x, y) -> added to the light value; a textured part keeps lone pixels
+    texture: Optional[Callable] = None      # (points, x, y) -> added to the light value; it keeps lone pixels too
     is_lined: bool = True                   # a nearer part draws a dark line where it ends in front of this one
     name: str = ""
+    keeps_lone_pixels: bool = False         # a small or finely shaded part is not cleaned of them
 
     def moved(self, origin, axes):
         """The part carried along with a body that is turned as a whole."""
         texture = self.texture
         carried = None if texture is None else (lambda p, x, y: texture((p - vec(*origin)) @ axes, x, y))
-        return Part(self.ramp, placed(self.shape, origin, axes), self.layer, self.bias, carried, self.is_lined, self.name)
+        return Part(self.ramp, placed(self.shape, origin, axes), self.layer, self.bias, carried, self.is_lined, self.name, self.keeps_lone_pixels)
 
 
 @dataclass
@@ -240,9 +248,6 @@ def _rays():
 
 
 RAYS = _rays()
-
-
-BLOCK = 4   # the side of the blocks of pixels the tracer first tries with one wide ray
 
 
 def _near(parts, points):
@@ -332,7 +337,7 @@ def render(parts, paint=None, stand=None):
     tone[y, x] = np.digitize(light, TONES)
     names = sorted({part.ramp for part in parts})
     ramp_of = np.array([names.index(part.ramp) for part in parts] + [-1])[owner]
-    is_plain = np.array([part.texture is None for part in parts] + [False])[owner]
+    is_plain = np.array([part.texture is None and not part.keeps_lone_pixels for part in parts] + [False])[owner]
     for _ in range(2):
         tone = _without_lone_pixels(tone, ramp_of, is_plain)
     table = np.array([RAMPS[name] for name in names])

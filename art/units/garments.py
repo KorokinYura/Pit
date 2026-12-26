@@ -1,11 +1,9 @@
 """What people wear: hair, beards, headgear, armor, gloves, boots and cloaks, as parts on a figure.Figure."""
-import math
-
 import numpy as np
 
-from figure import NEAR, SIDES, SKULLS
+from figure import SIDES, SKULLS
 from solid import (Part, above, band, below, both, box, capsule, chain, cut, ellipsoid, grow, in_front, lathe, melt, placed, rib, rotation,
-                   shell, vec)
+                   shell)
 
 
 def _mail(p, x, y):
@@ -133,6 +131,17 @@ def beard_mustache(figure):
 
 # ---------- headgear ----------
 
+def _cape_folds(around, y):
+    """Of cloth that lies on the shoulders."""
+    return .6 * np.sin(around * 4 + 1) * np.clip((25 - y) / 3, 0, 1)
+
+
+def _neck_guard(low):
+    """Around the head from cheek to cheek, open at the face."""
+    face = lambda p: np.minimum(9.0 - np.abs(p[..., 0]), p[..., 2] + 3)
+    return both(ellipsoid((0, -1, 0), (11.7, 12.4, 11.0)), face, below(2.6), above(low))
+
+
 def leather_cap(figure):
     dome = ellipsoid((0, 2.4, 0), (11.0, 11.0, 11.0))
     seams = lambda p, x, y: -.22 * (np.abs(np.sin(np.arctan2(figure.in_head(p)[..., 0], figure.in_head(p)[..., 2]) * 2)) < .10)
@@ -140,34 +149,31 @@ def leather_cap(figure):
         Part("leather", figure.on_head(both(dome, above(3.4))), "Helmet", texture=seams),
         Part("leather_dark", figure.on_head(both(grow(dome, .6), band(2.0, 4.6))), "Helmet", bias=.04),
         Part("gold", figure.on_head(ellipsoid((0, 13.4, 0), (1.4, 1.0, 1.4))), "Helmet"),
-        *[Part("leather", figure.on_head(both(ellipsoid((0, -1, 0), (10.6, 12.0, 10.2)), lambda p, s=side: 8.8 - s * p[..., 0], below(2.6), above(-5.4))),
-               "Helmet", bias=-.08) for side in SIDES]])
+        Part("leather", figure.on_head(_neck_guard(-5.4)), "Helmet", bias=-.08)])
 
 
 def iron_helmet(figure):
     dome = ellipsoid((0, 2.4, 0), (11.3, 11.6, 11.3))
-    cheeks = [Part("steel", figure.on_head(both(ellipsoid((0, -1, 0), (11.0, 12.4, 10.6)), lambda p, s=side: 9.2 - s * p[..., 0], below(2), above(-8.6))),
-                   "Helmet", bias=-.14) for side in SIDES]
     return figure.settle([
         Part("steel", figure.on_head(both(dome, above(2.6))), "Helmet", bias=-.10),
         Part("iron", figure.on_head(both(grow(dome, .7), band(1.6, 4.0))), "Helmet", texture=lambda p, x, y: .25 * (x % 4 == 0)),
         Part("steel", figure.on_head(both(grow(dome, .9), rib(0, .9), above(4))), "Helmet", bias=.08, is_lined=False),
-        Part("steel", figure.on_head(box((0, -.6, 11.6), (1.1, 3.6, .8))), "Helmet", bias=.1), *cheeks])
+        Part("steel", figure.on_head(box((0, -.6, 11.6), (1.1, 3.6, .8))), "Helmet", bias=.1),
+        Part("steel", figure.on_head(_neck_guard(-8.6)), "Helmet", bias=-.14)])
 
 
-def cloth_hood(figure, ramp="hood"):
+def cloth_hood(figure):
     opening = ellipsoid((0, -3.0, 11), (7.8, 9.0, 9.6))
-    outer = melt(2.4, ellipsoid((0, 1.8, -.8), (11.4, 11.6, 11.4)), ellipsoid((0, 8.6, -7), (5, 4.2, 5)), ellipsoid((0, -8.6, .6), (11.0, 5.4, 9.8)))
+    outer = melt(2.4, ellipsoid((0, 1.8, -.8), (11.8, 11.6, 11.4)), ellipsoid((0, 8.6, -7), (5, 4.2, 5)), ellipsoid((0, -8.6, .6), (11.0, 5.4, 9.8)))
     hem = both(shell(ellipsoid((0, -3.0, 11), (8.7, 9.9, 9.6)), .9), grow(outer, .9), lambda p: 1 - p[..., 2])
     lean, bob = figure.pose.lean, figure.pose.bob
-    folds = lambda around, y: .6 * np.sin(around * 4 + 1) * np.clip((25 - y) / 3, 0, 1)
-    cape = lathe([(20.6 + bob, 11.0, 7.8, lean), (24 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], folds)
+    cape = lathe([(20.6 + bob, 11.0, 7.8, lean), (24 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], _cape_folds)
 
     def creases(p, x, y):
         q = figure.in_head(p)
         return -.12 * (np.sin(q[..., 1] * .75 - np.abs(q[..., 0]) * .5 + q[..., 2] * .35) > .72)
-    return figure.settle([Part(ramp, figure.on_head(cut(outer, opening)), "Helmet", bias=-.13, texture=creases),
-                          Part(ramp, figure.on_head(hem), "Helmet", bias=.04), Part(ramp, figure.on_body(cape), "Helmet", bias=-.02)])
+    return figure.settle([Part("hood", figure.on_head(cut(outer, opening)), "Helmet", bias=-.13, texture=creases),
+                          Part("hood", figure.on_head(hem), "Helmet", bias=.04), Part("hood", figure.on_body(cape), "Helmet", bias=-.02)])
 
 
 # ---------- armor ----------
@@ -180,11 +186,11 @@ def _folds(around, y):
 class _Suit:
     """A garment's trunk, skirt, trousers, sleeves and belt; the pieces over them are added by each armor."""
 
-    def __init__(self, figure, ramp, hem=7.8, flare=0.0, texture=None, sleeve=None, forearm=None):
+    def __init__(self, figure, ramp, hem=7.8, texture=None, sleeve=None, forearm=None):
         self.figure, bob = figure, figure.pose.bob
         self.belt = 14.8 + bob * .7
         self.parts = []
-        self.add(ramp, lathe([(hem, 9.0 + flare, 7.2 + flare), (11, 8.0 + flare * .4, 6.2 + flare * .4), (14 + bob * .6, 7.0, 5.2)], _folds), texture=texture)
+        self.add(ramp, lathe([(hem, 9.0, 7.2), (11, 8.0, 6.2), (14 + bob * .6, 7.0, 5.2)], _folds), texture=texture)
         self.add(ramp, figure.trunk(.9, _folds), texture=texture)
         for side in SIDES:
             hip, knee, cuff = figure.hip[side], figure.knee[side], figure.shin(side)
@@ -255,47 +261,46 @@ def iron_armor(figure):
 
 # ---------- gloves, boots, cloak ----------
 
-def cloth_gloves(figure, ramp="leather_dark"):
+def cloth_gloves(figure):
     parts = []
     for side in SIDES:
         elbow, hand = figure.elbow[side], figure.hand[side]
-        parts += [Part(ramp, capsule(elbow * .45 + hand * .55, hand, 3.1, 2.8), "Gloves"), Part(ramp, ellipsoid(hand, (2.7, 2.9, 2.7)), "Gloves")]
+        parts += [Part("leather_dark", capsule(elbow * .45 + hand * .55, hand, 3.1, 2.8), "Gloves"), Part("leather_dark", ellipsoid(hand, (2.7, 2.9, 2.7)), "Gloves")]
     return figure.settle(parts)
 
 
-def cloth_boots(figure, ramp="boot"):
+def cloth_boots(figure):
     parts = []
     for side in SIDES:
         x, y, z = figure.shin(side)
         shape = melt(.7, capsule((x, y, z), figure.foot[side], 3.1, 2.8), capsule(figure.foot[side], figure.toe(side), 2.8, 2.6))
-        parts += [Part(ramp, figure.on_body(both(shape, figure.sole(side))), "Boots"),
-                  Part(ramp, figure.on_body(capsule((x, y + .3, z), (x, y + .9, z), 3.6)), "Boots", bias=.12)]
+        parts += [Part("boot", figure.on_body(both(shape, figure.sole(side))), "Boots"),
+                  Part("boot", figure.on_body(capsule((x, y + .3, z), (x, y + .9, z), 3.6)), "Boots", bias=.12)]
     return figure.settle(parts)
 
 
-def _cloth(figure, ramp, layer):
+def _cloth(figure, layer):
     """The cloak's cloth behind the back."""
     pose = figure.pose
     folds = lambda around, y: .9 * np.sin(around * 5) * np.clip((26 - y) / 16, 0, 1)
     cloth = lathe([(2.6, 11.4, 5.2, pose.sway, -6), (12, 10.6, 4.6, pose.sway * .5, -5), (22, 9.4, 4, pose.lean * .7, -3.2),
                    (27 + pose.bob, 6, 3.4, pose.lean, -1.6)], folds)
     hem = lambda p: 4.0 + 1.2 * np.sin(p[..., 0]) - p[..., 1]
-    return Part(ramp, figure.on_body(both(cloth, lambda p: p[..., 2] + 1.4, hem)), layer, bias=-.05)
+    return Part("green", figure.on_body(both(cloth, lambda p: p[..., 2] + 1.4, hem)), layer, bias=-.05)
 
 
-def cloth_cloak(figure, ramp="green"):
+def cloth_cloak(figure):
     """The cloth where the body hides it."""
-    return [] if figure.shows_back() else figure.settle([_cloth(figure, ramp, "Cloak")])
+    return [] if figure.shows_back() else figure.settle([_cloth(figure, "Cloak")])
 
 
-def cloth_cloak_over(figure, ramp="green"):
+def cloth_cloak_over(figure):
     """The part over the shoulders, with its clasp, and the cloth where it hides the body."""
     lean, bob = figure.pose.lean, figure.pose.bob
-    folds = lambda around, y: .6 * np.sin(around * 4 + 1) * np.clip((25 - y) / 3, 0, 1)
-    mantle = lathe([(21.6 + bob, 12.6, 9.0, lean), (24.6 + bob, 11.4, 8.4, lean), (28.4 + bob, 6.4, 5.8, lean)], folds)
+    mantle = lathe([(21.6 + bob, 12.6, 9.0, lean), (24.6 + bob, 11.4, 8.4, lean), (28.4 + bob, 6.4, 5.8, lean)], _cape_folds)
     clasp = ellipsoid(figure.raised((0, 24.6, 8.6)), (1.7, 1.7, 1.1))
-    parts = [Part(ramp, figure.on_body(mantle), "CloakOver", bias=-.02), Part("gold", figure.on_body(clasp), "CloakOver", bias=.1)]
-    return figure.settle(parts + [_cloth(figure, ramp, "CloakOver")] if figure.shows_back() else parts)
+    parts = [Part("green", figure.on_body(mantle), "CloakOver", bias=-.02), Part("gold", figure.on_body(clasp), "CloakOver", bias=.1)]
+    return figure.settle(parts + [_cloth(figure, "CloakOver")] if figure.shows_back() else parts)
 
 
 HAIRSTYLES = {"male": (hair_short, hair_cropped, hair_shaved, hair_topknot, hair_shaggy), "female": (hair_long, hair_tail, hair_braids, hair_pixie, hair_bob)}

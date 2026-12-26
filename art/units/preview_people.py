@@ -31,18 +31,20 @@ class Wardrobe:
         self.folder, self.sheets = Path(folder), {}
         self.manifest = json.loads((self.folder / "people.manifest.json").read_text(encoding="utf-8"))
 
-    def layer(self, name, motion_set, clip, i, tint=(255, 255, 255)):
-        entry, canvas = self.manifest["sheets"][name], np.zeros((solid.HEIGHT, solid.WIDTH, 4), np.uint8)
-        index = entry["frames"][motion_set][clip][i]
-        if index < 0:
-            return canvas
+    def pixels(self, name):
         if name not in self.sheets:
             with Image.open(self.folder / f"{name}.png") as image:
                 self.sheets[name] = np.array(image)
+        return self.sheets[name]
+
+    def layer(self, name, motion_set, clip, i, tint=(255, 255, 255)):
+        entry, canvas = self.manifest["sheets"][name], np.zeros((solid.HEIGHT, solid.WIDTH, 4), np.uint8)
+        index = entry["frames"][motion_set][clip][i]
         (x, y, width, height), (left, below) = entry["sprites"][index]["rect"], entry["sprites"][index]["pivot"]
-        top = self.sheets[name].shape[0] - y - height
+        pixels = self.pixels(name)
+        top = pixels.shape[0] - y - height
         column, row = solid.WIDTH // 2 - left, solid.HEIGHT - solid.FOOT + below
-        canvas[row - height:row, column:column + width] = self.sheets[name][top:top + height, x:x + width]
+        canvas[row - height:row, column:column + width] = pixels[top:top + height, x:x + width]
         canvas[..., :3] = canvas[..., :3] * (np.array(tint) / 255)
         return canvas
 
@@ -101,7 +103,7 @@ def moves(wardrobe, motion_set):
             is_loop = clip in ("idle", "ready", "walk")
             is_over = not is_loop and clip != "die" and i >= len(frames)
             cells.append((clip, pictures["ready"][0] if is_over else frames[i % len(frames) if is_loop else min(i, len(frames) - 1)]))
-        out.append(_board(cells, 4, (4, 4, 116, 100)))
+        out.append(_board(cells, 4, (4, 4, 116, 108)))
     return out
 
 

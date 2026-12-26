@@ -8,7 +8,7 @@ frames that look the same are stored once. One pixel is one art pixel, 64 to a u
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -105,36 +105,19 @@ def layer(name, motion_set, clip, i):
     return Posed(motions.pose(motion_set, clip, i)).layer(name)
 
 
-def _seen_by_worn(pose):
-    """The pose without what only shows on a held item: poses alike in the rest share the layers of the body and of what is worn."""
-    way = pose.main_way if pose.grip is not None else (0, 0)
-    return replace(pose, main_way=way, off_way=(0, 0), draw=None, glow=0.0)
-
-
 def _trimmed(color):
-    """(pixels, columns from the pivot to the left edge, rows from the pivot down to the lower edge); None for an empty frame."""
+    """(pixels, columns from the pivot to the left edge, rows from the pivot down to the lower edge); a clear pixel for an empty frame."""
     rows, columns = np.where(color[..., 3].any(1))[0], np.where(color[..., 3].any(0))[0]
     if not len(rows):
-        return None
+        return np.zeros((1, 1, 4), np.uint8), 0, 0
     top, bottom, left, right = rows[0], rows[-1] + 1, columns[0], columns[-1] + 1
     return color[top:bottom, left:right], int(left) - solid.WIDTH // 2, int(bottom) - (solid.HEIGHT - solid.FOOT)
 
 
-def _draw(poses):
-    """The frames of every sheet in poses that differ only by the held items: {(sheet, pose): trimmed frame}."""
-    drawn, worn = {}, Posed(poses[0][0])
-    for pose, sets in poses:
-        held = Posed(pose)
-        held.figures, held.stands = {kind: Figure(pose, kind) for kind in worn.figures}, worn.stands
-        for name, sheet in SHEETS.items():
-            if sheet.item and set(sheet.sets) & sets:
-                drawn[name, pose] = _trimmed(held.layer(name))
-            elif not sheet.item:
-                key = name, poses[0][0]
-                if key not in drawn:
-                    drawn[key] = _trimmed(worn.layer(name))
-                drawn[name, pose] = drawn[key]
-    return drawn
+def _draw(pose, sets):
+    """The frames of every sheet of these sets in one pose: {(sheet, pose): trimmed frame}."""
+    posed = Posed(pose)
+    return {(name, pose): _trimmed(posed.layer(name)) for name, sheet in SHEETS.items() if set(sheet.sets) & sets}
 
 
 def _drawn():
@@ -142,12 +125,9 @@ def _drawn():
     sets_of = {}
     for name, clip, i in _frames():
         sets_of.setdefault(motions.pose(name, clip, i), set()).add(name)
-    alike = {}
-    for pose, sets in sets_of.items():
-        alike.setdefault(_seen_by_worn(pose), []).append((pose, sets))
     drawn = {}
     with ProcessPoolExecutor() as pool:
-        for part in pool.map(_draw, alike.values()):
+        for part in pool.map(_draw, sets_of, sets_of.values()):
             drawn.update(part)
     return drawn
 
@@ -175,27 +155,28 @@ def _sheet(name, drawn):
     """The packed picture of a sheet and its entry in the manifest.
 
     `sprites` are the pictures stored in it: a rectangle counted from the lower left corner, and the pivot (the ground between
-    the feet) in pixels from the rectangle's lower left corner, often outside it. `frames` name each clip's sprites by
-    their place in that list, -1 for a frame with nothing to show.
+    the feet) in pixels from the rectangle's lower left corner, often outside it. A sprite is named after the first frame that shows it. `frames` name each
+    clip's sprites by their place in that list; a frame with nothing to show has a clear sprite of one pixel.
     """
-    pictures, index_of, clips = [], {}, {}
+    pictures, names, index_of, clips = [], [], {}, {}
     for motion_set in SHEETS[name].sets:
         clips[motion_set] = {}
         for clip, count in motions.CLIPS[motion_set].items():
             indices = []
             for i in range(count):
                 frame = drawn[name, motions.pose(motion_set, clip, i)]
-                key = None if frame is None else (frame[0].shape, frame[0].tobytes(), *frame[1:])
-                if key is not None and key not in index_of:
+                key = frame[0].shape, frame[0].tobytes(), *frame[1:]
+                if key not in index_of:
                     index_of[key] = len(pictures)
                     pictures.append(frame)
-                indices.append(-1 if key is None else index_of[key])
+                    names.append(f"{name}_{motion_set}_{clip}_{i}")
+                indices.append(index_of[key])
             clips[motion_set][clip] = indices
     sheet, places = _packed([pixels for pixels, _, _ in pictures])
     sprites = []
-    for i, ((pixels, left, below), (x, y)) in enumerate(zip(pictures, places)):
+    for sprite, (pixels, left, below), (x, y) in zip(names, pictures, places):
         height, width = pixels.shape[:2]
-        sprites.append({"name": f"{name}_{i}", "rect": [x, sheet.shape[0] - y - height, width, height], "pivot": [-left, below]})
+        sprites.append({"name": sprite, "rect": [x, sheet.shape[0] - y - height, width, height], "pivot": [-left, below]})
     return sheet, {"layer": SHEETS[name].layer, "sprites": sprites, "frames": clips}
 
 
@@ -217,7 +198,7 @@ def write(art_root):
     out.mkdir(parents=True, exist_ok=True)
     drawn = _drawn()
     manifest = {"pixelsPerUnit": PIXELS_PER_UNIT, "filter": "point", "sets": list(SETS), "clips": {name: motions.CLIPS[name] for name in SETS},
-                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": FRAME_RATES, "layerOrder": list(STACK),
+                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {clip: rate for clip, rate in FRAME_RATES.items() if any(clip in motions.CLIPS[name] for name in SETS)}, "layerOrder": list(STACK),
                 "items": ITEMS, "appearance": APPEARANCE, "sheets": {}}
     for name in SHEETS:
         sheet, manifest["sheets"][name] = _sheet(name, drawn)

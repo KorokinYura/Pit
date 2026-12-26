@@ -35,6 +35,7 @@ Assets/_Pit/
                     UnitsAtlas.spriteatlasv2: the Sprite Atlas V2 packing Units/, Art/Units/ and Art/Projectiles/ (included in builds; the project's sprite packer mode is `SpriteAtlasV2`)
                     HealthBarAtlas.spriteatlasv2: packs the health bar's frame and fill, so the bars are drawn merged (included in builds)
   Art/Units/        the new character art (New look Task 10): the bare bodies, hairstyles, beards and every drawn item's gear on one rig, one sheet each (`body_male`, `hair_short`, `rusty_sword`, `rusty_sword_offhand`, `cloth_cloak_over`, ...), frames `<sheet>_<clip>_<i>`; `units.manifest.json` lists every frame, sheet layer and the item-to-sheet map; the redrawn beasts (New look Task 11) `rat`, `rat_king`, `wolf`, side-on, frames `<sheet>_<clip>_<i>`, listed in `beasts.manifest.json`; the redrawn bandit (New look Task 12) `bandit`, one fixed look on the humanoid frame, frames `<sheet>_<clip>_<i>`, listed in `bandit.manifest.json`; the bandit archer (Plan 06 M5) `bandit_archer`, the same way, listed in `bandit_archer.manifest.json`
+  Art/People/       the redrawn people, not in the game yet: one trimmed and packed sheet a layer, listed in `people.manifest.json`
   Art/UI/           the UI kit (frames, slots, buttons, bars, loop animations), listed in `ui.manifest.json`; `Fonts/`: the pixel font, its static bitmap font asset and `LICENSE.md`; `UiAtlas.spriteatlasv2` packs `Art/UI/` and `Art/Icons/` (included in builds)
   Art/Icons/        item and skill icons, 32×32, listed in the same manifest
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring
@@ -52,7 +53,7 @@ Assets/_Pit/
     DevTools.unity  DevToolsLifetimeScope (child of PitLifetimeScope); loaded additively by DevToolsBootstrap
 ```
 
-Outside `Assets/`: `art/`, the Python scripts that draw the sprites of `Art/` (`field/`, `village/`, `units/`, `ui/`, all run by `art/build.py`; [art-pipeline.md](../art-pipeline.md)), and `tools/`, the PowerShell scripts and Pit's analyzers.
+Outside `Assets/`: `art/`, the Python scripts that draw the sprites of `Art/` (`field/`, `village/`, `units/`, `ui/`, all run by `art/build.py`; `tests/`, their tests; [art-pipeline.md](../art-pipeline.md)), and `tools/`, the PowerShell scripts and Pit's analyzers.
 
 The C# format and naming rules live in `.editorconfig` at the repository root; `tools/format.ps1` applies them and `tools/format.ps1 -Check` checks them (it reports naming, never renames).
 

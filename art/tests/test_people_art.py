@@ -2,10 +2,10 @@
 import json
 import sys
 import unittest
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "units"))
 import figure
@@ -13,36 +13,25 @@ import garments
 import motions
 import people_art
 import solid
-import weapons
 from people_art import SHEETS, STACK, Posed
 from preview_people import SHIPPED, Wardrobe
 
-CLOTHES = ["cloth_gloves", "cloth_boots", "cloth_cloak", "cloth_cloak_over", "hair_short", "beard_full"]
-SAMPLE = [frame for frame in motions.frames() if frame[0] in people_art.SETS][::9]
+CLOTHES = ["cloth_gloves", "cloth_boots", "cloth_cloak", "cloth_cloak_over", "beard_full", "iron_helmet"]
+HELD = {"one_handed": ["iron_sword", "wooden_shield"], "dual": ["iron_sword", "iron_sword_offhand"], "two_handed": ["great_axe"], "bow": ["short_bow"]}
+FRAMES = [frame for frame in motions.frames() if frame[0] in people_art.SETS]
 
 
 def shown(picture):
     return picture[..., 3] > 0
 
 
-def sheet_pixels(name):
-    with Image.open(SHIPPED / f"{name}.png") as image:
-        return np.array(image)
-
-
-def held_in(motion_set):
-    """The sheets a hand can hold in a set, one of a kind."""
-    names = [name for name, sheet in SHEETS.items() if sheet.item and motion_set in sheet.sets]
-    return [name for name in names if name.startswith(("iron_sword", "great_axe", "short_bow"))]
-
-
-def worst_mismatch(frame, armor):
+def mismatch(frame, armor):
     """The share of a dressed figure where the stacked layers show another layer than the figure drawn in one piece.
 
     A rim of one pixel around each patch is let pass: thick clothes reach a little over what is in front of the bare body.
     """
     posed = Posed(motions.pose(*frame))
-    names = sorted(["body_male", armor, *CLOTHES, *held_in(frame[0])], key=lambda name: STACK.index(SHEETS[name].layer))
+    names = sorted(["body_male", armor, *CLOTHES, *HELD[frame[0]]], key=lambda name: STACK.index(SHEETS[name].layer))
     top = np.full((solid.HEIGHT, solid.WIDTH), -1)
     for name in names:
         top[shown(posed.layer(name))] = STACK.index(SHEETS[name].layer)
@@ -79,23 +68,19 @@ class LayersTests(unittest.TestCase):
                     outlines.add((pixels.shape, shown(pixels).tobytes()))
             self.assertEqual(len(outlines), 1, name)
 
-    def test_the_body_is_light_enough_for_a_tint(self):
+    def test_the_skin_is_light_enough_for_a_tint(self):
         for kind in figure.WIDTHS:
-            body = people_art.layer(f"body_{kind}", "one_handed", "idle", 0)
-            self.assertGreater(body[shown(body)][:, :3].min(1).max(), 204, kind)
+            _, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
+            picture = solid.render(stand.parts)
+            head = next(i for i, part in enumerate(stand.parts) if part.name == "head")
+            self.assertGreater(picture.color[picture.owner == head][:, :3].min(1).max(), 204, kind)
 
     def test_layers_stack_into_the_whole_figure(self):
-        for k, frame in enumerate(SAMPLE):
-            armor = garments.ARMOR[k % len(garments.ARMOR)].__name__
-            self.assertLess(worst_mismatch(frame, armor), .03, (*frame, armor))
-
-    def test_nothing_reaches_the_edge_of_the_canvas(self):
-        for frame in SAMPLE:
-            posed = Posed(motions.pose(*frame))
-            for name in ("long_sword", "long_sword_offhand", "wooden_staff", "great_axe", "rune_bow", "wooden_shield"):
-                if frame[0] in SHEETS[name].sets:
-                    mask = shown(posed.layer(name))
-                    self.assertFalse(mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any(), (name, *frame))
+        frames = FRAMES[::3]
+        armors = [garments.ARMOR[k % len(garments.ARMOR)].__name__ for k in range(len(frames))]
+        with ProcessPoolExecutor() as pool:
+            for frame, armor, share in zip(frames, armors, pool.map(mismatch, frames, armors, chunksize=4)):
+                self.assertLess(share, .03, (*frame, armor))
 
 
 class SheetsTests(unittest.TestCase):
@@ -116,11 +101,32 @@ class SheetsTests(unittest.TestCase):
             self.assertEqual(tuple(entry["frames"]), SHEETS[name].sets, name)
             for motion_set, clips in entry["frames"].items():
                 self.assertEqual({clip: len(indices) for clip, indices in clips.items()}, motions.CLIPS[motion_set], name)
-        body = self.manifest["sheets"]["body_male"]["frames"]
-        self.assertTrue(all(i >= 0 for clips in body.values() for indices in clips.values() for i in indices))
+
+    def test_only_a_cloak_or_a_weapon_behind_the_body_leaves_a_frame_empty(self):
+        for name, entry in self.manifest["sheets"].items():
+            x, y = np.array([sprite["rect"][:2] for sprite in entry["sprites"] if sprite["rect"][2:] == [1, 1]] or np.zeros((0, 2)), int).T
+            has_empty = (self.wardrobe.pixels(name)[-1 - y, x, 3] == 0).any()
+            if name != "cloth_cloak" and not name.endswith("_offhand"):
+                self.assertFalse(has_empty, name)
+
+    def test_sprites_are_named_after_their_first_frame(self):
+        for name, entry in self.manifest["sheets"].items():
+            first = {}
+            for motion_set, clips in entry["frames"].items():
+                for clip, indices in clips.items():
+                    for i, index in enumerate(indices):
+                        first.setdefault(index, f"{name}_{motion_set}_{clip}_{i}")
+            self.assertEqual([sprite["name"] for sprite in entry["sprites"]], [first[i] for i in range(len(first))])
+
+    def test_the_canvas_cuts_nothing_off(self):
+        low, side, high = -solid.FOOT, solid.WIDTH // 2, solid.HEIGHT - solid.FOOT
+        for entry in self.manifest["sheets"].values():
+            for sprite in entry["sprites"]:
+                (_, _, width, height), (left, below) = sprite["rect"], sprite["pivot"]
+                self.assertTrue(-side < -left and width - left < side and low < -below and height - below < high, sprite["name"])
 
     def test_the_sheets_take_less_than_40_megabytes(self):
-        self.assertLess(sum(sheet_pixels(name).nbytes for name in SHEETS), 40_000_000)
+        self.assertLess(sum(self.wardrobe.pixels(name).nbytes for name in SHEETS), 40_000_000)
 
 
 if __name__ == "__main__":

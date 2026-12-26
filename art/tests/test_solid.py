@@ -21,6 +21,10 @@ class SolidTests(unittest.TestCase):
     def test_the_same_parts_give_the_same_pixels(self):
         self.assertEqual(render([BALL, PLATE]).color.tobytes(), render([BALL, PLATE]).color.tobytes())
 
+    def test_the_canvas_is_made_of_whole_blocks(self):
+        """The tracer leaves out the rows and columns past the last whole block."""
+        self.assertEqual((solid.WIDTH % solid.BLOCK, solid.HEIGHT % solid.BLOCK), (0, 0))
+
     def test_the_outline_goes_around_the_shape(self):
         picture = render([BALL])
         ring = is_drawn(picture) & (picture.owner < 0)
