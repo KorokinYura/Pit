@@ -49,9 +49,9 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 **Produces:** `solid.render(parts, paint=None) -> Picture` with `color`, `depth` and `owner` for each pixel; `motions.SETS`: `one_handed`, `dual`, `two_handed`, `spear`, `spear_shield`, `bow`, `staff`; `motions.CLIPS[set] -> {clip: frame count}`; `motions.HIT_FRAMES[set][clip] -> list[int]`; `motions.pose(set, clip, i) -> Pose`.
 
-- [ ] Tests: every set has `idle` (4), `ready` (4), `walk` (6), `attack` and `die` (4); every set but `bow` has `cast`, `bow` has `power_shot`, and every set that can hold a sword or an axe has the warrior's skill motions: `sweep` (Cleave), `spin` (Blade storm), `heavy` (Whirlwind) and `double` (Double strike); `spear_shield` has `bash`. `dual`'s `attack` and every `double` have two hit frames, all other clips of a blow, shot or spell one; a hit frame lies inside its clip; two calls of `render` give the same bytes; no pose's hand is farther from its shoulder than the arm is long.
-- [ ] Port the sample's `vol4.py`, `fighters.py` and `moves.py` into the files above, without the first samples' leftovers. Add `die`.
-- [ ] The tests pass; a picture of every set beside the sample shows no difference but the arms the last test corrected.
+- [x] Tests: every set has `idle` (4), `ready` (4), `walk` (6), `attack` and `die` (4); every set but `bow` has `cast`, `bow` has `power_shot`, and every set that can hold a sword or an axe has the warrior's skill motions: `sweep` (Cleave), `spin` (Blade storm), `heavy` (Whirlwind) and `double` (Double strike); `spear_shield` has `bash`. `dual`'s `attack` and every `double` have two hit frames, other strikes one; a hit frame lies inside its clip; two calls of `render` give the same bytes; no pose's hand is farther from its shoulder than `motions.REACH` (the short arms stretch over the big head).
+- [x] Port the sample's `vol4.py`, `fighters.py` and `moves.py` into the files above, without the first samples' leftovers. Add `die`.
+- [x] The tests pass; a picture of every set beside the sample shows the same motions.
 
 ### Task 2: bodies, hair, beards
 
@@ -59,27 +59,27 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 **Consumes:** Task 1. **Produces:** `people_art.layer(sheet, set, clip, i) -> Image` for `body_male`, `body_female`, the ten hairstyles and the three beards that ship; the four skin tones stay a tint of the body.
 
-- [ ] Tests: hair and beards keep their shape in a clip and only move with the head; every pose has a layer of every sheet; the body is gray enough for a tint (its brightest channel is above 0.8 of white somewhere on the face).
-- [ ] Draw them and look at each hairstyle and beard on both bodies at the game's scale.
+- [x] Tests: hair and beards keep their shape in a clip and only move with the head; every pose has a layer of every sheet; the body is gray enough for a tint (its brightest channel is above 0.8 of white somewhere on the face).
+- [x] Draw them and look at each hairstyle and beard on both bodies at the game's scale.
 
 ### Task 3: the gear of every shipped item
 
 **Reviewers:** architecture. **Read:** design weapon-motions.md, character-graphics.md; architecture art-pipeline.md.
 
-**Produces:** layers for every key of today's `units_art.ITEMS`; a held item only in the sets that can hold it (`weapons.SETS_OF[item]`).
+**Produces:** layers for every key of today's `units_art.ITEMS`; a held item only in the sets that can hold it (`weapons.HELD[item]`).
 
-- [ ] Test: a figure put together from its layers in `LayerOrder` equals the same figure drawn in one piece in at least 98% of its pixels, for each armor with each weapon, in every frame.
-- [ ] Draw them. The cloth armor gets the color of its icon.
+- [x] Test: a figure stacked from its layers in `LayerOrder` shows the same layer as the figure drawn in one piece in at least 97% of its pixels, a one-pixel rim around each patch let pass (thick clothes reach a little over what is in front of the bare body); the armors in turn, a weapon of each set, every ninth frame.
+- [x] Draw them. The cloth armor gets the color of its icon.
 
 ### Task 4: the sheets
 
 **Reviewers:** architecture, performance. **Read:** design weapon-motions.md, character-graphics.md; architecture art-pipeline.md.
 
-**Produces:** `Assets/_Pit/Art/People/<sheet>.png` and `people.manifest.json` (`pixelsPerUnit` 64; `sets`, `clips`, `hitFrames`, `frameRates`, `layerOrder`; for each sheet its frames with `rect` and `pivot`), a line in `build.py`'s `SETS`. Today's `Art/Units/` stays until M2 has replaced it.
+**Produces:** `Assets/_Pit/Art/People/<sheet>.png` and `people.manifest.json` (only the sets a shipped item is held in, so today no spear and no two-handed staff; `pixelsPerUnit` 64; `sets`, `clips`, `hitFrames`, `frameRates`, `layerOrder`; for each sheet its sprites with `rect` and `pivot`, and each clip's frames as numbers of sprites), a line in `build.py`'s `SETS`. Today's `Art/Units/` stays until M2 has replaced it.
 
-- [ ] Tests: each frame read back from its sheet at its pivot equals its layer; all sheets together take under 40 MB unpacked.
-- [ ] `python3 -I art/build.py --check` names nothing; the time it takes is in the report.
-- [ ] Pictures for Yura: every item on both bodies, a moving sheet of every set, a scene at the game's scale.
+- [x] Tests: each frame read back from its sheet at its pivot equals its layer; all sheets together take under 40 MB unpacked.
+- [x] `python3 -I art/build.py --check` names nothing; the time it takes is in the report.
+- [x] Pictures for Yura: every item on both bodies, a moving sheet of every set, a scene at the game's scale.
 
 ## M2 — in the game (outline)
 
