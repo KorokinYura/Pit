@@ -3560,6 +3560,11 @@ namespace Pit.Tests.Performance
                         _sim.SetControlMode(walker, ControlMode.Manual);
                     }
 
+                    // Without an order they strike whom they reach from where they stand, and walk up to nobody.
+                    var decisionRules = _sim.GetSingleton<DecisionRules>();
+                    decisionRules.AutoAttackRadius = 0.001f;
+                    _sim.SetSingleton(decisionRules);
+
                     for (int g = 0; g < zones.Length; g++)
                     {
                         for (int m = 0; m < GroupSize; m++)

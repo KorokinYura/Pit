@@ -77,7 +77,7 @@ namespace Pit.Tests.Support
         public DecisionRules CreateDecisionRules()
         {
             // A search distance beyond any test map keeps every existing test's targets; tests of the radius set their own.
-            // Its minimum is below the game's, so those tests can set 3. The regroup distances, the retaliation time, the shares of a
+            // Its minimum is below the game's, so those tests can set 3. The auto-attack radius, the regroup distances, the retaliation time, the shares of a
             // chase, the shortest reach a stand is looked for, what those searches may cost and the unreachable retry time are the game's.
             return new DecisionRules
             {
@@ -92,6 +92,7 @@ namespace Pit.Tests.Support
                 DefaultSearchRadius = 1000f,
                 MinSearchRadius = 3f,
                 MaxSearchRadius = 1000f,
+                AutoAttackRadius = 5f,
                 RegroupDistance = 4f,
                 RegroupStopDistance = 2f,
                 UnreachableRetryTicks = 100,

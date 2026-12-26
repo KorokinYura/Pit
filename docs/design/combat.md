@@ -173,7 +173,7 @@ When a looped slot is needed:
 
 ### Search distance
 
-- On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character, so on a large map it doesn't run across the whole of it. **[Yura]** Manual orders ignore it.
+- On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character, so on a large map it doesn't run across the whole of it. **[Yura]** Manual orders and the auto-attack ignore it.
 - It starts at `DefaultSearchRadius` **[Yura]** and lies within `MinSearchRadius`…`MaxSearchRadius`. The spacing of the spawn zones holds for the default: with a raised one a group may be drawn into the next zone, by the player's choice. **[Yura]**
 - It doesn't limit whom the basic attack reaches from where the character stands, nor the one it already goes round something after.
 - **Nothing hits a character from outside its search distance. [Yura]** So no enemy skill, a bandit archer's shot or an area included, reaches farther than `MinSearchRadius` (checked by the bake), and no effect used on an enemy may raise `ShotRange`.
@@ -191,12 +191,12 @@ When a looped slot is needed:
 
 ### Going round something after a target
 
-- **A character on autobattle and an enemy that go round something remember their target until they get there**, whatever stands between them. **[Yura]**
+- **A character on autobattle or auto-attacking and an enemy that go round something remember their target until they get there**, whatever stands between them. **[Yura]**
 - The target is remembered from the first step of a way longer than the straight line by `DetourPercent`; the unit goes on after it only when the usual rules hold nobody.
 - The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more: it trails one that walks on for that long and no longer.
 - The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step, so one blocked for good still gives up.
 - With a place chosen on this side, the way to that place counts, and one close by is no way round: an archer that sees its target only over water gives it up sooner, as on open ground.
-- It ends when the walk is used up, the target dies, falls or leaves, the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with manual control, a smaller search distance, another group mode, or the target dropped as unreachable.
+- It ends when the walk is used up, the target dies, falls or leaves, the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, an order, a smaller search distance, another group mode, or the target dropped as unreachable.
 - A remembered enemy counts as a picked one for skills and modes; loot and a body to raise still come first. The leader and a character in spread have no leash, so they stay where the chase took them.
 - An enemy comes on past `RetaliationTicks` and past a taunt's end while it goes round something. Nothing of it is saved.
 
@@ -204,7 +204,7 @@ When a looped slot is needed:
 
 - Each character has a setting for whether it uses its basic attack on autobattle while its skills cool down. **[Yura]** Off, it waits at the shortest range of its looped attack skills and strikes nobody meanwhile, not even an enemy beside it.
 - Only skills that nothing but the cooldown keeps from use count, never buffs, heals, a taunt, the force wave or skills with a `MinRange`; with none left it uses the basic attack, so it never waits for a skill that can't come.
-- Under manual control the setting does nothing. A new character starts with its class's `HoldsBackBasicAttack`: on for the healer **[Yura]** and the elemental mage.
+- Under manual control the setting does nothing (see characters, Control modes). A new character starts with its class's `HoldsBackBasicAttack`: on for the healer **[Yura]** and the elemental mage.
 
 ### The group's leader
 
@@ -224,9 +224,9 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 
 - **Defend:** first the enemies already fighting the group. **[Yura]** The default, so a group doesn't wake passive enemies while aggressive ones are on it. The enemies attacking a member come first, nearest first, then the nearest other one.
 - In defend a member skips enemies farther than its search distance + `RegroupDistance` from the leader. Idle, one farther than `RegroupDistance` walks back until it is within `RegroupStopDistance`; the leader stands.
-- **Focus:** all attack one target. **[Yura]** It is the leader's: its manual attack target, or its pick by the defend rule. A member that can't reach it within its search distance and the leash, or has dropped it, picks as in defend. Idle as in defend.
+- **Focus:** all attack one target. **[Yura]** It is the leader's: the target of its order or its auto-attack, or its pick by the defend rule. A member that can't reach it within its search distance and the leash, or has dropped it, picks as in defend. Idle as in defend.
 - **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member picked this tick (the leader first), or the nearest one when all are taken. There is no leash, and idle it stands where it is.
-- In spread an attack order of a manual member reserves its enemy as a pick does. **[Yura]** A move order or a hit on whoever is in reach doesn't.
+- In spread an attack order of a manual member reserves its enemy as a pick does. **[Yura]** A move order or an auto-attack doesn't.
 
 ## Planned: damage types and monster tiers
 
@@ -243,11 +243,11 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - **Range.** The skill's `Range` plus the stat `ShotRange` (tenths of a tile), which passives raise **[Yura]** (Eagle eye); for everything that flies, never for melee.
 - **A clear line.** A shot needs a straight line between the two centers that crosses nothing tall: no wall, tree or rock; what is low blocks feet, not the line. **[Yura]** Low is: deep water, fences, stumps, fallen logs. Units never block a shot. Otherwise the shooter walks until the line opens.
 - The line is asked for only at the swing's start, so a target that steps behind a tree is still hit.
-- A shot by hand goes to the enemy the player picks, walks to it when needed and never takes another one. **[Yura]** A manual character without orders shoots the nearest in range and doesn't walk for one.
+- A shot by hand goes to the enemy the player picks, walks to it when needed and never takes another one. **[Yura]**
 - **The arrow [Yura].** It leaves at the impact and flies after its target at `ProjectileSpeed`, much faster than anyone walks, through every other unit: nobody walks out of its way. When the target dies or leaves, it vanishes, so several archers on one weak enemy waste arrows (a shot with an area bursts instead).
 - Any active skill on an enemy but a toggle may have a `ProjectileSpeed`; keep it well above walking speed, nothing checks that. All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. A target that fell and came back by Rejoin is not hit. Arrows aren't saved.
 - **What counts when [Yura]:** the shooter's stats are fixed when the arrow leaves; the target's defense, the spread and the crit are taken at the hit. An arrow whose shooter is dead or gone still hurts, but its kill gives no experience or gold.
-- An archer may shoot point-blank and doesn't run from an enemy that reaches it: the AI needs no kiting. **[Yura]**
+- An archer may shoot point-blank and doesn't run from an enemy that reaches it. **[Yura]**
 - **Enemies answer [Yura, for now].** An enemy that was hit goes for its attacker from any distance and walks home when nobody hit it for `RetaliationTicks`.
 - It does so only while no character it can reach is in its aggro range, so a warrior in front protects the archer behind. It answers the last one that hit it; damage over time counts while its source lives. Its neighbors don't join. An attacker that fell is forgotten, also after a Rejoin, or every enemy it had hit would meet it at the entry.
 - There are physical bows (the archer's) and magic bows; the arcane archer uses either, and a magic one makes its skills stronger by its higher magic attack. **[Yura]** Only bows shoot: a staff's basic attack is melee, and its magic is in its holder's skills. **[Yura]**

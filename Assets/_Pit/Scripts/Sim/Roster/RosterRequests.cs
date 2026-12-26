@@ -173,6 +173,13 @@ namespace Pit.Sim.Roster
         public bool IsHeldBack;
     }
 
+    /// <summary>Sets a character's AutoAttack, anywhere.</summary>
+    public struct SetAutoAttackRequest : IComponentData
+    {
+        public Entity Character;
+        public bool IsOn;
+    }
+
     /// <summary>Sets a character's whole look, anywhere; an unknown option or a beard on a female body is rejected.</summary>
     public struct SetAppearanceRequest : IComponentData
     {

@@ -433,6 +433,12 @@ namespace Pit.Tests.Support
             Request(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
         }
 
+        /// <summary>Requests whether a character under manual control attacks enemies nearby without an order and runs one tick.</summary>
+        public void SetAutoAttack(Entity character, bool isOn)
+        {
+            Request(new SetAutoAttackRequest { Character = character, IsOn = isOn });
+        }
+
         /// <summary>Requests learning a skill for a character and runs one tick.</summary>
         public void Learn(Entity character, string skillKey)
         {

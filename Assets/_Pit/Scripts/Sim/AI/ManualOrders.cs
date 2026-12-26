@@ -40,20 +40,25 @@ namespace Pit.Sim.AI
             }
         }
 
-        public void FollowManualOrder(Entity character, in NavGridView map, ref SkillBlob basicAttack, ref DecisionContext context)
+        /// <summary>
+        /// Follows the order and the hand use. False when there is neither (a use refused just now is none any more), so the character
+        /// may attack by itself (AutoAttack); a busy one whose use waits stands.
+        /// </summary>
+        public bool TryFollow(Entity character, in NavGridView map, ref SkillBlob basicAttack, ref DecisionContext context)
         {
             var order = context.ManualOrders[character];
             bool isAttacking = order.Kind == ManualOrderKind.Attack && IsLivingEnemyHere(character, order.Target, ref context);
             var group = context.GroupMembers[character].Group;
-            if (isAttacking && context.Leaders.IsLeader(character, group))
+            var target = isAttacking ? order.Target : order.AutoTarget;
+            if (context.Leaders.IsLeader(character, group) && (isAttacking || IsLivingEnemyHere(character, target, ref context)))
             {
-                // A manual leader's attack order is its group's focus target, also while it walks to use a slot and in the tick it does.
-                context.Leaders.SetLeaderTarget(group, order.Target);
+                // Whom a manual leader attacks is its group's focus target, also while it walks to use a slot and in the tick it does.
+                context.Leaders.SetLeaderTarget(group, target);
             }
 
             if (TryHandUse(character, order, isAttacking ? order.Target : Entity.Null, map, ref context))
             {
-                return;
+                return true;
             }
 
             switch (order.Kind)
@@ -61,35 +66,28 @@ namespace Pit.Sim.AI
                 case ManualOrderKind.Move:
                     context.Stands.Forget(character);
                     FollowMoveOrder(character, order.Position, ref context);
-                    return;
+                    return true;
 
                 case ManualOrderKind.Attack:
                     if (isAttacking)
                     {
                         context.Engage(character, order.Target, ref basicAttack, map, true);
-                        return;
+                        return true;
                     }
 
                     // The target died or left: the order is done.
-                    context.Stands.Forget(character);
                     context.EndOrder(character);
-                    context.MoveIntents.SetComponentEnabled(character, false);
-                    return;
+                    context.Stay(character);
+                    return true;
 
                 default:
-                    // No order: never move, but hit the nearest enemy its attack covers from here.
-                    context.Stands.Forget(character);
-                    context.MoveIntents.SetComponentEnabled(character, false);
-                    if (context.CanUse(character, ref basicAttack, default))
+                    if (!context.ManualOrders[character].HasUse)
                     {
-                        var enemy = context.HandTargets.NearestEnemy(character, context.ReachOf(character, ref basicAttack, 1));
-                        if (enemy != Entity.Null)
-                        {
-                            context.Act(character, basicAttack.Id, enemy);
-                        }
+                        return false;
                     }
 
-                    return;
+                    context.Stay(character);
+                    return true;
             }
         }
 

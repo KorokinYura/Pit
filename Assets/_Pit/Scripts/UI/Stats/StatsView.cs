@@ -15,12 +15,13 @@ namespace Pit.UI.Stats
     /// <summary>
     /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config but those for
     /// tooltips only (StatLine.IsInTooltipsOnly), the three
-    /// sliders and the basic attack's check box. It tells <see cref="StatsController"/> what the player did; it decides nothing.
+    /// sliders and the two check boxes. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
         private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
+        private const string AutoAttackDescription = "Without autobattle and with no order, walks up to enemies nearby and attacks them. Off: stands and doesn't fight back.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -43,6 +44,10 @@ namespace Pit.UI.Stats
         public CheckBox BasicAttack = null!;
         public TMP_Text BasicAttackName = null!;
         public HoverTip BasicAttackTip = null!;
+        [Tooltip("Checked: under manual control and without an order the character attacks enemies nearby. Its label is its child.")]
+        public CheckBox AutoAttack = null!;
+        public TMP_Text AutoAttackName = null!;
+        public HoverTip AutoAttackTip = null!;
 
         private readonly List<StatRowView> _rows = new List<StatRowView>();
         private readonly StringBuilder _text = new StringBuilder();
@@ -54,6 +59,8 @@ namespace Pit.UI.Stats
         public IReadOnlyList<StatRowView> Rows => _rows;
 
         public Action? BasicAttackClicked { get; set; }
+
+        public Action? AutoAttackClicked { get; set; }
 
         /// <summary>Once, when the view is made: it makes the rows.</summary>
         public void Attach(UiConfig config, ContentFacts facts, Tooltip tooltip)
@@ -67,9 +74,13 @@ namespace Pit.UI.Stats
             ManaName.color = config.TextColor;
             SearchName.color = config.TextColor;
             BasicAttackName.color = config.TextColor;
+            AutoAttackName.color = config.TextColor;
             BasicAttackTip.Attach(tooltip, BasicAttackName.text, BasicAttackDescription);
-            // Its looks and its state agree from here on: ShowBasicAttack draws only a change.
+            AutoAttackTip.Attach(tooltip, AutoAttackName.text, AutoAttackDescription);
+            // Their looks and their state agree from here on: ShowCheckBoxes draws only a change.
             BasicAttack.Set(true);
+            AutoAttack.Set(true);
+            AutoAttack.onClick.AddListener(() => AutoAttackClicked?.Invoke());
             BasicAttack.onClick.AddListener(() => BasicAttackClicked?.Invoke());
             TitleTip.Attach(tooltip);
             Heal.Step = config.ThresholdStep;
@@ -108,18 +119,17 @@ namespace Pit.UI.Stats
             Mana.Forget();
             Search.Forget();
             BasicAttackClicked = null;
+            AutoAttackClicked = null;
         }
 
-        /// <summary>The check box: whether the basic attack is used between the skills.</summary>
-        public void ShowBasicAttack(bool isUsed)
+        /// <summary>The check boxes: whether the basic attack is used between the skills, and whether the auto-attack is on.</summary>
+        public void ShowCheckBoxes(bool isBasicAttackUsed, bool isAutoAttackOn)
         {
-            if (isUsed != BasicAttack.IsOn)
-            {
-                BasicAttack.Set(isUsed);
-            }
+            Show(BasicAttack, isBasicAttackUsed);
+            Show(AutoAttack, isAutoAttackOn);
         }
 
-        /// <summary>Draws what changed since the last draw; not the sliders and the check box.</summary>
+        /// <summary>Draws what changed since the last draw; not the sliders and the check boxes.</summary>
         public void Draw(ObservableData<StatsSnapshot> data)
         {
             if (data.Version == _version)
@@ -134,6 +144,14 @@ namespace Pit.UI.Stats
             foreach (var row in _rows)
             {
                 row.Show(stats.Stats.Get(row.Stat), _text, _facts.PerInterval);
+            }
+        }
+
+        private void Show(CheckBox box, bool isOn)
+        {
+            if (isOn != box.IsOn)
+            {
+                box.Set(isOn);
             }
         }
 

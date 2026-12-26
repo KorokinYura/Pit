@@ -4,7 +4,7 @@ using Unity.Entities;
 
 namespace Pit.Commands
 {
-    /// <summary>Character setup commands (skill bar, heal and mana thresholds, search distance, basic attack setting, skills, look); invalid ones come back as CommandRejectedEvents.</summary>
+    /// <summary>Character setup commands (skill bar, heal and mana thresholds, search distance, basic attack and auto-attack settings, skills, look); invalid ones come back as CommandRejectedEvents.</summary>
     public interface ICharacterCommandSender
     {
         /// <summary>Puts a skill or an item into a skill-bar slot; both none clear it.</summary>
@@ -24,6 +24,9 @@ namespace Pit.Commands
 
         /// <summary>Whether the character's autobattle holds back its basic attack while its looped attack skills cool down.</summary>
         void SetBasicAttackUse(Entity character, bool isHeldBack);
+
+        /// <summary>Whether the character, under manual control and without an order, walks up to enemies nearby and attacks them.</summary>
+        void SetAutoAttack(Entity character, bool isOn);
 
         /// <summary>Anywhere; pays the skill's gold and takes its book when the class entry asks for them: from the character's inventory first, from the stash only in the hub.</summary>
         void LearnSkill(Entity character, ContentId skillId);

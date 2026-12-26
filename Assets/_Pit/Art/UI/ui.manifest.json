@@ -5250,9 +5250,9 @@
   },
   "stats": {
     "w": 260,
-    "h": 426,
+    "h": 442,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
-    "note": "426 tall since Plan 06 M6 Task 7 (the basic attack's check box, 16 px); 410 since M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the check box",
+    "note": "442 tall since the auto-attack's check box (16 px); 426 since Plan 06 M6 Task 7 (the basic attack's check box, 16 px); 410 since M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last check box",
     "level": {
       "x": 0,
       "y": 0,
@@ -5337,6 +5337,10 @@
         "checkbox_on_disabled"
       ],
       "note": "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its label; checked while autobattle uses the basic attack between the looped skills"
+    },
+    "autoAttack": {
+      "y": 390,
+      "note": "a check box like basicAttack under it; checked while the character attacks enemies nearby by itself, under manual control and without an order"
     }
   },
   "enhancement": {

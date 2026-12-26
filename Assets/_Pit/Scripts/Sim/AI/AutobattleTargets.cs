@@ -9,10 +9,10 @@ using Unity.Mathematics;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// The enemies a character on autobattle may go for, and the one its group's target mode picks among them (TargetPick).
-    /// It looks only within the character's own SearchRadius (edge distance from its body); in defend and focus a member
-    /// also stays near its leader (DecisionRules.RegroupDistance, see CollectCandidates). An enemy its path to failed is
-    /// dropped for a while (DropUnreachable). With nobody to pick it goes on after the one it remembers (TryFindRemembered).
+    /// The enemies a character may go for by itself, and the one picked among them (TargetPick): on autobattle by its group's target
+    /// mode, within its own SearchRadius (edge distance from its body); under manual control the nearest (FindNearestTarget). In
+    /// defend and focus a member also stays near its leader (DecisionRules.RegroupDistance, see CollectCandidates). An enemy its path to
+    /// failed is dropped for a while (DropUnreachable). With nobody to pick it goes on after the one it remembers (TryFindRemembered).
     /// The attack reach it asks for is the one the character fights at: its basic attack's, or its looped attack skills' while it
     /// holds the basic attack back.
     /// </summary>
@@ -25,16 +25,22 @@ namespace Pit.Sim.AI
         /// </summary>
         public Entity FindReachableTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
         {
-            var body = context.Body(character);
-            DropUnreachable(character, body, enemies, attackReach, ref context);
-            CollectCandidates(character, body, enemies, attackReach, leader, ref context);
-            context.Candidates.Sort();
-            var reach = new TargetReach(map, body, attackReach, context.Line, context.Transforms, context.Radii);
+            var reach = SortCandidates(character, map, enemies, context.SearchRadii[character].Value, attackReach, leader, ref context);
             return context.Picks.Pick(mode, group, leader != Entity.Null, context.Candidates, reach, ref context.Leaders);
         }
 
         /// <summary>
-        /// The enemy the character goes round something after (ChaseMemory), asked only when FindReachableTarget found nobody. Its own
+        /// The same without a group's mode, a leader to keep to or the character's own search distance: <paramref name="held"/> while it
+        /// is such a candidate within <paramref name="radius"/>, else the nearest one.
+        /// </summary>
+        public Entity FindNearestTarget(Entity character, Entity held, float radius, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
+        {
+            var reach = SortCandidates(character, map, enemies, radius, attackReach, Entity.Null, ref context);
+            return context.Picks.PickNearest(held, context.Candidates, reach);
+        }
+
+        /// <summary>
+        /// The enemy the character goes round something after (ChaseMemory), asked only when the search above found nobody. The
         /// search distance doesn't limit it, but a member's leash to its <paramref name="leader"/> does, a dropped one doesn't
         /// count, and it must be reachable, as any other (TargetReach, asked last: it may cast a ray).
         /// </summary>
@@ -60,8 +66,18 @@ namespace Pit.Sim.AI
             return false;
         }
 
+        /// <summary>Drops the one no way was found to, fills the candidates, nearest first, and gives what tells which of them can be reached.</summary>
+        private TargetReach SortCandidates(Entity character, in NavGridView map, NativeArray<Entity> enemies, float searchRadius, in SkillReach attackReach, Entity leader, ref DecisionContext context)
+        {
+            var body = context.Body(character);
+            DropUnreachable(character, body, enemies, attackReach, ref context);
+            CollectCandidates(character, body, enemies, searchRadius, attackReach, leader, ref context);
+            context.Candidates.Sort();
+            return new TargetReach(map, body, attackReach, context.Line, context.Transforms, context.Radii);
+        }
+
         /// <summary>
-        /// The candidates, unsorted: the living enemies of the location within the character's search radius (edge
+        /// The candidates, unsorted: the living enemies of the location within the search radius (edge
         /// distance from its body), minus, with a <paramref name="leader"/> to keep to, those farther than the search
         /// radius + RegroupDistance from the leader's body, and minus its DroppedTarget until its RetryTick; one of those
         /// within the attack reach's range is still a candidate, but only to attack from here (TargetCandidate.OnlyFromHere). Reach,
@@ -69,10 +85,9 @@ namespace Pit.Sim.AI
         /// list, so no ray is cast here. Also keeps the nearest distance to any living enemy of the location, the skipped
         /// ones included, for LootSafeRadius.
         /// </summary>
-        private void CollectCandidates(Entity character, in UnitBody body, NativeArray<Entity> enemies, in SkillReach attackReach, Entity leader, ref DecisionContext context)
+        private void CollectCandidates(Entity character, in UnitBody body, NativeArray<Entity> enemies, float searchRadius, in SkillReach attackReach, Entity leader, ref DecisionContext context)
         {
             context.Candidates.Clear();
-            float searchRadius = context.SearchRadii[character].Value;
             var dropped = context.DroppedTargets[character].Entries;
             context.NearestEnemyDistance = float.MaxValue;
             var leash = LeashOf(character, leader, ref context);

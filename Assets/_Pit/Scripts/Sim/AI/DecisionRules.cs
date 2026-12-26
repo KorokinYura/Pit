@@ -49,6 +49,11 @@ namespace Pit.Sim.AI
         /// <summary>The largest SearchRadius a character can have.</summary>
         public float MaxSearchRadius;
         /// <summary>
+        /// How far from its body (edge distance) a manually controlled character without an order looks for an enemy to walk up to
+        /// and attack (AutoAttack); above 0. Its SearchRadius has no part in it.
+        /// </summary>
+        public float AutoAttackRadius;
+        /// <summary>
         /// Defend and focus: a member other than the leader skips enemies farther than its SearchRadius + this from the leader, and
         /// an idle one farther than this from the leader walks back to it (edge distances).
         /// </summary>

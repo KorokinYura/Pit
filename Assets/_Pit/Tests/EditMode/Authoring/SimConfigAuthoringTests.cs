@@ -291,6 +291,7 @@ namespace Pit.Tests.Authoring
 
             var rules = shipped.CreateDecisionRules();
             Assert.That((rules.MinSearchRadius, rules.DefaultSearchRadius, rules.MaxSearchRadius), Is.EqualTo((5f, 12f, 20f)));
+            Assert.That(rules.AutoAttackRadius, Is.EqualTo(5f), "Yura's 5 cells");
             Assert.That(rules.RetaliationTicks, Is.EqualTo(5 * shipped.TicksPerSecond), "5 seconds");
         }
 
@@ -320,6 +321,19 @@ namespace Pit.Tests.Authoring
             _authoring.DefaultSearchRadius = 8f;
             _authoring.MinSearchRadius = 0f;
             Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException, "min not above 0");
+        }
+
+        [Test]
+        public void CreateDecisionRules_AutoAttackRadius_CopiedAndAboveZero()
+        {
+            _authoring.AutoAttackRadius = 3f;
+            Assert.That(_authoring.CreateDecisionRules().AutoAttackRadius, Is.EqualTo(3f));
+
+            foreach (float radius in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
+            {
+                _authoring.AutoAttackRadius = radius;
+                Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("AutoAttackRadius"), $"{radius}");
+            }
         }
 
         [Test]

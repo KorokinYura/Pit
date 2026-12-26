@@ -11,8 +11,8 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Picks the enemy a character on autobattle attacks, by its group's target mode, from its candidates (sorted by edge
-    /// distance, ties by PersistentId) that it can reach (TargetReach). Entity.Null when none can be reached.
+    /// Picks the enemy a character attacks by itself, by its group's target mode (Pick) or without one (PickNearest), from its
+    /// candidates (sorted by edge distance, ties by PersistentId) that it can reach (TargetReach). Entity.Null when none can be reached.
     /// </summary>
     public struct TargetPick
     {
@@ -47,6 +47,25 @@ namespace Pit.Sim.AI
                 default:
                     return Defend(group, candidates, reach);
             }
+        }
+
+        /// <summary>The held one while it is a reachable candidate, else the nearest.</summary>
+        public Entity PickNearest(Entity held, NativeList<TargetCandidate> candidates, in TargetReach reach)
+        {
+            if (IsReachableCandidate(candidates, held, reach))
+            {
+                return held;
+            }
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (reach.CanReach(candidates[i]))
+                {
+                    return candidates[i].Enemy.Unit;
+                }
+            }
+
+            return Entity.Null;
         }
 
         private Entity Defend(Entity group, NativeList<TargetCandidate> candidates, in TargetReach reach)

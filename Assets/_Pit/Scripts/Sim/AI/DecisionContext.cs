@@ -75,6 +75,7 @@ namespace Pit.Sim.AI
         public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
         public ComponentLookup<BasicAttackUse> BasicAttackUses;
+        public ComponentLookup<AutoAttack> AutoAttacks;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
         public ComponentLookup<DroppedTarget> DroppedTargets;
@@ -111,7 +112,7 @@ namespace Pit.Sim.AI
             return Leaders.IsLeader(character, GroupMembers[character].Group);
         }
 
-        /// <summary>Manually controlled, whether its group is observed or not: it follows its ManualOrder instead of autobattle.</summary>
+        /// <summary>Manually controlled, whether its group is observed or not: it follows its ManualOrder, or attacks by itself (AutoAttack), instead of autobattle.</summary>
         public bool IsFollowingOrders(Entity character)
         {
             return Controls[character].Mode == ControlMode.Manual;
@@ -292,6 +293,13 @@ namespace Pit.Sim.AI
             }
 
             new CommandRejections(Refusals).Reject(reason);
+        }
+
+        /// <summary>The character walks nowhere, and the place it was to fight from is forgotten.</summary>
+        public void Stay(Entity character)
+        {
+            Stands.Forget(character);
+            MoveIntents.SetComponentEnabled(character, false);
         }
 
         public void Move(Entity unit, float2 targetPosition, float stopDistance)

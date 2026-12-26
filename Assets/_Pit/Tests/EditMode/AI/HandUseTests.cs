@@ -411,9 +411,9 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>Without orders a character that shoots stands and shoots the nearest enemy its line reaches; with none, nobody.</summary>
+        /// <summary>Without orders a character that shoots goes on until its line reaches the enemy behind the tree, and shoots from there.</summary>
         [Test]
-        public void ManualIdle_ShootsInReach()
+        public void ManualIdle_LineBlocked_WalksUntilItShoots()
         {
             var content = ShotContent();
             var warrior = content.Classes.Find(c => c.Key == "warrior");
@@ -421,15 +421,16 @@ namespace Pit.Tests.AI
             warrior.Skills.Remove("slash");
             using var sim = HandUseWorld(content);
             var hero = Hero(sim);
-            sim.SpawnEnemy("rat", "arena", _behindTree);
-            sim.Tick(5);
-            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.EqualTo(SkillUseResult.None), "the only one is behind the tree");
+            sim.SetAutoAttack(hero, true);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True, "the tree is in the way");
 
-            var inTheOpen = sim.SpawnEnemy("rat", "arena", _inTheOpen);
-            sim.Tick(2);
+            sim.Tick(60);
 
-            Assert.That((SwingOf(sim, hero).SkillId, SwingOf(sim, hero).Target), Is.EqualTo((new ContentId(ShootContent.Shoot), inTheOpen)));
+            Assert.That((SwingOf(sim, hero).SkillId, SwingOf(sim, hero).Target), Is.EqualTo((new ContentId(ShootContent.Shoot), rat)));
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+            Assert.That(math.distance(sim.LocalPosition(hero), _behindTree), Is.GreaterThan(1f), "it doesn't walk up to it");
         }
 
         [Test]
@@ -2333,6 +2334,7 @@ namespace Pit.Tests.AI
             var group = sim.CreateGroup(characters);
             foreach (var character in characters)
             {
+                sim.SetAutoAttack(character, false);
                 sim.SetControlMode(character, ControlMode.Manual);
                 var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
                 for (int slot = 0; slot < bar.Length; slot++)

@@ -879,6 +879,26 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(sim.FindCharacter("a")).IsHeldBack, Is.EqualTo(classHoldsBack));
         }
 
+        /// <summary>A saved value is the player's; a save from before the setting takes the class's.</summary>
+        [Test]
+        public void AutoAttack_RoundTrip_OldSaveTakesItsClassValue([Values] bool isOn, [Values] bool isOldSave)
+        {
+            var content = new TestContent().Create();
+            content.Classes.Find(definition => definition.Key == "warrior").AutoAttacks = isOldSave == isOn;
+            var save = SaveOf(world => world.SetAutoAttack(world.Hire("a", "warrior"), isOldSave ? !isOn : isOn), content);
+            Assert.That(save.Characters.Single().AutoAttacks, Is.EqualTo(isOldSave ? !isOn : isOn));
+            var json = JObject.Parse(_serializer.Serialize(save));
+            if (isOldSave)
+            {
+                Assert.That(((JObject)json[nameof(SaveGame.Characters)]!.Single()).Remove(nameof(CharacterRecord.AutoAttacks)), Is.True);
+            }
+
+            using var sim = LoadedWorld(json.ToString(), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("a")).IsOn, Is.EqualTo(isOn));
+        }
+
         /// <summary>0 is a value of its own ("never"), so it comes back as 0, not as the default.</summary>
         [TestCase(45)]
         [TestCase(0)]

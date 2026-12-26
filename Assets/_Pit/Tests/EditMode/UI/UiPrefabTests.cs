@@ -332,17 +332,18 @@ namespace Pit.Tests.UI
             var windows = new[] { WindowId.Stats, WindowId.Settings };
             var prefabs = Config().WindowPrefabs.Where(window => windows.Contains(window.Id)).ToArray();
             Assert.That(prefabs, Has.Length.EqualTo(windows.Length), "precondition");
-            foreach (var window in prefabs)
+            var boxes = prefabs.SelectMany(window => window.Prefab.GetComponentsInChildren<CheckBox>(true)).ToArray();
+            Assert.That(boxes, Has.Length.EqualTo(3), "the stats window's two and the settings' template");
+            foreach (var box in boxes)
             {
-                var box = window.Prefab.GetComponentsInChildren<CheckBox>(true).Single();
-                Assert.That(new[] { box.Off, box.OffHover, box.OffDisabled, box.On, box.OnHover, box.OnDisabled }.Select(sprite => sprite.name), Is.EqualTo(sprites), window.Id.ToString());
-                Assert.That(box.transition, Is.EqualTo(Selectable.Transition.SpriteSwap), window.Id.ToString());
+                Assert.That(new[] { box.Off, box.OffHover, box.OffDisabled, box.On, box.OnHover, box.OnDisabled }.Select(sprite => sprite.name), Is.EqualTo(sprites), box.name);
+                Assert.That(box.transition, Is.EqualTo(Selectable.Transition.SpriteSwap), box.name);
 
                 var label = box.GetComponentInChildren<TMP_Text>(true);
-                Assert.That(label.raycastTarget, Is.True, window.Id.ToString());
-                Assert.That(label.rectTransform.anchoredPosition.x, Is.EqualTo((float)place["label"]!["x"]!), window.Id.ToString());
+                Assert.That(label.raycastTarget, Is.True, box.name);
+                Assert.That(label.rectTransform.anchoredPosition.x, Is.EqualTo((float)place["label"]!["x"]!), box.name);
                 float boxRight = box.image.rectTransform.anchoredPosition.x + box.image.rectTransform.rect.width;
-                Assert.That(label.rectTransform.anchoredPosition.x + label.raycastPadding.x, Is.EqualTo(boxRight), window.Id.ToString());
+                Assert.That(label.rectTransform.anchoredPosition.x + label.raycastPadding.x, Is.EqualTo(boxRight), box.name);
             }
         }
 
@@ -1767,8 +1768,8 @@ namespace Pit.Tests.UI
             if (prefab.GetComponent<StatsView>() != null)
             {
                 // The frame and its title, a stat's number, as wide as its row, which has a tooltip, the sliders' tracks
-                // and the check box's label, which is part of the check box.
-                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track", "Track", "BasicAttackName" };
+                // and the check boxes' labels, which are part of them.
+                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track", "Track", "BasicAttackName", "AutoAttackName" };
             }
 
             if (prefab.GetComponent<TopBarView>() != null)

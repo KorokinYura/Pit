@@ -210,6 +210,7 @@ MonoBehaviour:
   DefaultSearchRadius: 12
   MinSearchRadius: 5
   MaxSearchRadius: 20
+  AutoAttackRadius: 5
   RegroupDistance: 4
   RegroupStopDistance: 2
   UnreachableRetryTicks: 100

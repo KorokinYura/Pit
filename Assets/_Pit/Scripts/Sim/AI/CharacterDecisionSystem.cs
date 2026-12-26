@@ -25,11 +25,11 @@ namespace Pit.Sim.AI
     /// first, then the other characters, each by PersistentId, so a group shares its leader's pick and its spread claims
     /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
     /// claimed for their spread groups (ManualOrders.ReserveManualTarget).
-    /// A manually controlled character follows its orders (ManualOrders), whether the player watches its group or not; every
-    /// other character runs autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while
-    /// no enemy is near, the walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground
-    /// loot, then a reachable enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something
-    /// after (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its
+    /// A manually controlled character follows its orders (ManualOrders) and without one attacks enemies nearby by itself
+    /// (AttackByItself), whether the player watches its group or not; every other character runs autobattle (spec 5.3):
+    /// looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the walk to a dead member of its
+    /// group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable enemy of its location picked by the
+    /// group's target mode (AutobattleTargets), else the one it goes round something after (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its
     /// way back to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
     /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
     /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk
@@ -72,7 +72,7 @@ namespace Pit.Sim.AI
         {
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control>()
-                .WithAll<SearchRadius, BasicAttackUse>()
+                .WithAll<SearchRadius, BasicAttackUse, AutoAttack>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
                 .WithAllRW<ChasedTarget, ChosenStand>()
@@ -183,6 +183,7 @@ namespace Pit.Sim.AI
                 ManaThresholds = SystemAPI.GetComponentLookup<ManaThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
                 BasicAttackUses = SystemAPI.GetComponentLookup<BasicAttackUse>(true),
+                AutoAttacks = SystemAPI.GetComponentLookup<AutoAttack>(true),
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
@@ -286,9 +287,11 @@ namespace Pit.Sim.AI
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(basicAttackId)];
             if (context.IsFollowingOrders(character))
             {
-                // The player took over: given back to autobattle, it doesn't take the old target up again.
-                context.Memory.Forget(character);
-                _manualOrders.FollowManualOrder(character, map, ref basicAttack, ref context);
+                if (!_manualOrders.TryFollow(character, map, ref basicAttack, ref context))
+                {
+                    AttackByItself(character, map, enemies, ref basicAttack, ref context);
+                }
+
                 return;
             }
 
@@ -356,6 +359,61 @@ namespace Pit.Sim.AI
             bool isCovered = isHoldingBack
                 ? context.WalkIntoReach(character, target, context.Body(target), attackReach, map, mayWalk)
                 : context.Engage(character, target, ref basicAttack, map, mayWalk);
+            KeepMemory(character, target, isCovered, isRemembered, ref context);
+        }
+
+        /// <summary>
+        /// A character under manual control with neither an order nor a hand use: while its AutoAttack is on it goes for the enemy it
+        /// attacked last, else the nearest one (AutobattleTargets.FindNearestTarget), else the one it remembers, with its basic attack
+        /// as an attack order does; with nobody it stands where it is. Off, it stands and forgets whom it attacked. In spread it claims
+        /// nobody.
+        /// </summary>
+        private void AttackByItself(Entity character, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
+        {
+            var target = Entity.Null;
+            bool isRemembered = false;
+            if (context.AutoAttacks[character].IsOn)
+            {
+                var attackReach = context.ReachOf(character, ref basicAttack, 1);
+                var picked = _targets.FindNearestTarget(character, context.ManualOrders[character].AutoTarget, context.Rules.AutoAttackRadius, map, enemies, attackReach, ref context);
+                target = PickedOrRemembered(character, picked, Entity.Null, map, attackReach, ref context, out isRemembered);
+            }
+            else
+            {
+                context.Memory.Forget(character);
+            }
+
+            HoldAutoTarget(character, target, ref context);
+            if (target == Entity.Null)
+            {
+                context.Stay(character);
+                return;
+            }
+
+            bool isCovered = context.Engage(character, target, ref basicAttack, map, !context.IsWalkHeld(character));
+            KeepMemory(character, target, isCovered, isRemembered, ref context);
+        }
+
+        /// <summary>The order remembers whom the character attacks by itself, and a leader's is its group's focus target.</summary>
+        private void HoldAutoTarget(Entity character, Entity target, ref DecisionContext context)
+        {
+            var order = context.ManualOrders[character];
+            if (order.AutoTarget != target)
+            {
+                order.AutoTarget = target;
+                context.ManualOrders[character] = order;
+            }
+
+            var group = context.GroupMembers[character].Group;
+            if (context.Leaders.IsLeader(character, group))
+            {
+                context.Leaders.SetLeaderTarget(group, target);
+            }
+        }
+
+        /// <summary>What a tick in which the character went for its target means for the memory of a chase.</summary>
+        private void KeepMemory(Entity character, Entity target, bool isCovered, bool isRemembered, ref DecisionContext context)
+        {
             if (isCovered)
             {
                 // It stands within the reach it fights at: the way round is over.
@@ -374,26 +432,37 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The enemy the group's mode picks (AutobattleTargets.FindReachableTarget), else the one the character remembers
         /// (TryFindRemembered), which from there on counts as a picked one: in spread it is claimed too. Entity.Null without
-        /// either. A pick ends the memory of any other enemy; with neither, whatever was remembered is forgotten.
+        /// either.
         /// </summary>
         private Entity FindTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context, out bool isRemembered)
         {
-            isRemembered = false;
-            var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
-            if (target != Entity.Null)
+            var picked = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
+            var target = PickedOrRemembered(character, picked, leader, map, attackReach, ref context, out isRemembered);
+            if (isRemembered && mode == GroupTargetMode.Spread)
             {
-                context.Memory.ForgetOthers(character, target);
-                return target;
+                context.Leaders.Claim(group, target);
             }
 
-            isRemembered = _targets.TryFindRemembered(character, leader, map, attackReach, ref context, out target);
+            return target;
+        }
+
+        /// <summary>
+        /// The picked enemy, which ends the memory of any other; with none, the one the character remembers
+        /// (AutobattleTargets.TryFindRemembered). With neither, whatever was remembered is forgotten.
+        /// </summary>
+        private Entity PickedOrRemembered(Entity character, Entity picked, Entity leader, in NavGridView map, in SkillReach attackReach, ref DecisionContext context, out bool isRemembered)
+        {
+            isRemembered = false;
+            if (picked != Entity.Null)
+            {
+                context.Memory.ForgetOthers(character, picked);
+                return picked;
+            }
+
+            isRemembered = _targets.TryFindRemembered(character, leader, map, attackReach, ref context, out var target);
             if (!isRemembered)
             {
                 context.Memory.Forget(character);
-            }
-            else if (mode == GroupTargetMode.Spread)
-            {
-                context.Leaders.Claim(group, target);
             }
 
             return target;

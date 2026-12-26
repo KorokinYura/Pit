@@ -139,6 +139,12 @@ namespace Pit.Sim.Roster
         /// </summary>
         public bool IsWayBlocked;
 
+        /// <summary>
+        /// The enemy the character attacks by itself while it has no order (AutoAttack); Entity.Null for none. A new order ends it. It
+        /// may have died, left the location or been destroyed since.
+        /// </summary>
+        public Entity AutoTarget;
+
         public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
 
         public readonly bool IsWalkingToUse => UseWalk == UseWalk.Walking || UseWalk == UseWalk.SearchFailed;

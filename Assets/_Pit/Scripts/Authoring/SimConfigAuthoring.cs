@@ -160,6 +160,9 @@ namespace Pit.Authoring
         [Min(0f)]
         [Tooltip("The largest search distance a character can set.")]
         public float MaxSearchRadius = 20f;
+        [Min(0.001f)]
+        [Tooltip("How far from its body (edge distance) a character under manual control looks for an enemy to attack by itself, while its auto-attack is on and it has no order. Above 0.")]
+        public float AutoAttackRadius = 5f;
         [Min(0f)]
         [Tooltip("Defend: a member other than the leader skips enemies farther than its search distance + this from the leader, and walks back to the leader when idle and farther than this (edge distances).")]
         public float RegroupDistance = 4f;
@@ -345,7 +348,7 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
-        /// RegroupStopDistance ≤ RegroupDistance, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
+        /// RegroupStopDistance ≤ RegroupDistance, a finite AutoAttackRadius &gt; 0, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
         /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0, StandSearchCells ≥ 1 and StandCellsPerTick ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
@@ -353,6 +356,11 @@ namespace Pit.Authoring
             if (!(MinSearchRadius > 0f && MinSearchRadius <= DefaultSearchRadius && DefaultSearchRadius <= MaxSearchRadius))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs 0 < MinSearchRadius ({MinSearchRadius}) <= DefaultSearchRadius ({DefaultSearchRadius}) <= MaxSearchRadius ({MaxSearchRadius}).");
+            }
+
+            if (!(AutoAttackRadius > 0f && float.IsFinite(AutoAttackRadius)))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs a finite AutoAttackRadius ({AutoAttackRadius}) > 0.");
             }
 
             if (!(RegroupStopDistance <= RegroupDistance))
@@ -413,6 +421,7 @@ namespace Pit.Authoring
                 DefaultSearchRadius = DefaultSearchRadius,
                 MinSearchRadius = MinSearchRadius,
                 MaxSearchRadius = MaxSearchRadius,
+                AutoAttackRadius = AutoAttackRadius,
                 RegroupDistance = RegroupDistance,
                 RegroupStopDistance = RegroupStopDistance,
                 UnreachableRetryTicks = UnreachableRetryTicks,

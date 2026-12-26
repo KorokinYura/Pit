@@ -91,6 +91,7 @@ namespace Pit.Tests.AI
         {
             using var sim = NewSimWithStandingRats(WithWall());
             var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            sim.SetAutoAttack(hero, false);
             sim.Observe(GroupOf(sim, hero));
             sim.Teleport(hero, EdgeStart);
             sim.EntityManager.SetComponentData(hero, default(ChasedTarget));
@@ -193,6 +194,20 @@ namespace Pit.Tests.AI
             sim.SetControlMode(hero, ControlMode.Auto);
 
             AssertForgotten(sim, hero, rat);
+        }
+
+        /// <summary>Under manual control and without an order (AutoAttack): the way round leads out of the auto-attack radius.</summary>
+        [Test]
+        public void AutoAttack_RoundAWall_Arrives()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var hero = Solo(sim, SearchDistance);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var rat = sim.TickUntilEnemyIn(Field);
+
+            TickUntilOnlyRemembered(sim, hero, rat, sim.GetSingleton<DecisionRules>().AutoAttackRadius);
+
+            TickUntilHit(sim, rat);
         }
 
         /// <summary>One that looks less far gives up what it no longer looks for; one that looks farther goes on.</summary>
