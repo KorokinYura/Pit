@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura approved the look and the motions on samples (2026-12-26). M1 is being drawn. M2 and M3 are outlines.
+**Status:** M1's art is drawn and approved (2026-12-26); it reaches `main` with M2's PR. M2 is in work. M3 is an outline.
 
 **Goal:** Every person and beast in the game has the approved look, and a character stands, walks and strikes by the weapon it holds.
 
@@ -17,15 +17,15 @@
 | # | Milestone | What Yura sees | Where |
 |---|---|---|---|
 | M1 | The people's art | pictures: every shipped item on both bodies in every set of motions | cloud, branch `character-redraw-art` |
-| M2 | In the game | characters move by their weapon, skills have their own motions, dual wield strikes twice | Yura's PC |
-| M3 | Enemies and villagers | the rats, the wolf, the bandits and the villagers in the same look | cloud, then Yura's PC |
+| M2 | In the game | characters move by their weapon, skills have their own motions, dual wield strikes twice, the villagers in the same look | cloud, then Yura's PC |
+| M3 | Enemies | the rats, the wolf and the bandits in the same look | cloud, then Yura's PC |
 
 ## Global Constraints
 
 - `CLAUDE.md`, `docs/process.md` and `docs/architecture/art-pipeline.md` hold.
 - Content keys, item names and sheet names of shipped items never change.
 - Every frame of a layer has the same pose as the body's frame of that name; a layer never decides a pose.
-- Sheets are stored at one pixel for each art pixel, 64 pixels per unit. Today's are the same art written twice as big, so nothing is lost and a frame takes a quarter of the memory. Character graphics' sentence about twice the map tiles' detail is Yura's (2026-12-08): M2 changes it only after his yes.
+- Sheets are stored at one pixel for each art pixel, 64 pixels per unit. Today's are the same art written twice as big, so nothing is lost and a frame takes a quarter of the memory. Yura agreed (2026-12-26).
 - Frames are trimmed and frames that repeat are stored once; the manifest holds each frame's rectangle and pivot.
 - The speed ceilings stay (`docs/process.md`, "Test runs"), measured with 50 geared characters on the screen.
 
@@ -81,17 +81,78 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 - [ ] `python3 -I art/build.py --check` names nothing; the time it takes is in the report.
 - [ ] Pictures for Yura: every item on both bodies, a moving sheet of every set, a scene at the game's scale.
 
-## M2 — in the game (outline)
+## M2 — in the game
 
-1. The sheets imported; a look holds its clips by set; the held weapons choose the set (`UnitLayers`, `WornGear`, `UnitAnimator`). What reads a sprite's pixel size is checked at 64 pixels per unit (the outline, wading, the atlas), and what reads the first idle frame's bounds keeps today's box, since frames are trimmed (the click, the health bar). `LooksTests` compares sprites with the manifest's `rect` and `pivot`, no longer with one frame size. `Art/People` joins `UnitsAtlas` and the sheets it replaces leave it, else it takes a second page.
-2. The fight stance.
-3. A motion for each skill: more values of `SwingMotion`, the clips of the shipped skills; `shout` is for those that strike nobody (Battle cry, Taunt). The two-handed `double` has 0.47 s between its blows, Double strike's `HitIntervalTicks` 0.3 s: the clip is played faster, unless Yura wants a longer interval.
-4. Dual wield: `DualWieldWeaponPercent`, the two blows and their halves (weapon-motions.md, Dual wield).
-5. Speed with 50 geared characters, the screenshot tour, the old sheets and scripts removed.
+Branch `characters-in-game`, which holds M1's art. Task 1 is drawn in the cloud, the rest is built on Yura's PC. Until M3 the bandits and the beasts keep their old sheets.
 
-## M3 — enemies and villagers (outline)
+How it fits together: a character's body has one `BodyLook` for each weapon set, and an item one `GearClips` for each set. The hands choose the set once, when the look is chosen; from there a view holds the `BodyLook` of its set as it does today, so the animator, the portraits and the corpses need to know nothing of sets.
+
+### Task 1: the villagers' clothes on the new skeleton
+
+The villagers are drawn on the characters' bodies, so they can't wait for M3.
+
+**Reviewers:** architecture. **Read:** design weapon-motions.md, character-graphics.md; architecture art-pipeline.md.
+
+**Produces:** in `art/units/villagers.py` the eight pieces of `villager.py` under their names (`villager_cap`, `villager_headscarf`, `villager_straw_hat`, `villager_shirt_apron`, `villager_smith_apron`, `villager_tunic_long`, `villager_tunic_short`, `villager_trousers_shoes`), written with the people's sheets into `Art/People/` and `people.manifest.json`; each sheet has the set `one_handed` with `idle` and `walk` only.
+
+- [ ] Tests: each piece has those two clips and no other; what a villager's tint colors stays undyed (its brightest tone's channels lie within 16 of each other), leather and straw keep their colors; no leg shows bare with `villager_trousers_shoes` on, in every frame.
+- [ ] Draw them; a picture of all ten shipped villagers, standing and walking, beside today's, for Yura.
+
+### Task 2: the sheets imported, the set chosen by the hands
+
+**Reviewers:** architecture, performance. **Read:** design weapon-motions.md, character-graphics.md; guidelines structure, content, views-and-maps, testing; architecture art-pipeline.md, presentation-units-and-world.md.
+
+**Produces:**
+
+- `WeaponSet` in `ContentAssets`: `OneHanded = 0`, `Dual = 10`, `TwoHanded = 20`, `Spear = 30`, `SpearShield = 40`, `Bow = 50`, `Staff = 60`, never renumbered.
+- `SwingClip { SwingMotion Motion; SpriteClip Clip; int[] HitFrames; }`. `BodyLook.Swings` and `GearClips.Swings` (lists of it; gear leaves the hit frames empty) replace `Attack`, `Shoot`, `Cast` and their hit frames; the enemies', the classes' and the fallback's looks are moved over. `Strike` is the attack of whatever is held, a shot for a bow, so `SwingMotion.Shoot` goes.
+- `BodyLook.Frame`, a `Rect` in world units from the feet: what a click hits and what the health bar, a sign over the head, the hit effects and tall grass measure the body by. Empty: the first idle frame's bounds. The people's is today's frame.
+- `AppearanceAsset.MaleBody` and `FemaleBody` hold a `BodyLook` for each set, an item's `Worn`, `OffHand` and `Over` and a hairstyle's or beard's look a `GearClips` for each set.
+- `GearLook.Set`: the set a main hand holding this item moves with. `WeaponSet HeldSet.Of(equipment)`: `Dual` with a one-handed weapon in each hand, else the main hand's, `OneHanded` for an empty one.
+- `UnitClip`: `Idle`, `Walk`, `Swing`, `Die`; the view keeps the motion of its swing.
+
+- [ ] Tests: `HeldSet` for each row of the design's table, empty hands and a lone off hand; a body or an item without the held set's clips: the body stands in `OneHanded`, the item isn't drawn, each logged once; the weapon changed in the middle of a swing: every layer shows the new set at the clip's same moment, or its strike; a villager's piece needs only idle and walk; every sprite's rectangle, pivot and pixels per unit equal the manifest's, and every look's frames are the manifest's.
+- [ ] Import with a throwaway batchmode script that builds every look from `frames` (art-pipeline.md, Import).
+- [ ] What reads a sprite's own size: the outline keeps its width on the screen (`TargetOutlineWidth` counts sheet pixels), a recoil still settles on whole art pixels, wading still fits the feet.
+- [ ] Character graphics: 64 pixels per unit in place of the sentence about twice the detail (Yura's yes, 2026-12-26).
+
+### Task 3: the fight stance
+
+**Reviewers:** architecture, design. **Read:** design weapon-motions.md, character-graphics.md; guidelines testing; architecture presentation-units-and-world.md.
+
+**Produces:** `BodyLook.Ready` and `GearClips.Ready` (may be empty: idle), `UnitClip.Ready`, `PresentationConfig.ReadySeconds` = 4 (an archer's three seconds between shots fit in).
+
+- [ ] Tests: a character that stands within `ReadySeconds` of its last swing's impact stands ready, later idle; it walks and comes back to the stance in that time; a cancelled swing counts too; a view just taken, a portrait, a villager and an enemy stand idle; a stun and a push freeze the stance.
+
+### Task 4: a motion for each skill
+
+**Reviewers:** architecture, design. **Read:** design weapon-motions.md, character-graphics.md, combat.md (Several hits in one use); guidelines content, testing.
+
+**Produces:** `SwingMotion`: `Strike = 0`, `Cast = 20`, `Sweep = 30` (Cleave), `Spin = 40` (Blade storm), `Heavy = 50` (Crushing blow, Charge's blow), `Double = 60` (Double strike), `PowerShot = 70` (Power shot), `Shout = 80` (Battle cry, Taunt, Second wind, Hunter's zeal). The other shots keep the bow's strike. A swing's clip with several hit frames plays from one to the next over the time between the hits, evenly.
+
+- [ ] Tests: every shipped skill that a set can use has its motion's clip in that set, else it strikes; the second hit's frame shows at the second impact at any attack speed; more hits than hit frames (an upgraded Blade storm) wind up again as today; a use that ends after its first hit doesn't play the second blow: the hit frame, then the clip's last frame; `Cast` and `Shout` leave no weapon's trail.
+- [ ] The two-handed Double strike's clip fits the game's `HitIntervalTicks` by the rule above; nothing else is needed if Yura keeps the interval.
+
+### Task 5: dual wield
+
+**Reviewers:** architecture, design, performance. **Read:** design weapon-motions.md (Dual wield), combat.md; guidelines systems, items, requests, content, testing.
+
+**Produces:** `DualWieldWeaponPercent` = 60 and `DualWieldHitIntervalTicks` = 3 on `SimConfigAuthoring` and the rules singletons.
+
+- [ ] Tests, the weapons' part: attack 3 and 3 give 3 (3.6 rounded down once), not 1 + 1; enhancement counts inside it; magic attack too; other stats of a weapon stay whole; one weapon in either hand, or one with a shield, stays whole; the second one taken off restores the first.
+- [ ] Tests, the two blows: a basic attack that is a blow, with a weapon in each hand, lands twice, `DualWieldHitIntervalTicks` apart, shortened by attack speed; attack 11 against defense 3 deals 6 − 2 and 5 − 1; each blow rolls its spread, crit and effect chance; at least `MinDamage` each; a target killed by the first blow takes no second, and neither does one that left; a weapon taken off between the blows doesn't change them; a skill, a shot and an enemy's attack are as before; an order, a stun and a push break off the second blow.
+- [ ] The stats window shows the attack that results.
+
+### Task 6: speed, pictures, the old art out
+
+**Reviewers:** architecture, performance. **Read:** guidelines performance-tests, testing; architecture art-pipeline.md.
+
+- [ ] The old people's and villagers' sheets, `units_art.py` and what only it uses are removed (what `bandit.py` and `bandit_archer.py` import stays until M3); `UnitsAtlas` packs what is left, on as few pages as before.
+- [ ] The rendered crowd tests against `main`, the full suites and the screenshot tour ("Test runs"); pictures of the tour and a moving one of each set for Yura.
+- [ ] The design docs say what is built.
+
+## M3 — enemies (outline)
 
 1. The bandit and the bandit archer, on the people's sets.
 2. The rat, the rat king, the wolf.
-3. The villagers' clothes.
-4. In the game; the old scripts removed.
+3. In the game; the old scripts removed.
