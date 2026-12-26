@@ -118,7 +118,7 @@ class Figure:
 def skull(kind):
     """A smooth head with a small chin; the nose is only painted (face), because a modeled one hangs over the mouth."""
     slim = .86 if kind == "female" else 1
-    return melt(1.2, ellipsoid((0, 1.4, 0), SKULLS[kind]), ellipsoid((0, -5.4, 2.8), (5.7 * slim, 4.7, 5.8)))
+    return melt(1.6, ellipsoid((0, 1.4, 0), SKULLS[kind]), ellipsoid((0, -5.6, 2.6), (6.1 * slim, 4.7, 6.0)))
 
 
 def bare(figure):
@@ -147,25 +147,28 @@ def bare(figure):
     return figure.settle(parts)
 
 
-# The face around its middle, the sixth column of the third row: B brow, K eye, L lips, digits the tones of the skin ramp.
-FACES = {"male": ["BBB....BB",
-                  ".........",
-                  ".KK....KK",
-                  ".KK....KK",
-                  ".........",
-                  ".....52..",
-                  ".........",
-                  ".........",
-                  "...111..."],
-         "female": [".BB....BB.",
-                    "..........",
-                    "KKK....KKK",
-                    ".KK....KK.",
-                    "..........",
-                    ".....52...",
-                    "..........",
-                    "..........",
-                    "...LLL...."]}
+# The face around its middle, the seventh column of the fourth row: B brow, K eye, L and l lips, digits the tones of the skin
+# ramp (the lightest is the white of an eye). The whites lie on the near side, so the look goes where the unit faces.
+FACES = {"male": [".............",
+                  "..BBBB...BBB.",
+                  "...1BB....1B.",
+                  "...5KK..5.KK3",
+                  "...5KK..55KK.",
+                  "...222..552..",
+                  ".........2...",
+                  ".............",
+                  "......111....",
+                  "......2......"],
+         "female": ["...BBB....BB.",
+                    ".............",
+                    "..KKKK....KKK",
+                    "...5KK..5.KK.",
+                    "...5KK..55K..",
+                    "...222..55...",
+                    ".........2...",
+                    ".............",
+                    "......LLL....",
+                    "......l......"]}
 
 
 def _skin_tones(head, middle, tipped):
@@ -190,7 +193,8 @@ def face(figure, parts):
     """The painter (solid.render) of the head among the parts: its even skin, eyes, brows, nose and mouth, where the face is seen."""
     head_part = next(i for i, part in enumerate(parts) if part.name == "head")
     skin = RAMPS["skin_neutral"]
-    colors = {"K": vec(22, 14, 22), "B": vec(58, 38, 30), "L": vec(176, 72, 78), **{str(i): tone for i, tone in enumerate(skin)}}
+    colors = {"K": vec(22, 14, 22), "B": vec(44, 30, 28), "L": vec(168, 56, 74), "l": vec(236, 128, 130),
+              **{str(i): tone for i, tone in enumerate(skin)}}
     origin, axes = figure.whole()
 
     def seen(x, y, z):
@@ -203,7 +207,7 @@ def face(figure, parts):
             return
         head = owner == head_part
         middle, front = seen(0, 0, 0), seen(-1.9, .2, 9.2)
-        tones = _skin_tones(head, (middle[0] - 2, front[1]) if not figure.pose.fall else middle, math.radians(86 * figure.pose.fall))
+        tones = _skin_tones(head, (middle[0] + 2, front[1] + 1) if not figure.pose.fall else middle, math.radians(86 * figure.pose.fall))
         color[head, :3] = np.clip(skin, 0, 255)[tones[head]]
 
         def dot(column, row, mark):
@@ -213,7 +217,7 @@ def face(figure, parts):
         if facing[2] < .55:            # a side view shows one eye
             column, row = seen(4.2 * (NEAR if facing[0] > 0 else FAR_SIDE), .2, 8.4)
             for x in (0, 1):
-                for y, mark in ((-3, "B"), (-1, "K"), (0, "K")):
+                for y, mark in ((-2, "B"), (0, "K"), (1, "K")):
                     dot(column + x, row + y, mark)
             return
         if figure.pose.fall > .3:      # closed eyes and a mouth on a head that lies: lines along its own upright axis
@@ -224,5 +228,5 @@ def face(figure, parts):
         for y, line in enumerate(FACES[figure.kind]):
             for x, mark in enumerate(line):
                 if mark != ".":
-                    dot(front[0] + x - 5, front[1] + y - 3, mark)
+                    dot(front[0] + x - 6, front[1] + y - 3, mark)
     return paint

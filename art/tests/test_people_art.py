@@ -99,12 +99,12 @@ class LayersTests(unittest.TestCase):
             self.assertGreater((np.where(is_lightest)[1].mean() - middle[0]) * (crown[0] - middle[0]), 0, kind)
 
     def test_the_cheeks_of_a_face_are_even(self):
-        """The skin between the near ear and the nose has one tone: shading by volume blows the cheek up."""
+        """The skin between the near ear and the eye has one tone: shading by volume blows the cheek up."""
         for kind in figure.WIDTHS:
             shape, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
             painted = solid.render(stand.parts, figure.face(shape, stand.parts)).color
             column, row = solid.project(shape.head_center)
-            self.assertEqual(len({tuple(tone) for tone in painted[row + 5:row + 7, column - 4:column + 2, :3].reshape(-1, 3)}), 1, kind)
+            self.assertEqual(len({tuple(tone) for tone in painted[row + 3:row + 7, column - 6:column - 1, :3].reshape(-1, 3)}), 1, kind)
 
     def test_the_skin_is_light_enough_for_a_tint(self):
         for kind in figure.WIDTHS:
