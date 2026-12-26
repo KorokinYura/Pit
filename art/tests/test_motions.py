@@ -1,0 +1,49 @@
+"""The motions' tables: python3 -m unittest discover art/tests"""
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "units"))
+import motions
+from figure import SIDES, Figure
+
+BLADES = ("one_handed", "dual", "two_handed")
+
+
+class MotionsTests(unittest.TestCase):
+    def test_every_set_stands_walks_strikes_and_falls(self):
+        self.assertEqual(motions.SETS, ("one_handed", "dual", "two_handed", "spear", "spear_shield", "bow", "staff"))
+        for name in motions.SETS:
+            clips = motions.CLIPS[name]
+            self.assertEqual([clips[clip] for clip in ("idle", "ready", "walk", "die")], [4, 4, 6, 4], name)
+            self.assertIn("attack", clips)
+            self.assertIn("power_shot" if name == "bow" else "cast", clips)
+
+    def test_skills_with_motions_of_their_own(self):
+        for name in motions.SETS:
+            for clip in ("sweep", "spin", "heavy", "double"):
+                self.assertEqual(clip in motions.CLIPS[name], name in BLADES, (name, clip))
+            self.assertEqual("bash" in motions.CLIPS[name], name == "spear_shield")
+
+    def test_hits_lie_inside_the_clip_and_two_blows_have_two(self):
+        for name in motions.SETS:
+            for clip, hits in motions.HIT_FRAMES[name].items():
+                is_two_blows = clip == "double" or (name, clip) == ("dual", "attack")
+                self.assertEqual(len(hits), 2 if is_two_blows else 1, (name, clip))
+                self.assertTrue(all(0 < hit < motions.CLIPS[name][clip] for hit in hits), (name, clip))
+
+    def test_every_strike_has_a_hit(self):
+        for name in motions.SETS:
+            self.assertEqual(set(motions.CLIPS[name]) - set(motions.HIT_FRAMES[name]), {"idle", "ready", "walk", "die"})
+
+    def test_no_arm_is_stretched_past_its_reach(self):
+        for frame in motions.frames():
+            figure = Figure(motions.pose(*frame))
+            for side in SIDES:
+                self.assertLessEqual(np.linalg.norm(figure.hand[side] - figure.shoulder[side]), motions.REACH, (*frame, side))
+
+
+if __name__ == "__main__":
+    unittest.main()
