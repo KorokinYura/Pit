@@ -291,6 +291,8 @@ namespace Pit.Tests.Authoring
 
             var rules = shipped.CreateDecisionRules();
             Assert.That((rules.MinSearchRadius, rules.DefaultSearchRadius, rules.MaxSearchRadius), Is.EqualTo((5f, 12f, 20f)));
+            Assert.That(rules.AutoAttackRadius, Is.EqualTo(5f), "Yura's 5 cells");
+            Assert.That((rules.FollowDistance, rules.FollowStopDistance), Is.EqualTo((2f, 1f)));
             Assert.That(rules.RetaliationTicks, Is.EqualTo(5 * shipped.TicksPerSecond), "5 seconds");
         }
 
@@ -323,6 +325,23 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateDecisionRules_AutoAttackRadius_CopiedAndNotBelowMinSearchRadius()
+        {
+            _authoring.MinSearchRadius = 4f;
+            foreach (float radius in new[] { 4f, 6f })
+            {
+                _authoring.AutoAttackRadius = radius;
+                Assert.That(_authoring.CreateDecisionRules().AutoAttackRadius, Is.EqualTo(radius));
+            }
+
+            foreach (float radius in new[] { 3.9f, 0f, float.NaN, float.PositiveInfinity })
+            {
+                _authoring.AutoAttackRadius = radius;
+                Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("AutoAttackRadius"), $"{radius}");
+            }
+        }
+
+        [Test]
         public void CreateDecisionRules_CopiesRegroupDistances()
         {
             _authoring.RegroupDistance = 6f;
@@ -332,6 +351,28 @@ namespace Pit.Tests.Authoring
 
             Assert.That(rules.RegroupDistance, Is.EqualTo(6f));
             Assert.That(rules.RegroupStopDistance, Is.EqualTo(3f));
+        }
+
+        [Test]
+        public void CreateDecisionRules_CopiesFollowDistances()
+        {
+            _authoring.FollowDistance = 6f;
+            _authoring.FollowStopDistance = 6f;
+
+            var rules = _authoring.CreateDecisionRules();
+
+            Assert.That((rules.FollowDistance, rules.FollowStopDistance), Is.EqualTo((6f, 6f)));
+        }
+
+        [Test]
+        public void CreateDecisionRules_StopAboveFollow_Throws()
+        {
+            _authoring.FollowDistance = 4f;
+            foreach (float stop in new[] { 4.5f, float.NaN })
+            {
+                _authoring.FollowStopDistance = stop;
+                Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("FollowStopDistance"), $"{stop}");
+            }
         }
 
         [Test]

@@ -4,6 +4,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -134,7 +135,7 @@ namespace Pit.Tests.UI
             var view = Open(_hero);
             var sent = _stage.CharacterOrders.BasicAttackUses;
             Assert.That(view.BasicAttackName.text, Is.EqualTo("Basic attack between skills"));
-            AssertBox(view, true);
+            AssertBox(view.BasicAttack, true);
             _stage.Hover(view.BasicAttack);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Basic attack between skills"));
             Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used."));
@@ -143,30 +144,86 @@ namespace Pit.Tests.UI
             _stage.Click(view.BasicAttack);
             _stage.Click(view.BasicAttack);
             Assert.That(sent, Is.EqualTo(new[] { (_hero, true) }), "one a tick");
-            AssertBox(view, false);
+            AssertBox(view.BasicAttack, false);
             _stage.Refresh();
-            AssertBox(view, false);
+            AssertBox(view.BasicAttack, false);
 
             Sim.SetBasicAttackUse(_hero, true);
             _stage.Refresh();
-            AssertBox(view, false);
+            AssertBox(view.BasicAttack, false);
             _stage.Click(view.BasicAttack);
             Assert.That(sent, Is.EqualTo(new[] { (_hero, true), (_hero, false) }));
-            AssertBox(view, true);
+            AssertBox(view.BasicAttack, true);
 
             // Nothing carried the order out: the box shows the world again.
             Sim.Tick();
             _stage.Refresh();
-            AssertBox(view, false);
+            AssertBox(view.BasicAttack, false);
 
             Sim.SetBasicAttackUse(_hero, false);
             _stage.Windows.TryCloseFocused();
             var reopened = Open(holding);
             Assert.That(reopened, Is.SameAs(view), "precondition: the pooled view");
-            AssertBox(reopened, false);
+            AssertBox(reopened.BasicAttack, false);
             _stage.Click(reopened.BasicAttack);
             Assert.That(sent.Last(), Is.EqualTo((holding, false)));
             Assert.That(sent, Has.Count.EqualTo(3), "the closed window's click is gone");
+        }
+
+        /// <summary>The same for the auto-attack, a box and an order of its own.</summary>
+        [Test]
+        public void AutoAttackBox_ShowsAndSends()
+        {
+            var peaceful = Sim.Hire("Ada", "warrior");
+            Sim.SetAutoAttack(peaceful, false);
+            var view = Open(_hero);
+            var sent = _stage.CharacterOrders.AutoAttacks;
+            Assert.That(view.AutoAttackName.text, Is.EqualTo("Auto-attack without autobattle"));
+            AssertBox(view.AutoAttack, true);
+            _stage.Hover(view.AutoAttack);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-attack without autobattle"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. After a move order holds its place until an attack order or a skill; there, and beside an ally it follows, attacks only those in reach. Off: doesn't attack by itself."));
+            Assert.That(sent, Is.Empty);
+
+            _stage.Click(view.AutoAttack);
+            _stage.Click(view.AutoAttack);
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, false) }), "one a tick");
+            AssertBox(view.AutoAttack, false);
+            AssertBox(view.BasicAttack, true);
+            _stage.Refresh();
+            AssertBox(view.AutoAttack, false);
+
+            // Nothing carried the order out: the box shows the world again, and then what the world was told.
+            Sim.Tick();
+            _stage.Refresh();
+            AssertBox(view.AutoAttack, true);
+            Sim.SetAutoAttack(_hero, false);
+            _stage.Refresh();
+            AssertBox(view.AutoAttack, false);
+            Assert.That(_stage.CharacterOrders.BasicAttackUses, Is.Empty);
+
+            Sim.SetAutoAttack(_hero, true);
+            _stage.Windows.TryCloseFocused();
+            var reopened = Open(peaceful);
+            Assert.That(reopened, Is.SameAs(view), "precondition: the pooled view");
+            AssertBox(reopened.AutoAttack, false);
+            _stage.Click(reopened.AutoAttack);
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, false), (peaceful, true) }), "the closed window's click is gone");
+        }
+
+        /// <summary>Each box waits only for its own order.</summary>
+        [Test]
+        public void BothBoxes_ClickedInOneTick_BothSent()
+        {
+            var view = Open(_hero);
+
+            _stage.Click(view.BasicAttack);
+            _stage.Click(view.AutoAttack);
+
+            Assert.That(_stage.CharacterOrders.BasicAttackUses, Is.EqualTo(new[] { (_hero, true) }));
+            Assert.That(_stage.CharacterOrders.AutoAttacks, Is.EqualTo(new[] { (_hero, false) }));
+            AssertBox(view.BasicAttack, false);
+            AssertBox(view.AutoAttack, false);
         }
 
         /// <summary>"Drink mana at", under the heal threshold's: a slider and an order of its own.</summary>
@@ -236,7 +293,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void CharacterDiedWhileOpen_SlidersStillWork()
+        public void CharacterDiedWhileOpen_SettingsStillWork()
         {
             Sim.SendGroup(Sim.CreateGroup(_hero, Sim.Hire("Mira", "warrior")), "arena");
             var view = Open(_hero);
@@ -250,15 +307,19 @@ namespace Pit.Tests.UI
 
             view.Heal.value = 20f;
             view.Search.value = 30f;
+            _stage.Click(view.AutoAttack);
             _stage.Refresh();
             Assert.That(view.Heal.interactable && view.Search.interactable, Is.True);
             Assert.That(_stage.CharacterOrders.HealThresholds, Is.EqualTo(new[] { (_hero, 20) }));
             Assert.That(_stage.CharacterOrders.SearchRadii, Is.EqualTo(new[] { (_hero, 30f) }));
+            Assert.That(_stage.CharacterOrders.AutoAttacks, Is.EqualTo(new[] { (_hero, false) }));
             // And the simulation takes it.
             Sim.SetHealThreshold(_hero, 20);
             Sim.SetSearchRadius(_hero, 30f);
+            Sim.SetAutoAttack(_hero, false);
             Assert.That(Sim.EntityManager.GetComponentData<HealThreshold>(_hero).Percent, Is.EqualTo(20));
             Assert.That(Sim.EntityManager.GetComponentData<SearchRadius>(_hero).Value, Is.EqualTo(30f));
+            Assert.That(Sim.EntityManager.GetComponentData<AutoAttack>(_hero).IsOn, Is.False);
         }
 
         [Test]
@@ -317,11 +378,11 @@ namespace Pit.Tests.UI
             return _stage.Open<StatsView>(WindowId.Stats, character);
         }
 
-        private void AssertBox(StatsView view, bool isChecked)
+        private void AssertBox(CheckBox box, bool isChecked)
         {
-            Assert.That((view.BasicAttack.IsOn, view.BasicAttack.image.sprite.name), Is.EqualTo((isChecked, isChecked ? "checkbox_on" : "checkbox")));
-            var looks = view.BasicAttack.spriteState;
-            string name = view.BasicAttack.image.sprite.name;
+            Assert.That((box.IsOn, box.image.sprite.name), Is.EqualTo((isChecked, isChecked ? "checkbox_on" : "checkbox")));
+            var looks = box.spriteState;
+            string name = box.image.sprite.name;
             Assert.That((looks.highlightedSprite.name, looks.pressedSprite.name, looks.disabledSprite.name), Is.EqualTo((name + "_hover", name + "_hover", name + "_disabled")));
         }
 

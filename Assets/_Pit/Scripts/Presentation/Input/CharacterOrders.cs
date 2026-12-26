@@ -42,6 +42,15 @@ namespace Pit.Presentation.Input
             }
         }
 
+        /// <summary>Walks after another member of its group.</summary>
+        public void Follow(Entity character, Entity ally)
+        {
+            if (TakesOrders(character))
+            {
+                _commands.OrderFollow(character, ally);
+            }
+        }
+
         /// <summary>
         /// Uses a skill-bar slot once; <paramref name="seen"/> is what the player saw in it, <paramref name="aim"/> the enemy, the
         /// ally, the dead member or the place pointed at (<see cref="Aiming"/>), if any.

@@ -82,6 +82,8 @@ namespace Pit.Tests.Support
                 foreach (var hero in Bar.Heroes)
                 {
                     Sim.SetControlMode(hero, ControlMode.Manual);
+                    // They do only what the player says.
+                    Sim.SetAutoAttack(hero, false);
                     for (int i = 0; i < _skills.Length; i++)
                     {
                         Sim.SetKnownLevel(hero, _skills[i], 1);

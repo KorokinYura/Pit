@@ -1,6 +1,7 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Village;
+using Pit.Sim.Physics;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -55,10 +56,10 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// A left click while a skill is aimed strikes there, or says why it can't (<see cref="AimedStrike"/>), and
-        /// does nothing else; one right after an aiming ended does nothing (<see cref="Aiming.HoldsClicks"/>). Otherwise: in the hub view a walker of the player's character is selected (the camera stays) and a
-        /// building with a window opens what it opens (<see cref="BuildingOpeners"/>); in a location an own character is selected
-        /// (and the camera follows it again), the ground walks the selected character there, an enemy is attacked by it, unless it
-        /// is on autobattle (<see cref="CharacterOrders"/>). Over the UI, off the map or with nothing selected: nothing.
+        /// does nothing else; one right after an aiming ended does nothing (<see cref="Aiming.HoldsClicks"/>). Otherwise: in the
+        /// hub view a walker of the player's character is selected (the camera stays) and a building with a window opens what it
+        /// opens (<see cref="BuildingOpeners"/>); in a location an own character is selected (and the camera follows it again).
+        /// Anywhere else and over the UI: nothing.
         /// </summary>
         public void Click(Vector2 screenPosition)
         {
@@ -88,38 +89,48 @@ namespace Pit.Presentation.Input
             }
 
             var hit = _pointer.Pick(screenPosition);
-            if (hit.Kind == PointerHitKind.OwnCharacter)
+            if (hit.Kind == PointerHitKind.OwnCharacter && _selection.TrySelect(hit.Unit))
             {
-                if (_selection.TrySelect(hit.Unit))
-                {
-                    _camera.Follow();
-                }
+                _camera.Follow();
+            }
+        }
 
+        /// <summary>
+        /// A right click ends the aiming and orders the selected character: it attacks the enemy there, whoever is drawn in front
+        /// of it, follows the other character of the watched group there or walks to the ground there, unless it takes no orders
+        /// (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
+        /// On the selected character itself, off the map, in the hub view or with nothing selected it orders nothing; over the
+        /// UI it is the UI's (a skill-bar slot ends the aiming too).
+        /// </summary>
+        public void Order(Vector2 screenPosition)
+        {
+            if (_ui.IsPointerOverUi())
+            {
                 return;
             }
 
+            _aiming.TryCancel();
             var character = _selection.Selected;
             if (character == Entity.Null)
             {
                 return;
             }
 
+            // A drawn body has empty margins: in a melee a character in front would take the click meant for an enemy.
+            if (_pointer.TryPickUnit(screenPosition, TeamKind.Enemies, out var enemy))
+            {
+                _orders.Attack(character, enemy);
+                return;
+            }
+
+            var hit = _pointer.Pick(screenPosition);
             if (hit.Kind == PointerHitKind.Ground)
             {
                 _orders.MoveTo(character, hit.LocalPosition);
             }
-            else if (hit.Kind == PointerHitKind.Enemy)
+            else if (hit.Kind == PointerHitKind.OwnCharacter && hit.Unit != character)
             {
-                _orders.Attack(character, hit.Unit);
-            }
-        }
-
-        /// <summary>A right click in the world ends the aiming; over the UI it is the UI's (a skill-bar slot ends it too).</summary>
-        public void CancelAim()
-        {
-            if (!_ui.IsPointerOverUi())
-            {
-                _aiming.TryCancel();
+                _orders.Follow(character, hit.Unit);
             }
         }
 

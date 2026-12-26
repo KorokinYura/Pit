@@ -111,6 +111,23 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Follow_OnlyOnManual([Values(ControlMode.Auto, ControlMode.Manual)] ControlMode mode)
+        {
+            var ally = _sim.Hire("ally", "warrior");
+            _sim.SetControlMode(_hero, mode);
+
+            _orders.Follow(_hero, ally);
+
+            Assert.That(_sim.CountEntitiesWith<SetControlModeRequest>(), Is.EqualTo(0));
+            Assert.That(_sim.CountEntitiesWith<ManualFollowRequest>(), Is.EqualTo(mode == ControlMode.Manual ? 1 : 0));
+            if (mode == ControlMode.Manual)
+            {
+                var request = _sim.GetSingleton<ManualFollowRequest>();
+                Assert.That((request.Character, request.Ally), Is.EqualTo((_hero, ally)));
+            }
+        }
+
+        [Test]
         public void UseSlot_AutoCharacter_SendsNothing()
         {
             _orders.UseSlot(_hero, 0, BattleCry(), default);

@@ -16,13 +16,14 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a
-    /// waiting hand use), skill-bar slots used by hand and move and attack orders only for a manually controlled character of
-    /// the observed group that is in a location; anything else is rejected. An order goes on when the player watches another
-    /// group. An accepted move order breaks off the character's swing or charge (ActionBreaker; its cooldown stays spent);
-    /// an attack order or a mode change does not. A slot use is kept
-    /// in the ManualOrder beside the move or attack order until CharacterDecisionSystem uses it: in the same tick, for a busy
+    /// waiting hand use), skill-bar slots used by hand and move, follow and attack orders only for a manually controlled
+    /// character of the observed group that is in a location; anything else is rejected. An order goes on when the player watches
+    /// another group. An accepted move or follow order breaks off the character's swing or charge (ActionBreaker; its cooldown
+    /// stays spent); an attack order or a mode change does not. A slot use is kept
+    /// in the ManualOrder beside the order until CharacterDecisionSystem uses it: in the same tick, for a busy
     /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
-    /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then slot uses, then orders, so all can arrive in the same tick.
+    /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then slot uses, then move, follow and attack
+    /// orders in turn, so all can arrive in the same tick and the last stays.
     /// Each kind is handled in character PersistentId order, then by its content, so entity indices never decide anything: of
     /// several mode changes or orders of a kind for one character in one tick the last in that order stays, of several slot
     /// uses the first (ApplySlotUses).
@@ -35,6 +36,7 @@ namespace Pit.Sim.AI
         private EntityQuery _modeRequests;
         private EntityQuery _useRequests;
         private EntityQuery _moveRequests;
+        private EntityQuery _followRequests;
         private EntityQuery _attackRequests;
         private SkillUsability _usability;
 
@@ -42,11 +44,12 @@ namespace Pit.Sim.AI
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder()
-                .WithAny<SetControlModeRequest, UseSkillBarSlotRequest, ManualMoveRequest, ManualAttackRequest>()
+                .WithAny<SetControlModeRequest, UseSkillBarSlotRequest, ManualMoveRequest, ManualFollowRequest, ManualAttackRequest>()
                 .Build();
             _modeRequests = SystemAPI.QueryBuilder().WithAll<SetControlModeRequest>().Build();
             _useRequests = SystemAPI.QueryBuilder().WithAll<UseSkillBarSlotRequest>().Build();
             _moveRequests = SystemAPI.QueryBuilder().WithAll<ManualMoveRequest>().Build();
+            _followRequests = SystemAPI.QueryBuilder().WithAll<ManualFollowRequest>().Build();
             _attackRequests = SystemAPI.QueryBuilder().WithAll<ManualAttackRequest>().Build();
             _usability = new SkillUsability(ref state);
             state.RequireForUpdate(_requests);
@@ -65,6 +68,20 @@ namespace Pit.Sim.AI
 
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
+            var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
+            ApplyModes(ref state, persistentIds, ref rejections);
+            ApplySlotUses(ref state, observedGroup, persistentIds, ref rejections);
+            ApplyMoves(ref state, observedGroup, persistentIds, ref actions, ref rejections);
+            ApplyFollows(ref state, observedGroup, persistentIds, living, ref actions, ref rejections);
+            ApplyAttacks(ref state, observedGroup, persistentIds, living, ref rejections);
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
+            commands.Playback(state.EntityManager);
+            commands.Dispose();
+        }
+
+        /// <summary>Changes to a known control mode; each resets the character's order and what it remembers.</summary>
+        private void ApplyModes(ref SystemState state, ComponentLookup<PersistentId> persistentIds, ref CommandRejections rejections)
+        {
             var modes = _modeRequests.ToComponentDataArray<SetControlModeRequest>(Allocator.Temp);
             var keys = new NativeList<OrderKey>(modes.Length, Allocator.Temp);
             for (int i = 0; i < modes.Length; i++)
@@ -93,72 +110,19 @@ namespace Pit.Sim.AI
                 if (SystemAPI.HasComponent<ManualOrder>(request.Character))
                 {
                     SystemAPI.SetComponent(request.Character, new ManualOrder());
-                    // Whoever decides from here on asks anew.
+                    // Whoever decides from here on asks anew, and doesn't take the old target up again.
                     SystemAPI.SetComponent(request.Character, new ChosenStand());
+                    SystemAPI.SetComponent(request.Character, new ChasedTarget());
                 }
-            }
-
-            ApplySlotUses(ref state, observedGroup, persistentIds, ref rejections);
-
-            var moves = _moveRequests.ToComponentDataArray<ManualMoveRequest>(Allocator.Temp);
-            keys.Clear();
-            for (int i = 0; i < moves.Length; i++)
-            {
-                keys.Add(new OrderKey(moves[i].Character, 0, moves[i].Position, i, persistentIds));
-            }
-
-            keys.Sort();
-            var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
-            for (int k = 0; k < keys.Length; k++)
-            {
-                var request = moves[keys[k].Index];
-                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
-                {
-                    continue;
-                }
-
-                SetOrder(ref state, request.Character, ManualOrderKind.Move, StandablePlace(ref state, request.Character, request.Position), Entity.Null);
-                actions.Break(request.Character);
-            }
-
-            var attacks = _attackRequests.ToComponentDataArray<ManualAttackRequest>(Allocator.Temp);
-            keys.Clear();
-            for (int i = 0; i < attacks.Length; i++)
-            {
-                ulong targetId = persistentIds.HasComponent(attacks[i].Target) ? persistentIds[attacks[i].Target].Value : 0;
-                keys.Add(new OrderKey(attacks[i].Character, targetId, default, i, persistentIds));
-            }
-
-            keys.Sort();
-            for (int k = 0; k < keys.Length; k++)
-            {
-                var request = attacks[keys[k].Index];
-                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
-                {
-                    continue;
-                }
-
-                if (!IsLivingEnemyOf(ref state, living, request.Character, request.Target))
-                {
-                    rejections.Reject("Target is not a living enemy in the character's location.");
-                    continue;
-                }
-
-                SetOrder(ref state, request.Character, ManualOrderKind.Attack, default, request.Target);
             }
 
             modes.Dispose();
-            moves.Dispose();
-            attacks.Dispose();
             keys.Dispose();
-            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
-            commands.Playback(state.EntityManager);
-            commands.Dispose();
         }
 
         /// <summary>
         /// Skill-bar slots used by hand, by character PersistentId, then slot. An accepted use replaces one waiting from an
-        /// earlier tick and keeps the move or attack order; whether it has a target is asked when it is used
+        /// earlier tick and keeps the order beside it; whether it has a target is asked when it is used
         /// (ManualOrders.TryHandUse). One that can't be used now is refused (HandUseRefusal): nothing waits for a cooldown;
         /// one whose skill is gone from content is accepted here and refused when it is used. A place at no finite distance
         /// (SkillAim.IsMeasurableFrom) is refused whatever the skill, and so is a use that names nothing for a skill that needs it
@@ -251,6 +215,98 @@ namespace Pit.Sim.AI
             ordered.Dispose();
         }
 
+        /// <summary>Move orders, each breaking off what the character does.</summary>
+        private void ApplyMoves(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref ActionBreaker actions, ref CommandRejections rejections)
+        {
+            var moves = _moveRequests.ToComponentDataArray<ManualMoveRequest>(Allocator.Temp);
+            var keys = new NativeList<OrderKey>(moves.Length, Allocator.Temp);
+            for (int i = 0; i < moves.Length; i++)
+            {
+                keys.Add(new OrderKey(moves[i].Character, 0, moves[i].Position, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var request = moves[keys[k].Index];
+                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
+                {
+                    continue;
+                }
+
+                SetOrder(ref state, request.Character, ManualOrderKind.Move, StandablePlace(ref state, request.Character, request.Position), Entity.Null);
+                actions.Break(request.Character);
+            }
+
+            moves.Dispose();
+            keys.Dispose();
+        }
+
+        /// <summary>Follow orders, breaking off the same.</summary>
+        private void ApplyFollows(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, in LivingUnits living, ref ActionBreaker actions, ref CommandRejections rejections)
+        {
+            var follows = _followRequests.ToComponentDataArray<ManualFollowRequest>(Allocator.Temp);
+            var keys = new NativeList<OrderKey>(follows.Length, Allocator.Temp);
+            for (int i = 0; i < follows.Length; i++)
+            {
+                keys.Add(new OrderKey(follows[i].Character, follows[i].Ally, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var request = follows[keys[k].Index];
+                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
+                {
+                    continue;
+                }
+
+                if (!IsLivingAllyOf(ref state, living, request.Character, request.Ally))
+                {
+                    rejections.Reject("Only another living member of the group in the same location can be followed.");
+                    continue;
+                }
+
+                SetOrder(ref state, request.Character, ManualOrderKind.Follow, default, request.Ally);
+                actions.Break(request.Character);
+            }
+
+            follows.Dispose();
+            keys.Dispose();
+        }
+
+        /// <summary>Attack orders; a swing or charge goes on.</summary>
+        private void ApplyAttacks(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, in LivingUnits living, ref CommandRejections rejections)
+        {
+            var attacks = _attackRequests.ToComponentDataArray<ManualAttackRequest>(Allocator.Temp);
+            var keys = new NativeList<OrderKey>(attacks.Length, Allocator.Temp);
+            for (int i = 0; i < attacks.Length; i++)
+            {
+                keys.Add(new OrderKey(attacks[i].Character, attacks[i].Target, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var request = attacks[keys[k].Index];
+                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
+                {
+                    continue;
+                }
+
+                if (!IsLivingEnemyOf(ref state, living, request.Character, request.Target))
+                {
+                    rejections.Reject("Target is not a living enemy in the character's location.");
+                    continue;
+                }
+
+                SetOrder(ref state, request.Character, ManualOrderKind.Attack, default, request.Target);
+            }
+
+            attacks.Dispose();
+            keys.Dispose();
+        }
+
         /// <summary>Whether the slot still holds what the player saw there, and that is a skill or an item.</summary>
         private bool IsSlotAsSeen(in UseSkillBarSlotRequest request, DynamicBuffer<SkillBarSlot> bar, ref CommandRejections rejections)
         {
@@ -270,9 +326,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Replaces the character's move or attack order. A hand use it walks for is dropped without a word; one that waits goes on
-        /// waiting, but no longer walks: this order is the later one, over a use of the same tick too. The place chosen to fight from is
-        /// forgotten, for an order on the same target too: the player corrects the character with it.
+        /// Replaces the character's move, follow or attack order. A hand use it walks for is dropped without a word; one that
+        /// waits goes on waiting, but no longer walks: this order is the later one, over a use of the same tick too. Whom the
+        /// character attacked by itself is forgotten, and so is the place chosen to fight from, for an order on the same target
+        /// too: the player corrects the character with it. A move or a follow order makes it hold its place, an attack order ends
+        /// that (ManualOrder.IsHoldingPlace).
         /// </summary>
         private void SetOrder(ref SystemState state, Entity character, ManualOrderKind kind, float2 position, Entity target)
         {
@@ -281,6 +339,8 @@ namespace Pit.Sim.AI
             order.Kind = kind;
             order.Position = position;
             order.Target = target;
+            order.AutoTarget = Entity.Null;
+            order.IsHoldingPlace = kind is ManualOrderKind.Move or ManualOrderKind.Follow;
             if (order.HasUse)
             {
                 order.UseWalk = UseWalk.Forbidden;
@@ -288,6 +348,7 @@ namespace Pit.Sim.AI
 
             SystemAPI.SetComponent(character, order);
             SystemAPI.SetComponent(character, new ChosenStand());
+            SystemAPI.SetComponent(character, new ChasedTarget());
         }
 
         /// <summary>
@@ -331,6 +392,14 @@ namespace Pit.Sim.AI
             }
 
             return true;
+        }
+
+        private bool IsLivingAllyOf(ref SystemState state, in LivingUnits living, Entity character, Entity ally)
+        {
+            return ally != character
+                && living.IsAliveInLocationOf(ally, character)
+                && SystemAPI.HasComponent<GroupMember>(ally)
+                && SystemAPI.GetComponent<GroupMember>(ally).Group == SystemAPI.GetComponent<GroupMember>(character).Group;
         }
 
         private bool IsLivingEnemyOf(ref SystemState state, in LivingUnits living, Entity character, Entity target)
@@ -403,6 +472,12 @@ namespace Pit.Sim.AI
                 Detail = detail;
                 Position = position;
                 Index = index;
+            }
+
+            /// <summary>The key of an order that names a unit.</summary>
+            public OrderKey(Entity character, Entity target, int index, ComponentLookup<PersistentId> persistentIds)
+                : this(character, persistentIds.HasComponent(target) ? persistentIds[target].Value : 0, default, index, persistentIds)
+            {
             }
 
             public int CompareTo(OrderKey other)

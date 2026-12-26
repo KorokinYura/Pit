@@ -37,6 +37,8 @@ namespace Pit.ContentAssets
         public SkillAsset? BasicAttack;
         [Tooltip("What a new character starts with (the player changes it in the stats window): on autobattle it holds back its basic attack while its looped attack skills cool down, and waits for them at their range.")]
         public bool HoldsBackBasicAttack;
+        [Tooltip("What a new character starts with (the player changes it in the stats window): under manual control and without an order it walks up to enemies nearby (SimConfigAuthoring.AutoAttackRadius) and attacks them.")]
+        public bool AutoAttacks = true;
         [Tooltip("All class skills, the basic attack included.")]
         public List<SkillAsset> Skills = new List<SkillAsset>();
         [Tooltip("Skills learned later.")]

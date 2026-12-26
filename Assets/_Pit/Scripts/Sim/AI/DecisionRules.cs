@@ -49,12 +49,21 @@ namespace Pit.Sim.AI
         /// <summary>The largest SearchRadius a character can have.</summary>
         public float MaxSearchRadius;
         /// <summary>
+        /// How far from its body (edge distance) a manually controlled character without an order looks for an enemy to walk up to
+        /// and attack (AutoAttack); at least MinSearchRadius. Its SearchRadius has no part in it.
+        /// </summary>
+        public float AutoAttackRadius;
+        /// <summary>
         /// Defend and focus: a member other than the leader skips enemies farther than its SearchRadius + this from the leader, and
         /// an idle one farther than this from the leader walks back to it (edge distances).
         /// </summary>
         public float RegroupDistance;
         /// <summary>A member walking back to its leader stops this far from it (edge distance); at most RegroupDistance.</summary>
         public float RegroupStopDistance;
+        /// <summary>A character ordered to follow an ally walks to it while farther than this from it (edge distance).</summary>
+        public float FollowDistance;
+        /// <summary>Walking to that ally it stops this far from it (edge distance); at most FollowDistance.</summary>
+        public float FollowStopDistance;
         /// <summary>
         /// A character on autobattle whose path to its target (an enemy, or the body of a dead member to raise) failed does
         /// not walk to that one again for this many ticks (DroppedTarget); at least 1.
@@ -62,8 +71,9 @@ namespace Pit.Sim.AI
         public int UnreachableRetryTicks;
 
         /// <summary>
-        /// Whether a member this far from its leader (edge distance) is with its group: an idle one farther away walks
-        /// back to it (KeepToLeader), and one on its way back to its group (Rejoining) is back once within (RejoinArrivalSystem).
+        /// Whether a member this far from its leader (edge distance) is with its group: one on its way back to its group
+        /// (Rejoining) is back once within (RejoinArrivalSystem). An idle one farther away walks back to the leader
+        /// (DecisionContext.KeepTo with RegroupDistance): the two must agree, or a member that is back would walk on.
         /// </summary>
         public bool IsWithinRegroup(float edgeDistance)
         {

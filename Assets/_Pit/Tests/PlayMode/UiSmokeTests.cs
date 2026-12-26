@@ -152,14 +152,19 @@ namespace Pit.Tests.PlayMode
 
                 var row = (RectTransform)shown.Members[0].transform;
                 var rect = (RectTransform)shown.transform;
-                // On the member, then on the frame's top edge, above the group's name.
-                foreach (var point in new[] { row.TransformPoint(row.rect.center), rect.TransformPoint(new Vector2(rect.rect.center.x, rect.rect.yMax - 2f)) })
+                // Above the group's name.
+                var edge = rect.TransformPoint(new Vector2(rect.rect.center.x, rect.rect.yMax - 2f));
+                foreach (var point in new[] { row.TransformPoint(row.rect.center), edge })
                 {
                     yield return Click(mouse, point);
                     Assert.That(container.Resolve<EventSystemPointer>().IsPointerOverUi(), Is.True);
-                    Assert.That(moves.CalculateEntityCount(), Is.Zero, "no order");
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero));
                 }
+
+                // The button that orders; on the member it would open the inventory. Without the panel it would be a move order.
+                Assert.That(container.Resolve<WorldPointer>().Pick(edge).Kind, Is.EqualTo(PointerHitKind.Ground), "precondition: ground behind the panel");
+                yield return Press(mouse, edge, MouseButton.Right);
+                Assert.That(moves.CalculateEntityCount(), Is.Zero, "no order");
             }
             finally
             {
@@ -235,6 +240,8 @@ namespace Pit.Tests.PlayMode
                 yield return null;
                 Assert.That(view.Create.isActiveAndEnabled, Is.True);
                 var field = view.Create.Name.Field;
+                // An order, if it reached the world.
+                yield return Press(mouse, CenterOf(field), MouseButton.Right);
                 yield return Click(mouse, CenterOf(field));
                 Assert.That(field.isFocused, Is.True);
                 // Those the other tests left behind, paused.
@@ -576,7 +583,7 @@ namespace Pit.Tests.PlayMode
                 Assert.That(HitAt(world), Is.Null, "precondition: the world");
                 foreach (var point in new[] { bar, panel, world })
                 {
-                    // Nothing there has a use for this button.
+                    // The hero is on autobattle, so a right click in the world orders nothing.
                     yield return Press(mouse, point, MouseButton.Right);
                     yield return Press(mouse, point, MouseButton.Middle);
                     Assert.That(WindowAt(Shared), Is.SameAs(_top));
@@ -625,11 +632,11 @@ namespace Pit.Tests.PlayMode
                 dialog.Ask(container.Resolve<BottomBarView>(), "Title", "Question?", () => Assert.Fail("not asked"));
                 yield return null;
                 Assert.That(HitAt(ground), Is.SameAs(dialog.Shade.gameObject), "precondition: outside the dialog");
-                yield return Click(mouse, ground);
+                yield return Press(mouse, ground, MouseButton.Right);
                 yield return null;
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(orders.CalculateEntityCount(), Is.Zero, "no order");
-                yield return Click(mouse, ground);
+                yield return Press(mouse, ground, MouseButton.Right);
                 yield return null;
                 Assert.That(orders.CalculateEntityCount(), Is.EqualTo(1), "the next click is an order");
 

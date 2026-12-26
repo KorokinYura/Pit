@@ -152,7 +152,10 @@ namespace Pit.Tests.Integration
 
         private delegate void StandEdit(ref ChosenStand stand);
 
-        /// <summary>What the interface's commands touch: a group's order and location, control, the basic attack setting, the skill bar and the manual order.</summary>
+        /// <summary>
+        /// What the interface's commands touch: a group's order and location, control, the two attack settings, the skill bar
+        /// and the manual order.
+        /// </summary>
         [Test]
         public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()
         {
@@ -171,12 +174,16 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "group location", () => entities.SetComponentData(group, new Group { Location = sim.GetLocation("field") }));
             AssertChangesHash(sim, "control", () => entities.SetComponentData(hero, new Control { Mode = ControlMode.Manual }));
             AssertChangesHash(sim, "basic attack use", () => entities.SetComponentData(hero, new BasicAttackUse { IsHeldBack = true }));
+            AssertChangesHash(sim, "auto-attack", () => entities.SetComponentData(hero, new AutoAttack { IsOn = false }));
             AssertChangesHash(sim, "bar skill", () => SetSlot(sim, hero, new SkillBarSlot { SkillId = new ContentId("drink_rage") }));
             AssertChangesHash(sim, "bar item", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion") }));
             AssertChangesHash(sim, "bar loop", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion"), IsLooped = true }));
             AssertChangesHash(sim, "order kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Kind = ManualOrderKind.Attack));
+            AssertChangesHash(sim, "order to follow", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Kind = ManualOrderKind.Follow));
             AssertChangesHash(sim, "order position", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Position = new float2(1f, 2f)));
             AssertChangesHash(sim, "order target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Target = hero));
+            AssertChangesHash(sim, "auto-attack's target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.AutoTarget = hero));
+            AssertChangesHash(sim, "held place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsHoldingPlace = true));
             AssertChangesHash(sim, "waiting skill", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseSkillId = new ContentId("drink_rage")));
             AssertChangesHash(sim, "waiting item", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseItemId = new ContentId("rage_potion")));
             AssertChangesHash(sim, "waiting aim kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Kind = AimKind.Place));

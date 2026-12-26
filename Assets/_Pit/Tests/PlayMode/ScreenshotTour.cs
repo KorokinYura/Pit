@@ -1536,10 +1536,13 @@ namespace Pit.Tests.PlayMode
             var (usable, unusable) = ShotsOf(hero);
             var target = Toughest(LineUpEnemies(hero));
             var sender = _game.Container.Resolve<ISimCommandSender>();
+            var characterOrders = _game.Container.Resolve<ICharacterCommandSender>();
             sender.SetControlMode(hero, ControlMode.Manual);
+            characterOrders.SetAutoAttack(hero, false);
             _game.SetEnemyDecisions(false);
             _restore += () =>
             {
+                characterOrders.SetAutoAttack(hero, true);
                 sender.SetControlMode(hero, ControlMode.Auto);
                 _game.SetEnemyDecisions(true);
             };
@@ -2595,19 +2598,22 @@ namespace Pit.Tests.PlayMode
             Assert.That(_game.Container.Resolve<FieldDetails>().IsShown, Is.True, "Alt shows the details");
         }
 
-        /// <summary>The hero is on manual control; the tear-down gives it back what it had.</summary>
+        /// <summary>The hero is on manual control and stands without an order; the tear-down gives it back what it had.</summary>
         private void TakeOrders(Entity hero)
         {
             var entityManager = _game.World.EntityManager;
             var previous = entityManager.GetComponentData<Control>(hero);
+            var autoAttack = entityManager.GetComponentData<AutoAttack>(hero);
             _restore += () =>
             {
                 if (entityManager.Exists(hero))
                 {
                     entityManager.SetComponentData(hero, previous);
+                    entityManager.SetComponentData(hero, autoAttack);
                 }
             };
             entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+            entityManager.SetComponentData(hero, new AutoAttack { IsOn = false });
         }
 
         /// <summary>The bar's slot that holds the skill.</summary>
