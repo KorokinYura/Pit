@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unity 6 LTS, Entities 6.6, Burst, Collections, Mathematics, Unity Physics, Unity Test Framework (EditMode), VContainer, `com.unity.nuget.newtonsoft-json`.
 
-**Spec:** `docs/specs/2026-11-30-iso-rpg-design.md` in the project's shared folder (5.2 hiring and death, 5.3b loot, 5.3c consumables, 5.4 items, 5.5 hub and quests, 5.6 drag & drop, 6 first version, 7 saving), refined by Yura on 2026-12-02 in two rounds (listed in Global Constraints). Rules: `CLAUDE.md` and `docs/architecture/dots-guidelines.md`. Built on Plan 01 (`docs/plans/2026-12-01-01-foundation-and-core-sim.md`): its file layout, tick order, `SimTestWorld` and conventions apply unchanged.
+**Spec:** `2026-11-30-iso-rpg-design.md` in the project's shared folder (5.2 hiring and death, 5.3b loot, 5.3c consumables, 5.4 items, 5.5 hub and quests, 5.6 drag & drop, 6 first version, 7 saving), refined by Yura on 2026-12-02 in two rounds (listed in Global Constraints). Rules: `CLAUDE.md` and `docs/architecture/dots-guidelines.md`. Built on Plan 01 (`docs/plans/2026-12-01-01-foundation-and-core-sim.md`): its file layout, tick order, `SimTestWorld` and conventions apply unchanged.
 
 **Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session, one task at a time: implement, run all EditMode tests, independent reviewer agent, fix, one commit, short report in Russian, wait for Yura's go ("yes" / "next" in Russian).
 

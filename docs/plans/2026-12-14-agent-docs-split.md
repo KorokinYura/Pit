@@ -55,7 +55,7 @@
 | `docs/process.md` | `CLAUDE.md` "Process" bullets milestones, per task, reviewers + the review table, per plan, plan status, art flow; the coordinator rows of the skill table (brainstorming, writing plans, executing, milestone PR, dispatching); the Overrides list except "No git worktrees" (every agent needs it; it stays in `CLAUDE.md`, the list points at it). The "Visibility" bullet and the review row stay in `CLAUDE.md` (subagents list their skills and use the review skills; Task 2 review) |
 | `CLAUDE.md` | intro; rules 1–13 (the read line and rule 12 point at the core and its index); one line pointing the main session at `docs/process.md`; "Where work runs"; "Test runner"; the disagree line; the skills rule with the implementer rows of the table (TDD, debugging, verification, `unity-cli`, `unity-pipeline`, `ui`/`ui-ugui`, maps/sprites, packages), "Not for Pit" and the line that subagents list the skills they used; `unity docs`; the "Unity editor" block word for word; code quality; language |
 
-Each topic file starts with `# <Topic>` and one line: "Part of Pit's coding rules: read [the core](../dots-guidelines.md) first; a rule lives in one file only." Moved paragraphs keep their order.
+Each topic file starts with `# <Topic>` and one line: "Part of Pit's coding rules: read the core (`../dots-guidelines.md`) first; a rule lives in one file only." Moved paragraphs keep their order.
 
 **The core's "How to read" index** (always: `CLAUDE.md` and the core; rows add up: every row the work matches, and the first row too whenever the work adds or changes a system; rows extended after the Task 1 review):
 
