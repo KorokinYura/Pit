@@ -26,7 +26,8 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [interface-village-windows.md](interface-village-windows.md) | The stash, shop, quests, forge and tavern windows (the character editor: Hire and Appearance) |
 | [interface-settings-and-debug.md](interface-settings-and-debug.md) | The settings window (top bar gear or `Esc`), the statistics in the corner, the save message, the path line (Off, Selected or All), the debug panel |
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
-| [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the start of a new game and the tutorial chain |
+| [demo.md](demo.md) | Planned: the demo for Yura's friends: what is in it, the story, the eight locations, the bosses, the siege with allied soldiers, the sound |
+| [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the main menu with save slots, the start of a new game, the training |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
 ## 1. Concept
@@ -37,7 +38,7 @@ The game is effectively endless, measured and unhurried. The core feeling is ste
 
 Core loop: take a quest in the hub → send a group to a location → the group fights (manually or on autobattle) → loot and experience → back in the hub: turn in quests, put the loot into the shared stash, buy, enhance and craft gear → send groups to harder locations.
 
-Pit is Yura's personal game, made for Yura alone; there is no deadline or market. The design grows gradually: rules are expected to change after they are built and played. **[Yura, 2026-12-03]**
+Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for friends; there is no deadline or market. The design grows gradually: rules are expected to change after they are built and played. **[Yura, 2026-12-03]**
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -50,7 +51,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 **Non-goals**
 - An open world. **[Yura]**
 - Progress while the game is closed (offline progress): when the game is closed, nothing happens. **[Yura]**
-- Multiplayer, a story campaign.
+- Multiplayer, a story campaign. A light story ties the demo's quests together ([demo.md](demo.md)). **[Yura]**
 
 **Anti-goals (a failure even if everything "works")**
 - A fast, fussy pace.
@@ -89,6 +90,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 ## 5. Saving
 
 - The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit. **[Yura]**
+- **Planned, with the demo's main menu: several save slots**, each a save file of its own with its backup, all sharing the settings. **[Yura]** The save of a game from before the slots becomes the first one. ([The main menu](new-game-and-tutorial.md#the-main-menu))
 - Skill cooldowns are saved too: a skill cooling down at the save waits out the rest after a load. **[Yura, 2026-12-06]** A swing in progress is not: its cooldown stays spent and its hit is lost (see combat, hit timing). **[builder]** A saved cooldown longer than its skill can have (a basic attack's, the class's or a bow's, at the slowest attack speed, `MinSpeedPercent`; any other skill's longest `CooldownTicks` on the levels up to the one the character knows, since a cooldown may have started before a raise) is cut to that length on load, with a warning, like the other repairs. **[builder]**
 - A character's skill levels are saved (only those above level 1, a starting skill's too), and a save from before skill levels loads every known skill at level 1, silently. **[builder, Yura agreed 2026-12-20]** On load, a saved level above the skill's maximum (content that lost levels) is cut to that maximum, a level below 1 loads as 1, a repeated level keeps the first one, and a level of a skill the character doesn't know is dropped, each with a warning (a learned skill gone from content is warned about once, with its level). **[builder, Plan 06 M3]** A learned skill that content has since made a basic attack (a class's, an enemy's or a bow's) is forgotten too, with one warning. **[builder, Plan 06 M5]**
 - A character's mana threshold is saved, as its heal threshold is, and a save from before mana loads the default one, silently; a saved one outside 0…100 is cut to it, with a warning. **[builder, Plan 06 M4]**
@@ -112,7 +114,7 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 - The stash window's own sort order: the orders it offers and the first one are built as a **[builder]** default, not confirmed by Yura. The order is only the window's, the stash's slots don't move. (See interface-village-windows, The stash window.)
 - The windows' 60 fps run on a quieter PC and whether the reopening frames call for a canvas per window (the windows' p99 ceilings were set with Yura's OK on 2026-12-19, `docs/architecture/measurements.md`). (See interface and graphics.)
 - A click on a village walker is lost where a prop's sprite rectangle (not its drawn pixels) is in front of it. (See world and locations.)
-- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal and iron ore (so the long sword and what needs them can be crafted). (See items.) They go into Plan 08 (`docs/plans/roadmap.md`). **[builder]** So does a use for `treated_leather`: it can be crafted, but nothing takes it.
+- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal and iron ore (so the long sword and what needs them can be crafted). (See items.) They come with the demo (`docs/plans/roadmap.md`). So does a use for `treated_leather`: it can be crafted, but nothing takes it.
 - The charge's raises change only its `Range`: is that enough for a level? (See [skills.md](skills.md), Charge.)
 - The force wave's `ManaCost` stays on every level while its `CooldownTicks` falls: should the cost change too? (See [skills.md](skills.md), Force wave.)
 - A stunned character can still change its gear and hand items over, learn, raise and enhance: should a stun stop these? (See [combat.md](combat.md), Stun.)

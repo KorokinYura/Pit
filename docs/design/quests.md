@@ -19,10 +19,10 @@
 
 ## Planned: the main chain and side quests **[Yura, 2026-12-20]**
 
-- The game is not about a story, but it should not scare the player with a heap of content at once: a **main chain** of quests leads through the game and opens it step by step. **[Yura]**
-- **Level gates:** finishing a main quest gives a valuable reward, and the next main quest can be taken only once a set level is reached. **[Yura]** The levels are not tuned now: they are balanced much later, once much of the game is built and it is clear how long its parts should take. **[Yura, 2026-12-20]** Whose level counts (any hired character, as the reach objective counts) is asked when Plan 09 is written.
-- New locations open, for now, only as rewards of main chain quests (see world, opening locations). **[Yura]**
-- Besides the main chain each location has **side quests**, one-time and repeatable. **[Yura]** How they are taken (the board, as now, or in the location) and which tutorial quests belong to the main chain are asked when Plan 09 is written.
+- The game is about growing a squad, the story only ties it together ([demo](demo.md)), but it should not scare the player with a heap of content at once: a **main chain** of quests leads through the game and opens it step by step. **[Yura]**
+- **Level gates:** finishing a main quest gives a valuable reward, and the next main quest can be taken only once a set level is reached. **[Yura]** The levels are not tuned now: they are balanced much later, once much of the game is built and it is clear how long its parts should take. **[Yura, 2026-12-20]** Whose level counts (any hired character, as the reach objective counts) is asked when the demo's main chain is planned.
+- In the demo the chain follows the preparations for the siege ([demo](demo.md#the-story-yura)) and opens the locations (see world, opening locations). **[Yura]**
+- Besides the main chain each location has **side quests**, one-time and repeatable. **[Yura]** How they are taken (the board, as now, or in the location) is asked when the demo's main chain is planned.
 - The tutorial (see [new-game-and-tutorial.md](new-game-and-tutorial.md)) gives the first main quest. **[Yura]**
 
 ## Planned: quest givers and new rewards **[Yura, 2026-12-07]**
@@ -31,6 +31,6 @@
 - An NPC may have **dialog**: a few lines of text before its quests, used by the tutorial. **[Yura]** **[builder]** Dialog is plain text in content, without branching.
 - New rewards: **opening a location** and **boss keys** (an item reward, see world). **[Yura]**
 - **Planned [Yura, 2026-12-08]:** **reputation** with the settlement whose NPC gave the quest, a reward of settlement quests (contracts; see world, settlements and reputation). **[builder]** The amount is a field of the quest's reward; a quest from the hub's board gives none.
-- The tutorial is a quest chain (see [new-game-and-tutorial.md](new-game-and-tutorial.md)), including a new **craft** objective (craft an item); killing the tutorial boss is an ordinary kill objective. **[builder]**
+- The tutorial is a quest chain (see [new-game-and-tutorial.md](new-game-and-tutorial.md)), which also names the new objectives and rewards it needs.
 
 Content: `Assets/_Pit/Content/Quests/`.
