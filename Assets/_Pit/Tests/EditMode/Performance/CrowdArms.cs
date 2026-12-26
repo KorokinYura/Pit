@@ -33,6 +33,13 @@ namespace Pit.Tests.Performance
         public bool LoopsRaising = true;
         /// <summary>Whether a taunt among <see cref="Looped"/> is used: false for the same crowd that has it on the bar and never taunts.</summary>
         public bool LoopsTaunt = true;
+        /// <summary>
+        /// Every tank is under manual control without an order and with its auto-attack on, which looks as far as autobattle does
+        /// (<see cref="CrowdRun.AssertManual"/>).
+        /// </summary>
+        public bool IsManual;
+        /// <summary>With <see cref="IsManual"/>: every tank holds its place, so it walks to nobody.</summary>
+        public bool IsHoldingPlace;
         /// <summary>0: the crowd content's.</summary>
         public int RatMaxHp;
 
