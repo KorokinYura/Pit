@@ -25,7 +25,7 @@
 - `CLAUDE.md`, `docs/process.md` and `docs/architecture/art-pipeline.md` hold.
 - Content keys, item names and sheet names of shipped items never change.
 - Every frame of a layer has the same pose as the body's frame of that name; a layer never decides a pose.
-- Sheets are stored at one pixel for each art pixel, 64 pixels per unit. Today's are the same art written twice as big, so nothing is lost and a frame takes a quarter of the memory.
+- Sheets are stored at one pixel for each art pixel, 64 pixels per unit. Today's are the same art written twice as big, so nothing is lost and a frame takes a quarter of the memory. Character graphics' sentence about twice the map tiles' detail is Yura's (2026-12-08): M2 changes it only after his yes.
 - Frames are trimmed and frames that repeat are stored once; the manifest holds each frame's rectangle and pivot.
 - The speed ceilings stay (`docs/process.md`, "Test runs"), measured with 50 geared characters on the screen.
 
@@ -49,13 +49,13 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 **Produces:** `solid.render(parts, paint=None) -> Picture` with `color`, `depth` and `owner` for each pixel; `motions.SETS`: `one_handed`, `dual`, `two_handed`, `spear`, `spear_shield`, `bow`, `staff`; `motions.CLIPS[set] -> {clip: frame count}`; `motions.HIT_FRAMES[set][clip] -> list[int]`; `motions.pose(set, clip, i) -> Pose`.
 
-- [ ] Tests: every set has `idle` (4), `ready` (4), `walk` (6), `attack` and `die` (4); `dual`'s `attack` has two hit frames, all other clips of a blow one; a hit frame lies inside its clip; two calls of `render` give the same bytes; no pose's hand is farther from its shoulder than the arm is long.
+- [ ] Tests: every set has `idle` (4), `ready` (4), `walk` (6), `attack` and `die` (4); every set but `bow` has `cast`, `bow` has `power_shot`, and every set that can hold a sword or an axe has the warrior's skill motions: `sweep` (Cleave), `spin` (Blade storm), `heavy` (Whirlwind) and `double` (Double strike); `spear_shield` has `bash`. `dual`'s `attack` and every `double` have two hit frames, all other clips of a blow, shot or spell one; a hit frame lies inside its clip; two calls of `render` give the same bytes; no pose's hand is farther from its shoulder than the arm is long.
 - [ ] Port the sample's `vol4.py`, `fighters.py` and `moves.py` into the files above, without the first samples' leftovers. Add `die`.
 - [ ] The tests pass; a picture of every set beside the sample shows no difference but the arms the last test corrected.
 
 ### Task 2: bodies, hair, beards
 
-**Reviewers:** architecture.
+**Reviewers:** architecture. **Read:** design weapon-motions.md, character-graphics.md; architecture art-pipeline.md.
 
 **Consumes:** Task 1. **Produces:** `people_art.layer(sheet, set, clip, i) -> Image` for `body_male`, `body_female`, the ten hairstyles and the three beards that ship; the four skin tones stay a tint of the body.
 
@@ -64,7 +64,7 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 ### Task 3: the gear of every shipped item
 
-**Reviewers:** architecture.
+**Reviewers:** architecture. **Read:** design weapon-motions.md, character-graphics.md; architecture art-pipeline.md.
 
 **Produces:** layers for every key of today's `units_art.ITEMS`; a held item only in the sets that can hold it (`weapons.SETS_OF[item]`).
 
@@ -73,7 +73,7 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 ### Task 4: the sheets
 
-**Reviewers:** architecture, performance.
+**Reviewers:** architecture, performance. **Read:** design weapon-motions.md, character-graphics.md; architecture art-pipeline.md.
 
 **Produces:** `Assets/_Pit/Art/People/<sheet>.png` and `people.manifest.json` (`pixelsPerUnit` 64; `sets`, `clips`, `hitFrames`, `frameRates`, `layerOrder`; for each sheet its frames with `rect` and `pivot`), a line in `build.py`'s `SETS`. Today's `Art/Units/` stays until M2 has replaced it.
 
@@ -83,7 +83,7 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 ## M2 — in the game (outline)
 
-1. The sheets imported; a look holds its clips by set; the held weapons choose the set (`UnitLayers`, `WornGear`, `UnitAnimator`). What reads a sprite's pixel size is checked at 64 pixels per unit: the outline, wading, the atlas.
+1. The sheets imported; a look holds its clips by set; the held weapons choose the set (`UnitLayers`, `WornGear`, `UnitAnimator`). What reads a sprite's pixel size is checked at 64 pixels per unit (the outline, wading, the atlas), and what reads the first idle frame's bounds keeps today's box, since frames are trimmed (the click, the health bar).
 2. The fight stance.
 3. A motion for each skill: more values of `SwingMotion`, the clips of the shipped skills.
 4. Dual wield: `DualWieldWeaponPercent`, the two blows and their halves (weapon-motions.md, Dual wield).
