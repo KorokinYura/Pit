@@ -8,6 +8,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Map;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
@@ -25,6 +26,7 @@ using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -136,6 +138,8 @@ namespace Pit.Tests.PlayMode
             var entityManager = _game.World.EntityManager;
             var hero = container.Resolve<Selection>().Selected;
             var sender = container.Resolve<ISimCommandSender>();
+            var camera = container.Resolve<CameraRig>();
+            var screen = new MapScreen(container.Resolve<PresentationScene>(), container.Resolve<PresentationConfig>(), container.Resolve<IsoProjection>(), camera);
             // Owned by the world and disposed with it.
             var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ManualMoveRequest>());
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -161,6 +165,9 @@ namespace Pit.Tests.PlayMode
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero));
                 }
 
+                // The camera may be by the map's edge, with nothing behind the panel.
+                screen.LookAt((float2)container.Resolve<WatchedLocation>().Size / 2f);
+                yield return screen.Settle(() => null);
                 // The button that orders; on the member it would open the inventory. Without the panel it would be a move order.
                 Assert.That(container.Resolve<WorldPointer>().Pick(edge).Kind, Is.EqualTo(PointerHitKind.Ground), "precondition: ground behind the panel");
                 yield return Press(mouse, edge, MouseButton.Right);
@@ -168,6 +175,7 @@ namespace Pit.Tests.PlayMode
             }
             finally
             {
+                camera.Follow();
                 InputSystem.RemoveDevice(mouse);
                 entityManager.DestroyEntity(moves);
                 sender.SetControlMode(hero, ControlMode.Auto);
