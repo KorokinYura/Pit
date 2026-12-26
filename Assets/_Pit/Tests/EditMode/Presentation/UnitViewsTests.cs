@@ -723,7 +723,7 @@ namespace Pit.Tests.Presentation
 
                 Assert.That(views.TryGetView(_hero, out var view), Is.True);
                 Assert.That(_sim.EntityManager.HasComponent<Appearance>(_hero), Is.True, "precondition: the hero has an appearance");
-                Assert.That(view.Look, Is.SameAs(warrior.Look));
+                Assert.That(view!.Look, Is.SameAs(warrior.Look));
                 Assert.That(view.Body.color, Is.EqualTo(warrior.Look.Tint), "no skin tone");
                 Assert.That(view.Renderers[(int)UnitLayer.Hair].enabled, Is.False);
                 Assert.That(view.Renderers[(int)UnitLayer.Beard].enabled, Is.False);
@@ -934,7 +934,7 @@ namespace Pit.Tests.Presentation
                 views.Sync(_now + TickSeconds);
 
                 Assert.That(views.TryGetView(_hero, out var view), Is.True);
-                Assert.That(view.Look, Is.SameAs(_rig.Config.FallbackLook));
+                Assert.That(view!.Look, Is.SameAs(_rig.Config.FallbackLook));
                 Assert.That(_rig.Config.FallbackLook.Idle.Frames, Has.Member(view.Body.sprite));
             }
             finally
@@ -999,7 +999,7 @@ namespace Pit.Tests.Presentation
                 _frame.Observe(_now);
                 views.Sync(_now + TickSeconds * 0.5f);
                 Assert.That(views.TryGetView(_hero, out var view), Is.True);
-                Assert.That(idle.Frames, Has.Member(view.Body.sprite));
+                Assert.That(idle.Frames, Has.Member(view!.Body.sprite));
                 Assert.That(view.Body.color, Is.EqualTo(Color.cyan));
 
                 _sim.Teleport(_hero, new float2(4.5f, 4.25f));

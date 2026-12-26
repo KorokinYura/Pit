@@ -246,7 +246,7 @@ namespace Pit.Tests.UI
                     string where = $"{prefab.name}/{slot.name}";
                     Assert.That(slot.Level != null && slot.Level != slot.Count, Is.True, where);
                     Assert.That(slot.LevelPixels != null && slot.LevelPixels.gameObject == slot.Level!.gameObject, Is.True, where);
-                    Assert.That(slot.Level.transform.parent, Is.SameAs(slot.Count.transform.parent), where);
+                    Assert.That(slot.Level!.transform.parent, Is.SameAs(slot.Count.transform.parent), where);
                     Assert.That(slot.Level.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(3f, -22f)), where);
                     Assert.That(slot.Level.rectTransform.rect.height, Is.EqualTo(12f), where);
                 }
