@@ -60,8 +60,6 @@ namespace Pit.UI
         public Color ItemKindColor;
         [Tooltip("An item's enhancement: the +N before its name, the enhancement's part of a stat (\"(6 +3)\") (Yura, 2026-12-21: one color).")]
         public Color EnhancementColor;
-        [Tooltip("An item's stat lines and what using it gives, on its card and in its tooltip.")]
-        public Color ItemStatColor;
         [Tooltip("An item card's price line.")]
         public Color PriceColor;
         [Tooltip("An item card's hints: what a right click or a Shift+click does; muted.")]
@@ -71,8 +69,8 @@ namespace Pit.UI
         public Color SetLitColor;
         [Tooltip("An item card's set block: a set piece not worn, a step not reached; dimmer than the text.")]
         public Color SetDimColor;
-        [Tooltip("A skill's tooltip by the kind of its lines (Yura, 2026-12-25); its description is in DescriptionColor, what it needs in TextColor.")]
-        public SkillLineColors SkillLineColors;
+        [Tooltip("What a skill or an item gives, by the kind of its lines (Yura, 2026-12-25 and 26); a description is in DescriptionColor, what a skill needs in TextColor.")]
+        public LineColors LineColors;
 
         [Tooltip("Behind the selected part of a text field's text; translucent.")]
         public Color SelectionColor;

@@ -366,7 +366,7 @@ namespace Pit.Tests.UI
             stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
             stage.SetSlot(stage.Hero, 1, skillKey: "whirlwind");
             string warning = default(ColorTag).Of(stage.Ui.Config.WarningColor);
-            string mana = default(ColorTag).Of(stage.Ui.Config.SkillLineColors.Mana);
+            string mana = default(ColorTag).Of(stage.Ui.Config.LineColors.Mana);
             stage.Sim.SetMana(stage.Hero, 12);
             stage.Refresh();
             stage.Hover(stage.View.Slots[0]);

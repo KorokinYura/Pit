@@ -74,7 +74,7 @@ namespace Pit.UI.Common
         {
             _config = config;
             _assets = assets;
-            Markup = new SkillMarkup(config);
+            Markup = new LineMarkup(config);
             // Owned by the world and disposed with it.
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
@@ -122,8 +122,8 @@ namespace Pit.UI.Common
             Build(ref content.Blob.Value);
         }
 
-        /// <summary>The colors of a skill's lines.</summary>
-        public SkillMarkup Markup { get; }
+        /// <summary>The colors of a skill's and an item's lines.</summary>
+        public LineMarkup Markup { get; }
 
         /// <summary>How a regeneration's number ends, by the regeneration step's length: " / 5 s".</summary>
         public string PerInterval { get; private set; } = "";
@@ -154,10 +154,10 @@ namespace Pit.UI.Common
         /// <summary>"Level 2", in <see cref="Markup"/>'s color, the level cut into 1…the maximum; empty for a skill of one level and an unknown one.</summary>
         public string SkillLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Titles[texts.IndexOf(level)] : string.Empty;
 
-        /// <summary>What using an item gives; empty for an item without a use skill.</summary>
+        /// <summary>What using an item gives, each line in its kind's color (<see cref="Markup"/>); empty for an item without a use skill.</summary>
         public string Use(ContentId item) => Find(_uses, item);
 
-        /// <summary>The basic attack an item gives whoever holds it, on one line (a bow's shot); empty for an item without one.</summary>
+        /// <summary>The basic attack an item gives whoever holds it (a bow's shot), in a skill's lines, before the holder's attack speed and shot range; empty for an item without one.</summary>
         public string BasicAttack(ContentId item) => Find(_basicAttacks, item);
 
         /// <summary>
@@ -322,7 +322,7 @@ namespace Pit.UI.Common
                 int basicAttack = item.BasicAttackSkillId.IsNone ? -1 : blob.FindSkill(item.BasicAttackSkillId);
                 if (basicAttack >= 0)
                 {
-                    _basicAttacks[item.Id] = ShotOf(ref blob.Skills[basicAttack]);
+                    _basicAttacks[item.Id] = TextOf(ref blob, ref blob.Skills[basicAttack], 1, isUse: false);
                 }
             }
 
@@ -332,27 +332,6 @@ namespace Pit.UI.Common
                 _setSteps[set.Id] = StepsOf(ref set);
                 _setPieces[set.Id] = set.ItemIds.ToArray();
             }
-        }
-
-        /// <summary>
-        /// "Shoots an arrow: 250% of physical attack, range 6, every 3 s": a bow's shot in its own words and by the skill's own
-        /// numbers, before the holder's attack speed and shot range; the bake gives only bows one, and only a physical shot.
-        /// </summary>
-        private string ShotOf(ref SkillBlob shot)
-        {
-            ref var level = ref shot.AtLevel(1);
-            var number = default(NumberText);
-            _text.Clear();
-            string words = _assets.ShotText(shot.Id);
-            if (words.Length > 0)
-            {
-                default(RawText).AppendName(_text, words).Append(": ");
-            }
-
-            number.AppendWhole(_text, level.DamagePercent).Append("% of physical attack, range ");
-            number.AppendTenths(_text, (long)math.round(level.Range * 10f)).Append(", every ");
-            AppendSeconds(_text, level.CooldownTicks);
-            return _text.ToString();
         }
 
         /// <summary>"2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10", each modifier in &lt;nobr&gt;.</summary>
@@ -437,7 +416,7 @@ namespace Pit.UI.Common
             return texts;
         }
 
-        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead, and no colors (its item's text has its own).</param>
+        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead.</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
@@ -462,7 +441,7 @@ namespace Pit.UI.Common
                 AppendUpgrade(ref skill, ref blob.Skills[blob.FindSkill(skill.UpgradedSkillId)]);
             }
 
-            Paint(start, Markup.Gain, isUse);
+            Paint(start, Markup.Gain);
             return _text.ToString();
         }
 
@@ -472,7 +451,7 @@ namespace Pit.UI.Common
         /// is aimed by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
         /// modifiers. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
-        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead, and no colors.</param>
+        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead.</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
@@ -528,14 +507,14 @@ namespace Pit.UI.Common
 
             int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
             bool isEffectSaid = effect >= 0 && TryAppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent);
-            Paint(start, Markup.Gain, isUse);
+            Paint(start, Markup.Gain);
             start = _text.Length;
             if (isEffectSaid && blob.Effects[effect].DurationTicks > 0)
             {
                 AppendSeconds(NewLine().Append("Duration "), blob.Effects[effect].DurationTicks);
             }
 
-            Paint(start, Markup.Duration, isUse);
+            Paint(start, Markup.Duration);
             start = _text.Length;
             // The user of what raises the dead goes to the body, so a consumable names that range too.
             if (!isUse || skill.Target == SkillTarget.FallenAlly)
@@ -552,7 +531,7 @@ namespace Pit.UI.Common
                 NewLine().Append("Stays on until switched off");
             }
 
-            Paint(start, Markup.Use, isUse);
+            Paint(start, Markup.Use);
             start = _text.Length;
             if (level.ManaDrain > 0)
             {
@@ -564,29 +543,28 @@ namespace Pit.UI.Common
                 default(NumberText).AppendWhole(NewLine().Append("Costs "), level.ManaCost).Append(" mana");
             }
 
-            Paint(start, lacksMana ? Markup.Warning : Markup.Mana, isUse);
+            Paint(start, lacksMana ? Markup.Warning : Markup.Mana);
             start = _text.Length;
             if (level.CooldownTicks > 0)
             {
                 AppendSeconds(NewLine().Append("Cooldown "), level.CooldownTicks);
             }
 
-            Paint(start, Markup.Cooldown, isUse);
+            Paint(start, Markup.Cooldown);
             start = _text.Length;
             for (int i = 0; i < level.PassiveModifiers.Length; i++)
             {
                 AppendModifier(level.PassiveModifiers[i], "\n");
             }
 
-            Paint(start, Markup.Gain, isUse);
+            Paint(start, Markup.Gain);
         }
 
         /// <summary>Colors the lines written from a place on, each inside its own tag.</summary>
         /// <param name="start">The text's length before them.</param>
-        /// <param name="isUse">A consumable's use, which stays plain.</param>
-        private void Paint(int start, string color, bool isUse)
+        private void Paint(int start, string color)
         {
-            if (isUse || _text.Length == start)
+            if (_text.Length == start)
             {
                 return;
             }

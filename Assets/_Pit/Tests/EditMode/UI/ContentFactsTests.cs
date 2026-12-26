@@ -337,11 +337,11 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", Aimed, "Cooldown 60 s");
         }
 
-        /// <summary>A bow's shot on one line, its numbers from the skill, rounded as everywhere; nothing for another item.</summary>
+        /// <summary>A bow's shot in a skill's lines (Yura, 2026-12-26), its numbers from the skill; nothing for another item.</summary>
         [Test]
         public void BasicAttack_Bow_PercentRangeCooldown()
         {
-            Assert.That(_facts.BasicAttack(Id(BowContent.ShortBow)), Is.EqualTo("Shoots an arrow: 180% of physical attack, range 5.5, every 2.5 s"));
+            AssertLines(_facts.BasicAttack(Id(BowContent.ShortBow)), "Shoots an arrow", "Damage 180% of physical attack", "Range 5.5", "Cooldown 2.5 s");
             Assert.That(_facts.BasicAttack(Id("iron_sword")), Is.Empty);
             Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
         }
@@ -503,7 +503,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_LineColors_ByKind()
         {
-            var colors = _config.SkillLineColors;
+            var colors = _config.LineColors;
             string level = default(ColorTag).Of(colors.Level);
             string gain = default(ColorTag).Of(colors.Gain);
             string duration = default(ColorTag).Of(colors.Duration);
@@ -529,19 +529,17 @@ namespace Pit.Tests.UI
             Assert.That(_facts.Skill(Id("toughness")), Is.EqualTo($"{gain}Max health +10%</color>"), "a passive's bonus");
             Assert.That(_facts.Skill(Id("pack_mule")), Is.EqualTo($"{gain}Inventory +10 slots</color>"));
 
-            // An item's text and an effect's have colors of their own.
-            Assert.That(_facts.Use(Id("heal_potion")), Is.Not.Empty.And.Not.Contain("<color"));
-            Assert.That(_facts.Use(Id("rage_potion")), Does.Contain("Duration 20 s").And.Not.Contain("<color"));
-            Assert.That(_facts.Use(Id(ReviveContent.Scroll)), Is.Not.Empty.And.Not.Contain("<color"));
+            // An item's lines are a skill's (Yura, 2026-12-26); an effect's own text is plain.
+            Assert.That(_facts.Use(Id("rage_potion")).Split('\n'), Is.EqualTo(new[] { $"{gain}Physical attack +30%</color>", $"{duration}Duration 20 s</color>", $"{cooldown}Cooldown 3 s</color>" }));
             Assert.That(_facts.Effect(Id("poison")), Is.Not.Empty.And.Not.Contain("<color"));
         }
 
         /// <summary>The shipped colors of a skill's lines are opaque and far enough apart (RGB distance) to tell, as the item card's are.</summary>
         [Test]
-        public void UiConfig_SkillLineColors_OpaqueAndApart()
+        public void UiConfig_LineColors_OpaqueAndApart()
         {
             const float Apart = 0.15f;
-            var lines = _config.SkillLineColors;
+            var lines = _config.LineColors;
             var colors = new[] { lines.Level, lines.Gain, lines.Duration, lines.Use, lines.Mana, lines.Cooldown, _config.DescriptionColor, _config.TextColor, _config.WarningColor };
 
             Assert.That(colors.Select(color => color.a), Has.All.EqualTo(1f));
@@ -1108,7 +1106,7 @@ namespace Pit.Tests.UI
 
         private string WordsOf(string line)
         {
-            var colors = _config.SkillLineColors;
+            var colors = _config.LineColors;
             foreach (var color in new[] { colors.Level, colors.Gain, colors.Duration, colors.Use, colors.Mana, colors.Cooldown })
             {
                 string tag = default(ColorTag).Of(color);

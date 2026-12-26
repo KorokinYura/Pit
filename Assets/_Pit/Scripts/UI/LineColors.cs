@@ -3,13 +3,16 @@ using UnityEngine;
 
 namespace Pit.UI
 {
-    /// <summary>The colors of a skill's tooltip lines by what a line says, so the eye finds one among them.</summary>
+    /// <summary>
+    /// The colors of the lines a skill or an item gives by what a line says, the same in both (Yura, 2026-12-26), so the eye
+    /// finds one among them.
+    /// </summary>
     [Serializable]
-    public struct SkillLineColors
+    public struct LineColors
     {
         [Tooltip("\"Level 2\".")]
         public Color Level;
-        [Tooltip("What it does: whom it hits, damage, healing, effects, a passive's bonuses.")]
+        [Tooltip("What it does: whom it hits, damage, healing, effects, a passive's bonuses, an item's stats.")]
         public Color Gain;
         [Tooltip("How long its effect lasts.")]
         public Color Duration;

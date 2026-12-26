@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// The tooltip of a skill on one level, wherever it is, its lines colored by kind (<see cref="SkillMarkup"/>): the level
+    /// The tooltip of a skill on one level, wherever it is, its lines colored by kind (<see cref="LineMarkup"/>): the level
     /// ("Level 2"), the description, what the level gives (from the content; what a use costs in the warning color while the
     /// character's mana is short), when it wakes (a toggle asleep for mana, on the bar), what it needs (the lines the shown
     /// character's gear doesn't meet in the warning color; Yura, 2026-12-21) and what the caller adds. The bar and the known

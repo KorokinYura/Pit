@@ -223,7 +223,7 @@ namespace Pit.Tests.UI
             _stage = null!;
             _stage = new InventoryStage(content: content);
             string warning = default(ColorTag).Of(_stage.Panel.Ui.Config.WarningColor);
-            string mana = default(ColorTag).Of(_stage.Panel.Ui.Config.SkillLineColors.Mana);
+            string mana = default(ColorTag).Of(_stage.Panel.Ui.Config.LineColors.Mana);
             Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
             Sim.SetMana(_stage.Hero, 11);
             var view = Open();

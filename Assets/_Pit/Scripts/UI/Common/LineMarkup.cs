@@ -1,15 +1,15 @@
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// The colors of a skill's tooltip by the kind of its lines (Yura, 2026-12-25), as markup made once from the UiConfig.
-    /// Each line is written between its tag and <see cref="ColorTag.End"/>; what the skill needs keeps the text's color.
+    /// The colors of what a skill or an item gives by the kind of its lines (Yura, 2026-12-25 and 26), as markup made once from
+    /// the UiConfig. Each line is written between its tag and <see cref="ColorTag.End"/>; what a skill needs keeps the text's color.
     /// </summary>
-    public sealed class SkillMarkup
+    public sealed class LineMarkup
     {
-        public SkillMarkup(UiConfig config)
+        public LineMarkup(UiConfig config)
         {
             var tag = default(ColorTag);
-            var lines = config.SkillLineColors;
+            var lines = config.LineColors;
             Level = tag.Of(lines.Level);
             Description = tag.Of(config.DescriptionColor);
             Gain = tag.Of(lines.Gain);
