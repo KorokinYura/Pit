@@ -205,8 +205,8 @@ namespace Pit.Presentation
         [Tooltip("How fast tall grass goes down under who steps into it: higher is faster; after 1 / this many seconds about a third of the way is left. The seconds here and below are unscaled.")]
         [Min(0.1f)]
         public float GrassPressSpeed;
-        [Tooltip("How long trodden grass stays down once nobody is on it (seconds).")]
-        [Min(0f)]
+        [Tooltip("How long trodden grass stays down once nobody is on it (seconds). Whoever walks slowly leaves a new patch behind each time, so a shorter one costs more.")]
+        [Min(0.05f)]
         public float GrassHoldSeconds;
         [Tooltip("How long it then takes to rise (seconds).")]
         [Min(0.01f)]

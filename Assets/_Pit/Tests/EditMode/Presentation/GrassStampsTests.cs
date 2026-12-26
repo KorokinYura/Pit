@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation;
@@ -172,6 +173,64 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>From a rest, on along the first way, then along the second: whatever it gets farther from only rises, and no faster than trodden grass does.</summary>
+        [TestCase(1f, 0f, 1f, 0f)]
+        [TestCase(1f, 0f, -1f, 0f)]
+        [TestCase(1f, 0f, 0f, 0.5f)]
+        [TestCase(1f, 0f, 0.8f, 0.3f)]
+        [TestCase(0f, 0.4f, 0f, -0.4f)]
+        [TestCase(0f, -0.4f, 0f, 0.4f)]
+        [TestCase(0.7f, 0.35f, -0.7f, 0.35f)]
+        [TestCase(0.5f, 0f, -0.5f, 0f)]
+        public void GrassBehindAWalker_OnlyRises_AndSlowly(float firstX, float firstY, float thenX, float thenY)
+        {
+            const float speed = 2f;
+            const float most = 0.04f; // what one step uncovers, and the rounding of the packed numbers
+            float rise = Loss * Frame / _rig.Config.GrassRiseSeconds;
+            // Turns at other places since the last stamp left behind.
+            foreach (int steps in new[] { 20, 22, 24, 26 })
+            {
+                _live.Clear();
+                _trail.Clear();
+                var stamp = At(_walker, 0f);
+                // Longer up the screen than down it, as the shipped ones.
+                stamp.Behind = 0.35f;
+                Stand(1f, stamp);
+                var before = LossesAround();
+                for (int i = 0; i < 2 * steps; i++)
+                {
+                    var last = stamp;
+                    stamp.Foot += (i < steps ? new float2(firstX, firstY) : new float2(thenX, thenY)) * speed * Frame;
+                    Step(Frame, stamp);
+                    var now = LossesAround();
+                    var changes = Enumerable.Range(0, now.Length)
+                        .Where(at => ShareOf(stamp, PlaceAround(at)) > ShareOf(last, PlaceAround(at)))
+                        .Select(at => now[at] - before[at])
+                        .ToList();
+                    Assert.That(changes.Max(), Is.LessThan(most), $"goes down behind it, step {i} of {steps} and {steps}");
+                    Assert.That(-changes.Min(), Is.LessThan(rise + most), $"springs up behind it, step {i} of {steps} and {steps}");
+                    before = now;
+                }
+            }
+        }
+
+        /// <summary>Each one costs the shader; one a frame would be too dear.</summary>
+        [Test]
+        public void Walker_LeavesAFewStamps()
+        {
+            Assert.That(MostLeftBehind(i => new float2(-2f + 2f * Frame * i, 0f)), Is.InRange(3, 10));
+        }
+
+        /// <summary>Drawn between its places of two ticks, so it turns once a tick and not in each frame.</summary>
+        [Test]
+        public void ShovedToAndFro_LeavesNoMoreStampsThanAWalker()
+        {
+            const int framesInATick = 5;
+            const float shove = 3f / 64f;
+
+            Assert.That(MostLeftBehind(i => new float2(0f, shove * math.abs(i % (2 * framesInATick) - framesInATick) / framesInATick)), Is.LessThanOrEqualTo(10));
+        }
+
         /// <summary>Somebody new on the screen steps down into the grass; one the screen comes to has stood there before.</summary>
         [Test]
         public void New_InTheWindow_GoesDownInAMoment_FromOutside_IsDownAtOnce()
@@ -332,6 +391,39 @@ namespace Pit.Tests.Presentation
             Assert.That(LossAt(new float2(1f, 1f)), Is.EqualTo(Loss).Within(0.01f));
             Assert.That(LossAt(new float2(4f, 4f)), Is.Zero, "the corner");
             Assert.That(LossAt(new float2(-4f, 4f)), Is.Zero, "another one");
+        }
+
+        /// <summary>The most stamps left behind at once in two seconds of somebody's way, given by the frame.</summary>
+        private int MostLeftBehind(Func<int, float2> way)
+        {
+            int most = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                Step(Frame, At(_walker, way(i)));
+                most = math.max(most, _trail.Length);
+            }
+
+            return most;
+        }
+
+        /// <summary>How much the blades lose at each <see cref="PlaceAround"/>.</summary>
+        private float[] LossesAround()
+        {
+            var grass = Read();
+            return Enumerable.Range(0, 41 * 31).Select(at => grass.LossAt(PlaceAround(at), Blade)).ToArray();
+        }
+
+        /// <summary>A grid around the middle, 0.1 units apart along the screen and 0.05 up it, wider than the ways walked there.</summary>
+        private float2 PlaceAround(int at)
+        {
+            return new float2((at % 41 - 20) * 0.1f, (at / 41 - 15) * 0.05f);
+        }
+
+        /// <summary>How far a place is from a stamp's foot: 1 at the patch's edge.</summary>
+        private float ShareOf(PressStamp stamp, float2 place)
+        {
+            var way = place - stamp.Foot;
+            return math.length(way / new float2(stamp.HalfWidth, way.y < 0f ? stamp.Before : stamp.Behind));
         }
 
         /// <summary>A patch 0.4 units to each side, 0.2 up and down, that takes 0.6 of the height.</summary>

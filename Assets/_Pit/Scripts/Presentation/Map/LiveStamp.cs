@@ -10,6 +10,9 @@ namespace Pit.Presentation.Map
         /// <summary>Where it last left a stamp behind, or began.</summary>
         public float2 Anchor;
 
+        /// <summary>The seconds since then.</summary>
+        public float SinceLeft;
+
         /// <summary>The last step it was there in.</summary>
         public uint Step;
     }

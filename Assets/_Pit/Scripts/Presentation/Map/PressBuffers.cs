@@ -13,8 +13,8 @@ namespace Pit.Presentation.Map
     internal sealed class PressBuffers : IDisposable
     {
         /// <summary>
-        /// The numbers a buffer holds (the shader's PRESS_NUMBERS), 256 KB: almost four times the 16,508 measured in a brawl of 50
-        /// among 250 units, 235 items and 10 bodies in the field's third meadow at the farthest zoom (2026-12-24).
+        /// The numbers a buffer holds (the shader's PRESS_NUMBERS), 256 KB: about three times the 20,700 needed in a brawl of 50
+        /// among 250 units, 235 items and 10 bodies in the field's third meadow at the farthest zoom (2026-12-26).
         /// </summary>
         public const int MostNumbers = 1 << 16;
 
