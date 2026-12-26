@@ -169,6 +169,12 @@ namespace Pit.Authoring
         [Min(0f)]
         [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
         public float RegroupStopDistance = 2f;
+        [Min(0f)]
+        [Tooltip("A character ordered to follow an ally walks to it while farther than this from it (edge distance).")]
+        public float FollowDistance = 2f;
+        [Min(0f)]
+        [Tooltip("A character walking to the ally it follows stops this far from it (edge distance). At most FollowDistance.")]
+        public float FollowStopDistance = 1f;
         [Min(1)]
         [Tooltip("A character on autobattle whose path to its target (an enemy, or a dead member's body it walks to so as to raise it) failed does not walk to that one again for this many ticks (it remembers up to DroppedTarget.Capacity such targets; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
         public int UnreachableRetryTicks = 100;
@@ -348,7 +354,7 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
-        /// RegroupStopDistance ≤ RegroupDistance, a finite AutoAttackRadius ≥ MinSearchRadius, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
+        /// RegroupStopDistance ≤ RegroupDistance, FollowStopDistance ≤ FollowDistance, a finite AutoAttackRadius ≥ MinSearchRadius, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
         /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0, StandSearchCells ≥ 1 and StandCellsPerTick ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
@@ -366,6 +372,11 @@ namespace Pit.Authoring
             if (!(RegroupStopDistance <= RegroupDistance))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs RegroupStopDistance ({RegroupStopDistance}) <= RegroupDistance ({RegroupDistance}).");
+            }
+
+            if (!(FollowStopDistance <= FollowDistance))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs FollowStopDistance ({FollowStopDistance}) <= FollowDistance ({FollowDistance}).");
             }
 
             if (UnreachableRetryTicks < 1)
@@ -424,6 +435,8 @@ namespace Pit.Authoring
                 AutoAttackRadius = AutoAttackRadius,
                 RegroupDistance = RegroupDistance,
                 RegroupStopDistance = RegroupStopDistance,
+                FollowDistance = FollowDistance,
+                FollowStopDistance = FollowStopDistance,
                 UnreachableRetryTicks = UnreachableRetryTicks,
             };
         }

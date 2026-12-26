@@ -74,6 +74,11 @@ namespace Pit.Commands
             _writer.Write(new ManualAttackRequest { Character = character, Target = target });
         }
 
+        public void OrderFollow(Entity character, Entity ally)
+        {
+            _writer.Write(new ManualFollowRequest { Character = character, Ally = ally });
+        }
+
         public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, in SkillAim aim)
         {
             _writer.Write(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = skillId, ItemId = itemId, Aim = aim });

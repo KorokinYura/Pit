@@ -113,6 +113,7 @@ namespace Pit.Tests.Presentation
 
             _orders.Order(GroundOnScreen(new float2(5.5f, 6.5f)));
             _orders.Order(BodyCenterOnScreen(rat));
+            _orders.Order(BodyCenterOnScreen(_b));
 
             Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
         }
@@ -214,12 +215,20 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void RightClickOwnCharacter_OrdersAndSelectsNothing()
+        public void RightClickSelected_OrdersNothing()
         {
             _orders.Order(BodyCenterOnScreen(_a));
-            _orders.Order(BodyCenterOnScreen(_b));
 
             Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void RightClickAlly_FollowsWithSelection()
+        {
+            _orders.Order(BodyCenterOnScreen(_b));
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Follow, _a, _b) }));
             Assert.That(_selection.Selected, Is.EqualTo(_a));
         }
 

@@ -3,7 +3,7 @@ using Unity.Entities;
 namespace Pit.Sim.Combat
 {
     /// <summary>
-    /// Breaks off what a unit is doing, a swing or a charge, whose cooldown and mana stay spent: a move order does
+    /// Breaks off what a unit is doing, a swing or a charge, whose cooldown and mana stay spent: a move or follow order does
     /// (ManualCommandSystem), a stun (ApplyEffectSystem) and a push (ApplyPushSystem). Made in OnUpdate from up-to-date lookups.
     /// </summary>
     public struct ActionBreaker

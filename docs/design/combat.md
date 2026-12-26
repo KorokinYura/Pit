@@ -82,7 +82,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - The time to impact is content (`ImpactTicks`; 0 lands in the tick of the start). The cooldown starts and the mana is spent when the swing starts, and both stay spent when it is lost.
 - **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted. A shot's clear line is not asked for again. A resurrection's target is a dead member, still in the same death.
 - **A target the player named by hand** for a skill on one enemy or ally isn't lost by walking away: once the swing has begun, every hit lands on it however far it went, unless it died or left. **[Yura]** The range counts only at the start. **[Yura]** Basic attacks and autobattle's uses do ask for it again.
-- **What breaks a swing:** a stun **[Yura]**, a push **[Yura]** and a move order. Being hit doesn't, nor does switching the control mode or a move order that is refused. An attack order given meanwhile waits for the swing's end.
+- **What breaks a swing:** a stun **[Yura]**, a push **[Yura]** and a move or follow order. Being hit doesn't, nor does switching the control mode or a refused order. An attack order given meanwhile waits for the swing's end.
 - A unit in a swing stands still and starts nothing else, a potion included, until the last hit.
 - A charge spends its cooldown and mana as it sets out; its swing starts on arrival, and it starts nothing on the way.
 - The user's stats at the impact count, not at the start (for a shot see Bows, What counts when).
@@ -126,7 +126,7 @@ Planned: burning (Plan 07) **[Yura]**; a weapon's on-hit effect with a chance (a
 - The swing or cast in progress is lost, with its mana and cooldown. **[Yura]**
 - **It lands for sure**: no chance, and debuff resist does nothing to it. **[Yura]**
 - A new stun starts the time anew, it doesn't add up **[Yura]**, and never shortens a longer one; levels don't count. There is no immunity after a stun: the resistance is the answer to chains. **[Yura]**
-- **Orders:** the last move or attack order given meanwhile is carried out after the stun; a skill or potion by hand is refused ("Stunned.") and not remembered. **[Yura]** So is one that was waiting when the stun landed, and an aiming in progress.
+- **Orders:** the last order given meanwhile is carried out after the stun; a skill or potion by hand is refused ("Stunned.") and not remembered. **[Yura]** So is one that was waiting when the stun landed, and an aiming in progress.
 - **Stances** go on working and draining mana and can't be switched on or off. **[Yura]** So a working one can't be taken off the bar, only moved.
 - A stunned character can still change gear, hand items over, learn, raise and enhance (an open question, [README.md](README.md), section 6).
 - Who stuns: the warrior's charge and the rat king's `tail_strike` (one target, a weaker blow, a long cooldown); common enemies don't. **[Yura]**
@@ -226,7 +226,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - In defend a member skips enemies farther than its search distance + `RegroupDistance` from the leader. Idle, one farther than `RegroupDistance` walks back until it is within `RegroupStopDistance`; the leader stands.
 - **Focus:** all attack one target. **[Yura]** It is the leader's: the target of its order or its auto-attack, or its pick by the defend rule. A member that can't reach it within its search distance and the leash, or has dropped it, picks as in defend. Idle as in defend.
 - **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member picked this tick (the leader first), or the nearest one when all are taken. There is no leash, and idle it stands where it is.
-- In spread an attack order of a manual member reserves its enemy as a pick does. **[Yura]** A move order or an auto-attack doesn't.
+- In spread an attack order of a manual member reserves its enemy as a pick does. **[Yura]** No other order does, nor an auto-attack.
 
 ## Planned: damage types and monster tiers
 

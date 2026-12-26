@@ -108,6 +108,13 @@ namespace Pit.Sim.Roster
         public Entity Target;
     }
 
+    /// <summary>Applies only to a manually controlled character of the observed group, after another living member of it in its location.</summary>
+    public struct ManualFollowRequest : IComponentData
+    {
+        public Entity Character;
+        public Entity Ally;
+    }
+
     /// <summary>
     /// Uses a skill-bar slot once by hand; applies only to a manually controlled character of the observed group, alive in
     /// a location. Names the skill or the item the player saw in the slot: a slot that holds something else by now is

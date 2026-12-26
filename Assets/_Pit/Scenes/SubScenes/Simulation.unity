@@ -213,6 +213,8 @@ MonoBehaviour:
   AutoAttackRadius: 5
   RegroupDistance: 4
   RegroupStopDistance: 2
+  FollowDistance: 2
+  FollowStopDistance: 1
   UnreachableRetryTicks: 100
   StartingGold: 0
   HireCost: 1000

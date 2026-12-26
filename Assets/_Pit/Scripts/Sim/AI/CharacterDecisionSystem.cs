@@ -142,7 +142,8 @@ namespace Pit.Sim.AI
             var line = new ShotLine(collisionWorld);
             var sensor = new UnitSensor(collisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms);
             var living = new LivingUnits(teams, dead, state.EntityManager);
-            var fallenReach = new FallenReach(SystemAPI.GetComponentLookup<Fallen>(true), SystemAPI.GetComponentLookup<FallenBody>(true), transforms, state.EntityManager);
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
+            var fallenReach = new FallenReach(fallen, SystemAPI.GetComponentLookup<FallenBody>(true), transforms, state.EntityManager);
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
@@ -164,6 +165,7 @@ namespace Pit.Sim.AI
                 Radii = radii,
                 Dead = dead,
                 FallenReach = fallenReach,
+                Fallen = fallen,
                 Teams = teams,
                 Characters = SystemAPI.GetComponentLookup<Character>(true),
                 Controls = SystemAPI.GetComponentLookup<Control>(true),
@@ -351,7 +353,7 @@ namespace Pit.Sim.AI
             if (target == Entity.Null)
             {
                 context.Stands.Forget(character);
-                KeepToLeader(character, leader, ref context);
+                context.KeepTo(character, leader, context.Rules.RegroupDistance, context.Rules.RegroupStopDistance);
                 return;
             }
 
@@ -363,7 +365,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A character under manual control with neither an order nor a hand use: while its AutoAttack is on it goes for the enemy it
+        /// A character under manual control with neither an order to walk or attack nor a hand use: while its AutoAttack is on it goes for the enemy it
         /// attacked last or the nearest one (AutobattleTargets.FindNearestTarget), else the one it remembers, with its basic attack
         /// as an attack order does; with nobody, or off, it stands where it is. While it holds its place (ManualOrder.IsHoldingPlace) it
         /// attacks only whom it covers from there and remembers nobody. In spread it claims nobody.
@@ -387,7 +389,7 @@ namespace Pit.Sim.AI
                 }
             }
 
-            HoldAutoTarget(character, target, ref context);
+            context.HoldAutoTarget(character, target);
             if (target == Entity.Null)
             {
                 context.Stay(character);
@@ -396,23 +398,6 @@ namespace Pit.Sim.AI
 
             bool isCovered = context.Engage(character, target, ref basicAttack, map, !context.IsWalkHeld(character));
             KeepMemory(character, target, isCovered, isRemembered, ref context);
-        }
-
-        /// <summary>The order remembers whom the character attacks by itself, and a leader's is its group's focus target.</summary>
-        private void HoldAutoTarget(Entity character, Entity target, ref DecisionContext context)
-        {
-            var order = context.ManualOrders[character];
-            if (order.AutoTarget != target)
-            {
-                order.AutoTarget = target;
-                context.ManualOrders[character] = order;
-            }
-
-            var group = context.GroupMembers[character].Group;
-            if (context.Leaders.IsLeader(character, group))
-            {
-                context.Leaders.SetLeaderTarget(group, target);
-            }
         }
 
         /// <summary>What a tick in which the character went for its target means for the memory of a chase.</summary>
@@ -474,7 +459,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The group's leader in this location when the character is not the leader itself and can walk to it
-        /// (NavGridView.AreConnected); Entity.Null otherwise, so the leader itself and a member that can't reach it act
+        /// (DecisionContext.CanWalkTo); Entity.Null otherwise, so the leader itself and a member that can't reach it act
         /// on their own.
         /// </summary>
         private Entity ReachableLeader(Entity character, Entity group, in NavGridView map, ref DecisionContext context)
@@ -485,33 +470,7 @@ namespace Pit.Sim.AI
                 return Entity.Null;
             }
 
-            var start = map.ToCell(context.Transforms[character].Position.xy);
-            return map.AreConnected(start, map.ToCell(context.Transforms[leader].Position.xy)) ? leader : Entity.Null;
-        }
-
-        /// <summary>
-        /// Idle: a member with a leader to keep to walks to it while it is farther than RegroupDistance (edge distance),
-        /// or while a walk it was already on has not yet brought it within RegroupStopDistance, and stops there;
-        /// otherwise, and always for the leader itself and in spread, it stands. "Already on a walk" reads whether the
-        /// character's MoveIntent from the last tick is still enabled: the only memory this rule has, so every other
-        /// branch of Decide that leaves the character standing must disable it.
-        /// </summary>
-        private void KeepToLeader(Entity character, Entity leader, ref DecisionContext context)
-        {
-            if (leader != Entity.Null)
-            {
-                var leaderBody = context.Body(leader);
-                float distance = context.Body(character).EdgeDistanceTo(leaderBody);
-                bool isWalking = context.MoveIntents.IsComponentEnabled(character);
-                if (!context.Rules.IsWithinRegroup(distance) || (isWalking && distance > context.Rules.RegroupStopDistance))
-                {
-                    // The stop distance is measured to the leader's center, so its radius is added to reach its edge.
-                    context.Move(character, leaderBody.Position, context.Rules.RegroupStopDistance + leaderBody.Radius);
-                    return;
-                }
-            }
-
-            context.MoveIntents.SetComponentEnabled(character, false);
+            return context.CanWalkTo(character, leader, map) ? leader : Entity.Null;
         }
 
         /// <summary>

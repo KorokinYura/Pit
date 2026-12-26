@@ -15,5 +15,7 @@ namespace Pit.Tests.Support
         RejoinGroup = 80,
         DisbandGroup = 90,
         GroupMode = 100,
+        /// <summary>The ally is the command's Target.</summary>
+        Follow = 110,
     }
 }

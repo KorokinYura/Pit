@@ -20,7 +20,7 @@ namespace Pit.Presentation.Units
     /// The state of a tick moves its unit in the next one, so a tick's frame asks who had it in the tick before: every step of a
     /// run or a push counts, its last one too, and none before it. A view is drawn a tick behind: the dust is left as the step
     /// starts, at the drawn feet, and the streaks, which reach back over the step, a tick later, as the drawn runner has made
-    /// it. A move order takes the runner over before the tick's step, which then has none. A step too short to walk
+    /// it. A move or follow order takes the runner over before the tick's step, which then has none. A step too short to walk
     /// (<see cref="PresentationConfig.MoveThreshold"/>), as of a unit held by a wall or something low, leaves none; nor does one in the
     /// shallows, which splash instead (<see cref="WaterSteps"/>).
     /// Reads the world only on a new tick, and only the units that charge or are pushed.
@@ -125,7 +125,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Whether a move order broke the unit's charge off, so that this tick's step is already its walk's: an order cancels it
+        /// Whether a move or follow order broke the unit's charge off, so that this tick's step is already its walk's: an order cancels it
         /// before the movement and the same tick ends it. A stun or a push cancels it after its step and it ends a tick later, an
         /// arrival ends it uncancelled; those steps are the run's.
         /// </summary>

@@ -96,6 +96,7 @@ namespace Pit.Sim.Roster
         None = 0,
         Move = 10,
         Attack = 20,
+        Follow = 30,
     }
 
     /// <summary>
@@ -106,25 +107,26 @@ namespace Pit.Sim.Roster
     {
         /// <summary>It has not walked yet, and will: a new use, also one that waits for a swing.</summary>
         Allowed = 0,
-        /// <summary>The character walks for it; a new move or attack order drops the use.</summary>
+        /// <summary>The character walks for it; a new order drops the use.</summary>
         Walking = 10,
         /// <summary>Walking, and the last path search found no way: a second one in a row ends the use.</summary>
         SearchFailed = 20,
-        /// <summary>A move or attack order given while the use waited took the walk away: out of reach the use is refused.</summary>
+        /// <summary>An order given while the use waited took the walk away: out of reach the use is refused.</summary>
         Forbidden = 30,
     }
 
     /// <summary>
-    /// The player's current order for a manually controlled character: a move or attack order, and beside it a skill-bar
+    /// The player's current order for a manually controlled character: a move, attack or follow order, and beside it a skill-bar
     /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
     /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
-    /// walk ends a move order and a new order drops a use the character walks for. AutoTarget alone is no order but the AI's own
-    /// pick (AutoAttack): it is kept here because it ends with the orders.
+    /// walk ends a move order and a new order drops a use the character walks for. AutoTarget is no order but the AI's own
+    /// pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts the order that set it.
     /// </summary>
     public struct ManualOrder : IComponentData
     {
         public ManualOrderKind Kind;
         public float2 Position;
+        /// <summary>The enemy to attack or the ally to follow.</summary>
         public Entity Target;
         /// <summary>The waiting use's skill; none for an item's use or with no use waiting.</summary>
         public ContentId UseSkillId;
@@ -141,15 +143,15 @@ namespace Pit.Sim.Roster
         public bool IsWayBlocked;
 
         /// <summary>
-        /// The enemy the character attacks by itself while it has no order (AutoAttack); Entity.Null for none. A new order ends it, and
+        /// The enemy the character attacks by itself while it has no order or stands by the ally it follows (AutoAttack); Entity.Null for none. A new order ends it, and
         /// so does switching the auto-attack off. It may have died, left the location or been destroyed since.
         /// </summary>
         public Entity AutoTarget;
 
         /// <summary>
-        /// The auto-attack walks to nobody and hits only whom it covers from where the character stands. A move order sets it and it
-        /// outlasts that order, however it ends; an attack order ends it, and so does a skill used by hand (no consumable) once the
-        /// move order is over.
+        /// The auto-attack walks to nobody and hits only whom it covers from where the character stands. A move or follow order sets
+        /// it and it outlasts that order, however it ends; an attack order ends it, and so does a skill used by hand (no consumable)
+        /// once the move or follow order is over.
         /// </summary>
         public bool IsHoldingPlace;
 

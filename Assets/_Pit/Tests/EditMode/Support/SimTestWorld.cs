@@ -1024,6 +1024,11 @@ namespace Pit.Tests.Support
             Request(new ManualAttackRequest { Character = character, Target = target });
         }
 
+        public void OrderManualFollow(Entity character, Entity ally)
+        {
+            Request(new ManualFollowRequest { Character = character, Ally = ally });
+        }
+
         /// <summary>A request for the next tick, without ticking, so several can share one tick.</summary>
         public void Queue<T>(T request) where T : unmanaged, IComponentData
         {

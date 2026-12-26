@@ -60,6 +60,10 @@ namespace Pit.Sim.AI
         public float RegroupDistance;
         /// <summary>A member walking back to its leader stops this far from it (edge distance); at most RegroupDistance.</summary>
         public float RegroupStopDistance;
+        /// <summary>A character ordered to follow an ally walks to it while farther than this from it (edge distance).</summary>
+        public float FollowDistance;
+        /// <summary>Walking to that ally it stops this far from it (edge distance); at most FollowDistance.</summary>
+        public float FollowStopDistance;
         /// <summary>
         /// A character on autobattle whose path to its target (an enemy, or the body of a dead member to raise) failed does
         /// not walk to that one again for this many ticks (DroppedTarget); at least 1.
@@ -68,7 +72,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Whether a member this far from its leader (edge distance) is with its group: an idle one farther away walks
-        /// back to it (KeepToLeader), and one on its way back to its group (Rejoining) is back once within (RejoinArrivalSystem).
+        /// back to it (DecisionContext.KeepTo), and one on its way back to its group (Rejoining) is back once within (RejoinArrivalSystem).
         /// </summary>
         public bool IsWithinRegroup(float edgeDistance)
         {

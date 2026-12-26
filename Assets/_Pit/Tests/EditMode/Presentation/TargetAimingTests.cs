@@ -276,7 +276,7 @@ namespace Pit.Tests.Presentation
             AssertSent(slots.Select(slot => (slot, AimKind.None, Entity.Null)).ToArray());
         }
 
-        /// <summary>The skill isn't used on the one under the cursor: an enemy is attacked, a member gets no order.</summary>
+        /// <summary>The skill isn't used on the one under the cursor: an enemy is attacked, an ally followed.</summary>
         [Test]
         public void RightClick_OnTarget_EndsAndOrders([Values(Plain, Arrow, Mend)] int slot)
         {
@@ -288,8 +288,8 @@ namespace Pit.Tests.Presentation
             _stage.Draw();
 
             Assert.That(_stage.Aiming.IsOn, Is.False);
-            var expected = slot == Mend ? Array.Empty<(SentCommandKind, Entity)>() : new[] { (SentCommandKind.Attack, target) };
-            Assert.That(_stage.Bar.Orders.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(expected));
+            var expected = slot == Mend ? SentCommandKind.Follow : SentCommandKind.Attack;
+            Assert.That(_stage.Bar.Orders.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(new[] { (expected, target) }));
         }
 
         [Test]

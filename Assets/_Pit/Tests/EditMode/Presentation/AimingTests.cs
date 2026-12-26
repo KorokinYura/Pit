@@ -302,11 +302,25 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void RightClick_OnMember_OnlyEnds([Values(0, 1)] int member)
+        public void RightClick_OnAlly_EndsAndFollows()
+        {
+            var ally = _stage.Bar.Heroes[1];
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.Order(_stage.BodyOnScreen(ally));
+
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character, sent.Target), Is.EqualTo((SentCommandKind.Follow, _stage.Hero, ally)));
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
+        }
+
+        [Test]
+        public void RightClick_OnItself_OnlyEnds()
         {
             _stage.Aim(AimingStage.Cone, Place);
 
-            _stage.Orders.Order(_stage.BodyOnScreen(_stage.Bar.Heroes[member]));
+            _stage.Orders.Order(_stage.BodyOnScreen(_stage.Hero));
             _stage.Draw();
 
             AssertEnded();

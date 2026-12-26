@@ -439,7 +439,7 @@ namespace Pit.Tests.AI
             sim.OrderManualMove(hero, new float2(4.5f, 3.5f));
 
             sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = Id("drink_rage") });
-            sim.Tick();
+            Assert.That(sim.SkillsSwung(hero, 1), Is.EqualTo(new[] { Id("drink_rage") }), "precondition: used on the way");
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.Move), "precondition: the order goes on");
             sim.Tick(Ticks);
 

@@ -95,9 +95,9 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// A right click ends the aiming and orders the selected character: it walks to the ground there or attacks the enemy
-        /// there, unless it takes no orders (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
-        /// On a character of the watched group, off the map, in the hub view or with nothing selected it orders nothing; over the
+        /// A right click ends the aiming and orders the selected character: it walks to the ground there, attacks the enemy
+        /// there or follows the other character of the watched group there, unless it takes no orders (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
+        /// On the selected character itself, off the map, in the hub view or with nothing selected it orders nothing; over the
         /// UI it is the UI's (a skill-bar slot ends the aiming too).
         /// </summary>
         public void Order(Vector2 screenPosition)
@@ -122,6 +122,10 @@ namespace Pit.Presentation.Input
             else if (hit.Kind == PointerHitKind.Enemy)
             {
                 _orders.Attack(character, hit.Unit);
+            }
+            else if (hit.Kind == PointerHitKind.OwnCharacter && hit.Unit != character)
+            {
+                _orders.Follow(character, hit.Unit);
             }
         }
 

@@ -176,6 +176,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "bar item", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion") }));
             AssertChangesHash(sim, "bar loop", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion"), IsLooped = true }));
             AssertChangesHash(sim, "order kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Kind = ManualOrderKind.Attack));
+            AssertChangesHash(sim, "order to follow", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Kind = ManualOrderKind.Follow));
             AssertChangesHash(sim, "order position", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Position = new float2(1f, 2f)));
             AssertChangesHash(sim, "order target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Target = hero));
             AssertChangesHash(sim, "auto-attack's target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.AutoTarget = hero));
