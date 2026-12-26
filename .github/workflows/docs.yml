@@ -1,0 +1,22 @@
+# Checks the documents' sizes and links (tools/check-docs.ps1). Apart from ci.yml, which skips a pull request that only
+# changes documents.
+name: Docs
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Sizes and links of the documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: ./tools/check-docs.ps1
+        shell: pwsh

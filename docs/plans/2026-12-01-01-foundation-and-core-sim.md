@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unity 6 LTS, Entities, Burst, Collections, Mathematics, Transforms, Unity Physics, Unity Test Framework (NUnit, EditMode), VContainer (OpenUPM).
 
-**Spec:** `docs/specs/2026-11-30-iso-rpg-design.md` in the project's shared folder (sections 5.1–5.3c, combat from 5.5, architecture in 7). Rules: `CLAUDE.md` and `docs/architecture/dots-guidelines.md` in this repository. Later plans are listed in the "Roadmap" at the end.
+**Spec:** `2026-11-30-iso-rpg-design.md` in the project's shared folder (sections 5.1–5.3c, combat from 5.5, architecture in 7). Rules: `CLAUDE.md` and `docs/architecture/dots-guidelines.md` in this repository. Later plans are listed in the "Roadmap" at the end.
 
 **Where it runs:** Unity cannot run in the cloud container. Every task is executed on Yura's PC (`E:\MyProjects\Pit`, the repository root is the Unity project root) through a Remote Control session. Prerequisite before Task 1: a Unity 6 LTS editor installed through Unity Hub and an active (free Personal) license.
 
