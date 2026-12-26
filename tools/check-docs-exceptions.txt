@@ -22,10 +22,10 @@ docs/architecture/guidelines/testing.md 26670 11
 docs/architecture/guidelines/tick.md 25600 16
 docs/architecture/guidelines/views-and-maps.md 27754 20
 docs/architecture/maps.md 45990 24
-docs/architecture/measurements.md 48431 0
+docs/architecture/measurements.md 48587 0
 docs/architecture/presentation-character-windows.md 25600 7
 docs/architecture/presentation-input-and-settings.md 41027 18
-docs/architecture/presentation-ui-framework.md 45719 21
+docs/architecture/presentation-ui-framework.md 45720 21
 docs/architecture/presentation-units-and-world.md 74142 30
 docs/architecture/presentation-village-windows.md 28808 16
 docs/architecture/presentation.md 25600 3
@@ -45,5 +45,5 @@ docs/design/new-game-and-tutorial.md 25600 1
 docs/design/quests.md 25600 1
 docs/design/skills.md 56075 36
 docs/design/world-and-locations.md 50406 24
-docs/plans/roadmap.md 30739 9
+docs/plans/roadmap.md 30709 9
 docs/process.md 25600 3

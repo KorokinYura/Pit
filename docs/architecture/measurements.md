@@ -29,7 +29,7 @@ Built game beside harness, two runs of each (2026-12-24, 0193cc69, 1920×1080, b
 
 **What it means for later work:**
 - The harness's frames are about twice as long as the built game's, 2.0 to 2.4 times on tick frames and 2.3 to 2.5 on the others: its ceilings guard against the game getting slower and don't tell a player's frame time.
-- In the harness the brawl sits close to `FrameCeilingMs`: 15.41 to 16.37 ms on average in 11 counted runs on the screen it had before 2026-12-24, 16.72 (red) in a whole suite on the lighter one it has now; judge a red average by two quiet runs.
+- In the harness the brawl sits close to `FrameCeilingMs`: 15.41 to 16.37 ms on average in the 11 counted runs of the night of 2026-12-24 on the screen it had then, 16.72 (red) in a whole suite on the lighter one it has now; judge a red average by two quiet runs.
 - In the built game the main thread limits the frame; in a brawl's tick frame the simulation's fixed step (2.48 ms, `UnitMovementSystem` 1.75 of it) leads, drawing leads in the other frames.
 - Walk orders come every 120 frames, so faster frames bring more orders per tick (about 2.5 times as often in the built game): its crowds' p99 and worst frames compare neither with the harness nor with play, and movement's place among the costs isn't settled until orders go by tick.
 - A graphics driver that forces vertical sync holds the built game at 16.7 ms a frame; such a run's frame times say nothing, and its card's time reads high (2.87 ms against 1.43).
@@ -186,7 +186,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 - The PlayMode tests share one loaded game: every window open read 16.75 and 16.82 ms (red) with the camera left at `MaxZoom` by `BigFieldTests` and 14.20 alone; a test that depends on the zoom sets it and puts it back.
 - Whole-suite runs are slower than `-Filter` runs, and a game or a recorder on the PC breaks `FrameCeilingMs`; full runs of one commit have differed by 2 ms on average and 13.85 against 24.48 ms at p99, so compare builds in turn on a quiet PC.
 - The bar and the group panel stay on one canvas: with every bar redrawn each tick its cost was 0.34 and 0.31 ms a frame on average, worst 2.76 and 2.32 ms (1366×768 and 1920×1080); with class icons and effects it is 0.68 to 0.96 ms, worst 4.43 to 9.56.
-- The canvas is also updated inside the test's own camera render (`UIEvents.WillRenderCanvases`), which the UI canvas time leaves out: 0.63 to 1.48 ms more on average.
+- The canvas is also updated inside the test's own camera render (`UIEvents.WillRenderCanvases`), which the UI canvas time leaves out: 0.63 to 1.48 ms more on average without the character windows, 2.35 to 3.01 with every window open.
 - The windows' layer is a nested canvas: with every window open it lowered the canvas's cost by a fifth (1.71 to 1.48 ms at 1366×768, 2.13 to 1.70 ms at 1920×1080).
 - A nested `Canvas` and `GraphicRaycaster` on every window did not pay, don't repeat it: `UpdateBatches` 2.95 to 3.90 ms against 2.92 to 3.95 ms, slowest frames 35.12 to 49.21 against 33.14 to 45.49 ms.
 - With every window open the slowest steady tick frames (30.10 to 45.83 ms in six runs) are canvas batching (`UGUI.Rendering.UpdateBatches`, 23 to 37 ms of them), not the readers, the simulation or garbage collection.
@@ -353,4 +353,4 @@ A p99 ceiling is about 1.5 times the highest p99 measured until then, rounded up
 | `VillageTests`, `VillageWindowsTickFrameP99CeilingMs` 13 | 8.48, Buy at 1920×1080 [Yura's OK] | 2026-12-19 |
 | `GroupPanelFieldTests`, fight 32, settings 33, windows 38, paths 33 | 20.84, 21.58, 24.87, 21.79 [Yura's OK] | 2026-12-19 |
 | `StressTests`, `PathLinesCeilingMs` 1.3, `PathLinesWholeCeilingMs` 10 | averages 0.859 and 6.582, pending Yura's OK | 2026-12-18 |
-| `StressTests`, the crowds' floors (`Fewest…`) | about half of what the first run counted, such as 114 charges started and 102 blows landed | 2026-12-23 and 2026-12-24 |
+| `StressTests`, the crowds' floors (`Fewest…`) | about half of what was counted (`FewestGroupsWithBodies`: 30 of 33), such as 114 charges started and 102 blows landed; the other counts are in the old file in git | 2026-12-22 to 2026-12-24 |
