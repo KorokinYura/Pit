@@ -21,7 +21,7 @@
     <!-- DEVELOPMENT_BUILD is deprecated. A Development Build still sets its replacement UNITY_INCLUDE_INSTRUMENTATION for
          now, but so do the Instrumented, Checked and Debug code variants, so a swap could put the test tools into other
          builds. Pit.DevTools.asmdef, the PlayMode tests' asmdef and DevToolsSceneStripper would have to move with it.
-         Back on when the test tools leave that symbol (docs/plans/roadmap.md, Tech debt). -->
+         Back on when the test tools leave that symbol (GitHub issue 124). -->
     <Rule Id="UAC0009" Action="None" />
   </Rules>
 </RuleSet>

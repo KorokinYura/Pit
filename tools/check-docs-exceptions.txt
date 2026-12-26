@@ -12,7 +12,7 @@ docs/architecture/guidelines/content.md 25880 6
 docs/architecture/guidelines/items.md 25600 5
 docs/architecture/guidelines/locations-and-groups.md 25600 2
 docs/architecture/guidelines/movement.md 25600 12
-docs/architecture/guidelines/performance-tests.md 31541 14
+docs/architecture/guidelines/performance-tests.md 31496 14
 docs/architecture/guidelines/presentation-rules.md 25600 11
 docs/architecture/guidelines/requests.md 25600 4
 docs/architecture/guidelines/saving.md 25600 6
@@ -45,5 +45,4 @@ docs/design/new-game-and-tutorial.md 25600 1
 docs/design/quests.md 25600 1
 docs/design/skills.md 56075 36
 docs/design/world-and-locations.md 50406 24
-docs/plans/roadmap.md 30698 9
 docs/process.md 25600 3
