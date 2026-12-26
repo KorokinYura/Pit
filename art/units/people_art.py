@@ -1,4 +1,4 @@
-"""Writes the people's sheets (bodies, hair, beards, gear) and people.manifest.json into <art root>/People/.
+"""Writes the people's sheets (bodies, hair, beards, gear, the villagers' clothes) and people.manifest.json into <art root>/People/.
 
 Usage: python3 -I people_art.py <art root>
 
@@ -19,6 +19,7 @@ import figure
 import garments
 import motions
 import solid
+import villagers
 import weapons
 from figure import FAR_SIDE, NEAR, Figure
 
@@ -39,6 +40,12 @@ class Sheet:
     body: str = "male"        # whose skeleton it is drawn on; gear is drawn once, for both bodies
     item: str = ""            # a held one
     side: int = 0             # the hand that holds it
+    only: tuple = ()          # the clips it is seen in, when not in all of its sets' clips
+
+    def clips(self, motion_set):
+        """{clip: number of frames}"""
+        all_clips = motions.CLIPS[motion_set] if motion_set in self.sets else {}
+        return {clip: count for clip, count in all_clips.items() if not self.only or clip in self.only}
 
 
 def _sheets():
@@ -48,6 +55,9 @@ def _sheets():
     for layer, drawers in layers.items():
         for draw in drawers:
             sheets[draw.__name__] = Sheet(layer, body="female" if draw in garments.HAIRSTYLES["female"] else "male")
+    for layer, drawers in villagers.CLOTHES.items():
+        for draw in drawers:
+            sheets[draw.__name__] = Sheet(layer, ("one_handed",), only=("idle", "walk"))      # villagers don't fight
     for item, (_, main, off) in weapons.HELD.items():
         if main:
             sheets[item] = Sheet("MainHand", _shipped(main), item=item, side=FAR_SIDE)
@@ -61,6 +71,7 @@ def _shipped(sets):
 
 
 SHEETS = _sheets()
+WORN = {**garments.WORN, **{draw.__name__: draw for drawers in villagers.CLOTHES.values() for draw in drawers}}
 # The sheets of each item and of the looks a character is made of; a key is never renamed.
 ITEMS = {**{item: {"Worn": item, **({"OffHand": f"{item}_offhand"} if main and off else {})} for item, (_, main, off) in weapons.HELD.items()},
          **{draw.__name__: {"Worn": draw.__name__} for draw in (*garments.HEADGEAR, *garments.ARMOR, garments.cloth_gloves, garments.cloth_boots)},
@@ -91,7 +102,7 @@ class Posed:
         shape, stand = self.figure(sheet.body)
         if sheet.layer == "Body":
             return stand.parts
-        return weapons.HELD[sheet.item][0](shape, sheet.side) if sheet.item else garments.WORN[name](shape)
+        return weapons.HELD[sheet.item][0](shape, sheet.side) if sheet.item else WORN[name](shape)
 
     def layer(self, name):
         sheet = SHEETS[name]
@@ -115,20 +126,21 @@ def _trimmed(color):
     return color[top:bottom, left:right], int(left) - solid.WIDTH // 2, int(bottom) - (solid.HEIGHT - solid.FOOT)
 
 
-def _draw(pose, sets):
-    """The frames of every sheet of these sets in one pose: {(sheet, pose): trimmed frame}."""
+def _draw(pose, uses):
+    """The frames of every sheet seen in one pose: {(sheet, pose): trimmed frame}. uses: the (set, clip) the pose is in."""
     posed = Posed(pose)
-    return {(name, pose): _trimmed(posed.layer(name)) for name, sheet in SHEETS.items() if set(sheet.sets) & sets}
+    return {(name, pose): _trimmed(posed.layer(name)) for name, sheet in SHEETS.items()
+            if any(clip in sheet.clips(motion_set) for motion_set, clip in uses)}
 
 
 def _drawn():
     """{(sheet, pose): trimmed frame} of every pose of the shipped sets."""
-    sets_of = {}
+    uses_of = {}
     for name, clip, i in _frames():
-        sets_of.setdefault(motions.pose(name, clip, i), set()).add(name)
+        uses_of.setdefault(motions.pose(name, clip, i), set()).add((name, clip))
     drawn = {}
     with ProcessPoolExecutor() as pool:
-        for part in pool.map(_draw, sets_of, sets_of.values()):
+        for part in pool.map(_draw, uses_of, uses_of.values()):
             drawn.update(part)
     return drawn
 
@@ -162,7 +174,7 @@ def _sheet(name, drawn):
     pictures, names, index_of, clips = [], [], {}, {}
     for motion_set in SHEETS[name].sets:
         clips[motion_set] = {}
-        for clip, count in motions.CLIPS[motion_set].items():
+        for clip, count in SHEETS[name].clips(motion_set).items():
             indices = []
             for i in range(count):
                 frame = drawn[name, motions.pose(motion_set, clip, i)]
@@ -205,7 +217,7 @@ def write(art_root):
     manifest = {"pixelsPerUnit": PIXELS_PER_UNIT, "filter": "point", "sets": list(SETS), "clips": {name: motions.CLIPS[name] for name in SETS},
                 "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {name: _frame_rates(name) for name in SETS},
                 "layerOrder": list(STACK),
-                "items": ITEMS, "appearance": APPEARANCE, "sheets": {}}
+                "items": ITEMS, "appearance": APPEARANCE, "villagers": villagers.VILLAGERS, "sheets": {}}
     for name in SHEETS:
         sheet, manifest["sheets"][name] = _sheet(name, drawn)
         Image.fromarray(sheet, "RGBA").save(out / f"{name}.png")

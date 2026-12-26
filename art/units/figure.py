@@ -128,9 +128,9 @@ def bare(figure):
     parts = []
     for side in SIDES:
         hip, knee, foot = figure.hip[side], figure.knee[side], figure.foot[side]
-        parts.append(Part(skin, figure.on_body(melt(.8, capsule(hip, knee, 3.5, 3.0), capsule(knee, foot, 3.0, 2.4))), bias=-.04))
+        parts.append(Part(skin, figure.on_body(melt(.8, capsule(hip, knee, 3.5, 3.0), capsule(knee, foot, 3.0, 2.4))), bias=-.04, name="leg"))
         ankle = melt(.7, capsule(figure.shin(side), foot, 2.4, 2.7), capsule(foot, figure.toe(side), 2.7, 2.5))
-        parts.append(Part(skin, figure.on_body(both(ankle, figure.sole(side)))))
+        parts.append(Part(skin, figure.on_body(both(ankle, figure.sole(side))), name="leg"))
     parts.append(Part(skin, figure.on_body(figure.trunk())))
     parts.append(Part("underwear", figure.on_body(lathe([(9.4, 6.2, 5.4), (13.6 + bob * .6, 6.6, 5.2)]))))
     if is_slim:

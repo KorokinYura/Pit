@@ -48,6 +48,125 @@
   "beards": ["beard_full", "beard_short", "beard_mustache"],
   "skinTones": {"skin_light": [232, 200, 170], "skin_fair": [214, 180, 142], "skin_tan": [188, 142, 104], "skin_dark": [156, 114, 86]}
  },
+ "villagers": [
+  {
+   "key": "smith",
+   "body": "Male",
+   "hair": "hair_cropped",
+   "beard": "beard_full",
+   "skin": "skin_tan",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_smith_apron", "tint": [255, 255, 255]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "shopkeeper",
+   "body": "Male",
+   "hair": "hair_short",
+   "beard": "beard_mustache",
+   "skin": "skin_fair",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_shirt_apron", "tint": [255, 246, 226]},
+    {"slot": "Helmet", "sheet": "villager_cap", "tint": [170, 134, 102]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "innkeeper",
+   "body": "Female",
+   "hair": "hair_tail",
+   "beard": null,
+   "skin": "skin_light",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_shirt_apron", "tint": [222, 182, 112]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "farmer_a",
+   "body": "Male",
+   "hair": "hair_short",
+   "beard": "beard_short",
+   "skin": "skin_tan",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_tunic_short", "tint": [164, 176, 120]},
+    {"slot": "Helmet", "sheet": "villager_straw_hat", "tint": [255, 255, 255]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "farmer_b",
+   "body": "Male",
+   "hair": "hair_cropped",
+   "beard": null,
+   "skin": "skin_dark",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_tunic_long", "tint": [170, 134, 102]},
+    {"slot": "Helmet", "sheet": "villager_straw_hat", "tint": [255, 255, 255]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "farmer_c",
+   "body": "Female",
+   "hair": "hair_long",
+   "beard": null,
+   "skin": "skin_fair",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_tunic_long", "tint": [164, 176, 120]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "woman_headscarf",
+   "body": "Female",
+   "hair": "hair_long",
+   "beard": null,
+   "skin": "skin_light",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_tunic_long", "tint": [138, 162, 190]},
+    {"slot": "Helmet", "sheet": "villager_headscarf", "tint": [206, 128, 104]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "old_man",
+   "body": "Male",
+   "hair": "hair_shaved",
+   "beard": "beard_full",
+   "skin": "skin_light",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_tunic_long", "tint": [186, 186, 180]},
+    {"slot": "Helmet", "sheet": "villager_cap", "tint": [186, 186, 180]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "milkmaid",
+   "body": "Female",
+   "hair": "hair_tail",
+   "beard": null,
+   "skin": "skin_tan",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_shirt_apron", "tint": [138, 162, 190]},
+    {"slot": "Helmet", "sheet": "villager_headscarf", "tint": [255, 246, 226]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  },
+  {
+   "key": "woodcutter",
+   "body": "Male",
+   "hair": "hair_short",
+   "beard": null,
+   "skin": "skin_dark",
+   "outfit": [
+    {"slot": "Armor", "sheet": "villager_tunic_short", "tint": [206, 128, 104]},
+    {"slot": "Helmet", "sheet": "villager_cap", "tint": [138, 162, 190]},
+    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
+   ]
+  }
+ ],
  "sheets": {
   "body_male": {
    "layer": "Body",
@@ -4402,6 +4521,109 @@
      "shout": [49, 50, 51, 52, 53]
     }
    }
+  },
+  "villager_cap": {
+   "layer": "Helmet",
+   "sprites": [
+    {"name": "villager_cap_one_handed_idle_0", "rect": [0, 0, 27, 16], "pivot": [13, -34]},
+    {"name": "villager_cap_one_handed_idle_2", "rect": [29, 0, 27, 16], "pivot": [13, -33]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 0, 1, 0], "walk": [0, 1, 1, 0, 1, 1]}}
+  },
+  "villager_headscarf": {
+   "layer": "Helmet",
+   "sprites": [
+    {"name": "villager_headscarf_one_handed_idle_0", "rect": [0, 0, 25, 34], "pivot": [11, -16]},
+    {"name": "villager_headscarf_one_handed_idle_1", "rect": [27, 0, 25, 34], "pivot": [11, -16]},
+    {"name": "villager_headscarf_one_handed_idle_2", "rect": [54, 0, 25, 34], "pivot": [11, -15]},
+    {"name": "villager_headscarf_one_handed_walk_0", "rect": [81, 0, 25, 34], "pivot": [11, -16]},
+    {"name": "villager_headscarf_one_handed_walk_1", "rect": [108, 0, 25, 34], "pivot": [11, -15]},
+    {"name": "villager_headscarf_one_handed_walk_4", "rect": [135, 0, 25, 34], "pivot": [11, -15]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 1, 2, 1], "walk": [3, 4, 4, 3, 5, 5]}}
+  },
+  "villager_straw_hat": {
+   "layer": "Helmet",
+   "sprites": [
+    {"name": "villager_straw_hat_one_handed_idle_0", "rect": [39, 0, 36, 17], "pivot": [17, -35]},
+    {"name": "villager_straw_hat_one_handed_idle_2", "rect": [0, 0, 37, 17], "pivot": [18, -34]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 0, 1, 0], "walk": [0, 1, 1, 0, 1, 1]}}
+  },
+  "villager_shirt_apron": {
+   "layer": "Armor",
+   "sprites": [
+    {"name": "villager_shirt_apron_one_handed_idle_0", "rect": [0, 0, 30, 31], "pivot": [14, 1]},
+    {"name": "villager_shirt_apron_one_handed_idle_1", "rect": [96, 0, 29, 31], "pivot": [14, 1]},
+    {"name": "villager_shirt_apron_one_handed_idle_2", "rect": [195, 1, 30, 30], "pivot": [14, 1]},
+    {"name": "villager_shirt_apron_one_handed_walk_0", "rect": [32, 0, 30, 31], "pivot": [14, 1]},
+    {"name": "villager_shirt_apron_one_handed_walk_1", "rect": [127, 1, 32, 30], "pivot": [15, 1]},
+    {"name": "villager_shirt_apron_one_handed_walk_2", "rect": [161, 1, 32, 30], "pivot": [15, 1]},
+    {"name": "villager_shirt_apron_one_handed_walk_3", "rect": [64, 0, 30, 31], "pivot": [14, 1]},
+    {"name": "villager_shirt_apron_one_handed_walk_4", "rect": [227, 1, 30, 30], "pivot": [14, 1]},
+    {"name": "villager_shirt_apron_one_handed_walk_5", "rect": [259, 1, 30, 30], "pivot": [14, 1]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 1, 2, 1], "walk": [3, 4, 5, 6, 7, 8]}}
+  },
+  "villager_smith_apron": {
+   "layer": "Armor",
+   "sprites": [
+    {"name": "villager_smith_apron_one_handed_idle_0", "rect": [0, 0, 29, 31], "pivot": [14, 1]},
+    {"name": "villager_smith_apron_one_handed_idle_1", "rect": [31, 0, 29, 31], "pivot": [14, 1]},
+    {"name": "villager_smith_apron_one_handed_idle_2", "rect": [188, 1, 29, 30], "pivot": [14, 1]},
+    {"name": "villager_smith_apron_one_handed_walk_0", "rect": [62, 0, 29, 31], "pivot": [14, 1]},
+    {"name": "villager_smith_apron_one_handed_walk_1", "rect": [124, 1, 30, 30], "pivot": [15, 1]},
+    {"name": "villager_smith_apron_one_handed_walk_2", "rect": [156, 1, 30, 30], "pivot": [15, 1]},
+    {"name": "villager_smith_apron_one_handed_walk_3", "rect": [93, 0, 29, 31], "pivot": [14, 1]},
+    {"name": "villager_smith_apron_one_handed_walk_4", "rect": [219, 1, 29, 30], "pivot": [14, 1]},
+    {"name": "villager_smith_apron_one_handed_walk_5", "rect": [250, 1, 29, 30], "pivot": [14, 1]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 1, 2, 1], "walk": [3, 4, 5, 6, 7, 8]}}
+  },
+  "villager_tunic_long": {
+   "layer": "Armor",
+   "sprites": [
+    {"name": "villager_tunic_long_one_handed_idle_0", "rect": [70, 0, 31, 30], "pivot": [14, 0]},
+    {"name": "villager_tunic_long_one_handed_idle_1", "rect": [103, 0, 31, 30], "pivot": [14, 0]},
+    {"name": "villager_tunic_long_one_handed_idle_2", "rect": [202, 1, 31, 29], "pivot": [14, 0]},
+    {"name": "villager_tunic_long_one_handed_walk_0", "rect": [136, 0, 31, 30], "pivot": [14, 0]},
+    {"name": "villager_tunic_long_one_handed_walk_1", "rect": [0, 0, 33, 30], "pivot": [15, 1]},
+    {"name": "villager_tunic_long_one_handed_walk_2", "rect": [35, 0, 33, 30], "pivot": [15, 1]},
+    {"name": "villager_tunic_long_one_handed_walk_3", "rect": [169, 0, 31, 30], "pivot": [14, 0]},
+    {"name": "villager_tunic_long_one_handed_walk_4", "rect": [235, 1, 30, 29], "pivot": [14, 0]},
+    {"name": "villager_tunic_long_one_handed_walk_5", "rect": [267, 1, 30, 29], "pivot": [14, 0]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 1, 2, 1], "walk": [3, 4, 5, 6, 7, 8]}}
+  },
+  "villager_tunic_short": {
+   "layer": "Armor",
+   "sprites": [
+    {"name": "villager_tunic_short_one_handed_idle_0", "rect": [32, 0, 29, 25], "pivot": [14, -5]},
+    {"name": "villager_tunic_short_one_handed_idle_1", "rect": [63, 0, 29, 25], "pivot": [14, -5]},
+    {"name": "villager_tunic_short_one_handed_idle_2", "rect": [188, 1, 29, 24], "pivot": [14, -5]},
+    {"name": "villager_tunic_short_one_handed_walk_0", "rect": [94, 0, 29, 25], "pivot": [14, -5]},
+    {"name": "villager_tunic_short_one_handed_walk_1", "rect": [0, 0, 30, 25], "pivot": [15, -4]},
+    {"name": "villager_tunic_short_one_handed_walk_2", "rect": [156, 1, 30, 24], "pivot": [15, -5]},
+    {"name": "villager_tunic_short_one_handed_walk_3", "rect": [125, 0, 29, 25], "pivot": [14, -5]},
+    {"name": "villager_tunic_short_one_handed_walk_4", "rect": [219, 1, 29, 24], "pivot": [14, -5]},
+    {"name": "villager_tunic_short_one_handed_walk_5", "rect": [250, 1, 29, 24], "pivot": [14, -5]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 1, 2, 1], "walk": [3, 4, 5, 6, 7, 8]}}
+  },
+  "villager_trousers_shoes": {
+   "layer": "Boots",
+   "sprites": [
+    {"name": "villager_trousers_shoes_one_handed_idle_0", "rect": [17, 1, 19, 21], "pivot": [8, 3]},
+    {"name": "villager_trousers_shoes_one_handed_idle_1", "rect": [38, 1, 19, 21], "pivot": [8, 3]},
+    {"name": "villager_trousers_shoes_one_handed_idle_2", "rect": [104, 2, 19, 20], "pivot": [8, 3]},
+    {"name": "villager_trousers_shoes_one_handed_walk_0", "rect": [125, 2, 18, 20], "pivot": [8, 2]},
+    {"name": "villager_trousers_shoes_one_handed_walk_1", "rect": [145, 2, 15, 20], "pivot": [7, 3]},
+    {"name": "villager_trousers_shoes_one_handed_walk_2", "rect": [0, 0, 15, 22], "pivot": [7, 5]},
+    {"name": "villager_trousers_shoes_one_handed_walk_3", "rect": [59, 1, 18, 21], "pivot": [8, 3]},
+    {"name": "villager_trousers_shoes_one_handed_walk_4", "rect": [162, 3, 23, 19], "pivot": [11, 2]},
+    {"name": "villager_trousers_shoes_one_handed_walk_5", "rect": [79, 2, 23, 20], "pivot": [11, 3]}
+   ],
+   "frames": {"one_handed": {"idle": [0, 1, 2, 1], "walk": [3, 4, 5, 6, 7, 8]}}
   },
   "rusty_sword": {
    "layer": "MainHand",

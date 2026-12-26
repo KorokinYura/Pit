@@ -182,26 +182,35 @@ def _folds(around, y):
     return skirt + .35 * np.sin(y * 1.1 + around * 2.4) * np.clip((y - 15) / 3, 0, 1) * np.clip((24 - y) / 3, 0, 1)
 
 
-class _Suit:
+class Suit:
     """A garment's trunk, skirt, trousers, sleeves and belt; the pieces over them are added by each armor."""
 
-    def __init__(self, figure, ramp, hem=7.8, texture=None, sleeve=None, forearm=None, legs="pants"):
+    def __init__(self, figure, ramp, hem=7.8, texture=None, sleeve=None, forearm=None, wrist=.12, legs="pants", neck=None):
+        """forearm: the ramp of a long sleeve, which ends at `wrist`, its bare share before the hand; legs: None when the trousers are
+        a layer of their own; neck: a shape cut out at the throat."""
         self.figure, bob = figure, figure.pose.bob
         self.belt = 14.8 + bob * .7
         self.parts = []
-        # The skirt lies over the thighs, so a knee that comes forward carries it along.
-        thighs = [capsule(figure.hip[side], figure.knee[side], 5.0, 4.8) for side in SIDES]
-        self.add(ramp, melt(1.0, lathe([(hem, 9.0, 7.2), (11, 8.0, 6.2), (14 + bob * .6, 7.0, 5.2)], _folds), both(melt(.6, *thighs), above(hem))), texture=texture)
-        self.add(ramp, figure.trunk(.9, _folds), texture=texture)
+        self.add(ramp, self.skirt(hem), texture=texture)
+        self.add(ramp, figure.trunk(.9, _folds) if neck is None else cut(figure.trunk(.9, _folds), neck), texture=texture)
         for side in SIDES:
             hip, knee, cuff = figure.hip[side], figure.knee[side], figure.shin(side)
-            self.add(legs, melt(.8, capsule(hip, knee, 4.0, 3.6), capsule(knee, cuff, 3.6, 3.2)), texture=_mail if legs == "mail" else None, bias=-.12, name="leg")
+            if legs:
+                self.add(legs, melt(.8, capsule(hip, knee, 4.0, 3.6), capsule(knee, cuff, 3.6, 3.2)), texture=_mail if legs == "mail" else None, bias=-.12, name="leg")
             shoulder, elbow, hand = figure.shoulder[side], figure.elbow[side], figure.hand[side]
             cloth = sleeve or ramp
             weave = _mail if cloth == "mail" else None
             if forearm:
-                self._place(forearm, capsule(elbow, hand - (hand - elbow) * .12, 2.9, 2.5), _mail if forearm == "mail" else None)
+                self._place(forearm, capsule(elbow, hand - (hand - elbow) * wrist, 2.9, 2.5), _mail if forearm == "mail" else None)
             self._place(cloth, melt(.8, capsule(shoulder, elbow - (elbow - shoulder) * .06, 3.8, 3.5), ellipsoid(shoulder, (3.9,) * 3)), weave)
+
+    def skirt(self, hem):
+        """It lies over the legs, so a knee that comes forward carries it along; one past the knees lies over the shins too."""
+        figure, bob = self.figure, self.figure.pose.bob
+        legs = [capsule(figure.hip[side], figure.knee[side], 5.0, 4.8) for side in SIDES]
+        if hem < 6:
+            legs += [capsule(figure.knee[side], figure.foot[side], 4.8, 4.4) for side in SIDES]
+        return melt(1.0, lathe([(hem, 9.0, 7.2), (11, 8.0, 6.2), (14 + bob * .6, 7.0, 5.2)], _folds), both(melt(.6, *legs), above(hem)))
 
     def _place(self, ramp, shape, texture=None, **look):
         self.parts.append(Part(ramp, shape, "Armor", texture=texture, **look))
@@ -213,8 +222,11 @@ class _Suit:
     def over_torso(self, by, *cuts):
         return both(self.figure.trunk(by), *cuts)
 
+    def girdle(self, ramp, half_width, **look):
+        self.add(ramp, both(self.figure.trunk(1.5, _folds), band(self.belt - half_width, self.belt + half_width)), **look)
+
     def buckle_belt(self, ramp):
-        self.add("leather_dark", both(self.figure.trunk(1.5, _folds), band(self.belt - 1.2, self.belt + 1.2)))
+        self.girdle("leather_dark", 1.2)
         self.add(ramp, box((self.figure.pose.lean * .2, self.belt, 6.2), (1.5, 1.4, 1.0)), bias=.1)
 
     def caps(self, ramp, radii, tilt, low, **look):
@@ -228,7 +240,7 @@ class _Suit:
 
 
 def cloth_armor(figure):
-    suit, bob, lean = _Suit(figure, "linen"), figure.pose.bob, figure.pose.lean
+    suit, bob, lean = Suit(figure, "linen"), figure.pose.bob, figure.pose.lean
     suit.buckle_belt("gold")
     suit.add("leather", ellipsoid((-6.0, 12.0 + bob * .6, 4.6), (2.3, 2.5, 1.6)))
     suit.add("leather_dark", suit.over_torso(1.1, rib(lean * .7, .5), band(17 + bob, 26 + bob), in_front), is_lined=False)
@@ -236,7 +248,7 @@ def cloth_armor(figure):
 
 
 def leather_armor(figure):
-    suit, bob = _Suit(figure, "leather", sleeve="linen"), figure.pose.bob
+    suit, bob = Suit(figure, "leather", sleeve="linen"), figure.pose.bob
     suit.buckle_belt("gold")
     suit.caps("leather_dark", (4.6, 4.1, 4.6), 26, -4.6, bias=.05)
     strap = lambda p: np.abs((p[..., 1] - 20 - bob) + p[..., 0] * .8) - 1.0
@@ -245,7 +257,7 @@ def leather_armor(figure):
 
 
 def iron_armor(figure):
-    suit = _Suit(figure, "mail", hem=8.6, texture=_mail, forearm="mail", legs="mail")
+    suit = Suit(figure, "mail", hem=8.6, texture=_mail, forearm="mail", legs="mail")
     bob, lean = figure.pose.bob, figure.pose.lean
     suit.buckle_belt("steel")
     suit.add("steel", suit.over_torso(2.0, band(17.4 + bob, 27 + bob)), bias=-.03)

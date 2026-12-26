@@ -2,6 +2,7 @@
 
 Usage: python3 -I preview_people.py <out folder>
 looks.png: every hairstyle, beard and item, gear on both bodies. moves_<set>.gif: every clip of a set, side by side.
+villagers.gif: all of them walking.
 """
 import json
 import sys
@@ -49,17 +50,23 @@ class Wardrobe:
         canvas[..., :3] = canvas[..., :3] * (np.array(tint) / 255)
         return canvas
 
-    def dressed(self, body, skin, names, motion_set, clip, i):
-        """A character on the whole canvas; headgear hides the hair."""
+    def dressed(self, body, skin, names, motion_set, clip, i, tints=None):
+        """A character on the whole canvas; headgear hides the hair. tints: {sheet: color} of what is worn dyed."""
         layer_of = lambda name: self.manifest["sheets"][name]["layer"]
         has_helmet = any(layer_of(name) == "Helmet" for name in names)
         worn = [name for name in names if not (has_helmet and layer_of(name) == "Hair")]
-        tone, out = self.manifest["appearance"]["skinTones"][skin], np.zeros((solid.HEIGHT, solid.WIDTH, 4), np.uint8)
+        tint_of, out = {body: self.manifest["appearance"]["skinTones"][skin], **(tints or {})}, np.zeros((solid.HEIGHT, solid.WIDTH, 4), np.uint8)
         for name in sorted([body, *worn], key=lambda name: self.manifest["layerOrder"].index(layer_of(name))):
-            picture = self.layer(name, motion_set, clip, i, tone if name == body else (255, 255, 255))
+            picture = self.layer(name, motion_set, clip, i, tint_of.get(name, (255, 255, 255)))
             is_shown = picture[..., 3] > 0
             out[is_shown] = picture[is_shown]
         return Image.fromarray(out)
+
+    def villager(self, looks, clip, i):
+        """One of the manifest's villagers."""
+        tints = {piece["sheet"]: piece["tint"] for piece in looks["outfit"]}
+        names = [looks["hair"], *([looks["beard"]] if looks["beard"] else []), *tints]
+        return self.dressed(self.manifest["appearance"]["bodies"][looks["body"]], looks["skin"], names, "one_handed", clip, i, tints)
 
 
 def _board(cells, columns, box, zoom=ZOOM):
@@ -108,15 +115,25 @@ def moves(wardrobe, motion_set):
     return out
 
 
+def villagers(wardrobe, clip="walk"):
+    """The frames of a clip, all the villagers in each."""
+    return [_board([(looks["key"], wardrobe.villager(looks, clip, i)) for looks in wardrobe.manifest["villagers"]], 5, (28, 22, 104, 92))
+            for i in range(wardrobe.manifest["clips"]["one_handed"][clip])]
+
+
+def save_moving(frames, path, tick):
+    palette = frames[min(4, len(frames) - 1)].quantize(255, dither=Image.Dither.NONE)
+    frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=tick, loop=0)
+
+
 def main(folder):
     out, wardrobe = Path(folder), Wardrobe()
     out.mkdir(parents=True, exist_ok=True)
     looks(wardrobe).save(out / "looks.png")
     for motion_set in wardrobe.manifest["sets"]:
-        frames = moves(wardrobe, motion_set)
-        palette = frames[4].quantize(255, dither=Image.Dither.NONE)
-        frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
-        frames[0].save(out / f"moves_{motion_set}.gif", save_all=True, append_images=frames[1:], duration=TICK, loop=0)
+        save_moving(moves(wardrobe, motion_set), out / f"moves_{motion_set}.gif", TICK)
+    save_moving(villagers(wardrobe), out / "villagers.gif", 1000 // wardrobe.manifest["frameRates"]["one_handed"]["walk"])
 
 
 if __name__ == "__main__":

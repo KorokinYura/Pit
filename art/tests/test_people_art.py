@@ -13,6 +13,7 @@ import garments
 import motions
 import people_art
 import solid
+import villagers
 from people_art import SHEETS, STACK, Posed
 from preview_people import SHIPPED, Wardrobe
 
@@ -48,6 +49,7 @@ class LayersTests(unittest.TestCase):
         named = [sheet for sheets in people_art.ITEMS.values() for sheet in sheets.values()]
         looks = people_art.APPEARANCE
         named += [*looks["bodies"].values(), *looks["maleHairstyles"], *looks["femaleHairstyles"], *looks["beards"]]
+        named += {piece["sheet"] for villager in villagers.VILLAGERS for piece in villager["outfit"]}
         self.assertEqual(sorted(named), sorted(SHEETS))
         old = json.loads((SHIPPED.parent / "Units/units.manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(people_art.ITEMS, old["items"])
@@ -150,14 +152,14 @@ class SheetsTests(unittest.TestCase):
         for frame in (("one_handed", "walk", 1), ("dual", "attack", 4), ("two_handed", "spin", 3), ("bow", "die", 3)):
             posed = Posed(motions.pose(*frame))
             for name, sheet in SHEETS.items():
-                if frame[0] in sheet.sets:
+                if frame[1] in sheet.clips(frame[0]):
                     np.testing.assert_array_equal(self.wardrobe.layer(name, *frame), posed.layer(name), str((name, *frame)))
 
     def test_every_frame_of_every_clip_is_named(self):
         for name, entry in self.manifest["sheets"].items():
             self.assertEqual(tuple(entry["frames"]), SHEETS[name].sets, name)
             for motion_set, clips in entry["frames"].items():
-                self.assertEqual({clip: len(indices) for clip, indices in clips.items()}, motions.CLIPS[motion_set], name)
+                self.assertEqual({clip: len(indices) for clip, indices in clips.items()}, SHEETS[name].clips(motion_set), name)
 
     def test_only_a_cloak_or_a_weapon_behind_the_body_leaves_a_frame_empty(self):
         for name, entry in self.manifest["sheets"].items():

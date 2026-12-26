@@ -51,6 +51,9 @@ RAMPS = {
     "wood_violet": ramp("1a1230", "2c1f4e", "443174", "61499a", "8670bc", "b3a2dc"),
     "red": ramp("300e18", "521621", "7c2229", "a63831", "c95a40", "e58862"),
     "green": ramp("17231f", "24382b", "365138", "4d6c44", "6d8b54", "93ab6c"),
+    "wool": ramp("241b18", "40322a", "5c4a3b", "77624d", "917a60", "ab9478"),
+    "soot": ramp("17161a", "292729", "3e3b3b", "545050", "6c6763", "857f78"),
+    "straw": ramp("4a2f1a", "7c5628", "ab8239", "d0a952", "e8cb78", "f8e6a8"),
     "hood": ramp("17161c", "282629", "3d3a38", "55514a", "716c5e", "918b76"),
     "cord": ramp("6a5c50", "8a7a68", "a89880", "c8b89c", "e4d8bc", "fbf4de"),
     "cord_pale": ramp("5a5a78", "7c7e9c", "9ca2be", "bcc4da", "d8e0ee", "f2f8ff"),
@@ -71,6 +74,10 @@ RAMPS = {
 _LIGHTEST = RAMPS["skin"][-1]
 RAMPS["skin_neutral"] = (RAMPS["skin"] / _LIGHTEST * 255).clip(0, 255)
 RAMPS["underwear"] = (ramp("3a3432", "5a524c", "7e7468", "a09684", "bab09a", "d2c8b0") / _LIGHTEST * 255).clip(0, 255)
+# Cloth that a tint dyes: near gray, light, its light tones not pressed, because the tint darkens them.
+RAMPS["undyed"] = ramp("4c4844", "76726c", "a09b92", "c6c1b7", "dcd8ce", "eeeae0", is_graded=False)
+RAMPS["undyed_pale"] = ramp("605c56", "8e8a82", "b8b4aa", "d8d4ca", "eae7de", "faf7ef", is_graded=False)
+RAMPS["undyed_dark"] = ramp("3a3734", "5a5650", "7c7770", "9a958c", "aeaaa0", "c0bbb1", is_graded=False)
 
 
 # ---------- shapes ----------
@@ -211,7 +218,7 @@ class Part:
     layer: str = "Body"
     bias: float = 0.0                       # lighter or darker than its light
     texture: Optional[Callable] = None      # (points, x, y) -> added to the light value; it keeps lone pixels too
-    is_lined: bool = True                   # a nearer part draws a dark line where it ends in front of this one
+    is_lined: bool = True                   # it draws a dark line where it ends in front of a farther part
     name: str = ""
     keeps_lone_pixels: bool = False         # a small or finely shaded part is not cleaned of them
 
