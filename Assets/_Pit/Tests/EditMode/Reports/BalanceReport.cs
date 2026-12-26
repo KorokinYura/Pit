@@ -51,7 +51,7 @@ namespace Pit.Tests.Reports
             Assert.That(scenarios, Is.Not.Null, ScenariosPath);
             Assert.That(scenarios.Seeds, Is.Not.Empty, $"{ScenariosPath} has no seeds.");
             var subscene = new SimulationSubscene();
-            BalanceSession session = null;
+            BalanceSession? session = null;
             // One cleanup for every way out, including the test runner disposing this enumerator mid-run.
             try
             {

@@ -115,7 +115,7 @@ namespace Pit.Tests.UI
         public void ShopCard_SaysRightClickActions_NoInventoryHints_NoPadlock()
         {
             Assert.That(_stage.Assets.TryGetItem(_stage.Potion, out var potion), Is.True);
-            potion.MaxStack = 20;
+            potion!.MaxStack = 20;
             _slot.CanLock = false;
 
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopGood));
@@ -145,7 +145,7 @@ namespace Pit.Tests.UI
         public void ShopCard_SellStashItem_ShiftHintSaysAllOfIt()
         {
             Assert.That(_stage.Assets.TryGetItem(_stage.Potion, out var potion), Is.True);
-            potion.MaxStack = 20;
+            potion!.MaxStack = 20;
             _slot.CanLock = false;
 
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopStashItem));
@@ -225,7 +225,7 @@ namespace Pit.Tests.UI
         public void Card_StatTotals_NoPlus_NegativeKeepsMinus()
         {
             Assert.That(_stage.Assets.TryGetItem(_stage.Sword, out var sword), Is.True);
-            sword.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = -2 });
+            sword!.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = -2 });
 
             Open(new ShownItem(_stage.Sword, _instance, 3, place: ItemPlace.Inventory));
             Assert.That(Parsed().Split('\n'), Does.Contain("Physical attack 9 (6 +3)").And.Contain("Physical defense -2"));
@@ -265,7 +265,7 @@ namespace Pit.Tests.UI
         {
             const string Written = "Hits <b>hard</b> <color=red>2 < 3</color> <br>";
             Assert.That(_stage.Assets.TryGetItem(_stage.Sword, out var sword), Is.True);
-            sword.Description = Written;
+            sword!.Description = Written;
 
             Card.Open(_slot);
 
@@ -495,7 +495,7 @@ namespace Pit.Tests.UI
         public void Name_WithMarkup_ShownAsWritten(string name)
         {
             Assert.That(_stage.Assets.TryGetItem(_stage.Sword, out var sword), Is.True);
-            sword.DisplayName = name;
+            sword!.DisplayName = name;
 
             Open(new ShownItem(_stage.Sword, _instance, 3, place: ItemPlace.Inventory));
             Assert.That(Drawn(Card.Box.Name), Is.EqualTo("+3 " + name));
@@ -579,7 +579,7 @@ namespace Pit.Tests.UI
             foreach (var kind in cases)
             {
                 Assert.That(_stage.Assets.TryGetItem(new ContentId(kind.Key), out var asset), Is.True);
-                asset.Equipment = kind.Equipment;
+                asset!.Equipment = kind.Equipment;
                 asset.Weapon = kind.Weapon;
                 asset.Armor = kind.Armor;
                 var text = new ItemText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets);

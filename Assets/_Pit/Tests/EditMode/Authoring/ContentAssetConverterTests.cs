@@ -912,7 +912,7 @@ namespace Pit.Tests.Authoring
                 var catalog = subscene.Catalog.Assets;
                 var config = subscene.Find<SimConfigAuthoring>();
                 Assert.That(config.Crystal, Is.Not.Null);
-                Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
+                Assert.That(config.Crystal!.name, Is.EqualTo("crystal"));
                 Assert.That(config.EnhanceSuccessChancePermille, Is.EqualTo(defaultsObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille), "the default table is shipped");
                 Assert.That(config.RejoinDelayTicks, Is.EqualTo(0), "fallen characters may rejoin at once until the balance report tunes it");
                 Assert.That(config.RiseTicks, Is.EqualTo(10), "a raised one takes a second to get up");

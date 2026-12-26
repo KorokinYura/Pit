@@ -62,9 +62,9 @@ namespace Pit.Tests.Presentation
 
                 var scope = new SerializedObject(FindInScene<PitLifetimeScope>(scene));
                 Assert.That(scope.FindProperty("_presentationScene").objectReferenceValue, Is.EqualTo(presentation));
-                var config = scope.FindProperty("_presentationConfig").objectReferenceValue as PresentationConfig;
+                var config = (scope.FindProperty("_presentationConfig").objectReferenceValue as PresentationConfig)!;
                 Assert.That(config, Is.Not.Null);
-                AssertUnitLook(config!);
+                AssertUnitLook(config);
                 AssertLootLook(config);
                 AssertNumberLook(config);
                 AssertReactionLook(config);
