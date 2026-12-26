@@ -120,7 +120,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("great_spin"), 2), "Hits every enemy around", "Up to 5 targets", "Physical damage 95%", "Radius 1.5", "Cooldown 8 s");
         }
 
-        /// <summary>Several hits stand before what each deals, on every level's line (Plan 06 M6).</summary>
+        /// <summary>Several hits are a count before each one's percent, alone when they deal no damage (Plan 06 M6).</summary>
         [Test]
         public void Hits_Tooltip()
         {
@@ -368,7 +368,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id(PushContent.Shove)), "Physical damage 100%", "Pushes 1 away", "Range 1", "Cooldown 1 s");
         }
 
-        /// <summary>A charge (Plan 06 M8): that it runs comes first; its levels only reach farther.</summary>
+        /// <summary>A charge (Plan 06 M8): its range from and to; its levels only reach farther.</summary>
         [Test]
         public void Charge_Tooltip()
         {
@@ -561,7 +561,7 @@ namespace Pit.Tests.UI
         public void Effect_HitsEveryThreeSeconds_SaysSo()
         {
             AssertLines(_facts.Effect(Id("venom")), "Magic damage 50% every 3 s");
-            AssertLines(_facts.Effect(Id("venom"), 100, 12), "12 damage every 3 s");
+            AssertLines(_facts.Effect(Id("venom"), 100, 12), "Magic damage 12 every 3 s");
         }
 
         /// <summary>Damage over time from both attacks (Plan 07 M1) names both parts, as a hit does; on a unit it is one number.</summary>
@@ -595,8 +595,8 @@ namespace Pit.Tests.UI
         public void Effect_AtPower_ScaledAsOnTheUnit()
         {
             AssertLines(_facts.Effect(Id("battle_cry_fx"), 150, 0), "Physical attack +30%");
-            AssertLines(_facts.Effect(Id("burn"), 150, 6), "Physical defense -3", "6 damage per second");
-            AssertLines(_facts.Effect(Id("burn"), 125, 5), "Physical defense -2", "5 damage per second");
+            AssertLines(_facts.Effect(Id("burn"), 150, 6), "Physical defense -3", "Physical damage 6 per second");
+            AssertLines(_facts.Effect(Id("burn"), 125, 5), "Physical defense -2", "Physical damage 5 per second");
             Assert.That(_facts.Effect(Id("battle_cry_fx"), 100, 0), Is.SameAs(_facts.Effect(Id("battle_cry_fx"))));
             Assert.That(_facts.Effect(Id("nothing"), 150, 3), Is.Empty);
         }
@@ -605,9 +605,9 @@ namespace Pit.Tests.UI
         [Test]
         public void Effect_OtherHitDamage_OtherText()
         {
-            AssertLines(_facts.Effect(Id("poison"), 100, 3), "3 damage per second");
-            AssertLines(_facts.Effect(Id("poison"), 100, 9), "9 damage per second");
-            AssertLines(_facts.Effect(Id("poison"), 100, 3), "3 damage per second");
+            AssertLines(_facts.Effect(Id("poison"), 100, 3), "Physical damage 3 per second");
+            AssertLines(_facts.Effect(Id("poison"), 100, 9), "Physical damage 9 per second");
+            AssertLines(_facts.Effect(Id("poison"), 100, 3), "Physical damage 3 per second");
         }
 
         [Test]

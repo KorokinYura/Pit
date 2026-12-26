@@ -245,7 +245,7 @@ namespace Pit.UI.Common
                 return own;
             }
 
-            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, isItems: false, lacksMana, shotRange, bonus);
+            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, isOnItem: false, lacksMana, shotRange, bonus);
             _usersSkills[key] = text;
             return text;
         }
@@ -319,13 +319,13 @@ namespace Pit.UI.Common
                 int skill = item.UseSkillId.IsNone ? -1 : blob.FindSkill(item.UseSkillId);
                 if (skill >= 0)
                 {
-                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, isItems: true);
+                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, isOnItem: true);
                 }
 
                 int basicAttack = item.BasicAttackSkillId.IsNone ? -1 : blob.FindSkill(item.BasicAttackSkillId);
                 if (basicAttack >= 0)
                 {
-                    _basicAttacks[item.Id] = TextOf(ref blob, ref blob.Skills[basicAttack], 1, isItems: true);
+                    _basicAttacks[item.Id] = TextOf(ref blob, ref blob.Skills[basicAttack], 1, isOnItem: true);
                 }
             }
 
@@ -411,23 +411,23 @@ namespace Pit.UI.Common
             var texts = new LevelTexts(skill.IsShot, values: new string[count], lackingMana: new string[count], titles: new string[count]);
             for (int level = 1; level <= count; level++)
             {
-                texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isItems: false);
-                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isItems: false, lacksMana: true) : texts.Values[level - 1];
+                texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isOnItem: false);
+                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isOnItem: false, lacksMana: true) : texts.Values[level - 1];
                 texts.Titles[level - 1] = count > 1 ? $"{Markup.Level}Level {level}{ColorTag.End}" : string.Empty;
             }
 
             return texts;
         }
 
-        /// <param name="isItems">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
+        /// <param name="isOnItem">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isItems, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isOnItem, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
         {
             var number = default(NumberText);
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isItems, lacksMana, shotRange, bonus);
+            AppendLevel(ref blob, ref skill, level, isOnItem, lacksMana, shotRange, bonus);
             int start = _text.Length;
             if (skill.InventorySlotBonus > 0)
             {
@@ -451,19 +451,19 @@ namespace Pit.UI.Common
         /// <summary>
         /// What a level gives, a line each: whom an area hits, damage (with how many hits deal it), how far it pushes, heal, mana
         /// restore, resurrection, effect (at the level's strength) and how long it lasts, reach, what a toggle drains or a use
-        /// costs, its cooldown, then a passive's modifiers. That it shoots, rushes, is aimed or stays on is not said (Yura,
-        /// 2026-12-26). Each line is in its kind's color (<see cref="Markup"/>).
+        /// costs, its cooldown, then a passive's modifiers. That it shoots or is aimed (Yura, 2026-12-26), rushes or
+        /// stays on is not said. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
-        /// <param name="isItems">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
+        /// <param name="isOnItem">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isItems, bool lacksMana, int shotRange, SkillBonus bonus)
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isOnItem, bool lacksMana, int shotRange, SkillBonus bonus)
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;
             int start = _text.Length;
-            if (!isItems)
+            if (!isOnItem)
             {
                 AppendArea(ref skill, skill.AreaRadiusWith(bonus.AreaRadius));
                 AppendHits(ref level, hits);
@@ -501,7 +501,7 @@ namespace Pit.UI.Common
             Paint(start, Markup.Duration);
             start = _text.Length;
             // An item names it where it matters: a bow's shot, and what raises the dead, whose user goes to the body.
-            if (!isItems || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
+            if (!isOnItem || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
             {
                 AppendReach(ref skill, levelNumber, shotRange);
             }
@@ -679,7 +679,7 @@ namespace Pit.UI.Common
         /// That it stuns or taunts, each modifier and the damage over time ("Physical damage 40% per second", "Magic
         /// damage 50% every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
-        /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("6 damage per second"); 0 elsewhere.</param>
+        /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("Physical damage 6 per second"); 0 elsewhere.</param>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent, int hitDamage = 0)
         {
             var rules = _rules;
@@ -706,13 +706,26 @@ namespace Pit.UI.Common
             if (hitDamage > 0)
             {
                 Separate(separator, start);
-                default(NumberText).AppendWhole(_text, hitDamage).Append(" damage");
+                AppendHeldDamage(effect, hitDamage);
                 AppendInterval(effect.HitIntervalTicks);
                 return;
             }
 
             AppendHitPart(PhysicalDamage, effect.HitAttackPercent, effect.HitIntervalTicks, separator, start, powerPercent);
             AppendHitPart(MagicDamage, effect.HitMagicAttackPercent, effect.HitIntervalTicks, separator, start, powerPercent);
+        }
+
+        /// <summary>"Physical damage 6"; "6 damage" for an effect of both attacks, whose hit is one number.</summary>
+        private void AppendHeldDamage(in EffectValues effect, int hitDamage)
+        {
+            var number = default(NumberText);
+            if (effect.HitAttackPercent > 0 && effect.HitMagicAttackPercent > 0)
+            {
+                number.AppendWhole(_text, hitDamage).Append(" damage");
+                return;
+            }
+
+            number.AppendWhole(_text.Append(effect.HitAttackPercent > 0 ? PhysicalDamage : MagicDamage), hitDamage);
         }
 
         /// <summary>One attack's part of the damage over time, "Physical damage 40% per second"; nothing for a part of 0.</summary>

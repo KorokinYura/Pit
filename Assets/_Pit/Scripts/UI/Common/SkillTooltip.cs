@@ -9,12 +9,11 @@ namespace Pit.UI.Common
     /// <summary>
     /// The tooltip of a skill on one level, wherever it is, its lines colored by kind (<see cref="LineMarkup"/>): the level
     /// ("Level 2"), what the level gives (from the content; what a use costs in the warning color while the character's mana is
-    /// short), when it wakes (a toggle asleep for mana, on the bar), the description, in an item card's order (Yura,
-    /// 2026-12-26), what it needs (the lines the shown character's gear doesn't meet in the warning color; Yura, 2026-12-21)
-    /// and what the caller adds. The bar and the known
-    /// skills' tabs show the level the character has, the Learn tab the one it would reach (Yura, 2026-12-25). A shot's range
-    /// is the shown character's, and a skill's hits, area and name (<see cref="SkillUser.NameOf"/>) are those its working
-    /// upgrades give it.
+    /// short), when it wakes (a toggle asleep for mana, on the bar), the description, what it needs (the lines the shown
+    /// character's gear doesn't meet in the warning color; Yura, 2026-12-21) and what the caller adds: one order with an item's
+    /// card (Yura, 2026-12-26). The bar and the known skills' tabs show the level the character has, the Learn tab the one it
+    /// would reach (Yura, 2026-12-25). A shot's range is the shown character's, and a skill's hits, area and name
+    /// (<see cref="SkillUser.NameOf"/>) are those its working upgrades give it.
     /// </summary>
     public sealed class SkillTooltip
     {
