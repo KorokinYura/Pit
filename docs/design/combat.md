@@ -118,7 +118,7 @@ Planned: burning (Plan 07) **[Yura]**; a weapon's on-hit effect with a chance (a
 - **`Resistance` (percent) shortens any control and any debuff**, poison too: at 50% a stun of 4 s lasts 2 s and a push goes half as far, at 100% nothing lands. **[Yura]** Poison keeps its damage per hit and loses whole hits. Buffs are never shortened.
 - Debuff resist is another stat: it lowers the chance that a poison or a taunt lands at all.
 - **A boss is fully protected from stun and knockback** (`IsControlImmune`); a poison and a taunt land on it by their chance, so the tank and the poisons mean something there too. **[Yura]**
-- No item or skill gives the stat yet; it is there for the gear of Plan 08.
+- No item or skill gives the stat yet; it is there for the demo's gear.
 
 ### Stun
 

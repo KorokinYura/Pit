@@ -41,8 +41,7 @@ docs/design/interface-character-windows.md 25600 4
 docs/design/interface-settings-and-debug.md 25600 11
 docs/design/interface-village-windows.md 33744 23
 docs/design/items-and-enhancement.md 29762 14
-docs/design/new-game-and-tutorial.md 25600 1
 docs/design/quests.md 25600 1
 docs/design/skills.md 56071 36
-docs/design/world-and-locations.md 50386 24
+docs/design/world-and-locations.md 50386 23
 docs/process.md 25600 3
