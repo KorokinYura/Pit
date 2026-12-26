@@ -12,7 +12,7 @@ docs/architecture/guidelines/content.md 25880 6
 docs/architecture/guidelines/items.md 25600 5
 docs/architecture/guidelines/locations-and-groups.md 25600 2
 docs/architecture/guidelines/movement.md 25600 12
-docs/architecture/guidelines/performance-tests.md 31592 14
+docs/architecture/guidelines/performance-tests.md 31563 14
 docs/architecture/guidelines/presentation-rules.md 25600 11
 docs/architecture/guidelines/requests.md 25600 4
 docs/architecture/guidelines/saving.md 25600 6
@@ -22,7 +22,7 @@ docs/architecture/guidelines/testing.md 26670 11
 docs/architecture/guidelines/tick.md 25600 16
 docs/architecture/guidelines/views-and-maps.md 27754 20
 docs/architecture/maps.md 45990 24
-docs/architecture/measurements.md 336800 175
+docs/architecture/measurements.md 45767 0
 docs/architecture/presentation-character-windows.md 25600 7
 docs/architecture/presentation-input-and-settings.md 41027 18
 docs/architecture/presentation-ui-framework.md 45736 21
