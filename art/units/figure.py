@@ -16,6 +16,8 @@ SIDES = (NEAR, FAR_SIDE)
 WIDTHS = {"male": 7.7, "female": 6.6}     # the shoulders; gear is drawn on the male skeleton and covers both
 SKULLS = {"male": (9.6, 9.8, 9.8), "female": (9.1, 9.5, 9.4)}
 
+EYE = (22, 14, 22)       # the pupils and the lids
+
 # What the body, drawn in the neutral skin, is multiplied by in the game.
 SKIN_TONES = {"skin_light": (232, 200, 170), "skin_fair": (214, 180, 142), "skin_tan": (188, 142, 104), "skin_dark": (156, 114, 86)}
 
@@ -71,8 +73,9 @@ class Figure:
     def in_head(self, points):
         return (points - self.head_center) @ self.head
 
-    def shin(self, side):
-        return tuple(vec(*self.knee[side]) * .45 + vec(*self.foot[side]) * .55)
+    def shin(self, side, down=.55):
+        """The point of the lower leg this share of the way from the knee to the foot."""
+        return tuple(vec(*self.knee[side]) * (1 - down) + vec(*self.foot[side]) * down)
 
     def toe(self, side):
         x, y, z = self.foot[side]
@@ -258,7 +261,7 @@ def face(figure, parts):
     """The painter (solid.render) of the head among the parts: its even skin, eyes, brows, nose and mouth, where the face is seen."""
     head_part = next(i for i, part in enumerate(parts) if part.name == "head")
     skin = RAMPS["skin_neutral"]
-    colors = {"K": vec(22, 14, 22), "B": vec(44, 30, 28), "L": vec(168, 56, 74), "l": vec(236, 128, 130),
+    colors = {"K": vec(*EYE), "B": vec(44, 30, 28), "L": vec(168, 56, 74), "l": vec(236, 128, 130),
               **{str(i): tone for i, tone in enumerate(skin)}}
     origin, axes = figure.whole()
 
@@ -287,10 +290,9 @@ def face(figure, parts):
                     dot(column + x, row + y, mark)
             return
         fall = figure.pose.fall
-        marks = (FACES if fall < .3 else FALLING_FACES if fall < .8 else LYING_FACES)[figure.kind]
-        middle_x, middle_y = len(marks[0]) // 2, 3 if fall < .3 else 6
-        for y, line in enumerate(marks):
+        faces, middle = (FACES, 3) if fall < .3 else (FALLING_FACES, 6) if fall < .8 else (LYING_FACES, 6)
+        for y, line in enumerate(faces[figure.kind]):
             for x, mark in enumerate(line):
                 if mark != ".":
-                    dot(front[0] + (x - middle_x) * way, front[1] + y - middle_y, mark)
+                    dot(front[0] + (x - 6) * way, front[1] + y - middle, mark)
     return paint

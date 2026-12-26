@@ -83,7 +83,8 @@ class VillagersTests(unittest.TestCase):
 
     def test_headwear_leaves_the_eyes_open(self):
         for kind in figure.WIDTHS:
-            is_eye = (self.posed[0].layer(f"body_{kind}")[..., :3] == (22, 14, 22)).all(2)
+            is_eye = (self.posed[0].layer(f"body_{kind}")[..., :3] == figure.EYE).all(2)
+            self.assertGreater(is_eye.sum(), 0, kind)
             for name in ("villager_cap", "villager_headscarf", "villager_straw_hat"):
                 is_hidden = is_eye & shown(self.posed[0].layer(name))
                 self.assertEqual(is_hidden.sum(), 0, (kind, name))

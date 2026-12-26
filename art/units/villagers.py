@@ -8,7 +8,7 @@ import numpy as np
 
 from figure import SIDES
 from garments import Suit
-from solid import Part, above, band, below, both, box, capsule, cut, ellipsoid, grow, in_front, lathe, melt, placed, rib, rotation, shell
+from solid import Part, above, band, below, both, capsule, cut, ellipsoid, grow, in_front, lathe, melt, placed, rib, rotation, shell
 
 
 # ---------- headwear ----------
@@ -115,7 +115,7 @@ def villager_trousers_shoes(figure):
     parts = [Part("wool", figure.on_body(lathe([(9.0, 6.8, 5.8), (16.4 + bob * .6, 7.0, 5.4)])), "Boots")]
     for side in SIDES:
         hip, knee, foot = figure.hip[side], figure.knee[side], figure.foot[side]
-        cuff = tuple(np.array(knee) * .3 + np.array(foot) * .7)
+        cuff = figure.shin(side, .7)
         parts.append(Part("wool", figure.on_body(melt(.8, capsule(hip, knee, 4.0, 3.6), capsule(knee, cuff, 3.6, 3.1))), "Boots"))
         shoe = melt(.7, capsule(cuff, foot, 2.7, 3.0), capsule(foot, figure.toe(side), 3.0, 2.8))
         parts.append(Part("boot", figure.on_body(both(shoe, figure.sole(side))), "Boots", bias=.06))
