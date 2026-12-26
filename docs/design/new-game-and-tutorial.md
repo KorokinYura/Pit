@@ -1,24 +1,38 @@
 # New game and tutorial
 
-**Planned [Yura, 2026-12-07]:** the start of the final version of the game. None of this is built; today a new game starts in the hub with no character, and the first free hire is made in the tavern (see characters and progression). Today every build starts with no character at all; the debug window's Quick start (editor and development builds only) hires one. **[Yura, 2026-12-17: for now; the start below replaces it later]** Until this start is built, a new game (no character at all) opens the tavern window on Hire by itself once the save has loaded (**[builder]** a save left on disk unread opens nothing), the hub view is watched and no question is open, once per run of the game; closed, it does not open again by itself (the tavern does). Built in Plan 05 Task 21b.
+**Planned**, for the [demo](demo.md). Today a new game starts in the hub with no character: the tavern window opens on Hire by itself once the save has loaded, once per run of the game, and the first free hire is made there. The debug window's Quick start (editor and development builds only) hires one too.
+
+## The main menu
+
+- The game opens on a menu: Continue, New game, Settings, Exit. **[Yura]** Continue loads the slot played last and is off when there is none.
+- There are several save slots, so that a player can try different characters at the start. **[Yura]** ([Saving](README.md#5-saving)) New game takes a free slot, or asks before it replaces one. A slot shows its first character's name, class and level and the date of the save.
+- The menu is also reached from the settings window in the game; leaving saves first.
 
 ## Starting a new game
 
-- The player creates the first character in the character editor (appearance and a starter class). **[Yura]** Planned: and a background (see characters and progression). **[Yura, 2026-12-08]** **[builder]** It is the first free hire (`FreeHires`); hiring later characters stays in the tavern.
-- The character appears in a small **allied camp** in a combat location, not in the hub. **[Yura]** **[Yura, 2026-12-20]** The camp is surrounded by a palisade and stands in the starting location; the hub is not reachable yet. **[builder]** It starts in a group of its own, so every group rule applies from the first moment.
-- **[builder]** The hub is closed until the tutorial reaches the crafting step (step 7). Until then the group can't be recalled (Recall is not available), so a wiped-out group lies in its location like anywhere else and comes back only with Rejoin. **[Yura, 2026-12-09]**
+- The player creates the first character in the character editor: a name, the looks and a starter class (the warrior, the archer or the elemental mage). **[Yura]** It is the first free hire (`FreeHires`). Later characters are hired in the tavern. Planned after the demo: a background (see [characters](characters-and-progression.md)). **[Yura]**
+- The character appears in the **outpost**, a small location of the duke's: a round camp with a palisade, guards at its entrance and NPCs inside, and rats outside it. **[Yura]** It is in a group of its own, so every group rule applies from the first moment. The guards keep enemies out, so nothing attacks a player who reads.
+- The hub is closed until the tutorial opens it. Until then Recall is not available, and a wiped-out group comes back only with Rejoin. **[Yura]**
 
-## Tutorial steps
+## The training
 
-The tutorial is a chain of quests given by NPCs (see quests). **[Yura]**
+A chain of quests from an NPC of the camp, who explains each step in a few lines and gives a reward. The order may change while it is tried. **[Yura]**
 
-1. Create the character in the editor.
-2. The character appears in the allied camp.
-3. A dialog with a camp NPC and the basics: walking, attacking, autobattle. **[Yura]** **[Yura, 2026-12-20]** The NPC teaches the basics in a monologue and gives the first quest of the main chain (see quests, the main chain). **[builder]** The basics are short dialog lines and the first quest; no forced clicks.
-4. A quest to kill enemies near the camp.
-5. A quest to reach a certain level.
-6. Find the passage somewhere in the location to a sub-location and kill its boss; the boss drops a part of the long sword. **[Yura]** **[builder]** The tutorial sub-location is an ordinary location, not a boss location: its boss (a one-cell spawn zone) respawns on its zone's timer and needs no key, so a wiped-out first character can't lock itself out of the tutorial while the hub is still closed. Boss keys are taught later.
-7. In the hub, learn crafting by making the long sword from the part (the long sword's recipe takes the part). **[Yura]** **[builder]** This step opens the hub.
-8. Sending groups between locations (the "teleport"), and further steps that are not designed yet. **[Yura]**
+| # | Quest | What it teaches |
+|---|---|---|
+| 1 | Walk up to the NPC | walking, the camera |
+| 2 | Hit a training dummy | attacking |
+| 3 | Kill a few rats | picking up loot, the inventory, wearing the reward |
+| 4 | Reach level 2 | learning a skill, putting it on the skill bar |
+| 5 | Kill more rats | autobattle, looping skills, potions |
+| 6 | Kill the rat king in its burrow | a boss |
+| 7 | Craft a weapon in the village's forge | the village, the stash, crafting |
+| 8 | Hire a second character, free, and go to the fields as a group | groups, sending, the group's orders |
 
-- **[builder]** The tutorial can't be skipped in the game (Pit is played by Yura alone); the debug panel gets a button that completes it, for testing. Tutorial progress is the quest log, so it is saved like any quest.
+- **The king's fang.** The rat king drops the key part of a rank 0 weapon of the step below the top. One fang serves every class: each weapon type that has a rank 0 has a recipe of its own that takes it (the arcane archer's is the plain bow's). The quest makes sure of the first one, later ones drop rarely. **[Yura]**
+- The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.
+- **Buttons appear step by step:** a window's button and key come with the quest that teaches it. After the training all are there. **[Yura]** A character that has no quest left in the training sees them all, so a save never locks a window.
+- The group reaches the rat burrow by a passage from the outpost and leaves it by one back ([world](world-and-locations.md#opening-locations)). Killing the king opens the village: from then on Recall and sending work.
+- The rat burrow is an ordinary location: no key, Rejoin works, and the king respawns, so a new player can't get stuck. **[Yura]**
+- The training can't be skipped in the game; the debug panel gets a button that completes it. Its progress is the quest log, saved like any quest.
+- New for quests: talking to an NPC, a training dummy, wearing an item, learning a skill, switching on autobattle and crafting as objectives, and a free hire as a reward (see [quests](quests.md)).
