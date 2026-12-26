@@ -77,7 +77,7 @@ From M1 (2026-12-24, `2026-12-24-drawing-speed.md`): what its milestone review f
 
 Found by the whole-PR review (2026-12-24), none of it wrong today:
 
-- **The entry's margin:** the switch into the field keeps under `EntryCeilingMs` (150 ms) at the field's entry, but with the group in the meadow around (64, 84) at `MaxZoom` the median switch takes 139.5 and 138.3 ms at 1920×1080 and one took 162.2 (2026-12-24, `measurements.md`). The built game takes about half as long. M3 needs this margin for its ponds: plan it with a budget.
+- **The entry's margin:** the switch into the field keeps under `EntryCeilingMs` (150 ms) at the field's entry, but with the group in the meadow around (64, 84) at `MaxZoom` the median switch takes 139.5 and 138.3 ms at 1920×1080 and one took 162.2 (2026-12-24, `measurements.md`). The built game takes about half as long. Plan anything added to the entry with a budget.
 - **`VillageTests` hardly sees the village's grass:** its picture looks over (31, 28), the meadow and the wheat lie at or past the screen's edge. A stop over them, or a printed count of strips, would tell.
 - **The grass's vertex stage asks for the press eight times a clump** (two ends for each of four corners), each time over the whole bin. Nothing to do while the graphics card has room; a dense pack in one meadow is the worst case.
 - **A sped-up game leaves a longer trail in the grass,** since it rises in real time: at the debug panel's 8x, 250 walkers may pass the press buffer, which then drops the farthest stamps and sorts all of them at every step. It matters only if players ever get a speed button.
