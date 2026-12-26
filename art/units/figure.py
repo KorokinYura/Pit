@@ -171,6 +171,61 @@ FACES = {"male": [".............",
                     "......LLL....",
                     "......l......"]}
 
+# The same with closed eyes, around the seventh column of the seventh row: a head tipped halfway to the left and one that
+# lies on its back, the top of the head to the left.
+FALLING_FACES = {"male": ["........B....",
+                          ".......BB....",
+                          "......BB..K..",
+                          ".........KK..",
+                          "...B....K....",
+                          "..BB.K.......",
+                          ".BB..K...2...",
+                          "...KK...22...",
+                          "..K........1.",
+                          "..........1..",
+                          ".........1...",
+                          ".............",
+                          "............."],
+                 "female": [".......B.....",
+                            "......B......",
+                            ".....B....K..",
+                            ".........KK..",
+                            "..B.....K....",
+                            ".B...K.......",
+                            ".....K...2...",
+                            "...KK.....L..",
+                            "..K......LLl.",
+                            ".........L...",
+                            ".............",
+                            ".............",
+                            "............."]}
+LYING_FACES = {"male": [".............",
+                        "....B..K.....",
+                        "....B..K.....",
+                        "....BB.K.....",
+                        ".......K.2...",
+                        ".........2...",
+                        "...........1.",
+                        "....BB.K...1.",
+                        "....B..K...1.",
+                        "....B..K...1.",
+                        "....B..K.....",
+                        ".............",
+                        "............."],
+               "female": ["......K......",
+                          "...B...K.....",
+                          "...B...K.....",
+                          "......K..2...",
+                          "...........L.",
+                          "...........L.",
+                          "......K....Ll",
+                          "...B...K.....",
+                          "...B...K.....",
+                          "...B...K.....",
+                          "......K......",
+                          ".............",
+                          "............."]}
+
 
 def _skin_tones(kind, head, middle, tipped):
     """The tone of the skin ramp for every pixel of a head: large even planes, because the light of its volume blows up the
@@ -231,13 +286,11 @@ def face(figure, parts):
                 for y, mark in ((-2, "B"), (0, "K"), (1, "K")):
                     dot(column + x, row + y, mark)
             return
-        if figure.pose.fall > .3:      # closed eyes and a mouth on a head that lies: lines along its own upright axis
-            for (column, row), length, mark in ((seen(-5.6, -.6, 9.2), 3, "K"), (seen(1.8, -.6, 9.2), 3, "K"), (seen(-2.6, -6.6, 8.8), 2, "1")):
-                for y in range(length):
-                    dot(column, row + y - 1, mark)
-            return
-        for y, line in enumerate(FACES[figure.kind]):
+        fall = figure.pose.fall
+        marks = (FACES if fall < .3 else FALLING_FACES if fall < .8 else LYING_FACES)[figure.kind]
+        middle_x, middle_y = len(marks[0]) // 2, 3 if fall < .3 else 6
+        for y, line in enumerate(marks):
             for x, mark in enumerate(line):
                 if mark != ".":
-                    dot(front[0] + (x - 6) * way, front[1] + y - 3, mark)
+                    dot(front[0] + (x - middle_x) * way, front[1] + y - middle_y, mark)
     return paint
