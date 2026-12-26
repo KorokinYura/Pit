@@ -42,7 +42,7 @@ To decide there:
 
 ## After that
 
-Everything else that is decided is marked **Planned** in `docs/design/` (its README, section 4, lists it). The order isn't set. What depends on what:
+Everything else that is decided is marked **Planned** in `docs/design/`. The order isn't set. What depends on what:
 
 - Freezing a location without a group is also a performance gain, so it may come earlier, once locations grow.
 - Settlements need the friendly NPCs; generated dungeons need the boss locations' instances and the world map's send window.

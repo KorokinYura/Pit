@@ -30,13 +30,13 @@ docs/architecture/presentation-units-and-world.md 74142 30
 docs/architecture/presentation-village-windows.md 28808 16
 docs/architecture/presentation.md 25600 3
 docs/design/README.md 25600 6
-docs/design/character-graphics.md 28578 20
+docs/design/character-graphics.md 28568 20
 docs/design/characters-and-progression.md 36832 23
 docs/design/classes.md 25600 1
 docs/design/combat.md 31835 0
 docs/design/economy.md 25600 5
 docs/design/interface-and-graphics.md 69625 31
-docs/design/interface-bars-and-panels.md 35394 18
+docs/design/interface-bars-and-panels.md 35372 18
 docs/design/interface-character-windows.md 25600 4
 docs/design/interface-settings-and-debug.md 25600 11
 docs/design/interface-village-windows.md 33744 23
@@ -45,5 +45,5 @@ docs/design/new-game-and-tutorial.md 25600 1
 docs/design/quests.md 25600 1
 docs/design/skills.md 56075 36
 docs/design/world-and-locations.md 50406 24
-docs/plans/roadmap.md 30870 9
+docs/plans/roadmap.md 30836 9
 docs/process.md 25600 3

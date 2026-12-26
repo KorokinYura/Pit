@@ -9,7 +9,7 @@ On a conflict, the guidelines win: change a rule there first, then here. Read be
 No balance report runs and nothing is balanced until the content of Plans 06 to 09 is in, unless Yura asks. **[Yura]**
 
 - The first report (Plan 03): levelling is far too fast (a solo warrior goes from level 1 to 14 in 2 hours in the field, about 23k experience an hour: the `XpBase` curve is too flat for rats that give 20 experience on a 10 s respawn); a hire is paid for by about 25 minutes of gold (about 5 with the loot sold); gear and level change the results by only about 5 %, because respawn timers cap the kills; 6 to 11 deaths an hour.
-- If the starting cloth set makes the rat king too easy, the boss gets stronger, not the set weaker. **[Yura]**
+- When the starting cloth set made the rat king too easy, Yura had the boss made stronger, not the set weaker.
 - Near the entry the free, instant Rejoin makes a resurrection nearly worthless; a `RejoinDelayTicks` above 0 would answer that.
 - With a physical bow the arcane archer's Arcane arrow is weaker than the archer's Power shot, and a hybrid's hit pays both defenses.
 - Ranged characters are safer behind water. If that is too easy, the answer is in the enemies, not in making the archer walk.
