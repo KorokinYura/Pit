@@ -19,6 +19,8 @@ on:
       - 'art/**'
       - '.claude/**'
       - '*.md'
+      - 'tools/check-docs*'
+      - '.github/workflows/docs.yml'
   push:
     branches: [main]
     paths-ignore: *not-unity

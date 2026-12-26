@@ -18,7 +18,7 @@ docs/architecture/guidelines/requests.md 25600 4
 docs/architecture/guidelines/saving.md 25600 6
 docs/architecture/guidelines/structure.md 25600 6
 docs/architecture/guidelines/systems.md 39681 18
-docs/architecture/guidelines/testing.md 26677 11
+docs/architecture/guidelines/testing.md 26670 11
 docs/architecture/guidelines/tick.md 25600 16
 docs/architecture/guidelines/views-and-maps.md 27754 20
 docs/architecture/maps.md 45990 24

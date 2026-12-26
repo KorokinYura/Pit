@@ -22,7 +22,7 @@ First follow the review prompt you were given (for a task review: spec complianc
 - New content fields are validated in `ContentBlobBuilder` with the asset key in the message (`guidelines/content.md`): ranges, `Min <= Max`, divisors at least 1, shared or missing references, a rule Yura stated ("every enemy has its own loot table").
 - **Planned** markers: a rule the diff builds loses its marker; a rule still unbuilt keeps it.
 - Status lines: the plan's `**Status:**` line and `docs/plans/roadmap.md` agree with what is merged.
-- **Too much text is a finding too** (rule 14): text added beside the old instead of replacing it, a rule repeated from another file, retold code, history, dates, PR and task numbers, a detail that a test pins and no agent would get wrong, a finished plan or a merged milestone's tasks still there, put-off work written into `docs/`. Name the sentences to delete.
+- **Too much text is a finding too** (rule 14): text added beside the old instead of replacing it, a rule repeated from another file, retold code, history, dates, PR and task numbers, a detail that a test pins and no agent would get wrong, a finished plan or a merged milestone's tasks still there, put-off work written into `docs/`, an entry of `tools/check-docs-exceptions.txt` added or raised without Yura's yes. Name the sentences to delete.
 - A cut loses no rule and no decision of Yura's: compare with the old text.
 - A design, balance or plan conflict is raised for Yura (`docs/process.md` "Rulings"), never settled in code or in the review.
 - English only in every document; the quoted Russian chat labels in `CLAUDE.md` (Skills, "Visibility") are intentional.

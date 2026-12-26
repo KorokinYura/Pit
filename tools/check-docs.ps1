@@ -21,12 +21,16 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 
 function Get-Prose([string]$text) {
     # The lines with their numbers, without the code blocks.
-    $inCode = $false
+    $fence = ""
     $number = 0
     foreach ($line in $text.Split("`n")) {
         $number++
-        if ($line -match '^\s*(```|~~~)') { $inCode = -not $inCode; continue }
-        if (-not $inCode) { [pscustomobject]@{ Number = $number; Text = $line } }
+        if ($fence) {
+            if ($line -match '^\s*(`{3,}|~{3,})\s*$' -and $Matches[1].StartsWith($fence)) { $fence = "" }
+            continue
+        }
+        if ($line -match '^\s*(?:(?:[-*+]|\d+\.)\s+)?(`{3,}(?=[^`]*$)|~{3,})') { $fence = $Matches[1]; continue }
+        [pscustomobject]@{ Number = $number; Text = $line }
     }
 }
 
@@ -78,7 +82,8 @@ foreach ($path in $paths) {
         $newLong = [Math]::Min($long.Count, $allowedLong)
         if ($newBytes -gt $maxBytes -or $newLong -gt 0) { $kept.Add("$path $newBytes $newLong") }
         if ($allowedBytes - $newBytes -gt $slack -or $newLong -lt $allowedLong -or ($newBytes -eq $maxBytes -and $newLong -eq 0)) {
-            $stale.Add($path)
+            $needed = if ($newBytes -gt $maxBytes -or $newLong -gt 0) { "$path $newBytes $newLong" } else { "$path (remove it)" }
+            $stale.Add($needed)
         }
     }
 
@@ -93,8 +98,8 @@ foreach ($path in $paths) {
     $folder = Split-Path $path -Parent
     foreach ($line in $prose) {
         $plain = $line.Text -replace '`[^`]*`', ''
-        foreach ($match in [regex]::Matches($plain, '\]\(([^)\s]+)\)')) {
-            $link = $match.Groups[1].Value
+        foreach ($match in [regex]::Matches($plain, '\]\(<?([^)>"]+?)>?(?:\s+"[^"]*")?\)')) {
+            $link = [Uri]::UnescapeDataString($match.Groups[1].Value)
             if ($link -match '^[a-z]+:') { continue }
             $target, $anchor = $link -split '#', 2
             $full = if ($target) { [IO.Path]::GetFullPath((Join-Path (Join-Path $projectPath $folder) $target)) } else { Join-Path $projectPath $path }
@@ -115,15 +120,15 @@ foreach ($path in $paths) {
     }
 }
 foreach ($path in $exceptions.Keys) {
-    if (-not $texts.ContainsKey($path)) { $stale.Add($path) }
+    if (-not $texts.ContainsKey($path)) { $stale.Add("$path (remove it)") }
 }
 
 if ($Update) {
     [IO.File]::WriteAllText($exceptionsPath, ((@($header) + @($kept)) -join "`n") + "`n", $utf8)
-    Write-Host "tools/check-docs-exceptions.txt: $($stale.Count) entries lowered or removed."
+    Write-Host "tools/check-docs-exceptions.txt is up to date."
 }
 elseif ($stale.Count -gt 0) {
-    $problems.Add("tools/check-docs-exceptions.txt allows more than these need; run tools/check-docs.ps1 -Update and commit it: $(($stale | Sort-Object) -join ', ').")
+    $problems.Add("tools/check-docs-exceptions.txt allows more than needed; run tools/check-docs.ps1 -Update, or write these lines, and commit it: $(($stale | Sort-Object) -join '; ').")
 }
 
 $total = ($paths | ForEach-Object { $utf8.GetByteCount($texts[$_]) } | Measure-Object -Sum).Sum
