@@ -21,7 +21,8 @@
 - `CLAUDE.md` and the guidelines hold. Every number is content or config, a placeholder; no balance reports.
 - **The chunk budget:** an enemy's chunk still holds sixteen (`TauntTests.Enemy_ChunkHoldsSixteen`): the new components are only on characters, and `StatBlock` gets no new field.
 - **Old saves load as they are:** a save holds the level and the items, not the stats. No key changes.
-- **The game is playable after Task 3 again**, not between Tasks 1 and 3: the content's numbers change there in one step.
+- **Each task moves the numbers its own rule needs**, by a throwaway batchmode script, so its tests with the shipped content are green; Task 3 sets the rest and looks at the whole.
+- **Hundredths:** health, both attacks, both defenses, damage and heals are `int` hundredths of a point in the simulation, as the regeneration is today; assets and modifiers stay whole points, and only `StatRules` and the content builders multiply.
 - The speed ceilings stay (`docs/process.md`, "Test runs").
 
 ## Review Focus
@@ -38,9 +39,12 @@
 
 **Reviewers:** architecture, design, performance. **Read:** design stats-and-damage.md, combat.md; guidelines content, testing.
 
-**Produces:** `CombatRules.DefenseUnit` (100), set on `SimConfigAuthoring`; `CalculateDamage` with attack × percent × `DefenseUnit` / (100 × defense) for each part; a floor of 1 for both defenses in `StatRules`; the bake refuses a class or an enemy without defense or magic defense.
+**Produces:** `CombatRules.DefenseUnit` (100), set on `SimConfigAuthoring`; `CalculateDamage` with attack × percent × `DefenseUnit` / (100 × defense) for each part, computed in `long`; a floor of 1 point for both defenses in `StatRules`; the bake refuses a class or an enemy without defense or magic defense. `Health`, `DamageRequest`, `HealRequest`, `HitEvent`, `HealEvent`, a hit of damage over time and the final `MaxHp`, attacks and defenses in hundredths; `RegenerationSystem` gives health its hundredths instead of whole points. The shown numbers go through one place in the UI and presentation (whole points; health rounded up).
+
+The numbers of this task: the defense of classes, armor, jewelry, sets and enemies. A new character without armor about 60, in full gear of rank 0 about 130, of rank 1 about 200; magic defense about the same; enemies from 60 for a rat to 150 for a bandit. Flat defense in effects becomes a percent.
 
 - [ ] Tests: attack 200 against defense 50, 100, 200 and 400 gives 400, 200, 100 and 50; a physical and a magic part each meet their own defense and are added; `MinDamage`; a skill without percents gives 0; the largest stats don't overflow; a defense of 0 counts as 1.
+- [ ] Tests, hundredths: a hit of 16.35 takes 16.35 and shows 16; a unit with 0.3 health lives and shows 1; a kill, a heal to full, the heal threshold and a regeneration step count to the hundredth; the largest health doesn't overflow.
 - [ ] Damage over time still ignores defense, and heals too.
 
 ### Task 2: the weapon and the base stats
@@ -51,8 +55,10 @@
 
 - `ItemAsset.AttackSpeed` (percent, weapons only) and `ItemBlob.AttackSpeed`; the bake asks for it above 0 on every weapon but the shield, with a flat `Attack` and `MagicAttack` above 0, and refuses it elsewhere.
 - `BaseStatBlock` with the six stats on `ClassAsset`; `StatType` gets `Strength = 220`, `Dexterity = 230`, `Vitality = 240`, `Intelligence = 250`, `Wisdom = 260`, `Willpower = 270`, which only modifiers use and `StatBlock` refuses, with a check in the bake that an enemy's effect never changes one.
-- `CharacterStats` (the class's six) and `HeldWeapons` (whether armed, the attack speed) on characters, by `CharacterFactory`; `ApplyPermanentStatsSystem` writes `HeldWeapons`.
+- `CharacterStats` (the class's six) and `HeldWeapons` (the attack and magic attack of each hand, enhancement included, and its speed) on characters, by `CharacterFactory`. `ApplyPermanentStatsSystem` writes `HeldWeapons` and leaves a weapon's flat attacks out of the modifiers, so they never count twice.
 - `StatRules` with `NeutralBaseStat`, a percent for each pair of the design's table and `LevelBonusPercent`; `CalculateFinalStats` by the design's one formula. A level-up marks the stats dirty as today; `GrowthPerLevel` keeps health and mana only, checked by the bake.
+
+The numbers of this task: every weapon's attacks and speed, the classes' bare hands and base stats. `rusty_sword` 15 attack, `iron_sword` 20, `long_sword` 23. For weapons of one step, compared with a one-handed one: two-handed 150% attack and 80% speed, a bow 200% and 50%. Base stats between 20 and 40, `NeutralBaseStat` 30: the warrior leads in Strength and Vitality, the archer in Dexterity, the arcane archer has Dexterity and Intelligence, the mage Intelligence and Wisdom, the healer Wisdom and Willpower. The trial percents a point: 3 for both attacks and health, 1 for the rest, half a percent for the move speed. The warrior starts with the Rusty sword (classes.md; brought forward from Plan 07 M4), or it would fight with bare hands.
 
 - [ ] Tests, the formula: level 1 and 10; each base stat above, at and below `NeutralBaseStat` on each stat it multiplies and on no other; a bonus not below 10%; one rounding, at the end; an enemy's stats as today.
 - [ ] Tests, the weapon: armed takes the weapon's attack and not the bare hands'; bare hands without one; a shield alone counts as bare hands; the weapon's speed multiplies a haste instead of adding to it; `MinSpeedPercent` holds; enhancement raises the attack.
@@ -63,24 +69,23 @@
 
 **Reviewers:** design. **Read:** design stats-and-damage.md, items-and-enhancement.md, classes.md; guidelines content, testing.
 
-**Produces:** every shipped class, item, set, passive, effect and enemy in the new numbers, by a throwaway batchmode script whose table of old and new values goes into the PR.
+**Produces:** the rest of the shipped content in the new numbers; the table of old and new values goes into the PR.
 
-- Health, attack and flat heals ×10. Weapons by the table in the design, `iron_sword` a third stronger than `rusty_sword`, `long_sword` a little stronger than that.
-- `bow_shot` becomes 100% with the cooldown of `slash`: the bow's own attack and speed now make it a rare strong shot. The percents of bow skills are divided by the 2.5 it had, so that they stand to a plain shot as today. The percents of two-handed skills stay.
-- Defense: a new character without armor about 60, in full gear of rank 0 about 130, of rank 1 about 200; enemies from 60 for a rat to 150 for a bandit.
-- Base stats between 20 and 40, `NeutralBaseStat` 30: the warrior leads in Strength and Vitality, the archer in Dexterity, the arcane archer has Dexterity and Intelligence, the mage Intelligence and Wisdom, the healer Wisdom and Willpower. The trial percents a point: 3 for both attacks and health, 1 for the rest, half a percent for the move speed.
+- Health stays as it is. Enemies' attacks are set one by one, not by a factor: today's armor swallows most of them, so the same attack would hurt many times more.
+- `bow_shot` becomes 100% with the cooldown of `slash`: the bow's own attack and speed make it a rare strong shot. The `DamagePercent` of bow skills is divided by the 2.5 it had, so that they stand to a plain shot as today; their `MagicDamagePercent` stays. `ImpactTicks` of the bow shot and of physical bow skills are halved, since the bow's speed doubles them.
+- Flat attacks of passives and effects are looked at again beside the new weapons.
 
 - [ ] Tests: every shipped weapon has its type's speed; in one step a two-handed weapon has a higher attack and a lower speed than a one-handed one, and a bow the highest and the lowest; the tests that pin shipped numbers follow.
-- [ ] By a test that prints it: for each class at levels 1 and 10 with its starting gear, the blows a rat and a bandit take, before and after. The table goes to Yura.
+- [ ] By a test that prints it: for each class at levels 1 and 10 with its starting gear, the blows a rat and a bandit take and the share of its health their blow takes, before and after. No blow is `MinDamage`. The table goes to Yura.
 
 ### Task 4: two weapons, two blows
 
 **Reviewers:** architecture, design, performance. **Read:** design stats-and-damage.md (Dual wield), combat.md (Several hits in one use), weapon-motions.md; guidelines systems, items, requests, testing.
 
-**Produces:** `DualWieldWeakerPercent` (20), `DualWieldAttackPercent` (125) and `DualWieldSpeedPercent` (80) on `StatRules`, `DualWieldHitIntervalTicks` (3) on `CombatRules`, all from `SimConfigAuthoring`, which refuses an attack and a speed percent whose product is below 1; the main hand's share on `HeldWeapons`; `Swing.IsDual`, fixed at the start; a share on `HitOrigin` that only the damage formula reads. `SimStateHasher` hashes what `Swing` gains.
+**Produces:** `DualWieldWeakerPercent` (20), `DualWieldAttackPercent` (125) and `DualWieldSpeedPercent` (80) on `StatRules`, `DualWieldHitIntervalTicks` (3) on `CombatRules`, all from `SimConfigAuthoring`, which refuses an attack and a speed percent whose product is below 1; the pair's attack, its speed and the main hand's share, counted from `HeldWeapons`; the pair's cooldown from the stronger weapon's in whole ticks (`CalculateCooldownTicks`); `Swing.IsDual`, fixed at the start; a share on `HitOrigin` that only the damage formula reads. `SimStateHasher` hashes what `Swing` gains.
 
-- [ ] Tests, the numbers: attacks 200 and 200 give 300 and two blows of 150; 200 and 50 give 262 and blows of 210 and 52; the stronger one in the off hand gives the same sum; the magic attack takes its own stronger weapon; one weapon in either hand, or one with a shield, counts in full.
-- [ ] Test, the promise: for second weapons from 1 to 200 attack, attack × speed of the pair is never below the stronger weapon's alone, also with flat and percent modifiers.
+- [ ] Tests, the numbers: attacks 20 and 20 give 30 and two blows of 15; 20 and 5 give 26.25 and blows of 21 and 5.25; the stronger one in the off hand gives the same sum; the magic attack takes its own stronger weapon; one weapon in either hand, or one with a shield, counts in full.
+- [ ] Test, the promise: attack ÷ cooldown ticks of the pair is never below the stronger weapon's alone, for second weapons from very weak to equal, every attack speed from `MinSpeedPercent` to 250, weapons of different speeds, with flat and percent modifiers.
 - [ ] Tests, the two blows: `DualWieldHitIntervalTicks` apart, shortened by attack speed; each rolls its spread, crit and effect chance; a target killed by the first takes no second, and neither does one that left; a skill, a shot and an enemy's attack are one blow as before.
 - [ ] Tests: a weapon taken off between the blows changes the attack they count from, not their number; a move order, a stun and a push break off the second blow, an attack order waits for it, and so do autobattle's potions and skills; a save made between the blows loads without the second.
 - [ ] `Swing.HitIndex` draws the second blow with the other hand.
