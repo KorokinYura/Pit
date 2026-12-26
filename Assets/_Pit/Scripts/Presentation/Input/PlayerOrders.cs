@@ -1,6 +1,7 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Village;
+using Pit.Sim.Physics;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -95,8 +96,9 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// A right click ends the aiming and orders the selected character: it walks to the ground there, attacks the enemy
-        /// there or follows the other character of the watched group there, unless it takes no orders (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
+        /// A right click ends the aiming and orders the selected character: it attacks the enemy there, whoever is drawn in front
+        /// of it, follows the other character of the watched group there or walks to the ground there, unless it takes no orders
+        /// (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
         /// On the selected character itself, off the map, in the hub view or with nothing selected it orders nothing; over the
         /// UI it is the UI's (a skill-bar slot ends the aiming too).
         /// </summary>
@@ -114,14 +116,17 @@ namespace Pit.Presentation.Input
                 return;
             }
 
+            // A drawn body has empty margins: in a melee a character in front would take the click meant for an enemy.
+            if (_pointer.TryPickUnit(screenPosition, TeamKind.Enemies, out var enemy))
+            {
+                _orders.Attack(character, enemy);
+                return;
+            }
+
             var hit = _pointer.Pick(screenPosition);
             if (hit.Kind == PointerHitKind.Ground)
             {
                 _orders.MoveTo(character, hit.LocalPosition);
-            }
-            else if (hit.Kind == PointerHitKind.Enemy)
-            {
-                _orders.Attack(character, hit.Unit);
             }
             else if (hit.Kind == PointerHitKind.OwnCharacter && hit.Unit != character)
             {

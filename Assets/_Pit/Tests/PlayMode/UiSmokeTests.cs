@@ -161,7 +161,8 @@ namespace Pit.Tests.PlayMode
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero));
                 }
 
-                // The button that orders; on the member it would open the inventory.
+                // The button that orders; on the member it would open the inventory. Without the panel it would be a move order.
+                Assert.That(container.Resolve<WorldPointer>().Pick(edge).Kind, Is.EqualTo(PointerHitKind.Ground), "precondition: ground behind the panel");
                 yield return Press(mouse, edge, MouseButton.Right);
                 Assert.That(moves.CalculateEntityCount(), Is.Zero, "no order");
             }

@@ -21,7 +21,7 @@ namespace Pit.UI.Stats
     {
         private const string Kind = "Stats";
         private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
-        private const string AutoAttackDescription = "Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. After a move order holds its place and attacks only those in reach, until an attack order or a skill. Off: stands and doesn't fight back.";
+        private const string AutoAttackDescription = "Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. After a move order holds its place, and beside an ally it follows, attacks only those in reach. Off: doesn't attack by itself.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -122,7 +122,9 @@ namespace Pit.UI.Stats
             AutoAttackClicked = null;
         }
 
-        /// <summary>The check boxes: whether the basic attack is used between the skills, and whether the auto-attack is on.</summary>
+        /// <summary>
+        /// The check boxes: whether the basic attack is used between the skills, and whether the auto-attack is on.
+        /// </summary>
         public void ShowCheckBoxes(bool isBasicAttackUsed, bool isAutoAttackOn)
         {
             Show(BasicAttack, isBasicAttackUsed);

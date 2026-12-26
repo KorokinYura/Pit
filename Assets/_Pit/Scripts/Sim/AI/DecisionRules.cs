@@ -71,8 +71,9 @@ namespace Pit.Sim.AI
         public int UnreachableRetryTicks;
 
         /// <summary>
-        /// Whether a member this far from its leader (edge distance) is with its group: an idle one farther away walks
-        /// back to it (DecisionContext.KeepTo), and one on its way back to its group (Rejoining) is back once within (RejoinArrivalSystem).
+        /// Whether a member this far from its leader (edge distance) is with its group: one on its way back to its group
+        /// (Rejoining) is back once within (RejoinArrivalSystem). An idle one farther away walks back to the leader
+        /// (DecisionContext.KeepTo with RegroupDistance): the two must agree, or a member that is back would walk on.
         /// </summary>
         public bool IsWithinRegroup(float edgeDistance)
         {

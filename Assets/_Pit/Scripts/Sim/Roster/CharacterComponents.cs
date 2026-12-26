@@ -120,7 +120,7 @@ namespace Pit.Sim.Roster
     /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
     /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
     /// walk ends a move order and a new order drops a use the character walks for. AutoTarget is no order but the AI's own
-    /// pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts the order that set it.
+    /// pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts a move order.
     /// </summary>
     public struct ManualOrder : IComponentData
     {
@@ -143,15 +143,16 @@ namespace Pit.Sim.Roster
         public bool IsWayBlocked;
 
         /// <summary>
-        /// The enemy the character attacks by itself while it has no order or stands by the ally it follows (AutoAttack); Entity.Null for none. A new order ends it, and
-        /// so does switching the auto-attack off. It may have died, left the location or been destroyed since.
+        /// The enemy the character attacks by itself while it has no order or stands by the ally it follows (AutoAttack);
+        /// Entity.Null for none. A new order ends it, and so does switching the auto-attack off. It may have died, left the
+        /// location or been destroyed since.
         /// </summary>
         public Entity AutoTarget;
 
         /// <summary>
-        /// The auto-attack walks to nobody and hits only whom it covers from where the character stands. A move or follow order sets
-        /// it and it outlasts that order, however it ends; an attack order ends it, and so does a skill used by hand (no consumable)
-        /// once the move or follow order is over.
+        /// The auto-attack walks to nobody and hits only whom it covers from where the character stands. A move or follow order
+        /// sets it. It outlasts a move order, however that ends, and goes with a follow order whose ally died or left; an attack
+        /// order ends it, and so does a skill used by hand (no consumable) once the move order is over.
         /// </summary>
         public bool IsHoldingPlace;
 

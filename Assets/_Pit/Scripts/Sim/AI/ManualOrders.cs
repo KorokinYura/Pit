@@ -20,15 +20,17 @@ namespace Pit.Sim.AI
     /// </summary>
     internal struct ManualOrders
     {
+        private AutobattleTargets _targets;
+
         /// <summary>
-        /// Spread: a manually controlled character that follows its orders (IsFollowingOrders) and is ordered to attack a
+        /// Spread: a manually controlled character that is under orders (IsUnderOrders) and is ordered to attack a
         /// living enemy of this location claims that enemy for its group before anyone decides, as an autobattle pick
         /// would, so the group's autobattle members take other enemies while any is left.
         /// </summary>
         public void ReserveManualTarget(Entity character, ref DecisionContext context)
         {
             var order = context.ManualOrders[character];
-            if (order.Kind != ManualOrderKind.Attack || !context.IsFollowingOrders(character))
+            if (order.Kind != ManualOrderKind.Attack || !context.IsUnderOrders(character))
             {
                 return;
             }
@@ -42,12 +44,21 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Follows the order and the hand use. False when there is neither (a use refused just now is none any more), or when it stands
-        /// by the ally it follows, so the character may attack by itself (AutoAttack); a busy one whose use waits stands.
+        /// Carries out the order and the hand use. False when there is neither (a use refused just now is none any more), or when
+        /// it stands by the ally it follows, so the character may attack by itself (AutoAttack); a busy one whose use waits stands.
         /// </summary>
-        public bool TryFollow(Entity character, in NavGridView map, ref SkillBlob basicAttack, ref DecisionContext context)
+        public bool TryCarryOut(Entity character, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
         {
             var order = context.ManualOrders[character];
+            if (order.Kind == ManualOrderKind.Follow && !IsAllyHere(character, order.Target, ref context))
+            {
+                // Asked in every tick, a walk for a use included: the ally may be back before it ends. Nobody gave the character a
+                // place of its own, so it holds none.
+                context.EndOrder(character);
+                context.EndHold(character);
+                order = context.ManualOrders[character];
+            }
+
             bool isAttacking = order.Kind == ManualOrderKind.Attack && IsLivingEnemyHere(character, order.Target, ref context);
             var group = context.GroupMembers[character].Group;
             var target = isAttacking ? order.Target : order.AutoTarget;
@@ -66,7 +77,7 @@ namespace Pit.Sim.AI
             {
                 case ManualOrderKind.Move:
                     context.Stands.Forget(character);
-                    FollowMoveOrder(character, order.Position, ref context);
+                    WalkToPlace(character, order.Position, ref context);
                     return true;
 
                 case ManualOrderKind.Attack:
@@ -82,7 +93,7 @@ namespace Pit.Sim.AI
                     return true;
 
                 case ManualOrderKind.Follow:
-                    return TryFollowAlly(character, order.Target, map, ref context);
+                    return TryFollowAlly(character, order.Target, map, enemies, ref basicAttack, ref context);
 
                 default:
                     if (!context.ManualOrders[character].HasUse)
@@ -402,7 +413,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>Walks to the ordered point; the order ends on arrival, when stuck covering it, or when no path leads there.</summary>
-        private void FollowMoveOrder(Entity character, float2 position, ref DecisionContext context)
+        private void WalkToPlace(Entity character, float2 position, ref DecisionContext context)
         {
             var path = context.Paths[character];
             bool unreachable = path.PathFailed && math.distance(path.PlannedTarget, position) <= context.ReachDistance;
@@ -417,15 +428,15 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Whether the character walks after the ally (DecisionContext.KeepTo). It stands near it, while no way leads there, and once
-        /// the ally died or left the location or the group, which ends the order.
+        /// Whether the character walks after the ally (DecisionContext.KeepTo). It stands while near it (IsNearEnough), or while
+        /// no way leads there.
         /// </summary>
-        private bool TryFollowAlly(Entity character, Entity ally, in NavGridView map, ref DecisionContext context)
+        private bool TryFollowAlly(Entity character, Entity ally, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
         {
-            if (!IsAllyHere(character, ally, ref context))
+            // Only a walk of the last tick may be over: KeepTo starts none this near, and a first tick would look stuck.
+            if (context.MoveIntents.IsComponentEnabled(character) && IsNearEnough(character, ally, map, enemies, ref basicAttack, ref context))
             {
-                context.EndOrder(character);
-                return false;
+                context.MoveIntents.SetComponentEnabled(character, false);
             }
 
             var reachable = context.CanWalkTo(character, ally, map) ? ally : Entity.Null;
@@ -436,8 +447,26 @@ namespace Pit.Sim.AI
 
             // It leaves whom it attacked from the spot, and the group with it.
             context.Stands.Forget(character);
-            context.HoldAutoTarget(character, Entity.Null);
+            context.SetAutoTarget(character, Entity.Null);
             return true;
+        }
+
+        /// <summary>
+        /// Near the ally, a walk to it is over before the character is as near as it may get: it can hit an enemy from here, no
+        /// path leads on, or bodies hold it off. Without this it would shove for good, and never hit back.
+        /// </summary>
+        private bool IsNearEnough(Entity character, Entity ally, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
+        {
+            if (context.Body(character).EdgeDistanceTo(context.Body(ally)) > context.Rules.FollowDistance)
+            {
+                return false;
+            }
+
+            var path = context.Paths[character];
+            return path.PathFailed
+                || (!path.IsHeld && IsStandingStill(character, ref context))
+                || (context.AutoAttacks[character].IsOn
+                    && _targets.FindCoveredTarget(character, context.ManualOrders[character].AutoTarget, map, enemies, context.ReachOf(character, ref basicAttack, 1), ref context) != Entity.Null);
         }
 
         /// <summary>
@@ -449,11 +478,20 @@ namespace Pit.Sim.AI
         {
             var body = context.Body(character);
             float distance = math.distance(body.Position, position);
-            bool isStuck = math.length(context.Velocities[character].Linear) < context.ReachDistance;
-            return !context.Paths[character].IsHeld && (distance <= context.ReachDistance || (distance <= body.Radius && isStuck));
+            return !context.Paths[character].IsHeld
+                && (distance <= context.ReachDistance || (distance <= body.Radius && IsStandingStill(character, ref context)));
         }
 
-        /// <summary>A living member of the character's group here, and in the last tick too: a Rejoin may raise one before anybody sees it dead.</summary>
+        /// <summary>The body hardly moved in the last step.</summary>
+        private bool IsStandingStill(Entity character, ref DecisionContext context)
+        {
+            return math.length(context.Velocities[character].Linear) < context.ReachDistance;
+        }
+
+        /// <summary>
+        /// A living member of the character's group here, and in the last tick too: a Rejoin may raise one before anybody sees it
+        /// dead.
+        /// </summary>
         private bool IsAllyHere(Entity character, Entity ally, ref DecisionContext context)
         {
             return new LivingUnits(context.Teams, context.Dead, context.Entities).IsStillAliveInLocationOf(ally, character, context.Tick - 1, context.Fallen)

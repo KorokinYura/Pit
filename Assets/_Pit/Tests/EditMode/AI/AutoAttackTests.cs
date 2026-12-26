@@ -14,9 +14,9 @@ using Unity.Mathematics;
 namespace Pit.Tests.AI
 {
     /// <summary>
-    /// What a character under manual control does without an order (AutoAttack). A warrior stands at the arena entry (1.5, 1.5), its
-    /// basic attack is slash (range 0.5); bodies are 0.3 in radius, the auto-attack radius is 5; the rats have 100 000 health and
-    /// stand still.
+    /// What a character under manual control does without an order (AutoAttack). A warrior stands at the arena entry (1.5, 1.5),
+    /// its basic attack is slash (range 0.5); bodies are 0.3 in radius, the auto-attack radius is 5; the rats have 100 000 health
+    /// and stand still.
     /// </summary>
     public sealed class AutoAttackTests
     {
@@ -34,7 +34,9 @@ namespace Pit.Tests.AI
         private readonly float2 _near = new float2(5.5f, 1.5f);
         /// <summary>4.4 from the hero's edge, another way than <see cref="_near"/>.</summary>
         private readonly float2 _above = new float2(1.5f, 6.5f);
-        /// <summary>One step from the entry; <see cref="_near"/> and <see cref="_above"/> are in the auto-attack radius from here too.</summary>
+        /// <summary>
+        /// One step from the entry; <see cref="_near"/> and <see cref="_above"/> are in the auto-attack radius from here too.
+        /// </summary>
         private readonly float2 _aside = new float2(2.5f, 1.5f);
         /// <summary>The middle of the pen (WithPen).</summary>
         private readonly float2 _penned = new float2(5.5f, 4.5f);
@@ -286,7 +288,9 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, hero, reachable), Is.LessThanOrEqualTo(SlashRange));
         }
 
-        /// <summary>The search for a way fails (a budget of one cell): the target is dropped for a while and the next one taken.</summary>
+        /// <summary>
+        /// The search for a way fails (a budget of one cell): the target is dropped for a while and the next one taken.
+        /// </summary>
         [Test]
         public void NoWayFound_DroppedForAWhile()
         {
@@ -643,7 +647,9 @@ namespace Pit.Tests.AI
             Assert.That(sim.RejectionReasons(), Is.Empty);
         }
 
-        /// <summary>Holding back the basic attack is autobattle's: here it is all the character does by itself, looped skills or not.</summary>
+        /// <summary>
+        /// Holding back the basic attack is autobattle's: here it is all the character does by itself, looped skills or not.
+        /// </summary>
         [Test]
         public void BasicAttackHeldBack_UsesOnlyIt()
         {
@@ -689,7 +695,9 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, member, target), Is.LessThanOrEqualTo(SlashRange));
         }
 
-        /// <summary>The leader goes to use a skill on another rat; what it attacks by itself stays the group's focus on that way.</summary>
+        /// <summary>
+        /// The leader goes to use a skill on another rat; what it attacks by itself stays the group's focus on that way.
+        /// </summary>
         [Test]
         public void Leader_WalksForAHandUse_FocusStays()
         {

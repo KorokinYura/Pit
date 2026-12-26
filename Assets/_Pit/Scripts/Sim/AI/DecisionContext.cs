@@ -113,8 +113,11 @@ namespace Pit.Sim.AI
             return Leaders.IsLeader(character, GroupMembers[character].Group);
         }
 
-        /// <summary>Manually controlled, whether its group is observed or not: it follows its ManualOrder, or attacks by itself (AutoAttack), instead of autobattle.</summary>
-        public bool IsFollowingOrders(Entity character)
+        /// <summary>
+        /// Manually controlled, whether its group is observed or not: it carries out its ManualOrder, or attacks by itself
+        /// (AutoAttack), instead of autobattle.
+        /// </summary>
+        public bool IsUnderOrders(Entity character)
         {
             return Controls[character].Mode == ControlMode.Manual;
         }
@@ -266,7 +269,9 @@ namespace Pit.Sim.AI
             ManualOrders[character] = order;
         }
 
-        /// <summary>The character holds its place no more (ManualOrder.IsHoldingPlace): its auto-attack may walk up to enemies.</summary>
+        /// <summary>
+        /// The character holds its place no more (ManualOrder.IsHoldingPlace): its auto-attack may walk up to enemies.
+        /// </summary>
         public void EndHold(Entity character)
         {
             var order = ManualOrders[character];
@@ -274,8 +279,11 @@ namespace Pit.Sim.AI
             ManualOrders[character] = order;
         }
 
-        /// <summary>The order remembers whom the character attacks by itself (Entity.Null: nobody), and a leader's is its group's focus target.</summary>
-        public void HoldAutoTarget(Entity character, Entity target)
+        /// <summary>
+        /// The order remembers whom the character attacks by itself (Entity.Null: nobody), and a leader's is its group's focus
+        /// target.
+        /// </summary>
+        public void SetAutoTarget(Entity character, Entity target)
         {
             var order = ManualOrders[character];
             if (order.AutoTarget != target)

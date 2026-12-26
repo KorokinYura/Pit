@@ -7,6 +7,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -28,6 +29,7 @@ namespace Pit.Tests.Presentation
         private Bodies _bodies = null!;
         private Selection _selection = null!;
         private CameraRig _camera = null!;
+        private WorldPointer _pointer = null!;
         private PlayerOrders _orders = null!;
         private Entity _a;
         private Entity _b;
@@ -47,10 +49,10 @@ namespace Pit.Tests.Presentation
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection, _rig.Assets);
-            var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
+            _pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), pointer, _rig.Config);
-            _orders = new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, pointer, characterOrders));
+            var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), _pointer, _rig.Config);
+            _orders = new PlayerOrders(_pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, _pointer, characterOrders));
 
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");
@@ -230,6 +232,24 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Follow, _a, _b) }));
             Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        /// <summary>In a melee the margin of a body in front must not take the click meant for the enemy behind it.</summary>
+        [Test]
+        public void RightClickEnemy_OwnCharacterInFront_Attacks([Values] bool isSelected)
+        {
+            var front = isSelected ? _a : _b;
+            // Local +x goes up the screen, so to the back. No tick: physics would push the bodies apart.
+            var rat = _sim.SpawnEnemy("rat", "field", _sim.LocalPosition(front) + new float2(0.1f, 0f));
+            Draw();
+            var (near, far) = (FindVisible(front).PickBounds, FindVisible(rat).PickBounds);
+            var point = _rig.ToScreen(0.5f * (Vector2.Max(near.min, far.min) + Vector2.Min(near.max, far.max)));
+            Assert.That(_pointer.TryPickUnit(point, TeamKind.Enemies, out _), Is.True, "precondition: the enemy is under the pointer too");
+            Assert.That(_pointer.Pick(point).Unit, Is.EqualTo(front), "precondition: drawn in front");
+
+            _orders.Order(point);
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Attack, _a, rat) }));
         }
 
         [Test]

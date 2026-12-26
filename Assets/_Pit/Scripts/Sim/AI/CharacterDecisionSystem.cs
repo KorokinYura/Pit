@@ -25,19 +25,19 @@ namespace Pit.Sim.AI
     /// first, then the other characters, each by PersistentId, so a group shares its leader's pick and its spread claims
     /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
     /// claimed for their spread groups (ManualOrders.ReserveManualTarget).
-    /// A manually controlled character follows its orders (ManualOrders) and without one attacks enemies nearby by itself
-    /// (AttackByItself), whether the player watches its group or not; every other character runs autobattle (spec 5.3):
-    /// looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the walk to a dead member of its
-    /// group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable enemy of its location picked by the
-    /// group's target mode (AutobattleTargets), else the one it goes round something after (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its
-    /// way back to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
+    /// A manually controlled character carries out its orders (ManualOrders) and without one, or standing by the ally it follows,
+    /// attacks enemies by itself (AttackByItself), whether the player watches its group or not; every other character runs
+    /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
+    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
+    /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
+    /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back
+    /// to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
     /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
-    /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk
-    /// toward a new target waits for the failed search's RepathTick (DecisionContext.IsWalkHeld).
-    /// A character that holds back its basic attack (BasicAttackUse) fights at the reach of its looped attack skills instead
-    /// and only waits there between them, as long as one of them could strike once ready (LoopedSkills.TryFindAttackReach).
-    /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body); a
-    /// remembered enemy may be farther.
+    /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk toward a
+    /// new target waits for the failed search's RepathTick (DecisionContext.IsWalkHeld). A character that holds back its basic
+    /// attack (BasicAttackUse) fights at the reach of its looped attack skills instead and only waits there between them, as long
+    /// as one of them could strike once ready (LoopedSkills.TryFindAttackReach). Autobattle looks for enemies and loot only
+    /// within the character's own SearchRadius (edge distance from its body); a remembered enemy may be farther.
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
     /// a clear line.
     /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
@@ -287,9 +287,9 @@ namespace Pit.Sim.AI
 
             var basicAttackId = default(WeaponAttack).Of(context.Characters[character].ClassId, context.Equipment[character], ref context.Content.Value);
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(basicAttackId)];
-            if (context.IsFollowingOrders(character))
+            if (context.IsUnderOrders(character))
             {
-                if (!_manualOrders.TryFollow(character, map, ref basicAttack, ref context))
+                if (!_manualOrders.TryCarryOut(character, map, enemies, ref basicAttack, ref context))
                 {
                     AttackByItself(character, map, enemies, ref basicAttack, ref context);
                 }
@@ -365,10 +365,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A character under manual control with neither an order to walk or attack nor a hand use: while its AutoAttack is on it goes for the enemy it
-        /// attacked last or the nearest one (AutobattleTargets.FindNearestTarget), else the one it remembers, with its basic attack
-        /// as an attack order does; with nobody, or off, it stands where it is. While it holds its place (ManualOrder.IsHoldingPlace) it
-        /// attacks only whom it covers from there and remembers nobody. In spread it claims nobody.
+        /// A character under manual control with neither an order nor a hand use, or standing by the ally it follows
+        /// (ManualOrders.TryCarryOut): while its AutoAttack is on it goes for the enemy it attacked last or the nearest one
+        /// (AutobattleTargets.FindNearestTarget), else the one it remembers, with its basic attack as an attack order does; with
+        /// nobody, or off, it stands where it is. While it holds its place (ManualOrder.IsHoldingPlace) it attacks only whom it
+        /// covers from there and remembers nobody. In spread it claims nobody.
         /// </summary>
         private void AttackByItself(Entity character, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
         {
@@ -389,7 +390,7 @@ namespace Pit.Sim.AI
                 }
             }
 
-            context.HoldAutoTarget(character, target);
+            context.SetAutoTarget(character, target);
             if (target == Entity.Null)
             {
                 context.Stay(character);

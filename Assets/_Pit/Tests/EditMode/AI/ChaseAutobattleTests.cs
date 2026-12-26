@@ -196,7 +196,9 @@ namespace Pit.Tests.AI
             AssertForgotten(sim, hero, rat);
         }
 
-        /// <summary>Under manual control and without an order (AutoAttack): the way round leads out of the auto-attack radius.</summary>
+        /// <summary>
+        /// Under manual control and without an order (AutoAttack): the way round leads out of the auto-attack radius.
+        /// </summary>
         [Test]
         public void AutoAttack_RoundAWall_Arrives()
         {
@@ -210,7 +212,9 @@ namespace Pit.Tests.AI
             TickUntilHit(sim, rat);
         }
 
-        /// <summary>The order ends the chase of the auto-attack: a skill that lets the hero walk up again doesn't bring it back.</summary>
+        /// <summary>
+        /// The order ends the chase of the auto-attack: a skill that lets the hero walk up again doesn't bring it back.
+        /// </summary>
         [Test]
         public void AutoAttack_MoveOrderOnTheWay_Forgotten()
         {
@@ -257,7 +261,9 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.EqualTo(!isWalked));
         }
 
-        /// <summary>The box ends the chase it began, also while the hero does something else; autobattle's own chase it leaves alone.</summary>
+        /// <summary>
+        /// The box ends the chase it began, also while the hero does something else; autobattle's own chase it leaves alone.
+        /// </summary>
         [Test]
         public void AutoAttackSwitchedOff_ForgetsItsOwnChase([Values] ControlMode mode)
         {
@@ -627,7 +633,9 @@ namespace Pit.Tests.AI
             return hero;
         }
 
-        /// <summary>Under manual control in the watched group, on its way round with the rat out of the auto-attack radius.</summary>
+        /// <summary>
+        /// Under manual control in the watched group, on its way round with the rat out of the auto-attack radius.
+        /// </summary>
         private (Entity Hero, Entity Rat) AutoAttackerOnlyRemembering(SimTestWorld sim)
         {
             var hero = Solo(sim, SearchDistance);

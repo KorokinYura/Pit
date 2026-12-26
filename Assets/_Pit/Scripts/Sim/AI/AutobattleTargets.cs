@@ -9,12 +9,12 @@ using Unity.Mathematics;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// The enemies a character may go for by itself, and the one picked among them (TargetPick): on autobattle by its group's target
-    /// mode, within its own SearchRadius (edge distance from its body); under manual control the nearest (FindNearestTarget). In
-    /// defend and focus a member also stays near its leader (DecisionRules.RegroupDistance, see CollectCandidates). An enemy its path to
-    /// failed is dropped for a while (DropUnreachable). With nobody to pick it goes on after the one it remembers (TryFindRemembered).
-    /// The attack reach it asks for is the one the character fights at: its basic attack's, or its looped attack skills' while it
-    /// holds the basic attack back.
+    /// The enemies a character may go for by itself, and the one picked among them (TargetPick): on autobattle by its group's
+    /// target mode, within its own SearchRadius (edge distance from its body); under manual control the nearest
+    /// (FindNearestTarget). In defend and focus a member also stays near its leader (DecisionRules.RegroupDistance, see
+    /// CollectCandidates). An enemy its path to failed is dropped for a while (DropUnreachable). With nobody to pick it goes on
+    /// after the one it remembers (TryFindRemembered). The attack reach it asks for is the one the character fights at: its basic
+    /// attack's, or its looped attack skills' while it holds the basic attack back.
     /// </summary>
     internal struct AutobattleTargets
     {
@@ -39,7 +39,9 @@ namespace Pit.Sim.AI
             return context.Picks.PickNearest(held, context.Candidates, reach);
         }
 
-        /// <summary>The same, but only among those the attack reach covers from where the character stands, so it walks to nobody.</summary>
+        /// <summary>
+        /// The same, but only among those the attack reach covers from where the character stands, so it walks to nobody.
+        /// </summary>
         public Entity FindCoveredTarget(Entity character, Entity held, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
         {
             // With everybody beyond the radius there are only candidates to attack from here (TargetCandidate.OnlyFromHere).
@@ -73,7 +75,10 @@ namespace Pit.Sim.AI
             return false;
         }
 
-        /// <summary>Drops the one no way was found to, fills the candidates, nearest first, and gives what tells which of them can be reached.</summary>
+        /// <summary>
+        /// Drops the one no way was found to, fills the candidates, nearest first, and gives what tells which of them can be
+        /// reached.
+        /// </summary>
         private TargetReach SortCandidates(Entity character, in NavGridView map, NativeArray<Entity> enemies, float searchRadius, in SkillReach attackReach, Entity leader, ref DecisionContext context)
         {
             var body = context.Body(character);

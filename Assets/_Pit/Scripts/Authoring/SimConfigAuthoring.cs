@@ -354,7 +354,8 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
-        /// RegroupStopDistance ≤ RegroupDistance, FollowStopDistance ≤ FollowDistance, a finite AutoAttackRadius ≥ MinSearchRadius, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
+        /// RegroupStopDistance ≤ RegroupDistance, FollowStopDistance ≤ FollowDistance, a finite AutoAttackRadius ≥ MinSearchRadius,
+        /// UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
         /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0, StandSearchCells ≥ 1 and StandCellsPerTick ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()

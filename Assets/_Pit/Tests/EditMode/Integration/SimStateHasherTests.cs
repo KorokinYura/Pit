@@ -152,7 +152,10 @@ namespace Pit.Tests.Integration
 
         private delegate void StandEdit(ref ChosenStand stand);
 
-        /// <summary>What the interface's commands touch: a group's order and location, control, the two attack settings, the skill bar and the manual order.</summary>
+        /// <summary>
+        /// What the interface's commands touch: a group's order and location, control, the two attack settings, the skill bar
+        /// and the manual order.
+        /// </summary>
         [Test]
         public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()
         {

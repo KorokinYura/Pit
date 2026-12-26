@@ -182,7 +182,7 @@ namespace Pit.Tests.UI
             AssertBox(view.AutoAttack, true);
             _stage.Hover(view.AutoAttack);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-attack without autobattle"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. After a move order holds its place and attacks only those in reach, until an attack order or a skill. Off: stands and doesn't fight back."));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. After a move order holds its place, and beside an ally it follows, attacks only those in reach. Off: doesn't attack by itself."));
             Assert.That(sent, Is.Empty);
 
             _stage.Click(view.AutoAttack);

@@ -118,7 +118,9 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>The right button gives the orders, the left one selects and strikes; Press only tells the UI that a button went down.</summary>
+        /// <summary>
+        /// The right button gives the orders, the left one selects and strikes; Press only tells the UI that a button went down.
+        /// </summary>
         [TestCase("Order", "<Mouse>/rightButton")]
         [TestCase("Click", "<Mouse>/leftButton")]
         public void WorldButton_BoundToOneMouseButton(string name, string path)

@@ -108,7 +108,9 @@ namespace Pit.Sim.Roster
         public Entity Target;
     }
 
-    /// <summary>Applies only to a manually controlled character of the observed group, after another living member of it in its location.</summary>
+    /// <summary>
+    /// Applies only to a manually controlled character of the observed group, after another living member of it in its location.
+    /// </summary>
     public struct ManualFollowRequest : IComponentData
     {
         public Entity Character;

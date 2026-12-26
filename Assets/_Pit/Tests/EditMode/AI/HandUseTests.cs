@@ -411,7 +411,10 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>Without orders a character that shoots goes on until its line reaches the enemy behind the tree, and shoots from there.</summary>
+        /// <summary>
+        /// Without orders a character that shoots goes on until its line reaches the enemy behind the tree, and shoots from
+        /// there.
+        /// </summary>
         [Test]
         public void ManualIdle_LineBlocked_WalksUntilItShoots()
         {

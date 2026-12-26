@@ -17,7 +17,8 @@ namespace Pit.Tests.AI
     /// <summary>
     /// The order to follow an ally (ManualOrderKind.Follow). A warrior stands at the arena entry (1.5, 1.5), its ally, under manual
     /// control with its auto-attack off, where the test puts it. Bodies are 0.3 in radius; the hero walks to the ally from beyond
-    /// 2 and stops within 1 (edge distances), slash reaches 0.5; the rats have 100 000 health and stand still.
+    /// 2 and stops within 1 (edge distances), or sooner when it can hit somebody or get no nearer; slash reaches 0.5; the rats
+    /// have 100 000 health and stand still.
     /// </summary>
     public sealed class FollowTests
     {
@@ -155,13 +156,13 @@ namespace Pit.Tests.AI
             while (IsWalking(sim, hero))
             {
                 var swung = sim.SkillsSwung(hero, 1);
-                // In the tick it arrives it may shoot again.
+                // Near the ally it stops to shoot again.
                 Assert.That(swung.Count == 0 || !IsWalking(sim, hero), Is.True);
                 Assert.That(sim.CurrentTick, Is.LessThan(impact + Ticks), "it arrives");
             }
 
             Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(100_000), "the shot went off");
-            Assert.That(EdgeDistance(sim, hero, ally), Is.LessThanOrEqualTo(StopDistance + 0.01f));
+            Assert.That(EdgeDistance(sim, hero, ally), Is.LessThanOrEqualTo(FollowDistance));
         }
 
         /// <summary>Whom it hit beside the ally is behind it: neither its own target nor the group's.</summary>
@@ -201,19 +202,40 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, member, target), Is.LessThanOrEqualTo(0.5f));
         }
 
+        /// <summary>Nobody told it where to stand, so without the ally it goes for the enemies nearby again.</summary>
         [Test]
-        public void AllyDies_Ends_HoldsThePlace()
+        public void AllyDies_Ends_AndTheHold()
         {
             using var sim = NewSim();
             var (hero, ally) = Pair(sim, _near);
             sim.OrderManualFollow(hero, ally);
-            sim.SpawnEnemy("rat", Arena, _above);
+            var rat = sim.SpawnEnemy("rat", Arena, _above);
+            AssertStands(sim, hero);
 
             Kill(sim, ally);
             sim.Tick();
+            var order = OrderOf(sim, hero);
+            Assert.That((order.Kind, order.Target, order.IsHoldingPlace), Is.EqualTo((ManualOrderKind.None, Entity.Null, false)));
+            sim.Tick(Ticks);
 
-            Assert.That((OrderOf(sim, hero).Kind, OrderOf(sim, hero).Target), Is.EqualTo((ManualOrderKind.None, Entity.Null)));
+            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThanOrEqualTo(0.5f));
+        }
+
+        /// <summary>A move order gives it a place of its own: the ally's death changes nothing there.</summary>
+        [Test]
+        public void MoveOrder_ThenAllyDies_HoldsThePlace()
+        {
+            using var sim = NewSim();
+            var (hero, ally) = Pair(sim, _near);
+            sim.OrderManualFollow(hero, ally);
+            sim.OrderManualMove(hero, new float2(1.5f, 2.5f));
+            sim.Tick(Ticks);
+            sim.SpawnEnemy("rat", Arena, _above + new float2(0f, 1f));
+
+            Kill(sim, ally);
+
             AssertStands(sim, hero);
+            Assert.That(OrderOf(sim, hero).IsHoldingPlace, Is.True);
         }
 
         [Test]
@@ -250,6 +272,162 @@ namespace Pit.Tests.AI
 
             Assert.That((sim.EntityManager.IsComponentEnabled<Fallen>(ally), sim.EntityManager.HasComponent<LocationId>(ally)), Is.EqualTo((false, true)), "precondition: back");
             Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
+        }
+
+        /// <summary>The order ends though the hero walks for a use meanwhile, and the use goes on.</summary>
+        [Test]
+        public void AllyDiesAndRejoins_DuringAWalkedHandUse_Ends_UseGoesOff()
+        {
+            using var sim = NewSim(WithBolt());
+            var (hero, ally) = Pair(sim, _near);
+            sim.PutOnBar(hero, 1, Bolt);
+            sim.OrderManualFollow(hero, ally);
+            var named = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 7.5f));
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = Id(Bolt), Aim = new SkillAim { Kind = AimKind.Unit, Unit = named } });
+            sim.Tick(5);
+            Assert.That((OrderOf(sim, hero).IsWalkingToUse, OrderOf(sim, hero).Kind), Is.EqualTo((true, ManualOrderKind.Follow)), "precondition");
+
+            Kill(sim, ally);
+            sim.Rejoin(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+            sim.Tick();
+            Assert.That(sim.EntityManager.HasComponent<LocationId>(ally), Is.True, "precondition: back");
+
+            Assert.That((OrderOf(sim, hero).IsWalkingToUse, OrderOf(sim, hero).Kind), Is.EqualTo((true, ManualOrderKind.None)));
+            Assert.That(sim.SkillsSwung(hero, Ticks), Does.Contain(Id(Bolt)));
+        }
+
+        /// <summary>
+        /// Two enemies between it and the ally at the end of a passage keep it more than 1 away, however it shoves: it hits back,
+        /// and with its auto-attack off comes to rest.
+        /// </summary>
+        [Test]
+        public void EnemiesBetween_HitsBackOrRests([Values] bool isOn)
+        {
+            using var sim = NewSim(WithPassage());
+            var (hero, ally) = Pair(sim, new float2(9.5f, 5.5f));
+            sim.Teleport(hero, new float2(4.5f, 5.5f));
+            sim.SetAutoAttack(hero, isOn);
+            sim.SpawnEnemy("rat", Arena, new float2(8.8f, 5.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(8.1f, 5.5f));
+
+            sim.OrderManualFollow(hero, ally);
+            var swung = sim.SkillsSwung(hero, Ticks);
+
+            Assert.That(EdgeDistance(sim, hero, ally), Is.InRange(StopDistance + 0.05f, FollowDistance));
+            Assert.That(swung, isOn ? Is.Not.Empty.And.All.EqualTo(Id(Slash)) : Is.Empty);
+            Assert.That((IsWalking(sim, hero), OrderOf(sim, hero).Kind), Is.EqualTo((false, ManualOrderKind.Follow)));
+        }
+
+        /// <summary>Near the ally it doesn't walk past an enemy it covers; farther away it does (AllyLeavesDuringASwing).</summary>
+        [Test]
+        public void NearTheAlly_EnemyCovered_StopsToHitIt()
+        {
+            using var sim = NewSim();
+            var (hero, ally) = Pair(sim, _far);
+            sim.OrderManualFollow(hero, ally);
+            TickUntilNear(sim, hero, ally);
+            Assert.That(IsWalking(sim, hero), Is.True, "precondition");
+
+            sim.SpawnEnemy("rat", Arena, sim.LocalPosition(hero) + new float2(0f, 0.9f));
+
+            Assert.That(sim.SkillsSwung(hero, 3), Is.Not.Empty);
+            Assert.That(EdgeDistance(sim, hero, ally), Is.GreaterThan(StopDistance + 0.2f));
+        }
+
+        [Test]
+        public void NearTheAlly_EnemyCovered_AutoAttackOff_WalksOn()
+        {
+            using var sim = NewSim();
+            var (hero, ally) = Pair(sim, _far);
+            sim.SetAutoAttack(hero, false);
+            sim.OrderManualFollow(hero, ally);
+            TickUntilNear(sim, hero, ally);
+
+            sim.SpawnEnemy("rat", Arena, sim.LocalPosition(hero) + new float2(0f, 0.9f));
+
+            Assert.That(sim.SkillsSwung(hero, Ticks), Is.Empty);
+            Assert.That(EdgeDistance(sim, hero, ally), Is.LessThan(StopDistance + 0.1f));
+        }
+
+        /// <summary>A stun holds it from its way for a moment: not stuck, so it walks on.</summary>
+        [Test]
+        public void NearTheAlly_Stunned_WalksOn()
+        {
+            using var sim = NewSim(new StunContent().Add(Content()));
+            var (hero, ally) = Pair(sim, _far);
+            sim.OrderManualFollow(hero, ally);
+            TickUntilNear(sim, hero, ally);
+
+            sim.LandEffect(hero, StunContent.Stunned);
+            sim.Tick(Ticks);
+
+            Assert.That(EdgeDistance(sim, hero, ally), Is.LessThan(StopDistance + 0.1f));
+        }
+
+        /// <summary>Near the ally with no path the rest of the way: near enough.</summary>
+        [Test]
+        public void NearTheAlly_SearchFailed_Stands()
+        {
+            using var sim = NewSim();
+            var (hero, ally) = Pair(sim, _far);
+            sim.OrderManualFollow(hero, ally);
+            TickUntilNear(sim, hero, ally);
+            Assert.That(IsWalking(sim, hero), Is.True, "precondition");
+
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            path.PathFailed = true;
+            sim.EntityManager.SetComponentData(hero, path);
+            sim.Tick();
+
+            Assert.That(IsWalking(sim, hero), Is.False);
+        }
+
+        /// <summary>In a passage one cell wide those behind can't get as near as the first.</summary>
+        [Test]
+        public void ThreeFollowOne_InAPassage_ComeToRest()
+        {
+            using var sim = NewSim(WithPassage());
+            var crew = Crew(sim, new float2(8.5f, 5.5f), new float2(3.5f, 5.5f), new float2(2.5f, 5.5f), new float2(1.5f, 5.5f));
+
+            foreach (var follower in crew.Skip(1))
+            {
+                sim.OrderManualFollow(follower, crew[0]);
+            }
+
+            AssertComeToRest(sim, crew);
+            Assert.That(EdgeDistance(sim, crew[1], crew[0]), Is.LessThanOrEqualTo(FollowDistance));
+        }
+
+        [Test]
+        public void ThreeInACircleOrAChain_ComeToRest([Values] bool isCircle)
+        {
+            using var sim = NewSim();
+            var crew = Crew(sim, new float2(1.5f, 1.5f), new float2(8.5f, 1.5f), new float2(5f, 8f));
+
+            sim.OrderManualFollow(crew[0], crew[1]);
+            sim.OrderManualFollow(crew[1], crew[2]);
+            if (isCircle)
+            {
+                sim.OrderManualFollow(crew[2], crew[0]);
+            }
+
+            AssertComeToRest(sim, crew);
+            Assert.That(EdgeDistance(sim, crew[0], crew[1]), Is.LessThanOrEqualTo(FollowDistance));
+            Assert.That(EdgeDistance(sim, crew[1], crew[2]), Is.LessThanOrEqualTo(FollowDistance));
+        }
+
+        /// <summary>The leader follows a member on autobattle, which keeps to the leader.</summary>
+        [Test]
+        public void LeaderFollowsAMemberThatKeepsToIt_ComeToRest()
+        {
+            using var sim = NewSim();
+            var crew = Crew(sim, _entry, new float2(8.5f, 8.5f));
+            sim.SetControlMode(crew[1], ControlMode.Auto);
+
+            sim.OrderManualFollow(crew[0], crew[1]);
+
+            AssertComeToRest(sim, crew);
+            Assert.That(EdgeDistance(sim, crew[0], crew[1]), Is.LessThanOrEqualTo(FollowDistance));
         }
 
         [Test]
@@ -321,7 +499,9 @@ namespace Pit.Tests.AI
             AssertStands(sim, hero);
         }
 
-        /// <summary>Over the wall it can't get to the ally: it stands, hitting whom it reaches, and goes on once there is a way.</summary>
+        /// <summary>
+        /// Over the wall it can't get to the ally: it stands, hitting whom it reaches, and goes on once there is a way.
+        /// </summary>
         [Test]
         public void NoWay_Stands_GoesOnWithOne()
         {
@@ -339,7 +519,9 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, hero, ally), Is.LessThanOrEqualTo(StopDistance + 0.01f));
         }
 
-        /// <summary>A skill that goes off on the way ends neither the order nor the hold after it.</summary>
+        /// <summary>
+        /// A skill that goes off on the way ends neither the order nor the hold: beside the ally it walks to nobody.
+        /// </summary>
         [Test]
         public void HandUseOnTheWay_FollowsOn_HoldStays()
         {
@@ -354,7 +536,6 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, hero, ally), Is.LessThanOrEqualTo(StopDistance + 0.01f));
 
             sim.SpawnEnemy("rat", Arena, sim.LocalPosition(hero) + new float2(0f, 3f));
-            Kill(sim, ally);
             AssertStands(sim, hero);
         }
 
@@ -374,24 +555,6 @@ namespace Pit.Tests.AI
 
             Assert.That(EdgeDistance(sim, hero, ally), Is.LessThanOrEqualTo(StopDistance + 0.01f));
             Assert.That(OrderOf(sim, hero).IsHoldingPlace, Is.True);
-        }
-
-        /// <summary>Once the order is over a skill by hand ends the hold, as after a move order.</summary>
-        [Test]
-        public void Ended_SkillByHand_EndsTheHold()
-        {
-            using var sim = NewSim();
-            var (hero, ally) = Pair(sim, _near);
-            sim.PutOnBar(hero, 1, Rage);
-            sim.OrderManualFollow(hero, ally);
-            Kill(sim, ally);
-            var rat = sim.SpawnEnemy("rat", Arena, _above);
-            AssertStands(sim, hero);
-
-            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = Id(Rage) });
-            sim.Tick(Ticks);
-
-            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThanOrEqualTo(0.5f));
         }
 
         [Test]
@@ -532,30 +695,77 @@ namespace Pit.Tests.AI
             return content;
         }
 
+        /// <summary>With the arena's cells of y 5 walled off from the rest.</summary>
+        private ContentDefinitions WithPassage()
+        {
+            var content = Content();
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(
+                Enumerable.Range(0, 10).SelectMany(x => new[] { new int2(x, 4), new int2(x, 6) }));
+            return content;
+        }
+
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
             return new SimTestWorld(content ?? Content(), enemyDecisions: false);
         }
 
-        /// <summary>A watched group of three under manual control: the hero, which leads, the ally and a member out of the way.</summary>
+        /// <summary>
+        /// A watched group of three under manual control: the hero, which leads, the ally and a member out of the way.
+        /// </summary>
         private (Entity Hero, Entity Ally) Pair(SimTestWorld sim, float2 allyPlace)
         {
-            var hero = sim.Hire("hero", "warrior");
-            var ally = sim.Hire("ally", "warrior");
-            var member = sim.Hire("member", "warrior");
-            var group = sim.CreateGroup(hero, ally, member);
+            var crew = Crew(sim, _entry, allyPlace, new float2(8.5f, 8.5f));
+            return (crew[0], crew[1]);
+        }
+
+        /// <summary>
+        /// A watched group under manual control at these places; only the first, which leads, has its auto-attack on.
+        /// </summary>
+        private Entity[] Crew(SimTestWorld sim, params float2[] places)
+        {
+            var names = new[] { "hero", "ally", "member", "fourth" };
+            var crew = places.Select((_, i) => sim.Hire(names[i], "warrior")).ToArray();
+            var group = sim.CreateGroup(crew);
             sim.SendGroup(group, Arena);
             sim.Observe(group);
-            foreach (var character in new[] { hero, ally, member })
+            foreach (var character in crew)
             {
-                sim.SetAutoAttack(character, character == hero);
+                sim.SetAutoAttack(character, character == crew[0]);
                 sim.SetControlMode(character, ControlMode.Manual);
             }
 
-            sim.Teleport(hero, _entry);
-            sim.Teleport(ally, allyPlace);
-            sim.Teleport(member, new float2(8.5f, 8.5f));
-            return (hero, ally);
+            for (int i = 0; i < crew.Length; i++)
+            {
+                sim.Teleport(crew[i], places[i]);
+            }
+
+            return crew;
+        }
+
+        /// <summary>Until the follower is well inside FollowDistance and still on its way.</summary>
+        private void TickUntilNear(SimTestWorld sim, Entity hero, Entity ally)
+        {
+            for (int tick = 0; tick < Ticks && EdgeDistance(sim, hero, ally) > FollowDistance - 0.3f; tick++)
+            {
+                sim.Tick();
+            }
+        }
+
+        /// <summary>After a while nobody walks or moves any more.</summary>
+        private void AssertComeToRest(SimTestWorld sim, Entity[] crew)
+        {
+            sim.Tick(3 * Ticks);
+            var places = crew.Select(sim.LocalPosition).ToArray();
+            for (int tick = 0; tick < 30; tick++)
+            {
+                Assert.That(crew.Select(character => IsWalking(sim, character)), Is.All.False);
+                sim.Tick();
+            }
+
+            for (int i = 0; i < crew.Length; i++)
+            {
+                Assert.That(math.distance(sim.LocalPosition(crew[i]), places[i]), Is.LessThan(0.05f));
+            }
         }
 
         /// <summary>A long swing, or a charge at nobody.</summary>
