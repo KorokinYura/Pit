@@ -33,6 +33,7 @@ With empty hands, or one weapon in the off hand alone, a character moves as with
 
 - A skill's strike is not the basic attack's. **[Yura]**
 - **A wide sweep** (Cleave) passes in front of the body, on the viewer's side, so the weapon is always seen. It starts at the shoulder with the arm bent, and the arm opens along the way. **[Yura]**
+- **Double strike** with a two-handed weapon is a blow down, the weapon drawn back to the body, then a blow straight forward. **[Yura]**
 - Crushing blow is a two-handed blow from overhead, Shield bash drives the shield forward, Power shot is drawn longer and lower than a plain shot, and a spell raises the staff or the wand high before it is sent.
 - Every other skill gets a motion when its class is drawn. Skills that look alike may share one.
 
