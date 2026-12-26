@@ -128,7 +128,7 @@ namespace Pit.Presentation.Units
             float tile = _scene.Grid.cellSize.x;
             var barBounds = _config.HealthBarFrame.bounds;
             var barSize = _config.HealthBarSize * tile;
-            float bodyTop = look.Idle.Frames[0].bounds.max.y;
+            float bodyTop = look.MeasuredFrame.yMax;
             view.HealthBar.localPosition = new Vector3(-barSize.x / 2f, bodyTop + _config.HealthBarOffset * tile + barSize.y / 2f, 0f);
             view.HealthBar.localScale = new Vector3(barSize.x / barBounds.size.x, barSize.y / barBounds.size.y, 1f);
 
@@ -348,7 +348,7 @@ namespace Pit.Presentation.Units
             float tile = _scene.Grid.cellSize.x;
             float top = view.IsHealthBarShown
                 ? view.HealthBar.localPosition.y + _config.HealthBarSize.y * tile / 2f
-                : view.Look!.Idle.Frames[0].bounds.max.y;
+                : view.Look!.MeasuredFrame.yMax;
             view.MarkRenderer!.transform.localPosition = new Vector3(0f, top + _config.MarkOffset * tile, 0f);
         }
 

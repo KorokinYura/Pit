@@ -20,8 +20,8 @@ namespace Pit.Tests.Presentation
             var config = ScriptableObject.CreateInstance<PresentationConfig>();
             try
             {
-                config.FallbackLook = new BodyLook { Idle = rig.CreateClip(2), Walk = rig.CreateClip(4), Attack = rig.CreateClip(2), AttackHitFrame = 3 };
-                LogAssert.Expect(LogType.Error, new Regex("FallbackLook.*Attack.*Die"));
+                config.FallbackLook = new BodyLook { Idle = rig.CreateClip(2), Walk = rig.CreateClip(4), Swings = { rig.CreateSwing(SwingMotion.Strike, 2, 3) } };
+                LogAssert.Expect(LogType.Error, new Regex("FallbackLook.*Die.*Strike"));
 
                 _ = new UnitLooks(rig.Assets, config);
 
@@ -40,7 +40,7 @@ namespace Pit.Tests.Presentation
             var idle = rig.CreateClip(2);
             // One unit square: off-center pivot on the first frame only.
             idle.Frames[0] = rig.CreateSprite(Color.white, new Vector2(0.25f, 0.1f));
-            var look = new BodyLook { Idle = idle, Walk = rig.CreateClip(4), Attack = rig.CreateClip(2), Die = rig.CreateClip(3) };
+            var look = new BodyLook { Idle = idle, Walk = rig.CreateClip(4), Die = rig.CreateClip(3), Swings = { rig.CreateSwing(SwingMotion.Strike, 2, 1) } };
 
             var bounds = rig.Looks.PickBoundsOf(look);
 
@@ -54,6 +54,17 @@ namespace Pit.Tests.Presentation
             var kingBounds = rig.Looks.PickBoundsOf(king);
             Assert.That(kingBounds.min, Is.EqualTo((Vector2)sprite.min), "the shipped rat king's first idle frame");
             Assert.That(kingBounds.size, Is.EqualTo((Vector2)sprite.size));
+        }
+
+        /// <summary>A look that says its frame is measured by it, however its sprites are cut.</summary>
+        [Test]
+        public void PickBounds_TheLooksFrame()
+        {
+            using var rig = new PresentationRig();
+            var look = rig.CreateLookLike(rig.Config.FallbackLook);
+            look.Frame = new Rect(-0.3f, 0f, 0.6f, 0.9f);
+
+            Assert.That(rig.Looks.PickBoundsOf(look), Is.EqualTo(look.Frame));
         }
 
         [Test]
@@ -84,22 +95,25 @@ namespace Pit.Tests.Presentation
             try
             {
                 appearance.name = "appearance";
-                appearance.MaleBody = new BodyLook { Idle = rig.CreateClip(2), Walk = rig.CreateClip(4), Attack = rig.CreateClip(4), AttackHitFrame = 2, Die = rig.CreateClip(3) };
-                appearance.FemaleBody = new BodyLook { Idle = rig.CreateClip(2), Walk = rig.CreateClip(4), Attack = rig.CreateClip(4), AttackHitFrame = 2 };
+                var man = rig.CreateLookLike(rig.Config.FallbackLook);
+                var woman = rig.CreateLookLike(rig.Config.FallbackLook);
+                woman.Die = new SpriteClip();
+                appearance.MaleBody.Sets.Add(new BodySet { Set = WeaponSet.OneHanded, Look = man });
+                appearance.FemaleBody.Sets.Add(new BodySet { Set = WeaponSet.OneHanded, Look = woman });
                 catalog.Assets.Add(warrior!);
                 catalog.Assets.Add(appearance);
                 var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
                 LogAssert.Expect(LogType.Warning, new Regex("FemaleBody.*Die"));
 
-                var female = looks.ForCharacter(new ContentId("warrior"), new Appearance { Body = BodyType.Female });
-                var again = looks.ForCharacter(new ContentId("warrior"), new Appearance { Body = BodyType.Female });
-                var male = looks.ForCharacter(new ContentId("warrior"), new Appearance { Body = BodyType.Male });
-                var classic = looks.ForCharacter(new ContentId("warrior"), null);
+                var female = looks.ForCharacter(new ContentId("warrior"), new Appearance { Body = BodyType.Female }, WeaponSet.OneHanded).Look;
+                var again = looks.ForCharacter(new ContentId("warrior"), new Appearance { Body = BodyType.Female }, WeaponSet.OneHanded).Look;
+                var male = looks.ForCharacter(new ContentId("warrior"), new Appearance { Body = BodyType.Male }, WeaponSet.OneHanded).Look;
+                var classic = looks.ForCharacter(new ContentId("warrior"), null, WeaponSet.OneHanded).Look;
 
                 Assert.That(again, Is.SameAs(female), "checked once");
-                Assert.That(female.Idle, Is.SameAs(appearance.FemaleBody.Idle));
+                Assert.That(female.Idle, Is.SameAs(woman.Idle));
                 Assert.That(female.Die, Is.SameAs(rig.Config.FallbackLook.Die), "the fallback's die");
-                Assert.That(male, Is.SameAs(appearance.MaleBody), "complete: the body itself");
+                Assert.That(male, Is.SameAs(man), "complete: the body itself");
                 Assert.That(classic, Is.SameAs(warrior!.Look), "no appearance: the class look");
                 LogAssert.NoUnexpectedReceived();
             }
@@ -111,43 +125,90 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// A shooting or casting clip with a missing frame, or whose hit frame is outside it, is left out, so the class strikes; the
-        /// rest of the look stays its own. An empty one is no mistake.
+        /// The set a character holds is the one it is drawn in. A body without it, and a look that has no sets (a class's, the
+        /// fallback), stand in OneHanded, and so says what is returned, for the gear to be of the same set.
         /// </summary>
         [Test]
-        public void BrokenShoot_LeftOut_Logged()
+        public void ForCharacter_TheHeldSet_ElseOneHanded_LoggedOnce()
         {
             using var rig = new PresentationRig();
-            var holed = CreateClass(rig, "holed");
-            holed.Look.Shoot.Frames[1] = null!;
-            var beyond = CreateClass(rig, "beyond");
-            beyond.Look.CastHitFrame = beyond.Look.Cast.Frames.Length;
-            var whole = CreateClass(rig, "whole");
-            var striking = CreateClass(rig, "striking");
-            striking.Look.Shoot = new SpriteClip();
-            striking.Look.Cast = new SpriteClip();
+            Assert.That(rig.Assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True);
             var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
-            catalog.Assets.AddRange(new[] { holed, beyond, whole, striking });
+            var appearance = ScriptableObject.CreateInstance<AppearanceAsset>();
+            try
+            {
+                appearance.name = "appearance";
+                var oneHanded = rig.CreateLookLike(rig.Config.FallbackLook);
+                var bow = rig.CreateLookLike(rig.Config.FallbackLook);
+                appearance.MaleBody.Sets.Add(new BodySet { Set = WeaponSet.OneHanded, Look = oneHanded });
+                appearance.MaleBody.Sets.Add(new BodySet { Set = WeaponSet.Bow, Look = bow });
+                catalog.Assets.Add(warrior!);
+                catalog.Assets.Add(appearance);
+                var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
+                LogAssert.Expect(LogType.Warning, new Regex("MaleBody.*Spear.*OneHanded"));
+
+                AssertDrawn(new Appearance { Body = BodyType.Male }, WeaponSet.Bow, bow, WeaponSet.Bow);
+                AssertDrawn(new Appearance { Body = BodyType.Male }, WeaponSet.Spear, oneHanded, WeaponSet.OneHanded);
+                AssertDrawn(new Appearance { Body = BodyType.Male }, WeaponSet.Spear, oneHanded, WeaponSet.OneHanded);
+                AssertDrawn(null, WeaponSet.Bow, warrior!.Look, WeaponSet.OneHanded);
+                LogAssert.NoUnexpectedReceived();
+
+                void AssertDrawn(Appearance? worn, WeaponSet held, BodyLook look, WeaponSet set)
+                {
+                    var body = looks.ForCharacter(new ContentId("warrior"), worn, held);
+                    Assert.That(body.Look, Is.SameAs(look), $"{held}");
+                    Assert.That(body.Set, Is.EqualTo(set), $"{held}");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(appearance);
+            }
+        }
+
+        /// <summary>
+        /// A motion's clip with a missing frame, whose hit frames don't rise or lie outside it, or that is there twice, is left out, so
+        /// the class strikes; the rest of the look stays its own. One that is missing is no mistake.
+        /// </summary>
+        [Test]
+        public void BrokenMotion_LeftOut_Logged()
+        {
+            using var rig = new PresentationRig();
+            var holed = CreateClass(rig, "holed", (SwingMotion.Sweep, new[] { 1 }), (SwingMotion.Cast, new[] { 3 }));
+            holed.Look.SwingOf(SwingMotion.Sweep)!.Clip.Frames[1] = null!;
+            var beyond = CreateClass(rig, "beyond", (SwingMotion.Cast, new[] { 5 }));
+            var falling = CreateClass(rig, "falling", (SwingMotion.Double, new[] { 3, 2 }));
+            var without = CreateClass(rig, "without", (SwingMotion.Shout, new int[0]));
+            var twice = CreateClass(rig, "twice", (SwingMotion.Spin, new[] { 1 }), (SwingMotion.Spin, new[] { 2 }));
+            var whole = CreateClass(rig, "whole", (SwingMotion.Double, new[] { 1, 3 }), (SwingMotion.Cast, new[] { 3 }));
+            var striking = CreateClass(rig, "striking");
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.AddRange(new[] { holed, beyond, falling, without, twice, whole, striking });
             try
             {
                 var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
-                LogAssert.Expect(LogType.Warning, new Regex("holed.*Shoot"));
+                LogAssert.Expect(LogType.Warning, new Regex("holed.*Sweep"));
                 LogAssert.Expect(LogType.Warning, new Regex("beyond.*Cast"));
+                LogAssert.Expect(LogType.Warning, new Regex("falling.*Double"));
+                LogAssert.Expect(LogType.Warning, new Regex("without.*Shout"));
+                LogAssert.Expect(LogType.Warning, new Regex("twice.*Spin"));
 
-                var withoutShoot = looks.ForClass(new ContentId("holed"));
-                var withoutCast = looks.ForClass(new ContentId("beyond"));
-                looks.ForClass(new ContentId("holed"));
-
-                Assert.That(withoutShoot.Shoot.Frames, Is.Empty);
-                Assert.That(withoutShoot.Cast, Is.SameAs(holed.Look.Cast));
-                Assert.That(withoutShoot.CastHitFrame, Is.EqualTo(holed.Look.CastHitFrame));
-                Assert.That(withoutShoot.Attack, Is.SameAs(holed.Look.Attack), "it strikes with its own clip");
-                Assert.That(withoutCast.Cast.Frames, Is.Empty);
-                Assert.That(withoutCast.Shoot, Is.SameAs(beyond.Look.Shoot));
-                Assert.That(withoutCast.ShootHitFrame, Is.EqualTo(beyond.Look.ShootHitFrame));
+                Assert.That(MotionsOf("holed"), Is.EqualTo(new[] { SwingMotion.Strike, SwingMotion.Cast }));
+                Assert.That(MotionsOf("holed"), Has.Length.EqualTo(2), "checked once");
+                Assert.That(looks.ForClass(new ContentId("holed")).SwingOf(SwingMotion.Strike), Is.SameAs(holed.Look.SwingOf(SwingMotion.Strike)), "it strikes with its own clip");
+                Assert.That(MotionsOf("beyond"), Is.EqualTo(new[] { SwingMotion.Strike }));
+                Assert.That(MotionsOf("falling"), Is.EqualTo(new[] { SwingMotion.Strike }));
+                Assert.That(MotionsOf("without"), Is.EqualTo(new[] { SwingMotion.Strike }));
+                Assert.That(MotionsOf("twice"), Is.EqualTo(new[] { SwingMotion.Strike, SwingMotion.Spin }), "the first of the two stays");
                 Assert.That(looks.ForClass(new ContentId("whole")), Is.SameAs(whole.Look), "complete");
-                Assert.That(looks.ForClass(new ContentId("striking")), Is.SameAs(striking.Look), "neither clip is asked for");
+                Assert.That(looks.ForClass(new ContentId("striking")), Is.SameAs(striking.Look), "no other motion is asked for");
                 LogAssert.NoUnexpectedReceived();
+
+                SwingMotion[] MotionsOf(string key)
+                {
+                    return looks.ForClass(new ContentId(key)).Swings.ConvertAll(swing => swing.Motion).ToArray();
+                }
             }
             finally
             {
@@ -160,25 +221,22 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>The fallback look's broken shooting and casting clips are left out as any look's are; the rest of it stands in for the others.</summary>
+        /// <summary>The fallback look's broken motions are left out as any look's are; the rest of it stands in for the others.</summary>
         [Test]
-        public void FallbackBrokenShootAndCast_LeftOut_Logged()
+        public void FallbackBrokenMotion_LeftOut_Logged()
         {
             using var rig = new PresentationRig();
             var config = ScriptableObject.CreateInstance<PresentationConfig>();
             try
             {
-                var broken = rig.CreateShootingLook();
-                broken.Shoot.Frames[1] = null!;
-                broken.CastHitFrame = broken.Cast.Frames.Length;
+                var broken = rig.CreateCastingLook();
+                broken.SwingOf(SwingMotion.Cast)!.Clip.Frames[1] = null!;
                 config.FallbackLook = broken;
-                LogAssert.Expect(LogType.Warning, new Regex("FallbackLook.*Shoot.*Cast"));
+                LogAssert.Expect(LogType.Warning, new Regex("FallbackLook.*Cast"));
 
                 var looks = new UnitLooks(rig.Assets, config);
 
-                Assert.That(looks.Fallback.Shoot.Frames, Is.Empty);
-                Assert.That(looks.Fallback.Cast.Frames, Is.Empty);
-                Assert.That(looks.Fallback.Attack, Is.SameAs(broken.Attack), "it strikes with its own clip");
+                Assert.That(looks.Fallback.Swings, Is.EqualTo(new[] { broken.SwingOf(SwingMotion.Strike) }), "it strikes with its own clip");
                 Assert.That(looks.Fallback.Idle, Is.SameAs(broken.Idle));
                 LogAssert.NoUnexpectedReceived();
             }
@@ -195,7 +253,7 @@ namespace Pit.Tests.Presentation
             using var rig = new PresentationRig();
             var looks = new UnitLooks(rig.Assets, rig.Config);
             var look = new Appearance { Body = BodyType.Male, Skin = new ContentId("no_such_skin") };
-            var body = looks.ForCharacter(new ContentId("warrior"), look);
+            var body = looks.ForCharacter(new ContentId("warrior"), look, WeaponSet.OneHanded).Look;
             LogAssert.Expect(LogType.Warning, new Regex("No skin tone with content id"));
 
             var first = looks.TintOf(body, look);
@@ -216,12 +274,17 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
-        /// <summary>A class that shoots and casts.</summary>
-        private ClassAsset CreateClass(PresentationRig rig, string key)
+        /// <summary>A class that strikes and has these motions, each of five frames.</summary>
+        private ClassAsset CreateClass(PresentationRig rig, string key, params (SwingMotion Motion, int[] HitFrames)[] motions)
         {
             var created = ScriptableObject.CreateInstance<ClassAsset>();
             created.name = key;
-            created.Look = rig.CreateShootingLook();
+            created.Look = rig.CreateLookLike(rig.Config.FallbackLook);
+            foreach (var (motion, hitFrames) in motions)
+            {
+                created.Look.Swings.Add(rig.CreateSwing(motion, 5, hitFrames));
+            }
+
             return created;
         }
     }

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -75,7 +76,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Show_WidthFromTheConfig()
         {
-            _rig.Config.TargetOutlineWidth = 2;
+            _rig.Config.TargetOutlineWidth = 2f;
             var view = CreateView();
 
             _outline.Show(view);
@@ -84,9 +85,9 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The line is whole screen pixels, rounded up, whatever the unit's scale: at the default zoom (6) and farther an art pixel
-        /// of the shipped sheets is less than a screen pixel, which would drop out in places, and at the closest (3) it is 1.4. The
-        /// last is exactly 1 but for the floats' noise.
+        /// The line is whole screen pixels, rounded up, whatever the unit's scale: at the default zoom (6) and farther the shipped
+        /// width, half an art pixel of the map, is less than a screen pixel, which would drop out in places, and at the closest (3) it
+        /// is 1.4. The last is exactly 1 but for the floats' noise.
         /// </summary>
         [TestCase(1080, 3f, 1f, 2)]
         [TestCase(1080, 6f, 1f, 1)]
@@ -94,10 +95,11 @@ namespace Pit.Tests.Presentation
         [TestCase(1080, 3f, 2f, 3)]
         [TestCase(2160, 3f, 1f, 3)]
         [TestCase(1440, 12.15f, 2.16f, 1)]
-        public void Show_WholeScreenPixels_NeverThinnerThanTheArtPixel(int screenHeight, float zoom, float scale, int pixels)
+        public void Show_WholeScreenPixels_NeverThinnerThanTheWidth(int screenHeight, float zoom, float scale, int pixels)
         {
             SetScreen(screenHeight, zoom);
-            var view = CreateShippedView();
+            _rig.Config.TargetOutlineWidth = new ShippedPresentation().LoadConfig().TargetOutlineWidth;
+            var view = CreateView(_rig.Assets.Appearance!.MaleBody.Of(WeaponSet.OneHanded)!, Facing.Right);
             view.Layers.localScale = new Vector3(-scale, scale, 1f);
 
             _outline.Show(view);
@@ -111,14 +113,15 @@ namespace Pit.Tests.Presentation
         public void ZoomChanged_OnlyTheOffsetsAreWritten()
         {
             SetScreen(1080, 6f);
-            var view = CreateShippedView();
+            var view = CreateView(_rig.Assets.Appearance!.MaleBody.Of(WeaponSet.OneHanded)!, Facing.Right);
             _outline.Show(view);
             int writes = _outline.Writes;
 
             _outline.Show(view);
             Assert.That(_outline.Writes, Is.EqualTo(writes), "the same zoom");
 
-            SetScreen(1080, 12f);
+            // At 12 a map pixel is one screen pixel instead of two, as wide in the world.
+            SetScreen(1080, 7f);
             _outline.Show(view);
             Assert.That(_outline.Writes, Is.EqualTo(writes + 1), "the body's offsets");
             AssertOutlined(view);
@@ -229,17 +232,41 @@ namespace Pit.Tests.Presentation
             Assert.That(Copies(view).Select(copy => copy.transform.lossyScale.x), Is.All.EqualTo(-1f).Within(1e-4f));
         }
 
+        /// <summary>A person's sheet has half the pixels of a rat's, and the line round both is as wide.</summary>
+        [Test]
+        public void Show_PersonAsWideAsRat()
+        {
+            SetScreen(2160, 1f);
+            var person = CreateView(_rig.Assets.Appearance!.MaleBody.Of(WeaponSet.OneHanded)!, Facing.Right);
+            var rat = CreateView(_rig.Looks.ForEnemy(new ContentId("rat")), Facing.Right);
+            Assert.That(person.Body.sprite.pixelsPerUnit, Is.EqualTo(rat.Body.sprite.pixelsPerUnit / 2f), "precondition");
+
+            _outline.Show(person);
+            float around = WidthAround(person);
+            _outline.Show(rat);
+
+            Assert.That(around, Is.EqualTo(_rig.Config.TargetOutlineWidth / _rig.Config.ArtPixelsPerUnit).Within(0.001f));
+            Assert.That(WidthAround(rat), Is.EqualTo(around).Within(1e-5f));
+
+            float WidthAround(UnitView view)
+            {
+                return Copies(view).Max(copy => Vector2.Distance(copy.transform.position, view.Body.transform.position));
+            }
+        }
+
         /// <summary>A larger unit has larger art pixels.</summary>
         [Test]
         public void Scaled_OneArtPixelAsDrawn()
         {
+            // A map pixel is one screen pixel.
+            SetScreen(1024, 8f);
             var view = CreateView();
             view.Layers.localScale = new Vector3(-2f, 2f, 1f);
 
             _outline.Show(view);
 
             AssertOutlined(view);
-            float drawnPixel = 2f / view.Body.sprite.pixelsPerUnit;
+            float drawnPixel = 2f / _rig.Config.ArtPixelsPerUnit;
             Assert.That(Copies(view).Select(copy => Vector3.Distance(copy.transform.position, view.Body.transform.position)), Is.All.EqualTo(drawnPixel).Within(1e-4f));
         }
 
@@ -394,14 +421,6 @@ namespace Pit.Tests.Presentation
             return CreateView(_rig.Config.FallbackLook, facing);
         }
 
-        /// <summary>A body of the shipped sheets, 128 art pixels per unit.</summary>
-        private UnitView CreateShippedView()
-        {
-            var view = CreateView(_rig.Assets.Appearance!.MaleBody, Facing.Right);
-            Assert.That(view.Body.sprite.pixelsPerUnit, Is.EqualTo(128f), "precondition");
-            return view;
-        }
-
         private UnitView CreateView(BodyLook look, Facing facing)
         {
             var view = _factory.Create();
@@ -446,8 +465,8 @@ namespace Pit.Tests.Presentation
             {
                 Idle = _rig.CreateClip(2),
                 Walk = _rig.CreateClip(4),
-                Attack = _rig.CreateClip(4),
                 Die = _rig.CreateClip(3),
+                Swings = { _rig.CreateSwing(SwingMotion.Strike, 4) },
             };
         }
 
@@ -457,7 +476,7 @@ namespace Pit.Tests.Presentation
             return view.Layers.GetComponentsInChildren<SpriteRenderer>().Where(renderer => renderer.enabled && !view.Renderers.Contains(renderer)).ToArray();
         }
 
-        /// <summary>Each shown layer has one copy each way, the config's art pixels out in whole screen pixels, rounded up, with its sprite, scale and alpha; nothing else is copied.</summary>
+        /// <summary>Each shown layer has one copy each way, the config's map art pixels out in whole screen pixels, rounded up, with its sprite, scale and alpha; nothing else is copied.</summary>
         private void AssertOutlined(UnitView view)
         {
             var copies = Copies(view);
@@ -469,7 +488,7 @@ namespace Pit.Tests.Presentation
             {
                 // Every generated frame is a sprite of its own.
                 var own = copies.Where(copy => copy.sprite == layer.sprite).ToArray();
-                float distance = Mathf.Ceil((_rig.Config.TargetOutlineWidth / layer.sprite.pixelsPerUnit * perUnit) - 0.01f) / perUnit;
+                float distance = Mathf.Ceil((_rig.Config.TargetOutlineWidth / _rig.Config.ArtPixelsPerUnit * perUnit) - 0.01f) / perUnit;
                 foreach (var way in _ways)
                 {
                     int there = own.Count(copy => Vector2.Distance(view.Layers.InverseTransformVector(copy.transform.position - layer.transform.position), way * distance) < 1e-4f);

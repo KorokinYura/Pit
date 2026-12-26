@@ -1,0 +1,4708 @@
+fileFormatVersion: 2
+guid: bb87673f0ed5f514aa2e20c8d5effdb2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1279568147457065114
+    second: iron_armor_0
+  - first:
+      213: -1774033054642285647
+    second: iron_armor_1
+  - first:
+      213: 1728585299456376313
+    second: iron_armor_2
+  - first:
+      213: 7848075287224980600
+    second: iron_armor_3
+  - first:
+      213: -5621439354521334709
+    second: iron_armor_4
+  - first:
+      213: -4177801798644903161
+    second: iron_armor_5
+  - first:
+      213: 7074009460328042791
+    second: iron_armor_6
+  - first:
+      213: -7130637272753001260
+    second: iron_armor_7
+  - first:
+      213: -1427191147241337529
+    second: iron_armor_8
+  - first:
+      213: -6090145631521776932
+    second: iron_armor_9
+  - first:
+      213: -2509774717823150037
+    second: iron_armor_10
+  - first:
+      213: -1933773442214225507
+    second: iron_armor_11
+  - first:
+      213: 5864798978114512172
+    second: iron_armor_12
+  - first:
+      213: 6947209428858317819
+    second: iron_armor_13
+  - first:
+      213: -8167241147014023589
+    second: iron_armor_14
+  - first:
+      213: -7339086816945140068
+    second: iron_armor_15
+  - first:
+      213: 1120847541425102056
+    second: iron_armor_16
+  - first:
+      213: 4351596985363192544
+    second: iron_armor_17
+  - first:
+      213: -119335467821231922
+    second: iron_armor_18
+  - first:
+      213: 1878263084175192629
+    second: iron_armor_19
+  - first:
+      213: -194370499542258709
+    second: iron_armor_20
+  - first:
+      213: 6000668961675030902
+    second: iron_armor_21
+  - first:
+      213: -7299042286612722380
+    second: iron_armor_22
+  - first:
+      213: 8319423083162168314
+    second: iron_armor_23
+  - first:
+      213: -2989272813960078121
+    second: iron_armor_24
+  - first:
+      213: 5025270257068332174
+    second: iron_armor_25
+  - first:
+      213: -3531578828233680475
+    second: iron_armor_26
+  - first:
+      213: 3543165607903279581
+    second: iron_armor_27
+  - first:
+      213: -1266210298783300376
+    second: iron_armor_28
+  - first:
+      213: 8912954642206793790
+    second: iron_armor_29
+  - first:
+      213: 23189047860321605
+    second: iron_armor_30
+  - first:
+      213: 9126186891371587893
+    second: iron_armor_31
+  - first:
+      213: -6132501879972920846
+    second: iron_armor_32
+  - first:
+      213: -5469830570246261440
+    second: iron_armor_33
+  - first:
+      213: -5479656430709831422
+    second: iron_armor_34
+  - first:
+      213: -858190974740288042
+    second: iron_armor_35
+  - first:
+      213: -2359285057663073200
+    second: iron_armor_36
+  - first:
+      213: -3777741718674369672
+    second: iron_armor_37
+  - first:
+      213: 6209536268277760999
+    second: iron_armor_38
+  - first:
+      213: 2359793763453019116
+    second: iron_armor_39
+  - first:
+      213: 9151850046724365008
+    second: iron_armor_40
+  - first:
+      213: 6835902978452098154
+    second: iron_armor_41
+  - first:
+      213: -3453348776638474090
+    second: iron_armor_42
+  - first:
+      213: 1635641780548698245
+    second: iron_armor_43
+  - first:
+      213: -7146384858833564114
+    second: iron_armor_44
+  - first:
+      213: -5759440238011732113
+    second: iron_armor_45
+  - first:
+      213: 5434047881654295063
+    second: iron_armor_46
+  - first:
+      213: -2755611996741365604
+    second: iron_armor_47
+  - first:
+      213: 4855401635480435280
+    second: iron_armor_48
+  - first:
+      213: 527798485309258480
+    second: iron_armor_49
+  - first:
+      213: 6048109301395404988
+    second: iron_armor_50
+  - first:
+      213: 355686458876195617
+    second: iron_armor_51
+  - first:
+      213: 8843222415087691652
+    second: iron_armor_52
+  - first:
+      213: 7650170410396576223
+    second: iron_armor_53
+  - first:
+      213: -3230600757740131208
+    second: iron_armor_54
+  - first:
+      213: 4876740633972521010
+    second: iron_armor_55
+  - first:
+      213: 5624961276198710028
+    second: iron_armor_56
+  - first:
+      213: -518167454913296339
+    second: iron_armor_57
+  - first:
+      213: 7392716978717981019
+    second: iron_armor_58
+  - first:
+      213: 2217599134390137999
+    second: iron_armor_59
+  - first:
+      213: 2181681450405825699
+    second: iron_armor_60
+  - first:
+      213: 4867376556872422169
+    second: iron_armor_61
+  - first:
+      213: -7233735755254002983
+    second: iron_armor_62
+  - first:
+      213: 8864504006863504160
+    second: iron_armor_63
+  - first:
+      213: 6954522865826487463
+    second: iron_armor_64
+  - first:
+      213: -4298546699739851298
+    second: iron_armor_65
+  - first:
+      213: -751005966063275825
+    second: iron_armor_66
+  - first:
+      213: 7747190773110448869
+    second: iron_armor_67
+  - first:
+      213: -1325026634627056099
+    second: iron_armor_68
+  - first:
+      213: -7826553119784420564
+    second: iron_armor_69
+  - first:
+      213: 4372385863539779481
+    second: iron_armor_70
+  - first:
+      213: -7232852890975274308
+    second: iron_armor_71
+  - first:
+      213: -5823632452129282400
+    second: iron_armor_72
+  - first:
+      213: -7251834066042864716
+    second: iron_armor_73
+  - first:
+      213: -3199412778034773432
+    second: iron_armor_74
+  - first:
+      213: -859188339450996411
+    second: iron_armor_75
+  - first:
+      213: 8729033332823304768
+    second: iron_armor_76
+  - first:
+      213: 184458017270615647
+    second: iron_armor_77
+  - first:
+      213: -5499789495123554541
+    second: iron_armor_78
+  - first:
+      213: -8879735853543954985
+    second: iron_armor_79
+  - first:
+      213: 3808621434974161364
+    second: iron_armor_80
+  - first:
+      213: 3310359078462861264
+    second: iron_armor_81
+  - first:
+      213: 112987371388802399
+    second: iron_armor_82
+  - first:
+      213: -157063457851939788
+    second: iron_armor_83
+  - first:
+      213: -4332203927215383094
+    second: iron_armor_84
+  - first:
+      213: 60696608296050064
+    second: iron_armor_85
+  - first:
+      213: -1252834412924846950
+    second: iron_armor_86
+  - first:
+      213: 3389579735705147329
+    second: iron_armor_87
+  - first:
+      213: 3256965726609161967
+    second: iron_armor_88
+  - first:
+      213: -5832833135062587470
+    second: iron_armor_89
+  - first:
+      213: 2678365583450997295
+    second: iron_armor_90
+  - first:
+      213: -8708185271269996184
+    second: iron_armor_91
+  - first:
+      213: 6406722212770652983
+    second: iron_armor_92
+  - first:
+      213: 1891374435429548205
+    second: iron_armor_93
+  - first:
+      213: -1869393461989194171
+    second: iron_armor_94
+  - first:
+      213: 1010508887578936654
+    second: iron_armor_95
+  - first:
+      213: 1397928810389985476
+    second: iron_armor_96
+  - first:
+      213: 7199588420049191673
+    second: iron_armor_97
+  - first:
+      213: 6010319841981095839
+    second: iron_armor_98
+  - first:
+      213: 4546647625263444266
+    second: iron_armor_99
+  - first:
+      213: 1731807470830321694
+    second: iron_armor_100
+  - first:
+      213: 7572730815018244349
+    second: iron_armor_101
+  - first:
+      213: -3859165624243503227
+    second: iron_armor_102
+  - first:
+      213: 8668995356518476071
+    second: iron_armor_103
+  - first:
+      213: 4219040143395071554
+    second: iron_armor_104
+  - first:
+      213: 9635234572706124
+    second: iron_armor_105
+  - first:
+      213: 1758203822003007615
+    second: iron_armor_106
+  - first:
+      213: -819188022361690231
+    second: iron_armor_107
+  - first:
+      213: 2707995972256654200
+    second: iron_armor_108
+  - first:
+      213: 4842127515953398187
+    second: iron_armor_109
+  - first:
+      213: 5943706484384111708
+    second: iron_armor_110
+  - first:
+      213: 3106539014990590590
+    second: iron_armor_111
+  - first:
+      213: -4471515885301518868
+    second: iron_armor_112
+  - first:
+      213: -1161958559864615265
+    second: iron_armor_113
+  - first:
+      213: -1884029840419744174
+    second: iron_armor_114
+  - first:
+      213: -3323793139016975620
+    second: iron_armor_115
+  - first:
+      213: -835355921109639648
+    second: iron_armor_116
+  - first:
+      213: 792008356922476127
+    second: iron_armor_117
+  - first:
+      213: -6180816545268689214
+    second: iron_armor_118
+  - first:
+      213: -2376835492759460221
+    second: iron_armor_119
+  - first:
+      213: 6951123227319672745
+    second: iron_armor_120
+  - first:
+      213: 9101031772837011026
+    second: iron_armor_121
+  - first:
+      213: -4219300223469095870
+    second: iron_armor_122
+  - first:
+      213: 2285541695228113327
+    second: iron_armor_123
+  - first:
+      213: 1531060182250601457
+    second: iron_armor_124
+  - first:
+      213: 3699644036325255162
+    second: iron_armor_125
+  - first:
+      213: -8843258544378529425
+    second: iron_armor_126
+  - first:
+      213: 4670072432460078906
+    second: iron_armor_127
+  - first:
+      213: -4572506052521395765
+    second: iron_armor_128
+  - first:
+      213: -4426578720075681014
+    second: iron_armor_129
+  - first:
+      213: 212589657347808707
+    second: iron_armor_130
+  - first:
+      213: 2676366935953331184
+    second: iron_armor_131
+  - first:
+      213: 437147006712789565
+    second: iron_armor_132
+  - first:
+      213: 7928391816583532980
+    second: iron_armor_133
+  - first:
+      213: 1294160475437616818
+    second: iron_armor_134
+  - first:
+      213: -778496954794556997
+    second: iron_armor_135
+  - first:
+      213: -2360520451367450916
+    second: iron_armor_136
+  - first:
+      213: 7459495838865109079
+    second: iron_armor_137
+  - first:
+      213: -7026217940674048687
+    second: iron_armor_138
+  - first:
+      213: -4539267243498550506
+    second: iron_armor_139
+  - first:
+      213: -8654037983955231256
+    second: iron_armor_140
+  - first:
+      213: -1129148184310501438
+    second: iron_armor_141
+  - first:
+      213: -5678492796662060812
+    second: iron_armor_142
+  - first:
+      213: 291845971558533020
+    second: iron_armor_143
+  - first:
+      213: 7522655155487080057
+    second: iron_armor_144
+  - first:
+      213: -2847506470560041588
+    second: iron_armor_145
+  - first:
+      213: 5111008343163828954
+    second: iron_armor_146
+  - first:
+      213: -2624431707566244630
+    second: iron_armor_147
+  - first:
+      213: 9071989407558078568
+    second: iron_armor_148
+  - first:
+      213: -8874532725311003609
+    second: iron_armor_149
+  - first:
+      213: 8692312737882671767
+    second: iron_armor_150
+  - first:
+      213: 7271727291775903808
+    second: iron_armor_151
+  - first:
+      213: -2020913225751243925
+    second: iron_armor_152
+  - first:
+      213: 1505305788409673649
+    second: iron_armor_153
+  - first:
+      213: 6074379076746859806
+    second: iron_armor_154
+  - first:
+      213: 631733033946513558
+    second: iron_armor_155
+  - first:
+      213: 3457120869742745366
+    second: iron_armor_156
+  - first:
+      213: 4496220086646084493
+    second: iron_armor_157
+  - first:
+      213: -5624312572787946720
+    second: iron_armor_158
+  - first:
+      213: -6974553873394866673
+    second: iron_armor_159
+  - first:
+      213: -242261581453174819
+    second: iron_armor_160
+  - first:
+      213: -4237649374717110459
+    second: iron_armor_161
+  - first:
+      213: 1448422884462296650
+    second: iron_armor_162
+  - first:
+      213: -2032928834283466569
+    second: iron_armor_163
+  - first:
+      213: -4554810314970609950
+    second: iron_armor_164
+  - first:
+      213: 6393911538168693629
+    second: iron_armor_165
+  - first:
+      213: 5625828512764599310
+    second: iron_armor_166
+  - first:
+      213: 4378319067932365046
+    second: iron_armor_167
+  - first:
+      213: -8509398972749792244
+    second: iron_armor_168
+  - first:
+      213: 4812813943308863502
+    second: iron_armor_169
+  - first:
+      213: -6598717366112810541
+    second: iron_armor_170
+  - first:
+      213: -9156341428547773900
+    second: iron_armor_171
+  - first:
+      213: 4698982373405738502
+    second: iron_armor_172
+  - first:
+      213: -1563253140453476532
+    second: iron_armor_173
+  - first:
+      213: 1422583088457340851
+    second: iron_armor_174
+  - first:
+      213: -8456766123217895948
+    second: iron_armor_175
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: iron_armor_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ecdf29afdff73b41bf8737138f7ac22
+      internalID: -1820056094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd11794b5038f404ebfd6cc41b19461d
+      internalID: -1457473477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efd02279bed49d7478d30c7165ba2de2
+      internalID: 1361368192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e662d78f920fbfc4e8ee8b123f7c5b2d
+      internalID: -1409618710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a515e0058b9f7aa4497d6bf85f704a69
+      internalID: 1742375115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d36d02d76a7a4245856336f3fc38431
+      internalID: 382931693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62ae2197691e0cc4291f4298ab6325ba
+      internalID: -128489800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 31
+        width: 33
+        height: 28
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e73f389d6c9aa7d4aaea44a4230c9fe3
+      internalID: -1592704208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 93
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55d337d78e11b874d8ffeea537927039
+      internalID: 1538057403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38aa97ece39fc9d459860dda90acc79c
+      internalID: 1909169177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 1
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b54e9633d3a54d4f9b439b075f76178
+      internalID: 1395181690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 31
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96e642a79b6e75749bff8b4bc06f2602
+      internalID: -76026483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7b9154f68f1d2d478849ec4ae462295
+      internalID: 597464724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 164
+        width: 33
+        height: 33
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.060606062}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74e364ce540cc2a489248e6678f61e49
+      internalID: -1309682879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 124
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.22580644, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 118e6db4fd984c84496346e2758e20a3
+      internalID: -1304058911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 166
+        width: 30
+        height: 31
+      alignment: 9
+      pivot: {x: 0.23333333, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bca6c4d9d780a6c43af8164590cbd530
+      internalID: 865406236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 93
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.47058824, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7638b01be3c7e8b4aae927c37e3437f3
+      internalID: -1032326776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 164
+        width: 34
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 813627f3411fd4f49ab7d9972bbb5a98
+      internalID: 141332131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 167
+        width: 36
+        height: 30
+      alignment: 9
+      pivot: {x: 0.30555555, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 725d69723d073334c84e643730020b16
+      internalID: 319081271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 167
+        width: 37
+        height: 30
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d65c6bff7aa06bb44aecf6faf5510525
+      internalID: 2049778325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 124
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a430d31cd80a12542b1a1e2877041c20
+      internalID: 853569930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 31
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d9de072cfa6669429223f5d4b699dc4
+      internalID: -1836020318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd7b4098c53423c4ca06b72318452f4d
+      internalID: -1327088659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 162
+        width: 31
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: febf93fe24cd1cc47988fb88e26e00f4
+      internalID: -674783204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 160
+        width: 31
+        height: 37
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 190ad22b2c3212f49b6cec428a731b72
+      internalID: 1130083082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 124
+        width: 36
+        height: 30
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ce87322e235d31419a9905bac5ad4a1
+      internalID: -1064089186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 93
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65524fd566c505447a62153eda2baeaf
+      internalID: 1677944926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 124
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5151515, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 837be13f777761a4bbd0b48f89dcee2b
+      internalID: -563223712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 124
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5483871, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba7f1e91a1ac07a4ca388869ef956515
+      internalID: 821660551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.58064514, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fd36835ba0018d44b32a7f13d50b850
+      internalID: 2026551282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 124
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d33f9a1abfdfaf749ae44a5f5c640f3e
+      internalID: 787250034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 124
+        width: 35
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f634ad968e3d1b42a540225ae00caa9
+      internalID: -865828519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 167
+        width: 38
+        height: 30
+      alignment: 9
+      pivot: {x: 0.31578946, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb3d96ee5b1ed794aa7094c986f77733
+      internalID: 61232081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 167
+        width: 37
+        height: 30
+      alignment: 9
+      pivot: {x: 0.2972973, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04b2670a98e0f99409fb64d629d2e1f0
+      internalID: 1758562547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8162935af2e002444800cf9d7f8b63d5
+      internalID: 1459489812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 31
+        width: 35
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64e31a87673baea4ea3fd6e22667f648
+      internalID: -1211928612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 1
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 607b5f1c4ab8a424491abc7243ac7157
+      internalID: 1184295114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 61
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3314bc5c105a515489cd5516942354a8
+      internalID: -1973658489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 124
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0112afffe8c8c034ab74a4c88a694264
+      internalID: 431610852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 23
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d69853f134c1dce4184ae340aad4a172
+      internalID: -618651059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 167
+        width: 38
+        height: 30
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63c162df4d2d1f644a7b4e2ae3e41a18
+      internalID: 1453050672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 93
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6314ba15ad1b50f4087c2be3aacc5985
+      internalID: 592499758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 31
+        width: 33
+        height: 28
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90daceff7f7f3334d957a8d9a9dee3d5
+      internalID: -1589461055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 159
+        width: 32
+        height: 38
+      alignment: 9
+      pivot: {x: 0.53125, y: -0.02631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25a42bf8a3a2b58409bb17d4b075be02
+      internalID: -1414547381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 157
+        width: 32
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5625, y: -0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24e886d1db86b574a9f301ae8ae84458
+      internalID: 2040947717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 93
+        width: 37
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b03b2a1f2b5c9f45845fd21ba9b369a
+      internalID: -1750809808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 1
+        width: 38
+        height: 27
+      alignment: 9
+      pivot: {x: 0.31578946, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf31e5d51e9706a4db0bd112564b9cae
+      internalID: -1685148070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.40625, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e293e1652a1c8b41b0ccd3294d1cd7f
+      internalID: -434888303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 124
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8860237c7753b1740aa4ecd13d0438a1
+      internalID: 1642297540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 124
+        width: 36
+        height: 30
+      alignment: 9
+      pivot: {x: 0.30555555, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a25c0a7a33c21b449d31cec4c32e45d
+      internalID: -765633845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 124
+        width: 36
+        height: 30
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ac3b98b96553194e85ed858c4b418e2
+      internalID: -425608501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8c08b3fcc7c3954587e29171b156e8a
+      internalID: 1368027750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 1
+        width: 31
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fba4f1c3803e0247b2da261c47c2a16
+      internalID: 142912667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 93
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0fb67cc838efb24ab31dc04423aca30
+      internalID: -1973657825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 160
+        width: 34
+        height: 37
+      alignment: 9
+      pivot: {x: 0.47058824, y: -0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db1793edd73071b4189e60e29f6557c2
+      internalID: 1583186664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 160
+        width: 33
+        height: 37
+      alignment: 9
+      pivot: {x: 0.4848485, y: -0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bca5f35737184e447aed9efd51f0afc1
+      internalID: -1231068230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 124
+        width: 34
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f98e761689085e5439cdcca318b36c10
+      internalID: 1432443757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71b1ad032d6cd8646ba9f72e01252ce5
+      internalID: -130147225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 759a1920456668a46ae7a989c7642548
+      internalID: -1121051539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 402c2ae9d87734f42959c3038f248a78
+      internalID: 565028467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f22bfe3e2599d5643ab36c6d7cae25be
+      internalID: -1046445951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f730a479bceee5743b7cc8e0e0abdf11
+      internalID: -1124986911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eec7b67a90c3b0144816844b3670d5bf
+      internalID: 1729073480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e96d1a42a316b974291203ac64abb911
+      internalID: 1158166848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 31
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b53f8bc336e4be4097f1685769482f3
+      internalID: -1845150391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cd242e8fe555bd41950ee715925e882
+      internalID: 1495292722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab1e4288aa5bb4246951ec5226b179c3
+      internalID: 2141739764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 1
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa6138d2e5fdb1f4ca6570ee35699070
+      internalID: 1829092531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 31
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65bdd0ef418d5fe44bb9c9e3d0f17caf
+      internalID: -2112845581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 31
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94bbe554e0a519b48b3486bc7ea96d8a
+      internalID: 1547812988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 166
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.47058824, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3e00d08d63579f488eadc41399cbb66
+      internalID: -1665158478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 167
+        width: 38
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0313e0d791fe6ea4b9919a1293e30baa
+      internalID: -300961329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 167
+        width: 39
+        height: 30
+      alignment: 9
+      pivot: {x: 0.41025642, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 078999617f6523849a59e4d452a4661d
+      internalID: -1625838033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 124
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49c0521bdf4bd9d4fb7640021429a5be
+      internalID: 247735571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 124
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.31034482, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a78b056bb994734b93debe0ef7c17a8
+      internalID: 1024374460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 61
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28be846af20c26048b01b466af74135f
+      internalID: -350066161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 31
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.39285713, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20b8e442056827b4ea929449263e0a41
+      internalID: -1328408290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 31
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3116a54c9c0bd1942b8f47987bff4b87
+      internalID: -817397581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 31
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2962963, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d4c32179d54d87488340e37af874cac
+      internalID: 679311286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 92
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80762a6c58e044f4588510b54541f398
+      internalID: 308824776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 124
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a865d54d8dc666e41abaa203d26dcd30
+      internalID: 750212282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 0
+        width: 23
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5ce9d7be50fc224a833bb280bc3f1b5
+      internalID: -641047494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 93
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a2edb635e0b84f46b55e1fe65d6db9f
+      internalID: 1732845976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 93
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.37142858, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: effb66ad4e7083840a709d45a62ca016
+      internalID: -553770216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 93
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e17e12ef65590b847a4077b17618b9a5
+      internalID: 368858668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 162
+        width: 36
+        height: 35
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab0a9201cc755224bb274600251239e1
+      internalID: 1943327403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 159
+        width: 36
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.02631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e52a66b770e22164c81344d4bd20a433
+      internalID: -1141635434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 31
+        width: 34
+        height: 28
+      alignment: 9
+      pivot: {x: 0.29411766, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 313dd1e38297d7d4ba7cebc3e451247a
+      internalID: 219990742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 1
+        width: 35
+        height: 27
+      alignment: 9
+      pivot: {x: 0.2857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 361b051a69cd4ef49bce498665ebc294
+      internalID: 1132392386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 124
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9941e98167cb1c4fbeee5e10e8e3117
+      internalID: -961086252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 1
+        width: 31
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 436fc35fb77dcca448369d17062e6208
+      internalID: 768916875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 93
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f34449fcf7a3c649a9cc7b87b4aae92
+      internalID: -1055101882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 160
+        width: 34
+        height: 37
+      alignment: 9
+      pivot: {x: 0.47058824, y: -0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48be31f2013f87f4289aca1b8836af31
+      internalID: 1163423062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 160
+        width: 33
+        height: 37
+      alignment: 9
+      pivot: {x: 0.4848485, y: -0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c24e33f37b88c1342ae11f1c73e2cab2
+      internalID: -1035778818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 124
+        width: 34
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a8a89bbb92a33d4a987fd6c9391bee6
+      internalID: 1545513197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 61
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aac3fc523cd56f847aeaac9d3ec2e13d
+      internalID: -388636767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 61
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d5ae77678b702a4ba195732e155ef33
+      internalID: -895313818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 61
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0832dbaa0ad92654f964e9bf4dce3877
+      internalID: -2135158681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 61
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.52, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4166188c3bcc7dd4bb4f933a6908c938
+      internalID: 1762482470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 31
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38202264b115bc741bfcd6acc80575e4
+      internalID: -1614460011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4f13fe1769f1c745a372befd0d9646b
+      internalID: -2055807879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 31
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 345587d266c71fc4fa34d208a01f1b6f
+      internalID: 943333168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 0
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a88b8abab4851584ab29208aeac7396a
+      internalID: 349850221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 61
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: badd069c27c68f94cabba27a0bb1e1cf
+      internalID: 1741208481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 61
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e70a41505a67ef149b4ad7206db5aed6
+      internalID: 823061648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 1
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e1ba725c2dd6bd49abfde2389bc19bc
+      internalID: -252583131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 31
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bc7dba946e7f1d4a8f846428b844b09
+      internalID: 123650285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 31
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 473a7bcaa51b80744ba222843699ce2c
+      internalID: -2144176247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 61
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67be28c14fbd27a45ad30a2b09be0a94
+      internalID: 1818791915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 61
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c505d2228e3edbf40a7eb8e176dd4d24
+      internalID: -708119389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 124
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e555da4288332fe40bd6360aa2e8e7ab
+      internalID: -1919284572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 166
+        width: 32
+        height: 31
+      alignment: 9
+      pivot: {x: 0.34375, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77b6774e52bb18c48836d671fd479f52
+      internalID: 27039513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 61
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0380742bb45957d4cb1ed32328e9b568
+      internalID: -1590761499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 1
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35824e2af8c18504fabb1c7413c4996d
+      internalID: 320629178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 124
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1722838c770d9f642b250a6e27251e33
+      internalID: -1213317950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 124
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd6cf2f56e9795942a865c53b7ec921a
+      internalID: 1865992134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 166
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef21814c2d20166439ade3d1956ab77a
+      internalID: 703325714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 124
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74516b09bef054244b3b7b85bc14d078
+      internalID: -937019777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 124
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 520c86d1a8cc7fd4dad96566fa7fb413
+      internalID: -775431307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 92
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a2404fbc6cf3b14080cf74f5a3e6227
+      internalID: -347090868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 92
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15753a2a54a600e408146401c900a348
+      internalID: -923381884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 61
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbf9026412c5ce74bb736fada7625a7d
+      internalID: 1960368688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 61
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb358fedd7fffb44ba6d5d9f1f231a2c
+      internalID: 254926165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 92
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebbaf604bff61104dbf34636c91c8aaf
+      internalID: 2140611624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 124
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.37931034, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 441264dab052e004a87c7f09530c4f25
+      internalID: 1811703696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 93
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 971c3de2bf897e7459546ecb664f4990
+      internalID: -973397807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32258064, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67b26c7e39274594e9c928e896c9c819
+      internalID: -1384214974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 30
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5d2d664606961a40bfa33cc3b08d41c
+      internalID: 1305664089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 31
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eb96d3043ee18849beca1b3fa8f9d12
+      internalID: 295636446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 2
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cac75f413cf53974a86bcec1805be6c7
+      internalID: -1947448403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 61
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09246965442f8774a969e1c28c34d574
+      internalID: -256291122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 124
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92219131e7f01c74cae5211614a4d122
+      internalID: -614455258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 0
+        width: 22
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b254babdacdaa34fb5251a6365e6805
+      internalID: 1284807946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 124
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b583d47802f7e574aba985239dc4b047
+      internalID: 792129068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 61
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 381f70a76a0ad1e4ea9c4e496033ddf6
+      internalID: -70192447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 0
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 037c297e1c9f2b44081e8ec86e4081fc
+      internalID: -1772085313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 156
+        width: 26
+        height: 41
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f391b3cfd8c6e05478a0524438b22e8b
+      internalID: 1919363630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 157
+        width: 26
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5969d49991ee5264ea6b5681b43ae201
+      internalID: -194560187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 93
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.34285715, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd1c73e49450a044684946a8e8ab181b
+      internalID: -163423498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 1
+        width: 35
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34285715, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7256bf4f441b204b8c45340dcfb8a9b
+      internalID: -1835109284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 1
+        width: 35
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34285715, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a39cd105c9c96d4693f03fccf281544
+      internalID: 1330173751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2acf205234ba7874fab6e8afd5061fce
+      internalID: -2076714017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 61
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1ddc4c04898cf84ca41af388562cf96
+      internalID: 387048806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 163
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51d9d7da61d6f0948ae6efabbe4e8878
+      internalID: -982355140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 124
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfa9ae50fdba83042ab43c12300cb3f3
+      internalID: -1716551041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 124
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b57b69d87fa69514f8d23de92a28bb03
+      internalID: -157804359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 1
+        width: 32
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98acd6e5b9783734495ecf06baaba5e6
+      internalID: 1183138353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 61
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19ff034080610c641b7dc2b9f816027a
+      internalID: 790046447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 61
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a908cb09edb364e4192eb8c1443fecd0
+      internalID: 878334573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 31
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebe7a64efe5478846aaaa53da8b0866c
+      internalID: 2070213757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 31
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ad4377ffeb8971409591acdff8bfe5c
+      internalID: 1468017884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 61
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f60101bd61f1d6f40be59c3ff0d8e2ac
+      internalID: -1582780926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 93
+        width: 37
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a7f2154472aff5408a599e5d6bf2d91
+      internalID: -235775079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 93
+        width: 37
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8fd23c4d66bde743a48c700d8d124be
+      internalID: -775907994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 124
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44628af57d4b96b4ca9e8560545a447e
+      internalID: 47063722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 30
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 967ed3985987ddc4a8cdee2bf83fd365
+      internalID: -2146630963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 1
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3d66a582a934f747927fe01a04e25a5
+      internalID: 114878541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 61
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb1c5e07370a9bd4db47e4e136c5fda2
+      internalID: 1213469754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 124
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4312371c68b88be44a84f7ce6abd552c
+      internalID: -1714537696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 166
+        width: 29
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 262ac52d5dd5d244ca58371f78edd26e
+      internalID: 768129284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 61
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a54afc55e7b7cbb45aff76f6735d54e2
+      internalID: -1407818446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff3e495792103fe41a5063adc72c37a4
+      internalID: -1861851029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c95f9a088cb127c49aa3cfc6f877f4bc
+      internalID: -1455384490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18b8187b8ea87f84e97bcf45100fd186
+      internalID: -2018662606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 31
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d3ce5a319da9b24cb5eceeba1cb860d
+      internalID: -2077569962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a495886c24f47f4491604a8fd2e1b96
+      internalID: -17011796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 124
+        width: 36
+        height: 30
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f82a9a886725f204997e295bc91edd44
+      internalID: -1151875692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 167
+        width: 38
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4473684, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d06402337e943d0409b5642c1723fa9a
+      internalID: -580622369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 167
+        width: 37
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43243244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 592d2c324402bbc4698fa10da15abbce
+      internalID: -1670208767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 93
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14446dd0d326cf34696d76917e6e53fb
+      internalID: -1185704055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 1
+        width: 32
+        height: 27
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137831f2fa7ee454e9202207bdd51300
+      internalID: 174477567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 1
+        width: 36
+        height: 27
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2cb5b91eb99f0840b82a3bda37df040
+      internalID: -795307998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 31
+        width: 36
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60be0f71ab54d0b49944b8ca5a233b99
+      internalID: -9092612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 31
+        width: 36
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2297b98d0914ec40aa9acefc3505233
+      internalID: -181670385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 1
+        width: 40
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec0dfc8fc0e054b41b2edbf363d8c52f
+      internalID: -1767760367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 383
+        y: 93
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.45714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8801f0c694c0ab84da27e105880a6750
+      internalID: 1160362376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7eb0191eba8539b4abe45c4439839a5f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      iron_armor_bow_attack_0: -17011796
+      iron_armor_bow_attack_1: -1151875692
+      iron_armor_bow_attack_2: -580622369
+      iron_armor_bow_attack_3: -1670208767
+      iron_armor_bow_attack_4: -1185704055
+      iron_armor_bow_die_0: -2077569962
+      iron_armor_bow_idle_0: -1861851029
+      iron_armor_bow_idle_1: -1455384490
+      iron_armor_bow_idle_2: -2018662606
+      iron_armor_bow_power_shot_0: 174477567
+      iron_armor_bow_power_shot_1: -795307998
+      iron_armor_bow_power_shot_2: -9092612
+      iron_armor_bow_power_shot_3: -181670385
+      iron_armor_bow_power_shot_4: -1767760367
+      iron_armor_bow_power_shot_5: 1160362376
+      iron_armor_dual_attack_0: -1665158478
+      iron_armor_dual_attack_1: -300961329
+      iron_armor_dual_attack_2: -1625838033
+      iron_armor_dual_attack_3: 247735571
+      iron_armor_dual_attack_4: 1024374460
+      iron_armor_dual_attack_5: -350066161
+      iron_armor_dual_attack_6: -1328408290
+      iron_armor_dual_die_0: 1547812988
+      iron_armor_dual_heavy_0: 368858668
+      iron_armor_dual_heavy_1: 1943327403
+      iron_armor_dual_heavy_2: -1141635434
+      iron_armor_dual_heavy_3: 219990742
+      iron_armor_dual_heavy_4: 1132392386
+      iron_armor_dual_heavy_5: -961086252
+      iron_armor_dual_idle_0: -130147225
+      iron_armor_dual_idle_1: -1121051539
+      iron_armor_dual_idle_2: 565028467
+      iron_armor_dual_ready_0: -1046445951
+      iron_armor_dual_ready_1: -1124986911
+      iron_armor_dual_ready_2: 1729073480
+      iron_armor_dual_shout_0: 768916875
+      iron_armor_dual_shout_1: -1055101882
+      iron_armor_dual_shout_2: 1163423062
+      iron_armor_dual_shout_3: -1035778818
+      iron_armor_dual_shout_4: 1545513197
+      iron_armor_dual_spin_0: -817397581
+      iron_armor_dual_spin_1: 679311286
+      iron_armor_dual_spin_2: 308824776
+      iron_armor_dual_spin_3: 750212282
+      iron_armor_dual_spin_4: -641047494
+      iron_armor_dual_spin_5: 1732845976
+      iron_armor_dual_spin_6: -553770216
+      iron_armor_dual_walk_0: 1158166848
+      iron_armor_dual_walk_1: -1845150391
+      iron_armor_dual_walk_2: 1495292722
+      iron_armor_dual_walk_3: 2141739764
+      iron_armor_dual_walk_4: 1829092531
+      iron_armor_dual_walk_5: -2112845581
+      iron_armor_one_handed_attack_0: -1032326776
+      iron_armor_one_handed_attack_1: 141332131
+      iron_armor_one_handed_attack_2: 319081271
+      iron_armor_one_handed_attack_3: 2049778325
+      iron_armor_one_handed_attack_4: 853569930
+      iron_armor_one_handed_cast_0: -1836020318
+      iron_armor_one_handed_cast_1: -1327088659
+      iron_armor_one_handed_cast_2: -674783204
+      iron_armor_one_handed_cast_3: 1130083082
+      iron_armor_one_handed_cast_4: -1064089186
+      iron_armor_one_handed_cast_5: 1677944926
+      iron_armor_one_handed_die_0: 597464724
+      iron_armor_one_handed_die_1: -1309682879
+      iron_armor_one_handed_die_2: -1304058911
+      iron_armor_one_handed_die_3: 865406236
+      iron_armor_one_handed_double_4: 1642297540
+      iron_armor_one_handed_double_5: -765633845
+      iron_armor_one_handed_double_6: -425608501
+      iron_armor_one_handed_double_7: 1368027750
+      iron_armor_one_handed_heavy_0: -1589461055
+      iron_armor_one_handed_heavy_1: -1414547381
+      iron_armor_one_handed_heavy_2: 2040947717
+      iron_armor_one_handed_heavy_3: -1750809808
+      iron_armor_one_handed_heavy_4: -1685148070
+      iron_armor_one_handed_heavy_5: -434888303
+      iron_armor_one_handed_idle_0: -1820056094
+      iron_armor_one_handed_idle_1: -1457473477
+      iron_armor_one_handed_idle_2: 1361368192
+      iron_armor_one_handed_ready_0: -1409618710
+      iron_armor_one_handed_ready_1: 1742375115
+      iron_armor_one_handed_ready_2: 382931693
+      iron_armor_one_handed_shout_0: 142912667
+      iron_armor_one_handed_shout_1: -1973657825
+      iron_armor_one_handed_shout_2: 1583186664
+      iron_armor_one_handed_shout_3: -1231068230
+      iron_armor_one_handed_shout_4: 1432443757
+      iron_armor_one_handed_spin_0: -1211928612
+      iron_armor_one_handed_spin_1: 1184295114
+      iron_armor_one_handed_spin_2: -1973658489
+      iron_armor_one_handed_spin_3: 431610852
+      iron_armor_one_handed_spin_4: -618651059
+      iron_armor_one_handed_spin_5: 1453050672
+      iron_armor_one_handed_spin_6: 592499758
+      iron_armor_one_handed_sweep_0: -563223712
+      iron_armor_one_handed_sweep_1: 821660551
+      iron_armor_one_handed_sweep_2: 2026551282
+      iron_armor_one_handed_sweep_3: 787250034
+      iron_armor_one_handed_sweep_4: -865828519
+      iron_armor_one_handed_sweep_5: 61232081
+      iron_armor_one_handed_sweep_6: 1758562547
+      iron_armor_one_handed_sweep_7: 1459489812
+      iron_armor_one_handed_walk_0: -128489800
+      iron_armor_one_handed_walk_1: -1592704208
+      iron_armor_one_handed_walk_2: 1538057403
+      iron_armor_one_handed_walk_3: 1909169177
+      iron_armor_one_handed_walk_4: 1395181690
+      iron_armor_one_handed_walk_5: -76026483
+      iron_armor_two_handed_attack_0: 1818791915
+      iron_armor_two_handed_attack_1: -708119389
+      iron_armor_two_handed_attack_2: -1919284572
+      iron_armor_two_handed_attack_3: 27039513
+      iron_armor_two_handed_attack_4: -1590761499
+      iron_armor_two_handed_cast_0: 320629178
+      iron_armor_two_handed_cast_1: -1213317950
+      iron_armor_two_handed_cast_2: 1865992134
+      iron_armor_two_handed_cast_3: 703325714
+      iron_armor_two_handed_cast_4: -937019777
+      iron_armor_two_handed_cast_5: -775431307
+      iron_armor_two_handed_cast_6: -347090868
+      iron_armor_two_handed_die_0: -2144176247
+      iron_armor_two_handed_double_0: 387048806
+      iron_armor_two_handed_double_1: -982355140
+      iron_armor_two_handed_double_10: -235775079
+      iron_armor_two_handed_double_11: -775907994
+      iron_armor_two_handed_double_12: 47063722
+      iron_armor_two_handed_double_13: -2146630963
+      iron_armor_two_handed_double_2: -1716551041
+      iron_armor_two_handed_double_3: -157804359
+      iron_armor_two_handed_double_4: 1183138353
+      iron_armor_two_handed_double_5: 790046447
+      iron_armor_two_handed_double_6: 878334573
+      iron_armor_two_handed_double_7: 2070213757
+      iron_armor_two_handed_double_8: 1468017884
+      iron_armor_two_handed_double_9: -1582780926
+      iron_armor_two_handed_heavy_0: -1772085313
+      iron_armor_two_handed_heavy_1: 1919363630
+      iron_armor_two_handed_heavy_2: -194560187
+      iron_armor_two_handed_heavy_3: -163423498
+      iron_armor_two_handed_heavy_4: -1835109284
+      iron_armor_two_handed_heavy_5: 1330173751
+      iron_armor_two_handed_heavy_6: -2076714017
+      iron_armor_two_handed_idle_0: -388636767
+      iron_armor_two_handed_idle_1: -895313818
+      iron_armor_two_handed_idle_2: -2135158681
+      iron_armor_two_handed_ready_0: 1762482470
+      iron_armor_two_handed_ready_1: -1614460011
+      iron_armor_two_handed_ready_2: -2055807879
+      iron_armor_two_handed_shout_0: 114878541
+      iron_armor_two_handed_shout_1: 1213469754
+      iron_armor_two_handed_shout_2: -1714537696
+      iron_armor_two_handed_shout_3: 768129284
+      iron_armor_two_handed_shout_4: -1407818446
+      iron_armor_two_handed_spin_0: 295636446
+      iron_armor_two_handed_spin_1: -1947448403
+      iron_armor_two_handed_spin_2: -256291122
+      iron_armor_two_handed_spin_3: -614455258
+      iron_armor_two_handed_spin_4: 1284807946
+      iron_armor_two_handed_spin_5: 792129068
+      iron_armor_two_handed_spin_6: -70192447
+      iron_armor_two_handed_sweep_0: -923381884
+      iron_armor_two_handed_sweep_1: 1960368688
+      iron_armor_two_handed_sweep_2: 254926165
+      iron_armor_two_handed_sweep_3: 2140611624
+      iron_armor_two_handed_sweep_4: 1811703696
+      iron_armor_two_handed_sweep_5: -973397807
+      iron_armor_two_handed_sweep_6: -1384214974
+      iron_armor_two_handed_sweep_7: 1305664089
+      iron_armor_two_handed_walk_0: 943333168
+      iron_armor_two_handed_walk_1: 349850221
+      iron_armor_two_handed_walk_2: 1741208481
+      iron_armor_two_handed_walk_3: 823061648
+      iron_armor_two_handed_walk_4: -252583131
+      iron_armor_two_handed_walk_5: 123650285
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

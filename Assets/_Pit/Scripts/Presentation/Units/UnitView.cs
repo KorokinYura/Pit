@@ -119,6 +119,9 @@ namespace Pit.Presentation.Units
         /// <summary>The clip it plays.</summary>
         public UnitClip Clip { get; set; }
 
+        /// <summary>The motion of its swing's clip: Strike when the whole figure lacks the one asked for. Valid only while <see cref="Clip"/> is Swing.</summary>
+        public SwingMotion Motion { get; set; }
+
         /// <summary>Where in a looping clip the view runs relative to others (0..1 of a loop), so units don't animate in step.</summary>
         public float Phase { get; set; }
 

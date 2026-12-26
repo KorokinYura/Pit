@@ -1,0 +1,4708 @@
+fileFormatVersion: 2
+guid: da0cb48595e1beb409a74c3bd96de2b8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7585493967845846225
+    second: body_male_0
+  - first:
+      213: -1620250790806357328
+    second: body_male_1
+  - first:
+      213: 5815345197192725728
+    second: body_male_2
+  - first:
+      213: 4532613833911333073
+    second: body_male_3
+  - first:
+      213: 3188656393132434916
+    second: body_male_4
+  - first:
+      213: -7387872055486858777
+    second: body_male_5
+  - first:
+      213: -8784241768844036542
+    second: body_male_6
+  - first:
+      213: -1983569981713806378
+    second: body_male_7
+  - first:
+      213: -7674205716635620112
+    second: body_male_8
+  - first:
+      213: -1545172046091945205
+    second: body_male_9
+  - first:
+      213: 3976954299735000776
+    second: body_male_10
+  - first:
+      213: 2127344942349980714
+    second: body_male_11
+  - first:
+      213: 4780317483179200660
+    second: body_male_12
+  - first:
+      213: -1255873701659514844
+    second: body_male_13
+  - first:
+      213: -5431750748831824099
+    second: body_male_14
+  - first:
+      213: -256240495107833720
+    second: body_male_15
+  - first:
+      213: 6789751368616827114
+    second: body_male_16
+  - first:
+      213: 7905656187150586658
+    second: body_male_17
+  - first:
+      213: -8494945403783837238
+    second: body_male_18
+  - first:
+      213: 9095143798444607483
+    second: body_male_19
+  - first:
+      213: 4763416830152747343
+    second: body_male_20
+  - first:
+      213: -7571487570264963990
+    second: body_male_21
+  - first:
+      213: 3947610843780671401
+    second: body_male_22
+  - first:
+      213: -6608231408091420351
+    second: body_male_23
+  - first:
+      213: 4479845087202583189
+    second: body_male_24
+  - first:
+      213: -2646328904525604068
+    second: body_male_25
+  - first:
+      213: -8319164048568599161
+    second: body_male_26
+  - first:
+      213: -839435622703759199
+    second: body_male_27
+  - first:
+      213: 1292741504025597871
+    second: body_male_28
+  - first:
+      213: 3944074108883125279
+    second: body_male_29
+  - first:
+      213: -8684415314669410160
+    second: body_male_30
+  - first:
+      213: -6299586099499283535
+    second: body_male_31
+  - first:
+      213: -7161261612221510371
+    second: body_male_32
+  - first:
+      213: -47247198190833823
+    second: body_male_33
+  - first:
+      213: 6218355213350411672
+    second: body_male_34
+  - first:
+      213: -4194132941219142537
+    second: body_male_35
+  - first:
+      213: 8334105182706004208
+    second: body_male_36
+  - first:
+      213: 3793349156353549514
+    second: body_male_37
+  - first:
+      213: -5573468918878525007
+    second: body_male_38
+  - first:
+      213: -8816602922776645995
+    second: body_male_39
+  - first:
+      213: -751122980853238530
+    second: body_male_40
+  - first:
+      213: 4644847264277480002
+    second: body_male_41
+  - first:
+      213: -5287965145074042589
+    second: body_male_42
+  - first:
+      213: 5602045730239829521
+    second: body_male_43
+  - first:
+      213: 5348421792401655867
+    second: body_male_44
+  - first:
+      213: 8295222646515143663
+    second: body_male_45
+  - first:
+      213: -4346527369156863291
+    second: body_male_46
+  - first:
+      213: -3645434473726870097
+    second: body_male_47
+  - first:
+      213: -8591328361832123337
+    second: body_male_48
+  - first:
+      213: -1840918369804948582
+    second: body_male_49
+  - first:
+      213: 8817217565704136200
+    second: body_male_50
+  - first:
+      213: 1062956788417834676
+    second: body_male_51
+  - first:
+      213: 4376451762589485034
+    second: body_male_52
+  - first:
+      213: 5737552302215349525
+    second: body_male_53
+  - first:
+      213: -8730744064741863854
+    second: body_male_54
+  - first:
+      213: 5217148665307406502
+    second: body_male_55
+  - first:
+      213: -3084566391850700692
+    second: body_male_56
+  - first:
+      213: 7870782821281563109
+    second: body_male_57
+  - first:
+      213: -1579828961854057194
+    second: body_male_58
+  - first:
+      213: 6556097888981472763
+    second: body_male_59
+  - first:
+      213: 4345903540769598490
+    second: body_male_60
+  - first:
+      213: -3587352700970898260
+    second: body_male_61
+  - first:
+      213: -7902592406058783698
+    second: body_male_62
+  - first:
+      213: 4105764088821414459
+    second: body_male_63
+  - first:
+      213: -4825167910836166690
+    second: body_male_64
+  - first:
+      213: 3655950095036258668
+    second: body_male_65
+  - first:
+      213: 1291957026570236316
+    second: body_male_66
+  - first:
+      213: 1305235854855077088
+    second: body_male_67
+  - first:
+      213: -3404511734526433166
+    second: body_male_68
+  - first:
+      213: -4145990424546500899
+    second: body_male_69
+  - first:
+      213: 6816872622634792747
+    second: body_male_70
+  - first:
+      213: -6095227300311660234
+    second: body_male_71
+  - first:
+      213: 4309285728432553441
+    second: body_male_72
+  - first:
+      213: 3852048905787824005
+    second: body_male_73
+  - first:
+      213: 7176492132409535543
+    second: body_male_74
+  - first:
+      213: -7024900815110224420
+    second: body_male_75
+  - first:
+      213: 402050319717787747
+    second: body_male_76
+  - first:
+      213: 1883726629025374200
+    second: body_male_77
+  - first:
+      213: 2519451756402531368
+    second: body_male_78
+  - first:
+      213: -103172032649995483
+    second: body_male_79
+  - first:
+      213: -3237681817367734806
+    second: body_male_80
+  - first:
+      213: 2500126462434372003
+    second: body_male_81
+  - first:
+      213: -2549524614229183875
+    second: body_male_82
+  - first:
+      213: 538808235966732113
+    second: body_male_83
+  - first:
+      213: -6295472000943242811
+    second: body_male_84
+  - first:
+      213: 6292078366366692774
+    second: body_male_85
+  - first:
+      213: 61841574165502854
+    second: body_male_86
+  - first:
+      213: 8357831496787047031
+    second: body_male_87
+  - first:
+      213: -4231072510140887008
+    second: body_male_88
+  - first:
+      213: -8713801442268984238
+    second: body_male_89
+  - first:
+      213: 6424801005706500060
+    second: body_male_90
+  - first:
+      213: 7772826196294247647
+    second: body_male_91
+  - first:
+      213: -1942382786437898208
+    second: body_male_92
+  - first:
+      213: 1828453354581741688
+    second: body_male_93
+  - first:
+      213: -8105519074798067314
+    second: body_male_94
+  - first:
+      213: 8777642786572956766
+    second: body_male_95
+  - first:
+      213: -5505542184415873320
+    second: body_male_96
+  - first:
+      213: -156093107523522977
+    second: body_male_97
+  - first:
+      213: 6612710714240952423
+    second: body_male_98
+  - first:
+      213: -3539406709302259794
+    second: body_male_99
+  - first:
+      213: -7613627103629594233
+    second: body_male_100
+  - first:
+      213: -6140451530839349753
+    second: body_male_101
+  - first:
+      213: 8899319066036174301
+    second: body_male_102
+  - first:
+      213: -787326508829129802
+    second: body_male_103
+  - first:
+      213: -4638357510189418498
+    second: body_male_104
+  - first:
+      213: -8334444790676442512
+    second: body_male_105
+  - first:
+      213: -8289408510202739528
+    second: body_male_106
+  - first:
+      213: 1560006637119125338
+    second: body_male_107
+  - first:
+      213: -4169815550003303270
+    second: body_male_108
+  - first:
+      213: 5320661544196208626
+    second: body_male_109
+  - first:
+      213: -6575175939213229855
+    second: body_male_110
+  - first:
+      213: 7277399824909739694
+    second: body_male_111
+  - first:
+      213: -3910687083208955547
+    second: body_male_112
+  - first:
+      213: -1898810174556212638
+    second: body_male_113
+  - first:
+      213: 3302031147596568010
+    second: body_male_114
+  - first:
+      213: -1862895930696414841
+    second: body_male_115
+  - first:
+      213: 5899842142205446655
+    second: body_male_116
+  - first:
+      213: -4972869611732004198
+    second: body_male_117
+  - first:
+      213: -4084718768122408926
+    second: body_male_118
+  - first:
+      213: 9093101487568291049
+    second: body_male_119
+  - first:
+      213: 7278902006137277267
+    second: body_male_120
+  - first:
+      213: -651750696028576953
+    second: body_male_121
+  - first:
+      213: 8325593717268107716
+    second: body_male_122
+  - first:
+      213: 4618829563746068910
+    second: body_male_123
+  - first:
+      213: 6692175760729567323
+    second: body_male_124
+  - first:
+      213: -9120024341056326876
+    second: body_male_125
+  - first:
+      213: -7342887723116310412
+    second: body_male_126
+  - first:
+      213: -8717218060459750202
+    second: body_male_127
+  - first:
+      213: 2851419884059296238
+    second: body_male_128
+  - first:
+      213: 472672625744308244
+    second: body_male_129
+  - first:
+      213: -4524700089665807222
+    second: body_male_130
+  - first:
+      213: -2810300059693989255
+    second: body_male_131
+  - first:
+      213: -7422909862394195149
+    second: body_male_132
+  - first:
+      213: 5204181693063609241
+    second: body_male_133
+  - first:
+      213: 1557943395121566017
+    second: body_male_134
+  - first:
+      213: -8113084674152799115
+    second: body_male_135
+  - first:
+      213: -5386364279186170538
+    second: body_male_136
+  - first:
+      213: 8792935459059704511
+    second: body_male_137
+  - first:
+      213: 7615776357226271718
+    second: body_male_138
+  - first:
+      213: -2723748770373872042
+    second: body_male_139
+  - first:
+      213: -7431258007675441592
+    second: body_male_140
+  - first:
+      213: 6492079507676024398
+    second: body_male_141
+  - first:
+      213: 5412871522857439422
+    second: body_male_142
+  - first:
+      213: 5654777984954682090
+    second: body_male_143
+  - first:
+      213: -9012862340735053663
+    second: body_male_144
+  - first:
+      213: 295134809920969379
+    second: body_male_145
+  - first:
+      213: -8507713034239828769
+    second: body_male_146
+  - first:
+      213: 876654471860892705
+    second: body_male_147
+  - first:
+      213: 7109863903204840214
+    second: body_male_148
+  - first:
+      213: 1167216295138403946
+    second: body_male_149
+  - first:
+      213: 3605564845839967128
+    second: body_male_150
+  - first:
+      213: -8911377191138848669
+    second: body_male_151
+  - first:
+      213: -920879663600733397
+    second: body_male_152
+  - first:
+      213: 1702732104294223059
+    second: body_male_153
+  - first:
+      213: -7106725012682859047
+    second: body_male_154
+  - first:
+      213: -5694238438136592829
+    second: body_male_155
+  - first:
+      213: -5615357387783359953
+    second: body_male_156
+  - first:
+      213: 2660994691425770436
+    second: body_male_157
+  - first:
+      213: 6724366747335699116
+    second: body_male_158
+  - first:
+      213: 6845319831027046608
+    second: body_male_159
+  - first:
+      213: 7981749601861493489
+    second: body_male_160
+  - first:
+      213: 6946925168418545542
+    second: body_male_161
+  - first:
+      213: 5912462622436271286
+    second: body_male_162
+  - first:
+      213: -1874407830639010408
+    second: body_male_163
+  - first:
+      213: -1666834516674765039
+    second: body_male_164
+  - first:
+      213: 5203783321175400903
+    second: body_male_165
+  - first:
+      213: 6430145436093190433
+    second: body_male_166
+  - first:
+      213: -7863871204352012885
+    second: body_male_167
+  - first:
+      213: -6208046679666776602
+    second: body_male_168
+  - first:
+      213: 4904974826645544559
+    second: body_male_169
+  - first:
+      213: -8105794370786384587
+    second: body_male_170
+  - first:
+      213: -5239389585068280915
+    second: body_male_171
+  - first:
+      213: -3596181267166080693
+    second: body_male_172
+  - first:
+      213: 2097326696671653550
+    second: body_male_173
+  - first:
+      213: 3752109602509216729
+    second: body_male_174
+  - first:
+      213: 8340371009498053216
+    second: body_male_175
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: body_male_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 261
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e6cac6e1f404f6479c4fd839da2d727
+      internalID: -403652051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 261
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3e0bd2eb9712904699c7a8554e81a10
+      internalID: 1765011033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 103
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41e79c6199398f84d89cc4ad3887f310
+      internalID: 281807591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 155
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d58072187c7fe94a9e95e7aa4ea3324
+      internalID: -1511194571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 155
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2478998ff9aa2741b83bd39ae8b0278
+      internalID: -2046735820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 52
+        width: 33
+        height: 49
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24233d38273e19a41a3cae357902e9e2
+      internalID: 1269965954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 155
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34baed045cec70745811f694000fad02
+      internalID: 664963763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11cd30e23bfe68b409b6e3769d11873b
+      internalID: -768390889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 260
+        width: 34
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b65669de3a25e4d80046e563df134a
+      internalID: 1117472937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 261
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 147efb69ce58abc469c1cd9e80f13f43
+      internalID: 1719040503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 30
+        height: 49
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7dd710b28637a641b12e527c11b2fb7
+      internalID: -392487680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 103
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f3c1f9fefd9c8b4b964d2bfb7f8a2a7
+      internalID: 770914762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 1
+        width: 31
+        height: 48
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d70c8a06a0ca824281756a85c8509bd
+      internalID: 155839255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 4
+        width: 44
+        height: 45
+      alignment: 9
+      pivot: {x: 0.4318182, y: 0.022222223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c25d16463e3586479b934babb2ef253
+      internalID: -1288064181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 17
+        width: 51
+        height: 32
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.15625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b3ec6558d232ca4f89d153603a1b96a
+      internalID: -907433357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 18
+        width: 51
+        height: 31
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9770dc7bce7657d4b877f09d8edab367
+      internalID: 647792206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.44117647, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d34eabf88729b54f9ed0b8ece0ae860
+      internalID: 1470150106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 155
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4848485, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6626d802a5966bb4bb1544703317cf79
+      internalID: -1421299360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 208
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.29268292, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9135ddc2e66f756408d9ab7e34d1e145
+      internalID: 1373596960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 208
+        width: 39
+        height: 50
+      alignment: 9
+      pivot: {x: 0.30769232, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4ffd2b7fbe81914ba99721e2933a4a9
+      internalID: -1922043677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38235295, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c1859b27d1e75445bb7c67eba3a60f6
+      internalID: 1423293403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 28
+        height: 49
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7cbfedff27d07740a7e9d3e1c14cb82
+      internalID: 960988637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 103
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f1941dc019f0294eb4a0d8c6efafa08
+      internalID: -1883152859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 207
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80a7a9dc2b7b61446bb2ebc90c7034ce
+      internalID: 1635909012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 207
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a14a909f5f7fd2848bd9c3240ee92c8c
+      internalID: 235904263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 208
+        width: 40
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d642880e51fec4042957b00812736d2b
+      internalID: -889463097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 155
+        width: 35
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ed39bcf720b0e74a968308717ce3598
+      internalID: -1701895243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 103
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.516129, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a9bc2419fc35b9448d79792a4471e1d
+      internalID: -1696368698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 103
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.56666666, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0ac6a10cf829fe45a7a2f4ee24f52ef
+      internalID: -973632107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 207
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.6, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3c453f6692bca345b05f0015fea09c3
+      internalID: 2041990795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 103
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1939c2a242ce3b544983b7f2cadd0cf1
+      internalID: -637752623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 155
+        width: 35
+        height: 50
+      alignment: 9
+      pivot: {x: 0.37142858, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 614c833f96a75434bba112ef84aa0e73
+      internalID: -78181832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 208
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.31707317, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d9edc9a066226a42b6519f001c2ef75
+      internalID: 355476455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 208
+        width: 43
+        height: 50
+      alignment: 9
+      pivot: {x: 0.30232558, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 757186e08ee529249b6b179bf97de9a0
+      internalID: -1871258599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 155
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3e5ba45ac618cf4a9162b00dad0d8b6
+      internalID: -533222615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 1
+        width: 36
+        height: 48
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c193d5adeb7ab104cab16e405ca8b15d
+      internalID: -1100606837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 103
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac16158862bb50b448505714eaef2b11
+      internalID: -913947906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 103
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0986e0748233b0547851a3f99afca7a4
+      internalID: -461575622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 261
+        width: 36
+        height: 51
+      alignment: 9
+      pivot: {x: 0.6944444, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6925e2d649cbd664789c40d2fbe311b1
+      internalID: -1816298114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 207
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b317594c32971be4fbb2a2bb618a8c3f
+      internalID: -1331395231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 52
+        width: 39
+        height: 49
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c0981b966d42894683b8fe45d5adef2
+      internalID: -1235826740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 261
+        width: 41
+        height: 51
+      alignment: 9
+      pivot: {x: 0.34146342, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d89513ea8792a534bad6585fe1f452c7
+      internalID: -113298912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 52
+        width: 35
+        height: 49
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81a7cc350e18e8a43965c580771d744b
+      internalID: -908720488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 261
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19d8b7e95635d7243a61949b194eaa13
+      internalID: -1034023250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 260
+        width: 32
+        height: 52
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef6ceb0ccd07ad94c9b4adab38cf2a17
+      internalID: 1547993365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 52
+        width: 42
+        height: 49
+      alignment: 9
+      pivot: {x: 0.30952382, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bbac70cb61ac5c42a910fb98dfaefcb
+      internalID: -62640812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 2
+        width: 42
+        height: 47
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be89c1fd8a17ca145a3e5809ac38e925
+      internalID: -693989908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38235295, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 322ce4d209020054cad720157f3f0dc0
+      internalID: 1034553196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 103
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc940b1c328b30c40b6ba3253246d0f5
+      internalID: -1598722049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 208
+        width: 42
+        height: 50
+      alignment: 9
+      pivot: {x: 0.30952382, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bec2a8fdbe4884f4cb7be5e8d01d5c63
+      internalID: -1430000027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 155
+        width: 37
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f03ce2f6c48b2544a865f10ce4146acf
+      internalID: -1160785925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 155
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a681628bf4e02814dbca2d09e894d9dc
+      internalID: 755356522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 52
+        width: 33
+        height: 49
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d14bbb8f614b4e544a984cf89f289570
+      internalID: -940880094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 155
+        width: 35
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85519be65f02e6843b90380aa24b5a58
+      internalID: 1118327416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 261
+        width: 35
+        height: 51
+      alignment: 9
+      pivot: {x: 0.45714286, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1c2b80512ba6db429217f1dc03f9e47
+      internalID: -167260184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 260
+        width: 34
+        height: 52
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bde8de1cc915a2a429372a9165bb3138
+      internalID: -1311396249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 155
+        width: 35
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a22ca5c3501bd74eb12786e373c19f5
+      internalID: 1468043558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 261
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64eb0de9951914b439bf43747796b11d
+      internalID: 1180576495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 261
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e39a2e004005474cb6e5402f441a141
+      internalID: -98769018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 103
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67af35ecac28b2b4c96dacc0ee3e6093
+      internalID: -1458042570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 155
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b07358b2dc69948419a643087bde832c
+      internalID: 911427064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 103
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f57ed8c79ae26674b93bc3253fc62175
+      internalID: 1924604774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 52
+        width: 33
+        height: 49
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5317d5f925ded644fa7baa2e80ab6437
+      internalID: -758536192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 103
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b94bd0cafff018448b745ad1325a4f9
+      internalID: -1061967362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d5b036f2a408654f8ddc2ba4f1b4853
+      internalID: -1832670631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 260
+        width: 34
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5644d46530b717438441429adbb7004
+      internalID: 1837639287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 261
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74df4645c1a9cfa40af1683ed52a6d3a
+      internalID: -505689886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 30
+        height: 49
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d73b923e8065024794fa138ca25613d
+      internalID: 1437257318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 103
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bf6fc003c6973b469ab8aaed6d59e9d
+      internalID: 1040619812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0.46875, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24dc0f60a4a0b4c44a87b8c4e79f9652
+      internalID: 2078005658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6117217c070c39942b4d1fac87fa2d5d
+      internalID: 897786796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 208
+        width: 42
+        height: 50
+      alignment: 9
+      pivot: {x: 0.30952382, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 363e7bafd4b2af14a80a74e26577434d
+      internalID: -1936193154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 208
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3902439, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ae72f1668c68a74ba4f7f8f8db0aa9d
+      internalID: -1916587404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 261
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0b3ed0d28ec9554ab0f718cb003fdb7
+      internalID: 46800252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 261
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.27272728, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b2095c0ea70c68469f46fcd41a4db67
+      internalID: 1169462457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 207
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.29032257, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c3df254ec8443b4a89be2f0bbea1675
+      internalID: 438709615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 207
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d8628abe7dd32d408fda36a973c7305
+      internalID: -1135868380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 1
+        width: 35
+        height: 48
+      alignment: 9
+      pivot: {x: 0.37142858, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eec3130db626c2418480b5ba136253e
+      internalID: 1378129863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 207
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.29032257, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a2553027dd4ed9499cf4560dd67a77b
+      internalID: -1742864261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 103
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.51724136, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f18c801729f37c40936b2711c176fd2
+      internalID: -1664373349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 261
+        width: 34
+        height: 51
+      alignment: 9
+      pivot: {x: 0.7058824, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff369b4dc3920f547a661fee18ecb27d
+      internalID: 428016725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 207
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5416667, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c877d9c2a8fce54480a4714a5b55faf
+      internalID: 1331275924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 52
+        width: 37
+        height: 49
+      alignment: 9
+      pivot: {x: 0.35135135, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67b9f0eea737d0e46be906d6f1b5afbf
+      internalID: 634932229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 261
+        width: 39
+        height: 51
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b88d137e189c2444acb971653b45525
+      internalID: 1769828458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 52
+        width: 37
+        height: 49
+      alignment: 9
+      pivot: {x: 0.4864865, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9103df222a3dd14c9730bc423f943f3
+      internalID: 826426675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 261
+        width: 37
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5405405, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e98249179dbe76248b33be0c8a7df80e
+      internalID: -209531321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 261
+        width: 36
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5277778, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e5dff068d9a8ac4daeb440207f0de05
+      internalID: 715434262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 208
+        width: 40
+        height: 50
+      alignment: 9
+      pivot: {x: 0.275, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a06b248153ce9544aad3bcdf61f257fc
+      internalID: -1970165637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 52
+        width: 39
+        height: 49
+      alignment: 9
+      pivot: {x: 0.30769232, y: 0.08163265}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 811902b92a8e43945a0c41d27c06b06e
+      internalID: 1502275660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 103
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35006ad2003e17641af438b81d35d0e2
+      internalID: -842301773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 52
+        width: 33
+        height: 49
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a7f8ba805634294795c7f7fd3c19a2a
+      internalID: -694083264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d95096975907b64cbe3f66ed45c91fc
+      internalID: 1568360711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 261
+        width: 34
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44117647, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89a39a03a494d8842b5a908416285ae9
+      internalID: 315475193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 260
+        width: 34
+        height: 52
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 087a534ab08a5ff42a9b7268ffd13dbf
+      internalID: 1163447094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 155
+        width: 35
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c40f13d7beeb134f8359c109d208b24
+      internalID: 665684625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 207
+        width: 25
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa6b11b46aa47df45b49f8210395dc53
+      internalID: 1116067901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 207
+        width: 25
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8f8d4de5c841064789007d4d3e32e3f
+      internalID: -1918001839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 51
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.44, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f3924a7fce27ae469080283366ab175
+      internalID: -671996664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 51
+        width: 23
+        height: 50
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc668073a9bb87e439ceef9f8b61d19a
+      internalID: -1888054682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 51
+        width: 23
+        height: 50
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 232c3a25ebd650c4c9f1689e81014837
+      internalID: 1171681216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 0
+        width: 23
+        height: 49
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87f2d6f3d05729c44afd51e412909860
+      internalID: -128543728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 51
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.44, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1592f89fb8effd04ebe2dc85a1aeec59
+      internalID: -1107787206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 51
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.44, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5079730d11e56f147b9170c250671a1a
+      internalID: -87408258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 260
+        width: 25
+        height: 52
+      alignment: 9
+      pivot: {x: 0.44, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13ca7fc24f4072c4aac1880b6ba05a5e
+      internalID: -723578395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 207
+        width: 25
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2639bbcdb8817ec4db1dc2cb9335a7c8
+      internalID: 1234559417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 0
+        width: 26
+        height: 49
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6efbe1fc52ec54647aa0f8920d2dbf06
+      internalID: -274149672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 51
+        width: 26
+        height: 50
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1618c2b05b4004489cbf3278146d975
+      internalID: 390737131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 1
+        width: 28
+        height: 48
+      alignment: 9
+      pivot: {x: 0.53571427, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b9b098fbbf3f3940af2eb7d606e238b
+      internalID: 1944786896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 103
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 880bcdeafe56e9e4792e8402550ed7c5
+      internalID: 1786597513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 103
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12059c57110d48d40a4fc527e57d56bb
+      internalID: -1328808478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 155
+        width: 36
+        height: 50
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c5388c8817d244478cb0205764a3024
+      internalID: -767230151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3caa19086e772204a9d96fef3ff6ca8a
+      internalID: 628547544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 51
+        width: 26
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33f6af005f0741f4bbc11dc5437bed98
+      internalID: -1801877383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 0
+        width: 27
+        height: 49
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c7cc54c00e90f74581f24a2da6ceb90
+      internalID: -736302164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 207
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc56f49cfa47cf64ba3042b6b903a912
+      internalID: -988288812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 207
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a504b44ef5803074c9fd43cd819517f6
+      internalID: -1056559767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 207
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 297cd9a715ea5ce458c9b7202633044d
+      internalID: -725611824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 155
+        width: 36
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc1acab23e76e904599fe72816d36808
+      internalID: 1539940980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f13c017160f76e42a14c429005f175b
+      internalID: -1625635237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 103
+        width: 27
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea19c9732e79bb64690225edda08e748
+      internalID: -301546969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 51
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.52, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 515f1d8fce0abc04fa895e9affbbe5eb
+      internalID: -509305087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 51
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a22b3fe67994f94685cfa2f830cc5ce
+      internalID: -1659625000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 51
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.6, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23356646db6ad1f4c9673b3f2cf25553
+      internalID: -1584112215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 103
+        width: 27
+        height: 50
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3cc52e95c0109546b05b53e1f8ef431
+      internalID: -79915515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 103
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 939bf1a006ef9d54983fd7772ed6b6de
+      internalID: -1523022518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 155
+        width: 37
+        height: 50
+      alignment: 9
+      pivot: {x: 0.35135135, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a52bbca34be3b54e94c05fb64e34ca0
+      internalID: -790039418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 261
+        width: 35
+        height: 51
+      alignment: 9
+      pivot: {x: 0.34285715, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a58365d02de2df4483ac3f2125500a0
+      internalID: -78402542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 51
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 616a165e2dfb5854e89f0d2b84ea691a
+      internalID: -1901306398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1
+        width: 27
+        height: 48
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 748077220f1810242832a1620ede6e4a
+      internalID: -198721943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 103
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.29032257, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fae619c0cf771345a30d6e79fa79fed
+      internalID: 1468142568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 51
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.48, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6acf3b5a1bae92844972b44943690c2b
+      internalID: -31403217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 261
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.6969697, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 892ee5919e24b414e9adc458eb42bec0
+      internalID: -607020519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 207
+        width: 22
+        height: 51
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e6eb8755b8e9eb47a0d309e99b25c03
+      internalID: -1375478320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 30
+        height: 49
+      alignment: 9
+      pivot: {x: 0.4, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 741b558761611f747a6ac34778eea0ff
+      internalID: 1564165553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 261
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a8dc175d372217458031028d38c4760
+      internalID: -1081277513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 0
+        width: 24
+        height: 49
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1080ff28cd3de74dbefd6dce3494a34
+      internalID: -607462780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 207
+        width: 25
+        height: 51
+      alignment: 9
+      pivot: {x: 0.52, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deeca6248a879c34b81238572f8e3814
+      internalID: -204782948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 260
+        width: 25
+        height: 52
+      alignment: 9
+      pivot: {x: 0.56, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9b1c7220d7221f4b9ce9b2cdc4c902c
+      internalID: 1189501670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 52
+        width: 38
+        height: 49
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68f060b60d7bfa2429492ec62443596b
+      internalID: 592333382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 2
+        width: 39
+        height: 47
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 814e4ac7908923c4e95578de6e07200f
+      internalID: 725160545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 2
+        width: 38
+        height: 47
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0435913ed0cbeac4a86232a8c1bbf2b6
+      internalID: 1597930523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 51
+        width: 26
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ba54d7e52e13454f9925c13f60521c8
+      internalID: -1612175490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 103
+        width: 28
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5895325e59d188e439cd7b852b900163
+      internalID: -369981095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 207
+        width: 26
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce30e3721531a4b478ed876784bfcc93
+      internalID: 619339582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 103
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3548387, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7425695c5bcf6848905ab6535809fa7
+      internalID: 1907615483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 52
+        width: 36
+        height: 49
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3f0b5be287bc40478ac6d3943c32f96
+      internalID: 2061369202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 1
+        width: 36
+        height: 48
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea3898126fbb2714ea3d645b981646ea
+      internalID: -1792872129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 0
+        width: 28
+        height: 49
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94dcf5ee42ac84e4eb9c0b1e80bf862b
+      internalID: -810886129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 51
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.48, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3b63051da581a648aade6f858165fc4
+      internalID: 1934765337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 103
+        width: 28
+        height: 50
+      alignment: 9
+      pivot: {x: 0.53571427, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13adb3a097fd89244a5f4b6522184cb2
+      internalID: -1342730510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 103
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.55172414, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a344dcdce949a2f4cb67d4ac6b29ba0e
+      internalID: 2069735798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 103
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dbe4f95afbcb1649889b517a14f8e4b
+      internalID: 136746613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 52
+        width: 41
+        height: 49
+      alignment: 9
+      pivot: {x: 0.31707317, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d063c8bf8e5975488352de770c0c07d
+      internalID: 1837331837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 52
+        width: 40
+        height: 49
+      alignment: 9
+      pivot: {x: 0.325, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fc58bbf79d3aa245908cc86be16a5c8
+      internalID: -1577144300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 103
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 399fe727b5e654747af86a52b93dd560
+      internalID: -1406589116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 51
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48096c2598612f54c8d9fa0ded5c2a1d
+      internalID: 824654927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 23
+        height: 49
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3649a74c8426f78448a27681be868f2c
+      internalID: -467320912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 103
+        width: 28
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 260ae97893553054ab6f705e233c6132
+      internalID: -1194270837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 207
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc9aa8ef29bc17748b250387cae4ce70
+      internalID: -273848102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 260
+        width: 28
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be7ee651f3a6c904da2def4a35cfe3e8
+      internalID: 299043914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 103
+        width: 28
+        height: 50
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee7ef8f8a3521764f95dac441644bb4f
+      internalID: 246824102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 261
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1165bf9ad1febb84fb8374e0b1cc592c
+      internalID: -1636301464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 207
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af2fe4fb2e5f3fa47bebd631588938d0
+      internalID: -1308132226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 103
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae59095ab70f64e4586a9aa5c10cd668
+      internalID: 571735004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 1
+        width: 31
+        height: 48
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25932497028c2ec4ea5c98f7f0e9eb7c
+      internalID: -668212173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 103
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 279056d9757b8614294b930fd89a90dc
+      internalID: 164882658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 155
+        width: 39
+        height: 50
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 143b138f1759c134a829061eb54baa3c
+      internalID: 1634012181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 208
+        width: 42
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3809524, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0520fdd6e5156e64fbf711849715954f
+      internalID: -158155700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 155
+        width: 39
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9635352601acd5249add2540edde8256
+      internalID: -43466026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 155
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96b0f3f337870224095fd090c3203984
+      internalID: -1473940774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 52
+        width: 32
+        height: 49
+      alignment: 9
+      pivot: {x: 0.34375, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d705c6012626fe94da47f6db38f241b7
+      internalID: 1627845801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 2
+        width: 38
+        height: 47
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94b97b56f30868f4fa6342f7c6f9e557
+      internalID: 1600275877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 2
+        width: 40
+        height: 47
+      alignment: 9
+      pivot: {x: 0.375, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5200c849dfa2b4148a5c6e3efce64fc8
+      internalID: -816063301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 2
+        width: 40
+        height: 47
+      alignment: 9
+      pivot: {x: 0.375, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13af51313b5cb3c4eae16d4c3c87d5c8
+      internalID: -1205336389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 1
+        width: 44
+        height: 48
+      alignment: 9
+      pivot: {x: 0.4318182, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5920f2cc777b144889062cd78ee0de5
+      internalID: -1175386433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 52
+        width: 38
+        height: 49
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e83f909072285b42bc36e9e1d487702
+      internalID: -953243231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 426e96bb0b07cf242832a5c9f2917f54
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      body_male_bow_attack_0: 164882658
+      body_male_bow_attack_1: 1634012181
+      body_male_bow_attack_2: -158155700
+      body_male_bow_attack_3: -43466026
+      body_male_bow_attack_4: -1473940774
+      body_male_bow_die_0: -668212173
+      body_male_bow_idle_0: -1636301464
+      body_male_bow_idle_1: -1308132226
+      body_male_bow_idle_2: 571735004
+      body_male_bow_power_shot_0: 1627845801
+      body_male_bow_power_shot_1: 1600275877
+      body_male_bow_power_shot_2: -816063301
+      body_male_bow_power_shot_3: -1205336389
+      body_male_bow_power_shot_4: -1175386433
+      body_male_bow_power_shot_5: -953243231
+      body_male_dual_attack_0: 897786796
+      body_male_dual_attack_1: -1936193154
+      body_male_dual_attack_2: -1916587404
+      body_male_dual_attack_3: 46800252
+      body_male_dual_attack_4: 1169462457
+      body_male_dual_attack_5: 438709615
+      body_male_dual_attack_6: -1135868380
+      body_male_dual_die_0: 2078005658
+      body_male_dual_heavy_0: 826426675
+      body_male_dual_heavy_1: -209531321
+      body_male_dual_heavy_2: 715434262
+      body_male_dual_heavy_3: -1970165637
+      body_male_dual_heavy_4: 1502275660
+      body_male_dual_heavy_5: -842301773
+      body_male_dual_idle_0: 1180576495
+      body_male_dual_idle_1: -98769018
+      body_male_dual_idle_2: -1458042570
+      body_male_dual_ready_0: 911427064
+      body_male_dual_ready_1: 1924604774
+      body_male_dual_ready_2: -758536192
+      body_male_dual_shout_0: -694083264
+      body_male_dual_shout_1: 1568360711
+      body_male_dual_shout_2: 315475193
+      body_male_dual_shout_3: 1163447094
+      body_male_dual_shout_4: 665684625
+      body_male_dual_spin_0: 1378129863
+      body_male_dual_spin_1: -1742864261
+      body_male_dual_spin_2: -1664373349
+      body_male_dual_spin_3: 428016725
+      body_male_dual_spin_4: 1331275924
+      body_male_dual_spin_5: 634932229
+      body_male_dual_spin_6: 1769828458
+      body_male_dual_walk_0: -1061967362
+      body_male_dual_walk_1: -1832670631
+      body_male_dual_walk_2: 1837639287
+      body_male_dual_walk_3: -505689886
+      body_male_dual_walk_4: 1437257318
+      body_male_dual_walk_5: 1040619812
+      body_male_one_handed_attack_0: 1470150106
+      body_male_one_handed_attack_1: -1421299360
+      body_male_one_handed_attack_2: 1373596960
+      body_male_one_handed_attack_3: -1922043677
+      body_male_one_handed_attack_4: 1423293403
+      body_male_one_handed_cast_0: 960988637
+      body_male_one_handed_cast_1: -1883152859
+      body_male_one_handed_cast_2: 1635909012
+      body_male_one_handed_cast_3: 235904263
+      body_male_one_handed_cast_4: -889463097
+      body_male_one_handed_cast_5: -1701895243
+      body_male_one_handed_die_0: 155839255
+      body_male_one_handed_die_1: -1288064181
+      body_male_one_handed_die_2: -907433357
+      body_male_one_handed_die_3: 647792206
+      body_male_one_handed_double_4: -1598722049
+      body_male_one_handed_double_5: -1430000027
+      body_male_one_handed_double_6: -1160785925
+      body_male_one_handed_double_7: 755356522
+      body_male_one_handed_heavy_0: -908720488
+      body_male_one_handed_heavy_1: -1034023250
+      body_male_one_handed_heavy_2: 1547993365
+      body_male_one_handed_heavy_3: -62640812
+      body_male_one_handed_heavy_4: -693989908
+      body_male_one_handed_heavy_5: 1034553196
+      body_male_one_handed_idle_0: -403652051
+      body_male_one_handed_idle_1: 1765011033
+      body_male_one_handed_idle_2: 281807591
+      body_male_one_handed_ready_0: -1511194571
+      body_male_one_handed_ready_1: -2046735820
+      body_male_one_handed_ready_2: 1269965954
+      body_male_one_handed_shout_0: -940880094
+      body_male_one_handed_shout_1: 1118327416
+      body_male_one_handed_shout_2: -167260184
+      body_male_one_handed_shout_3: -1311396249
+      body_male_one_handed_shout_4: 1468043558
+      body_male_one_handed_spin_0: -1100606837
+      body_male_one_handed_spin_1: -913947906
+      body_male_one_handed_spin_2: -461575622
+      body_male_one_handed_spin_3: -1816298114
+      body_male_one_handed_spin_4: -1331395231
+      body_male_one_handed_spin_5: -1235826740
+      body_male_one_handed_spin_6: -113298912
+      body_male_one_handed_sweep_0: -1696368698
+      body_male_one_handed_sweep_1: -973632107
+      body_male_one_handed_sweep_2: 2041990795
+      body_male_one_handed_sweep_3: -637752623
+      body_male_one_handed_sweep_4: -78181832
+      body_male_one_handed_sweep_5: 355476455
+      body_male_one_handed_sweep_6: -1871258599
+      body_male_one_handed_sweep_7: -533222615
+      body_male_one_handed_walk_0: 664963763
+      body_male_one_handed_walk_1: -768390889
+      body_male_one_handed_walk_2: 1117472937
+      body_male_one_handed_walk_3: 1719040503
+      body_male_one_handed_walk_4: -392487680
+      body_male_one_handed_walk_5: 770914762
+      body_male_two_handed_attack_0: 1786597513
+      body_male_two_handed_attack_1: -1328808478
+      body_male_two_handed_attack_2: -767230151
+      body_male_two_handed_attack_3: 628547544
+      body_male_two_handed_attack_4: -1801877383
+      body_male_two_handed_cast_0: -736302164
+      body_male_two_handed_cast_1: -988288812
+      body_male_two_handed_cast_2: -1056559767
+      body_male_two_handed_cast_3: -725611824
+      body_male_two_handed_cast_4: 1539940980
+      body_male_two_handed_cast_5: -1625635237
+      body_male_two_handed_cast_6: -301546969
+      body_male_two_handed_die_0: 1944786896
+      body_male_two_handed_double_0: -369981095
+      body_male_two_handed_double_1: 619339582
+      body_male_two_handed_double_10: 1837331837
+      body_male_two_handed_double_11: -1577144300
+      body_male_two_handed_double_12: -1406589116
+      body_male_two_handed_double_13: 824654927
+      body_male_two_handed_double_2: 1907615483
+      body_male_two_handed_double_3: 2061369202
+      body_male_two_handed_double_4: -1792872129
+      body_male_two_handed_double_5: -810886129
+      body_male_two_handed_double_6: 1934765337
+      body_male_two_handed_double_7: -1342730510
+      body_male_two_handed_double_8: 2069735798
+      body_male_two_handed_double_9: 136746613
+      body_male_two_handed_heavy_0: -607462780
+      body_male_two_handed_heavy_1: -204782948
+      body_male_two_handed_heavy_2: 1189501670
+      body_male_two_handed_heavy_3: 592333382
+      body_male_two_handed_heavy_4: 725160545
+      body_male_two_handed_heavy_5: 1597930523
+      body_male_two_handed_heavy_6: -1612175490
+      body_male_two_handed_idle_0: 1116067901
+      body_male_two_handed_idle_1: -1918001839
+      body_male_two_handed_idle_2: -671996664
+      body_male_two_handed_ready_0: -1888054682
+      body_male_two_handed_ready_1: 1171681216
+      body_male_two_handed_ready_2: -128543728
+      body_male_two_handed_shout_0: -467320912
+      body_male_two_handed_shout_1: -1194270837
+      body_male_two_handed_shout_2: -273848102
+      body_male_two_handed_shout_3: 299043914
+      body_male_two_handed_shout_4: 246824102
+      body_male_two_handed_spin_0: -198721943
+      body_male_two_handed_spin_1: 1468142568
+      body_male_two_handed_spin_2: -31403217
+      body_male_two_handed_spin_3: -607020519
+      body_male_two_handed_spin_4: -1375478320
+      body_male_two_handed_spin_5: 1564165553
+      body_male_two_handed_spin_6: -1081277513
+      body_male_two_handed_sweep_0: -509305087
+      body_male_two_handed_sweep_1: -1659625000
+      body_male_two_handed_sweep_2: -1584112215
+      body_male_two_handed_sweep_3: -79915515
+      body_male_two_handed_sweep_4: -1523022518
+      body_male_two_handed_sweep_5: -790039418
+      body_male_two_handed_sweep_6: -78402542
+      body_male_two_handed_sweep_7: -1901306398
+      body_male_two_handed_walk_0: -1107787206
+      body_male_two_handed_walk_1: -87408258
+      body_male_two_handed_walk_2: -723578395
+      body_male_two_handed_walk_3: 1234559417
+      body_male_two_handed_walk_4: -274149672
+      body_male_two_handed_walk_5: 390737131
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

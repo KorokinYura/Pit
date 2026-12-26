@@ -1243,7 +1243,7 @@ namespace Pit.Tests.Performance
                     if (tick >= warmUpTicks)
                     {
                         frameMs.Add(ms);
-                        attackViews += CountPlaying(views, UnitClip.Attack);
+                        attackViews += CountPlaying(views, UnitClip.Swing);
                         mostCorpses = Math.Max(mostCorpses, views.CorpseCount);
                         fewestLiving = Math.Min(fewestLiving, views.Visible.Count);
                         int signs = CountSigns(views);
@@ -2650,7 +2650,7 @@ namespace Pit.Tests.Performance
             int drawn = 0;
             foreach (var character in characters)
             {
-                if (views.TryGetView(character, out var view) && (view.Look == appearance!.MaleBody || view.Look == appearance.FemaleBody)
+                if (views.TryGetView(character, out var view) && (IsOf(appearance!.MaleBody, view.Look) || IsOf(appearance.FemaleBody, view.Look))
                     && view.Renderers[(int)UnitLayer.MainHand].enabled
                     && view.Renderers[(int)UnitLayer.Helmet].enabled != view.Renderers[(int)UnitLayer.Hair].enabled
                     && view.Renderers[(int)UnitLayer.Armor].enabled && view.Renderers[(int)UnitLayer.Boots].enabled)
@@ -2661,6 +2661,8 @@ namespace Pit.Tests.Performance
 
             return drawn;
         }
+
+        private bool IsOf(BodySets body, BodyLook? look) => body.Sets.Exists(entry => entry.Look == look);
 
         /// <summary>How many of the characters' views show a layer.</summary>
         private int CountShown(UnitViews views, Entity[] characters, UnitLayer layer)

@@ -16,9 +16,9 @@ namespace Pit.Presentation.Units
     /// clips are drawn); its appearance's hairstyle and beard on their layers, in their own colors, the hair hidden while
     /// the helmet layer shows an item. While <see cref="GameSettings.ShowHelmets"/> is off a character is chosen as if its
     /// helmet slot were empty; a villager keeps its headwear. An item or option without a look (no frames in those clips) is
-    /// not drawn; one whose clips don't match the body's frame counts is not drawn either and logged once. Each item and
-    /// option is checked once per layer and body look and remembered. A villager's outfit is chosen the same way from its
-    /// pieces' looks (by <see cref="GearLook"/>, beside the choice by item id), each piece on its slot's layer.
+    /// not drawn; one without clips for the set of weapons the body is drawn with, or whose clips don't match the body's frame
+    /// counts, is not drawn either and logged once. Each item and option is checked once per layer and body and remembered. A
+    /// villager's outfit is chosen the same way from its pieces' looks (by <see cref="GearLook"/>, beside the choice by item id), each piece on its slot's layer.
     /// Also sorts a view's layers by <see cref="PresentationConfig.LayerOrder"/>, one order whichever way the unit faces
     /// (units are drawn from the front only). The layers play the body's clip and frame (<see cref="UnitAnimator"/>).
     /// </summary>
@@ -28,7 +28,7 @@ namespace Pit.Presentation.Units
         private readonly PresentationConfig _config;
         private readonly GameSettings _settings;
         private readonly WornGear _hidden = new WornGear(null, Color.white);
-        private readonly Dictionary<(ContentId Item, UnitLayer Layer, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, UnitLayer, BodyLook), WornGear>();
+        private readonly Dictionary<(ContentId Item, UnitLayer Layer, WeaponSet Set, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, UnitLayer, WeaponSet, BodyLook), WornGear>();
         // Villagers' outfit pieces, by their look's reference.
         private readonly Dictionary<(GearLook Look, UnitLayer Layer, BodyLook Body), WornGear> _pieces = new Dictionary<(GearLook, UnitLayer, BodyLook), WornGear>();
         // The last choice, by UnitLayer value.
@@ -63,7 +63,7 @@ namespace Pit.Presentation.Units
         /// <paramref name="appearance"/> is null for a character drawn without one (<see cref="UnitStyler"/> decides).
         /// Valid until the next choice.
         /// </summary>
-        public ReadOnlySpan<WornGear> Choose(BodyLook body, ReadOnlySpan<EquipmentSlot> equipment, Appearance? appearance)
+        public ReadOnlySpan<WornGear> Choose(DrawnBody body, ReadOnlySpan<EquipmentSlot> equipment, Appearance? appearance)
         {
             Array.Fill(_shown, _hidden);
             bool showsHelmets = ShowsHelmets;
@@ -86,7 +86,8 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// The same for a villager: each outfit piece's look on its slot's layer (a cloak's over clips on the second cloak
-        /// layer), then the appearance's hair and beard as for a character. Each piece's look is checked once per layer and
+        /// layer), then the appearance's hair and beard as for a character. It holds nothing, so all of it is of the set
+        /// <see cref="WeaponSet.OneHanded"/>, and only stands and walks. Each piece's look is checked once per layer and
         /// body look and remembered (by reference: a look is a content asset's object). Valid until the next choice.
         /// </summary>
         public ReadOnlySpan<WornGear> Choose(BodyLook body, VillagerAsset villager, Appearance? appearance)
@@ -106,7 +107,7 @@ namespace Pit.Presentation.Units
                 }
             }
 
-            ChooseHair(body, appearance);
+            ChooseHair(new DrawnBody(body, WeaponSet.OneHanded), appearance);
             return _shown;
         }
 
@@ -140,15 +141,6 @@ namespace Pit.Presentation.Units
                     Show(view, layer, _hidden);
                 }
             }
-        }
-
-        /// <summary>
-        /// Hides the off-hand layer (a shield or an off-hand weapon would stand upright over a fallen body). Goes through
-        /// the same cache as <see cref="Apply"/>, so the fade skips the layer and a pooled view shows its off hand again.
-        /// </summary>
-        public void HideOffHand(UnitView view)
-        {
-            Show(view, (int)UnitLayer.OffHand, _hidden);
         }
 
         /// <summary>
@@ -207,14 +199,14 @@ namespace Pit.Presentation.Units
         /// The clips and tint an item (or, on the hair and beard layers, an appearance option) is drawn with on a layer over
         /// a body, checked once per id, layer and body look. No id (no beard): hidden.
         /// </summary>
-        private WornGear Resolve(ContentId id, UnitLayer layer, BodyLook body)
+        private WornGear Resolve(ContentId id, UnitLayer layer, DrawnBody body)
         {
             if (id.IsNone)
             {
                 return _hidden;
             }
 
-            var key = (id, layer, body);
+            var key = (id, layer, body.Set, body.Look);
             if (_gear.TryGetValue(key, out var gear))
             {
                 return gear;
@@ -235,13 +227,13 @@ namespace Pit.Presentation.Units
             }
 
             bool isOver = layer == UnitLayer.CloakOver;
-            gear = Fit(isOver ? look.Over : look.Worn, body, $"Villager '{villager.name}': its {layer} piece has {(isOver ? nameof(GearLook.Over) : nameof(GearLook.Worn))} clips", look.Tint);
+            gear = Fit(isOver ? look.Over : look.Worn, new DrawnBody(body, WeaponSet.OneHanded), $"Villager '{villager.name}': its {layer} piece has {(isOver ? nameof(GearLook.Over) : nameof(GearLook.Worn))} clips", look.Tint, isVillager: true);
             _pieces.Add(key, gear);
             return gear;
         }
 
         /// <summary>The appearance's hairstyle (unless the helmet layer shows something) and beard over a choice; none without an appearance.</summary>
-        private void ChooseHair(BodyLook body, Appearance? appearance)
+        private void ChooseHair(DrawnBody body, Appearance? appearance)
         {
             if (appearance == null)
             {
@@ -259,7 +251,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>A hairstyle or beard in its own colors (white tint), when it has clips that fit the body.</summary>
-        private WornGear CheckOption(ContentId id, UnitLayer layer, BodyLook body)
+        private WornGear CheckOption(ContentId id, UnitLayer layer, DrawnBody body)
         {
             bool isHair = layer == UnitLayer.Hair;
             string kind = isHair ? "hairstyle" : "beard";
@@ -274,7 +266,7 @@ namespace Pit.Presentation.Units
             return Fit(option.Look, body, $"The {kind} '{option.Key}' has clips", Color.white);
         }
 
-        private WornGear Check(ContentId itemId, UnitLayer layer, BodyLook body)
+        private WornGear Check(ContentId itemId, UnitLayer layer, DrawnBody body)
         {
             if (!_assets.TryGetItem(itemId, out var item))
             {
@@ -288,19 +280,29 @@ namespace Pit.Presentation.Units
                 return _hidden;
             }
 
-            var (clips, kind) = ClipsFor(look, layer, item.Equipment);
-            return Fit(clips, body, $"Item '{item.name}' has {kind} clips", look.Tint, look.Trail);
+            var (sets, kind) = SetsFor(look, layer, item.Equipment);
+            return Fit(sets, body, $"Item '{item.name}' has {kind} clips", look.Tint, look.Trail);
         }
 
-        /// <summary>Clips drawn with a tint when they fit the body; none hide the layer, clips that don't fit hide it with a warning.</summary>
-        private WornGear Fit(GearClips? clips, BodyLook body, string owner, Color tint, SwingTrail trail = SwingTrail.None)
+        /// <summary>
+        /// The clips of the body's set, drawn with a tint when they fit the body; a piece without any hides the layer, one without
+        /// that set's or with clips that don't fit hides it with a warning.
+        /// </summary>
+        private WornGear Fit(GearSets? sets, DrawnBody body, string owner, Color tint, SwingTrail trail = SwingTrail.None, bool isVillager = false)
         {
-            if (clips == null || clips.IsEmpty)
+            if (sets == null || sets.IsEmpty)
             {
                 return _hidden;
             }
 
-            var misfits = clips.Misfits(body);
+            var clips = sets.Of(body.Set);
+            if (clips == null)
+            {
+                Debug.LogWarning($"{owner}, but none for {body.Set}; it is not drawn.");
+                return _hidden;
+            }
+
+            var misfits = isVillager ? clips.VillagerMisfits(body.Look) : clips.Misfits(body.Look);
             if (misfits.Count > 0)
             {
                 Debug.LogWarning($"{owner} ({string.Join(", ", misfits)}) that don't match the body's frame counts (or are incomplete); it is not drawn.");
@@ -314,7 +316,7 @@ namespace Pit.Presentation.Units
         /// The clips of a look a layer draws, and their field's name: a one-handed weapon's off-hand clips in the off hand (a
         /// shield is worn there as in its own slot), a cloak's over clips on the second cloak layer, else the worn clips.
         /// </summary>
-        private (GearClips? Clips, string Kind) ClipsFor(GearLook look, UnitLayer layer, EquipmentType type)
+        private (GearSets? Sets, string Kind) SetsFor(GearLook look, UnitLayer layer, EquipmentType type)
         {
             if (layer == UnitLayer.OffHand && type == EquipmentType.OneHandedWeapon)
             {

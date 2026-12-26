@@ -331,7 +331,7 @@ namespace Pit.Presentation.Units
                     }
                     else if (isTick)
                     {
-                        bool isSwingGone = !isSwinging && _animator.IsSwing(view.Clip);
+                        bool isSwingGone = !isSwinging && view.Clip == UnitClip.Swing;
                         // A push doesn't say when it came, so one first drawn after the blow was due holds the blow's clip.
                         bool isGoneBeforeImpact = isSwingGone && _clock.Tick < view.SwingImpact;
                         if ((isGoneBeforeImpact && isPushed) || (isSwingGone && isStunned && hasSwing && hasEffects && IsBroken(swings[i], effects[i])))

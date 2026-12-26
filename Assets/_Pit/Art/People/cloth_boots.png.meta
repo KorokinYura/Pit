@@ -1,0 +1,4375 @@
+fileFormatVersion: 2
+guid: ae1b57da5d6a4354aa4c651873a6cd48
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8883209121833995026
+    second: cloth_boots_0
+  - first:
+      213: 2564514723633855928
+    second: cloth_boots_1
+  - first:
+      213: 6262229201123974838
+    second: cloth_boots_2
+  - first:
+      213: -6095118365046955438
+    second: cloth_boots_3
+  - first:
+      213: -4887911444563186802
+    second: cloth_boots_4
+  - first:
+      213: -5357710140332396462
+    second: cloth_boots_5
+  - first:
+      213: -3312513544539841843
+    second: cloth_boots_6
+  - first:
+      213: -5357995861969338618
+    second: cloth_boots_7
+  - first:
+      213: 8493495327969546487
+    second: cloth_boots_8
+  - first:
+      213: -2836205179866835024
+    second: cloth_boots_9
+  - first:
+      213: -2280704768531521334
+    second: cloth_boots_10
+  - first:
+      213: 5807066961165530372
+    second: cloth_boots_11
+  - first:
+      213: 3754423275628695542
+    second: cloth_boots_12
+  - first:
+      213: 3821652553514453832
+    second: cloth_boots_13
+  - first:
+      213: 2316733430366173733
+    second: cloth_boots_14
+  - first:
+      213: 5022869079308543926
+    second: cloth_boots_15
+  - first:
+      213: -9075000671982809090
+    second: cloth_boots_16
+  - first:
+      213: -2311295852012867647
+    second: cloth_boots_17
+  - first:
+      213: 4185778057024758188
+    second: cloth_boots_18
+  - first:
+      213: 8352668365690812338
+    second: cloth_boots_19
+  - first:
+      213: -8659595518552801196
+    second: cloth_boots_20
+  - first:
+      213: -2753747142841464148
+    second: cloth_boots_21
+  - first:
+      213: -7676015550272845952
+    second: cloth_boots_22
+  - first:
+      213: -831148567577887606
+    second: cloth_boots_23
+  - first:
+      213: 7614209753133847186
+    second: cloth_boots_24
+  - first:
+      213: 395776635192445727
+    second: cloth_boots_25
+  - first:
+      213: -6320060743233531195
+    second: cloth_boots_26
+  - first:
+      213: -2970414640933299123
+    second: cloth_boots_27
+  - first:
+      213: 4007761115035071597
+    second: cloth_boots_28
+  - first:
+      213: -7850009070272621974
+    second: cloth_boots_29
+  - first:
+      213: -7679383495510168015
+    second: cloth_boots_30
+  - first:
+      213: -7413015614617933079
+    second: cloth_boots_31
+  - first:
+      213: -1588225077103365775
+    second: cloth_boots_32
+  - first:
+      213: -511371000435133940
+    second: cloth_boots_33
+  - first:
+      213: -238243854999714792
+    second: cloth_boots_34
+  - first:
+      213: 7119332877230318327
+    second: cloth_boots_35
+  - first:
+      213: -104689016516221784
+    second: cloth_boots_36
+  - first:
+      213: -3861916305764460577
+    second: cloth_boots_37
+  - first:
+      213: -1436094330354520986
+    second: cloth_boots_38
+  - first:
+      213: -6393766020813741530
+    second: cloth_boots_39
+  - first:
+      213: -1497401198352039244
+    second: cloth_boots_40
+  - first:
+      213: -5925973031572945545
+    second: cloth_boots_41
+  - first:
+      213: -4530647500222558425
+    second: cloth_boots_42
+  - first:
+      213: -5864360760484750338
+    second: cloth_boots_43
+  - first:
+      213: -4481379878829212756
+    second: cloth_boots_44
+  - first:
+      213: -5001107697915590983
+    second: cloth_boots_45
+  - first:
+      213: 4521454672114016843
+    second: cloth_boots_46
+  - first:
+      213: -3789781450900863763
+    second: cloth_boots_47
+  - first:
+      213: 7211698023991374865
+    second: cloth_boots_48
+  - first:
+      213: 3558918789851995895
+    second: cloth_boots_49
+  - first:
+      213: 5609033911744240362
+    second: cloth_boots_50
+  - first:
+      213: 4341544304933037119
+    second: cloth_boots_51
+  - first:
+      213: -9015587350681344116
+    second: cloth_boots_52
+  - first:
+      213: -8790652038409642712
+    second: cloth_boots_53
+  - first:
+      213: -3948564423359454053
+    second: cloth_boots_54
+  - first:
+      213: -3902156584609085279
+    second: cloth_boots_55
+  - first:
+      213: 4081193047672185449
+    second: cloth_boots_56
+  - first:
+      213: -5997307178382941060
+    second: cloth_boots_57
+  - first:
+      213: 7266425040868146123
+    second: cloth_boots_58
+  - first:
+      213: -6452893822413596968
+    second: cloth_boots_59
+  - first:
+      213: -4279001829806504461
+    second: cloth_boots_60
+  - first:
+      213: 389307790052378093
+    second: cloth_boots_61
+  - first:
+      213: -4138156766600976843
+    second: cloth_boots_62
+  - first:
+      213: 9172284533682824972
+    second: cloth_boots_63
+  - first:
+      213: -3320502634552961053
+    second: cloth_boots_64
+  - first:
+      213: -1642323621693521650
+    second: cloth_boots_65
+  - first:
+      213: 6252005456115139739
+    second: cloth_boots_66
+  - first:
+      213: -8067421850448789417
+    second: cloth_boots_67
+  - first:
+      213: 3489055431404766849
+    second: cloth_boots_68
+  - first:
+      213: 3027765304369817826
+    second: cloth_boots_69
+  - first:
+      213: -6334634714146791963
+    second: cloth_boots_70
+  - first:
+      213: -2755102518448129561
+    second: cloth_boots_71
+  - first:
+      213: -5543480721051983311
+    second: cloth_boots_72
+  - first:
+      213: -9076244733034462146
+    second: cloth_boots_73
+  - first:
+      213: -2655877438014493134
+    second: cloth_boots_74
+  - first:
+      213: -8774901545744702738
+    second: cloth_boots_75
+  - first:
+      213: -365103757093542506
+    second: cloth_boots_76
+  - first:
+      213: -4165878669113358388
+    second: cloth_boots_77
+  - first:
+      213: 1151858156811825937
+    second: cloth_boots_78
+  - first:
+      213: 6770419870230906341
+    second: cloth_boots_79
+  - first:
+      213: 6283768988710545954
+    second: cloth_boots_80
+  - first:
+      213: -2326048607658324448
+    second: cloth_boots_81
+  - first:
+      213: 6571233912901009466
+    second: cloth_boots_82
+  - first:
+      213: -4188738231685692538
+    second: cloth_boots_83
+  - first:
+      213: 4892857815909529725
+    second: cloth_boots_84
+  - first:
+      213: -6057654369499543535
+    second: cloth_boots_85
+  - first:
+      213: -5262353391140805626
+    second: cloth_boots_86
+  - first:
+      213: -302559703028896817
+    second: cloth_boots_87
+  - first:
+      213: 6671414211147504024
+    second: cloth_boots_88
+  - first:
+      213: 8384168586173456275
+    second: cloth_boots_89
+  - first:
+      213: -7155911447266650021
+    second: cloth_boots_90
+  - first:
+      213: 7814941673366025083
+    second: cloth_boots_91
+  - first:
+      213: 8241686429164968040
+    second: cloth_boots_92
+  - first:
+      213: 2598537905615419065
+    second: cloth_boots_93
+  - first:
+      213: -9101525015409416979
+    second: cloth_boots_94
+  - first:
+      213: 8261634337961749102
+    second: cloth_boots_95
+  - first:
+      213: -1792242556128855755
+    second: cloth_boots_96
+  - first:
+      213: -4482560788288593126
+    second: cloth_boots_97
+  - first:
+      213: -3339961444384453771
+    second: cloth_boots_98
+  - first:
+      213: -1967466280327853258
+    second: cloth_boots_99
+  - first:
+      213: -5774411266238458321
+    second: cloth_boots_100
+  - first:
+      213: -8568368672444772935
+    second: cloth_boots_101
+  - first:
+      213: -2244045665336385875
+    second: cloth_boots_102
+  - first:
+      213: 8615507046804465001
+    second: cloth_boots_103
+  - first:
+      213: 5247828233315951695
+    second: cloth_boots_104
+  - first:
+      213: 60646946898722419
+    second: cloth_boots_105
+  - first:
+      213: 4719484695584593739
+    second: cloth_boots_106
+  - first:
+      213: -5723626136517199847
+    second: cloth_boots_107
+  - first:
+      213: -6486792905221397527
+    second: cloth_boots_108
+  - first:
+      213: 8147451821346469281
+    second: cloth_boots_109
+  - first:
+      213: -365769961320689210
+    second: cloth_boots_110
+  - first:
+      213: -8984348397995203485
+    second: cloth_boots_111
+  - first:
+      213: -1629285330941073626
+    second: cloth_boots_112
+  - first:
+      213: -4655848269191679110
+    second: cloth_boots_113
+  - first:
+      213: -6887332331776458652
+    second: cloth_boots_114
+  - first:
+      213: 8519065423815168402
+    second: cloth_boots_115
+  - first:
+      213: 2637890204702235916
+    second: cloth_boots_116
+  - first:
+      213: 3866682423122791571
+    second: cloth_boots_117
+  - first:
+      213: 2022438306199842498
+    second: cloth_boots_118
+  - first:
+      213: 3820266648637586150
+    second: cloth_boots_119
+  - first:
+      213: -3897243337305315312
+    second: cloth_boots_120
+  - first:
+      213: 8239947311821922235
+    second: cloth_boots_121
+  - first:
+      213: -6168180184737614425
+    second: cloth_boots_122
+  - first:
+      213: 9106122253320708538
+    second: cloth_boots_123
+  - first:
+      213: -1081715973581175071
+    second: cloth_boots_124
+  - first:
+      213: -3281661550275262249
+    second: cloth_boots_125
+  - first:
+      213: 7400132994733822819
+    second: cloth_boots_126
+  - first:
+      213: 7153099417925062939
+    second: cloth_boots_127
+  - first:
+      213: -5530281928265021288
+    second: cloth_boots_128
+  - first:
+      213: 4866819147598043204
+    second: cloth_boots_129
+  - first:
+      213: 1144002016652251322
+    second: cloth_boots_130
+  - first:
+      213: 576515239184279156
+    second: cloth_boots_131
+  - first:
+      213: 8712354002586709237
+    second: cloth_boots_132
+  - first:
+      213: 7348951863762773374
+    second: cloth_boots_133
+  - first:
+      213: 1915479700509903718
+    second: cloth_boots_134
+  - first:
+      213: -8934115647737902233
+    second: cloth_boots_135
+  - first:
+      213: 6259228469796966449
+    second: cloth_boots_136
+  - first:
+      213: -2260784907806705179
+    second: cloth_boots_137
+  - first:
+      213: -4007897763499123331
+    second: cloth_boots_138
+  - first:
+      213: 7548294302358192610
+    second: cloth_boots_139
+  - first:
+      213: 8514596733246726484
+    second: cloth_boots_140
+  - first:
+      213: 2129997411073398030
+    second: cloth_boots_141
+  - first:
+      213: -4034039064780615723
+    second: cloth_boots_142
+  - first:
+      213: -1219840521843411425
+    second: cloth_boots_143
+  - first:
+      213: -4857940952663432285
+    second: cloth_boots_144
+  - first:
+      213: 6477948964914550056
+    second: cloth_boots_145
+  - first:
+      213: 7619176337512239042
+    second: cloth_boots_146
+  - first:
+      213: 8494374242706703195
+    second: cloth_boots_147
+  - first:
+      213: -7647233316498152158
+    second: cloth_boots_148
+  - first:
+      213: -6547939993098551173
+    second: cloth_boots_149
+  - first:
+      213: 6938178845736484939
+    second: cloth_boots_150
+  - first:
+      213: 2768027315344072010
+    second: cloth_boots_151
+  - first:
+      213: 6403960558293424640
+    second: cloth_boots_152
+  - first:
+      213: -5137418287091983072
+    second: cloth_boots_153
+  - first:
+      213: 7088315536640164687
+    second: cloth_boots_154
+  - first:
+      213: 3776061356490481781
+    second: cloth_boots_155
+  - first:
+      213: -9056727605354597073
+    second: cloth_boots_156
+  - first:
+      213: 7334779694563596732
+    second: cloth_boots_157
+  - first:
+      213: -7662944657215067241
+    second: cloth_boots_158
+  - first:
+      213: 3637456621679701079
+    second: cloth_boots_159
+  - first:
+      213: -8642004175874838287
+    second: cloth_boots_160
+  - first:
+      213: 4930354456207295655
+    second: cloth_boots_161
+  - first:
+      213: 5818238285044892170
+    second: cloth_boots_162
+  - first:
+      213: 3505928842267674204
+    second: cloth_boots_163
+  - first:
+      213: -9157350361816835893
+    second: cloth_boots_164
+  - first:
+      213: -3126669318704939808
+    second: cloth_boots_165
+  - first:
+      213: -6622316911046085346
+    second: cloth_boots_166
+  - first:
+      213: -4788291633917827097
+    second: cloth_boots_167
+  - first:
+      213: -133249171606674583
+    second: cloth_boots_168
+  - first:
+      213: -109406695819729976
+    second: cloth_boots_169
+  - first:
+      213: 3574790725337956449
+    second: cloth_boots_170
+  - first:
+      213: 8111790619467822517
+    second: cloth_boots_171
+  - first:
+      213: -4843496152866135285
+    second: cloth_boots_172
+  - first:
+      213: 9090021724058570816
+    second: cloth_boots_173
+  - first:
+      213: 8092912988675490328
+    second: cloth_boots_174
+  - first:
+      213: -7463203884603473558
+    second: cloth_boots_175
+  - first:
+      213: 2859385874007576002
+    second: cloth_boots_176
+  - first:
+      213: -773914113854742417
+    second: cloth_boots_177
+  - first:
+      213: 831478653795737678
+    second: cloth_boots_178
+  - first:
+      213: -7046227957257885584
+    second: cloth_boots_179
+  - first:
+      213: 8569943569542244372
+    second: cloth_boots_180
+  - first:
+      213: 7247730682167141941
+    second: cloth_boots_181
+  - first:
+      213: 1429533974873407648
+    second: cloth_boots_182
+  - first:
+      213: -8986911257065456219
+    second: cloth_boots_183
+  - first:
+      213: 8583096359502823784
+    second: cloth_boots_184
+  - first:
+      213: 5176564507075731810
+    second: cloth_boots_185
+  - first:
+      213: 4061151597372493838
+    second: cloth_boots_186
+  - first:
+      213: -3426929637038521672
+    second: cloth_boots_187
+  - first:
+      213: 1847523255157294308
+    second: cloth_boots_188
+  - first:
+      213: 5547698229095784162
+    second: cloth_boots_189
+  - first:
+      213: -3165083529540683065
+    second: cloth_boots_190
+  - first:
+      213: 110947325877169352
+    second: cloth_boots_191
+  - first:
+      213: 943223946874675555
+    second: cloth_boots_192
+  - first:
+      213: -6607527959850646645
+    second: cloth_boots_193
+  - first:
+      213: -1418617302557440300
+    second: cloth_boots_194
+  - first:
+      213: -2324589606791837314
+    second: cloth_boots_195
+  - first:
+      213: 7606312801840336125
+    second: cloth_boots_196
+  - first:
+      213: -2838545476468129862
+    second: cloth_boots_197
+  - first:
+      213: 3250483691028268357
+    second: cloth_boots_198
+  - first:
+      213: 8683426627185728791
+    second: cloth_boots_199
+  - first:
+      213: 2106700846902457359
+    second: cloth_boots_200
+  - first:
+      213: -6580352586819017075
+    second: cloth_boots_201
+  - first:
+      213: -4410469467011218233
+    second: cloth_boots_202
+  - first:
+      213: -4207621443296477647
+    second: cloth_boots_203
+  - first:
+      213: -2034765165868351864
+    second: cloth_boots_204
+  - first:
+      213: 7216287651730315324
+    second: cloth_boots_205
+  - first:
+      213: 9158271071474321086
+    second: cloth_boots_206
+  - first:
+      213: -1044753859898052048
+    second: cloth_boots_207
+  - first:
+      213: 7613650107137831124
+    second: cloth_boots_208
+  - first:
+      213: -7266826082262093052
+    second: cloth_boots_209
+  - first:
+      213: 8027168678007868440
+    second: cloth_boots_210
+  - first:
+      213: -8578876696459757885
+    second: cloth_boots_211
+  - first:
+      213: 8612845048235924768
+    second: cloth_boots_212
+  - first:
+      213: 90145158865320312
+    second: cloth_boots_213
+  - first:
+      213: -1689955457024886815
+    second: cloth_boots_214
+  - first:
+      213: -2824960826579275600
+    second: cloth_boots_215
+  - first:
+      213: -2400301629333851305
+    second: cloth_boots_216
+  - first:
+      213: -6640364196980737471
+    second: cloth_boots_217
+  - first:
+      213: -6451188417077251426
+    second: cloth_boots_218
+  - first:
+      213: -1851091056114952888
+    second: cloth_boots_219
+  - first:
+      213: 259599208036868182
+    second: cloth_boots_220
+  - first:
+      213: 7036444503406840412
+    second: cloth_boots_221
+  - first:
+      213: 4594258411175274314
+    second: cloth_boots_222
+  - first:
+      213: 4387987870989829973
+    second: cloth_boots_223
+  - first:
+      213: -8429669273184700381
+    second: cloth_boots_224
+  - first:
+      213: 4500822595235415175
+    second: cloth_boots_225
+  - first:
+      213: -2251229719779646143
+    second: cloth_boots_226
+  - first:
+      213: -4710049860482277205
+    second: cloth_boots_227
+  - first:
+      213: -4809728786604634640
+    second: cloth_boots_228
+  - first:
+      213: 3157292781355874517
+    second: cloth_boots_229
+  - first:
+      213: -6894691297693753567
+    second: cloth_boots_230
+  - first:
+      213: 8160498580381169238
+    second: cloth_boots_231
+  - first:
+      213: 3210075987253742793
+    second: cloth_boots_232
+  - first:
+      213: -5224239297627259383
+    second: cloth_boots_233
+  - first:
+      213: 3796363397611536490
+    second: cloth_boots_234
+  - first:
+      213: 7679540277572579803
+    second: cloth_boots_235
+  - first:
+      213: 2254023662977829328
+    second: cloth_boots_236
+  - first:
+      213: 5193239270074772713
+    second: cloth_boots_237
+  - first:
+      213: -7503843232087857682
+    second: cloth_boots_238
+  - first:
+      213: 7724158378835192868
+    second: cloth_boots_239
+  - first:
+      213: -7402330349139803482
+    second: cloth_boots_240
+  - first:
+      213: 4660845741011862482
+    second: cloth_boots_241
+  - first:
+      213: -1528426352684733244
+    second: cloth_boots_242
+  - first:
+      213: 4601305857289760532
+    second: cloth_boots_243
+  - first:
+      213: 2855858701602891431
+    second: cloth_boots_244
+  - first:
+      213: -3905533651417602396
+    second: cloth_boots_245
+  - first:
+      213: -8790488757032489063
+    second: cloth_boots_246
+  - first:
+      213: 2810421597677712494
+    second: cloth_boots_247
+  - first:
+      213: -2658053883615784621
+    second: cloth_boots_248
+  - first:
+      213: 4487483342426350642
+    second: cloth_boots_249
+  - first:
+      213: 3404691364364232958
+    second: cloth_boots_250
+  - first:
+      213: -7934954342783524046
+    second: cloth_boots_251
+  - first:
+      213: 8138145061808762784
+    second: cloth_boots_252
+  - first:
+      213: 4162703899033671883
+    second: cloth_boots_253
+  - first:
+      213: 5221007408304409714
+    second: cloth_boots_254
+  - first:
+      213: 5202776031928245495
+    second: cloth_boots_255
+  - first:
+      213: -1334795396989230934
+    second: cloth_boots_256
+  - first:
+      213: 4526496655239319231
+    second: cloth_boots_257
+  - first:
+      213: 1636350779485763684
+    second: cloth_boots_258
+  - first:
+      213: 7635869723520743860
+    second: cloth_boots_259
+  - first:
+      213: 5511541514341761332
+    second: cloth_boots_260
+  - first:
+      213: -4789093049249992243
+    second: cloth_boots_261
+  - first:
+      213: -4941860190042882415
+    second: cloth_boots_262
+  - first:
+      213: -8693997982229613622
+    second: cloth_boots_263
+  - first:
+      213: 564200842409059394
+    second: cloth_boots_264
+  - first:
+      213: 6181207949902082562
+    second: cloth_boots_265
+  - first:
+      213: 7172355044057382725
+    second: cloth_boots_266
+  - first:
+      213: 551122148343711798
+    second: cloth_boots_267
+  - first:
+      213: 1369994088416218714
+    second: cloth_boots_268
+  - first:
+      213: -2284258375744314505
+    second: cloth_boots_269
+  - first:
+      213: 4420866085325835003
+    second: cloth_boots_270
+  - first:
+      213: -523361552047408832
+    second: cloth_boots_271
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15ea80271ff86ae4584c11d1c778137a
+      internalID: 750299737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30e9d961b4c8c93419e163809c2d9983
+      internalID: 127588544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7d7ebfd87c21684c86d7d2a4ee82460
+      internalID: 851095241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de7f857403973ab419ffd0c41dcb7a43
+      internalID: -1085793995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 044ee241a68c9214aa3ec15f648caeb9
+      internalID: -1240877650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3179f36894672d14c8962ff5e4f16dcd
+      internalID: 1057404396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 2
+        width: 13
+        height: 9
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a503373a1d1ec7f4a9a604bf30d806a1
+      internalID: -2020313638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89bd8263dc78e9e4fbd65cf95312e2e9
+      internalID: 1911289667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37737153e8c630f4abc375679f546ef6
+      internalID: -360252598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 1
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b95d020a7215714ca3a2829eb4fa1b1
+      internalID: 1697907560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 26
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c15fee91e34cfbc4d8264fd2a17b6e94
+      internalID: 1425745121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 2
+        width: 21
+        height: 9
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb4b097456b767f4c9855eb129b62585
+      internalID: 1623342948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 42
+        width: 19
+        height: 19
+      alignment: 9
+      pivot: {x: -0.31578946, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 477308cd5af3ea847a50d3d743378622
+      internalID: 149601110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 12
+        height: 21
+      alignment: 9
+      pivot: {x: -1.25, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79bf569efc4593f4aab74892896fbdf5
+      internalID: -141173826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 40
+        width: 10
+        height: 21
+      alignment: 9
+      pivot: {x: -1.6, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dce4ac31f72ffd344b78baf4e74cdf7d
+      internalID: -1682862244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09d72fec66417c4449d792645f67a696
+      internalID: -1310556713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f72e45de56a8ca9479d1ec1907065f1c
+      internalID: 249432709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 26
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39085e154a71cdc4ea0a7f02d2c4a87d
+      internalID: -300329240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 26
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb03211430a895f44bcb329cf93582ee
+      internalID: 478637332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6903aa95bed47014aa6cffed244f37c5
+      internalID: 1440753629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbc9051f883e60448a26cc306b8bfd01
+      internalID: -867997350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07b1c283b2b23cc46ab6a713424f0958
+      internalID: -1486948863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 49
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 726257be393bbd54eb1c499b8923fc3f
+      internalID: -251818650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e02b999588f4069438c80102d75863c4
+      internalID: 359812764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 565eddbe1ae40cc46bb3417e3a7ea191
+      internalID: 893776285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e88c1eb32f94fb740b2834a983a13b00
+      internalID: 1562353996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 26
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: 0.55, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bf34abda4d6a4a459eea2ed03510710
+      internalID: -1560552436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 26
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5a15f5f0161e044c95b4495333cdfce
+      internalID: 1903356102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 26
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad6498fe82cc3d440817d7ba77ca96b1
+      internalID: -1660426051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 49
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c37024b0feb380c4bac710dbf7bf682a
+      internalID: 267596483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 49
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5595d7af7a94544ab845e30e34ae45d
+      internalID: -1173700969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42aa2d3f07d6d3a4f8a537f2e0ef21c5
+      internalID: 214209937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 49
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 932fd2c2f7e45494fb0b9d3a68e3ae55
+      internalID: 328125711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 26
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3711d44b8dd91b24da197488043023ac
+      internalID: 1479642070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 48
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e07736c404d35d6459258bc77b2adf47
+      internalID: -764910888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 47
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5652174, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd56101ce2a884149868676a5dcb79eb
+      internalID: -1086701329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 48
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 594d0d80c5332c64daf57311e1bfa176
+      internalID: -1503648534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 27
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7865e84c42f5d864487eb04bff67b6ed
+      internalID: 1634720116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 49
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d35eb9d1b48e9094591268d1769ed866
+      internalID: 369366996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4427fdec07fe0114395ce1cad4db9423
+      internalID: 1800581302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93ada60e0f55d2d4e98d701ce9d1854d
+      internalID: -388027811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 49
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96196d79174d90f4fab6fd451abaaa4f
+      internalID: 288602270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 49
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 356bb48b64d76ce46a558626e89014d4
+      internalID: 415733585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d516251ffbc24b40a19572eb006db63
+      internalID: -806538828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 26
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.48, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aabb360d89cbe648bc7619a74aec972
+      internalID: 1175711861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 49
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 136c0b9f058a71b4ab052af9b4508c9f
+      internalID: 1385085084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 27
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80e54b4cd6bcba84b9845a98c01c2228
+      internalID: 2028011166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48e88045bc6cea6469fdacc42c57b37d
+      internalID: 524952163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25bc31e22ce5c7b40aeed76cda42fbdf
+      internalID: -379256091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c499fc4e6a6927e4087b7d2d3704843b
+      internalID: 1931954809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3838566610bff6458e419d57beab98f
+      internalID: 170005738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4357c5f8db480a44baf8dcab75fefdf
+      internalID: -1882194092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 050e5374768349545a84a48a5b83a954
+      internalID: 1577862115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6f7969e845d6c8439f10d619d421715
+      internalID: 23699857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b5035edb94bbbc4f966205595cbf8a1
+      internalID: -1649849180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7347782c7ef4794ab306a7d1ae6c193
+      internalID: -1519328151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e557fc2954835da489c4d57352af23ea
+      internalID: 238493462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 316f8f1f91815fb48a2432229fb5d488
+      internalID: -1895756577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 2
+        width: 13
+        height: 9
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c105b16c152f51b4c9318f4391d1f81b
+      internalID: -581887272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 0
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6391b66fe8703948b692666262bb823
+      internalID: -1822365727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddb9739eb7518474dacccffb040dd099
+      internalID: -268834613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 1
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cac25474db2947c44abfda82e68346d2
+      internalID: 808934907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98232e090b4a14746993ff87e9d32f4a
+      internalID: -1873672139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 1
+        width: 21
+        height: 10
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a7e5ff6a626d25499def8c6137bc834
+      internalID: 1638671618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c792fc757acba834ba7ef5fc8ca2824e
+      internalID: -1101777092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 26
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 196d2d18da332dd4faeae0e34d3e07ad
+      internalID: -1587729465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 27
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 332dd9a7cf3b75744b2da0f105eb5f45
+      internalID: -1340431921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 26
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6edc14937a25cc0458dbbdcc057124cf
+      internalID: -605998624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 26
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a3e8ca9a8aa03348bf05a4a3041d754
+      internalID: 995473893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 26
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c233c10d46d0f44cbc71a5d8e98d630
+      internalID: 484552174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 49
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3d1d82e26a412641af99a52cabe7521
+      internalID: -1232808195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 48
+        width: 19
+        height: 13
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eee1b283758a014409adeb5f588027ca
+      internalID: 1594266044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 48
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04828ba46b6d0254792e6539b5e3e3f6
+      internalID: -620662002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 46
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 845a41ab3fb6dfe4ab910da893678603
+      internalID: 1641473752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 48
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5088dcb7fbb8ac446b2ee77a351ee1c7
+      internalID: 1692373699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 49
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbfb867f28093f84abdb695125772767
+      internalID: 939825097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 49
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09b708cb5466335469e19036851f1fcb
+      internalID: 40077699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab95b65c24da6214f889ffa74b0b1a4f
+      internalID: -1775723065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d11c844a48f7df4b8240985e33c65cc
+      internalID: -1817980121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 49
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74d6a02eefc66014c810a45d7b1b2917
+      internalID: 94126846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 49
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecc7c9b39545e1f47bf52d6368b67320
+      internalID: -1165517374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a6d239c49e8e7c45b67275eb1603423
+      internalID: -198242198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a98ed9e56352884fb7e23363a40cb0d
+      internalID: -784660743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0588be38e4d07074da7199bfbb9c80f6
+      internalID: 188754772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48bac33836e2380499f516912235da50
+      internalID: 783914856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdf3ff38903789b409edce9add9ccf74
+      internalID: -387073685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8afa19cb24659de488cf0469207f06b8
+      internalID: 735546432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 299d0bd99c6da914896833109e91670b
+      internalID: 1156521914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 369955e21732a7b45b97a152c2802295
+      internalID: 384407011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c753bcdacd877c4984b09f65cbbd03b
+      internalID: -32642112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2c5cfd497ac2fe4ab5539af36b29f16
+      internalID: -199879806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c680638dffd3224fafdac49c8b70bdd
+      internalID: -1750476472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3363736824a1c4448b0a8b183663245d
+      internalID: 1386344118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 3
+        width: 13
+        height: 8
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76d581a6d1a6e47428628dafe4f7b6d8
+      internalID: 816662962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 1
+        width: 13
+        height: 10
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfe3abc6cc9c65f42adab10f52e46d1f
+      internalID: -705177313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a96ff227425c3b45b4a0339b9356895
+      internalID: 778645825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 1
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cefb8e66cffbbbd4eac776d9b59f7735
+      internalID: 1355401613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 48
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 990dfdc5820758c4fa30d9638c43a218
+      internalID: 734603942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88997633aa691f24caef6d71a676ed28
+      internalID: 1889812756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 1
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afafaa618c0f4ef47b52a8f36f41a697
+      internalID: -1127499337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 27
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29301016a92bba14facc99d9085bf797
+      internalID: -1885004781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 27
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2fede4b7c55ad04d83c8c257b1b6e91
+      internalID: -2119189081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e12d56265e1b92418f6464c607937f2
+      internalID: -713232203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37cabf4b659454043a23a0ccd0883162
+      internalID: -1057376933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 27
+        width: 29
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4916474b89170ab499b8f8740769f861
+      internalID: -1600506239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 27
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cc4f377287f9d44bae79c18d38b213f
+      internalID: 2072597376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 13
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b5bdd8b26a93ec40abd76dd7705e6f7
+      internalID: 523821089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2778338b5803b44ebed13a109491255
+      internalID: 1210586811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 20
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccbb7a6f7c70304458b9fefa2f0383c1
+      internalID: -1078051360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 0
+        width: 20
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9baf2ccb3e18bc47b49d17bc94b425f
+      internalID: -1472944410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 26
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.48, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5bc0ee571b038843bec06e167e2ac4b
+      internalID: -629782368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 49
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcc441a8f7e75724e8f175ac936f7679
+      internalID: 1627607779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 27
+        width: 29
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d49ff2df4a425c14e832a745cf393927
+      internalID: -1759687097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 49
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76ea7d2f0bf6de645bdacc743fe1fb7f
+      internalID: -442529663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89555030e8ee49a4780f4bdff671eb80
+      internalID: -27453942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 26
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c5ed65ee00207e4eb244874265d22bc
+      internalID: 116187751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 48
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18d244d8c75b6d54cb8d1f9711460988
+      internalID: 1377731356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 49
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f72867d394a3934428f3df5b051072a1
+      internalID: 457278048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 837a20b17fbe1a54795da09e2ff57fcb
+      internalID: 2112719126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f70b9ae4592ad04aa0f7e22fa8323cb
+      internalID: 1712829193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 49
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e6d8a2afd2fdcf429345e9fca3fee88
+      internalID: 1579385851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 49
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 593c87aa307ac5b4dad0d12f34835bfe
+      internalID: 1814462296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 49
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 699742bd760dfd1449a2fb3918ffede1
+      internalID: 315494652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 27
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0dacb8f4737a9843a22140d63e08d14
+      internalID: -1096603501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61940f8c37fbb43418baed7508c87171
+      internalID: 968976488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 27
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7962187d18418643a820a8575942cf2
+      internalID: -1995583514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 49
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15d4d25e1dabdc54f935cffcb5daf4c8
+      internalID: 1323998396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 27
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13ed81339f9169b4db4ad143cdcfcd14
+      internalID: 718301865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 26
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e2593e08d119e84eaeb55c7fae4dda6
+      internalID: 1816256209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 13
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c79b404277cb5414ea6ab82791181658
+      internalID: -1960406268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 26
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7933354ca36370342ad9c2260c4c91f5
+      internalID: -1237391437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 48
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 486c9020371f68448846207a7e13489d
+      internalID: -1019983472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 27
+        width: 31
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2caf2616cabed1e4dbec8eba27469b79
+      internalID: -1182426987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 27
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ac1ad2643a7882488e572966ee80551
+      internalID: -2040914514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 13
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7fd93516d33fd14fb6439d74a6f6a76
+      internalID: 1066706861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72f212403ccbfd54aa913cd2e6d5cf1e
+      internalID: -1604678364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 13
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b09952cd0b0e88f4e9a0e612f462b9fd
+      internalID: -380064250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a689c69cc62bcd4b9e10c13fe4624ef
+      internalID: 1018562984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acc6057a4fb6c1741a88def55df34f64
+      internalID: -1839431354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 2
+        width: 21
+        height: 9
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9bd9cf5c3550b647828b570411cc4c5
+      internalID: 2146438016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adb2d1260e6eae54e9dabc4b8bb191e8
+      internalID: 2096054396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 27
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f0b7839dfa54bd4db17439188e6ad53
+      internalID: 1862521360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3eddcbc309d95d44998e7d9cd8ab220
+      internalID: -1475949998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 13
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6175e3e3b01daf4dbcf33a8a05e2ce2
+      internalID: 1601166857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6018341b30991048836e78f3bd2b00f
+      internalID: -1353713154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 49
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 705edd855094f6948807664c04696291
+      internalID: -420122826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 49
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 701be7ae3eeb51a4cbe4b7b195a44b00
+      internalID: -814037427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 49
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d99fd4a640952e7459424928e5b263e0
+      internalID: 167591042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a253e8e55013b9b46b6a9be89e42e7c1
+      internalID: 1988319744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e31b7da2023498f4394b466cb00abd4c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cloth_boots_bow_attack_0: 2096054396
+      cloth_boots_bow_attack_1: 1862521360
+      cloth_boots_bow_attack_3: -1475949998
+      cloth_boots_bow_attack_4: 1601166857
+      cloth_boots_bow_die_0: 2146438016
+      cloth_boots_bow_idle_0: 1018562984
+      cloth_boots_bow_idle_2: -1839431354
+      cloth_boots_bow_power_shot_0: -1353713154
+      cloth_boots_bow_power_shot_1: -420122826
+      cloth_boots_bow_power_shot_2: -814037427
+      cloth_boots_bow_power_shot_4: 167591042
+      cloth_boots_bow_power_shot_5: 1988319744
+      cloth_boots_dual_attack_0: -1101777092
+      cloth_boots_dual_attack_1: -1587729465
+      cloth_boots_dual_attack_2: -1340431921
+      cloth_boots_dual_attack_3: -605998624
+      cloth_boots_dual_attack_4: 995473893
+      cloth_boots_dual_attack_6: 484552174
+      cloth_boots_dual_die_0: 1638671618
+      cloth_boots_dual_heavy_0: -1775723065
+      cloth_boots_dual_heavy_1: -1817980121
+      cloth_boots_dual_heavy_3: 94126846
+      cloth_boots_dual_heavy_4: -1165517374
+      cloth_boots_dual_heavy_5: -198242198
+      cloth_boots_dual_idle_0: -1882194092
+      cloth_boots_dual_idle_1: 1577862115
+      cloth_boots_dual_idle_2: 23699857
+      cloth_boots_dual_ready_0: -1649849180
+      cloth_boots_dual_ready_1: -1519328151
+      cloth_boots_dual_ready_2: 238493462
+      cloth_boots_dual_shout_0: -784660743
+      cloth_boots_dual_shout_1: 188754772
+      cloth_boots_dual_shout_2: 783914856
+      cloth_boots_dual_shout_3: -387073685
+      cloth_boots_dual_spin_0: -1232808195
+      cloth_boots_dual_spin_1: 1594266044
+      cloth_boots_dual_spin_2: -620662002
+      cloth_boots_dual_spin_3: 1641473752
+      cloth_boots_dual_spin_4: 1692373699
+      cloth_boots_dual_spin_5: 939825097
+      cloth_boots_dual_spin_6: 40077699
+      cloth_boots_dual_walk_0: -1895756577
+      cloth_boots_dual_walk_1: -581887272
+      cloth_boots_dual_walk_2: -1822365727
+      cloth_boots_dual_walk_3: -268834613
+      cloth_boots_dual_walk_4: 808934907
+      cloth_boots_dual_walk_5: -1873672139
+      cloth_boots_one_handed_attack_0: -1310556713
+      cloth_boots_one_handed_attack_1: 249432709
+      cloth_boots_one_handed_attack_2: -300329240
+      cloth_boots_one_handed_attack_3: 478637332
+      cloth_boots_one_handed_attack_4: 1440753629
+      cloth_boots_one_handed_cast_0: -867997350
+      cloth_boots_one_handed_cast_1: -1486948863
+      cloth_boots_one_handed_cast_4: -251818650
+      cloth_boots_one_handed_cast_5: 359812764
+      cloth_boots_one_handed_die_0: 1623342948
+      cloth_boots_one_handed_die_1: 149601110
+      cloth_boots_one_handed_die_2: -141173826
+      cloth_boots_one_handed_die_3: -1682862244
+      cloth_boots_one_handed_double_4: 1175711861
+      cloth_boots_one_handed_double_5: 1385085084
+      cloth_boots_one_handed_double_6: 2028011166
+      cloth_boots_one_handed_double_7: 524952163
+      cloth_boots_one_handed_heavy_0: 1800581302
+      cloth_boots_one_handed_heavy_1: -388027811
+      cloth_boots_one_handed_heavy_3: 288602270
+      cloth_boots_one_handed_heavy_4: 415733585
+      cloth_boots_one_handed_heavy_5: -806538828
+      cloth_boots_one_handed_idle_0: 750299737
+      cloth_boots_one_handed_idle_1: 127588544
+      cloth_boots_one_handed_idle_2: 851095241
+      cloth_boots_one_handed_ready_0: -1085793995
+      cloth_boots_one_handed_ready_1: -1240877650
+      cloth_boots_one_handed_shout_0: -379256091
+      cloth_boots_one_handed_shout_1: 1931954809
+      cloth_boots_one_handed_shout_2: 170005738
+      cloth_boots_one_handed_spin_0: 328125711
+      cloth_boots_one_handed_spin_1: 1479642070
+      cloth_boots_one_handed_spin_2: -764910888
+      cloth_boots_one_handed_spin_3: -1086701329
+      cloth_boots_one_handed_spin_4: -1503648534
+      cloth_boots_one_handed_spin_5: 1634720116
+      cloth_boots_one_handed_spin_6: 369366996
+      cloth_boots_one_handed_sweep_0: 893776285
+      cloth_boots_one_handed_sweep_1: 1562353996
+      cloth_boots_one_handed_sweep_2: -1560552436
+      cloth_boots_one_handed_sweep_3: 1903356102
+      cloth_boots_one_handed_sweep_4: -1660426051
+      cloth_boots_one_handed_sweep_5: 267596483
+      cloth_boots_one_handed_sweep_6: -1173700969
+      cloth_boots_one_handed_sweep_7: 214209937
+      cloth_boots_one_handed_walk_0: 1057404396
+      cloth_boots_one_handed_walk_1: -2020313638
+      cloth_boots_one_handed_walk_2: 1911289667
+      cloth_boots_one_handed_walk_3: -360252598
+      cloth_boots_one_handed_walk_4: 1697907560
+      cloth_boots_one_handed_walk_5: 1425745121
+      cloth_boots_two_handed_attack_0: 1889812756
+      cloth_boots_two_handed_attack_1: -1127499337
+      cloth_boots_two_handed_attack_2: -1885004781
+      cloth_boots_two_handed_attack_3: -2119189081
+      cloth_boots_two_handed_attack_4: -713232203
+      cloth_boots_two_handed_cast_0: -1057376933
+      cloth_boots_two_handed_cast_4: -1600506239
+      cloth_boots_two_handed_cast_5: 2072597376
+      cloth_boots_two_handed_cast_6: 523821089
+      cloth_boots_two_handed_double_1: 968976488
+      cloth_boots_two_handed_double_10: -1182426987
+      cloth_boots_two_handed_double_12: -2040914514
+      cloth_boots_two_handed_double_13: 1066706861
+      cloth_boots_two_handed_double_2: -1995583514
+      cloth_boots_two_handed_double_4: 1323998396
+      cloth_boots_two_handed_double_5: 718301865
+      cloth_boots_two_handed_double_6: 1816256209
+      cloth_boots_two_handed_double_7: -1960406268
+      cloth_boots_two_handed_double_8: -1237391437
+      cloth_boots_two_handed_double_9: -1019983472
+      cloth_boots_two_handed_heavy_0: 2112719126
+      cloth_boots_two_handed_heavy_1: 1712829193
+      cloth_boots_two_handed_heavy_3: 1579385851
+      cloth_boots_two_handed_heavy_4: 1814462296
+      cloth_boots_two_handed_heavy_5: 315494652
+      cloth_boots_two_handed_heavy_6: -1096603501
+      cloth_boots_two_handed_idle_0: 735546432
+      cloth_boots_two_handed_idle_1: 1156521914
+      cloth_boots_two_handed_idle_2: 384407011
+      cloth_boots_two_handed_ready_0: -32642112
+      cloth_boots_two_handed_ready_1: -199879806
+      cloth_boots_two_handed_ready_2: -1750476472
+      cloth_boots_two_handed_shout_0: -1604678364
+      cloth_boots_two_handed_shout_1: -380064250
+      cloth_boots_two_handed_spin_1: 116187751
+      cloth_boots_two_handed_spin_4: 1377731356
+      cloth_boots_two_handed_spin_5: 457278048
+      cloth_boots_two_handed_sweep_0: 1210586811
+      cloth_boots_two_handed_sweep_1: -1078051360
+      cloth_boots_two_handed_sweep_2: -1472944410
+      cloth_boots_two_handed_sweep_3: -629782368
+      cloth_boots_two_handed_sweep_4: 1627607779
+      cloth_boots_two_handed_sweep_5: -1759687097
+      cloth_boots_two_handed_sweep_6: -442529663
+      cloth_boots_two_handed_sweep_7: -27453942
+      cloth_boots_two_handed_walk_0: 1386344118
+      cloth_boots_two_handed_walk_1: 816662962
+      cloth_boots_two_handed_walk_2: -705177313
+      cloth_boots_two_handed_walk_3: 778645825
+      cloth_boots_two_handed_walk_4: 1355401613
+      cloth_boots_two_handed_walk_5: 734603942
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

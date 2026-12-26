@@ -1,12 +1,12 @@
 # Stances, strikes and dual wield
 
-How a character stands, walks and strikes with each kind of weapon, and what a second weapon does. **Planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
+How a character stands, walks and strikes with each kind of weapon, and what a second weapon does. The figure is built, and so are the stances out of a fight, walks and basic attacks of the one-handed, dual wield (one blow of its two), two-handed and bow sets; the rest is **planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
 
 ## The figure
 
 - Characters are redrawn so that they look less flat, and half-turned: the body and the face look a little to the side the unit faces, not straight at the viewer. **[Yura]**
 - The weapon is in the leading hand, the one on the side the unit looks to; facing left is the mirror image. **[Yura]**
-- The leading hand is the far one, so the shield or the second weapon is nearer to the viewer. When built, this replaces the main hand on the near side, drawn over everything (character graphics, Equipment drawn on a character).
+- The leading hand is the far one, so the shield or the second weapon is nearer to the viewer.
 - Big head, short legs, about today's height. The brightest tones are held near those of the map tiles; units stay a little brighter than the map, so that a fight can be read.
 
 ## Motions by weapon

@@ -1,0 +1,4901 @@
+fileFormatVersion: 2
+guid: 3a7a193b64cf82d4eb312ac4de5b1826
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 972819181355758097
+    second: cloth_gloves_0
+  - first:
+      213: 4843132063639231869
+    second: cloth_gloves_1
+  - first:
+      213: -6847223663604389633
+    second: cloth_gloves_2
+  - first:
+      213: 6499172873309142693
+    second: cloth_gloves_3
+  - first:
+      213: 1511481813261800079
+    second: cloth_gloves_4
+  - first:
+      213: 978029922166350949
+    second: cloth_gloves_5
+  - first:
+      213: -2102819569630950022
+    second: cloth_gloves_6
+  - first:
+      213: -7619254624832392170
+    second: cloth_gloves_7
+  - first:
+      213: 283475968878203098
+    second: cloth_gloves_8
+  - first:
+      213: 8119652514514452836
+    second: cloth_gloves_9
+  - first:
+      213: 3248866087829611090
+    second: cloth_gloves_10
+  - first:
+      213: -6109615447836172992
+    second: cloth_gloves_11
+  - first:
+      213: -1801789054116569290
+    second: cloth_gloves_12
+  - first:
+      213: 6081370149228333632
+    second: cloth_gloves_13
+  - first:
+      213: 2390789193829921621
+    second: cloth_gloves_14
+  - first:
+      213: -1074167993832253796
+    second: cloth_gloves_15
+  - first:
+      213: 7499972715448593806
+    second: cloth_gloves_16
+  - first:
+      213: -5208119310824669411
+    second: cloth_gloves_17
+  - first:
+      213: 2252705181044141728
+    second: cloth_gloves_18
+  - first:
+      213: -210283925096063976
+    second: cloth_gloves_19
+  - first:
+      213: 8196088877548757379
+    second: cloth_gloves_20
+  - first:
+      213: 2437317516035060207
+    second: cloth_gloves_21
+  - first:
+      213: -5160708374133174296
+    second: cloth_gloves_22
+  - first:
+      213: -4696037446210688645
+    second: cloth_gloves_23
+  - first:
+      213: 5168839513271431291
+    second: cloth_gloves_24
+  - first:
+      213: -2046826892741154250
+    second: cloth_gloves_25
+  - first:
+      213: -3399054274446702474
+    second: cloth_gloves_26
+  - first:
+      213: 2492429792026717986
+    second: cloth_gloves_27
+  - first:
+      213: 5273942405777327013
+    second: cloth_gloves_28
+  - first:
+      213: -5714753433041302609
+    second: cloth_gloves_29
+  - first:
+      213: -5200290887105732186
+    second: cloth_gloves_30
+  - first:
+      213: -2157641164335059943
+    second: cloth_gloves_31
+  - first:
+      213: -260412754129947367
+    second: cloth_gloves_32
+  - first:
+      213: -5360522604935203916
+    second: cloth_gloves_33
+  - first:
+      213: 2724374468052785232
+    second: cloth_gloves_34
+  - first:
+      213: -8578516329937155153
+    second: cloth_gloves_35
+  - first:
+      213: -2658370924898842353
+    second: cloth_gloves_36
+  - first:
+      213: 2314970039925787504
+    second: cloth_gloves_37
+  - first:
+      213: 1114954252969115454
+    second: cloth_gloves_38
+  - first:
+      213: -5432611673024924425
+    second: cloth_gloves_39
+  - first:
+      213: 1192956826022797807
+    second: cloth_gloves_40
+  - first:
+      213: 8139630761675129842
+    second: cloth_gloves_41
+  - first:
+      213: 7206415272178600244
+    second: cloth_gloves_42
+  - first:
+      213: -5718330496018818623
+    second: cloth_gloves_43
+  - first:
+      213: -1761319640113110745
+    second: cloth_gloves_44
+  - first:
+      213: -1649864472479308982
+    second: cloth_gloves_45
+  - first:
+      213: -4018906307500250243
+    second: cloth_gloves_46
+  - first:
+      213: 3887336609594236223
+    second: cloth_gloves_47
+  - first:
+      213: 3197088528877037032
+    second: cloth_gloves_48
+  - first:
+      213: -7701525638315909939
+    second: cloth_gloves_49
+  - first:
+      213: 3100378589744016506
+    second: cloth_gloves_50
+  - first:
+      213: 8586712810626687843
+    second: cloth_gloves_51
+  - first:
+      213: 8393491855871233484
+    second: cloth_gloves_52
+  - first:
+      213: 7667341972070604582
+    second: cloth_gloves_53
+  - first:
+      213: -1398982513984388561
+    second: cloth_gloves_54
+  - first:
+      213: -4702143295115334450
+    second: cloth_gloves_55
+  - first:
+      213: 3277965861319245223
+    second: cloth_gloves_56
+  - first:
+      213: -6635738425469618242
+    second: cloth_gloves_57
+  - first:
+      213: -4211218818052891228
+    second: cloth_gloves_58
+  - first:
+      213: 3537186023960276603
+    second: cloth_gloves_59
+  - first:
+      213: 4347991322800311453
+    second: cloth_gloves_60
+  - first:
+      213: 7372162847885067588
+    second: cloth_gloves_61
+  - first:
+      213: -224406256088689484
+    second: cloth_gloves_62
+  - first:
+      213: -7858680347835164853
+    second: cloth_gloves_63
+  - first:
+      213: -5585024561494271961
+    second: cloth_gloves_64
+  - first:
+      213: 2608524286890838990
+    second: cloth_gloves_65
+  - first:
+      213: 5169110274248997579
+    second: cloth_gloves_66
+  - first:
+      213: 2378457865255497186
+    second: cloth_gloves_67
+  - first:
+      213: 6818399057148798044
+    second: cloth_gloves_68
+  - first:
+      213: 8826749976679718238
+    second: cloth_gloves_69
+  - first:
+      213: -8353612330880344685
+    second: cloth_gloves_70
+  - first:
+      213: -7246781327851691333
+    second: cloth_gloves_71
+  - first:
+      213: 2912314174019160136
+    second: cloth_gloves_72
+  - first:
+      213: -9079425618449299959
+    second: cloth_gloves_73
+  - first:
+      213: 1849602905078697819
+    second: cloth_gloves_74
+  - first:
+      213: -1069594453324692859
+    second: cloth_gloves_75
+  - first:
+      213: -2139629325208130446
+    second: cloth_gloves_76
+  - first:
+      213: -4572359460579187355
+    second: cloth_gloves_77
+  - first:
+      213: -6140776474624184448
+    second: cloth_gloves_78
+  - first:
+      213: 979061472302568407
+    second: cloth_gloves_79
+  - first:
+      213: 9109643711325120474
+    second: cloth_gloves_80
+  - first:
+      213: 7319513529983828477
+    second: cloth_gloves_81
+  - first:
+      213: 5455238233310893485
+    second: cloth_gloves_82
+  - first:
+      213: 4954089833704880634
+    second: cloth_gloves_83
+  - first:
+      213: -1432071569909221419
+    second: cloth_gloves_84
+  - first:
+      213: -4943774912198494697
+    second: cloth_gloves_85
+  - first:
+      213: 5249140133275452965
+    second: cloth_gloves_86
+  - first:
+      213: -7149870220447075420
+    second: cloth_gloves_87
+  - first:
+      213: 4352500506615375791
+    second: cloth_gloves_88
+  - first:
+      213: 8653320790704119542
+    second: cloth_gloves_89
+  - first:
+      213: 4572279421057748814
+    second: cloth_gloves_90
+  - first:
+      213: -2596262014962182356
+    second: cloth_gloves_91
+  - first:
+      213: 8163606171178289897
+    second: cloth_gloves_92
+  - first:
+      213: 4108207160676807792
+    second: cloth_gloves_93
+  - first:
+      213: -230331919124480344
+    second: cloth_gloves_94
+  - first:
+      213: -3669423291192605865
+    second: cloth_gloves_95
+  - first:
+      213: 442069324553531498
+    second: cloth_gloves_96
+  - first:
+      213: -1738851353938842472
+    second: cloth_gloves_97
+  - first:
+      213: 400624999830974981
+    second: cloth_gloves_98
+  - first:
+      213: 1868048048572519447
+    second: cloth_gloves_99
+  - first:
+      213: -4475308491368309545
+    second: cloth_gloves_100
+  - first:
+      213: 7065290995949292068
+    second: cloth_gloves_101
+  - first:
+      213: 832780272162698244
+    second: cloth_gloves_102
+  - first:
+      213: -1102062101315051165
+    second: cloth_gloves_103
+  - first:
+      213: -8078071788348002758
+    second: cloth_gloves_104
+  - first:
+      213: 6288022916168919560
+    second: cloth_gloves_105
+  - first:
+      213: -1442485084819760643
+    second: cloth_gloves_106
+  - first:
+      213: 623419003822036812
+    second: cloth_gloves_107
+  - first:
+      213: 2815126204901544091
+    second: cloth_gloves_108
+  - first:
+      213: -7144310081274500840
+    second: cloth_gloves_109
+  - first:
+      213: -7972866017311662715
+    second: cloth_gloves_110
+  - first:
+      213: -2919511095074823694
+    second: cloth_gloves_111
+  - first:
+      213: -204344204196054671
+    second: cloth_gloves_112
+  - first:
+      213: 5893864512180420143
+    second: cloth_gloves_113
+  - first:
+      213: 1276538029111546645
+    second: cloth_gloves_114
+  - first:
+      213: 5770323895735249759
+    second: cloth_gloves_115
+  - first:
+      213: -6863522048709762703
+    second: cloth_gloves_116
+  - first:
+      213: 6225779401656849531
+    second: cloth_gloves_117
+  - first:
+      213: 8068740644573924216
+    second: cloth_gloves_118
+  - first:
+      213: 3881165492610215490
+    second: cloth_gloves_119
+  - first:
+      213: -266366893966241457
+    second: cloth_gloves_120
+  - first:
+      213: 2600043870975548606
+    second: cloth_gloves_121
+  - first:
+      213: 570938954437311552
+    second: cloth_gloves_122
+  - first:
+      213: 7839518385128240242
+    second: cloth_gloves_123
+  - first:
+      213: -3068481791508167457
+    second: cloth_gloves_124
+  - first:
+      213: 7827401199085655803
+    second: cloth_gloves_125
+  - first:
+      213: 8133775095514538690
+    second: cloth_gloves_126
+  - first:
+      213: 2151010980815718961
+    second: cloth_gloves_127
+  - first:
+      213: -949360920819804823
+    second: cloth_gloves_128
+  - first:
+      213: 5068568345933858844
+    second: cloth_gloves_129
+  - first:
+      213: 6996890565991663896
+    second: cloth_gloves_130
+  - first:
+      213: 1162492909895082734
+    second: cloth_gloves_131
+  - first:
+      213: -987042190206505588
+    second: cloth_gloves_132
+  - first:
+      213: 4586585534155335952
+    second: cloth_gloves_133
+  - first:
+      213: 837268175866107294
+    second: cloth_gloves_134
+  - first:
+      213: 5481852382250878685
+    second: cloth_gloves_135
+  - first:
+      213: 3512624370600600411
+    second: cloth_gloves_136
+  - first:
+      213: -1944609378057717286
+    second: cloth_gloves_137
+  - first:
+      213: -4529034647574745572
+    second: cloth_gloves_138
+  - first:
+      213: 1007919347391658452
+    second: cloth_gloves_139
+  - first:
+      213: -6975329299929825036
+    second: cloth_gloves_140
+  - first:
+      213: 6973829957139393073
+    second: cloth_gloves_141
+  - first:
+      213: -7593345561322117383
+    second: cloth_gloves_142
+  - first:
+      213: 7861825897877363944
+    second: cloth_gloves_143
+  - first:
+      213: -6882716804806144387
+    second: cloth_gloves_144
+  - first:
+      213: -5725944252286704835
+    second: cloth_gloves_145
+  - first:
+      213: 6223275503510644627
+    second: cloth_gloves_146
+  - first:
+      213: -3881397064183966799
+    second: cloth_gloves_147
+  - first:
+      213: 1543736454016981586
+    second: cloth_gloves_148
+  - first:
+      213: -2970210219453564445
+    second: cloth_gloves_149
+  - first:
+      213: 3712766679099422987
+    second: cloth_gloves_150
+  - first:
+      213: 8223052113426106913
+    second: cloth_gloves_151
+  - first:
+      213: -2076753295320340242
+    second: cloth_gloves_152
+  - first:
+      213: 3376108892593050199
+    second: cloth_gloves_153
+  - first:
+      213: 7399463203660947087
+    second: cloth_gloves_154
+  - first:
+      213: -5542567887030909781
+    second: cloth_gloves_155
+  - first:
+      213: 6872672955906160319
+    second: cloth_gloves_156
+  - first:
+      213: 7224794001826849541
+    second: cloth_gloves_157
+  - first:
+      213: -6485788840371566367
+    second: cloth_gloves_158
+  - first:
+      213: -5454283937294526970
+    second: cloth_gloves_159
+  - first:
+      213: -4843880935210484201
+    second: cloth_gloves_160
+  - first:
+      213: -8025761135736185763
+    second: cloth_gloves_161
+  - first:
+      213: -5844464132888464650
+    second: cloth_gloves_162
+  - first:
+      213: 3471655988592536858
+    second: cloth_gloves_163
+  - first:
+      213: 957645636827682761
+    second: cloth_gloves_164
+  - first:
+      213: 8963381363322206991
+    second: cloth_gloves_165
+  - first:
+      213: 6757504420344354063
+    second: cloth_gloves_166
+  - first:
+      213: 7496760359109345813
+    second: cloth_gloves_167
+  - first:
+      213: 2882503507702715796
+    second: cloth_gloves_168
+  - first:
+      213: 200853051934800970
+    second: cloth_gloves_169
+  - first:
+      213: 4915763418307974292
+    second: cloth_gloves_170
+  - first:
+      213: 1445329352013920210
+    second: cloth_gloves_171
+  - first:
+      213: 7247915918918567051
+    second: cloth_gloves_172
+  - first:
+      213: -7739517178839086694
+    second: cloth_gloves_173
+  - first:
+      213: 3984658206132521233
+    second: cloth_gloves_174
+  - first:
+      213: 612518610159840207
+    second: cloth_gloves_175
+  - first:
+      213: -5719216954781766085
+    second: cloth_gloves_176
+  - first:
+      213: 226315868337831659
+    second: cloth_gloves_177
+  - first:
+      213: 7117309978596025183
+    second: cloth_gloves_178
+  - first:
+      213: 3201248648345561241
+    second: cloth_gloves_179
+  - first:
+      213: 8716072342160686298
+    second: cloth_gloves_180
+  - first:
+      213: 6286212946800288342
+    second: cloth_gloves_181
+  - first:
+      213: 820814201892435666
+    second: cloth_gloves_182
+  - first:
+      213: -616425408212430114
+    second: cloth_gloves_183
+  - first:
+      213: 4541654532549309943
+    second: cloth_gloves_184
+  - first:
+      213: 969430361958894730
+    second: cloth_gloves_185
+  - first:
+      213: 8949184419735926480
+    second: cloth_gloves_186
+  - first:
+      213: 5632800973150985186
+    second: cloth_gloves_187
+  - first:
+      213: 131515146970925883
+    second: cloth_gloves_188
+  - first:
+      213: -2167833206466316993
+    second: cloth_gloves_189
+  - first:
+      213: 3235098080784014940
+    second: cloth_gloves_190
+  - first:
+      213: 5135754966200939336
+    second: cloth_gloves_191
+  - first:
+      213: 4277506894840210141
+    second: cloth_gloves_192
+  - first:
+      213: 8107864257268446838
+    second: cloth_gloves_193
+  - first:
+      213: 842050567035780883
+    second: cloth_gloves_194
+  - first:
+      213: 1815005603155413845
+    second: cloth_gloves_195
+  - first:
+      213: -3455127118552752189
+    second: cloth_gloves_196
+  - first:
+      213: -2853611448308889380
+    second: cloth_gloves_197
+  - first:
+      213: 6804546400457253664
+    second: cloth_gloves_198
+  - first:
+      213: 5039603166129898892
+    second: cloth_gloves_199
+  - first:
+      213: 4408993010599576949
+    second: cloth_gloves_200
+  - first:
+      213: -7435873629556330961
+    second: cloth_gloves_201
+  - first:
+      213: -722436244027757702
+    second: cloth_gloves_202
+  - first:
+      213: -2657343379559413043
+    second: cloth_gloves_203
+  - first:
+      213: 232335334766042540
+    second: cloth_gloves_204
+  - first:
+      213: 7696341254508335882
+    second: cloth_gloves_205
+  - first:
+      213: -2328203568455741086
+    second: cloth_gloves_206
+  - first:
+      213: -421336454606613004
+    second: cloth_gloves_207
+  - first:
+      213: -9088936177035383924
+    second: cloth_gloves_208
+  - first:
+      213: 727048169033508460
+    second: cloth_gloves_209
+  - first:
+      213: -4809605663722514180
+    second: cloth_gloves_210
+  - first:
+      213: -4904953302757678783
+    second: cloth_gloves_211
+  - first:
+      213: -8029735159019431250
+    second: cloth_gloves_212
+  - first:
+      213: -4969598427924394198
+    second: cloth_gloves_213
+  - first:
+      213: -1553680460919539735
+    second: cloth_gloves_214
+  - first:
+      213: 4490148896652479609
+    second: cloth_gloves_215
+  - first:
+      213: 8938486574449497943
+    second: cloth_gloves_216
+  - first:
+      213: 7161673474508823497
+    second: cloth_gloves_217
+  - first:
+      213: -9202299999765569662
+    second: cloth_gloves_218
+  - first:
+      213: -8199486005836521900
+    second: cloth_gloves_219
+  - first:
+      213: 1804814216055999518
+    second: cloth_gloves_220
+  - first:
+      213: 959998466650346793
+    second: cloth_gloves_221
+  - first:
+      213: -9088292919469326501
+    second: cloth_gloves_222
+  - first:
+      213: -6748696255969486976
+    second: cloth_gloves_223
+  - first:
+      213: -3398035022433883018
+    second: cloth_gloves_224
+  - first:
+      213: 458460302153770243
+    second: cloth_gloves_225
+  - first:
+      213: -5438478551784220150
+    second: cloth_gloves_226
+  - first:
+      213: -6702802169757675103
+    second: cloth_gloves_227
+  - first:
+      213: 4366192343330622704
+    second: cloth_gloves_228
+  - first:
+      213: -7079307515615656800
+    second: cloth_gloves_229
+  - first:
+      213: -918762458261965757
+    second: cloth_gloves_230
+  - first:
+      213: 3801590046546106710
+    second: cloth_gloves_231
+  - first:
+      213: -7179729823146223710
+    second: cloth_gloves_232
+  - first:
+      213: 2666803507628317755
+    second: cloth_gloves_233
+  - first:
+      213: 6363761382228184756
+    second: cloth_gloves_234
+  - first:
+      213: -9178659035793405967
+    second: cloth_gloves_235
+  - first:
+      213: -688011587884033307
+    second: cloth_gloves_236
+  - first:
+      213: 4108399072074673930
+    second: cloth_gloves_237
+  - first:
+      213: -6778195197756998874
+    second: cloth_gloves_238
+  - first:
+      213: -4250871776214178004
+    second: cloth_gloves_239
+  - first:
+      213: -7614900464580938527
+    second: cloth_gloves_240
+  - first:
+      213: 8877939114784936308
+    second: cloth_gloves_241
+  - first:
+      213: 2367925244518330833
+    second: cloth_gloves_242
+  - first:
+      213: -2675628112329579357
+    second: cloth_gloves_243
+  - first:
+      213: 1817010610306268473
+    second: cloth_gloves_244
+  - first:
+      213: -485393762407103359
+    second: cloth_gloves_245
+  - first:
+      213: -1059739241775323890
+    second: cloth_gloves_246
+  - first:
+      213: 4392774185430916651
+    second: cloth_gloves_247
+  - first:
+      213: -6558933173897728315
+    second: cloth_gloves_248
+  - first:
+      213: -1781932078870890552
+    second: cloth_gloves_249
+  - first:
+      213: 7357281250486102095
+    second: cloth_gloves_250
+  - first:
+      213: -1402736538700929498
+    second: cloth_gloves_251
+  - first:
+      213: -4166448943289633730
+    second: cloth_gloves_252
+  - first:
+      213: 3048635342183125549
+    second: cloth_gloves_253
+  - first:
+      213: -762919168989670569
+    second: cloth_gloves_254
+  - first:
+      213: -97594720812055522
+    second: cloth_gloves_255
+  - first:
+      213: 8663400519291320802
+    second: cloth_gloves_256
+  - first:
+      213: 4249295229882275741
+    second: cloth_gloves_257
+  - first:
+      213: 6801038207670261341
+    second: cloth_gloves_258
+  - first:
+      213: -6948756879145657732
+    second: cloth_gloves_259
+  - first:
+      213: -5612448856370655389
+    second: cloth_gloves_260
+  - first:
+      213: 2501220189384401804
+    second: cloth_gloves_261
+  - first:
+      213: 3651686271105832071
+    second: cloth_gloves_262
+  - first:
+      213: -1472648725590404700
+    second: cloth_gloves_263
+  - first:
+      213: -7368933781640925019
+    second: cloth_gloves_264
+  - first:
+      213: 4159076124968511185
+    second: cloth_gloves_265
+  - first:
+      213: 6256831645251308182
+    second: cloth_gloves_266
+  - first:
+      213: -2656430930374428216
+    second: cloth_gloves_267
+  - first:
+      213: -4569158622190246839
+    second: cloth_gloves_268
+  - first:
+      213: -3241094227638289399
+    second: cloth_gloves_269
+  - first:
+      213: 823067039120683152
+    second: cloth_gloves_270
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 14
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ce9e8120f6e01446ada75a58d147617
+      internalID: -1141931797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 13
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 680cfcf6961fdd540b42af1fc83bf45c
+      internalID: -228334653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 14
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39470335974dd114184d4b6c0ec653c8
+      internalID: -148366805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 29
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 260b3446f0d42894db2b0ec8fd6a1464
+      internalID: 645012995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 47
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f0ba1598b6e0284f80626c44d92b72e
+      internalID: -2111231015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 47
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5158aaf0e017b22489f6407709f2120c
+      internalID: -1892480609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 47
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 044f3374fe2ef534ca9435108689166c
+      internalID: 671170155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 47
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.3939394, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bba38cab283a72145975e657cc3bdb7a
+      internalID: -1731620848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c7704b3109fbac45b6e518cf5ba88ea
+      internalID: -244234753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 28
+        width: 29
+        height: 14
+      alignment: 9
+      pivot: {x: 0.41379312, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72d9ba0a01a290440b6d7eda0e2d9777
+      internalID: 1028094899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 28
+        width: 29
+        height: 14
+      alignment: 9
+      pivot: {x: 0.41379312, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35ca9014ad8fa6646bf35d7a2c3f89f7
+      internalID: -2138074639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 14
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 042e64c008fc2cb479c6831c71cd4b2e
+      internalID: -1214208516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 71
+        width: 28
+        height: 26
+      alignment: 9
+      pivot: {x: 0.25, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e8f2c6dcee70d249bd9b9f168b7fe3f
+      internalID: 1353465176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 66
+        width: 15
+        height: 31
+      alignment: 9
+      pivot: {x: -0.13333334, y: 0.16129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a2f36e8550ed464bae80db5e706cdf8
+      internalID: 2073393085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 66
+        width: 13
+        height: 31
+      alignment: 9
+      pivot: {x: -0.23076923, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b80da9f772e0d8e4b817bf200010d488
+      internalID: -865497689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 71
+        width: 33
+        height: 26
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 073666186b7a77e47a0c98b9b6dc411f
+      internalID: -500833218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 68
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.27586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59920372eef8e6c4599b9651f2b74cdc
+      internalID: 1806596225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 80
+        width: 39
+        height: 17
+      alignment: 9
+      pivot: {x: 0.25641027, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cf31816a56f46041aec44ab8e27ceab
+      internalID: 1572094570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 15
+        width: 37
+        height: 11
+      alignment: 9
+      pivot: {x: 0.27027026, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48f8940751df40b4784d8ee166656619
+      internalID: -1021199804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 29
+        width: 33
+        height: 13
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8a24d08a06cd154a84854619c0c7949
+      internalID: -1312650233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 13
+        width: 19
+        height: 13
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a91fec29457f1fc4cbe3046d22d75095
+      internalID: 110546152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 75
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 0.0952381, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e19a2b174a8c4f459565e1104f5c951
+      internalID: -1199424128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 72
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 0.05263158, y: -0.56}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb0829ce51c63944ea3043777846aabc
+      internalID: 2018500955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 72
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ed58b42c9310c848ad3646b8343e43d
+      internalID: -1724754107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 46
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.3, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c500d4005f0aca4dac57051db3a0729
+      internalID: -2005559324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 47
+        width: 35
+        height: 14
+      alignment: 9
+      pivot: {x: 0.37142858, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35ddd337ba4e1d34a9b63aded1961032
+      internalID: 2038311267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 13
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.53333336, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 348852dbb7dc96345b73a4e9fb07e2dd
+      internalID: 947349178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 28
+        width: 27
+        height: 14
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0b866172ecb1ef4a9e25904374e30d7
+      internalID: -1170048703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 28
+        width: 26
+        height: 14
+      alignment: 9
+      pivot: {x: 0.6923077, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57b5a81eb38012e46920dc2cba886486
+      internalID: -1644817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 13
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9ef49b8c42267f4ab969d0c5c89a63a
+      internalID: 1993514284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 14
+        width: 35
+        height: 12
+      alignment: 9
+      pivot: {x: 0.37142858, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0cd7d21c5487e24ab5191109bc191b6
+      internalID: 235204491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 47
+        width: 37
+        height: 14
+      alignment: 9
+      pivot: {x: 0.24324325, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da9c70f277d3aa445a2a47c2f0d3609d
+      internalID: 1947417640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 80
+        width: 41
+        height: 17
+      alignment: 9
+      pivot: {x: 0.24390244, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7751951c7562d24e9b11f07b9f84de7
+      internalID: 1689410771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.375, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fc67522bd4799242825048b2cc37a06
+      internalID: 1007456126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 29
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.39473686, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe84c9c38bbfd604ab4d981628c92d98
+      internalID: 863234595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 74
+        width: 27
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18518518, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9140bd42a5ea47b44b06bc70862115ec
+      internalID: 1094728723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 77
+        width: 30
+        height: 20
+      alignment: 9
+      pivot: {x: 0.5, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e426a3f878b96504ea61ad9d28654ba4
+      internalID: -1723032715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 3
+        width: 34
+        height: 8
+      alignment: 9
+      pivot: {x: 0.7647059, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7ebbcd66fa1a8e4d862b7955d2124f2
+      internalID: 672712845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 13
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.625, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84db138ee94bece4ebe6ccad09d88589
+      internalID: 1241804944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 46
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.35, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9d1f11101f33a74b8bbda75b7e2b71a
+      internalID: 1709483453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 80
+        width: 40
+        height: 17
+      alignment: 9
+      pivot: {x: 0.325, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00dc779266924724e8398c4bf8ad6b01
+      internalID: -1206764625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 76
+        width: 33
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3939394, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a393a04b078eb1a44b8799257e6986af
+      internalID: -146993999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 63
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceb9d8aa26ccf9c4f97d3b64f9b2de7c
+      internalID: -854422310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 63
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.2647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e0f983d3b0a0074989fc2880ba86b0a
+      internalID: 374139575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 46
+        width: 39
+        height: 15
+      alignment: 9
+      pivot: {x: 0.23076923, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f87dc436d0c966d419adbd078362db0a
+      internalID: 1326959875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 36
+        height: 11
+      alignment: 9
+      pivot: {x: 0.22222222, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cefac453044e79c40908ffaceea2b3ca
+      internalID: -1423283070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 29
+        width: 33
+        height: 13
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbc1b64a66aad7941a2d470c78c8be33
+      internalID: 1210896557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 1
+        width: 29
+        height: 10
+      alignment: 9
+      pivot: {x: 0.37931034, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a181bbeb5581594da1a2d823d865ce0
+      internalID: 363944255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 79
+        width: 40
+        height: 18
+      alignment: 9
+      pivot: {x: 0.25, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e1ed411d22162f499b23a609868afbf
+      internalID: 197798853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 74
+        width: 37
+        height: 23
+      alignment: 9
+      pivot: {x: 0.2972973, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad06f3cb3290ed14fafc8271714eab35
+      internalID: -865819587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.375, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a9de2eac6fb08444b36264a04043a6d
+      internalID: -1381474631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d96d6c498e3e51b4f82611ab379e4fcf
+      internalID: 1681395289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 72
+        width: 33
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3939394, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17a28a335ed7a6e4eb76f804b3d7127b
+      internalID: 1920207029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 65
+        width: 33
+        height: 32
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b9f663302440884a9db0bbfd6bf3946
+      internalID: -1445665995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 66
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.29032257}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2f187dc6ab376b458e27ecbe9b05a54
+      internalID: -1254035083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 72
+        width: 34
+        height: 25
+      alignment: 9
+      pivot: {x: 0.38235295, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1fcfb1bbca1a2448a7fbfaa9b7dbcee
+      internalID: 414406569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 29
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2a1f3843d3390245abe6e773e71e02d
+      internalID: 1019375286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c01dc16a4101ec54e89a29d01cc6a85d
+      internalID: 1063040751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 13
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05369baa65ba5484c807932485c528bf
+      internalID: 290319170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77774e16e0c18fd458589ee6943c037b
+      internalID: 1938505917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67891a8989c7c7048a31caa8cc23fd53
+      internalID: 1762728962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8d9bc09e22def9449393be5247a8b77
+      internalID: 1799617994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 152cf7504ad904c4cbc2b180dc95bd0b
+      internalID: -1108420792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 47
+        width: 34
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 599f5b74eabecce41ac3e71d8a706ad6
+      internalID: -939052350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 28
+        width: 30
+        height: 14
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1550a82bee3025d44851ecd9afc67074
+      internalID: 1147101645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 29
+        width: 33
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4848485, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd3026566350c8745a4e601bb5ec25a9
+      internalID: -1636453003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 68
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.2413793}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c62e623372e7cfd4c8574ed64bbc3380
+      internalID: -679985341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 47
+        width: 42
+        height: 14
+      alignment: 9
+      pivot: {x: 0.30952382, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdb388322a84668409c529cfec11c12f
+      internalID: 722518663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 77
+        width: 40
+        height: 20
+      alignment: 9
+      pivot: {x: 0.375, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9ae86844cdf89e47b68dfe6866621d9
+      internalID: -692013215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 77
+        width: 33
+        height: 20
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb06bfa5481696b4f91d8488c4d06754
+      internalID: 1418809901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 14
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da468db7fbe3d8b41a3b539a29a9f4f7
+      internalID: 530436929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 79
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: -0.46666667, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ed71c8a82e9e8145b20e5e658d1c656
+      internalID: 458774521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 45
+        width: 27
+        height: 16
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4044e47bbde6191419501c25f1847281
+      internalID: -1447367531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 46
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c68d09b16c859584982e26f1041213c8
+      internalID: 1602857855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 44
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -1, y: -0.7058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4cb62f9570a5e24ea51ddd238b52c15
+      internalID: 702116627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 3
+        width: 8
+        height: 8
+      alignment: 9
+      pivot: {x: 1.875, y: -2.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b04f7333d4e9a6408c7c9c307253e53
+      internalID: 1674658370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 2
+        width: 13
+        height: 9
+      alignment: 9
+      pivot: {x: 1.9230769, y: -1.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03184794e611824449a9360d91f62c9c
+      internalID: -1075812621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.61904764, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2e16b51e4960c14a96969709614f78c
+      internalID: -271524013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 45
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: -0.041666668, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 499e6b682a0ab9a498aedba193f25a96
+      internalID: 633430658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 45
+        width: 21
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23809524, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7242fee35ce463a40bf89cd3b202f1ef
+      internalID: 1063029045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 46
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4864865, y: -1.0666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 180f24c8ddf59b849857c701d8da5aa7
+      internalID: 1273193288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 47
+        width: 37
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5135135, y: -1.8571428}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 900dff98eeac71445928ad9a4e55121c
+      internalID: 988366118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 47
+        width: 36
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5277778, y: -1.9285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fad8fa84bedd3f4ea9a46f46433bc2e
+      internalID: 1871311377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 80
+        width: 21
+        height: 17
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e9185bf0e6ee56488ed7ae45c24a691
+      internalID: -1125456221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 46
+        width: 21
+        height: 15
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3636956bbf6f3784a90e931e0a56f72f
+      internalID: -1803627394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 46
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69b13ce1716907349874e89d7cc1c1fc
+      internalID: 795498507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 28
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3df7f6bb7176b604081c4d59c42fd4d7
+      internalID: 1000510188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 71
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a917c90bb3c6274191e27ae5a2a5449
+      internalID: -1456628373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 65
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1c52f92c0d527043b4c4bce83327a5d
+      internalID: 1184505925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 65
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: facaaef440953d64b9046995a18bc839
+      internalID: 1955126970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 71
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.38235295, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5853707df247f65448f7c2f114fc098d
+      internalID: 1130522283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 45
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0df7e4c1b3e35a4aa92ae96f34d31a5
+      internalID: 582244309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 44
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 082532c7758c3cf439a3b9d0f3853574
+      internalID: -761738329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 45
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c642debe6440bcb44a16697aaf2d5829
+      internalID: -2132370268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 28
+        width: 16
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 454a38cb9e3922847beed56fe44c6725
+      internalID: -1597680472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 28
+        width: 16
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b33594961eace3c4a975660890121dde
+      internalID: -1318108443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 28
+        width: 16
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69d6372093663bd46a68b574570ea34e
+      internalID: -1967890612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 44
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a16358782ec4c354fb96ae624af0d79a
+      internalID: 284890663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 45
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7c5392a9aeab0447a88ad510b7c535f
+      internalID: -391584939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 45
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5daae613ad3986747abfdb8896c14432
+      internalID: -1133107359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 44
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd4a1863d267ee34399e563d88562ade
+      internalID: 2000593422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 44
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81e5045d87c913d45bd7ef93cc8998c2
+      internalID: -1860507075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 44
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfe0bfdcdb66f0f40b7eeb780e054450
+      internalID: -1439747390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 0
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f603188842236c458adc8ce8507c36e
+      internalID: 2103758268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 13
+        width: 13
+        height: 13
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df36c8b939afa9b4c840ecacdd5ef1e5
+      internalID: 1227845803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 28
+        width: 11
+        height: 14
+      alignment: 9
+      pivot: {x: -0.6363636, y: -1.2142857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4b7e459e96b0e44d9b408135b3d8403
+      internalID: 656161953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b3a667478c91334784c4c79b2fa82e1
+      internalID: -603464256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 14
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: -0.29411766, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4adf9cbbe6942b40a6121bbfb6be7e6
+      internalID: 323667163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 14
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: 0.11764706, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f599a0c838792447a187e050e3cc59d
+      internalID: -214673842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 79
+        width: 13
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adeab1eae97390c4eb59146762bcdec0
+      internalID: -382506212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 44
+        width: 12
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -0.8235294}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eeaf0f9b2e608cb43abb55b0f3cb6c16
+      internalID: 283289764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e620bd722cd6b0498458098a57a6e9a
+      internalID: -1838177973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 44
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79b18ec7912624d41a6743620c32232e
+      internalID: -1194662033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 28
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6637324681ce9d34894ee825aee8cc48
+      internalID: -764377084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 13
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f0bf86d76225cb4c9985b53d023bf22
+      internalID: -1035299837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 45
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 387d8f4d6dd1a73478b16399f333a003
+      internalID: -1095090227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 28
+        width: 12
+        height: 14
+      alignment: 9
+      pivot: {x: -0.083333336, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b78fde918eedd0488a9440766f57a1d
+      internalID: -864541225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 1
+        width: 13
+        height: 10
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d184c12ce7a92a428597d5c00ffc2e2
+      internalID: 465793203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 0
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d3f2725f64df8f419fbf72d304d1ee2
+      internalID: -2002776490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 13
+        width: 11
+        height: 13
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 954319510fa47314bb343d07b80c1330
+      internalID: 142020169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 14
+        width: 16
+        height: 12
+      alignment: 9
+      pivot: {x: -0.1875, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a2cd5c38b76414784cd005a644afe5
+      internalID: -550057366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceecc88fb90b4914789593dbbc74e36e
+      internalID: -379983929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 14
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: -0.3529412, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32dc6472e0f8c5246a3f375b446ee280
+      internalID: -774599757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 28
+        width: 15
+        height: 14
+      alignment: 9
+      pivot: {x: 0.13333334, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec3fc85dc438a8d4e8861fb73232d8d4
+      internalID: 1706097007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 2
+        width: 17
+        height: 9
+      alignment: 9
+      pivot: {x: 0.11764706, y: -1.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a025b78b3ae27a647a845b9f3a00f083
+      internalID: -1767017311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 0
+        width: 15
+        height: 11
+      alignment: 9
+      pivot: {x: -0.53333336, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d99c046ba1a65644594e3de612ceb962
+      internalID: -1606374709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 9
+        width: 3
+        height: 2
+      alignment: 9
+      pivot: {x: 2, y: -13}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54765a0b70bbdf84095e0440675b824b
+      internalID: 180135472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 2
+        width: 14
+        height: 9
+      alignment: 9
+      pivot: {x: 1.7142857, y: -1.6666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d11d887f20ab6a469b0b7f9119c443a
+      internalID: 481117936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 0
+        width: 12
+        height: 11
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d43e8ccf07e582a4e8dc67d764449642
+      internalID: 1759889161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 1
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: -0.05882353, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2273ef8568a2a64ebb87591bb25e993
+      internalID: 16214945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 0
+        width: 17
+        height: 11
+      alignment: 9
+      pivot: {x: -0.23529412, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d88db3d16397eea4a9d3ed2902800986
+      internalID: 2006535637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 46
+        width: 13
+        height: 15
+      alignment: 9
+      pivot: {x: 0.07692308, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3836e52820c88df4c9db0740a980f0f7
+      internalID: -1461622077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 45
+        width: 10
+        height: 16
+      alignment: 9
+      pivot: {x: -0.3, y: -1.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13bbdac0afb2b6442bc5cffca22e4046
+      internalID: 1453437951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 46
+        width: 11
+        height: 15
+      alignment: 9
+      pivot: {x: 0, y: -2.1333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fc8dafbee881424fb15c0174a5d6740
+      internalID: -1978028537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.3888889, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae8cc728a920fdf47b18ec2c7b7592f2
+      internalID: 723241428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 14
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38f0287111751d649920a2607ae61c40
+      internalID: 315334876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 0
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 880dc31ad6151ad40b4d09a3c357845a
+      internalID: 1484130177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 14
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: 0.11764706, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c6c1e46d805bd947bba55bf90bc1f7a
+      internalID: 1361068842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 28
+        width: 12
+        height: 14
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7cb91f3b93a427419a62dc9042197b7
+      internalID: -596489585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.27272728, y: -1.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb33d0722f8580745bc95751ade0429b
+      internalID: 1641166646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 13
+        width: 15
+        height: 13
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0c60baf87c01774ca45b897576be8bc
+      internalID: -394046840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 0
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d6d1e98b00255141bd5f638a4c2887f
+      internalID: -2100944883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 13
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: -0.2777778, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f88aa625a8628674f9bc9b05ae7cff6a
+      internalID: -651085496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 0
+        width: 17
+        height: 11
+      alignment: 9
+      pivot: {x: 0, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bf3cd1babc0d994e9c5a7a4b7a7b1fd
+      internalID: -1121618030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2eeee97828d9a04e84a79266f5e7df8
+      internalID: -4052236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: 0.7777778, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eab6769159c1f964fbe82cbc5d16bc23
+      internalID: -1571562323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 2
+        width: 17
+        height: 9
+      alignment: 9
+      pivot: {x: 0.8235294, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 366e9766ea84cb74c957921e54d528aa
+      internalID: -1505147472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 383
+        y: 1
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: -0.11764706, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 950886996de968f4282a88ba674186b0
+      internalID: -827131449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 1
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.5555556, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 322c03f3fa9ba154d81442bda7c695e9
+      internalID: 1890871419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 1
+        width: 19
+        height: 10
+      alignment: 9
+      pivot: {x: -0.47368422, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27547918f4e797842a8f537334532543
+      internalID: 353353796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: -0.055555556, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d325626b8ba0584c89417d41355a9a4
+      internalID: -721691187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 13
+        width: 16
+        height: 13
+      alignment: 9
+      pivot: {x: 0.1875, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a083cdb1a72f2d44b38cc305797af44
+      internalID: 1442089745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 28
+        width: 16
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 236461375fa41994b8a4d869ecf3e3de
+      internalID: -102230314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 28
+        width: 12
+        height: 14
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 332f6f9efa39288429f9a8d95957272a
+      internalID: -1104393001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 46
+        width: 11
+        height: 15
+      alignment: 9
+      pivot: {x: -0.45454547, y: -1.2666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4206d2fb89f4761498a44983befbed96
+      internalID: 1299628346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 46
+        width: 11
+        height: 15
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce431b54714a7bd4fad8931dcf284c8c
+      internalID: -382993604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 28
+        width: 12
+        height: 14
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc74e859f8dd0064e816ecd94943a5ec
+      internalID: 154031586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 13
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4967aea76098f6e419d584c85eba98a8
+      internalID: -2127584022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 13
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba63eb940281e734b98e893dcacce38a
+      internalID: -1876188076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 13
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f7a046e028fecc4b850b17c4ddee6fe
+      internalID: -1920052992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 13
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70bda952ebfeb374981a7603b93baefd
+      internalID: -307134829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.083333336, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0752951a0bf45242bff94581554cb5d
+      internalID: -755655561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 14
+        width: 34
+        height: 12
+      alignment: 9
+      pivot: {x: 0.23529412, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f74e62bcb64b2747a1c62e004dec65d
+      internalID: 611273151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 15
+        width: 40
+        height: 11
+      alignment: 9
+      pivot: {x: 0.35, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0adeeeafd214d934f8089e16942ed6e4
+      internalID: -165828825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 14
+        width: 39
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6de56bb0a59fa084fac4d8b6a5a70e06
+      internalID: -1934533755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 47
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.3939394, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d11d648f613db614392376a0e218bd20
+      internalID: 1528482142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 13
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.125, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c265cdc740a60234ca911e2043ab3c57
+      internalID: 1210701008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 29
+        width: 33
+        height: 13
+      alignment: 9
+      pivot: {x: 0.24242425, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c36d003517c51e3429ea9ac0b326a4af
+      internalID: -2050196364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 29
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.34210527, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1c6af5f8af47ab48b670696be1ecf8f
+      internalID: -1088478615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 29
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.34210527, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a92404b44de16db47823dd015a51fb22
+      internalID: 103226640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 15
+        width: 45
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf5401299c3d5db4ba688e98c9326d8d
+      internalID: 1109896958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 29
+        width: 37
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3783784, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31d5e4a0357c42a4c83f857fc3b417cd
+      internalID: 1128040516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 411af8ed6fd6191409e2e9a4ed769c0c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cloth_gloves_bow_attack_0: -755655561
+      cloth_gloves_bow_attack_1: 611273151
+      cloth_gloves_bow_attack_2: -165828825
+      cloth_gloves_bow_attack_3: -1934533755
+      cloth_gloves_bow_attack_4: 1528482142
+      cloth_gloves_bow_die_0: -307134829
+      cloth_gloves_bow_idle_0: -2127584022
+      cloth_gloves_bow_idle_1: -1876188076
+      cloth_gloves_bow_idle_2: -1920052992
+      cloth_gloves_bow_power_shot_0: 1210701008
+      cloth_gloves_bow_power_shot_1: -2050196364
+      cloth_gloves_bow_power_shot_2: -1088478615
+      cloth_gloves_bow_power_shot_3: 103226640
+      cloth_gloves_bow_power_shot_4: 1109896958
+      cloth_gloves_bow_power_shot_5: 1128040516
+      cloth_gloves_dual_attack_0: -679985341
+      cloth_gloves_dual_attack_1: 722518663
+      cloth_gloves_dual_attack_2: -692013215
+      cloth_gloves_dual_attack_3: 1418809901
+      cloth_gloves_dual_attack_4: 530436929
+      cloth_gloves_dual_attack_5: 458774521
+      cloth_gloves_dual_attack_6: -1447367531
+      cloth_gloves_dual_die_0: -1636453003
+      cloth_gloves_dual_heavy_0: 1273193288
+      cloth_gloves_dual_heavy_1: 988366118
+      cloth_gloves_dual_heavy_2: 1871311377
+      cloth_gloves_dual_heavy_3: -1125456221
+      cloth_gloves_dual_heavy_4: -1803627394
+      cloth_gloves_dual_heavy_5: 795498507
+      cloth_gloves_dual_idle_0: 1019375286
+      cloth_gloves_dual_idle_1: 1063040751
+      cloth_gloves_dual_idle_2: 290319170
+      cloth_gloves_dual_ready_0: 1938505917
+      cloth_gloves_dual_ready_1: 1762728962
+      cloth_gloves_dual_ready_2: 1799617994
+      cloth_gloves_dual_shout_0: 1000510188
+      cloth_gloves_dual_shout_1: -1456628373
+      cloth_gloves_dual_shout_2: 1184505925
+      cloth_gloves_dual_shout_3: 1955126970
+      cloth_gloves_dual_shout_4: 1130522283
+      cloth_gloves_dual_spin_0: 1602857855
+      cloth_gloves_dual_spin_1: 702116627
+      cloth_gloves_dual_spin_2: 1674658370
+      cloth_gloves_dual_spin_3: -1075812621
+      cloth_gloves_dual_spin_4: -271524013
+      cloth_gloves_dual_spin_5: 633430658
+      cloth_gloves_dual_spin_6: 1063029045
+      cloth_gloves_dual_walk_0: -1108420792
+      cloth_gloves_dual_walk_1: -939052350
+      cloth_gloves_dual_walk_4: 1147101645
+      cloth_gloves_one_handed_attack_0: -500833218
+      cloth_gloves_one_handed_attack_1: 1806596225
+      cloth_gloves_one_handed_attack_2: 1572094570
+      cloth_gloves_one_handed_attack_3: -1021199804
+      cloth_gloves_one_handed_attack_4: -1312650233
+      cloth_gloves_one_handed_cast_0: 110546152
+      cloth_gloves_one_handed_cast_1: -1199424128
+      cloth_gloves_one_handed_cast_2: 2018500955
+      cloth_gloves_one_handed_cast_3: -1724754107
+      cloth_gloves_one_handed_cast_4: -2005559324
+      cloth_gloves_one_handed_cast_5: 2038311267
+      cloth_gloves_one_handed_die_0: -1214208516
+      cloth_gloves_one_handed_die_1: 1353465176
+      cloth_gloves_one_handed_die_2: 2073393085
+      cloth_gloves_one_handed_die_3: -865497689
+      cloth_gloves_one_handed_double_4: 363944255
+      cloth_gloves_one_handed_double_5: 197798853
+      cloth_gloves_one_handed_double_6: -865819587
+      cloth_gloves_one_handed_double_7: -1381474631
+      cloth_gloves_one_handed_heavy_0: -146993999
+      cloth_gloves_one_handed_heavy_1: -854422310
+      cloth_gloves_one_handed_heavy_2: 374139575
+      cloth_gloves_one_handed_heavy_3: 1326959875
+      cloth_gloves_one_handed_heavy_4: -1423283070
+      cloth_gloves_one_handed_heavy_5: 1210896557
+      cloth_gloves_one_handed_idle_0: -1141931797
+      cloth_gloves_one_handed_idle_1: -228334653
+      cloth_gloves_one_handed_idle_2: -148366805
+      cloth_gloves_one_handed_ready_0: 645012995
+      cloth_gloves_one_handed_ready_1: -2111231015
+      cloth_gloves_one_handed_ready_2: -1892480609
+      cloth_gloves_one_handed_shout_0: 1681395289
+      cloth_gloves_one_handed_shout_1: 1920207029
+      cloth_gloves_one_handed_shout_2: -1445665995
+      cloth_gloves_one_handed_shout_3: -1254035083
+      cloth_gloves_one_handed_shout_4: 414406569
+      cloth_gloves_one_handed_spin_0: 863234595
+      cloth_gloves_one_handed_spin_1: 1094728723
+      cloth_gloves_one_handed_spin_2: -1723032715
+      cloth_gloves_one_handed_spin_3: 672712845
+      cloth_gloves_one_handed_spin_4: 1241804944
+      cloth_gloves_one_handed_spin_5: 1709483453
+      cloth_gloves_one_handed_spin_6: -1206764625
+      cloth_gloves_one_handed_sweep_0: 947349178
+      cloth_gloves_one_handed_sweep_1: -1170048703
+      cloth_gloves_one_handed_sweep_2: -1644817
+      cloth_gloves_one_handed_sweep_3: 1993514284
+      cloth_gloves_one_handed_sweep_4: 235204491
+      cloth_gloves_one_handed_sweep_5: 1947417640
+      cloth_gloves_one_handed_sweep_6: 1689410771
+      cloth_gloves_one_handed_sweep_7: 1007456126
+      cloth_gloves_one_handed_walk_0: 671170155
+      cloth_gloves_one_handed_walk_1: -1731620848
+      cloth_gloves_one_handed_walk_3: -244234753
+      cloth_gloves_one_handed_walk_4: 1028094899
+      cloth_gloves_one_handed_walk_5: -2138074639
+      cloth_gloves_two_handed_attack_0: 1227845803
+      cloth_gloves_two_handed_attack_1: 656161953
+      cloth_gloves_two_handed_attack_2: -603464256
+      cloth_gloves_two_handed_attack_3: 323667163
+      cloth_gloves_two_handed_attack_4: -214673842
+      cloth_gloves_two_handed_cast_0: -382506212
+      cloth_gloves_two_handed_cast_1: 283289764
+      cloth_gloves_two_handed_cast_2: -1838177973
+      cloth_gloves_two_handed_cast_3: -1194662033
+      cloth_gloves_two_handed_cast_4: -764377084
+      cloth_gloves_two_handed_cast_5: -1035299837
+      cloth_gloves_two_handed_cast_6: -1095090227
+      cloth_gloves_two_handed_die_0: 2103758268
+      cloth_gloves_two_handed_double_0: -596489585
+      cloth_gloves_two_handed_double_1: 1641166646
+      cloth_gloves_two_handed_double_10: 1890871419
+      cloth_gloves_two_handed_double_11: 353353796
+      cloth_gloves_two_handed_double_12: -721691187
+      cloth_gloves_two_handed_double_13: 1442089745
+      cloth_gloves_two_handed_double_2: -394046840
+      cloth_gloves_two_handed_double_3: -2100944883
+      cloth_gloves_two_handed_double_4: -651085496
+      cloth_gloves_two_handed_double_5: -1121618030
+      cloth_gloves_two_handed_double_6: -4052236
+      cloth_gloves_two_handed_double_7: -1571562323
+      cloth_gloves_two_handed_double_8: -1505147472
+      cloth_gloves_two_handed_double_9: -827131449
+      cloth_gloves_two_handed_heavy_0: -1461622077
+      cloth_gloves_two_handed_heavy_1: 1453437951
+      cloth_gloves_two_handed_heavy_2: -1978028537
+      cloth_gloves_two_handed_heavy_3: 723241428
+      cloth_gloves_two_handed_heavy_4: 315334876
+      cloth_gloves_two_handed_heavy_5: 1484130177
+      cloth_gloves_two_handed_heavy_6: 1361068842
+      cloth_gloves_two_handed_idle_0: 582244309
+      cloth_gloves_two_handed_idle_1: -761738329
+      cloth_gloves_two_handed_idle_2: -2132370268
+      cloth_gloves_two_handed_ready_0: -1597680472
+      cloth_gloves_two_handed_ready_1: -1318108443
+      cloth_gloves_two_handed_ready_2: -1967890612
+      cloth_gloves_two_handed_shout_0: -102230314
+      cloth_gloves_two_handed_shout_1: -1104393001
+      cloth_gloves_two_handed_shout_2: 1299628346
+      cloth_gloves_two_handed_shout_3: -382993604
+      cloth_gloves_two_handed_shout_4: 154031586
+      cloth_gloves_two_handed_spin_0: -1767017311
+      cloth_gloves_two_handed_spin_1: -1606374709
+      cloth_gloves_two_handed_spin_2: 180135472
+      cloth_gloves_two_handed_spin_3: 481117936
+      cloth_gloves_two_handed_spin_4: 1759889161
+      cloth_gloves_two_handed_spin_5: 16214945
+      cloth_gloves_two_handed_spin_6: 2006535637
+      cloth_gloves_two_handed_sweep_0: -864541225
+      cloth_gloves_two_handed_sweep_1: 465793203
+      cloth_gloves_two_handed_sweep_2: -2002776490
+      cloth_gloves_two_handed_sweep_3: 142020169
+      cloth_gloves_two_handed_sweep_4: -550057366
+      cloth_gloves_two_handed_sweep_5: -379983929
+      cloth_gloves_two_handed_sweep_6: -774599757
+      cloth_gloves_two_handed_sweep_7: 1706097007
+      cloth_gloves_two_handed_walk_0: 284890663
+      cloth_gloves_two_handed_walk_1: -391584939
+      cloth_gloves_two_handed_walk_2: -1133107359
+      cloth_gloves_two_handed_walk_3: 2000593422
+      cloth_gloves_two_handed_walk_4: -1860507075
+      cloth_gloves_two_handed_walk_5: -1439747390
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

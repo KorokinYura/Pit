@@ -93,7 +93,7 @@ namespace Pit.Tests.Presentation
             _sim?.Dispose();
         }
 
-        /// <summary>The patch and the ring are over every layer of the unit, at its feet, in the water's colors; the shadow is gone.</summary>
+        /// <summary>The patch and the ring are over every layer of the unit, at its lower sole, in the water's colors; the shadow is gone.</summary>
         [Test]
         public void InTheFord_RingAroundTheFeet_NoShadow()
         {
@@ -110,7 +110,10 @@ namespace Pit.Tests.Presentation
             var shallows = _rig.Waters.ColorOfShallows(_marsh);
             Assert.That(Vector3.Distance(new Vector3(drawn.r, drawn.g, drawn.b), new Vector3(shallows.r, shallows.g, shallows.b)), Is.LessThan(Near), "its gray looks like the shallows");
             Assert.That(wade.Patch.color.a, Is.EqualTo(_rig.Config.WadeCover).Within(Near));
-            Assert.That((wade.Root.transform.localPosition, wade.Root.transform.lossyScale), Is.EqualTo((Vector3.zero, view.Root.transform.lossyScale)), "where and as big as it is drawn");
+            Assert.That(wade.Root.transform.lossyScale, Is.EqualTo(view.Root.transform.lossyScale), "as big as it is drawn");
+            float lowest = view.Look!.Walk.Frames.Max(frame => frame.pivot.y / frame.pixelsPerUnit);
+            Assert.That(lowest, Is.GreaterThan(0f), "precondition: a person steps to the front of its middle");
+            Assert.That(wade.Root.transform.localPosition.y, Is.EqualTo(-lowest).Within(Near), "under the foot that comes nearest to the viewer");
             AssertPlays(wade, _rig.Config.Wade);
         }
 
@@ -165,27 +168,30 @@ namespace Pit.Tests.Presentation
             Assert.That(IsWading(_hero), Is.False);
         }
 
-        /// <summary>A corner of land that points down the screen: both ends of the patch's top row would lie in the water, its middle on the land.</summary>
+        /// <summary>A corner of land that points down the screen: both ends of the patch's top row would lie in the water, its middle on the land. Of a
+        /// rat with a patch of a person's size, which comes higher over its place than a person's own.</summary>
         [Test]
         public void UnderACornerOfLand_OnlyTheMiddleOnIt_Dry()
         {
             DrawFord(_rig, hasBridge: false, hasCorner: true);
-            StandAt(_hero, _inFord);
-            Assert.That(IsWading(_hero), Is.True, "precondition");
-            float aside = _standers.BodyOf(ViewOf(_hero).Look!).HalfWidth;
+            _rig.Config.SmallWade = _rig.Config.Wade;
+            Rebuild();
+            StandAt(_rat, _inFord);
+            Assert.That(IsWading(_rat), Is.True, "precondition");
+            float aside = _standers.BodyOf(ViewOf(_rat).Look!).HalfWidth;
             // Straight up the screen both axes go on alike.
             var place = (float2)_corner - 1.5f;
-            for (int i = 0; i < 100 && IsDrawnOverFeet(place, 0f); i++)
+            for (int i = 0; i < 100 && IsDrawnOverFeet(place, 0f, _rat); i++)
             {
                 place += 0.02f;
             }
 
             Assert.That(_rig.Waters.TryGetShallow(place, out _), Is.True, "precondition: a shallow cell");
-            Assert.That((IsDrawnOverFeet(place, -aside), IsDrawnOverFeet(place, 0f), IsDrawnOverFeet(place, aside)), Is.EqualTo((true, false, true)), "precondition: only the middle");
+            Assert.That((IsDrawnOverFeet(place, -aside, _rat), IsDrawnOverFeet(place, 0f, _rat), IsDrawnOverFeet(place, aside, _rat)), Is.EqualTo((true, false, true)), "precondition: only the middle");
 
-            StandAt(_hero, place);
+            StandAt(_rat, place);
 
-            Assert.That(IsWading(_hero), Is.False);
+            Assert.That(IsWading(_rat), Is.False);
         }
 
         /// <summary>The splashes go by the cell alone: along the far shore, where the patch has no room, they come as in the middle.</summary>
@@ -282,6 +288,7 @@ namespace Pit.Tests.Presentation
         {
             StandAt(_rat, _inFord);
             AssertPlays(ViewOf(_rat).Wade!, _rig.Config.SmallWade);
+            Assert.That(ViewOf(_rat).Wade!.Root.transform.localPosition, Is.EqualTo(Vector3.zero), "its sheet is cut at its soles");
 
             for (int i = 0; i < 4; i++)
             {
@@ -591,6 +598,7 @@ namespace Pit.Tests.Presentation
             _rig.Config.WideWadeFrom = 10f;
             Draw(0f);
             AssertPlays(ViewOf(_rat).Wade!, _rig.Config.SmallWade);
+            Assert.That(ViewOf(_rat).Wade!.Root.transform.localPosition, Is.EqualTo(Vector3.zero), "its sheet is cut at its soles");
         }
 
         /// <summary>A map without shallows: whoever waded on the one before is dry, and nothing is looked at after that.</summary>
@@ -766,10 +774,10 @@ namespace Pit.Tests.Presentation
         private bool IsWading(Entity unit) => ViewOf(unit).Wade is { IsShown: true };
 
         /// <summary>Whether water is drawn where a human's patch would end over these feet, so far to the side of them.</summary>
-        private bool IsDrawnOverFeet(float2 feet, float x)
+        private bool IsDrawnOverFeet(float2 feet, float x, Entity? unit = null)
         {
             var axes = _frame.Projection.Axes();
-            return _rig.Waters.IsDrawnAt(axes.ToLocal(axes.PlaceOf(feet) + new Vector3(x, _rig.Config.Wade.Height, 0f)));
+            return _rig.Waters.IsDrawnAt(axes.ToLocal(axes.PlaceOf(feet) + new Vector3(x, _rig.Config.Wade.Height - _standers.BodyOf(ViewOf(unit ?? _hero).Look!).Soles, 0f)));
         }
 
         /// <summary>The config's clips are read when the steps are made.</summary>

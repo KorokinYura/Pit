@@ -217,7 +217,7 @@ namespace Pit.Presentation
         [Tooltip("The same under a lower one, a body and loot: so much that the blades don't cover it.")]
         [Range(0f, 0.95f)]
         public float GrassFlat;
-        [Tooltip("Whoever is drawn at least this high (units, the pixels of the first idle frame) is seen over the grass and presses it to GrassPressed; for lower ones, bodies and loot it lies flat, and also as far toward the viewer as its blades are high. Between the beasts and the humans.")]
+        [Tooltip("Whoever is drawn at least this high (units, the top of its look's Frame) is seen over the grass and presses it to GrassPressed; for lower ones, bodies and loot it lies flat, and also as far toward the viewer as its blades are high. Between the beasts and the humans.")]
         [Min(0f)]
         public float GrassTallUnit;
         [Tooltip("How far tall grass is pressed around who is at least GrassTallUnit high.")]
@@ -367,9 +367,9 @@ namespace Pit.Presentation
         public Material GroundAreaMaterial = null!;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
-        [Tooltip("Width of that outline, in art pixels of the unit's sheet; rounded up to whole screen pixels, so it is never thinner than that.")]
-        [Min(1)]
-        public int TargetOutlineWidth = 1;
+        [Tooltip("Width of that outline, in the map's art pixels (ArtPixelsPerUnit), whatever the unit's sheet has; rounded up to whole screen pixels, so it is never thinner than one.")]
+        [Min(0.01f)]
+        public float TargetOutlineWidth = 1f;
         [Tooltip("How far above the outlined body's lying figure the plate with its name stands, in screen tiles; the name is drawn as the loot's names (LootLabelSize, LootLabelPadding, LootLabelPlateColor).")]
         public float RaiseNameOffset;
         [Tooltip("Order of that plate within the overlay layer, its name one above: over the loot's names (LootLabelOrder and the one after it) and below NumberOrder.")]

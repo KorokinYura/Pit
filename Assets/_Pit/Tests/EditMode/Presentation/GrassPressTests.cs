@@ -5,6 +5,7 @@ using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -160,7 +161,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void EachKind_ReachesPastItsPicture_ByItsOwnReach()
         {
-            var man = _rig.Assets.Appearance!.MaleBody;
+            var man = Body(BodyType.Male);
             var rat = _rig.Catalog.Assets.OfType<EnemyAsset>().First(enemy => enemy.name == "rat").Look;
             var picture = new Rect(1f, 2f, 0.5f, 0.25f);
             var pressers = new GrassPressers(_standers, _frame.Units, _frame.Bodies, _loot, new SpriteFigures(), _rig.Config);
@@ -230,8 +231,7 @@ namespace Pit.Tests.Presentation
         public void ShippedEnemies_StandOnTheirSideOfTheTallUnit()
         {
             float tall = new ShippedPresentation().LoadConfig().GrassTallUnit;
-            var figures = new SpriteFigures();
-            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().ToDictionary(enemy => enemy.name, enemy => figures.BoundsOf(enemy.Look.Idle.Frames[0]).yMax);
+            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().ToDictionary(enemy => enemy.name, enemy => enemy.Look.MeasuredFrame.yMax);
 
             Assert.That(heights, Has.Count.GreaterThanOrEqualTo(5));
             foreach (var (name, height) in heights)
@@ -240,8 +240,8 @@ namespace Pit.Tests.Presentation
                 Assert.That(height, isHuman ? Is.GreaterThan(tall + 0.05f) : Is.LessThan(tall - 0.05f), name);
             }
 
-            Assert.That(figures.BoundsOf(_rig.Assets.Appearance!.MaleBody.Idle.Frames[0]).yMax, Is.GreaterThan(tall + 0.05f), "a man");
-            Assert.That(figures.BoundsOf(_rig.Assets.Appearance!.FemaleBody.Idle.Frames[0]).yMax, Is.GreaterThan(tall + 0.05f), "a woman");
+            Assert.That(Body(BodyType.Male).MeasuredFrame.yMax, Is.GreaterThan(tall + 0.05f), "a man");
+            Assert.That(Body(BodyType.Female).MeasuredFrame.yMax, Is.GreaterThan(tall + 0.05f), "a woman");
         }
 
         [Test]
@@ -433,9 +433,9 @@ namespace Pit.Tests.Presentation
         {
             var config = new ShippedPresentation().LoadConfig();
             var figures = new SpriteFigures();
-            var pressers = new GrassPressers(new Standers(_frame.Units, _walkers, figures, config), _frame.Units, _frame.Bodies, _loot, figures, config);
+            var pressers = new GrassPressers(new Standers(_frame.Units, _walkers, config), _frame.Units, _frame.Bodies, _loot, figures, config);
             float most = BinStamps.MostReach / config.ArtPixelsPerUnit;
-            var looks = _rig.Catalog.Assets.OfType<EnemyAsset>().Select(enemy => enemy.Look).Append(_rig.Assets.Appearance!.MaleBody).Append(_rig.Assets.Appearance!.FemaleBody);
+            var looks = _rig.Catalog.Assets.OfType<EnemyAsset>().Select(enemy => enemy.Look).Concat(_rig.Assets.Appearance!.MaleBody.Sets.Concat(_rig.Assets.Appearance.FemaleBody.Sets).Select(body => body.Look));
             foreach (var look in looks)
             {
                 foreach (var sprite in look.Die.Frames)
@@ -569,6 +569,12 @@ namespace Pit.Tests.Presentation
         private float2 PlaceOf(float2 view)
         {
             return _frame.Projection.ToLocal(new Vector3(view.x, view.y, 0f));
+        }
+
+        private BodyLook Body(BodyType type)
+        {
+            var appearance = _rig.Assets.Appearance!;
+            return (type == BodyType.Female ? appearance.FemaleBody : appearance.MaleBody).Of(WeaponSet.OneHanded)!;
         }
 
         private float LossAt(float2 place)

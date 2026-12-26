@@ -24,7 +24,7 @@ namespace Pit.Tests.Content
     public sealed class ContentUiFieldsTests
     {
         private const string AtlasPath = "Assets/_Pit/Art/UI/UiAtlas.spriteatlasv2";
-        private const string UnitsManifestPath = "Assets/_Pit/Art/Units/units.manifest.json";
+        private const string UnitsManifestPath = "Assets/_Pit/Art/People/people.manifest.json";
         private const float IconSize = 32f;
         private const string Digit = "[0-9]";
         private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
@@ -347,7 +347,7 @@ namespace Pit.Tests.Content
             foreach (var option in appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles))
             {
                 Assert.That(option.DisplayName, Is.EqualTo(expected[option.Key]), option.Key);
-                var frame = option.Look.Idle.Frames.FirstOrDefault();
+                var frame = option.Look.Of(WeaponSet.OneHanded)!.Idle.Frames.FirstOrDefault();
                 Assert.That(frame != null ? Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(frame)) : "", Is.EqualTo(option.Key), $"{option.Key}: its own sheet");
             }
         }

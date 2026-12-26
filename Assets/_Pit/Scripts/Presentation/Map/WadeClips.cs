@@ -7,7 +7,7 @@ namespace Pit.Presentation.Map
     /// <summary>
     /// The water around the feet of bodies of one size: a patch that hides them, fraying into streaks past the body, and a broken
     /// ring of foam in front of the body where the water meets it, both with the pivot at the soles. How deep such a body wades is how
-    /// high the patch is drawn, so it is never moved or scaled.
+    /// high the patch is drawn, so it is never scaled; it is moved only to a body's own lowest sole (<c>WaterSteps</c>).
     /// </summary>
     [Serializable]
     public sealed class WadeClips

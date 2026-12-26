@@ -6708,11 +6708,11 @@
             "h": 40,
             "crop": [
               22,
-              10,
+              28,
               62,
-              50
+              68
             ],
-            "note": "a CharacterPortrait in a 40x40 RectMask2D showing the frame's head: crop x0, y0, x1, y1 in the 82x116 frame, y counted from the frame's TOP, scale 1, so the frame sits at (-22, -10) inside the mask; idle frame 0, as worn"
+            "note": "a CharacterPortrait in a 40x40 RectMask2D showing the frame's head: crop x0, y0, x1, y1 in the 82x116 frame, y counted from the frame's TOP, scale 1, so the frame sits at (-22, -28) inside the mask; idle frame 0, as worn"
           },
           "name": {
             "x": 46,

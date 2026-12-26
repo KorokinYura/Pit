@@ -335,7 +335,7 @@ namespace Pit.Tests.PlayMode
             var appearance = assets.Appearance;
             Assert.That(appearance, Is.Not.Null, "the appearance ships");
             Assert.That(units.TryGetView(hero, out var view), Is.True, "the hero has a view");
-            Assert.That(view!.Look, Is.SameAs(appearance!.MaleBody).Or.SameAs(appearance.FemaleBody), "the hero's view draws an appearance body");
+            Assert.That(appearance!.MaleBody.Sets.Concat(appearance.FemaleBody.Sets).Select(body => body.Look), Has.Member(view!.Look), "the hero's view draws an appearance body");
             Assert.That(view.Look, Is.Not.SameAs(config.FallbackLook), "not the fallback");
             Assert.That(view.Body.sprite, Is.Not.Null, "the body shows a frame");
         }

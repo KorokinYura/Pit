@@ -22,6 +22,7 @@ MonoBehaviour:
   Rarity: 0
   Equipment: 80
   Weapon: 0
+  BasicAttack: {fileID: 0}
   Armor: 0
   Rank: 0
   Modifiers:
@@ -33,7 +34,17 @@ MonoBehaviour:
     Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []
+  Look:
+    Worn:
+      Sets: []
+    OffHand:
+      Sets: []
+    Over:
+      Sets: []
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    Trail: 0
   ScrollCategory: 0
   ScrollType: 0
   UseSkill: {fileID: 0}
   UseTrigger: 0
+  EffectPriority: 1

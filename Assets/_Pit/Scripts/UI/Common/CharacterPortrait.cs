@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// A character drawn on the canvas, its feet at the middle of the bottom edge: an image per unit layer, one art pixel
-    /// per sheet pixel. It draws what <see cref="PortraitLook"/> tells it, writes only what changed and decides nothing.
+    /// A character drawn on the canvas, its feet at the middle of the bottom edge: an image per unit layer, all
+    /// at one scale. It draws what <see cref="PortraitLook"/> tells it, writes only what changed and decides nothing.
     /// </summary>
     public sealed class CharacterPortrait : MonoBehaviour
     {
@@ -15,6 +15,9 @@ namespace Pit.UI.Common
         public Image Template = null!;
         [Tooltip("Over a dead character.")]
         public Image DeadMark = null!;
+
+        // A pixel of the finest sheets, of 128 to a world unit, is one canvas unit; one of the people's is two.
+        private const float UnitsPerWorldUnit = 128f;
 
         private Image[] _layers = Array.Empty<Image>();
 
@@ -84,16 +87,16 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>As many canvas units as the sprite has pixels, its pivot at the feet. Not the native size: the sheets' pixels per unit aren't the canvas's.</summary>
+        /// <summary>As big as the sprite is in the world, whatever its sheet's pixels per unit, its pivot at the feet.</summary>
         private void Fit(RectTransform rect, Sprite sprite)
         {
-            var size = sprite.rect.size;
+            var size = sprite.rect.size * (UnitsPerWorldUnit / sprite.pixelsPerUnit);
             if (rect.sizeDelta != size)
             {
                 rect.sizeDelta = size;
             }
 
-            var pivot = sprite.pivot / size;
+            var pivot = sprite.pivot / sprite.rect.size;
             if (rect.pivot != pivot)
             {
                 rect.pivot = pivot;

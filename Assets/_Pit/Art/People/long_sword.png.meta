@@ -1,0 +1,2515 @@
+fileFormatVersion: 2
+guid: 8f4e7389eba482f4e84cc04909b780ac
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7365210539760897286
+    second: long_sword_0
+  - first:
+      213: -4731832079644298484
+    second: long_sword_1
+  - first:
+      213: -6408189851716717845
+    second: long_sword_2
+  - first:
+      213: -5808234699543227997
+    second: long_sword_3
+  - first:
+      213: 2388476820293120516
+    second: long_sword_4
+  - first:
+      213: 752699098546236655
+    second: long_sword_5
+  - first:
+      213: -2001299826037700673
+    second: long_sword_6
+  - first:
+      213: 7423586956913716029
+    second: long_sword_7
+  - first:
+      213: -3599373373490597011
+    second: long_sword_8
+  - first:
+      213: 4668076657643261088
+    second: long_sword_9
+  - first:
+      213: -8244035480596190015
+    second: long_sword_10
+  - first:
+      213: 4858669392007112388
+    second: long_sword_11
+  - first:
+      213: 1133092076649899280
+    second: long_sword_12
+  - first:
+      213: 7574230600786438106
+    second: long_sword_13
+  - first:
+      213: 8534847621406580617
+    second: long_sword_14
+  - first:
+      213: 1973873239949464973
+    second: long_sword_15
+  - first:
+      213: 4308231026412949865
+    second: long_sword_16
+  - first:
+      213: -5416874953639706365
+    second: long_sword_17
+  - first:
+      213: 4259044743327405009
+    second: long_sword_18
+  - first:
+      213: -7676284513766933171
+    second: long_sword_19
+  - first:
+      213: -6596494511459574445
+    second: long_sword_20
+  - first:
+      213: -4337187264606326220
+    second: long_sword_21
+  - first:
+      213: 1649006358123122197
+    second: long_sword_22
+  - first:
+      213: 155991208248089891
+    second: long_sword_23
+  - first:
+      213: -183972562439981075
+    second: long_sword_24
+  - first:
+      213: -7953434832474151252
+    second: long_sword_25
+  - first:
+      213: -6870267310739748862
+    second: long_sword_26
+  - first:
+      213: -7923013510018720358
+    second: long_sword_27
+  - first:
+      213: 5366145167371724120
+    second: long_sword_28
+  - first:
+      213: -8941415789170663880
+    second: long_sword_29
+  - first:
+      213: 4341113862084494237
+    second: long_sword_30
+  - first:
+      213: -6966354915758255331
+    second: long_sword_31
+  - first:
+      213: -5921034045673183697
+    second: long_sword_32
+  - first:
+      213: 4137324673624665318
+    second: long_sword_33
+  - first:
+      213: -8087519616926921884
+    second: long_sword_34
+  - first:
+      213: 7711541402640078904
+    second: long_sword_35
+  - first:
+      213: 7731302195461608546
+    second: long_sword_36
+  - first:
+      213: -977117759816713307
+    second: long_sword_37
+  - first:
+      213: 1093638998214884614
+    second: long_sword_38
+  - first:
+      213: -7239168736291220298
+    second: long_sword_39
+  - first:
+      213: -323972222078339950
+    second: long_sword_40
+  - first:
+      213: 4648668037450977964
+    second: long_sword_41
+  - first:
+      213: -4694144163373079897
+    second: long_sword_42
+  - first:
+      213: 8542843894965686665
+    second: long_sword_43
+  - first:
+      213: 9118409024297628485
+    second: long_sword_44
+  - first:
+      213: -5276972577833845862
+    second: long_sword_45
+  - first:
+      213: 2396939062320620062
+    second: long_sword_46
+  - first:
+      213: 7558411881718963985
+    second: long_sword_47
+  - first:
+      213: 1799114692328299540
+    second: long_sword_48
+  - first:
+      213: -4153834639669085130
+    second: long_sword_49
+  - first:
+      213: -7896369909712811822
+    second: long_sword_50
+  - first:
+      213: 3854112611051144511
+    second: long_sword_51
+  - first:
+      213: -4389750453293396992
+    second: long_sword_52
+  - first:
+      213: -8591659756363788610
+    second: long_sword_53
+  - first:
+      213: -1082346784355001194
+    second: long_sword_54
+  - first:
+      213: -5875958992580135538
+    second: long_sword_55
+  - first:
+      213: -4632220179679313614
+    second: long_sword_56
+  - first:
+      213: -300086230175881776
+    second: long_sword_57
+  - first:
+      213: -6582925821047733640
+    second: long_sword_58
+  - first:
+      213: -1492966975994058046
+    second: long_sword_59
+  - first:
+      213: 4131402022153493142
+    second: long_sword_60
+  - first:
+      213: 4550833698346338344
+    second: long_sword_61
+  - first:
+      213: -3909669933588004772
+    second: long_sword_62
+  - first:
+      213: -7220764013158408220
+    second: long_sword_63
+  - first:
+      213: -8136987660356881188
+    second: long_sword_64
+  - first:
+      213: 5714141184606648749
+    second: long_sword_65
+  - first:
+      213: 5379961362098600969
+    second: long_sword_66
+  - first:
+      213: 4236567958226529224
+    second: long_sword_67
+  - first:
+      213: -5269897442978178980
+    second: long_sword_68
+  - first:
+      213: -4378616796369666643
+    second: long_sword_69
+  - first:
+      213: -5052527356356841164
+    second: long_sword_70
+  - first:
+      213: -5906762500193642804
+    second: long_sword_71
+  - first:
+      213: -2317664604088214788
+    second: long_sword_72
+  - first:
+      213: 6498197326373916331
+    second: long_sword_73
+  - first:
+      213: 260422592357570964
+    second: long_sword_74
+  - first:
+      213: 8126161932837275435
+    second: long_sword_75
+  - first:
+      213: 2957246475602183372
+    second: long_sword_76
+  - first:
+      213: -9005982086252116752
+    second: long_sword_77
+  - first:
+      213: -1684851193484857933
+    second: long_sword_78
+  - first:
+      213: 7598719200252202848
+    second: long_sword_79
+  - first:
+      213: 5993010828215864362
+    second: long_sword_80
+  - first:
+      213: -1086737631759610615
+    second: long_sword_81
+  - first:
+      213: -2770465048994507138
+    second: long_sword_82
+  - first:
+      213: 4368257304077703545
+    second: long_sword_83
+  - first:
+      213: 8607198815036467047
+    second: long_sword_84
+  - first:
+      213: -2860719168759594006
+    second: long_sword_85
+  - first:
+      213: -595951712631130058
+    second: long_sword_86
+  - first:
+      213: 7179666169072267285
+    second: long_sword_87
+  - first:
+      213: 4892232467171530465
+    second: long_sword_88
+  - first:
+      213: -4930087340954598982
+    second: long_sword_89
+  - first:
+      213: -5872787127028763036
+    second: long_sword_90
+  - first:
+      213: 5697660237461538014
+    second: long_sword_91
+  - first:
+      213: -4107955084432155272
+    second: long_sword_92
+  - first:
+      213: 6387961470636945338
+    second: long_sword_93
+  - first:
+      213: -30977094345512906
+    second: long_sword_94
+  - first:
+      213: 8395039511365003924
+    second: long_sword_95
+  - first:
+      213: -7203027832578342118
+    second: long_sword_96
+  - first:
+      213: 4743496439394741024
+    second: long_sword_97
+  - first:
+      213: 2450889492437022659
+    second: long_sword_98
+  - first:
+      213: -3618195519264383574
+    second: long_sword_99
+  - first:
+      213: 6553747107481359762
+    second: long_sword_100
+  - first:
+      213: -6449244389181009127
+    second: long_sword_101
+  - first:
+      213: -1585323390780864476
+    second: long_sword_102
+  - first:
+      213: 1318035448612986970
+    second: long_sword_103
+  - first:
+      213: -4072866882366792396
+    second: long_sword_104
+  - first:
+      213: -1312935021549440643
+    second: long_sword_105
+  - first:
+      213: -9154858399269019050
+    second: long_sword_106
+  - first:
+      213: -2503749925437072222
+    second: long_sword_107
+  - first:
+      213: 3716475078399579550
+    second: long_sword_108
+  - first:
+      213: 6137694925366015182
+    second: long_sword_109
+  - first:
+      213: -2626391830191099765
+    second: long_sword_110
+  - first:
+      213: 4944253771730738442
+    second: long_sword_111
+  - first:
+      213: 2685158240252914271
+    second: long_sword_112
+  - first:
+      213: -3762278139652604493
+    second: long_sword_113
+  - first:
+      213: -3674018897210046989
+    second: long_sword_114
+  - first:
+      213: -8173104296574618154
+    second: long_sword_115
+  - first:
+      213: 6292081620228884479
+    second: long_sword_116
+  - first:
+      213: 1467965486399337636
+    second: long_sword_117
+  - first:
+      213: 8216067572501628913
+    second: long_sword_118
+  - first:
+      213: 7476516921113057216
+    second: long_sword_119
+  - first:
+      213: -7753727661605175660
+    second: long_sword_120
+  - first:
+      213: -5358793250142246016
+    second: long_sword_121
+  - first:
+      213: -5286545089170393944
+    second: long_sword_122
+  - first:
+      213: -6158275704620121796
+    second: long_sword_123
+  - first:
+      213: 7432760836532157339
+    second: long_sword_124
+  - first:
+      213: -8468490054299407285
+    second: long_sword_125
+  - first:
+      213: -3939081170083597511
+    second: long_sword_126
+  - first:
+      213: 7909744925747233021
+    second: long_sword_127
+  - first:
+      213: 8330529870689655620
+    second: long_sword_128
+  - first:
+      213: -6299745213616454518
+    second: long_sword_129
+  - first:
+      213: 6988903182776411291
+    second: long_sword_130
+  - first:
+      213: -5679214011316618533
+    second: long_sword_131
+  - first:
+      213: 1180755356842511449
+    second: long_sword_132
+  - first:
+      213: -2819409879237478021
+    second: long_sword_133
+  - first:
+      213: 207938728432014620
+    second: long_sword_134
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: long_sword_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 14
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a89390ea20359a499356777f195ea25
+      internalID: 60703126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 14
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.2857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e8da7d8b37a12042a47936080c25bf7
+      internalID: -560221134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 14
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.2857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3b1339218684a741a6140f8d224519e
+      internalID: 591606099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 40
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: -0.5, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59941d297f444e84788e56146aa5a7cb
+      internalID: 36944179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 40
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: -0.5, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3e7157247c583a4bbae79f7b7384630
+      internalID: -671124292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 40
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: -0.5, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6a700d0af69d6f469dd8768e62686af
+      internalID: 1146956054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 40
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: -0.5, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 437b6e52a48721041a98dd98f3f8d8ca
+      internalID: 1405016052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 41
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.5, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e7c919c532b19c43b3004ffcea5385e
+      internalID: 921137934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 39
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: -0.5, y: -0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1086252a38c73a7468d392aaf47304d2
+      internalID: -233423297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 39
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: -0.5, y: -0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cecaa0ca1d40f1941b414abdb52f8d73
+      internalID: -1050870205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 14
+        width: 27
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25925925, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cb72f155a8bdd4438c8001760ead15f
+      internalID: 1639760713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 17
+        width: 30
+        height: 14
+      alignment: 9
+      pivot: {x: -0.36666667, y: -1.0714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7fb985022e6b6540b8d27b76e3d9616
+      internalID: 384608776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 16
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: -0.2413793, y: -1.1333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99ef171965bc77b4abb3e90e6f2f4bae
+      internalID: -1584520929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 15
+        width: 29
+        height: 16
+      alignment: 9
+      pivot: {x: -0.20689656, y: -1.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2bf824368030f2428ac18373fc60058
+      internalID: -1510992972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 36
+        width: 13
+        height: 28
+      alignment: 9
+      pivot: {x: -0.7692308, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77f3682cfb60c1944b12757a9bfa7f58
+      internalID: -1791778967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 34
+        width: 15
+        height: 30
+      alignment: 9
+      pivot: {x: -0.26666668, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d255e7f075851914f86adc1d5314a158
+      internalID: 242449472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7241379, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b29ca038dfc418c4bae3bc878050d79b
+      internalID: 1528564997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 45
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.6296296, y: 0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e195dd91c50e134da371c6945997bb5
+      internalID: -301566892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 15
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.39285713, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8883cf3eac29f884389fe7ba0b40e775
+      internalID: -470069803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 36
+        width: 13
+        height: 28
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85a940b88e8628344820086bf9ab0117
+      internalID: -92893861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 34
+        width: 14
+        height: 30
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64263a2e8f8cd354b81c18b23cc26970
+      internalID: 997929650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 35
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.75, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b62cacff1ac4b4f48877f4d912bed589
+      internalID: 329297991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 35
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1.0344827}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98bb4de1005ef114d9b136dfd30ad0e3
+      internalID: 402200001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 15
+        width: 29
+        height: 16
+      alignment: 9
+      pivot: {x: -0.6551724, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c26d86bd25afa042a8b32772be214c5
+      internalID: 583544521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 43
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5, y: -0.61904764}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d2d9694e93ba6e40baddbaf748ae9fa
+      internalID: 1752750502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 0
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c72eed661f0313a408f42b6fead5467c
+      internalID: -751638293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 18
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.7, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d2f5ac89fcaa3642a05eac4b0ca7f76
+      internalID: 1933812110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 19
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: 0.76666665, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdd9ccff65b22a74a92c1a05c2fdc322
+      internalID: -1033203789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 44
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3181818, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0becbd13829f7c948bea98964fb7fc4f
+      internalID: -1456374348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 46
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5652174, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e9c5cad7de22204384189c3ae260827
+      internalID: 302503866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 18
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: -0.58064514, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d17851db714b25a4a9d0813c42e6e6d6
+      internalID: -643206088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 18
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.7, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dda0b9017418f943969a9123dc1d2a2
+      internalID: -44337995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 43
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.45833334, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0a68f7cf3797bd42b90ac6fcd848c04
+      internalID: -95087558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 18
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: -0.4814815, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 610e37cd04324e348bcc5caba8e5b7f2
+      internalID: 864703468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 17
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: -0.6086956, y: -1.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17ee1b4223264754689f587abcfb59ea
+      internalID: 501751626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 16
+        width: 14
+        height: 15
+      alignment: 9
+      pivot: {x: 1.7857143, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2bc9f84db08e6d48a9b3d7dff90b998
+      internalID: 549741161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 18
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 1.9565217, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a23185a2d68215418213281c0f631dd
+      internalID: -820954872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 17
+        width: 8
+        height: 14
+      alignment: 9
+      pivot: {x: -0.25, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 657ef20f3a8e05a42903a1f055879aad
+      internalID: 1037443738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 18
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.5, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14ecc249f7708724f9fbe61a85c2d705
+      internalID: 1098685769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 18
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: -0.5483871, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72f90958ec780304f9c68ee30790ddbd
+      internalID: -117175770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 34
+        width: 14
+        height: 30
+      alignment: 9
+      pivot: {x: -0.71428573, y: -0.56666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c773c57c383debd4fa1820344065e600
+      internalID: 1158296760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 36
+        width: 16
+        height: 28
+      alignment: 9
+      pivot: {x: -0.0625, y: -1.1428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f276398828ad6f4b95fa1a5c082f9eb
+      internalID: -1908864489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 41
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 0.29166666, y: -1.4782609}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a394fa8f46613e419913bb64edc26c4
+      internalID: -308583851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72bf839ac1c073744bd5144751328cd3
+      internalID: 511869270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 15
+        width: 29
+        height: 16
+      alignment: 9
+      pivot: {x: -0.62068963, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dad9d35b5fadb046be071242dd79736
+      internalID: 991826415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 15
+        width: 27
+        height: 16
+      alignment: 9
+      pivot: {x: -0.4074074, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cd968f3ee0138241b904aae57c91fa0
+      internalID: -89960063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 36
+        width: 16
+        height: 28
+      alignment: 9
+      pivot: {x: -0.5625, y: 0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b69d2ad72bd67c418a5df1dce1aa459
+      internalID: 788159234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 17
+        width: 30
+        height: 14
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1.1428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2161d2e37b2ec9c468a6294444f580f0
+      internalID: 685602423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 36
+        width: 18
+        height: 28
+      alignment: 9
+      pivot: {x: -0.9444444, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3d858f7e128554498082a63ff116b80
+      internalID: 183231595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 42
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.47826087, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 406d6cf2dbec6494ba1cadb4cdba2b78
+      internalID: 1916668058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 40
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: -0.5, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49a164b6359dee64abdce8ef4ae8846d
+      internalID: 1669108921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 34
+        width: 12
+        height: 30
+      alignment: 9
+      pivot: {x: -0.9166667, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 510300f0e68c9974fb99f2007b54270e
+      internalID: -780907541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 33
+        width: 13
+        height: 31
+      alignment: 9
+      pivot: {x: -0.6923077, y: -0.9354839}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f16ed3266975484880273510b25f53b
+      internalID: -95607334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 34
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.61538464, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e37f2c2d2752cd4a9e55eb82dec0b96
+      internalID: 1315546315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 35
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.84615386, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d7b0a6f84f62064d9956ec36d96c8f5
+      internalID: 1025139652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 47
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: -0.27586207, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c4fad512db92f64bb2e030681266f5d
+      internalID: 304682000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 47
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: -0.27586207, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8944051a2dd2a44081dbaa90886c1c9
+      internalID: 116660205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 15
+        width: 29
+        height: 16
+      alignment: 9
+      pivot: {x: -0.27586207, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16b33f4e1d032c243ae73562b337399d
+      internalID: -1673229864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 41
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cec6865d2ba75ea4094785c622c461c9
+      internalID: 1256534284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 42
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f688c97b46398e45b343b2621396e7f
+      internalID: -569469161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 41
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68e450d4fe9b0ac439ca5b9c3885c146
+      internalID: 1860109605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 41
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff386e54ad7072847ad1c876ae7bc142
+      internalID: -44957216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 43
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.45833334, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6faceaaf11c32d4198f4f52a245a7af
+      internalID: 1874194050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 40
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: -0.45, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1daffda64a6b3e54f81b653fed3d4422
+      internalID: 670930108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 47
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: -0.2413793, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6c5e520d7c398249bbd0e6b4013340d
+      internalID: -769165763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 34
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58e8fb069817b1942af22d2d952b50b3
+      internalID: 1887112283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 18
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: -0.61290324, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d834c1c084341246812439319c8d612
+      internalID: 1057603012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 14
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.53571427, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ad7b2239cc984f45adf7a5ccac763e2
+      internalID: -714173221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 14
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 792553f709198f54a863dfa6596e4b3a
+      internalID: 420683748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 46
+        width: 28
+        height: 18
+      alignment: 9
+      pivot: {x: -0.17857143, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5742f36463b70a14480b7124f743bcdc
+      internalID: -186553620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 44
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5175036ce594f054cac01cb7e5d5aef4
+      internalID: 888891197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 42
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.39130434, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfae86f82a0e8ac44b756e3139cf47f5
+      internalID: -196044004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 18
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: -0.44444445, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d51bc9129bc3e464182c70e4238fbca4
+      internalID: 247232191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 14
+        width: 22
+        height: 17
+      alignment: 9
+      pivot: {x: -0.59090906, y: -1.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9de70125315b7214691f40f1c1142824
+      internalID: 519648116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 46
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 1.5625, y: -1.2222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da629f5ec459d0247895cc4f7d85dffd
+      internalID: 1772788569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 18
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 1.8695652, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 448b5070432de75409569142fd638f7a
+      internalID: 889537359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 18
+        width: 8
+        height: 13
+      alignment: 9
+      pivot: {x: -0.25, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7ffbb275cc68274f9da8e9e68a5858c
+      internalID: -279189246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 18
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.46666667, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93e7d5a420ca6c2418673dd0bdb5e7da
+      internalID: 2117769001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 17
+        width: 30
+        height: 14
+      alignment: 9
+      pivot: {x: -0.53333336, y: -1.0714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64bb06995ec91e540a9c84e82a7c5968
+      internalID: 329766945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 35
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.7692308, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e4f6787c4c9b2e40a10cbc85b37139f
+      internalID: -378901849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 34
+        width: 14
+        height: 30
+      alignment: 9
+      pivot: {x: -0.42857143, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2fe21f6e154fc14db0b2921d4981f27
+      internalID: 1875499414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 35
+        width: 16
+        height: 29
+      alignment: 9
+      pivot: {x: -0.125, y: -1.0689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d031b9b428b41ec4ebf1ebdd34639fef
+      internalID: 851216542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 18
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: -0.61290324, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb8d2024e26bf0e4bb84efcf2a70e393
+      internalID: -1351940104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 15
+        width: 30
+        height: 16
+      alignment: 9
+      pivot: {x: -0.56666666, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3b1cf7775e693f4db6b13090ad62450
+      internalID: 943068448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 44
+        width: 25
+        height: 20
+      alignment: 9
+      pivot: {x: -0.4, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2135343aadef3949908f8ed8d02bb7e
+      internalID: 50020873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 42
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebab24872312d11478dbfabc02625ecc
+      internalID: -640177785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: aa10478264b47424ca33cb51ca5ea55b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      long_sword_dual_attack_0: 1887112283
+      long_sword_dual_attack_1: 1057603012
+      long_sword_dual_attack_2: -714173221
+      long_sword_dual_attack_3: 420683748
+      long_sword_dual_attack_4: -186553620
+      long_sword_dual_attack_5: 888891197
+      long_sword_dual_attack_6: -196044004
+      long_sword_dual_die_0: -769165763
+      long_sword_dual_heavy_0: -378901849
+      long_sword_dual_heavy_1: 1875499414
+      long_sword_dual_heavy_2: 851216542
+      long_sword_dual_heavy_3: -1351940104
+      long_sword_dual_heavy_4: 943068448
+      long_sword_dual_heavy_5: 50020873
+      long_sword_dual_idle_0: 304682000
+      long_sword_dual_idle_1: 116660205
+      long_sword_dual_idle_2: -1673229864
+      long_sword_dual_ready_0: 1256534284
+      long_sword_dual_ready_1: -569469161
+      long_sword_dual_ready_2: 1860109605
+      long_sword_dual_shout_0: -640177785
+      long_sword_dual_spin_0: 247232191
+      long_sword_dual_spin_1: 519648116
+      long_sword_dual_spin_2: 1772788569
+      long_sword_dual_spin_3: 889537359
+      long_sword_dual_spin_4: -279189246
+      long_sword_dual_spin_5: 2117769001
+      long_sword_dual_spin_6: 329766945
+      long_sword_dual_walk_0: -44957216
+      long_sword_dual_walk_1: 1874194050
+      long_sword_dual_walk_4: 670930108
+      long_sword_one_handed_attack_0: -1791778967
+      long_sword_one_handed_attack_1: 242449472
+      long_sword_one_handed_attack_2: 1528564997
+      long_sword_one_handed_attack_3: -301566892
+      long_sword_one_handed_attack_4: -470069803
+      long_sword_one_handed_cast_0: -92893861
+      long_sword_one_handed_cast_1: 997929650
+      long_sword_one_handed_cast_2: 329297991
+      long_sword_one_handed_cast_3: 402200001
+      long_sword_one_handed_cast_4: 583544521
+      long_sword_one_handed_cast_5: 1752750502
+      long_sword_one_handed_die_0: 1639760713
+      long_sword_one_handed_die_1: 384608776
+      long_sword_one_handed_die_2: -1584520929
+      long_sword_one_handed_die_3: -1510992972
+      long_sword_one_handed_double_4: 788159234
+      long_sword_one_handed_double_5: 685602423
+      long_sword_one_handed_double_6: 183231595
+      long_sword_one_handed_double_7: 1916668058
+      long_sword_one_handed_heavy_0: 1158296760
+      long_sword_one_handed_heavy_1: -1908864489
+      long_sword_one_handed_heavy_2: -308583851
+      long_sword_one_handed_heavy_3: 511869270
+      long_sword_one_handed_heavy_4: 991826415
+      long_sword_one_handed_heavy_5: -89960063
+      long_sword_one_handed_idle_0: 60703126
+      long_sword_one_handed_idle_1: -560221134
+      long_sword_one_handed_idle_2: 591606099
+      long_sword_one_handed_ready_0: 36944179
+      long_sword_one_handed_ready_1: -671124292
+      long_sword_one_handed_ready_2: 1146956054
+      long_sword_one_handed_shout_0: 1669108921
+      long_sword_one_handed_shout_1: -780907541
+      long_sword_one_handed_shout_2: -95607334
+      long_sword_one_handed_shout_3: 1315546315
+      long_sword_one_handed_shout_4: 1025139652
+      long_sword_one_handed_spin_0: 864703468
+      long_sword_one_handed_spin_1: 501751626
+      long_sword_one_handed_spin_2: 549741161
+      long_sword_one_handed_spin_3: -820954872
+      long_sword_one_handed_spin_4: 1037443738
+      long_sword_one_handed_spin_5: 1098685769
+      long_sword_one_handed_spin_6: -117175770
+      long_sword_one_handed_sweep_0: -751638293
+      long_sword_one_handed_sweep_1: 1933812110
+      long_sword_one_handed_sweep_2: -1033203789
+      long_sword_one_handed_sweep_3: -1456374348
+      long_sword_one_handed_sweep_4: 302503866
+      long_sword_one_handed_sweep_5: -643206088
+      long_sword_one_handed_sweep_6: -44337995
+      long_sword_one_handed_sweep_7: -95087558
+      long_sword_one_handed_walk_0: 1405016052
+      long_sword_one_handed_walk_1: 921137934
+      long_sword_one_handed_walk_4: -233423297
+      long_sword_one_handed_walk_5: -1050870205
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

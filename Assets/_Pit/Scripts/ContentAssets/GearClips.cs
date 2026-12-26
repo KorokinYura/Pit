@@ -1,54 +1,80 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Pit.ContentAssets
 {
     /// <summary>
     /// The clips of a piece of gear drawn over a body. A gear layer plays the body's clip and frame, so each clip has
-    /// exactly as many frames as the body's (its own frame rate is not used). The shooting and casting ones may be empty: whoever
-    /// wears the piece then strikes instead.
+    /// exactly as many frames as the body's (its own frame rate is not used). Whoever wears a piece without the clip of a motion
+    /// strikes instead.
     /// </summary>
     [Serializable]
     public sealed class GearClips
     {
         public SpriteClip Idle = new SpriteClip();
+        [Tooltip("Empty: whoever wears it stands idle between strikes.")]
+        public SpriteClip Ready = new SpriteClip();
         public SpriteClip Walk = new SpriteClip();
-        public SpriteClip Attack = new SpriteClip();
         public SpriteClip Die = new SpriteClip();
-        public SpriteClip Shoot = new SpriteClip();
-        public SpriteClip Cast = new SpriteClip();
+        [Tooltip("One clip for each motion; Strike is needed. Their hit frames are the body's.")]
+        public List<SwingClip> Swings = new List<SwingClip>();
 
         /// <summary>No frames in any clip: the gear has no look of this kind.</summary>
-        public bool IsEmpty => IsBlank(Idle) && IsBlank(Walk) && IsBlank(Attack) && IsBlank(Die) && IsBlank(Shoot) && IsBlank(Cast);
+        public bool IsEmpty => IsBlank(Idle) && IsBlank(Ready) && IsBlank(Walk) && IsBlank(Die) && Swings.TrueForAll(swing => IsBlank(swing.Clip));
 
-        /// <summary>
-        /// Every clip complete and as long as the body's matching clip, so the gear can play the body's frames; the shooting and
-        /// casting ones only where both have them.
-        /// </summary>
+        /// <summary>The clip of a motion; null when the gear has none.</summary>
+        public SpriteClip? SwingOf(SwingMotion motion)
+        {
+            foreach (var swing in Swings)
+            {
+                if (swing.Motion == motion && !IsBlank(swing.Clip))
+                {
+                    return swing.Clip;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Nothing of it is among the <see cref="Misfits"/>.</summary>
         public bool Fits(BodyLook body) => Misfits(body).Count == 0;
 
-        /// <summary>The names of the clips that don't fit the body: missing, incomplete or of another frame count. A shooting or casting clip that is missing fits, and so does any for a body without one, which never plays it.</summary>
+        /// <summary>
+        /// The names of the clips that don't fit the body: missing, incomplete or of another frame count. Only idle, walk, die and
+        /// the strike can't be missing; a clip the body lacks is never played, so it always fits.
+        /// </summary>
         public IReadOnlyList<string> Misfits(BodyLook body)
         {
-            var misfits = new List<string>();
-            AddIfMisfit(misfits, "Idle", Idle, body.Idle);
-            AddIfMisfit(misfits, "Walk", Walk, body.Walk);
-            AddIfMisfit(misfits, "Attack", Attack, body.Attack);
-            AddIfMisfit(misfits, "Die", Die, body.Die);
-            AddIfOptionalMisfit(misfits, "Shoot", Shoot, body.Shoot);
-            AddIfOptionalMisfit(misfits, "Cast", Cast, body.Cast);
+            var misfits = new List<string>(VillagerMisfits(body));
+            AddIfMisfit(misfits, nameof(Die), Die, body.Die);
+            if (!IsBlank(Ready) && !IsBlank(body.Ready))
+            {
+                AddIfMisfit(misfits, nameof(Ready), Ready, body.Ready);
+            }
+
+            foreach (var swing in body.Swings)
+            {
+                var clip = SwingOf(swing.Motion);
+                if (clip != null || swing.Motion == SwingMotion.Strike)
+                {
+                    AddIfMisfit(misfits, swing.Motion.ToString(), clip, swing.Clip);
+                }
+            }
+
             return misfits;
         }
 
-        private bool IsBlank(SpriteClip? clip) => clip == null || clip.Frames.Length == 0;
-
-        private void AddIfOptionalMisfit(List<string> misfits, string name, SpriteClip? clip, SpriteClip? body)
+        /// <summary>The same for a villager, who only stands and walks: its idle and walk.</summary>
+        public IReadOnlyList<string> VillagerMisfits(BodyLook body)
         {
-            if (!IsBlank(clip) && body != null && !IsBlank(body))
-            {
-                AddIfMisfit(misfits, name, clip, body);
-            }
+            var misfits = new List<string>();
+            AddIfMisfit(misfits, nameof(Idle), Idle, body.Idle);
+            AddIfMisfit(misfits, nameof(Walk), Walk, body.Walk);
+            return misfits;
         }
+
+        private bool IsBlank(SpriteClip clip) => clip.Frames.Length == 0;
 
         private void AddIfMisfit(List<string> misfits, string name, SpriteClip? clip, SpriteClip body)
         {

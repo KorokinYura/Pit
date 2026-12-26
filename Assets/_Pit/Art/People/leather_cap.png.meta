@@ -1,0 +1,2004 @@
+fileFormatVersion: 2
+guid: dc1114e80edb1064e8cb215e253ceef3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -508026185712372693
+    second: leather_cap_0
+  - first:
+      213: -3878887029302266628
+    second: leather_cap_1
+  - first:
+      213: -5633044526316874605
+    second: leather_cap_2
+  - first:
+      213: -8433158302763841362
+    second: leather_cap_3
+  - first:
+      213: 2454999078848154069
+    second: leather_cap_4
+  - first:
+      213: -8646663562156264668
+    second: leather_cap_5
+  - first:
+      213: -835614299674474018
+    second: leather_cap_6
+  - first:
+      213: 598215010111294956
+    second: leather_cap_7
+  - first:
+      213: 6437010694343464758
+    second: leather_cap_8
+  - first:
+      213: 3035298764223389222
+    second: leather_cap_9
+  - first:
+      213: -8565964605669840874
+    second: leather_cap_10
+  - first:
+      213: -1462935356385654632
+    second: leather_cap_11
+  - first:
+      213: -5890314066497730125
+    second: leather_cap_12
+  - first:
+      213: -3474639533867657307
+    second: leather_cap_13
+  - first:
+      213: -2336079280105341834
+    second: leather_cap_14
+  - first:
+      213: -3709621004220388269
+    second: leather_cap_15
+  - first:
+      213: -2481031501747268859
+    second: leather_cap_16
+  - first:
+      213: -4836705668067847231
+    second: leather_cap_17
+  - first:
+      213: 3152186305467287367
+    second: leather_cap_18
+  - first:
+      213: 3528970962628626628
+    second: leather_cap_19
+  - first:
+      213: -7031535945593080649
+    second: leather_cap_20
+  - first:
+      213: 6812806117291234275
+    second: leather_cap_21
+  - first:
+      213: 6161203485720598005
+    second: leather_cap_22
+  - first:
+      213: -8458575911581201780
+    second: leather_cap_23
+  - first:
+      213: -4451208896253746523
+    second: leather_cap_24
+  - first:
+      213: 2615370095174741611
+    second: leather_cap_25
+  - first:
+      213: -5656283329092955299
+    second: leather_cap_26
+  - first:
+      213: 554608844887779372
+    second: leather_cap_27
+  - first:
+      213: 8528854290672483695
+    second: leather_cap_28
+  - first:
+      213: 180683024625899802
+    second: leather_cap_29
+  - first:
+      213: -6191252318683569074
+    second: leather_cap_30
+  - first:
+      213: -3263118474690696560
+    second: leather_cap_31
+  - first:
+      213: 3457011258485381943
+    second: leather_cap_32
+  - first:
+      213: -343887757483984918
+    second: leather_cap_33
+  - first:
+      213: 7082714267717717986
+    second: leather_cap_34
+  - first:
+      213: -1832802954105580965
+    second: leather_cap_35
+  - first:
+      213: 8180867995876741536
+    second: leather_cap_36
+  - first:
+      213: 4094307997531888456
+    second: leather_cap_37
+  - first:
+      213: 5179546880538300873
+    second: leather_cap_38
+  - first:
+      213: 6985902124897552246
+    second: leather_cap_39
+  - first:
+      213: -2885123699961166118
+    second: leather_cap_40
+  - first:
+      213: -4400238607615105407
+    second: leather_cap_41
+  - first:
+      213: -6107669855265396060
+    second: leather_cap_42
+  - first:
+      213: 1773586394243746411
+    second: leather_cap_43
+  - first:
+      213: 1309519951996386246
+    second: leather_cap_44
+  - first:
+      213: -4979078349452640684
+    second: leather_cap_45
+  - first:
+      213: 4437317070457977409
+    second: leather_cap_46
+  - first:
+      213: 2325547855659256340
+    second: leather_cap_47
+  - first:
+      213: -5411294566599755872
+    second: leather_cap_48
+  - first:
+      213: -4871461412491397750
+    second: leather_cap_49
+  - first:
+      213: -8120368171989870154
+    second: leather_cap_50
+  - first:
+      213: 1335391524248713300
+    second: leather_cap_51
+  - first:
+      213: 3467264711852198638
+    second: leather_cap_52
+  - first:
+      213: -7152141023966252280
+    second: leather_cap_53
+  - first:
+      213: 4113736500786363
+    second: leather_cap_54
+  - first:
+      213: -5148592550892429801
+    second: leather_cap_55
+  - first:
+      213: -6650240188160230736
+    second: leather_cap_56
+  - first:
+      213: 609768665182651854
+    second: leather_cap_57
+  - first:
+      213: -8182523331934422794
+    second: leather_cap_58
+  - first:
+      213: -1760861647007030865
+    second: leather_cap_59
+  - first:
+      213: 6970250607663402552
+    second: leather_cap_60
+  - first:
+      213: -6518277318294245360
+    second: leather_cap_61
+  - first:
+      213: -3321481119992795032
+    second: leather_cap_62
+  - first:
+      213: -8062526697610958359
+    second: leather_cap_63
+  - first:
+      213: 5548307799595745314
+    second: leather_cap_64
+  - first:
+      213: -7517110379455272584
+    second: leather_cap_65
+  - first:
+      213: 3904902879878012801
+    second: leather_cap_66
+  - first:
+      213: -8484310351624920241
+    second: leather_cap_67
+  - first:
+      213: 597050112423879696
+    second: leather_cap_68
+  - first:
+      213: -7157037191579799804
+    second: leather_cap_69
+  - first:
+      213: 908560961676872306
+    second: leather_cap_70
+  - first:
+      213: 6662459998912098049
+    second: leather_cap_71
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: leather_cap_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f76795caac3e9da4f8d819f70170ed1d
+      internalID: 1473304050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77527cbfa0d761d45bc0f1146170acfe
+      internalID: -571037106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 059cef98ad773694ebc151541f2dacf8
+      internalID: 63371069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15ce8705e0baed0428b2dfb20c6ff01b
+      internalID: -823732815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 26
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8076923, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4be4a883e050324a9e9d5d284fa7087
+      internalID: -1714148025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 26
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 1.173913, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b4f4190e6b402a489d1dd25c64f42c9
+      internalID: -1286285694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 26
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 1.2173913, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 491b8a3aa651358409c5996c42e89e3e
+      internalID: 351887850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c11473df1e1c1234c8adbffc9e4bab72
+      internalID: 1895689864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7cef1cb13c921d4a84158329e2eec9d
+      internalID: -1994917500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80d8001bd60a6e448b2150e2ccb4646f
+      internalID: -902957463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c31e3622b6a8a254ea411ea7b174ca84
+      internalID: -387110774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b2630a214782a249aadf93658741ac0
+      internalID: -1201103702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5f91f006c0954c43a7748f6c6cdb79f
+      internalID: -1822956954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffc9e89df9e51c041bbe119485b8b662
+      internalID: 868894513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e79cb99559a98244bde0a506fbbe903
+      internalID: -611549769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d9bdef63ab50af4fa3d37133d22ddac
+      internalID: -1822788058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4da1a418891bff4796a60f7e8c65e83
+      internalID: -897645550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09a0b054d5e4a2d44aa60ed8acda86fb
+      internalID: 1230110307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2c2a85ea518a3d49a863691ef035b9b
+      internalID: -42310010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64d0a4c5f94683c4ba37980edc8c531c
+      internalID: -1859380813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 2
+        width: 26
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1d79643e7b818a46b0db8a7859d4541
+      internalID: -1079376943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 0
+        width: 25
+        height: 24
+      alignment: 9
+      pivot: {x: 0.44, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab1dcd23dc4a06147bf2e2c766610f4a
+      internalID: 1710764242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 0
+        width: 25
+        height: 24
+      alignment: 9
+      pivot: {x: 0.48, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe0a1b708b8063648830e855e90f8c9f
+      internalID: 661253749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 0
+        width: 25
+        height: 24
+      alignment: 9
+      pivot: {x: 0.56, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 265ae9564ea33734ea02f162111ddfd5
+      internalID: -674162919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 27
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 681262caa7bd6fe439060a2248af152d
+      internalID: 263298895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 1
+        width: 25
+        height: 23
+      alignment: 9
+      pivot: {x: 0.48, y: -1.0869565}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9ba5c8f15f695d4d9d0959c3e9eb6bc
+      internalID: -1786281140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c60d439d88c3f8a40adafc063c09072f
+      internalID: -2110090441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7649dbab69aa4dc469188f399ee034e5
+      internalID: -1571283782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7a8be23dd5b2e84db44a11f43db3252
+      internalID: -1823628366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b502bd7e2718be64887ded40dce7e319
+      internalID: -1805275968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.9583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60397f634fae55d49bdd2dfc8c9760be
+      internalID: 1928426503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a06a9a8287ac1c443ac974ccf5201d5a
+      internalID: 2056898050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0af695d7832131c439b9a5e39730da80
+      internalID: -551873194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e601c6064523c0478169a18a5e65160
+      internalID: 1888632793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e0530ac1b279c6439c84c1263efda59
+      internalID: -1410826872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 833
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6aa9a8c4aaaf8414290055afdad06667
+      internalID: 1015455619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0eb6aed5cf23a5c45868e45e9ec9506f
+      internalID: -261097156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02ff6b59f661f164b98c0c4afe9db523
+      internalID: -474428585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c762b2c78b7dd4641848a898992439fc
+      internalID: 1206419640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 421dedfff11d69b47a5c22493681fde9
+      internalID: 3366699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 893
+        y: 0
+        width: 25
+        height: 24
+      alignment: 9
+      pivot: {x: 0.48, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 253ee076e108d5c42a5e13782de528d9
+      internalID: 1628542620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 28
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2105cd9f14e4c4e4ea9db88951a4d0f7
+      internalID: 1479038232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5520cfac69e28745a9c44738233612d
+      internalID: -1712210481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ae7f10ddd0fdce4f9278eb68dc6052e
+      internalID: -1731580357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2375e5b1b74d89f49b90795a9848f361
+      internalID: 1570413245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.26923078, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 229bcbd0bda1ac340a8470efe13e53d3
+      internalID: -49132041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb98e12b5e32b0f439c9d32b8128def7
+      internalID: -1161428367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bc73b73051aebd4ebbfc7a6e553b2f4
+      internalID: -1986866858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca728d5c9907b044ea2581cf4ec17f2e
+      internalID: 81413607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d731ee8770e6854eaf062fd858ed428
+      internalID: -1318528857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f90e9afc5cc58ee4a8eb226f49f35c41
+      internalID: -261221808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa6c236d6b8a65f48a8b6037ff8f196a
+      internalID: -197815846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d828fd3dcd62616438659cbfb556667d
+      internalID: 1511426321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 0
+        width: 25
+        height: 24
+      alignment: 9
+      pivot: {x: 0.48, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 237d8764cefdab84c976d1434feeea8f
+      internalID: 425317630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e07dbd026938684abb16ec666817f14
+      internalID: 1198170364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d96a5a66ac74304a8bcccab48d71e3d
+      internalID: -851264509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13949e337ce91e94e81d974501bd9ec5
+      internalID: 2135928156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7e3523ad127f84499e7c9780b705471
+      internalID: -1046881406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f47c5a5118d6cdf4ea4556b562ee6f3f
+      internalID: -248089598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ade97b493b702f4cbd9b01b461d6dc6
+      internalID: -724873028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5eb26a7098b25246a647c48143849da
+      internalID: -1628064295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 330ee252067bda84cac8acc46430ca7b
+      internalID: 1718848317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.26923078, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac82ead1043fea54fb868564dab24ca6
+      internalID: -1725396148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137b3b3fd2569da44b02c1d7de460d95
+      internalID: -1849395143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c1c0e17a4e59b2479c9f812c416dd06
+      internalID: -1961222051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d917d508485e9704fadff3f577e4e30f
+      internalID: -1850532087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe03ce6a3c2f0254ab84e78a987ebca6
+      internalID: -1993531365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.9583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2be2391e181000e4d94db72fc399d700
+      internalID: 262905046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 475164619168d9a4b88bfc5118a9bff2
+      internalID: -1222259413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.9583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f487f10e99270ca4082329cf269d4b66
+      internalID: -1534366008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddc0298eb8de6ab4b859dbdfaddc9925
+      internalID: -1713619113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 0
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffbd3e4ae7af93b4d915857d8097b649
+      internalID: -216567508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5a5471859e7faf84bb319dd3f749ea8d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      leather_cap_bow_attack_2: -1993531365
+      leather_cap_bow_power_shot_1: 262905046
+      leather_cap_bow_power_shot_2: -1222259413
+      leather_cap_bow_power_shot_3: -1534366008
+      leather_cap_bow_power_shot_4: -1713619113
+      leather_cap_bow_power_shot_5: -216567508
+      leather_cap_dual_attack_3: -474428585
+      leather_cap_dual_attack_4: 1206419640
+      leather_cap_dual_attack_5: 3366699
+      leather_cap_dual_heavy_0: 1479038232
+      leather_cap_dual_heavy_1: -1712210481
+      leather_cap_dual_heavy_2: -1731580357
+      leather_cap_dual_heavy_3: 1570413245
+      leather_cap_dual_heavy_4: -49132041
+      leather_cap_dual_spin_2: 1628542620
+      leather_cap_one_handed_attack_0: 1895689864
+      leather_cap_one_handed_attack_1: -1994917500
+      leather_cap_one_handed_attack_2: -902957463
+      leather_cap_one_handed_attack_4: -387110774
+      leather_cap_one_handed_cast_2: -1201103702
+      leather_cap_one_handed_cast_3: -1822956954
+      leather_cap_one_handed_die_0: -823732815
+      leather_cap_one_handed_die_1: -1714148025
+      leather_cap_one_handed_die_2: -1286285694
+      leather_cap_one_handed_die_3: 351887850
+      leather_cap_one_handed_double_4: -551873194
+      leather_cap_one_handed_double_6: 1888632793
+      leather_cap_one_handed_double_7: -1410826872
+      leather_cap_one_handed_heavy_0: -2110090441
+      leather_cap_one_handed_heavy_1: -1571283782
+      leather_cap_one_handed_heavy_2: -1823628366
+      leather_cap_one_handed_heavy_3: -1805275968
+      leather_cap_one_handed_heavy_4: 1928426503
+      leather_cap_one_handed_heavy_5: 2056898050
+      leather_cap_one_handed_idle_0: 1473304050
+      leather_cap_one_handed_idle_2: -571037106
+      leather_cap_one_handed_ready_2: 63371069
+      leather_cap_one_handed_shout_1: 1015455619
+      leather_cap_one_handed_shout_3: -261097156
+      leather_cap_one_handed_spin_0: -1079376943
+      leather_cap_one_handed_spin_1: 1710764242
+      leather_cap_one_handed_spin_2: 661253749
+      leather_cap_one_handed_spin_3: -674162919
+      leather_cap_one_handed_spin_4: 263298895
+      leather_cap_one_handed_spin_5: -1786281140
+      leather_cap_one_handed_sweep_0: 868894513
+      leather_cap_one_handed_sweep_1: -611549769
+      leather_cap_one_handed_sweep_2: -1822788058
+      leather_cap_one_handed_sweep_3: -897645550
+      leather_cap_one_handed_sweep_4: 1230110307
+      leather_cap_one_handed_sweep_5: -42310010
+      leather_cap_one_handed_sweep_7: -1859380813
+      leather_cap_two_handed_attack_1: -1161428367
+      leather_cap_two_handed_attack_3: -1986866858
+      leather_cap_two_handed_cast_1: 81413607
+      leather_cap_two_handed_cast_2: -1318528857
+      leather_cap_two_handed_cast_3: -261221808
+      leather_cap_two_handed_double_1: 2135928156
+      leather_cap_two_handed_double_10: -1725396148
+      leather_cap_two_handed_double_12: -1849395143
+      leather_cap_two_handed_double_3: -1046881406
+      leather_cap_two_handed_double_4: -248089598
+      leather_cap_two_handed_double_5: -724873028
+      leather_cap_two_handed_double_7: -1628064295
+      leather_cap_two_handed_double_9: 1718848317
+      leather_cap_two_handed_heavy_1: 1198170364
+      leather_cap_two_handed_heavy_2: -851264509
+      leather_cap_two_handed_shout_2: -1961222051
+      leather_cap_two_handed_shout_3: -1850532087
+      leather_cap_two_handed_spin_2: 425317630
+      leather_cap_two_handed_sweep_2: -197815846
+      leather_cap_two_handed_sweep_5: 1511426321
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

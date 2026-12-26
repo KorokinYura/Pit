@@ -92,13 +92,13 @@ namespace Pit.Tests.Presentation
             var view = CreateView(0);
             _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: faces the target");
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing));
 
             // Pushed down and to the right, well past the walk threshold.
             Move(view, new Vector2(0.4f, -0.2f));
 
             Assert.That(view.Facing, Is.EqualTo(Facing.Left));
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing));
         }
 
         [Test]
@@ -109,7 +109,7 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: faces the target");
             _now += 0.45f;
             _animator.Animate(view, _now);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "precondition: the clip's tail after the impact still plays");
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing), "precondition: the clip's tail after the impact still plays");
 
             // Down and to the right, past the walk threshold.
             Move(view, new Vector2(0.4f, -0.2f));
@@ -128,7 +128,7 @@ namespace Pit.Tests.Presentation
 
             Move(view, new Vector2(1f, -0.5f).normalized * between);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "a nudge below the start threshold is no walk");
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing), "a nudge below the start threshold is no walk");
             Assert.That(view.Facing, Is.EqualTo(Facing.Left));
         }
 
@@ -198,11 +198,11 @@ namespace Pit.Tests.Presentation
 
             _animator.Freeze(view, true, _now);
             Assert.That(FrameAt(view, 0f), Is.EqualTo(HitFrame));
-            Assert.That((FrameAt(view, 3f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Attack)));
+            Assert.That((FrameAt(view, 3f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Swing)));
 
             _now += 3f;
             _animator.Freeze(view, false, _now);
-            Assert.That((FrameAt(view, 0f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Attack)));
+            Assert.That((FrameAt(view, 0f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Swing)));
             FrameAt(view, 2f);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle), "played out");
         }
@@ -341,35 +341,36 @@ namespace Pit.Tests.Presentation
             Assert.That(second.ClipStart, Is.EqualTo(first.ClipStart));
         }
 
+        /// <summary>A shot is the strike of a body that holds a bow.</summary>
         [Test]
-        public void BowShot_PlaysShoot_HitFrameAtImpact()
+        public void BowShot_PlaysTheStrike_HitFrameAtImpact()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
 
             Swing(view, "bow_shot", 0.6f);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Shoot));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
             Assert.That(FrameAt(view, 0f), Is.EqualTo(0), "from its start");
-            Assert.That(FrameAt(view, 0.59f), Is.EqualTo(look.ShootHitFrame - 1), "the string drawn");
-            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(look.ShootHitFrame));
-            Assert.That(view.Body.sprite, Is.SameAs(look.Shoot.Frames[look.ShootHitFrame]));
+            Assert.That(FrameAt(view, 0.59f), Is.EqualTo(HitFrame - 1), "the string drawn");
+            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(HitFrame));
+            Assert.That(view.Body.sprite, Is.SameAs(Strike(look).Clip.Frames[HitFrame]));
 
-            FrameAt(view, 0.61f + look.Shoot.Frames.Length / look.Shoot.FramesPerSecond);
+            FrameAt(view, 0.61f + Strike(look).Clip.Frames.Length / Strike(look).Clip.FramesPerSecond);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle), "played once");
         }
 
         [Test]
         public void Fireball_PlaysCast()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
 
             Swing(view, "fireball", 0.6f);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Cast));
-            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(look.CastHitFrame));
-            Assert.That(view.Body.sprite, Is.SameAs(look.Cast.Frames[look.CastHitFrame]));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)));
+            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(CastHitFrame));
+            Assert.That(view.Body.sprite, Is.SameAs(Cast(look).Clip.Frames[CastHitFrame]));
         }
 
         /// <summary>However long the cast, the last frame before the hit holds until the spell flies.</summary>
@@ -377,88 +378,87 @@ namespace Pit.Tests.Presentation
         public void LongCast_HoldsRaisedStaff()
         {
             const float castSeconds = 2f;
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
 
             Swing(view, "fireball", castSeconds);
 
-            float raisedAt = castSeconds * (look.CastHitFrame - 1) / look.CastHitFrame;
+            float raisedAt = castSeconds * (CastHitFrame - 1) / CastHitFrame;
             for (float seconds = raisedAt + 0.01f; seconds < castSeconds; seconds += 0.05f)
             {
-                Assert.That(FrameAt(view, seconds), Is.EqualTo(look.CastHitFrame - 1), $"{seconds} s");
+                Assert.That(FrameAt(view, seconds), Is.EqualTo(CastHitFrame - 1), $"{seconds} s");
             }
 
-            Assert.That(FrameAt(view, castSeconds + 0.01f), Is.EqualTo(look.CastHitFrame));
+            Assert.That(FrameAt(view, castSeconds + 0.01f), Is.EqualTo(CastHitFrame));
         }
 
-        /// <summary>The next hit of the same use holds the blow's frame first, a shot's as a strike's.</summary>
+        /// <summary>The next hit of the same use holds the blow's frame first, a cast's as a strike's.</summary>
         [Test]
-        public void SecondShotOfOneUse_HoldsTheHitFrame_ThenDrawsAgain()
+        public void SecondCastOfOneUse_HoldsTheHitFrame_ThenRaisesAgain()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
-            Swing(view, "bow_shot", 0.4f);
+            Swing(view, "fireball", 0.4f);
             _now += 0.4f;
 
-            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, now: _now, MotionOf("bow_shot"));
+            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, now: _now, MotionOf("fireball"));
 
-            Assert.That(FrameAt(view, _rig.Config.HitHoldSeconds * 0.5f), Is.EqualTo(look.ShootHitFrame), "the shot before");
-            Assert.That(FrameAt(view, _rig.Config.HitHoldSeconds + 0.01f), Is.EqualTo(0), "the string drawn again");
-            Assert.That(FrameAt(view, 0.41f), Is.EqualTo(look.ShootHitFrame));
+            Assert.That(FrameAt(view, _rig.Config.HitHoldSeconds * 0.5f), Is.EqualTo(CastHitFrame), "the cast before");
+            Assert.That(FrameAt(view, _rig.Config.HitHoldSeconds + 0.01f), Is.EqualTo(0), "raised again");
+            Assert.That(FrameAt(view, 0.41f), Is.EqualTo(CastHitFrame));
         }
 
         /// <summary>One worn piece without the clip: the whole figure strikes, no layer of another clip.</summary>
         [Test]
-        public void LayerWithoutClip_WholeFigureStrikes([Values("bow_shot", "fireball")] string skill)
+        public void LayerWithoutClip_WholeFigureStrikes()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
-            var armor = CreateGear(look);
-            var helmet = CreateGear(look);
-            helmet.Shoot = new SpriteClip();
-            helmet.Cast = new SpriteClip();
+            var armor = _rig.CreateGearFor(look);
+            var helmet = _rig.CreateGearFor(look);
+            helmet.Swings.RemoveAt(1);
             Wear(view, (UnitLayer.Armor, armor), (UnitLayer.Helmet, helmet));
 
-            Swing(view, skill, 0.6f);
+            Swing(view, "fireball", 0.6f);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
-            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(look.AttackHitFrame), "the hit at the impact all the same");
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
+            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(HitFrame), "the hit at the impact all the same");
             AssertStrikes(view, look, armor, helmet);
         }
 
         [Test]
-        public void EveryLayerWithClip_AllShoot()
+        public void EveryLayerWithClip_AllCast()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
-            var armor = CreateGear(look);
+            var armor = _rig.CreateGearFor(look);
             Wear(view, (UnitLayer.Armor, armor));
 
-            Swing(view, "bow_shot", 0.6f);
+            Swing(view, "fireball", 0.6f);
             int frame = FrameAt(view, 0.61f);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Shoot));
-            Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.Shoot.Frames[frame]));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)));
+            Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.SwingOf(SwingMotion.Cast)!.Frames[frame]));
         }
 
         [Test]
-        public void EnemyWithoutShoot_Strikes()
+        public void EnemyWithoutCast_Strikes()
         {
             var look = _rig.Looks.ForEnemy(new ContentId("bandit_archer"));
-            Assert.That(look.Shoot.Frames, Is.Empty, "precondition: its shot is its strike");
+            Assert.That(look.SwingOf(SwingMotion.Cast), Is.Null, "precondition");
             var view = CreateView(look);
 
-            Swing(view, "bow_shot", 0.6f);
+            Swing(view, "fireball", 0.6f);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
-            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(look.AttackHitFrame));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
+            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(Strike(look).HitFrames[0]));
         }
 
         [Test]
-        public void CancelledShot_Stands()
+        public void CancelledCast_Stands()
         {
-            var view = CreateView(_rig.CreateShootingLook());
-            Swing(view, "bow_shot", 0.6f);
+            var view = CreateView(_rig.CreateCastingLook());
+            Swing(view, "fireball", 0.6f);
             FrameAt(view, 0.3f);
 
             _animator.Cancel(view, _now + 0.3f);
@@ -471,7 +471,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void StunInCast_StandsFrozen([Values] bool isAfterImpact)
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
             Swing(view, "fireball", 0.6f);
             float stunnedAt = isAfterImpact ? 0.61f : 0.3f;
@@ -486,7 +486,7 @@ namespace Pit.Tests.Presentation
                 _animator.Break(view, _now + stunnedAt);
             }
 
-            var clip = isAfterImpact ? UnitClip.Cast : UnitClip.Idle;
+            var clip = isAfterImpact ? UnitClip.Swing : UnitClip.Idle;
             int frame = FrameAt(view, stunnedAt);
             Assert.That(view.Clip, Is.EqualTo(clip));
             Assert.That(FrameAt(view, stunnedAt + 3.3f), Is.EqualTo(frame), "still");
@@ -494,70 +494,70 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// A piece without the clip put on in the middle of a shot: the figure goes on as a strike from the same moment, so the hit
+        /// A piece without the clip put on in the middle of a cast: the figure goes on as a strike from the same moment, so the hit
         /// frame still shows at the impact.
         /// </summary>
         [Test]
-        public void GearChangedInShot_NoLayerOfAnotherClip()
+        public void GearChangedInCast_NoLayerOfAnotherClip()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
-            var armor = CreateGear(look);
+            var armor = _rig.CreateGearFor(look);
             Wear(view, (UnitLayer.Armor, armor));
-            Swing(view, "bow_shot", 0.6f);
+            Swing(view, "fireball", 0.6f);
             float start = view.ClipStart;
             FrameAt(view, 0.3f);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Shoot), "precondition: it shoots");
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)), "precondition: it casts");
 
-            var helmet = CreateGear(look);
-            helmet.Shoot = new SpriteClip();
+            var helmet = _rig.CreateGearFor(look);
+            helmet.Swings.RemoveAt(1);
             Wear(view, (UnitLayer.Armor, armor), (UnitLayer.Helmet, helmet));
             FrameAt(view, 0.3f);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
             Assert.That(view.ClipStart, Is.EqualTo(start), "the same moment of the swing");
             AssertStrikes(view, look, armor, helmet);
-            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(look.AttackHitFrame));
+            Assert.That(FrameAt(view, 0.61f), Is.EqualTo(HitFrame));
             AssertStrikes(view, look, armor, helmet);
         }
 
         [Test]
-        public void GearWithClipPutOnInShot_ShootsOn()
+        public void GearWithClipPutOnInCast_CastsOn()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
-            Swing(view, "bow_shot", 0.6f);
+            Swing(view, "fireball", 0.6f);
             FrameAt(view, 0.3f);
 
-            var armor = CreateGear(look);
+            var armor = _rig.CreateGearFor(look);
             Wear(view, (UnitLayer.Armor, armor));
             int frame = FrameAt(view, 0.3f);
 
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Shoot));
-            Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.Shoot.Frames[frame]));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)));
+            Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.SwingOf(SwingMotion.Cast)!.Frames[frame]));
         }
 
         [Test]
-        public void WalkAfterImpact_EndsShoot()
+        public void WalkAfterImpact_EndsCast()
         {
-            var view = CreateView(_rig.CreateShootingLook());
-            Swing(view, "bow_shot", 0.4f);
+            var view = CreateView(_rig.CreateCastingLook());
+            Swing(view, "fireball", 0.4f);
             var step = new Vector2(0.4f, -0.2f);
 
             Move(view, step);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Shoot), "shoved before the impact");
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)), "shoved before the impact");
 
             _now += 0.35f;
             Move(view, step);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk));
         }
 
-        /// <summary>A view taken from the pool in the middle of a shot, for a unit that has no such clip.</summary>
+        /// <summary>A view taken from the pool in the middle of a cast, for a unit that has no such clip.</summary>
         [Test]
         public void PooledView_NoMotionLeft()
         {
-            var view = CreateView(_rig.CreateShootingLook());
-            Swing(view, "bow_shot", 0.6f);
+            var view = CreateView(_rig.CreateCastingLook());
+            Swing(view, "fireball", 0.6f);
             FrameAt(view, 0.3f);
 
             var look = _rig.Config.FallbackLook;
@@ -567,24 +567,108 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
             Assert.That(look.Idle.Frames, Has.Member(view.Body.sprite));
 
-            Swing(view, "bow_shot", 0.6f);
+            Swing(view, "fireball", 0.6f);
             FrameAt(view, 0.3f);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
-            Assert.That(look.Attack.Frames, Has.Member(view.Body.sprite));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
+            Assert.That(Strike(look).Clip.Frames, Has.Member(view.Body.sprite));
         }
 
         [Test]
-        public void Shot_AllocatesNothing()
+        public void Cast_AllocatesNothing()
         {
-            var look = _rig.CreateShootingLook();
+            var look = _rig.CreateCastingLook();
             var view = CreateView(look);
             var gear = new WornGear[view.Renderers.Length];
-            gear[(int)UnitLayer.Armor] = new WornGear(CreateGear(look), Color.white);
+            gear[(int)UnitLayer.Armor] = new WornGear(_rig.CreateGearFor(look), Color.white);
             _rig.Layers.Apply(view, gear);
-            Swing(view, "bow_shot", 0.6f);
+            Swing(view, "fireball", 0.6f);
 
             Assert.That(() => { _animator.Animate(view, _now + 0.1f); }, Is.Not.AllocatingGCMemory());
             Assert.That(() => { _animator.Animate(view, _now + 0.5f); }, Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>
+        /// A clip of two blows shows one: up to the first's frame at the impact, then its last frame. The second deals no damage, so
+        /// it is never seen.
+        /// </summary>
+        [Test]
+        public void TwoHitFrames_ToTheFirst_ThenTheLastFrame()
+        {
+            var look = CreateDualLook();
+            var view = CreateView(look);
+            Swing(view, "slash", 0.4f);
+            float frame = 1f / Strike(look).Clip.FramesPerSecond;
+
+            var seen = new List<int>();
+            for (float seconds = 0.001f; ; seconds += 0.01f)
+            {
+                int shown = FrameAt(view, seconds);
+                if (view.Clip != UnitClip.Swing)
+                {
+                    Assert.That(seconds, Is.EqualTo(0.4f + 2f * frame).Within(0.02f), "both frames at the clip's rate");
+                    break;
+                }
+
+                if (seen.Count == 0 || seen[^1] != shown)
+                {
+                    seen.Add(shown);
+                }
+
+                Assert.That(shown, seconds < 0.4f ? Is.LessThan(2) : Is.GreaterThanOrEqualTo(2), $"{seconds} s");
+            }
+
+            Assert.That(seen, Is.EqualTo(new[] { 0, 1, 2, 6 }));
+        }
+
+        /// <summary>Its next hit of the same use holds and lands on the first blow's frame too.</summary>
+        [Test]
+        public void TwoHitFrames_NextHit_ToTheFirstAgain()
+        {
+            var view = CreateView(CreateDualLook());
+            Swing(view, "slash", 0.4f);
+            _now += 0.4f;
+
+            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+
+            Assert.That((FrameAt(view, 0f), FrameAt(view, 0.15f), FrameAt(view, 0.41f), FrameAt(view, 0.41f + 1f / 8f)), Is.EqualTo((2, 0, 2, 6)));
+        }
+
+        /// <summary>
+        /// The weapon changed in the middle of a swing for one of another set, whose clips have other lengths: the body and the gear
+        /// show the new set's clip of the same motion from the same moment, its strike when it has no such motion.
+        /// </summary>
+        [TestCase("slash", true, SwingMotion.Strike)]
+        [TestCase("fireball", true, SwingMotion.Cast)]
+        [TestCase("fireball", false, SwingMotion.Strike)]
+        public void SetChangedInSwing_NewSetFromTheSameMoment(string skill, bool hasCast, SwingMotion motion)
+        {
+            var before = _rig.CreateCastingLook();
+            var view = CreateView(before);
+            Wear(view, (UnitLayer.Armor, _rig.CreateGearFor(before)), (UnitLayer.MainHand, _rig.CreateGearFor(before)));
+            Swing(view, skill, 0.6f);
+            float start = view.ClipStart;
+            FrameAt(view, 0.3f);
+
+            var after = CreateDualLook();
+            if (hasCast)
+            {
+                after.Swings.Add(_rig.CreateSwing(SwingMotion.Cast, 9, 5));
+            }
+
+            var (armor, weapon) = (_rig.CreateGearFor(after), _rig.CreateGearFor(after));
+            _factory.Apply(view, after, after.Tint);
+            Wear(view, (UnitLayer.Armor, armor), (UnitLayer.MainHand, weapon));
+
+            var swing = after.SwingOf(motion)!;
+            foreach (float seconds in new[] { 0.31f, 0.59f, 0.61f })
+            {
+                int frame = FrameAt(view, seconds);
+                Assert.That((view.Clip, view.Motion, view.ClipStart), Is.EqualTo((UnitClip.Swing, motion, start)), $"{seconds} s");
+                Assert.That(frame, seconds < 0.6f ? Is.LessThan(swing.HitFrames[0]) : Is.EqualTo(swing.HitFrames[0]), $"{seconds} s");
+                Assert.That(view.Body.sprite, Is.SameAs(swing.Clip.Frames[frame]), "the body");
+                Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.SwingOf(motion)!.Frames[frame]), "the armor");
+                Assert.That(view.Renderers[(int)UnitLayer.MainHand].sprite, Is.SameAs(weapon.SwingOf(motion)!.Frames[frame]), "the weapon");
+            }
         }
 
         /// <summary>A view styled for the fallback look and begun for an entity index at the current time.</summary>
@@ -604,6 +688,18 @@ namespace Pit.Tests.Presentation
             return view;
         }
 
+        /// <summary>A body whose strike is two blows, one with each hand.</summary>
+        private BodyLook CreateDualLook()
+        {
+            return new BodyLook
+            {
+                Idle = _rig.CreateClip(3),
+                Walk = _rig.CreateClip(5),
+                Die = _rig.CreateClip(4),
+                Swings = { _rig.CreateSwing(SwingMotion.Strike, 7, 2, 4) },
+            };
+        }
+
         /// <summary>A swing of a shipped skill that starts now, in the motion its asset names.</summary>
         private void Swing(UnitView view, string skill, float secondsToImpact)
         {
@@ -611,20 +707,6 @@ namespace Pit.Tests.Presentation
         }
 
         private SwingMotion MotionOf(string skill) => _rig.Assets.Motion(new ContentId(skill));
-
-        /// <summary>A piece of gear with every clip of the look.</summary>
-        private GearClips CreateGear(BodyLook look)
-        {
-            return new GearClips
-            {
-                Idle = _rig.CreateClip(look.Idle.Frames.Length),
-                Walk = _rig.CreateClip(look.Walk.Frames.Length),
-                Attack = _rig.CreateClip(look.Attack.Frames.Length),
-                Die = _rig.CreateClip(look.Die.Frames.Length),
-                Shoot = _rig.CreateClip(look.Shoot.Frames.Length),
-                Cast = _rig.CreateClip(look.Cast.Frames.Length),
-            };
-        }
 
         /// <summary>Shows these pieces on a view and nothing else.</summary>
         private void Wear(UnitView view, params (UnitLayer Layer, GearClips Clips)[] pieces)
@@ -641,12 +723,18 @@ namespace Pit.Tests.Presentation
         /// <summary>The body, the armor and the helmet show the same frame of their strikes.</summary>
         private void AssertStrikes(UnitView view, BodyLook look, GearClips armor, GearClips helmet)
         {
-            Assert.That(view.Body.sprite, Is.SameAs(look.Attack.Frames[view.Frame]), "the body");
-            Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.Attack.Frames[view.Frame]), "the armor");
-            Assert.That(view.Renderers[(int)UnitLayer.Helmet].sprite, Is.SameAs(helmet.Attack.Frames[view.Frame]), "the helmet");
+            Assert.That(view.Body.sprite, Is.SameAs(Strike(look).Clip.Frames[view.Frame]), "the body");
+            Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.SwingOf(SwingMotion.Strike)!.Frames[view.Frame]), "the armor");
+            Assert.That(view.Renderers[(int)UnitLayer.Helmet].sprite, Is.SameAs(helmet.SwingOf(SwingMotion.Strike)!.Frames[view.Frame]), "the helmet");
         }
 
-        private int HitFrame => _rig.Config.FallbackLook.AttackHitFrame;
+        private int HitFrame => Strike(_rig.Config.FallbackLook).HitFrames[0];
+
+        private int CastHitFrame => Cast(_rig.CreateCastingLook()).HitFrames[0];
+
+        private SwingClip Strike(BodyLook look) => look.SwingOf(SwingMotion.Strike)!;
+
+        private SwingClip Cast(BodyLook look) => look.SwingOf(SwingMotion.Cast)!;
 
         /// <summary>The frame the view shows so many seconds from now.</summary>
         private int FrameAt(UnitView view, float seconds)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
@@ -901,23 +902,23 @@ namespace Pit.Tests.Presentation
             Assert.That(pooled.Body.color, Is.EqualTo(ShippedEnemy("rat").Look.Tint));
         }
 
-        /// <summary>The swing's skill says the motion: the same hero shoots with one and strikes with another.</summary>
+        /// <summary>The swing's skill says the motion: the same hero casts with one and strikes with another.</summary>
         [Test]
         public void Swing_MotionOfItsSkill()
         {
             var rat = StandHeroBelowRat();
-            StartSwing(_hero, rat, impactTicks: 4, skill: "bow_shot");
+            StartSwing(_hero, rat, impactTicks: 4, skill: "fireball");
             DrawAtAlpha(0f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Shoot));
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)));
 
             _sim.EntityManager.SetComponentEnabled<Swing>(_hero, false);
             _sim.Tick();
             DrawAtAlpha(0f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "a cancelled shot ends as a strike does");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "a cancelled cast ends as a strike does");
 
             StartSwing(_hero, rat, impactTicks: 4);
             DrawAtAlpha(0f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
         }
 
         [Test]
@@ -953,9 +954,8 @@ namespace Pit.Tests.Presentation
             // A missing frame.
             broken.Look.Walk = _rig.CreateClip(4);
             broken.Look.Walk.Frames[2] = null!;
-            // The hit frame outside the attack clip.
-            broken.Look.Attack = _rig.CreateClip(4);
-            broken.Look.AttackHitFrame = 4;
+            // The hit frame outside the strike's clip.
+            broken.Look.Swings.Add(_rig.CreateSwing(SwingMotion.Strike, 4, 4));
             // No frames at all.
             broken.Look.Die = new SpriteClip();
             broken.Look.Tint = Color.cyan;
@@ -983,14 +983,13 @@ namespace Pit.Tests.Presentation
                 Assert.That(again, Is.SameAs(look));
                 Assert.That(look.Idle, Is.SameAs(idle));
                 Assert.That(look.Walk, Is.SameAs(fallback.Walk));
-                Assert.That(look.Attack, Is.SameAs(fallback.Attack));
-                Assert.That(look.AttackHitFrame, Is.EqualTo(fallback.AttackHitFrame));
+                Assert.That(look.Swings, Is.EqualTo(new[] { fallback.SwingOf(SwingMotion.Strike) }));
                 Assert.That(look.Die, Is.SameAs(fallback.Die));
                 Assert.That(look.Tint, Is.EqualTo(Color.cyan));
                 Assert.That(look.ShadowWidth, Is.EqualTo(0.7f), "its own shadow");
                 Assert.That(look.Trail, Is.EqualTo(SwingTrail.Blade), "its own trail");
                 Assert.That(warnings, Has.Count.EqualTo(1), "logged once per look");
-                Assert.That(warnings[0], Does.Contain("warrior").And.Contain("Walk").And.Contain("Attack").And.Contain("Die").And.Not.Contain("Idle"));
+                Assert.That(warnings[0], Does.Contain("warrior").And.Contain("Walk").And.Contain("Strike").And.Contain("Die").And.Not.Contain("Idle"));
 
                 using var views = CreateViews(new ContentAssetIndex(catalog));
                 _sim.Teleport(_hero, new float2(4.5f, 4.5f));
@@ -1091,21 +1090,22 @@ namespace Pit.Tests.Presentation
 
             var view = ViewFor(_hero);
             var look = _rig.ShippedBodyOf(_sim, _hero);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            var strike = look.SwingOf(SwingMotion.Strike)!;
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing));
             // Local +y goes left and up the screen.
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "faces the target");
             Assert.That(ViewOf(_hero).transform.Find("Sorted/Layers").localScale.x, Is.EqualTo(-1f));
             Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "starts from its first frame");
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[0]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(strike.Clip.Frames[0]));
 
             // The hit frame shows when the impact's tick is first drawn, 4 ticks after the start's.
-            int hitFrame = look.AttackHitFrame;
+            int hitFrame = strike.HitFrames[0];
             Assert.That(hitFrame, Is.GreaterThan(0), "precondition: frames before the hit");
             _frame.Sync(start + 4 * TickSeconds - 0.01f);
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[hitFrame - 1]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(strike.Clip.Frames[hitFrame - 1]));
             // A hair after: at a hundred seconds in, float time can't land on the impact exactly.
             _frame.Sync(start + 4 * TickSeconds + 0.001f);
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[hitFrame]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(strike.Clip.Frames[hitFrame]));
 
             // After the clip, back to standing, still facing the target.
             _frame.Sync(start + 10f);
@@ -1127,7 +1127,7 @@ namespace Pit.Tests.Presentation
             DrawAt(start + TickSeconds);
 
             var view = ViewFor(_hero);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "the swing's clip keeps its time");
 
             // A long frame ended the clip; a new tick with the same swing still on doesn't play it again.
@@ -1147,8 +1147,9 @@ namespace Pit.Tests.Presentation
             var rat = StandHeroBelowRat();
             _sim.Teleport(rat, new float2(6.5f, 5.3f));
             StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: Twin);
-            var attack = _rig.ShippedBodyOf(_sim, _hero).Attack.Frames;
-            var hit = attack[_rig.ShippedBodyOf(_sim, _hero).AttackHitFrame];
+            var strike = _rig.ShippedBodyOf(_sim, _hero).SwingOf(SwingMotion.Strike)!;
+            var attack = strike.Clip.Frames;
+            var hit = attack[strike.HitFrames[0]];
             float start = _now + 1f;
             DrawAt(start);
             _sim.Tick();
@@ -1159,7 +1160,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.True, "precondition: the second hit is to come");
             float landed = start + 2 * TickSeconds;
             DrawAt(landed);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the first lands");
             DrawAt(landed + 0.9f * _rig.Config.HitHoldSeconds);
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "held");
@@ -1195,7 +1196,7 @@ namespace Pit.Tests.Presentation
             StartSwing(_hero, member, impactTicks: 4);
             DrawAt(_now + 1f);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left));
         }
 
@@ -1212,7 +1213,7 @@ namespace Pit.Tests.Presentation
 
             DrawAt(_now + 1f);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right));
         }
 
@@ -1224,7 +1225,7 @@ namespace Pit.Tests.Presentation
             StartSwing(_hero, rat, impactTicks: 4);
             float start = _now + 1f;
             DrawAt(start);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
 
             // A manual move order cancels the swing before its impact (ManualCommandSystem), and the hero walks off.
             _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
@@ -1272,7 +1273,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(BodyOf(_hero).sprite, Is.SameAs(held), "on from where it stopped");
             }
 
-            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
         }
 
         /// <summary>The cancelled swing's clip doesn't stay raised: the unit stands in the idle's first frame.</summary>
@@ -1282,7 +1283,7 @@ namespace Pit.Tests.Presentation
             var rat = StandHeroBelowRat();
             StartSwing(_hero, rat, impactTicks: 4);
             DrawAt(_now + 1f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
 
             _sim.LandEffect(_hero, StunContent.Stunned);
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the stun cancelled the swing");
@@ -1326,8 +1327,8 @@ namespace Pit.Tests.Presentation
 
             DrawAt(start + 2f * TickSeconds + 0.001f);
 
-            var attack = _rig.ShippedBodyOf(_sim, _hero);
-            AssertHeld(attack.Attack.Frames[attack.AttackHitFrame]);
+            var strike = _rig.ShippedBodyOf(_sim, _hero).SwingOf(SwingMotion.Strike)!;
+            AssertHeld(strike.Clip.Frames[strike.HitFrames[0]]);
         }
 
         /// <summary>A view released while its unit was stunned (a death in a tick no frame saw) neither stars nor stands still for the unit that takes it.</summary>
@@ -1438,7 +1439,7 @@ namespace Pit.Tests.Presentation
             DrawAt(_now + TickSeconds);
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right));
             var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
-            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
         }
 
         /// <summary>Whichever ends first, the other one still holds it, on the same frame.</summary>
@@ -1484,7 +1485,7 @@ namespace Pit.Tests.Presentation
             }
 
             var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
-            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
 
             bool IsOn<T>()
                 where T : unmanaged, IComponentData, IEnableableComponent
@@ -1516,7 +1517,7 @@ namespace Pit.Tests.Presentation
 
             DrawAt(_now + 2f * TickSeconds);
 
-            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).FrozenAt), Is.EqualTo((isCharge ? UnitClip.Walk : UnitClip.Attack, (float?)null)));
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).FrozenAt), Is.EqualTo((isCharge ? UnitClip.Walk : UnitClip.Swing, (float?)null)));
         }
 
         /// <summary>As a stun does: the lost swing's arm doesn't stay raised.</summary>
@@ -1526,7 +1527,7 @@ namespace Pit.Tests.Presentation
             var rat = StandHeroBelowRat();
             StartSwing(_hero, rat, impactTicks: 4);
             DrawAt(_now + 1f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
 
             _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, -1f), Distance = 2f });
             _sim.Tick();
@@ -1578,7 +1579,7 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             DrawAt(start + TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "keeps facing its target");
         }
 

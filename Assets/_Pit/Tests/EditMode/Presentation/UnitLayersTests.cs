@@ -20,8 +20,8 @@ namespace Pit.Tests.Presentation
     /// <summary>
     /// Equipment and appearance drawn on characters: the unit views of a test world drawn with a catalog of the shipped
     /// warrior and rat, generated gear looks for the test content's items, and an appearance asset whose male body is the
-    /// warrior's look and whose female body, hairstyles (two per body) and beard are generated (all as long as the
-    /// warrior's clips unless a test says otherwise). Every character is hired with a set look (male, hair_short, no beard,
+    /// warrior's look and whose female body, hairstyles (two per body) and beard are generated, every one of them for each of
+    /// <see cref="_sets"/> (all as long as the warrior's clips unless a test says otherwise). Every character is hired with a set look (male, hair_short, no beard,
     /// skin_light unless a test says otherwise).
     /// </summary>
     public sealed class UnitLayersTests
@@ -29,6 +29,8 @@ namespace Pit.Tests.Presentation
         // TestConfig runs 10 ticks per second.
         private const float TickSeconds = 0.1f;
         private readonly EquipmentLayout _layout = default;
+        // The sets the test content is held in; in the others a body stands as OneHanded.
+        private readonly WeaponSet[] _sets = { WeaponSet.OneHanded, WeaponSet.Dual, WeaponSet.TwoHanded };
         private readonly Color _poisonTint = new Color(0.5f, 0.75f, 1f);
 
         private readonly List<Object> _created = new List<Object>();
@@ -42,6 +44,8 @@ namespace Pit.Tests.Presentation
         private Bodies _bodies = null!;
         private UnitViews _views = null!;
         private BodyLook _warrior = null!;
+        private SwingClip _strike = null!;
+        private BodyLook _female = null!;
         private AppearanceAsset _appearance = null!;
         private Entity _hero;
         private Entity _group;
@@ -56,24 +60,25 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True);
             Assert.That(_rig.Assets.TryGetEnemy(new ContentId("rat"), out var rat), Is.True);
             _warrior = warrior!.Look;
+            _strike = _warrior.SwingOf(SwingMotion.Strike)!;
             _catalog = Track(ScriptableObject.CreateInstance<ContentCatalog>());
             _catalog.Assets.Add(warrior);
             _catalog.Assets.Add(rat!);
-            AddItem("rusty_sword", EquipmentType.OneHandedWeapon, withOffHand: true);
-            AddItem("iron_sword", EquipmentType.OneHandedWeapon, withOffHand: true);
-            AddItem("great_axe", EquipmentType.TwoHandedWeapon);
-            AddItem("wooden_shield", EquipmentType.Shield);
+            AddItem("rusty_sword", EquipmentType.OneHandedWeapon, withOffHand: true, WeaponType.OneHandedSword);
+            AddItem("iron_sword", EquipmentType.OneHandedWeapon, withOffHand: true, WeaponType.OneHandedSword);
+            AddItem("great_axe", EquipmentType.TwoHandedWeapon, weapon: WeaponType.TwoHandedAxe);
+            AddItem("wooden_shield", EquipmentType.Shield, weapon: WeaponType.Shield);
             AddItem("leather_cap", EquipmentType.Helmet);
             AddItem("cloth_armor", EquipmentType.Armor);
-            AddItem("cloth_cloak", EquipmentType.Cloak).Look.Over = CreateClips();
+            AddItem("cloth_cloak", EquipmentType.Cloak).Look.Over = CreateSets();
             // Without a look.
             var bare = Track(ScriptableObject.CreateInstance<ItemAsset>());
             bare.name = "iron_helmet";
             bare.Equipment = EquipmentType.Helmet;
             _catalog.Assets.Add(bare);
             // A walk one frame shorter than the warrior's.
-            var shortWalk = AddItem("long_sword", EquipmentType.OneHandedWeapon);
-            shortWalk.Look.Worn.Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
+            var shortWalk = AddItem("long_sword", EquipmentType.OneHandedWeapon, weapon: WeaponType.OneHandedSword);
+            Worn(shortWalk).Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
             AddAppearance();
             var poison = Track(ScriptableObject.CreateInstance<EffectAsset>());
             poison.name = "poison";
@@ -123,9 +128,9 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            AssertShows(_hero, UnitLayer.MainHand, Item("great_axe").Look.Worn.Idle);
-            AssertShows(_hero, UnitLayer.OffHand, Item("wooden_shield").Look.Worn.Idle);
-            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.MainHand, Worn(Item("great_axe"), WeaponSet.TwoHanded).Idle);
+            AssertShows(_hero, UnitLayer.OffHand, Worn(Item("wooden_shield"), WeaponSet.TwoHanded).Idle);
+            AssertShows(_hero, UnitLayer.Helmet, Worn(Item("leather_cap"), WeaponSet.TwoHanded).Idle);
             Assert.That(Renderer(_hero, UnitLayer.MainHand).color, Is.EqualTo(Item("great_axe").Look.Tint));
             Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingLayerName, Is.EqualTo(_rig.Config.UnitLayer));
             Assert.That(Renderer(_hero, UnitLayer.MainHand).transform.parent, Is.SameAs(ViewFor(_hero).Layers), "mirrored with the body");
@@ -140,7 +145,7 @@ namespace Pit.Tests.Presentation
             var view = ViewFor(_hero);
             int applied = _layers.AppliedCount;
 
-            var chosen = _layers.Choose(view.Look!, _sim.EntityManager.GetBuffer<EquipmentSlot>(_hero, true).AsNativeArray().AsReadOnlySpan(), view.Appearance);
+            var chosen = _layers.Choose(new DrawnBody(view.Look!, WeaponSet.TwoHanded), _sim.EntityManager.GetBuffer<EquipmentSlot>(_hero, true).AsNativeArray().AsReadOnlySpan(), view.Appearance);
 
             Assert.That(chosen[(int)UnitLayer.CloakOver].Clips, Is.Not.Null, "precondition: something is chosen");
             foreach (var layer in _rig.Config.LayerOrder)
@@ -188,7 +193,7 @@ namespace Pit.Tests.Presentation
             // Local -y goes right and down the screen: facing right, unmirrored.
             StepHero(new float2(0f, -0.25f), 1);
             var view = ViewFor(_hero);
-            var sword = Item("rusty_sword").Look.Worn;
+            var sword = Worn(Item("rusty_sword"));
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: walking");
             float start = view.ClipStart;
             for (int i = 0; i < _warrior.Walk.Frames.Length; i++)
@@ -206,24 +211,24 @@ namespace Pit.Tests.Presentation
             _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
             float swingStart = _now + 1f;
             DrawAt(swingStart);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "precondition: attacking");
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing), "precondition: attacking");
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: facing the rat");
             var seen = new HashSet<int>();
-            for (float time = swingStart; view.Clip == UnitClip.Attack; time += 0.01f)
+            for (float time = swingStart; view.Clip == UnitClip.Swing; time += 0.01f)
             {
                 _views.Sync(time);
-                if (view.Clip != UnitClip.Attack)
+                if (view.Clip != UnitClip.Swing)
                 {
                     break;
                 }
 
                 int frame = view.Frame;
                 seen.Add(frame);
-                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Attack.Frames[frame]), "precondition: the body's attack frame");
-                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Attack.Frames[frame]), $"attack frame {frame}");
+                Assert.That(view.Body.sprite, Is.SameAs(_strike.Clip.Frames[frame]), "precondition: the body's attack frame");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.SwingOf(SwingMotion.Strike)!.Frames[frame]), $"attack frame {frame}");
             }
 
-            Assert.That(seen, Has.Count.EqualTo(_warrior.Attack.Frames.Length), "every attack frame was checked");
+            Assert.That(seen, Has.Count.EqualTo(_strike.Clip.Frames.Length), "every attack frame was checked");
         }
 
         /// <summary>
@@ -260,11 +265,11 @@ namespace Pit.Tests.Presentation
             _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
             DrawArmedWithShippedOrder();
 
-            var cloak = Item("cloth_cloak").Look;
-            AssertShows(_hero, UnitLayer.Cloak, cloak.Worn.Idle);
-            AssertShows(_hero, UnitLayer.CloakOver, cloak.Over.Idle);
-            Assert.That(Renderer(_hero, UnitLayer.Cloak).color, Is.EqualTo(cloak.Tint));
-            Assert.That(Renderer(_hero, UnitLayer.CloakOver).color, Is.EqualTo(cloak.Tint));
+            var cloak = Item("cloth_cloak");
+            AssertShows(_hero, UnitLayer.Cloak, Worn(cloak).Idle);
+            AssertShows(_hero, UnitLayer.CloakOver, Over(cloak).Idle);
+            Assert.That(Renderer(_hero, UnitLayer.Cloak).color, Is.EqualTo(cloak.Look.Tint));
+            Assert.That(Renderer(_hero, UnitLayer.CloakOver).color, Is.EqualTo(cloak.Look.Tint));
             int behind = Renderer(_hero, UnitLayer.Cloak).sortingOrder;
             int over = Renderer(_hero, UnitLayer.CloakOver).sortingOrder;
             foreach (UnitLayer layer in System.Enum.GetValues(typeof(UnitLayer)))
@@ -293,15 +298,15 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ItemWithoutOver_CloakOverHidden()
         {
-            Item("cloth_cloak").Look.Over = new GearClips();
-            Item("cloth_armor").Look.Over = CreateClips();
+            Item("cloth_cloak").Look.Over = new GearSets();
+            Item("cloth_armor").Look.Over = CreateSets();
             _sim.Equip(_hero, "cloth_cloak", _layout.SlotOf(EquipmentSlotKind.Cloak));
             _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
 
             DrawAtAlpha(1f);
 
-            AssertShows(_hero, UnitLayer.Cloak, Item("cloth_cloak").Look.Worn.Idle);
-            AssertShows(_hero, UnitLayer.Armor, Item("cloth_armor").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.Cloak, Worn(Item("cloth_cloak")).Idle);
+            AssertShows(_hero, UnitLayer.Armor, Worn(Item("cloth_armor")).Idle);
             Assert.That(Renderer(_hero, UnitLayer.CloakOver).enabled, Is.False, "no over clips on the cloak, none drawn for the armor");
             LogAssert.NoUnexpectedReceived();
         }
@@ -338,7 +343,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.SeenItem(_sim.EquipmentOf(_hero), _layout.SlotOf(EquipmentSlotKind.MainHand)), Is.EqualTo(new ContentId("rusty_sword")), "precondition: equipped");
             DrawAtAlpha(1f);
 
-            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.MainHand, Worn(Item("rusty_sword")).Idle);
 
             // And off again: the layer hides.
             _sim.MoveItem(_sim.EquipmentOf(_hero), _layout.SlotOf(EquipmentSlotKind.MainHand), inventory, slot);
@@ -360,7 +365,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(ViewFor(third).Root, Is.SameAs(heroObject), "precondition: the hero's pooled view was taken");
             Assert.That(Renderer(third, UnitLayer.MainHand).enabled, Is.False, "no stale axe");
-            AssertShows(third, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            AssertShows(third, UnitLayer.Helmet, Worn(Item("leather_cap")).Idle);
         }
 
         [Test]
@@ -394,7 +399,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(0.5f);
 
             Assert.That(_layers.AppliedCount, Is.EqualTo(applied));
-            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.MainHand, Worn(Item("rusty_sword")).Idle);
         }
 
         [Test]
@@ -405,10 +410,10 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            var ironSword = Item("iron_sword").Look;
-            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
-            AssertShows(_hero, UnitLayer.OffHand, ironSword.OffHand.Idle);
-            Assert.That(ironSword.Worn.Idle.Frames, Has.No.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
+            var ironSword = Item("iron_sword");
+            AssertShows(_hero, UnitLayer.MainHand, Worn(Item("rusty_sword"), WeaponSet.Dual).Idle);
+            AssertShows(_hero, UnitLayer.OffHand, OffHand(ironSword, WeaponSet.Dual).Idle);
+            Assert.That(Worn(ironSword, WeaponSet.Dual).Idle.Frames, Has.No.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
         }
 
         [Test]
@@ -425,26 +430,166 @@ namespace Pit.Tests.Presentation
 
             Assert.That(Renderer(_hero, UnitLayer.MainHand).enabled, Is.False);
             Assert.That(Renderer(other, UnitLayer.MainHand).enabled, Is.False);
-            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.Helmet, Worn(Item("leather_cap")).Idle);
             // Logged once, though two characters wear it.
             LogAssert.NoUnexpectedReceived();
         }
 
-        /// <summary>A shooting clip of another length than the body's: the piece isn't drawn at all. None at all is no mistake.</summary>
+        /// <summary>A motion's clip of another length than the body's: the piece isn't drawn at all. None at all is no mistake.</summary>
         [Test]
-        public void WrongShootLength_NotDrawn_EmptyAllowed()
+        public void WrongCastLength_NotDrawn_NoneAllowed()
         {
-            Assert.That(_warrior.Shoot.Frames, Is.Not.Empty, "precondition: the body shoots");
-            Item("long_sword").Look.Worn.Shoot = _rig.CreateClip(_warrior.Shoot.Frames.Length - 1);
-            Assert.That(Item("leather_cap").Look.Worn.Shoot.Frames, Is.Empty, "precondition: the cap has no clip");
+            var cast = _warrior.SwingOf(SwingMotion.Cast);
+            Assert.That(cast, Is.Not.Null, "precondition: the body casts");
+            Worn(Item("long_sword")).Walk = _rig.CreateClip(_warrior.Walk.Frames.Length);
+            Worn(Item("long_sword")).Swings.Add(_rig.CreateSwing(SwingMotion.Cast, cast!.Clip.Frames.Length - 1));
+            Assert.That(Worn(Item("leather_cap")).SwingOf(SwingMotion.Cast), Is.Null, "precondition: the cap has no clip");
             _sim.Equip(_hero, "long_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
-            LogAssert.Expect(LogType.Warning, new Regex("long_sword.*Shoot"));
+            LogAssert.Expect(LogType.Warning, new Regex("long_sword.*Cast"));
 
             DrawAtAlpha(1f);
 
             Assert.That(Renderer(_hero, UnitLayer.MainHand).enabled, Is.False);
-            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.Helmet, Worn(Item("leather_cap")).Idle);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>The hands choose the clips of the body and of everything on it; a change of weapon in the field shows on the next frame.</summary>
+        [Test]
+        public void HeldWeapons_ChooseTheSetOfTheWholeFigure()
+        {
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            DrawAtAlpha(1f);
+            AssertStandsAs(WeaponSet.OneHanded);
+
+            // What the test writes counts as a change only after a tick since the last frame.
+            _sim.Tick();
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            DrawAtAlpha(1f);
+            AssertStandsAs(WeaponSet.TwoHanded);
+            AssertShows(_hero, UnitLayer.MainHand, Worn(Item("great_axe"), WeaponSet.TwoHanded).Idle);
+
+            _sim.Tick();
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.OffHand));
+            DrawAtAlpha(1f);
+            AssertStandsAs(WeaponSet.Dual);
+            AssertShows(_hero, UnitLayer.OffHand, OffHand(Item("iron_sword"), WeaponSet.Dual).Idle);
+
+            void AssertStandsAs(WeaponSet set)
+            {
+                Assert.That(ViewFor(_hero).Look, Is.SameAs(_appearance.MaleBody.Of(set)), set.ToString());
+                AssertShows(_hero, UnitLayer.Helmet, Worn(Item("leather_cap"), set).Idle);
+            }
+        }
+
+        /// <summary>
+        /// The weapon changed in the middle of a swing: from the next frame on every layer shows the new set, at the same moment of the
+        /// swing, and the hit frame shows at the impact.
+        /// </summary>
+        [Test]
+        public void WeaponChangedInSwing_WholeFigureOfTheNewSet()
+        {
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            DrawAtAlpha(1f);
+            var rat = _sim.SpawnEnemy("rat", "field", _sim.LocalPosition(_hero) + new float2(0f, 2f));
+            _sim.Tick();
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = new ContentId("slash"), Target = rat, StartTick = tick, ImpactTick = tick + 4 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            float start = _now + 1f;
+            DrawAt(start);
+            var view = ViewFor(_hero);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing), "precondition: it swings");
+
+            _sim.Tick();
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            DrawAt(start + TickSeconds);
+
+            Assert.That(view.Look, Is.SameAs(_appearance.MaleBody.Of(WeaponSet.TwoHanded)), "precondition: restyled");
+            Assert.That((view.Clip, view.ClipStart), Is.EqualTo((UnitClip.Swing, start)), "the same moment of the swing");
+            foreach (float seconds in new[] { TickSeconds, (4f * TickSeconds) - 0.01f, (4f * TickSeconds) + 0.001f })
+            {
+                _views.Sync(start + seconds);
+                Assert.That(view.Frame, seconds < 4f * TickSeconds ? Is.LessThan(_strike.HitFrames[0]) : Is.EqualTo(_strike.HitFrames[0]), $"{seconds} s");
+                Assert.That(view.Body.sprite, Is.SameAs(view.Look!.SwingOf(SwingMotion.Strike)!.Clip.Frames[view.Frame]), "the body");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(Worn(Item("great_axe"), WeaponSet.TwoHanded).SwingOf(SwingMotion.Strike)!.Frames[view.Frame]), "the axe");
+                Assert.That(Renderer(_hero, UnitLayer.Helmet).sprite, Is.SameAs(Worn(Item("leather_cap"), WeaponSet.TwoHanded).SwingOf(SwingMotion.Strike)!.Frames[view.Frame]), "the cap");
+            }
+        }
+
+        /// <summary>A body that isn't drawn with the held set stands and strikes as with a one-handed weapon, all its gear on it.</summary>
+        [Test]
+        public void BodyWithoutTheHeldSet_StandsOneHanded_WithAllItsGear_WarnsOnce()
+        {
+            _appearance.MaleBody.Sets.RemoveAll(body => body.Set == WeaponSet.TwoHanded);
+            var other = Hire("other");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            foreach (var character in new[] { _hero, other })
+            {
+                _sim.Equip(character, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+                _sim.Equip(character, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            }
+
+            LogAssert.Expect(LogType.Warning, new Regex("MaleBody.*TwoHanded.*OneHanded"));
+            DrawAtAlpha(1f);
+
+            foreach (var character in new[] { _hero, other })
+            {
+                Assert.That(ViewFor(character).Look, Is.SameAs(_warrior));
+                AssertShows(character, UnitLayer.MainHand, Worn(Item("great_axe")).Idle);
+                AssertShows(character, UnitLayer.Helmet, Worn(Item("leather_cap")).Idle);
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>An item that isn't drawn for the held set is alone hidden: the figure moves on in that set.</summary>
+        [Test]
+        public void ItemWithoutTheHeldSet_AloneHidden_WarnsOnce()
+        {
+            Item("leather_cap").Look.Worn.Sets.RemoveAll(gear => gear.Set == WeaponSet.TwoHanded);
+            var other = Hire("other");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            foreach (var character in new[] { _hero, other })
+            {
+                _sim.Equip(character, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+                _sim.Equip(character, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+                _sim.Equip(character, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+            }
+
+            LogAssert.Expect(LogType.Warning, new Regex("leather_cap.*TwoHanded"));
+            DrawAtAlpha(1f);
+
+            foreach (var character in new[] { _hero, other })
+            {
+                Assert.That(ViewFor(character).Look, Is.SameAs(_appearance.MaleBody.Of(WeaponSet.TwoHanded)));
+                Assert.That(Renderer(character, UnitLayer.Helmet).enabled, Is.False);
+                AssertShows(character, UnitLayer.MainHand, Worn(Item("great_axe"), WeaponSet.TwoHanded).Idle);
+                AssertShows(character, UnitLayer.Armor, Worn(Item("cloth_armor"), WeaponSet.TwoHanded).Idle);
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>A villager only stands and walks: its pieces need no other clip, but those two are checked as gear's are.</summary>
+        [Test]
+        public void VillagersPiece_NeedsOnlyIdleAndWalk()
+        {
+            var piece = new GearClips { Idle = _rig.CreateClip(_warrior.Idle.Frames.Length), Walk = _rig.CreateClip(_warrior.Walk.Frames.Length) };
+            var broken = new GearClips { Idle = _rig.CreateClip(_warrior.Idle.Frames.Length), Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1) };
+            var villager = Track(ScriptableObject.CreateInstance<VillagerAsset>());
+            villager.name = "farmer";
+            villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Armor, Look = new GearLook { Worn = OneSet(piece) } });
+            villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Boots, Look = new GearLook { Worn = OneSet(broken) } });
+            LogAssert.Expect(LogType.Warning, new Regex("farmer.*Boots.*Walk"));
+
+            var chosen = _layers.Choose(_warrior, villager, null);
+
+            Assert.That(chosen[(int)UnitLayer.Armor].Clips, Is.SameAs(piece));
+            Assert.That(chosen[(int)UnitLayer.Boots].Clips, Is.Null);
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -471,7 +616,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_views.CorpseCount, Is.EqualTo(0), "precondition: no corpse");
             var body = BodyViewOf(_hero);
             var axe = body.Renderers[(int)UnitLayer.MainHand];
-            Assert.That(Item("great_axe").Look.Worn.Die.Frames, Has.Member(axe.sprite), "the axe falls with the body");
+            Assert.That(Worn(Item("great_axe"), WeaponSet.TwoHanded).Die.Frames, Has.Member(axe.sprite), "the axe falls with the body");
 
             float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
             _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
@@ -485,18 +630,18 @@ namespace Pit.Tests.Presentation
             Assert.That(axe.color, Is.EqualTo(Color.white), "and its color is whole again");
         }
 
-        /// <summary>A body draws no off hand (a shield or an off-hand weapon would stand upright over it), facing either way, while it falls and lies.</summary>
+        /// <summary>What the off hand holds falls with the body and lies with it, whichever way it faces.</summary>
         [TestCase(false, "wooden_shield")]
         [TestCase(true, "wooden_shield")]
         [TestCase(false, "iron_sword")]
         [TestCase(true, "iron_sword")]
-        public void Body_OffHandLayerHidden(bool isMirrored, string offHand)
+        public void Body_OffHandFallsWithIt(bool isMirrored, string offHand)
         {
             var other = Hire("other");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "field");
             _sim.Observe(otherGroup);
-            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Equip(_hero, offHand, _layout.SlotOf(EquipmentSlotKind.OffHand));
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
@@ -520,12 +665,14 @@ namespace Pit.Tests.Presentation
                 Assert.That(body.Facing, Is.EqualTo(Facing.Left), "falls facing left, as the hero faced");
             }
 
-            Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, $"{offHand} hidden on the body");
-            Assert.That(body.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "the rest of the gear stays");
+            bool isShield = offHand == "wooden_shield";
+            var die = (isShield ? Worn(Item(offHand)) : OffHand(Item(offHand), WeaponSet.Dual)).Die.Frames;
+            Assert.That(body.Renderers[(int)UnitLayer.OffHand].sprite, Is.SameAs(die[body.Frame]), $"{offHand} falls with the body");
+            Assert.That(body.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "as the rest of the gear");
 
             float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
             _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
-            Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "still hidden while it lies");
+            Assert.That(body.Renderers[(int)UnitLayer.OffHand].sprite, Is.SameAs(die[^1]), "and lies with it");
         }
 
         /// <summary>The dying hero's unit view goes back to the pool whole (its body has a view of its own): the next unit to take it shows its off hand.</summary>
@@ -542,7 +689,6 @@ namespace Pit.Tests.Presentation
             _sim.RequestDamage(_hero, 100000);
             _sim.Tick();
             DrawAt(_now + 1f);
-            Assert.That(BodyViewOf(_hero).Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "precondition: the body draws no off hand");
             Assert.That(heroObject.activeSelf, Is.False, "precondition: the hero's unit view is back in the pool");
 
             var third = Hire("third");
@@ -551,7 +697,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             Assert.That(ViewFor(third).Root, Is.SameAs(heroObject), "precondition: the hero's unit view was taken");
-            AssertShows(third, UnitLayer.OffHand, Item("wooden_shield").Look.Worn.Idle);
+            AssertShows(third, UnitLayer.OffHand, Worn(Item("wooden_shield")).Idle);
             Assert.That(Renderer(third, UnitLayer.OffHand).color, Is.EqualTo(Item("wooden_shield").Look.Tint));
         }
 
@@ -569,16 +715,17 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            var axe = Item("great_axe").Look.Worn;
+            var axe = Worn(Item("great_axe"), WeaponSet.TwoHanded);
             var female = ViewFor(heroine);
-            Assert.That(female.Look, Is.SameAs(_appearance.FemaleBody), "the female body");
-            Assert.That(_appearance.FemaleBody.Idle.Frames, Has.Member(female.Body.sprite));
-            Assert.That(ViewFor(_hero).Look, Is.SameAs(_appearance.MaleBody), "the male body");
+            var body = _appearance.FemaleBody.Of(WeaponSet.TwoHanded)!;
+            Assert.That(female.Look, Is.SameAs(body), "the female body");
+            Assert.That(body.Idle.Frames, Has.Member(female.Body.sprite));
+            Assert.That(ViewFor(_hero).Look, Is.SameAs(_appearance.MaleBody.Of(WeaponSet.TwoHanded)), "the male body");
             Assert.That(female.LayerClips[(int)UnitLayer.MainHand], Is.SameAs(axe), "the same gear clips on her");
             Assert.That(ViewFor(_hero).LayerClips[(int)UnitLayer.MainHand], Is.SameAs(axe), "as on him");
             Assert.That(Renderer(heroine, UnitLayer.MainHand).sprite, Is.SameAs(axe.Idle.Frames[female.Frame]), "on her body's frame");
-            AssertShows(heroine, UnitLayer.Hair, Option("hair_long").Idle);
-            Assert.That(Renderer(heroine, UnitLayer.Hair).sprite, Is.SameAs(Option("hair_long").Idle.Frames[female.Frame]));
+            AssertShows(heroine, UnitLayer.Hair, Option("hair_long", WeaponSet.TwoHanded).Idle);
+            Assert.That(Renderer(heroine, UnitLayer.Hair).sprite, Is.SameAs(Option("hair_long", WeaponSet.TwoHanded).Idle.Frames[female.Frame]));
         }
 
         /// <summary>A helmet or a hood hides the hair; the beard stays (Yura, 2026-12-08). A helmet without a look hides nothing.</summary>
@@ -593,7 +740,7 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.Helmet, Worn(Item("leather_cap")).Idle);
             Assert.That(Renderer(_hero, UnitLayer.Hair).enabled, Is.False, "the cap hides the hair");
             AssertShows(_hero, UnitLayer.Beard, Option("beard_full").Idle);
             Assert.That(Renderer(bare, UnitLayer.Helmet).enabled, Is.False, "precondition: a helmet without a look is not drawn");
@@ -629,11 +776,11 @@ namespace Pit.Tests.Presentation
 
             var worn = _sim.EntityManager.GetBuffer<EquipmentSlot>(_hero, true).AsNativeArray().ToArray();
             var view = ViewFor(_hero);
-            var chosen = _layers.Choose(view.Look!, worn, view.Appearance).ToArray();
+            var chosen = _layers.Choose(new DrawnBody(view.Look!, WeaponSet.OneHanded), worn, view.Appearance).ToArray();
             int helmet = _layout.SlotOf(EquipmentSlotKind.Helmet);
             worn[helmet] = new EquipmentSlot { Kind = EquipmentSlotKind.Helmet };
             _rig.Settings.ShowHelmets = true;
-            var bare = _layers.Choose(view.Look!, worn, view.Appearance);
+            var bare = _layers.Choose(new DrawnBody(view.Look!, WeaponSet.OneHanded), worn, view.Appearance);
             foreach (var layer in _rig.Config.LayerOrder)
             {
                 Assert.That(chosen[(int)layer].Clips, Is.SameAs(bare[(int)layer].Clips), $"{layer}: as without a helmet");
@@ -649,9 +796,9 @@ namespace Pit.Tests.Presentation
             villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Helmet, Look = headwear });
             _rig.Settings.ShowHelmets = false;
 
-            var chosen = _layers.Choose(_appearance.MaleBody, villager, Look(BodyType.Male, "hair_short", "beard_full", "skin_light"));
+            var chosen = _layers.Choose(_warrior, villager, Look(BodyType.Male, "hair_short", "beard_full", "skin_light"));
 
-            Assert.That(chosen[(int)UnitLayer.Helmet].Clips, Is.SameAs(headwear.Worn));
+            Assert.That(chosen[(int)UnitLayer.Helmet].Clips, Is.SameAs(headwear.Worn.Of(WeaponSet.OneHanded)));
             Assert.That(chosen[(int)UnitLayer.Hair].Clips, Is.Null, "it hides the hair");
         }
 
@@ -678,22 +825,22 @@ namespace Pit.Tests.Presentation
         {
             DrawAtAlpha(1f);
             var view = ViewFor(_hero);
-            Assert.That(view.Look, Is.SameAs(_appearance.MaleBody), "precondition: male");
+            Assert.That(view.Look, Is.SameAs(_warrior), "precondition: male");
 
             SetLook(_hero, BodyType.Female, "hair_long", null, "skin_dark");
             DrawAtAlpha(1f);
 
             Assert.That(ViewFor(_hero), Is.SameAs(view), "the same view");
-            Assert.That(view.Look, Is.SameAs(_appearance.FemaleBody));
-            Assert.That(_appearance.FemaleBody.Idle.Frames, Has.Member(view.Body.sprite));
-            Assert.That(view.Body.color, Is.EqualTo(_appearance.FemaleBody.Tint * Skin("skin_dark")));
+            Assert.That(view.Look, Is.SameAs(_female));
+            Assert.That(_female.Idle.Frames, Has.Member(view.Body.sprite));
+            Assert.That(view.Body.color, Is.EqualTo(_female.Tint * Skin("skin_dark")));
             AssertShows(_hero, UnitLayer.Hair, Option("hair_long").Idle);
             Assert.That(Renderer(_hero, UnitLayer.Beard).enabled, Is.False);
 
             SetLook(_hero, BodyType.Male, "hair_short", "beard_full", "skin_light");
             DrawAtAlpha(1f);
 
-            Assert.That(view.Look, Is.SameAs(_appearance.MaleBody));
+            Assert.That(view.Look, Is.SameAs(_warrior));
             Assert.That(_warrior.Idle.Frames, Has.Member(view.Body.sprite));
             Assert.That(view.Body.color, Is.EqualTo(_warrior.Tint * Skin("skin_light")));
             AssertShows(_hero, UnitLayer.Hair, Option("hair_short").Idle);
@@ -726,7 +873,7 @@ namespace Pit.Tests.Presentation
         public void GearWithoutBodyClips_Hidden_WarnsOnce()
         {
             // A female body whose walk is one frame longer: the sword (and every hairstyle) fits the male body only.
-            _appearance.FemaleBody.Walk = _rig.CreateClip(_warrior.Walk.Frames.Length + 1);
+            _female.Walk = _rig.CreateClip(_warrior.Walk.Frames.Length + 1);
             var first = Hire("first", BodyType.Female, "hair_long", null, "skin_light");
             var second = Hire("second", BodyType.Female, "hair_long", null, "skin_light");
             foreach (var character in new[] { _hero, first, second })
@@ -742,7 +889,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(Renderer(first, UnitLayer.MainHand).enabled, Is.False);
             Assert.That(Renderer(second, UnitLayer.MainHand).enabled, Is.False);
-            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.MainHand, Worn(Item("rusty_sword")).Idle);
             // Logged once per item and body, though two women wear it.
             LogAssert.NoUnexpectedReceived();
         }
@@ -847,9 +994,9 @@ namespace Pit.Tests.Presentation
 
             var body = BodyViewOf(_hero);
             var hair = body.Renderers[(int)UnitLayer.Hair];
-            Assert.That(body.Look, Is.SameAs(_appearance.FemaleBody));
-            Assert.That(_appearance.FemaleBody.Die.Frames, Has.Member(body.Body.sprite));
-            Assert.That(body.Body.color, Is.EqualTo(_appearance.FemaleBody.Tint * Skin("skin_dark")));
+            Assert.That(body.Look, Is.SameAs(_female));
+            Assert.That(_female.Die.Frames, Has.Member(body.Body.sprite));
+            Assert.That(body.Body.color, Is.EqualTo(_female.Tint * Skin("skin_dark")));
             Assert.That(hair.enabled, Is.True);
             Assert.That(Option("hair_long").Die.Frames, Has.Member(hair.sprite), "the hair falls with the body");
 
@@ -862,7 +1009,7 @@ namespace Pit.Tests.Presentation
             Assert.That(BodyViewOf(_hero), Is.SameAs(body), "the same body view");
             var lastDie = Option("hair_tail").Die.Frames;
             Assert.That(hair.sprite, Is.SameAs(lastDie[lastDie.Length - 1]), "the new hair, lying");
-            Assert.That(body.Body.color, Is.EqualTo(_appearance.FemaleBody.Tint * Skin("skin_light")));
+            Assert.That(body.Body.color, Is.EqualTo(_female.Tint * Skin("skin_light")));
         }
 
         /// <summary>
@@ -908,21 +1055,19 @@ namespace Pit.Tests.Presentation
         {
             _appearance = Track(ScriptableObject.CreateInstance<AppearanceAsset>());
             _appearance.name = "appearance";
-            _appearance.MaleBody = _warrior;
-            _appearance.FemaleBody = new BodyLook
+            _female = CreateBody();
+            foreach (var set in _sets)
             {
-                Idle = _rig.CreateClip(_warrior.Idle.Frames.Length),
-                Walk = _rig.CreateClip(_warrior.Walk.Frames.Length),
-                Attack = _rig.CreateClip(_warrior.Attack.Frames.Length),
-                AttackHitFrame = _warrior.AttackHitFrame,
-                Die = _rig.CreateClip(_warrior.Die.Frames.Length),
-                Tint = new Color(0.95f, 0.9f, 0.9f),
-            };
-            _appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_short", Look = CreateClips() });
-            _appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_cropped", Look = CreateClips() });
-            _appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_long", Look = CreateClips() });
-            _appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_tail", Look = CreateClips() });
-            _appearance.Beards.Add(new AppearanceOption { Key = "beard_full", Look = CreateClips() });
+                bool isOneHanded = set == WeaponSet.OneHanded;
+                _appearance.MaleBody.Sets.Add(new BodySet { Set = set, Look = isOneHanded ? _warrior : CreateBody() });
+                _appearance.FemaleBody.Sets.Add(new BodySet { Set = set, Look = isOneHanded ? _female : CreateBody() });
+            }
+
+            _appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_short", Look = CreateSets() });
+            _appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_cropped", Look = CreateSets() });
+            _appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_long", Look = CreateSets() });
+            _appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_tail", Look = CreateSets() });
+            _appearance.Beards.Add(new AppearanceOption { Key = "beard_full", Look = CreateSets() });
             _appearance.SkinTones.Add(new SkinTone { Key = "skin_light", Color = new Color(0.9f, 0.8f, 0.7f) });
             _appearance.SkinTones.Add(new SkinTone { Key = "skin_dark", Color = new Color(0.5f, 0.4f, 0.3f) });
             _catalog.Assets.Add(_appearance);
@@ -969,13 +1114,13 @@ namespace Pit.Tests.Presentation
             };
         }
 
-        private GearClips Option(string key)
+        private GearClips Option(string key, WeaponSet set = WeaponSet.OneHanded)
         {
             var option = _appearance.MaleHairstyles.Find(hair => hair.Key == key)
                 ?? _appearance.FemaleHairstyles.Find(hair => hair.Key == key)
                 ?? _appearance.Beards.Find(beard => beard.Key == key);
             Assert.That(option, Is.Not.Null, key);
-            return option!.Look;
+            return option!.Look.Of(set)!;
         }
 
         private Color Skin(string key)
@@ -983,16 +1128,17 @@ namespace Pit.Tests.Presentation
             return _appearance.SkinTones.Find(tone => tone.Key == key).Color;
         }
 
-        private ItemAsset AddItem(string key, EquipmentType type, bool withOffHand = false)
+        private ItemAsset AddItem(string key, EquipmentType type, bool withOffHand = false, WeaponType weapon = WeaponType.None)
         {
             var item = Track(ScriptableObject.CreateInstance<ItemAsset>());
             item.name = key;
             item.Kind = ItemKind.Equipment;
             item.Equipment = type;
-            item.Look.Worn = CreateClips();
+            item.Weapon = weapon;
+            item.Look.Worn = CreateSets();
             if (withOffHand)
             {
-                item.Look.OffHand = CreateClips();
+                item.Look.OffHand = CreateSets();
             }
 
             item.Look.Tint = new Color(0.9f, 0.8f, 0.7f, 0.9f);
@@ -1000,17 +1146,36 @@ namespace Pit.Tests.Presentation
             return item;
         }
 
-        /// <summary>Generated gear clips as long as the warrior's.</summary>
-        private GearClips CreateClips()
+        /// <summary>A generated body as long as the warrior's clips, which only strikes.</summary>
+        private BodyLook CreateBody()
         {
-            return new GearClips
-            {
-                Idle = _rig.CreateClip(_warrior.Idle.Frames.Length),
-                Walk = _rig.CreateClip(_warrior.Walk.Frames.Length),
-                Attack = _rig.CreateClip(_warrior.Attack.Frames.Length),
-                Die = _rig.CreateClip(_warrior.Die.Frames.Length),
-            };
+            var body = _rig.CreateLookLike(_warrior);
+            body.Swings.RemoveAll(swing => swing.Motion != SwingMotion.Strike);
+            body.Tint = new Color(0.95f, 0.9f, 0.9f);
+            return body;
         }
+
+        /// <summary>Generated gear clips as long as the warrior's, for each set of the test content.</summary>
+        private GearSets CreateSets()
+        {
+            var sets = new GearSets();
+            foreach (var set in _sets)
+            {
+                var clips = _rig.CreateGearFor(_warrior);
+                clips.Swings.RemoveAll(swing => swing.Motion != SwingMotion.Strike);
+                sets.Sets.Add(new GearSet { Set = set, Clips = clips });
+            }
+
+            return sets;
+        }
+
+        private GearSets OneSet(GearClips clips) => new GearSets { Sets = { new GearSet { Set = WeaponSet.OneHanded, Clips = clips } } };
+
+        private GearClips Worn(ItemAsset item, WeaponSet set = WeaponSet.OneHanded) => item.Look.Worn.Of(set)!;
+
+        private GearClips OffHand(ItemAsset item, WeaponSet set) => item.Look.OffHand.Of(set)!;
+
+        private GearClips Over(ItemAsset item) => item.Look.Over.Of(WeaponSet.OneHanded)!;
 
         private ItemAsset Item(string key)
         {
@@ -1051,9 +1216,7 @@ namespace Pit.Tests.Presentation
             var clip = ViewFor(unit).Clip switch
             {
                 UnitClip.Walk => clips.Walk,
-                UnitClip.Attack => clips.Attack,
-                UnitClip.Shoot => clips.Shoot,
-                UnitClip.Cast => clips.Cast,
+                UnitClip.Swing => clips.SwingOf(ViewFor(unit).Motion)!,
                 UnitClip.Die => clips.Die,
                 _ => clips.Idle,
             };

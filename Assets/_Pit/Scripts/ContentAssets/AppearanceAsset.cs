@@ -15,10 +15,10 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Appearance")]
     public sealed class AppearanceAsset : ScriptableObject
     {
-        [Tooltip("The bare male body a character with the male body is drawn with. A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
-        public BodyLook MaleBody = new BodyLook();
+        [Tooltip("The bare male body a character with the male body is drawn with, for each set of held weapons. A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
+        public BodySets MaleBody = new BodySets();
         [Tooltip("The bare female body: the same rig as the male body, so each clip has as many frames as the male body's.")]
-        public BodyLook FemaleBody = new BodyLook();
+        public BodySets FemaleBody = new BodySets();
         [Tooltip("The male body's hairstyles, worn by no female body. At least one; the first is the male body's default.")]
         [FormerlySerializedAs("Hairstyles")]
         public List<AppearanceOption> MaleHairstyles = new List<AppearanceOption>();

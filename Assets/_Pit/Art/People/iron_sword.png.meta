@@ -1,0 +1,2515 @@
+fileFormatVersion: 2
+guid: 11f31a2610aff474fa12a20c782e2613
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5682899358266237846
+    second: iron_sword_0
+  - first:
+      213: -5549719731721697384
+    second: iron_sword_1
+  - first:
+      213: 2147705874449116897
+    second: iron_sword_2
+  - first:
+      213: -4871277458989895445
+    second: iron_sword_3
+  - first:
+      213: -4566328338413799907
+    second: iron_sword_4
+  - first:
+      213: 256980269070634865
+    second: iron_sword_5
+  - first:
+      213: 938232003557706344
+    second: iron_sword_6
+  - first:
+      213: -5697724361124245991
+    second: iron_sword_7
+  - first:
+      213: 1965324820620737513
+    second: iron_sword_8
+  - first:
+      213: -2363721816893603928
+    second: iron_sword_9
+  - first:
+      213: -2602413536709366977
+    second: iron_sword_10
+  - first:
+      213: -3997417565719517962
+    second: iron_sword_11
+  - first:
+      213: -1990818165062334804
+    second: iron_sword_12
+  - first:
+      213: -1992007588573901960
+    second: iron_sword_13
+  - first:
+      213: 5435991908884400916
+    second: iron_sword_14
+  - first:
+      213: -912217852357989792
+    second: iron_sword_15
+  - first:
+      213: -3286527430384666951
+    second: iron_sword_16
+  - first:
+      213: 329585382899874180
+    second: iron_sword_17
+  - first:
+      213: 2090948633000070113
+    second: iron_sword_18
+  - first:
+      213: 3455178409629859484
+    second: iron_sword_19
+  - first:
+      213: 428437905427572881
+    second: iron_sword_20
+  - first:
+      213: -8276361379782758304
+    second: iron_sword_21
+  - first:
+      213: -6288412370640839090
+    second: iron_sword_22
+  - first:
+      213: 908978525599317906
+    second: iron_sword_23
+  - first:
+      213: 3413251947991969023
+    second: iron_sword_24
+  - first:
+      213: 815682040061988935
+    second: iron_sword_25
+  - first:
+      213: 4232746164645611286
+    second: iron_sword_26
+  - first:
+      213: -5205976970811211793
+    second: iron_sword_27
+  - first:
+      213: 7144025751338323879
+    second: iron_sword_28
+  - first:
+      213: 548018638711154586
+    second: iron_sword_29
+  - first:
+      213: -5438406176450753036
+    second: iron_sword_30
+  - first:
+      213: 826757460929542665
+    second: iron_sword_31
+  - first:
+      213: -4580749564061117081
+    second: iron_sword_32
+  - first:
+      213: 5234159296384664986
+    second: iron_sword_33
+  - first:
+      213: 6052366625016506281
+    second: iron_sword_34
+  - first:
+      213: -7099101208612931569
+    second: iron_sword_35
+  - first:
+      213: -545823634321326440
+    second: iron_sword_36
+  - first:
+      213: -5162860810138326326
+    second: iron_sword_37
+  - first:
+      213: 6409061177164220915
+    second: iron_sword_38
+  - first:
+      213: -9002163132387772277
+    second: iron_sword_39
+  - first:
+      213: 8810055099617304860
+    second: iron_sword_40
+  - first:
+      213: 1069435484614755786
+    second: iron_sword_41
+  - first:
+      213: 8863758279472688602
+    second: iron_sword_42
+  - first:
+      213: -8720232907208988690
+    second: iron_sword_43
+  - first:
+      213: -3800971176816565266
+    second: iron_sword_44
+  - first:
+      213: 7975267520849533112
+    second: iron_sword_45
+  - first:
+      213: -795340265919612739
+    second: iron_sword_46
+  - first:
+      213: 1203817582027221803
+    second: iron_sword_47
+  - first:
+      213: 4202836024350294660
+    second: iron_sword_48
+  - first:
+      213: -2413537899302929182
+    second: iron_sword_49
+  - first:
+      213: -2848908327549581484
+    second: iron_sword_50
+  - first:
+      213: -4850722415382526448
+    second: iron_sword_51
+  - first:
+      213: 755257441687600554
+    second: iron_sword_52
+  - first:
+      213: 7167084256660486008
+    second: iron_sword_53
+  - first:
+      213: 9024580902912840256
+    second: iron_sword_54
+  - first:
+      213: 4449212885005693642
+    second: iron_sword_55
+  - first:
+      213: -8026356473543358808
+    second: iron_sword_56
+  - first:
+      213: 5809795925624930784
+    second: iron_sword_57
+  - first:
+      213: -9163513941263477936
+    second: iron_sword_58
+  - first:
+      213: 3019913068013434078
+    second: iron_sword_59
+  - first:
+      213: 5982466773052386146
+    second: iron_sword_60
+  - first:
+      213: 2923619945099074314
+    second: iron_sword_61
+  - first:
+      213: -800055102012716532
+    second: iron_sword_62
+  - first:
+      213: -8872833232541848116
+    second: iron_sword_63
+  - first:
+      213: 6063366316972557188
+    second: iron_sword_64
+  - first:
+      213: 3997995770497908450
+    second: iron_sword_65
+  - first:
+      213: 7896768736682263045
+    second: iron_sword_66
+  - first:
+      213: 4537490297267101170
+    second: iron_sword_67
+  - first:
+      213: 333036679702332498
+    second: iron_sword_68
+  - first:
+      213: -6513061534167338491
+    second: iron_sword_69
+  - first:
+      213: -8873661533021051917
+    second: iron_sword_70
+  - first:
+      213: -5902848265408833996
+    second: iron_sword_71
+  - first:
+      213: 1618805448137496811
+    second: iron_sword_72
+  - first:
+      213: -6083242049851058025
+    second: iron_sword_73
+  - first:
+      213: 316826993535865092
+    second: iron_sword_74
+  - first:
+      213: 3960177252887475858
+    second: iron_sword_75
+  - first:
+      213: -4915515858423983533
+    second: iron_sword_76
+  - first:
+      213: 3563960928699223011
+    second: iron_sword_77
+  - first:
+      213: 5375356303296302045
+    second: iron_sword_78
+  - first:
+      213: -8445453372201734995
+    second: iron_sword_79
+  - first:
+      213: -7623419443203242928
+    second: iron_sword_80
+  - first:
+      213: 2885698778176371483
+    second: iron_sword_81
+  - first:
+      213: 814945402498976316
+    second: iron_sword_82
+  - first:
+      213: -3895294158771939981
+    second: iron_sword_83
+  - first:
+      213: -7300877226918164732
+    second: iron_sword_84
+  - first:
+      213: 8376714383567140643
+    second: iron_sword_85
+  - first:
+      213: 4848849297563635259
+    second: iron_sword_86
+  - first:
+      213: 2507683582960022449
+    second: iron_sword_87
+  - first:
+      213: -3786525925275496195
+    second: iron_sword_88
+  - first:
+      213: -7859825824969588820
+    second: iron_sword_89
+  - first:
+      213: 6387162511870138137
+    second: iron_sword_90
+  - first:
+      213: -8873423390837528154
+    second: iron_sword_91
+  - first:
+      213: -8349931614935256239
+    second: iron_sword_92
+  - first:
+      213: 874303866279827360
+    second: iron_sword_93
+  - first:
+      213: 8913629815090874227
+    second: iron_sword_94
+  - first:
+      213: -556291578896514869
+    second: iron_sword_95
+  - first:
+      213: -3759820127436663625
+    second: iron_sword_96
+  - first:
+      213: 6053009592849116909
+    second: iron_sword_97
+  - first:
+      213: -5657833135332869821
+    second: iron_sword_98
+  - first:
+      213: -8629813392046991989
+    second: iron_sword_99
+  - first:
+      213: 7638168247340276854
+    second: iron_sword_100
+  - first:
+      213: -745294441544271785
+    second: iron_sword_101
+  - first:
+      213: -6811710291302110899
+    second: iron_sword_102
+  - first:
+      213: -5359753209751324073
+    second: iron_sword_103
+  - first:
+      213: -6522569889230973252
+    second: iron_sword_104
+  - first:
+      213: -8221066391969614572
+    second: iron_sword_105
+  - first:
+      213: -338472918748004199
+    second: iron_sword_106
+  - first:
+      213: 6683303928101931814
+    second: iron_sword_107
+  - first:
+      213: 7762784443173604187
+    second: iron_sword_108
+  - first:
+      213: 3695841503899927500
+    second: iron_sword_109
+  - first:
+      213: -1690295496759294871
+    second: iron_sword_110
+  - first:
+      213: 284500136426840070
+    second: iron_sword_111
+  - first:
+      213: 1761393381488431908
+    second: iron_sword_112
+  - first:
+      213: -4119043850310923975
+    second: iron_sword_113
+  - first:
+      213: 7341187466460784359
+    second: iron_sword_114
+  - first:
+      213: -5712819225548579615
+    second: iron_sword_115
+  - first:
+      213: 1732195257918598529
+    second: iron_sword_116
+  - first:
+      213: 6326917710390093749
+    second: iron_sword_117
+  - first:
+      213: 6003953780509858487
+    second: iron_sword_118
+  - first:
+      213: -1149999565805820861
+    second: iron_sword_119
+  - first:
+      213: -7924929878171103520
+    second: iron_sword_120
+  - first:
+      213: -6712537986968282751
+    second: iron_sword_121
+  - first:
+      213: -980366873575667680
+    second: iron_sword_122
+  - first:
+      213: -5685729270080822463
+    second: iron_sword_123
+  - first:
+      213: -8167827020636056080
+    second: iron_sword_124
+  - first:
+      213: -1488536058735051001
+    second: iron_sword_125
+  - first:
+      213: 915495721685193335
+    second: iron_sword_126
+  - first:
+      213: 6841558644514610141
+    second: iron_sword_127
+  - first:
+      213: 4301623162951382984
+    second: iron_sword_128
+  - first:
+      213: 3031868590954752832
+    second: iron_sword_129
+  - first:
+      213: 685428105813119859
+    second: iron_sword_130
+  - first:
+      213: 375257984529196042
+    second: iron_sword_131
+  - first:
+      213: 6895952787466045000
+    second: iron_sword_132
+  - first:
+      213: 4975124031928450207
+    second: iron_sword_133
+  - first:
+      213: -3349154144095694536
+    second: iron_sword_134
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: iron_sword_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 29
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: -0.32, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 410736fd83540534bb093d46747f357c
+      internalID: -1376458356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 29
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: -0.32, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 488df4a9dfa1a3345aabd78cb7fedf88
+      internalID: 1941169963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 29
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a70dba807502bb34aa98f15a7b8c7470
+      internalID: -1302952520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 23
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4aeba98856ceeb46aa12fc7e2209f4a
+      internalID: -2107568182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 22
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1addc20479259249bcb4750319bfb23
+      internalID: -309063228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 23
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea7e237a037177a40b3a1ef21b5c1dcd
+      internalID: -1617430729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 22
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c51eb6951bb88dc42aabd9865a5796ea
+      internalID: 1517244090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 23
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: -0.57894737, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c40dca97be9531a4b81645a2e066c2a3
+      internalID: -431657010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 22
+        width: 16
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbd7eb458b6e643418a805ab34da18bf
+      internalID: -840962433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 22
+        width: 16
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e875dc47d3b6c74db0bdf48a77fcde4
+      internalID: -1661205069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: -0.29166666, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d70dbb4ac5ef4d34bafd45c8e6ea1bfe
+      internalID: -40554868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 2
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: -0.42307693, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d11dfec0eb7659046a333bd7bc638b1a
+      internalID: -1878915374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 2
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: -0.26923078, y: -1.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f75635767d153e498733c731526faa9
+      internalID: 1484039562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 1
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: -0.24, y: -1.2142857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6177abb24fe3e3048b0aca51d9bb13bf
+      internalID: 1696424719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 20
+        width: 12
+        height: 24
+      alignment: 9
+      pivot: {x: -0.8333333, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86b4b245b6dec2e4fbe81858c19e2a7f
+      internalID: 1545258116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 18
+        width: 13
+        height: 26
+      alignment: 9
+      pivot: {x: -0.46153846, y: -1.0384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74d94d5f0d20402499293ef5301e198e
+      internalID: -1948132515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 3
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: -0.84, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba3803bd97c139640b14318a28e0c4ad
+      internalID: 1151860628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 28
+        width: 23
+        height: 16
+      alignment: 9
+      pivot: {x: -0.73913044, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16192865a0697dc4f85aa2032a869ca3
+      internalID: 402954502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 1
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: -0.44, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 782cd5dff90e26e49b9cae928d5b18f8
+      internalID: 1333983153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 19
+        width: 13
+        height: 25
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8936240fd30355c4380fa21453cea7b2
+      internalID: -519255825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 18
+        width: 12
+        height: 26
+      alignment: 9
+      pivot: {x: -0.75, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1667e67236f94034388cb22f8db33eb5
+      internalID: 1368684009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 18
+        width: 11
+        height: 26
+      alignment: 9
+      pivot: {x: -0.8181818, y: -1.1153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 070585cbafd649740be801bb21238e9c
+      internalID: 68746968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 18
+        width: 12
+        height: 26
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 458512c260ce270428e7ab6f20fdf4eb
+      internalID: 1194319866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 2
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: -0.76, y: -1.4615384}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48c32398cb5ff2045a26e59a87088a49
+      internalID: 1637648529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 25
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.68421054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c5737eed73b2974589e2668bf2184a2
+      internalID: -755250510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 3
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.375, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 953a4d1a4ec1fc34cba36bd756323881
+      internalID: 1203819512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 3
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.65384614, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64491592fc112df49a5a6c3e3d69875b
+      internalID: -103716409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 3
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.7307692, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d71b150cf8dd88429aaac433cae69ad
+      internalID: -1955242593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 27
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 0.21052632, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec0218d5187d0d04dbd47c2f4971ea4b
+      internalID: 373140394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 28
+        width: 20
+        height: 16
+      alignment: 9
+      pivot: {x: -0.65, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 490c011c0d16be344b0022153236cd96
+      internalID: -1329131245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 3
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 655505d160161a5419f201189c1a60fb
+      internalID: 1847628956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 3
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: -0.8076923, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfde315ba457d9c45b5588df90bed7c5
+      internalID: -504252419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 26
+        width: 21
+        height: 18
+      alignment: 9
+      pivot: {x: -0.52380955, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee9d3c9ac64a44c498ea809492d49838
+      internalID: 1439701974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 3
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: -0.5416667, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e0ba220bafe80d41a724f74f1e87374
+      internalID: 1403338756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 3
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7, y: -1.5833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bf211c54bd42ee448b2fec603d9d505
+      internalID: -314205135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 1
+        width: 12
+        height: 14
+      alignment: 9
+      pivot: {x: 1.9166666, y: -1.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbef7cb51a7e74d4292e8637dd9842ad
+      internalID: 2105146306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 3
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 2.1578948, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c1123ddde567ef4893168128dd22835
+      internalID: 622722373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 3
+        width: 7
+        height: 12
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18b028bd318f80b468eacb3a4d66e32f
+      internalID: -1260759596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 3
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: -0.5769231, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51d41dd43e544a24c8bb4d5911750c4d
+      internalID: -1358864225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 4
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: -0.6296296, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f410d8983f8d45c49a2f9b9eb3d6d24c
+      internalID: 45719038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 18
+        width: 12
+        height: 26
+      alignment: 9
+      pivot: {x: -0.9166667, y: -0.65384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e1e5212730a8264f89d45955c174c8b
+      internalID: -1335681512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 19
+        width: 14
+        height: 25
+      alignment: 9
+      pivot: {x: -0.21428572, y: -1.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 920e7be0890c16b439272d49598157e6
+      internalID: -1541887513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 24
+        width: 21
+        height: 20
+      alignment: 9
+      pivot: {x: 0.1904762, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45d8e3a1e6197a641b4c6d57adaa6a07
+      internalID: 664257581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 3
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7407407, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67e863859f506ba4ba0a7f8a0491d7a8
+      internalID: -171230736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 2
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: -0.72, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66dc26ff58a8be94c9cdd54393e0a6b9
+      internalID: -56285778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 0
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: -0.45833334, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d44b3afc1775f6840a16edde9ddf9064
+      internalID: -1189169567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 20
+        width: 14
+        height: 24
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55a1d01903ea36f488272f22d61a4221
+      internalID: -371207988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 3
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7692308, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c0f5d65099f9c644811218e2640069f
+      internalID: -948890830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 20
+        width: 16
+        height: 24
+      alignment: 9
+      pivot: {x: -1.0625, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca7db4a5b5bf4794c856b175af85a821
+      internalID: -1634592719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 25
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: -0.55, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41943ab82a6f67543b8d4cb4f41f0136
+      internalID: -1794134794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 22
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 735148b76e1e9d44eb5f2a98d86af12c
+      internalID: 748998534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 17
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: -0.9166667, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b109cddbb7511b74b85a28b72bac1d4c
+      internalID: -742201759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 17
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: -0.75, y: -1.074074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71f92cb74d0bc194c9a3deef23ac7142
+      internalID: -86344175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 17
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: -0.75, y: -1.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 917fe2ebdc994ac4592bd51d4ac9d9ad
+      internalID: 1882581757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 19
+        width: 12
+        height: 25
+      alignment: 9
+      pivot: {x: -1, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36ece711bb3bf2a4bb79467f751458ae
+      internalID: 1947582620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 29
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 883f14a73b3e3fb40ad9969e4de8fd3b
+      internalID: -294626073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 1
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: -0.32, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39ab7d27f473efe4b844c8d145265b21
+      internalID: 1334942819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 29
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 207ff5a22020a724fb5b00dc3aefb6b3
+      internalID: -336770056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 24
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5263158, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0684101cdefc37c40a587c4987142957
+      internalID: 1595026189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 25
+        width: 19
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5263158, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfa3d9cb4f179cf42a6c884fb13c4da6
+      internalID: -649419479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 24
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5263158, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebe35bef4a49ddc47af4016988adc217
+      internalID: -1714842735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 24
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5263158, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d62bb7b25b25a0d4f932b829886996c0
+      internalID: 805217023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 25
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.52380955, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47c59aec2ff672a459e74a69acb117ab
+      internalID: -456210363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 23
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b66722cb81ab294597b72b1fc94bbbb
+      internalID: 1962311582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 29
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: -0.28, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e18d249cc49be7438d57b8e2ed9fd23
+      internalID: 427351517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 18
+        width: 12
+        height: 26
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f056606d16d6c6a4d9c6adb423a4d100
+      internalID: -882975927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 3
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7037037, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55332996c01556c4a86bade48722ef43
+      internalID: -2028968849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 29
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: -0.6, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 940d664c0692930449eb9e0e564ee19a
+      internalID: 210466916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 1
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb32ee866a57c7c4d9aa20b8d3cb7105
+      internalID: 649030689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 28
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: -0.20833333, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce825126d924b96469cd3f0105c2d6f8
+      internalID: 2015769199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 27
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: -0.47368422, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f63c7cd5064e4a4f8c3f53425651b46
+      internalID: 613317041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 25
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a672af43123277c499695dce33744f5d
+      internalID: -1546149035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 3
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: -0.5217391, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b751cf8aa598a143a48aafc3ca121ad
+      internalID: -1080194581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 0
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: -0.68421054, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03e2236639a3009448e74f439e4cbe03
+      internalID: -244292658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 821
+        y: 28
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: 1.7692307, y: -1.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62491a942ee60fe44b8f85a5e7fa66c1
+      internalID: 1543077750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 3
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 2.0526316, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64f997646cc45a84aabb4d86153eae8c
+      internalID: 386400075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 3
+        width: 8
+        height: 12
+      alignment: 9
+      pivot: {x: -0.25, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 616aea125bfe2b748ad7baa6252a90d2
+      internalID: 1220049929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 4
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: -0.53846157, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 779f24ca733bcbc4c82b8aea60e34072
+      internalID: 1935421702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 2
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: -0.61538464, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c90cf389ed1423348820974a4c0f6764
+      internalID: 573310686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 19
+        width: 12
+        height: 25
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.84}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba388fbda4a42c244b099e2ba3194889
+      internalID: -1141934165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 18
+        width: 12
+        height: 26
+      alignment: 9
+      pivot: {x: -0.5833333, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6101eda5cc9d0404eadf1900913ed019
+      internalID: -1987569619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 18
+        width: 14
+        height: 26
+      alignment: 9
+      pivot: {x: -0.2857143, y: -1.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67a3b643ae1c35343a23a5935f021f0a
+      internalID: 1140535310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 3
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7037037, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fafec548e630d934b8a30519d3ed5ab9
+      internalID: -1334578169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 1
+        width: 26
+        height: 14
+      alignment: 9
+      pivot: {x: -0.65384614, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d611464ae51f1fa4d9e03350011c7ba4
+      internalID: 2076346606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 27
+        width: 22
+        height: 17
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44e597e683255b7429e95cda422f0bad
+      internalID: -1237779758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 25
+        width: 19
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5263158, y: -0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b2d2142179805b4b988fb75a8372c64
+      internalID: 982830741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4d27d7d82eea9584c93eaff2fe121b66
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      iron_sword_dual_attack_0: -882975927
+      iron_sword_dual_attack_1: -2028968849
+      iron_sword_dual_attack_2: 210466916
+      iron_sword_dual_attack_3: 649030689
+      iron_sword_dual_attack_4: 2015769199
+      iron_sword_dual_attack_5: 613317041
+      iron_sword_dual_attack_6: -1546149035
+      iron_sword_dual_die_0: 427351517
+      iron_sword_dual_heavy_0: -1141934165
+      iron_sword_dual_heavy_1: -1987569619
+      iron_sword_dual_heavy_2: 1140535310
+      iron_sword_dual_heavy_3: -1334578169
+      iron_sword_dual_heavy_4: 2076346606
+      iron_sword_dual_heavy_5: -1237779758
+      iron_sword_dual_idle_0: -294626073
+      iron_sword_dual_idle_1: 1334942819
+      iron_sword_dual_idle_2: -336770056
+      iron_sword_dual_ready_0: 1595026189
+      iron_sword_dual_ready_1: -649419479
+      iron_sword_dual_ready_2: -1714842735
+      iron_sword_dual_shout_0: 982830741
+      iron_sword_dual_spin_0: -1080194581
+      iron_sword_dual_spin_1: -244292658
+      iron_sword_dual_spin_2: 1543077750
+      iron_sword_dual_spin_3: 386400075
+      iron_sword_dual_spin_4: 1220049929
+      iron_sword_dual_spin_5: 1935421702
+      iron_sword_dual_spin_6: 573310686
+      iron_sword_dual_walk_0: 805217023
+      iron_sword_dual_walk_1: -456210363
+      iron_sword_dual_walk_4: 1962311582
+      iron_sword_one_handed_attack_0: 1545258116
+      iron_sword_one_handed_attack_1: -1948132515
+      iron_sword_one_handed_attack_2: 1151860628
+      iron_sword_one_handed_attack_3: 402954502
+      iron_sword_one_handed_attack_4: 1333983153
+      iron_sword_one_handed_cast_0: -519255825
+      iron_sword_one_handed_cast_1: 1368684009
+      iron_sword_one_handed_cast_2: 68746968
+      iron_sword_one_handed_cast_3: 1194319866
+      iron_sword_one_handed_cast_4: 1637648529
+      iron_sword_one_handed_cast_5: -755250510
+      iron_sword_one_handed_die_0: -40554868
+      iron_sword_one_handed_die_1: -1878915374
+      iron_sword_one_handed_die_2: 1484039562
+      iron_sword_one_handed_die_3: 1696424719
+      iron_sword_one_handed_double_4: -371207988
+      iron_sword_one_handed_double_5: -948890830
+      iron_sword_one_handed_double_6: -1634592719
+      iron_sword_one_handed_double_7: -1794134794
+      iron_sword_one_handed_heavy_0: -1335681512
+      iron_sword_one_handed_heavy_1: -1541887513
+      iron_sword_one_handed_heavy_2: 664257581
+      iron_sword_one_handed_heavy_3: -171230736
+      iron_sword_one_handed_heavy_4: -56285778
+      iron_sword_one_handed_heavy_5: -1189169567
+      iron_sword_one_handed_idle_0: -1376458356
+      iron_sword_one_handed_idle_1: 1941169963
+      iron_sword_one_handed_idle_2: -1302952520
+      iron_sword_one_handed_ready_0: -2107568182
+      iron_sword_one_handed_ready_1: -309063228
+      iron_sword_one_handed_ready_2: -1617430729
+      iron_sword_one_handed_shout_0: 748998534
+      iron_sword_one_handed_shout_1: -742201759
+      iron_sword_one_handed_shout_2: -86344175
+      iron_sword_one_handed_shout_3: 1882581757
+      iron_sword_one_handed_shout_4: 1947582620
+      iron_sword_one_handed_spin_0: 1403338756
+      iron_sword_one_handed_spin_1: -314205135
+      iron_sword_one_handed_spin_2: 2105146306
+      iron_sword_one_handed_spin_3: 622722373
+      iron_sword_one_handed_spin_4: -1260759596
+      iron_sword_one_handed_spin_5: -1358864225
+      iron_sword_one_handed_spin_6: 45719038
+      iron_sword_one_handed_sweep_0: 1203819512
+      iron_sword_one_handed_sweep_1: -103716409
+      iron_sword_one_handed_sweep_2: -1955242593
+      iron_sword_one_handed_sweep_3: 373140394
+      iron_sword_one_handed_sweep_4: -1329131245
+      iron_sword_one_handed_sweep_5: 1847628956
+      iron_sword_one_handed_sweep_6: -504252419
+      iron_sword_one_handed_sweep_7: 1439701974
+      iron_sword_one_handed_walk_0: 1517244090
+      iron_sword_one_handed_walk_1: -431657010
+      iron_sword_one_handed_walk_4: -840962433
+      iron_sword_one_handed_walk_5: -1661205069
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

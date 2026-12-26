@@ -30,7 +30,7 @@ docs/architecture/presentation-units-and-world.md 74142 30
 docs/architecture/presentation-village-windows.md 28808 16
 docs/architecture/presentation.md 25600 3
 docs/design/README.md 25600 6
-docs/design/character-graphics.md 28568 20
+docs/design/character-graphics.md 28199 18
 docs/design/characters-and-progression.md 36832 23
 docs/design/classes.md 25600 1
 docs/design/combat.md 31835 0

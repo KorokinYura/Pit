@@ -18,7 +18,7 @@ namespace Pit.Presentation.Units
     /// The bodies of the fallen characters (<see cref="FallenBody"/>) of the watched location, each a pooled unit view of
     /// its own set and pool (never mixed with the living units' views), drawn until the body is gone (Rejoin, Recall, a raise, the
     /// group's return to the hub). A body's view shows its character's appearance (body, skin tone, hair, beard; its class
-    /// look without one) and gear (the off hand not drawn, <see cref="UnitLayers.HideOffHand"/>), styled again when the
+    /// look without one) and gear, styled again when the
     /// character's look or the helmet setting (<see cref="UnitStyler.ShowsHelmets"/>) changes while it lies, plays die
     /// from its first frame when its character's death is in the newest tick, facing as the unit's view faced, and
     /// otherwise lies on the die clip's last frame at once. One that gets up (<see cref="FallenBody.IsRising"/>) plays die
@@ -390,7 +390,7 @@ namespace Pit.Presentation.Units
                 && _figures.Contains(sprite, point);
         }
 
-        /// <summary>Styled as its character (no off hand): see <see cref="UnitStyler"/>.</summary>
+        /// <summary>Styled as its character: see <see cref="UnitStyler"/>.</summary>
         private void Style(UnitView view, Entity character)
         {
             if (_entityManager.HasComponent<Character>(character))
@@ -403,8 +403,6 @@ namespace Pit.Presentation.Units
             {
                 _styler.StyleFallback(view);
             }
-
-            _layers.HideOffHand(view);
         }
 
         /// <summary>The character's look (changed anywhere, a fallen character's too) differs from the one its body was styled with.</summary>

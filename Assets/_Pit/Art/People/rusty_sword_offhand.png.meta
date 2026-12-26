@@ -1,0 +1,2607 @@
+fileFormatVersion: 2
+guid: 0aac1cd64e26c4546b4eeb1b0b7bebba
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1005526143474000553
+    second: rusty_sword_offhand_0
+  - first:
+      213: 3129730044603330170
+    second: rusty_sword_offhand_1
+  - first:
+      213: -7024124230513982482
+    second: rusty_sword_offhand_2
+  - first:
+      213: 9159976121602345442
+    second: rusty_sword_offhand_3
+  - first:
+      213: 6746247059129229941
+    second: rusty_sword_offhand_4
+  - first:
+      213: 5625454373485798590
+    second: rusty_sword_offhand_5
+  - first:
+      213: -3491245972177654438
+    second: rusty_sword_offhand_6
+  - first:
+      213: 9114911078137397334
+    second: rusty_sword_offhand_7
+  - first:
+      213: -7872058505229117462
+    second: rusty_sword_offhand_8
+  - first:
+      213: -2463383313674923113
+    second: rusty_sword_offhand_9
+  - first:
+      213: 5786629418746080833
+    second: rusty_sword_offhand_10
+  - first:
+      213: -4124284163157668706
+    second: rusty_sword_offhand_11
+  - first:
+      213: 9065198787171169340
+    second: rusty_sword_offhand_12
+  - first:
+      213: 4481823095363359379
+    second: rusty_sword_offhand_13
+  - first:
+      213: 2228580087145659344
+    second: rusty_sword_offhand_14
+  - first:
+      213: 4027797377239180076
+    second: rusty_sword_offhand_15
+  - first:
+      213: 8376054715203686321
+    second: rusty_sword_offhand_16
+  - first:
+      213: -256277177500100871
+    second: rusty_sword_offhand_17
+  - first:
+      213: -7734563275479165739
+    second: rusty_sword_offhand_18
+  - first:
+      213: 8823983093252971409
+    second: rusty_sword_offhand_19
+  - first:
+      213: -581071030676409674
+    second: rusty_sword_offhand_20
+  - first:
+      213: -2345914974655064862
+    second: rusty_sword_offhand_21
+  - first:
+      213: -7765342239370536882
+    second: rusty_sword_offhand_22
+  - first:
+      213: -8505409748917697829
+    second: rusty_sword_offhand_23
+  - first:
+      213: -5955483421673184724
+    second: rusty_sword_offhand_24
+  - first:
+      213: 5336801578317057321
+    second: rusty_sword_offhand_25
+  - first:
+      213: -7715523568538000408
+    second: rusty_sword_offhand_26
+  - first:
+      213: 9155866804769533966
+    second: rusty_sword_offhand_27
+  - first:
+      213: 5704183193183744324
+    second: rusty_sword_offhand_28
+  - first:
+      213: -4720231607798403538
+    second: rusty_sword_offhand_29
+  - first:
+      213: -3337456475837553724
+    second: rusty_sword_offhand_30
+  - first:
+      213: -3340629602554170840
+    second: rusty_sword_offhand_31
+  - first:
+      213: -3534109815029874179
+    second: rusty_sword_offhand_32
+  - first:
+      213: -4663674794429601370
+    second: rusty_sword_offhand_33
+  - first:
+      213: 6787696265190031446
+    second: rusty_sword_offhand_34
+  - first:
+      213: -7920148925198345000
+    second: rusty_sword_offhand_35
+  - first:
+      213: -2966803088873806096
+    second: rusty_sword_offhand_36
+  - first:
+      213: 7968578187521731362
+    second: rusty_sword_offhand_37
+  - first:
+      213: -4782702596282709903
+    second: rusty_sword_offhand_38
+  - first:
+      213: 820489332016466293
+    second: rusty_sword_offhand_39
+  - first:
+      213: -6810129893129413820
+    second: rusty_sword_offhand_40
+  - first:
+      213: 434363102539451948
+    second: rusty_sword_offhand_41
+  - first:
+      213: -610196808987051306
+    second: rusty_sword_offhand_42
+  - first:
+      213: 7132057611179062945
+    second: rusty_sword_offhand_43
+  - first:
+      213: -8670942469367722246
+    second: rusty_sword_offhand_44
+  - first:
+      213: -793855685236873049
+    second: rusty_sword_offhand_45
+  - first:
+      213: 3409962554123168132
+    second: rusty_sword_offhand_46
+  - first:
+      213: 8831414686249951112
+    second: rusty_sword_offhand_47
+  - first:
+      213: 3504682293485499286
+    second: rusty_sword_offhand_48
+  - first:
+      213: 7757616542159254778
+    second: rusty_sword_offhand_49
+  - first:
+      213: -9050867755302785359
+    second: rusty_sword_offhand_50
+  - first:
+      213: 4675926543416504431
+    second: rusty_sword_offhand_51
+  - first:
+      213: 4300696028697043565
+    second: rusty_sword_offhand_52
+  - first:
+      213: -5516480785555528224
+    second: rusty_sword_offhand_53
+  - first:
+      213: -7539499529830000860
+    second: rusty_sword_offhand_54
+  - first:
+      213: -4642620296375207287
+    second: rusty_sword_offhand_55
+  - first:
+      213: 3566372264093700298
+    second: rusty_sword_offhand_56
+  - first:
+      213: -1575628022064367365
+    second: rusty_sword_offhand_57
+  - first:
+      213: -2494962399981230788
+    second: rusty_sword_offhand_58
+  - first:
+      213: 5831089621023867130
+    second: rusty_sword_offhand_59
+  - first:
+      213: 1460622759399761126
+    second: rusty_sword_offhand_60
+  - first:
+      213: 4234226280408240934
+    second: rusty_sword_offhand_61
+  - first:
+      213: -5411258047039642438
+    second: rusty_sword_offhand_62
+  - first:
+      213: -6656671358605621180
+    second: rusty_sword_offhand_63
+  - first:
+      213: -6571641872309285557
+    second: rusty_sword_offhand_64
+  - first:
+      213: -8782592697457581827
+    second: rusty_sword_offhand_65
+  - first:
+      213: -5325990717364727882
+    second: rusty_sword_offhand_66
+  - first:
+      213: -4207852218139373394
+    second: rusty_sword_offhand_67
+  - first:
+      213: 3430625635473466488
+    second: rusty_sword_offhand_68
+  - first:
+      213: 7660825266374206429
+    second: rusty_sword_offhand_69
+  - first:
+      213: 3550197298266337684
+    second: rusty_sword_offhand_70
+  - first:
+      213: -6192400682238134172
+    second: rusty_sword_offhand_71
+  - first:
+      213: 8852697042088669306
+    second: rusty_sword_offhand_72
+  - first:
+      213: -7461244047743998720
+    second: rusty_sword_offhand_73
+  - first:
+      213: -8076709639931804707
+    second: rusty_sword_offhand_74
+  - first:
+      213: -2020912188523706742
+    second: rusty_sword_offhand_75
+  - first:
+      213: 1700924552557732971
+    second: rusty_sword_offhand_76
+  - first:
+      213: -1358203828916427029
+    second: rusty_sword_offhand_77
+  - first:
+      213: -7698730457269080615
+    second: rusty_sword_offhand_78
+  - first:
+      213: 6082723492699662221
+    second: rusty_sword_offhand_79
+  - first:
+      213: 3455280018360203247
+    second: rusty_sword_offhand_80
+  - first:
+      213: -8719625387297244436
+    second: rusty_sword_offhand_81
+  - first:
+      213: 8035312512862646350
+    second: rusty_sword_offhand_82
+  - first:
+      213: -4123205467026383830
+    second: rusty_sword_offhand_83
+  - first:
+      213: 613664188668924391
+    second: rusty_sword_offhand_84
+  - first:
+      213: 1474927321353139398
+    second: rusty_sword_offhand_85
+  - first:
+      213: 2463924806683460396
+    second: rusty_sword_offhand_86
+  - first:
+      213: 8475391319839927101
+    second: rusty_sword_offhand_87
+  - first:
+      213: 1602797888223010895
+    second: rusty_sword_offhand_88
+  - first:
+      213: 1695435160589466479
+    second: rusty_sword_offhand_89
+  - first:
+      213: 1561631072534548210
+    second: rusty_sword_offhand_90
+  - first:
+      213: 47987440395599873
+    second: rusty_sword_offhand_91
+  - first:
+      213: -9028644820111089311
+    second: rusty_sword_offhand_92
+  - first:
+      213: -8968636769212770435
+    second: rusty_sword_offhand_93
+  - first:
+      213: 5460125725047495191
+    second: rusty_sword_offhand_94
+  - first:
+      213: 868055314915405724
+    second: rusty_sword_offhand_95
+  - first:
+      213: 6499578614979368084
+    second: rusty_sword_offhand_96
+  - first:
+      213: -3930134525935280418
+    second: rusty_sword_offhand_97
+  - first:
+      213: -5153410777866820479
+    second: rusty_sword_offhand_98
+  - first:
+      213: -4738845713234445919
+    second: rusty_sword_offhand_99
+  - first:
+      213: 4933534664626194532
+    second: rusty_sword_offhand_100
+  - first:
+      213: -4725030265059942811
+    second: rusty_sword_offhand_101
+  - first:
+      213: 6681238032033424961
+    second: rusty_sword_offhand_102
+  - first:
+      213: 2098484402798860050
+    second: rusty_sword_offhand_103
+  - first:
+      213: 7901209395290287656
+    second: rusty_sword_offhand_104
+  - first:
+      213: -4515458862730827495
+    second: rusty_sword_offhand_105
+  - first:
+      213: 5890223844598173228
+    second: rusty_sword_offhand_106
+  - first:
+      213: -4250464330022910823
+    second: rusty_sword_offhand_107
+  - first:
+      213: 5666179735056390627
+    second: rusty_sword_offhand_108
+  - first:
+      213: 4456356285674726226
+    second: rusty_sword_offhand_109
+  - first:
+      213: -5619665413415754674
+    second: rusty_sword_offhand_110
+  - first:
+      213: -591378400621790509
+    second: rusty_sword_offhand_111
+  - first:
+      213: -1722778948526646126
+    second: rusty_sword_offhand_112
+  - first:
+      213: 5565434560662145599
+    second: rusty_sword_offhand_113
+  - first:
+      213: 8273713703321795836
+    second: rusty_sword_offhand_114
+  - first:
+      213: -724873531173902215
+    second: rusty_sword_offhand_115
+  - first:
+      213: 8800126519387388181
+    second: rusty_sword_offhand_116
+  - first:
+      213: 6210069539689536873
+    second: rusty_sword_offhand_117
+  - first:
+      213: -2899926889999291031
+    second: rusty_sword_offhand_118
+  - first:
+      213: 171335634119498613
+    second: rusty_sword_offhand_119
+  - first:
+      213: -2959396608978742739
+    second: rusty_sword_offhand_120
+  - first:
+      213: -3407431344559963948
+    second: rusty_sword_offhand_121
+  - first:
+      213: -4390193348712828710
+    second: rusty_sword_offhand_122
+  - first:
+      213: 2180919910900738584
+    second: rusty_sword_offhand_123
+  - first:
+      213: -3526749490450885794
+    second: rusty_sword_offhand_124
+  - first:
+      213: 5167822906405356693
+    second: rusty_sword_offhand_125
+  - first:
+      213: -5814459858712766082
+    second: rusty_sword_offhand_126
+  - first:
+      213: -1492418092405390712
+    second: rusty_sword_offhand_127
+  - first:
+      213: -8113171404860798725
+    second: rusty_sword_offhand_128
+  - first:
+      213: 8333180343144484720
+    second: rusty_sword_offhand_129
+  - first:
+      213: 4253929999021604681
+    second: rusty_sword_offhand_130
+  - first:
+      213: 2026035364407527259
+    second: rusty_sword_offhand_131
+  - first:
+      213: 8250712442736771452
+    second: rusty_sword_offhand_132
+  - first:
+      213: -1657760387925992133
+    second: rusty_sword_offhand_133
+  - first:
+      213: -2613839951406329229
+    second: rusty_sword_offhand_134
+  - first:
+      213: 2262224287080702301
+    second: rusty_sword_offhand_135
+  - first:
+      213: 1133053063286332099
+    second: rusty_sword_offhand_136
+  - first:
+      213: -2857699802389051639
+    second: rusty_sword_offhand_137
+  - first:
+      213: 2880370811367770171
+    second: rusty_sword_offhand_138
+  - first:
+      213: 3805099512578421283
+    second: rusty_sword_offhand_139
+  - first:
+      213: 9185243786827435531
+    second: rusty_sword_offhand_140
+  - first:
+      213: -685561546835747908
+    second: rusty_sword_offhand_141
+  - first:
+      213: 6337099856453045813
+    second: rusty_sword_offhand_142
+  - first:
+      213: 2873345259535304612
+    second: rusty_sword_offhand_143
+  - first:
+      213: 8314254297011075964
+    second: rusty_sword_offhand_144
+  - first:
+      213: 4842630457127383594
+    second: rusty_sword_offhand_145
+  - first:
+      213: 318730663715565294
+    second: rusty_sword_offhand_146
+  - first:
+      213: 8559728494232260777
+    second: rusty_sword_offhand_147
+  - first:
+      213: 2757218794721521786
+    second: rusty_sword_offhand_148
+  - first:
+      213: 2787497852866613697
+    second: rusty_sword_offhand_149
+  - first:
+      213: -7290476254690005092
+    second: rusty_sword_offhand_150
+  - first:
+      213: -2039045147249807641
+    second: rusty_sword_offhand_151
+  - first:
+      213: -373345039121954315
+    second: rusty_sword_offhand_152
+  - first:
+      213: 1810976457077579775
+    second: rusty_sword_offhand_153
+  - first:
+      213: -7206863133533292792
+    second: rusty_sword_offhand_154
+  - first:
+      213: 1852453037051004849
+    second: rusty_sword_offhand_155
+  - first:
+      213: -7778098713708594076
+    second: rusty_sword_offhand_156
+  - first:
+      213: 299243407316955977
+    second: rusty_sword_offhand_157
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33936cb857a5168438a2f85ce584afe2
+      internalID: -792502533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47bf1ed58b55f27499b45f05fd3679d4
+      internalID: 947212270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66f81bebd91527646aff490d4a16af54
+      internalID: -346350503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 004cdaeb4432f114586e9067371bd928
+      internalID: -129610034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 741851d33c6d65d4c955d1ed13725aba
+      internalID: 2050183717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b485eb0bc69ceb4091007c49bbf86f2
+      internalID: 866380009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c22e2ac55eb51a4291d06af464ad8ab
+      internalID: 607913515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1875, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd381e5199cf4d849bf6c168ce1b5969
+      internalID: -1735956761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1875, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb7f200182bd17347a20ec76cb3cc9a4
+      internalID: -333115936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.0625, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ece59894dc461945a5d08897d59d407
+      internalID: 1203003894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.25, y: -0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ade07d4c7dc6504ea64b5049b4da78b
+      internalID: -706571192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 19
+        width: 11
+        height: 24
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8abca1545538a434495f2ee19fff43f5
+      internalID: -677199056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 26
+        width: 20
+        height: 17
+      alignment: 9
+      pivot: {x: -0.15, y: 0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12187cf2084ecf54dabbac7af9ef1aa2
+      internalID: -1637024245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 2
+        width: 21
+        height: 15
+      alignment: 9
+      pivot: {x: -0.1904762, y: 0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43fd3fcdd710f404aa59269cbd460a27
+      internalID: -1870872776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1875, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a162eb3cfbfe4994f8baf68a1d9f751f
+      internalID: -73972321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.25, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71e09cfdcb692584ba1d4014c67a70cb
+      internalID: -1821299604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 732fa50c3e834e5408d6e33ed9e53357
+      internalID: -421582603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93fc48539a6d04c43bb10614867b8880
+      internalID: 1628434379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.0625, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f89effa38060ca84c8d99e10b6881e39
+      internalID: -1883060596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 24
+        width: 15
+        height: 19
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 715de21c02471ac4fa5190cd8b4ad075
+      internalID: 149729048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 25
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d8871bd5fa8e2d46832c73818f6032a
+      internalID: 50986192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 24
+        width: 15
+        height: 19
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc3683d5d44037b4983d4d03d52272fe
+      internalID: 1828405290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 25
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13cb493e22f415f48b7fc8230ae4da23
+      internalID: 1527586127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.0625, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cd04f0c4215aad48bd94117ef757585
+      internalID: 4904699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79c99141c15f1454aac8cbc159a97253
+      internalID: 2057680504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.375, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 840a241add80ef34694ae82142be7475
+      internalID: -1033936609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 23
+        width: 16
+        height: 20
+      alignment: 9
+      pivot: {x: 1.5625, y: -0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 992a4e622847be04c817a04655a11e32
+      internalID: -1051594754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 25
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 1.5625, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 323863e8f21754744bf3e47ac5291d2c
+      internalID: -827878768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 23
+        width: 16
+        height: 20
+      alignment: 9
+      pivot: {x: 1.375, y: -0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5165f814b7dfb1479fce7b3b70690c4
+      internalID: -1157425315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 25
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 1.2666667, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec016211b1c10b04384917b2ebbd2917
+      internalID: 1080041916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 0.9375, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9709391ac0e22cd4bade4e2af0297985
+      internalID: 120437417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 0.9375, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 313f5841436134d42b862f3a26ac67a6
+      internalID: 221786803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d92e8039ed50674ea8e19b9768ef454
+      internalID: 667270339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 22
+        width: 16
+        height: 21
+      alignment: 9
+      pivot: {x: 1.375, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 504cb69940db74949b1c1e2ed4f70a7a
+      internalID: -31800427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 1
+        width: 10
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e11b47759330b244ea22d6410c947b81
+      internalID: -626191175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53cfc4414eec312499b98b6ce2d25c4b
+      internalID: 1903177222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 8
+        width: 6
+        height: 9
+      alignment: 9
+      pivot: {x: -1, y: -2.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0ba6c9abb3af854494703bbe271c965
+      internalID: -1726319438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 20
+        width: 10
+        height: 23
+      alignment: 9
+      pivot: {x: 1.7, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad072a1f36bf323458d4b40f3623379a
+      internalID: -87928773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 23
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 1.2352941, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5536aff92fa170a4da55892c81d2056b
+      internalID: 568462586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02793fde967d18749b4155a8aacafc36
+      internalID: 2019627062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 23
+        width: 16
+        height: 20
+      alignment: 9
+      pivot: {x: 1.1875, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54e5f37791c906f45801adb23cb46cd5
+      internalID: 843694298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.25, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c5f6b5415b40374880d632bef33915e
+      internalID: -655336128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.3125, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d42e323c996142445b68b862f5061615
+      internalID: -1244527842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 0.9375, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ffad82bb0fee8b4880547949febaa72
+      internalID: 1661924807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 0.875, y: -0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d89a6a00cbc11d647ac011a9cb61bf54
+      internalID: 1373012994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.0625, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 495cc46ee5578f54e9bc420004ab0326
+      internalID: 879446364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.0625, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9740048b7e8b0034cad2a70ea7392b84
+      internalID: -2057938428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edeaad3d33636d54c979d275fdf9cf16
+      internalID: 525024854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 973116e54059a304b876c50e58a5444a
+      internalID: 1297378155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca591db70b81bbe419ca79bd65871f34
+      internalID: 910744959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1875, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33e7dd54e2a8fa34d90d40ddb00ebb6d
+      internalID: -445251693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.25, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 126999515241884478d23e2a75347d36
+      internalID: 1398919668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 24
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.25, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1197b8f3f68fe77458103c53ced2796b
+      internalID: 1244185007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 4
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 1.1818181, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 439d63b5477b8584c89cb7e1dcb3c6d0
+      internalID: -1863047263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 3
+        width: 22
+        height: 14
+      alignment: 9
+      pivot: {x: 1.1818181, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1aa7a6d6939b0b42ae33cd70937b87f
+      internalID: 1137521303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 4
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 1.1818181, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e8ea1e9d3d6c894c8d0b760b808ec47
+      internalID: 1340075903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 1
+        width: 19
+        height: 16
+      alignment: 9
+      pivot: {x: 1.1578947, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4345d19991728c74da59ae951779a558
+      internalID: 1895906133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 26
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1578947, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6732966c250d81b4bba3a54634d21eac
+      internalID: 1548055192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 1
+        width: 19
+        height: 16
+      alignment: 9
+      pivot: {x: 1.1578947, y: -0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c20c6834abeaa184a86d695ce0369a0e
+      internalID: 732825466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 26
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1578947, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24f0fad34d0ba42459532301ce2b299a
+      internalID: -1521143253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 1.2105263, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7371d3fc91167904c84866874a041ca1
+      internalID: 1814628810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 0
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1052631, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca6a42411136a934892df264a0615bf8
+      internalID: -1386496233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 4
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 1.2272727, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3df9c7ce48bc43f479d27c680b1112d9
+      internalID: -702463312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 1
+        width: 19
+        height: 16
+      alignment: 9
+      pivot: {x: 1.2631578, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2557d37664a8a4d4aa0b23691fc4f639
+      internalID: 2036624431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 25
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: 1.1764706, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 721b5de684cee8741a0ee9bfb87c11bd
+      internalID: -1657791051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 22
+        width: 12
+        height: 21
+      alignment: 9
+      pivot: {x: 1.5, y: -0.9047619}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4215d840b5caa314aa6ff4f51cbe4f98
+      internalID: -231824876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 19
+        width: 11
+        height: 24
+      alignment: 9
+      pivot: {x: 1.3636364, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3d91a2b4f59f9449883fa0d10e4259a
+      internalID: 1341045583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 6
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8205a52e24d8790499d4974279109fda
+      internalID: 630263944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 4
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: -0.61904764, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 556b8c5c26807964da7610f3e7058805
+      internalID: -646122868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 22
+        width: 11
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6363636, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a62c41c96c9f143b351b928d377f68
+      internalID: 716267947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 5
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: 0.05, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c99e1d08f423b074f906d358cb887ea1
+      internalID: -189300540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 6
+        width: 17
+        height: 11
+      alignment: 9
+      pivot: {x: -0.88235295, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12594c24f50e20a499b95a804733fc96
+      internalID: -1863638845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 16
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d91cd26884aff94ab70bde07a5c9a52
+      internalID: -164299459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 9
+        width: 17
+        height: 8
+      alignment: 9
+      pivot: {x: 2, y: -1.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d48932c943a1ab4b8c879c4804dcdb0
+      internalID: 30043039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 5
+        width: 5
+        height: 12
+      alignment: 9
+      pivot: {x: 2.2, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10be32172f44de94aafc91f6ae517b90
+      internalID: -2096197393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 6
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95efad23f0a80104e89bbee53ff34e54
+      internalID: -1736829585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 7
+        width: 24
+        height: 10
+      alignment: 9
+      pivot: {x: -0.29166666, y: -0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21c666c43af686f46bf076aafb2ea8ae
+      internalID: 199883672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 20
+        width: 10
+        height: 23
+      alignment: 9
+      pivot: {x: 2, y: -0.6956522}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eeaf678a1ff3da0458a720227ad086b1
+      internalID: 1944953601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 21
+        width: 10
+        height: 22
+      alignment: 9
+      pivot: {x: 2, y: -1.2272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be636dbe1bb0fa141b95a73121f51012
+      internalID: 1995043865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 19
+        width: 9
+        height: 24
+      alignment: 9
+      pivot: {x: 2.2222223, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca457244b28967241aa42b5702341eea
+      internalID: 293155618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 6
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 689dcea20e7fa1d4d9aa14f4113c9a65
+      internalID: -2051191330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 2
+        width: 21
+        height: 15
+      alignment: 9
+      pivot: {x: -0.47619048, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfc910049a9c13544966fce216c7630e
+      internalID: -1998646987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 22
+        width: 11
+        height: 21
+      alignment: 9
+      pivot: {x: 1, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c0025857f3ebf14d9a25d9f2d21639e
+      internalID: -1012193719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 0
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1578947, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 862468556dec57c4ea17ca62b554909d
+      internalID: -659903789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 1
+        width: 18
+        height: 16
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4af831df6dbf174082be9f8e4137b11
+      internalID: 1582555855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 1
+        width: 18
+        height: 16
+      alignment: 9
+      pivot: {x: 1.2777778, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd94b9042da9c7641ac38de40f5e1dba
+      internalID: 781798604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 0
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 1.2631578, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbaf15032f6e6054a8496f529b7bb2a7
+      internalID: -221557726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 549c7f3b52eb5d5418dcdde86568235f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      rusty_sword_offhand_dual_attack_0: 2036624431
+      rusty_sword_offhand_dual_attack_1: -1657791051
+      rusty_sword_offhand_dual_attack_2: -231824876
+      rusty_sword_offhand_dual_attack_3: 1341045583
+      rusty_sword_offhand_dual_attack_4: 630263944
+      rusty_sword_offhand_dual_attack_5: -646122868
+      rusty_sword_offhand_dual_attack_6: 716267947
+      rusty_sword_offhand_dual_die_0: -702463312
+      rusty_sword_offhand_dual_heavy_0: 1944953601
+      rusty_sword_offhand_dual_heavy_1: 1995043865
+      rusty_sword_offhand_dual_heavy_2: 293155618
+      rusty_sword_offhand_dual_heavy_3: -2051191330
+      rusty_sword_offhand_dual_heavy_4: -1998646987
+      rusty_sword_offhand_dual_heavy_5: -1012193719
+      rusty_sword_offhand_dual_idle_0: -1863047263
+      rusty_sword_offhand_dual_idle_1: 1137521303
+      rusty_sword_offhand_dual_idle_2: 1340075903
+      rusty_sword_offhand_dual_ready_0: 1895906133
+      rusty_sword_offhand_dual_ready_1: 1548055192
+      rusty_sword_offhand_dual_ready_2: 732825466
+      rusty_sword_offhand_dual_shout_0: -659903789
+      rusty_sword_offhand_dual_shout_1: 1582555855
+      rusty_sword_offhand_dual_shout_2: 781798604
+      rusty_sword_offhand_dual_shout_3: -221557726
+      rusty_sword_offhand_dual_spin_0: -189300540
+      rusty_sword_offhand_dual_spin_1: -1863638845
+      rusty_sword_offhand_dual_spin_2: -164299459
+      rusty_sword_offhand_dual_spin_3: 30043039
+      rusty_sword_offhand_dual_spin_4: -2096197393
+      rusty_sword_offhand_dual_spin_5: -1736829585
+      rusty_sword_offhand_dual_spin_6: 199883672
+      rusty_sword_offhand_dual_walk_0: -1521143253
+      rusty_sword_offhand_dual_walk_1: 1814628810
+      rusty_sword_offhand_dual_walk_4: -1386496233
+      rusty_sword_offhand_one_handed_attack_0: -73972321
+      rusty_sword_offhand_one_handed_attack_1: -1821299604
+      rusty_sword_offhand_one_handed_attack_2: -421582603
+      rusty_sword_offhand_one_handed_attack_3: 1628434379
+      rusty_sword_offhand_one_handed_attack_4: -1883060596
+      rusty_sword_offhand_one_handed_cast_0: 149729048
+      rusty_sword_offhand_one_handed_cast_1: 50986192
+      rusty_sword_offhand_one_handed_cast_2: 1828405290
+      rusty_sword_offhand_one_handed_cast_3: 1527586127
+      rusty_sword_offhand_one_handed_cast_4: 4904699
+      rusty_sword_offhand_one_handed_cast_5: 2057680504
+      rusty_sword_offhand_one_handed_die_0: -706571192
+      rusty_sword_offhand_one_handed_die_1: -677199056
+      rusty_sword_offhand_one_handed_die_2: -1637024245
+      rusty_sword_offhand_one_handed_die_3: -1870872776
+      rusty_sword_offhand_one_handed_double_4: -2057938428
+      rusty_sword_offhand_one_handed_double_6: 525024854
+      rusty_sword_offhand_one_handed_double_7: 1297378155
+      rusty_sword_offhand_one_handed_heavy_0: 843694298
+      rusty_sword_offhand_one_handed_heavy_1: -655336128
+      rusty_sword_offhand_one_handed_heavy_2: -1244527842
+      rusty_sword_offhand_one_handed_heavy_3: 1661924807
+      rusty_sword_offhand_one_handed_heavy_4: 1373012994
+      rusty_sword_offhand_one_handed_heavy_5: 879446364
+      rusty_sword_offhand_one_handed_idle_0: -792502533
+      rusty_sword_offhand_one_handed_idle_1: 947212270
+      rusty_sword_offhand_one_handed_idle_2: -346350503
+      rusty_sword_offhand_one_handed_ready_0: -129610034
+      rusty_sword_offhand_one_handed_ready_1: 2050183717
+      rusty_sword_offhand_one_handed_ready_2: 866380009
+      rusty_sword_offhand_one_handed_shout_0: 910744959
+      rusty_sword_offhand_one_handed_shout_1: -445251693
+      rusty_sword_offhand_one_handed_shout_2: 1398919668
+      rusty_sword_offhand_one_handed_shout_3: 1244185007
+      rusty_sword_offhand_one_handed_spin_0: -31800427
+      rusty_sword_offhand_one_handed_spin_1: -626191175
+      rusty_sword_offhand_one_handed_spin_2: 1903177222
+      rusty_sword_offhand_one_handed_spin_3: -1726319438
+      rusty_sword_offhand_one_handed_spin_4: -87928773
+      rusty_sword_offhand_one_handed_spin_5: 568462586
+      rusty_sword_offhand_one_handed_spin_6: 2019627062
+      rusty_sword_offhand_one_handed_sweep_0: -1033936609
+      rusty_sword_offhand_one_handed_sweep_1: -1051594754
+      rusty_sword_offhand_one_handed_sweep_2: -827878768
+      rusty_sword_offhand_one_handed_sweep_3: -1157425315
+      rusty_sword_offhand_one_handed_sweep_4: 1080041916
+      rusty_sword_offhand_one_handed_sweep_5: 120437417
+      rusty_sword_offhand_one_handed_sweep_6: 221786803
+      rusty_sword_offhand_one_handed_sweep_7: 667270339
+      rusty_sword_offhand_one_handed_walk_0: 607913515
+      rusty_sword_offhand_one_handed_walk_1: -1735956761
+      rusty_sword_offhand_one_handed_walk_2: -333115936
+      rusty_sword_offhand_one_handed_walk_4: 1203003894
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

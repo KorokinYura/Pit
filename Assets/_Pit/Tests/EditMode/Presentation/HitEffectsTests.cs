@@ -174,7 +174,7 @@ namespace Pit.Tests.Presentation
         public void Cast_NoTrail()
         {
             StartSwing(_forceWave);
-            Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Cast), "precondition: it casts");
+            Assert.That((ViewOf(_hero).Clip, ViewOf(_hero).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)), "precondition: it casts");
             Hit(_rat, _hero);
 
             Assert.That(Shown(_clips.Trail), Is.Empty);
@@ -1177,7 +1177,7 @@ namespace Pit.Tests.Presentation
 
         private float HitHeightOf(BodyLook look)
         {
-            return look.Idle.Frames[0].bounds.max.y * _rig.Config.HitHeightShare;
+            return look.MeasuredFrame.yMax * _rig.Config.HitHeightShare;
         }
 
         /// <summary>The renderers of the effects drawn now: right under the view root, where units and texts have none.</summary>

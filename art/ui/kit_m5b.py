@@ -287,10 +287,10 @@ def tavern_block():
                      "rows": hub_rows,
                      "row": {"x": 2, "y": 2, "w": left["w"] - 16, "h": 42, "pitch": 44,
                              "sprites": ["row", "row_hover", "row_selected"],
-                             "head": {"x": 1, "y": 1, "w": 40, "h": 40, "crop": [22, 10, 62, 50],
+                             "head": {"x": 1, "y": 1, "w": 40, "h": 40, "crop": [22, 28, 62, 68],
                                       "note": "a CharacterPortrait in a 40x40 RectMask2D showing the frame's head: "
                                               "crop x0, y0, x1, y1 in the 82x116 frame, y counted from the frame's "
-                                              "TOP, scale 1, so the frame sits at (-22, -10) inside the mask; idle "
+                                              "TOP, scale 1, so the frame sits at (-22, -28) inside the mask; idle "
                                               "frame 0, as worn"},
                              "name": {"x": 46, "y": 8, "h": 12, "color": "text", "chosen": "title",
                                       "note": "cut with an ellipsis, whole in a FullNameTip (CharacterRowView's rule)"},

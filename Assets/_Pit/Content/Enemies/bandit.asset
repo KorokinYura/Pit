@@ -27,6 +27,15 @@ MonoBehaviour:
     MagicCritChance: 0
     MagicCritPower: 200
     CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 0
+    MaxMana: 0
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
+    ShotMagic: 0
   BodyRadius: 0.3
   Look:
     Idle:
@@ -36,6 +45,9 @@ MonoBehaviour:
       - {fileID: -409025547, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
       - {fileID: 1151029102, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
       FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
     Walk:
       Frames:
       - {fileID: -972815854, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
@@ -45,14 +57,6 @@ MonoBehaviour:
       - {fileID: 986721630, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
       - {fileID: 544029237, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
       FramesPerSecond: 10
-    Attack:
-      Frames:
-      - {fileID: 501571729, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
-      - {fileID: 1878165094, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
-      - {fileID: -683003175, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
-      - {fileID: -1113388191, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
-      - {fileID: 1800329937, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
-      FramesPerSecond: 10
     Die:
       Frames:
       - {fileID: -1077057919, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
@@ -60,7 +64,23 @@ MonoBehaviour:
       - {fileID: -288148637, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
       - {fileID: 491773804, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
       FramesPerSecond: 8
-    AttackHitFrame: 2
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: 501571729, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
+        - {fileID: 1878165094, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
+        - {fileID: -683003175, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
+        - {fileID: -1113388191, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
+        - {fileID: 1800329937, guid: 20bef27d46c2c744c81ba531cafab7fc, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
     Trail: 10
@@ -71,3 +91,4 @@ MonoBehaviour:
   GoldMax: 14
   LootTable: {fileID: 11400000, guid: 0320235fb3134d1449f089d7902422fd, type: 2}
   AggroRange: 6
+  IsControlImmune: 0

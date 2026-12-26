@@ -22,11 +22,21 @@ MonoBehaviour:
   Rarity: 0
   Equipment: 0
   Weapon: 0
+  BasicAttack: {fileID: 0}
   Armor: 0
   Rank: 0
   Modifiers: []
   MaxEnhancementLevel: 0
   EnhancementModifiers: []
+  Look:
+    Worn:
+      Sets: []
+    OffHand:
+      Sets: []
+    Over:
+      Sets: []
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    Trail: 0
   ScrollCategory: 0
   ScrollType: 0
   UseSkill: {fileID: 11400000, guid: 1be4b961b5d24ff9b269759a7c888634, type: 2}

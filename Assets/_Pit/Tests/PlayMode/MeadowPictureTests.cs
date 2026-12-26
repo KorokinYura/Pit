@@ -55,7 +55,7 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator PersonInWaistHighGrass_SeenFromTheWaistUp([Values(false, true)] bool isWide)
         {
-            yield return Photograph("meadow_grass_high_tile", isWide, UnitHeight, (pressers, place) => new[] { pressers.Standing(default, _game.Container.Resolve<ContentAssetIndex>().Appearance!.MaleBody, place) }, (drawn, place, offset) =>
+            yield return Photograph("meadow_grass_high_tile", isWide, UnitHeight, (pressers, place) => new[] { pressers.Standing(default, _game.Container.Resolve<ContentAssetIndex>().Appearance!.MaleBody.Of(WeaponSet.OneHanded)!, place) }, (drawn, place, offset) =>
             {
                 Assert.That(ShareSeen(drawn, place, 0, 6), Is.LessThan(0.35f), $"its feet, {offset} up the strip");
                 Assert.That(ShareSeen(drawn, place, 32, UnitHeight), Is.GreaterThan(0.95f), $"from the waist up, {offset} up the strip");
@@ -152,7 +152,7 @@ namespace Pit.Tests.PlayMode
             var unit = CreateUnit(_config, height);
             using var pressed = new PressedByHand(_config);
             var pressers = _game.Container.Resolve<GrassPressers>();
-            var look = isPerson ? _game.Container.Resolve<ContentAssetIndex>().Appearance!.MaleBody : RatLook();
+            var look = isPerson ? _game.Container.Resolve<ContentAssetIndex>().Appearance!.MaleBody.Of(WeaponSet.OneHanded)! : RatLook();
             var place = Middle + new Vector2Int(3, 14);
             var foot = (Vector2)(_tiles.FootOf(0) + place) / TilePhotographs.TexelsPerUnit;
             var itemFoot = foot + new Vector2(0f, (float)before / TilePhotographs.TexelsPerUnit);

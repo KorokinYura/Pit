@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation.Units;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
@@ -53,11 +54,11 @@ namespace Pit.Tests.Presentation
         public void ShippedBody_Lying_NotAtAStandingHeadsHeight(BodyType body)
         {
             var appearance = _rig.Assets.Appearance!;
-            var frames = (body == BodyType.Female ? appearance.FemaleBody : appearance.MaleBody).Die.Frames;
+            var frames = (body == BodyType.Female ? appearance.FemaleBody : appearance.MaleBody).Of(WeaponSet.OneHanded)!.Die.Frames;
             var lying = frames[frames.Length - 1];
-            // 90 and 20 pixels up of the frame's 116, over the feet.
-            var head = new Vector2(0f, 90f / 128f);
-            var trunk = new Vector2(0f, 20f / 128f);
+            // 45 and 10 art pixels over the feet.
+            var head = new Vector2(0f, 45f / 64f);
+            var trunk = new Vector2(0f, 10f / 64f);
 
             Assert.That(_figures.Contains(frames[0], head), Is.True, "precondition: the first frame still stands");
             Assert.That(_figures.Contains(lying, trunk), Is.True, "on the one who lies");

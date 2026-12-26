@@ -118,7 +118,7 @@ namespace Pit.Presentation.Map
         /// <param name="isStepping">Whether it walks, or is carried as far in a tick as a step: what a crowd jostles stands.</param>
         private void Wade(UnitView view, float2 place, WaterLook look, in ViewAxes axes, bool isStepping, float now)
         {
-            var (halfWidth, isTall) = _standers.BodyOf(view.Look!);
+            var (halfWidth, isTall, soles) = _standers.BodyOf(view.Look!);
             var clips = isTall ? _wade : halfWidth >= _config.WideWadeFrom ? _wideWade : _smallWade;
             if (clips == null)
             {
@@ -142,7 +142,7 @@ namespace Pit.Presentation.Map
                 _wading.Add(view);
             }
 
-            if (!IsPatchInWater(view.Position, halfWidth, clips.Height, axes))
+            if (!IsPatchInWater(view.Position + new Vector3(0f, -soles, 0f), halfWidth, clips.Height, axes))
             {
                 // Once it has had the patch, it waits for it: the frayed shore would switch it on and off.
                 if (wade.IsShown || !float.IsNegativeInfinity(wade.ShownFrom))
@@ -155,6 +155,7 @@ namespace Pit.Presentation.Map
             else if (now >= wade.ShownFrom)
             {
                 _factory.ShowWade(view);
+                Lower(wade, soles);
                 Draw(wade, clips, look, view.Phase, now);
             }
 
@@ -176,6 +177,16 @@ namespace Pit.Presentation.Map
             return _waters.IsDrawnAt(axes.ToLocal(top))
                 && _waters.IsDrawnAt(axes.ToLocal(top - aside))
                 && _waters.IsDrawnAt(axes.ToLocal(top + aside));
+        }
+
+        /// <summary>Puts the patch and the ring at the lowest sole, whose sheet may reach under the unit's own point.</summary>
+        private void Lower(UnitWade wade, float soles)
+        {
+            if (wade.Soles != soles)
+            {
+                wade.Soles = soles;
+                wade.Root.transform.localPosition = new Vector3(0f, -soles, 0f);
+            }
         }
 
         /// <summary>The patch and the ring in the water's colors, at their frame of now; written only when it changes.</summary>

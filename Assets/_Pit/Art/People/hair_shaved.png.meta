@@ -1,0 +1,1276 @@
+fileFormatVersion: 2
+guid: 397ab3b64093a7a4ebf752b6aa0c9de9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5590895189224424003
+    second: hair_shaved_0
+  - first:
+      213: -2815406559045505988
+    second: hair_shaved_1
+  - first:
+      213: 979456240476197049
+    second: hair_shaved_2
+  - first:
+      213: -6508069526530361809
+    second: hair_shaved_3
+  - first:
+      213: 2095252412109972294
+    second: hair_shaved_4
+  - first:
+      213: 5170476673304062797
+    second: hair_shaved_5
+  - first:
+      213: -8946196772017321035
+    second: hair_shaved_6
+  - first:
+      213: 7184979569347805243
+    second: hair_shaved_7
+  - first:
+      213: 635505665124280407
+    second: hair_shaved_8
+  - first:
+      213: -3214988661766074745
+    second: hair_shaved_9
+  - first:
+      213: 3246085141769473866
+    second: hair_shaved_10
+  - first:
+      213: -6535290199725929800
+    second: hair_shaved_11
+  - first:
+      213: -844550989919681643
+    second: hair_shaved_12
+  - first:
+      213: -8003906415878188999
+    second: hair_shaved_13
+  - first:
+      213: -8134491515078025851
+    second: hair_shaved_14
+  - first:
+      213: 6510120426888906148
+    second: hair_shaved_15
+  - first:
+      213: 677217008615311879
+    second: hair_shaved_16
+  - first:
+      213: 4276319564704225528
+    second: hair_shaved_17
+  - first:
+      213: -111835248956680718
+    second: hair_shaved_18
+  - first:
+      213: 6131359663633561082
+    second: hair_shaved_19
+  - first:
+      213: -9191818026811407065
+    second: hair_shaved_20
+  - first:
+      213: -5126483236563569536
+    second: hair_shaved_21
+  - first:
+      213: -3350551487597183115
+    second: hair_shaved_22
+  - first:
+      213: -1040345217560305980
+    second: hair_shaved_23
+  - first:
+      213: -2596301913681800295
+    second: hair_shaved_24
+  - first:
+      213: 3149455809627848089
+    second: hair_shaved_25
+  - first:
+      213: 1829520192749378848
+    second: hair_shaved_26
+  - first:
+      213: 3003407356996299937
+    second: hair_shaved_27
+  - first:
+      213: -8831725216804358487
+    second: hair_shaved_28
+  - first:
+      213: -3918465468783735648
+    second: hair_shaved_29
+  - first:
+      213: -6274772884850533380
+    second: hair_shaved_30
+  - first:
+      213: 6362111525557297803
+    second: hair_shaved_31
+  - first:
+      213: 1190758739880459568
+    second: hair_shaved_32
+  - first:
+      213: 4359780524019433784
+    second: hair_shaved_33
+  - first:
+      213: -1987924921380411175
+    second: hair_shaved_34
+  - first:
+      213: -7790546210969739987
+    second: hair_shaved_35
+  - first:
+      213: -4994477785890093183
+    second: hair_shaved_36
+  - first:
+      213: 4204465571688704701
+    second: hair_shaved_37
+  - first:
+      213: 4130500889995932930
+    second: hair_shaved_38
+  - first:
+      213: -9124531958784427376
+    second: hair_shaved_39
+  - first:
+      213: -8492959368954948121
+    second: hair_shaved_40
+  - first:
+      213: 6523390854711540723
+    second: hair_shaved_41
+  - first:
+      213: -1661538465281301377
+    second: hair_shaved_42
+  - first:
+      213: -8332154023409954342
+    second: hair_shaved_43
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.47619048, y: -2.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2247eb9a2f8933438335b9650b4e464
+      internalID: 1163862459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.47619048, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4da4c0d600f9b847ab8352b484a2c48
+      internalID: -2062951627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.47619048, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dae08a40ff0db9469ebab830f16b68a
+      internalID: -984932209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5714286, y: -2.4615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 738beee59b4b8c041bb7fa2a46b27ee3
+      internalID: -680490149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 4
+        width: 18
+        height: 18
+      alignment: 9
+      pivot: {x: 1.1111112, y: -1.4444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4caf1fecba497d04d9f877ac89950b7f
+      internalID: 951031790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 0
+        width: 10
+        height: 22
+      alignment: 9
+      pivot: {x: 2.4, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4604916f9e2946544a55e6de07042889
+      internalID: 713756713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 12
+        height: 22
+      alignment: 9
+      pivot: {x: 2.0833333, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1e574b49758b574290e34569d8653e3
+      internalID: 676917299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5714286, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42255de5966422d4fbc8de34b478412e
+      internalID: -1716274651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.61904764, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72c45ee61dde14048a60d18bf336f1ca
+      internalID: -574908739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.33333334, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c2915f7623b4f24faf1acf0bd6d6027
+      internalID: 584057317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.42857143, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a9309dcbe6e9954c81f4e69e4cafbff
+      internalID: -1109402457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5714286, y: -2.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9881fb9d962a49641a2a8b781b9c6427
+      internalID: -272118440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.61904764, y: -2.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1267a21f0954e6c45b8ca533f60aeedc
+      internalID: 701560787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52380955, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6e211dc8233e544ca5caff561fb26e7
+      internalID: -1610209955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3809524, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e15f459320673e441917a59952aa6e47
+      internalID: 1976853316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 12
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: -3.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de8f23fe3d283124db7026cc0dc56190
+      internalID: -1049343181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 4
+        width: 22
+        height: 18
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.6111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b47228fd721d794419353ba51df5fb40
+      internalID: -732722348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 4
+        width: 21
+        height: 18
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 080c01c01e7129b4a90c9016ef9d5500
+      internalID: -2015178763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 3
+        width: 22
+        height: 19
+      alignment: 9
+      pivot: {x: 0.54545456, y: -1.4736842}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9301906f29cf624e9f0f378037dc71b
+      internalID: -511163290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 7
+        width: 21
+        height: 15
+      alignment: 9
+      pivot: {x: 0.52380955, y: -2.0666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 780eddc16b612824382ba5b801d4d14b
+      internalID: -787494254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 11
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: -3.1818182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06d6c79efbc3d0045b3fb64590a76185
+      internalID: -1993506393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52380955, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c6c3579df62051419fc0bad7c8bca9a
+      internalID: -2126357805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b150e45ae83d4db4e941d590ef17affe
+      internalID: 1570239321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.2857143, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54bba3d8d46aacf41bbf5734e6543b7a
+      internalID: 1241484903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.23809524, y: -2.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af6549d90b002b442aee2cc106529ad2
+      internalID: -1987803592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.61904764, y: -2.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18867289cbebddc43929de1d1706a60f
+      internalID: -1922055321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.2857143, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e68177b4196944340bda4cfbce36b774
+      internalID: 283438851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5714286, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7837da991afe3ab4f98950765694348a
+      internalID: 1320114860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.61904764, y: -2.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb2f9f5adcec1f34186f7fcf302d8468
+      internalID: 918944991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb6f678c9fcc0aa4391e0ca615f28285
+      internalID: -1039294933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.23809524, y: -2.4615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95277363e7abd024384ce0b509934340
+      internalID: -1332931428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.6153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 183362785458b55449168f017a72c71b
+      internalID: 1452481195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 9
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c94a8e9a2c06a7b4aa8d8acad547b972
+      internalID: 553271953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62474de39b80465418e76e0c9f149642
+      internalID: 1878259611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.61904764, y: -2.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f36a99d1d9df2ea4fa3eb0ec7d2b693c
+      internalID: -1083719950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.33333334, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 015b3dcb0b39cc04e9529958f39e9656
+      internalID: -431062183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.2857143, y: -2.4615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ba2c4bd12ed91c43a0bbbd5228066c5
+      internalID: -220153361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3809524, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 369f586a8c137044b9ba3d0d6c3387bc
+      internalID: 135131390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5852ae895807a5d4b8eae7e31860ddbb
+      internalID: -1674836366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.23809524, y: -2.5384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4128e14f595edf84393a5aaf314eba0d
+      internalID: 1123991525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5714286, y: -2.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6934fd12492a3414789b017f1fb63262
+      internalID: -566894800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.61904764, y: -2.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3ff82a93c181644dbb09b9f154d0cae
+      internalID: -622367811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0ef9da98570a134dba87a569058b857
+      internalID: 1975194711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaved_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 9
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6666667, y: -2.4615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11277250e0ffbbe4d8d3659cb22014ce
+      internalID: 2123715033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1aa5fce4ecf557a41995e72ff79d506c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hair_shaved_bow_power_shot_1: -566894800
+      hair_shaved_bow_power_shot_2: -622367811
+      hair_shaved_bow_power_shot_3: 1975194711
+      hair_shaved_bow_power_shot_4: 2123715033
+      hair_shaved_dual_attack_4: 283438851
+      hair_shaved_dual_heavy_0: 1320114860
+      hair_shaved_dual_heavy_1: 918944991
+      hair_shaved_dual_heavy_2: -1039294933
+      hair_shaved_dual_heavy_4: -1332931428
+      hair_shaved_one_handed_attack_0: -1716274651
+      hair_shaved_one_handed_attack_1: -574908739
+      hair_shaved_one_handed_attack_2: 584057317
+      hair_shaved_one_handed_attack_4: -1109402457
+      hair_shaved_one_handed_cast_2: -272118440
+      hair_shaved_one_handed_cast_3: 701560787
+      hair_shaved_one_handed_die_0: -680490149
+      hair_shaved_one_handed_die_1: 951031790
+      hair_shaved_one_handed_die_2: 713756713
+      hair_shaved_one_handed_die_3: 676917299
+      hair_shaved_one_handed_heavy_0: -2126357805
+      hair_shaved_one_handed_heavy_2: 1570239321
+      hair_shaved_one_handed_heavy_3: 1241484903
+      hair_shaved_one_handed_heavy_4: -1987803592
+      hair_shaved_one_handed_idle_0: 1163862459
+      hair_shaved_one_handed_idle_2: -2062951627
+      hair_shaved_one_handed_ready_2: -984932209
+      hair_shaved_one_handed_shout_3: -1922055321
+      hair_shaved_one_handed_spin_0: -1049343181
+      hair_shaved_one_handed_spin_1: -732722348
+      hair_shaved_one_handed_spin_2: -2015178763
+      hair_shaved_one_handed_spin_3: -511163290
+      hair_shaved_one_handed_spin_4: -787494254
+      hair_shaved_one_handed_spin_5: -1993506393
+      hair_shaved_one_handed_sweep_0: -1610209955
+      hair_shaved_one_handed_sweep_4: 1976853316
+      hair_shaved_two_handed_attack_1: 1452481195
+      hair_shaved_two_handed_double_1: -1083719950
+      hair_shaved_two_handed_double_10: 1123991525
+      hair_shaved_two_handed_double_3: -431062183
+      hair_shaved_two_handed_double_4: -220153361
+      hair_shaved_two_handed_double_5: 135131390
+      hair_shaved_two_handed_double_7: -1674836366
+      hair_shaved_two_handed_heavy_1: 553271953
+      hair_shaved_two_handed_heavy_2: 1878259611
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

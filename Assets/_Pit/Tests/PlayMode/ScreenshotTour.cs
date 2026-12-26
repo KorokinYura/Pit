@@ -1206,7 +1206,7 @@ namespace Pit.Tests.PlayMode
             ArmWith(hero, WeaponType.MagicBow);
             yield return StageFight(hero);
             yield return SwingUpToImpact(hero, ShotsOf(hero).Usable);
-            AssertPlays(hero, UnitClip.Shoot);
+            AssertPlays(hero, SwingMotion.Strike);
             Shoot("98-archer-full-draw");
         }
 
@@ -1219,7 +1219,7 @@ namespace Pit.Tests.PlayMode
             Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
             yield return StageFight(hero);
             yield return SwingUpToImpact(hero, BurstOf(hero));
-            AssertPlays(hero, UnitClip.Cast);
+            AssertPlays(hero, SwingMotion.Cast);
             Shoot("99-mage-casts");
         }
 
@@ -1569,7 +1569,8 @@ namespace Pit.Tests.PlayMode
             yield return Play(SettleSeconds * 3f);
 
             var look = _game.Container.Resolve<UnitLooks>().ForEnemy(_game.World.EntityManager.GetComponentData<EnemyUnit>(shooter).DefinitionId);
-            var drawn = look.Attack.Frames[look.AttackHitFrame - 1];
+            var strike = look.SwingOf(SwingMotion.Strike)!;
+            var drawn = strike.Clip.Frames[strike.HitFrames[0] - 1];
             var views = _game.Container.Resolve<UnitViews>();
             _game.SetEnemyDecisions(true);
             yield return WaitUntil(() => views.TryGetView(shooter, out var view) && view.Renderers[(int)UnitLayer.Body].sprite == drawn, "the bow is drawn");
@@ -4023,12 +4024,12 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The unit's drawn view plays the clip, on the last frame before its hit.</summary>
-        private void AssertPlays(Entity unit, UnitClip clip)
+        /// <summary>The unit's drawn view plays the motion, on the last frame before its hit.</summary>
+        private void AssertPlays(Entity unit, SwingMotion motion)
         {
             Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out var view), Is.True, "the unit is drawn");
-            Assert.That(view!.Clip, Is.EqualTo(clip));
-            int hitFrame = clip == UnitClip.Shoot ? view.Look!.ShootHitFrame : view.Look!.CastHitFrame;
+            Assert.That((view!.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, motion)));
+            int hitFrame = view.Look!.SwingOf(motion)!.HitFrames[0];
             Assert.That(view.Frame, Is.EqualTo(hitFrame - 1), "the last frame before the hit");
         }
 

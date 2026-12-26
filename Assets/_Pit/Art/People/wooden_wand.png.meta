@@ -1,0 +1,2450 @@
+fileFormatVersion: 2
+guid: 54fe549c79074ec4e9822f5c17a9584e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 281811783211989262
+    second: wooden_wand_0
+  - first:
+      213: 6799347313738887431
+    second: wooden_wand_1
+  - first:
+      213: 8792396129180084533
+    second: wooden_wand_2
+  - first:
+      213: 5143270907010310485
+    second: wooden_wand_3
+  - first:
+      213: 7796371577816752258
+    second: wooden_wand_4
+  - first:
+      213: 1883717764532368832
+    second: wooden_wand_5
+  - first:
+      213: -3389447416130728732
+    second: wooden_wand_6
+  - first:
+      213: -8326979477647085698
+    second: wooden_wand_7
+  - first:
+      213: 4546664925513098859
+    second: wooden_wand_8
+  - first:
+      213: -3047509510803684867
+    second: wooden_wand_9
+  - first:
+      213: 4656866170060653599
+    second: wooden_wand_10
+  - first:
+      213: 2914048254289515766
+    second: wooden_wand_11
+  - first:
+      213: 52705271607322793
+    second: wooden_wand_12
+  - first:
+      213: 1489487425025213926
+    second: wooden_wand_13
+  - first:
+      213: 8057890194358312643
+    second: wooden_wand_14
+  - first:
+      213: -301693828591579706
+    second: wooden_wand_15
+  - first:
+      213: 7749046828455635342
+    second: wooden_wand_16
+  - first:
+      213: -6961451678939275801
+    second: wooden_wand_17
+  - first:
+      213: -8506847151565876286
+    second: wooden_wand_18
+  - first:
+      213: -3877881362150695280
+    second: wooden_wand_19
+  - first:
+      213: -752570675918591981
+    second: wooden_wand_20
+  - first:
+      213: -2045683321660611088
+    second: wooden_wand_21
+  - first:
+      213: 3077974024711541187
+    second: wooden_wand_22
+  - first:
+      213: -5588967080386302246
+    second: wooden_wand_23
+  - first:
+      213: -7472236659169745046
+    second: wooden_wand_24
+  - first:
+      213: -5265297647064115011
+    second: wooden_wand_25
+  - first:
+      213: -4516091704757227616
+    second: wooden_wand_26
+  - first:
+      213: -637231291323089203
+    second: wooden_wand_27
+  - first:
+      213: 434762868426292064
+    second: wooden_wand_28
+  - first:
+      213: 6554869103902876046
+    second: wooden_wand_29
+  - first:
+      213: 5315086483710719921
+    second: wooden_wand_30
+  - first:
+      213: 8966675415750581607
+    second: wooden_wand_31
+  - first:
+      213: 963542259897780468
+    second: wooden_wand_32
+  - first:
+      213: -3241096237631196768
+    second: wooden_wand_33
+  - first:
+      213: -8380983419218245731
+    second: wooden_wand_34
+  - first:
+      213: 7951456004764871056
+    second: wooden_wand_35
+  - first:
+      213: -6942438471728865921
+    second: wooden_wand_36
+  - first:
+      213: 7950136583217737473
+    second: wooden_wand_37
+  - first:
+      213: 1738472267244416544
+    second: wooden_wand_38
+  - first:
+      213: 7464864252925187526
+    second: wooden_wand_39
+  - first:
+      213: -6912276485795393019
+    second: wooden_wand_40
+  - first:
+      213: 8362466721003014634
+    second: wooden_wand_41
+  - first:
+      213: 2796923458352284518
+    second: wooden_wand_42
+  - first:
+      213: -7928541138954229755
+    second: wooden_wand_43
+  - first:
+      213: 3272834682734176247
+    second: wooden_wand_44
+  - first:
+      213: 6444571103090387675
+    second: wooden_wand_45
+  - first:
+      213: -7840731280636726580
+    second: wooden_wand_46
+  - first:
+      213: -7472965866860503486
+    second: wooden_wand_47
+  - first:
+      213: -6719878596728602742
+    second: wooden_wand_48
+  - first:
+      213: 835367097906399093
+    second: wooden_wand_49
+  - first:
+      213: 3720917446343127602
+    second: wooden_wand_50
+  - first:
+      213: 22146503702735115
+    second: wooden_wand_51
+  - first:
+      213: 1178137858001104379
+    second: wooden_wand_52
+  - first:
+      213: -2018793154534005360
+    second: wooden_wand_53
+  - first:
+      213: -8895454379704866550
+    second: wooden_wand_54
+  - first:
+      213: 4668895253748300691
+    second: wooden_wand_55
+  - first:
+      213: -4355407939207202966
+    second: wooden_wand_56
+  - first:
+      213: -6491485911492774867
+    second: wooden_wand_57
+  - first:
+      213: 4968514374881661214
+    second: wooden_wand_58
+  - first:
+      213: -1434948967705033015
+    second: wooden_wand_59
+  - first:
+      213: -3685099878094001144
+    second: wooden_wand_60
+  - first:
+      213: 5733727074863648025
+    second: wooden_wand_61
+  - first:
+      213: -8764359451942855215
+    second: wooden_wand_62
+  - first:
+      213: -6786640508604679117
+    second: wooden_wand_63
+  - first:
+      213: -1207047735681751751
+    second: wooden_wand_64
+  - first:
+      213: -439123586908236397
+    second: wooden_wand_65
+  - first:
+      213: -8042425175074268810
+    second: wooden_wand_66
+  - first:
+      213: -5785540913008786850
+    second: wooden_wand_67
+  - first:
+      213: 6745324954948152037
+    second: wooden_wand_68
+  - first:
+      213: -8810862278211185267
+    second: wooden_wand_69
+  - first:
+      213: -5250095360768080303
+    second: wooden_wand_70
+  - first:
+      213: -6100154270206563811
+    second: wooden_wand_71
+  - first:
+      213: 8142609832185970235
+    second: wooden_wand_72
+  - first:
+      213: 5443489677232326148
+    second: wooden_wand_73
+  - first:
+      213: 2373582213786086823
+    second: wooden_wand_74
+  - first:
+      213: 1796761552185797184
+    second: wooden_wand_75
+  - first:
+      213: 4435965486747182784
+    second: wooden_wand_76
+  - first:
+      213: 1539645817167930484
+    second: wooden_wand_77
+  - first:
+      213: 5466051076786083519
+    second: wooden_wand_78
+  - first:
+      213: -6991076425060768
+    second: wooden_wand_79
+  - first:
+      213: -3674639401803791993
+    second: wooden_wand_80
+  - first:
+      213: -1174236048223456340
+    second: wooden_wand_81
+  - first:
+      213: -7284815982228165180
+    second: wooden_wand_82
+  - first:
+      213: -4807472634531212172
+    second: wooden_wand_83
+  - first:
+      213: -1358867184916925490
+    second: wooden_wand_84
+  - first:
+      213: -3105408907220191984
+    second: wooden_wand_85
+  - first:
+      213: -1717700221831955593
+    second: wooden_wand_86
+  - first:
+      213: 6777537583718646968
+    second: wooden_wand_87
+  - first:
+      213: -4666868562427476273
+    second: wooden_wand_88
+  - first:
+      213: 7607694582704465014
+    second: wooden_wand_89
+  - first:
+      213: -2315334099710523170
+    second: wooden_wand_90
+  - first:
+      213: -6543124366523522412
+    second: wooden_wand_91
+  - first:
+      213: 5176322652671927290
+    second: wooden_wand_92
+  - first:
+      213: 7728524281133116338
+    second: wooden_wand_93
+  - first:
+      213: 6586019083363405659
+    second: wooden_wand_94
+  - first:
+      213: 4987679312352448584
+    second: wooden_wand_95
+  - first:
+      213: 3221590624955725386
+    second: wooden_wand_96
+  - first:
+      213: 8372221369673381662
+    second: wooden_wand_97
+  - first:
+      213: -8490803272414739372
+    second: wooden_wand_98
+  - first:
+      213: 6561876929833953425
+    second: wooden_wand_99
+  - first:
+      213: -100212513563216886
+    second: wooden_wand_100
+  - first:
+      213: 674755326024620944
+    second: wooden_wand_101
+  - first:
+      213: 5003698292657937122
+    second: wooden_wand_102
+  - first:
+      213: -2219071523288740779
+    second: wooden_wand_103
+  - first:
+      213: 3150320833889536407
+    second: wooden_wand_104
+  - first:
+      213: -2355586997305922456
+    second: wooden_wand_105
+  - first:
+      213: 2037346306982067124
+    second: wooden_wand_106
+  - first:
+      213: -1857877877940139784
+    second: wooden_wand_107
+  - first:
+      213: 1484883919365265526
+    second: wooden_wand_108
+  - first:
+      213: -1413996734508911301
+    second: wooden_wand_109
+  - first:
+      213: -6741404412520998624
+    second: wooden_wand_110
+  - first:
+      213: 7578795629764341831
+    second: wooden_wand_111
+  - first:
+      213: -2479756113300403391
+    second: wooden_wand_112
+  - first:
+      213: -7247213475719024630
+    second: wooden_wand_113
+  - first:
+      213: -3032634508337119044
+    second: wooden_wand_114
+  - first:
+      213: 5966280013168236645
+    second: wooden_wand_115
+  - first:
+      213: 2000674586106173659
+    second: wooden_wand_116
+  - first:
+      213: -793069367831509710
+    second: wooden_wand_117
+  - first:
+      213: -3882055128246826141
+    second: wooden_wand_118
+  - first:
+      213: -8913800793749648505
+    second: wooden_wand_119
+  - first:
+      213: -4340809154246392753
+    second: wooden_wand_120
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 26
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8375aaeac02b3f448817a89203172a9
+      internalID: -2140850498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 26
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44bd007ce637f7e40847d5389cb059fe
+      internalID: 247478115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 26
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39ac0c28e700ff64ca6f41fb2d3ff682
+      internalID: -776125353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 21
+        width: 17
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5ef2ed9c624be44bae68c87adcd3031
+      internalID: 1086140851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 20
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88228938143bbac4a9e14e76f2b0911b
+      internalID: 1075762156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 20
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0580ff1b2e21a9e458c2df3c8584b0d8
+      internalID: 457215579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 20
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 957eb039f71c62441aac25fe42de4792
+      internalID: -376729645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 22
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: -0.7058824, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37a56360e61c55944808332e82e662b7
+      internalID: 1710510021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 19
+        width: 16
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed819816f35d99c4086e1bfdf067f580
+      internalID: 544259438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 26
+        width: 22
+        height: 14
+      alignment: 9
+      pivot: {x: -0.3181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 710180a4bb0810b49b14733a9253d69e
+      internalID: -1673343492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 2
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.45833334, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da7062111c75984439e55193c46acd92
+      internalID: 1550454003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: -0.29166666, y: -1.5833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ed2d084a3b372c4c925f1f26d3dcd49
+      internalID: 1270913300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 27
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: -0.26086956, y: -1.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76a801df085df9441aa441ea4ca3924c
+      internalID: 1039594370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 24
+        width: 7
+        height: 16
+      alignment: 9
+      pivot: {x: -2, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e46b7ce43db2384ea036367dcdfe8e7
+      internalID: -41594373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 17
+        width: 11
+        height: 23
+      alignment: 9
+      pivot: {x: -0.54545456, y: -1.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e87829a7af65c5429192b6d8585bce3
+      internalID: 862808291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 6
+        width: 16
+        height: 7
+      alignment: 9
+      pivot: {x: -1.75, y: -2.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27386fb82a777e2479609876d1aebd1a
+      internalID: 1284185806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 1
+        width: 15
+        height: 12
+      alignment: 9
+      pivot: {x: -1.6, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d14c8c2476448841adcf6b228e42620
+      internalID: -426623053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 27
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: -0.47826087, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c61f4ca764230c541b1130025eb15cb4
+      internalID: 1561382402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 17
+        width: 9
+        height: 23
+      alignment: 9
+      pivot: {x: -1.1111112, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7a84ed0fbf911846a847ff4b478205a
+      internalID: 1879664421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 15
+        width: 8
+        height: 25
+      alignment: 9
+      pivot: {x: -1.375, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6417daf88f4db974f850d2d2c53cdce2
+      internalID: -802721183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 15
+        width: 8
+        height: 25
+      alignment: 9
+      pivot: {x: -1.125, y: -1.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0617b56bcf829b041aeacfe1c4e59847
+      internalID: 381779365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 9
+        height: 25
+      alignment: 9
+      pivot: {x: -0.8888889, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e37048f7753040a42933489b487b506f
+      internalID: 516392167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 26
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: -0.7916667, y: -1.3571428}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b693712b251212b45b1bda143df1188f
+      internalID: -1793870737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 22
+        width: 19
+        height: 18
+      alignment: 9
+      pivot: {x: -0.68421054, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: beaafd388b888a746a69118b58bb97ab
+      internalID: -1957274260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 3
+        width: 21
+        height: 10
+      alignment: 9
+      pivot: {x: 0.33333334, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f43f59df6f20f64dafcafcee38a7c92
+      internalID: -354282801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 3
+        width: 23
+        height: 10
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 037c45a3146383740a2fa477b56d63bb
+      internalID: 950113890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 6
+        width: 17
+        height: 7
+      alignment: 9
+      pivot: {x: 1, y: -2.2857144}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94aa07d0f0884ef4f8cf5a6f922b726a
+      internalID: 1944618992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 23
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 0.21052632, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dee839ca29e4298429c037d3aff3817a
+      internalID: -1706900333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 26
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.68421054, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3cd4c1dc37853f41be6c2d3c161d91e
+      internalID: -968156148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 6
+        width: 25
+        height: 7
+      alignment: 9
+      pivot: {x: -0.72, y: -1.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b328f14e97725e54489f61d6e869bb87
+      internalID: 1245998540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 3
+        width: 24
+        height: 10
+      alignment: 9
+      pivot: {x: -0.875, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eff6d97d04c886a488c666de5376557d
+      internalID: 1650469531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 23
+        width: 20
+        height: 17
+      alignment: 9
+      pivot: {x: -0.55, y: -0.64705884}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1acae35f2dae0214d9107b80a39db900
+      internalID: -1322577492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 7
+        width: 22
+        height: 6
+      alignment: 9
+      pivot: {x: -0.59090906, y: -1.6666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a93b2132d31f5714d800634ce2b33b43
+      internalID: 1692835448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 2
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: -0.7368421, y: -1.8181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f16dd71618f44b4c9e474bb289fb181
+      internalID: 1426576456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 4
+        width: 9
+        height: 9
+      alignment: 9
+      pivot: {x: 2.4444444, y: -2.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2c6fccab102fd94faa791a69a49dbfc
+      internalID: -376245337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 7
+        width: 16
+        height: 6
+      alignment: 9
+      pivot: {x: 2.4375, y: -2.1666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bac5ce20a0f42d749bef16bba163fd27
+      internalID: -391517726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 6
+        width: 8
+        height: 7
+      alignment: 9
+      pivot: {x: -0.25, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28bcf659579c0d140bd24112cb096012
+      internalID: -1360574517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 7
+        width: 23
+        height: 6
+      alignment: 9
+      pivot: {x: -0.6956522, y: -2.1666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9017c01a44fec54ca4994bc68821c47
+      internalID: 1335209090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 7
+        width: 24
+        height: 6
+      alignment: 9
+      pivot: {x: -0.7083333, y: -2.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 915f8177d62a9df499a9ad9daf6ea489
+      internalID: 766122919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 17
+        width: 9
+        height: 23
+      alignment: 9
+      pivot: {x: -1.5555556, y: -0.7826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d7553a2fd00c854e8ea1981bfe54202
+      internalID: 1995993535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 17
+        width: 13
+        height: 23
+      alignment: 9
+      pivot: {x: -0.23076923, y: -1.3913044}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a39547cd3ada09141a3db28d563c3289
+      internalID: -1936295063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 21
+        width: 19
+        height: 19
+      alignment: 9
+      pivot: {x: 0.15789473, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 991b7dde39fbcae44846a915fe6a6a78
+      internalID: 939689341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 7
+        width: 23
+        height: 6
+      alignment: 9
+      pivot: {x: -0.9130435, y: -2.1666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50260ec5cc5fc3047a53beabcfa0d57a
+      internalID: -337358902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: -0.7826087, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d88f056d56e36d4697aca3917d2b847
+      internalID: -1451047038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 26
+        width: 22
+        height: 14
+      alignment: 9
+      pivot: {x: -0.5, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea18c902aa0703245abdaa70df87c541
+      internalID: 1745090216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 18
+        width: 14
+        height: 22
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11dd6c6a6b6a513429af5932657d106b
+      internalID: 1735250959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 2
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.8333333, y: -1.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 728977a2b6f33df418ee60554b0a39b1
+      internalID: -1500196311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 18
+        width: 13
+        height: 22
+      alignment: 9
+      pivot: {x: -1.4615384, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb4155c9d28225e4d8ac38566c6422eb
+      internalID: -206388004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 22
+        width: 19
+        height: 18
+      alignment: 9
+      pivot: {x: -0.57894737, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32a969049f4abca4494bade5886bbd47
+      internalID: 2125929730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 20
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58de7165cad5e4c4380f1586e9626cc3
+      internalID: 439859740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 17
+        width: 8
+        height: 23
+      alignment: 9
+      pivot: {x: -1.875, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4725076660de20b4ea3f829941f0e0f2
+      internalID: 174452432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 16
+        width: 7
+        height: 24
+      alignment: 9
+      pivot: {x: -1.7142857, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29f4b676015109f419120bbc2cf9d59e
+      internalID: 1230718725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 16
+        width: 6
+        height: 24
+      alignment: 9
+      pivot: {x: -2, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d075dfb369d4434a8881acd2bdf326d
+      internalID: -1192338488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 17
+        width: 8
+        height: 23
+      alignment: 9
+      pivot: {x: -1.875, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 361d6eeba7df78d4a8568ed1c19827b6
+      internalID: -1212557269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 27
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb8e58e6f2a41df4f9d7c5b4aabf7c6b
+      internalID: -1359431726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 27
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24059d2b860fc464badcd2b83444f00a
+      internalID: 1918850414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 1
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: -0.39130434, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1918547da444804a9c11c540958f1c7
+      internalID: -255627067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 21
+        width: 18
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0651e92f26b9de4f8fdd9b1f4532fb0
+      internalID: 992838413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 22
+        width: 18
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8991c4c7cd1e9ff478d66012d63b3c5b
+      internalID: 1166083994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 21
+        width: 18
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47ab1e387f7ccb64da2f2943e051628e
+      internalID: -999692772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 22
+        width: 18
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d88a9cd848392fd4a87bb1d4e6fc2eb7
+      internalID: -1824991351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 23
+        width: 20
+        height: 17
+      alignment: 9
+      pivot: {x: -0.55, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5518ce47f6abc24fbc972effdcd880d
+      internalID: -1142017659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 21
+        width: 17
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5294118, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5776059e5a7aa314284efc280172e337
+      internalID: -1423675234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 26
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: -0.3043478, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2d13f838dfe60840811c47730ef0d7a
+      internalID: 1277267719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 17
+        width: 10
+        height: 23
+      alignment: 9
+      pivot: {x: -0.8, y: -1.173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d51bd4a90d5d7704284fb976f29bceba
+      internalID: -1406081212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 7
+        width: 17
+        height: 6
+      alignment: 9
+      pivot: {x: -1.5882353, y: -3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1f636b9c2d75ea469f11df6c4eb17b6
+      internalID: -123125016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 27
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.72727275, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74ad4b4c03f3e1448a715a21790bc6e6
+      internalID: -1400523700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 27
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72f6986faf229c24a940921ab9c25e1e
+      internalID: -266147920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: -0.2173913, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00147428e0c23e5449055353c74aa3c6
+      internalID: -101582138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 14
+        height: 13
+      alignment: 9
+      pivot: {x: -0.9285714, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e078b0a119df7d4ea3430074d5f9c96
+      internalID: 329625234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 22
+        width: 19
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5263158, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f53f7a8373f2644d9e85eadba493ae9
+      internalID: 118787041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 5
+        width: 22
+        height: 8
+      alignment: 9
+      pivot: {x: -0.54545456, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4c024489aac7fa4a873078101e13e46
+      internalID: -582506030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 26
+        width: 18
+        height: 14
+      alignment: 9
+      pivot: {x: -0.7222222, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a59cb7adf7470544995ef95a5d0a85e
+      internalID: -829026622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 3
+        width: 10
+        height: 10
+      alignment: 9
+      pivot: {x: 2.2, y: -2.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ecfb1927cdc27c47b63f3607b081c05
+      internalID: 1113377235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 5
+        width: 16
+        height: 8
+      alignment: 9
+      pivot: {x: 2.375, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c47d42617e3ea30498773d2d696c6006
+      internalID: -1006163736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 7
+        width: 8
+        height: 6
+      alignment: 9
+      pivot: {x: -0.25, y: -1.6666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fff94827671519a4f8c9b36281a5ba10
+      internalID: 1703005422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 4
+        width: 23
+        height: 9
+      alignment: 9
+      pivot: {x: -0.65217394, y: -1.6666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b51ef048d5f4564796eb9ca6f3b2222
+      internalID: 794445423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 3
+        width: 24
+        height: 10
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8da27aa24581361458889875a9837e3b
+      internalID: -1462217985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 24
+        width: 8
+        height: 16
+      alignment: 9
+      pivot: {x: -1.75, y: -1.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd255f91a6a8c3b46ab5ef42b02b46c6
+      internalID: 59522563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 16
+        width: 10
+        height: 24
+      alignment: 9
+      pivot: {x: -0.7, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09a49ad5f05f55d44bd8cf29c10b6948
+      internalID: 1219577895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 17
+        width: 13
+        height: 23
+      alignment: 9
+      pivot: {x: -0.30769232, y: -1.3913044}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bb6d35f4d0c2394b8038aa7ccc8a826
+      internalID: 1358039321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 3
+        width: 25
+        height: 10
+      alignment: 9
+      pivot: {x: -0.76, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4520dc2a8552c074bad50a55bba92e0c
+      internalID: 1604912928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 1
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7826087, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d192b4773454743bd38d34fafe29bd
+      internalID: 1121827232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 24
+        width: 21
+        height: 16
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c592e5d2b4d93644ad7d1199885402c
+      internalID: -1570898974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 22
+        width: 18
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9841570f40cc4f4e89116c1706d4126
+      internalID: -1926107273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 51940fe430e601349940da9b221ce638
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      wooden_wand_dual_attack_0: -1406081212
+      wooden_wand_dual_attack_1: -123125016
+      wooden_wand_dual_attack_2: -1400523700
+      wooden_wand_dual_attack_3: -266147920
+      wooden_wand_dual_attack_4: -101582138
+      wooden_wand_dual_attack_5: 329625234
+      wooden_wand_dual_attack_6: 118787041
+      wooden_wand_dual_die_0: 1277267719
+      wooden_wand_dual_heavy_0: 59522563
+      wooden_wand_dual_heavy_1: 1219577895
+      wooden_wand_dual_heavy_2: 1358039321
+      wooden_wand_dual_heavy_3: 1604912928
+      wooden_wand_dual_heavy_4: 1121827232
+      wooden_wand_dual_heavy_5: -1570898974
+      wooden_wand_dual_idle_0: -1359431726
+      wooden_wand_dual_idle_1: 1918850414
+      wooden_wand_dual_idle_2: -255627067
+      wooden_wand_dual_ready_0: 992838413
+      wooden_wand_dual_ready_1: 1166083994
+      wooden_wand_dual_ready_2: -999692772
+      wooden_wand_dual_shout_0: -1926107273
+      wooden_wand_dual_spin_0: -582506030
+      wooden_wand_dual_spin_1: -829026622
+      wooden_wand_dual_spin_2: 1113377235
+      wooden_wand_dual_spin_3: -1006163736
+      wooden_wand_dual_spin_4: 1703005422
+      wooden_wand_dual_spin_5: 794445423
+      wooden_wand_dual_spin_6: -1462217985
+      wooden_wand_dual_walk_0: -1824991351
+      wooden_wand_dual_walk_1: -1142017659
+      wooden_wand_dual_walk_4: -1423675234
+      wooden_wand_one_handed_attack_0: -41594373
+      wooden_wand_one_handed_attack_1: 862808291
+      wooden_wand_one_handed_attack_2: 1284185806
+      wooden_wand_one_handed_attack_3: -426623053
+      wooden_wand_one_handed_attack_4: 1561382402
+      wooden_wand_one_handed_cast_0: 1879664421
+      wooden_wand_one_handed_cast_1: -802721183
+      wooden_wand_one_handed_cast_2: 381779365
+      wooden_wand_one_handed_cast_3: 516392167
+      wooden_wand_one_handed_cast_4: -1793870737
+      wooden_wand_one_handed_cast_5: -1957274260
+      wooden_wand_one_handed_die_0: -1673343492
+      wooden_wand_one_handed_die_1: 1550454003
+      wooden_wand_one_handed_die_2: 1270913300
+      wooden_wand_one_handed_die_3: 1039594370
+      wooden_wand_one_handed_double_4: 1735250959
+      wooden_wand_one_handed_double_5: -1500196311
+      wooden_wand_one_handed_double_6: -206388004
+      wooden_wand_one_handed_double_7: 2125929730
+      wooden_wand_one_handed_heavy_0: 1995993535
+      wooden_wand_one_handed_heavy_1: -1936295063
+      wooden_wand_one_handed_heavy_2: 939689341
+      wooden_wand_one_handed_heavy_3: -337358902
+      wooden_wand_one_handed_heavy_4: -1451047038
+      wooden_wand_one_handed_heavy_5: 1745090216
+      wooden_wand_one_handed_idle_0: -2140850498
+      wooden_wand_one_handed_idle_1: 247478115
+      wooden_wand_one_handed_idle_2: -776125353
+      wooden_wand_one_handed_ready_0: 1086140851
+      wooden_wand_one_handed_ready_1: 1075762156
+      wooden_wand_one_handed_ready_2: 457215579
+      wooden_wand_one_handed_shout_0: 439859740
+      wooden_wand_one_handed_shout_1: 174452432
+      wooden_wand_one_handed_shout_2: 1230718725
+      wooden_wand_one_handed_shout_3: -1192338488
+      wooden_wand_one_handed_shout_4: -1212557269
+      wooden_wand_one_handed_spin_0: 1692835448
+      wooden_wand_one_handed_spin_1: 1426576456
+      wooden_wand_one_handed_spin_2: -376245337
+      wooden_wand_one_handed_spin_3: -391517726
+      wooden_wand_one_handed_spin_4: -1360574517
+      wooden_wand_one_handed_spin_5: 1335209090
+      wooden_wand_one_handed_spin_6: 766122919
+      wooden_wand_one_handed_sweep_0: -354282801
+      wooden_wand_one_handed_sweep_1: 950113890
+      wooden_wand_one_handed_sweep_2: 1944618992
+      wooden_wand_one_handed_sweep_3: -1706900333
+      wooden_wand_one_handed_sweep_4: -968156148
+      wooden_wand_one_handed_sweep_5: 1245998540
+      wooden_wand_one_handed_sweep_6: 1650469531
+      wooden_wand_one_handed_sweep_7: -1322577492
+      wooden_wand_one_handed_walk_0: -376729645
+      wooden_wand_one_handed_walk_1: 1710510021
+      wooden_wand_one_handed_walk_4: 544259438
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

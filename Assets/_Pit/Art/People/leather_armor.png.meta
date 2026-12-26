@@ -1,0 +1,4717 @@
+fileFormatVersion: 2
+guid: 83d946c9c4b96dc4f8f93f74760081eb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8801449190307681389
+    second: leather_armor_0
+  - first:
+      213: -374496645847497998
+    second: leather_armor_1
+  - first:
+      213: -3076802953487412943
+    second: leather_armor_2
+  - first:
+      213: -818550221027701691
+    second: leather_armor_3
+  - first:
+      213: -2178048501587673010
+    second: leather_armor_4
+  - first:
+      213: -440848764488781309
+    second: leather_armor_5
+  - first:
+      213: 7904068241211634400
+    second: leather_armor_6
+  - first:
+      213: -7368586804650071249
+    second: leather_armor_7
+  - first:
+      213: -3290513454755267460
+    second: leather_armor_8
+  - first:
+      213: 2010009222836179031
+    second: leather_armor_9
+  - first:
+      213: -5199631063713264226
+    second: leather_armor_10
+  - first:
+      213: -874284879238950389
+    second: leather_armor_11
+  - first:
+      213: 1556041297206769021
+    second: leather_armor_12
+  - first:
+      213: -6416524010301898706
+    second: leather_armor_13
+  - first:
+      213: 4632128127295400593
+    second: leather_armor_14
+  - first:
+      213: -4497214508206172376
+    second: leather_armor_15
+  - first:
+      213: -6423740066622815139
+    second: leather_armor_16
+  - first:
+      213: -298361050098197000
+    second: leather_armor_17
+  - first:
+      213: -7872976923583475321
+    second: leather_armor_18
+  - first:
+      213: -2414150064756597333
+    second: leather_armor_19
+  - first:
+      213: -8555086403257658690
+    second: leather_armor_20
+  - first:
+      213: -729606451510353274
+    second: leather_armor_21
+  - first:
+      213: -7229814140314286878
+    second: leather_armor_22
+  - first:
+      213: -6403901851174536869
+    second: leather_armor_23
+  - first:
+      213: 6077297293161603824
+    second: leather_armor_24
+  - first:
+      213: 7576166870301031239
+    second: leather_armor_25
+  - first:
+      213: 2877805242938277853
+    second: leather_armor_26
+  - first:
+      213: 7793534125807949539
+    second: leather_armor_27
+  - first:
+      213: 1411364938497378731
+    second: leather_armor_28
+  - first:
+      213: 1823602000962725402
+    second: leather_armor_29
+  - first:
+      213: 4113761281545041665
+    second: leather_armor_30
+  - first:
+      213: 5755486776222049914
+    second: leather_armor_31
+  - first:
+      213: 2378787183730430603
+    second: leather_armor_32
+  - first:
+      213: 5818732695423684779
+    second: leather_armor_33
+  - first:
+      213: -1656916284440617179
+    second: leather_armor_34
+  - first:
+      213: 3529832578654680897
+    second: leather_armor_35
+  - first:
+      213: -3909121303074118576
+    second: leather_armor_36
+  - first:
+      213: 5053984624442663120
+    second: leather_armor_37
+  - first:
+      213: 6465866201792469624
+    second: leather_armor_38
+  - first:
+      213: -157392098312248482
+    second: leather_armor_39
+  - first:
+      213: -2216630996706931684
+    second: leather_armor_40
+  - first:
+      213: -1423577840802230585
+    second: leather_armor_41
+  - first:
+      213: 4299858034478788211
+    second: leather_armor_42
+  - first:
+      213: -6953984583165493257
+    second: leather_armor_43
+  - first:
+      213: -4160741095502350839
+    second: leather_armor_44
+  - first:
+      213: -5923879283865204143
+    second: leather_armor_45
+  - first:
+      213: 7813480825692244711
+    second: leather_armor_46
+  - first:
+      213: 5097127101424751923
+    second: leather_armor_47
+  - first:
+      213: -734542155598484958
+    second: leather_armor_48
+  - first:
+      213: -5826068083897696853
+    second: leather_armor_49
+  - first:
+      213: -2569703702011236245
+    second: leather_armor_50
+  - first:
+      213: -7965482099974006951
+    second: leather_armor_51
+  - first:
+      213: -3544030583984117017
+    second: leather_armor_52
+  - first:
+      213: -2943324589823554047
+    second: leather_armor_53
+  - first:
+      213: 1956653090421592213
+    second: leather_armor_54
+  - first:
+      213: 240240929773702268
+    second: leather_armor_55
+  - first:
+      213: -6913091410086029094
+    second: leather_armor_56
+  - first:
+      213: -1229638548828492559
+    second: leather_armor_57
+  - first:
+      213: 3572402749475444058
+    second: leather_armor_58
+  - first:
+      213: -8983407493160870251
+    second: leather_armor_59
+  - first:
+      213: 6520740785505371029
+    second: leather_armor_60
+  - first:
+      213: -8818759374443389837
+    second: leather_armor_61
+  - first:
+      213: -5570564837311952819
+    second: leather_armor_62
+  - first:
+      213: -4341150967939113410
+    second: leather_armor_63
+  - first:
+      213: 3405971158635175148
+    second: leather_armor_64
+  - first:
+      213: 7570499153522474446
+    second: leather_armor_65
+  - first:
+      213: 5092078083328717376
+    second: leather_armor_66
+  - first:
+      213: 1898911298302898058
+    second: leather_armor_67
+  - first:
+      213: 1923584338345506931
+    second: leather_armor_68
+  - first:
+      213: 6442328583698975494
+    second: leather_armor_69
+  - first:
+      213: -2545978920733254167
+    second: leather_armor_70
+  - first:
+      213: -9124607425194154111
+    second: leather_armor_71
+  - first:
+      213: 9115124882664041494
+    second: leather_armor_72
+  - first:
+      213: -5834740794042977583
+    second: leather_armor_73
+  - first:
+      213: -4773424581618324815
+    second: leather_armor_74
+  - first:
+      213: -6067536417358924440
+    second: leather_armor_75
+  - first:
+      213: -7995628804315013856
+    second: leather_armor_76
+  - first:
+      213: -8805446932349933254
+    second: leather_armor_77
+  - first:
+      213: 21939268335264342
+    second: leather_armor_78
+  - first:
+      213: -247894440478937721
+    second: leather_armor_79
+  - first:
+      213: 6804884573177348071
+    second: leather_armor_80
+  - first:
+      213: 6212520885261943855
+    second: leather_armor_81
+  - first:
+      213: 9112151639859267269
+    second: leather_armor_82
+  - first:
+      213: -3322678499191863252
+    second: leather_armor_83
+  - first:
+      213: 8903600652406301014
+    second: leather_armor_84
+  - first:
+      213: -4455583310866130821
+    second: leather_armor_85
+  - first:
+      213: 6466559542138490207
+    second: leather_armor_86
+  - first:
+      213: 109540221719268185
+    second: leather_armor_87
+  - first:
+      213: 6272749289625667377
+    second: leather_armor_88
+  - first:
+      213: -5440264464400225423
+    second: leather_armor_89
+  - first:
+      213: 8452588513380377559
+    second: leather_armor_90
+  - first:
+      213: -74273175247169190
+    second: leather_armor_91
+  - first:
+      213: -1720855699218613740
+    second: leather_armor_92
+  - first:
+      213: -3399010961082149477
+    second: leather_armor_93
+  - first:
+      213: -1300939977174753234
+    second: leather_armor_94
+  - first:
+      213: 3977867858206955391
+    second: leather_armor_95
+  - first:
+      213: 3535948183536160966
+    second: leather_armor_96
+  - first:
+      213: -6279056490810908151
+    second: leather_armor_97
+  - first:
+      213: 7773944131171878926
+    second: leather_armor_98
+  - first:
+      213: 634568414219353132
+    second: leather_armor_99
+  - first:
+      213: 7986032388278077600
+    second: leather_armor_100
+  - first:
+      213: -2434493442498248291
+    second: leather_armor_101
+  - first:
+      213: -1072231688758203453
+    second: leather_armor_102
+  - first:
+      213: -8313049548415888750
+    second: leather_armor_103
+  - first:
+      213: 1297025929177209062
+    second: leather_armor_104
+  - first:
+      213: -4494341711424240979
+    second: leather_armor_105
+  - first:
+      213: -5077947338847776609
+    second: leather_armor_106
+  - first:
+      213: 8103755323282100668
+    second: leather_armor_107
+  - first:
+      213: -905902061834021522
+    second: leather_armor_108
+  - first:
+      213: -4019643895718406872
+    second: leather_armor_109
+  - first:
+      213: -3721167646056892614
+    second: leather_armor_110
+  - first:
+      213: 2287844270598388410
+    second: leather_armor_111
+  - first:
+      213: -4179869980204698087
+    second: leather_armor_112
+  - first:
+      213: -6387155487212880105
+    second: leather_armor_113
+  - first:
+      213: 8250450775094046443
+    second: leather_armor_114
+  - first:
+      213: 2992962742292346434
+    second: leather_armor_115
+  - first:
+      213: 4710876449982300632
+    second: leather_armor_116
+  - first:
+      213: 2155385400908031919
+    second: leather_armor_117
+  - first:
+      213: -2007402193684886276
+    second: leather_armor_118
+  - first:
+      213: -1387520045979829286
+    second: leather_armor_119
+  - first:
+      213: 6545511858670903276
+    second: leather_armor_120
+  - first:
+      213: 828714259481715285
+    second: leather_armor_121
+  - first:
+      213: 4456527904587438723
+    second: leather_armor_122
+  - first:
+      213: -5091064834023466160
+    second: leather_armor_123
+  - first:
+      213: -4131205026050196974
+    second: leather_armor_124
+  - first:
+      213: -6529951148792721004
+    second: leather_armor_125
+  - first:
+      213: -4140892480454594420
+    second: leather_armor_126
+  - first:
+      213: -9098883777483322718
+    second: leather_armor_127
+  - first:
+      213: -9189632688886814123
+    second: leather_armor_128
+  - first:
+      213: -2457120173987592947
+    second: leather_armor_129
+  - first:
+      213: 1255272510933781543
+    second: leather_armor_130
+  - first:
+      213: -5221543648486242055
+    second: leather_armor_131
+  - first:
+      213: 5921187630723893563
+    second: leather_armor_132
+  - first:
+      213: 4653140535274513803
+    second: leather_armor_133
+  - first:
+      213: -6452911861528623389
+    second: leather_armor_134
+  - first:
+      213: 2730748872564636433
+    second: leather_armor_135
+  - first:
+      213: -2049084860839071706
+    second: leather_armor_136
+  - first:
+      213: -8992934458401962446
+    second: leather_armor_137
+  - first:
+      213: -4435598978026617844
+    second: leather_armor_138
+  - first:
+      213: 3168046113918341342
+    second: leather_armor_139
+  - first:
+      213: -6683734701430976244
+    second: leather_armor_140
+  - first:
+      213: -5996238257105460833
+    second: leather_armor_141
+  - first:
+      213: -4239105597375321325
+    second: leather_armor_142
+  - first:
+      213: 1279400901603932237
+    second: leather_armor_143
+  - first:
+      213: 5821230930598384400
+    second: leather_armor_144
+  - first:
+      213: -832920824829189706
+    second: leather_armor_145
+  - first:
+      213: -492267656023784017
+    second: leather_armor_146
+  - first:
+      213: 7837667794786268247
+    second: leather_armor_147
+  - first:
+      213: 2160230675504970408
+    second: leather_armor_148
+  - first:
+      213: 2534537963413221919
+    second: leather_armor_149
+  - first:
+      213: 4309302469691147307
+    second: leather_armor_150
+  - first:
+      213: -2017694427391369773
+    second: leather_armor_151
+  - first:
+      213: -428714659481464259
+    second: leather_armor_152
+  - first:
+      213: 5544920269441075654
+    second: leather_armor_153
+  - first:
+      213: -7697960278061599015
+    second: leather_armor_154
+  - first:
+      213: 2235047417592936836
+    second: leather_armor_155
+  - first:
+      213: 1586377693203339290
+    second: leather_armor_156
+  - first:
+      213: 2010992829126416758
+    second: leather_armor_157
+  - first:
+      213: 6793143255503938378
+    second: leather_armor_158
+  - first:
+      213: 3907619353943690643
+    second: leather_armor_159
+  - first:
+      213: 3826347619837547355
+    second: leather_armor_160
+  - first:
+      213: -803389435050086300
+    second: leather_armor_161
+  - first:
+      213: -7422731408229863417
+    second: leather_armor_162
+  - first:
+      213: -2928167778666445175
+    second: leather_armor_163
+  - first:
+      213: -5767012844375666109
+    second: leather_armor_164
+  - first:
+      213: 5781443519179933359
+    second: leather_armor_165
+  - first:
+      213: 1240370373636981570
+    second: leather_armor_166
+  - first:
+      213: 134473303037431476
+    second: leather_armor_167
+  - first:
+      213: 6952891906018468371
+    second: leather_armor_168
+  - first:
+      213: 9046059439777637893
+    second: leather_armor_169
+  - first:
+      213: -9119991944481610718
+    second: leather_armor_170
+  - first:
+      213: 1464235499295169431
+    second: leather_armor_171
+  - first:
+      213: 8714108067609652058
+    second: leather_armor_172
+  - first:
+      213: -9072094343169151225
+    second: leather_armor_173
+  - first:
+      213: 6143681271729766825
+    second: leather_armor_174
+  - first:
+      213: 5307859976569594414
+    second: leather_armor_175
+  - first:
+      213: 4367910659453729303
+    second: leather_armor_176
+  - first:
+      213: -2875868046194071789
+    second: leather_armor_177
+  - first:
+      213: -3209367670966135338
+    second: leather_armor_178
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: leather_armor_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5537b27135bc0e4ba832b8d1815ae31
+      internalID: -1466234906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03aefb6ef32078948b07a116cae3d36d
+      internalID: 690701779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ed663c3409dca045bb8c7d4e24479d7
+      internalID: 1021246758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3985741fe4a262c4382c44822c140f77
+      internalID: 676569836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9aa70e6fbcfcaf44698d3caf61db2b5c
+      internalID: -2143486842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 30
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 570bbf267e21e6c43b85d168292fe7c6
+      internalID: 2143372891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28c25af443f7cb34c8e3c3047949ec70
+      internalID: -1435464699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 60
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76638a271a87e8949884bbf2c86fb7d5
+      internalID: 476010003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a7dc5b3644cc024793138c2f5538e8e
+      internalID: -384232006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb8682705423be147b33e6a9e3cae9bc
+      internalID: 1834357771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 30
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caa7e7eec061cd945bb450fd8d02eff5
+      internalID: -1116655399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41bdb3aba03bdf94c8c3669ed709f039
+      internalID: 837804943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 30
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93d165d5a395e71479ed4351020d5f6b
+      internalID: -1072021292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 156
+        width: 32
+        height: 32
+      alignment: 9
+      pivot: {x: 0.3125, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42c0895f05c50ae449bd3011038703ad
+      internalID: 878251408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.2, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7be8b0e0d4276d4298b3588e391b581
+      internalID: -265907326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 158
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.20689656, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 887efa47c35f65c4493dc18fef5ac10f
+      internalID: -1232062738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 159
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4848485, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd3643b401e500e43a8f3091cf28c6b2
+      internalID: -1166487393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 157
+        width: 33
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5151515, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 857e3144f676d4f4c8a9ff61bf0cb91c
+      internalID: 393676160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 121
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.34375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89669264d40834d42b0b0cd9bbebe61b
+      internalID: 1241360732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 121
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ed010281228e21458e5b5499291f510
+      internalID: -1417852474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04755244bef224e46834cfaed4d1ff14
+      internalID: 321595992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 0
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d357b569877eaed4ca85f4c36d12e130
+      internalID: 1214337307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a05427b634314f499f11bcd478f7016
+      internalID: -414199821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 155
+        width: 29
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5586b0c07530486489b23d2d630bf17d
+      internalID: 777322856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 155
+        width: 28
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e390e3f763bef494f8034ac2a50b4289
+      internalID: 1720547593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 159
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 409bde7eca99c024288aa2db657f7ef7
+      internalID: 1065919908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 60
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3c2449f8f2e1bc4698e81faffffb6fa
+      internalID: -1200427910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 159
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5151515, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52b81c4586a4dcb49a2841002106a085
+      internalID: 1018269630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 158
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5483871, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 546cd90e66f63d1419e63ce9ee23b81f
+      internalID: -2068952372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.58064514, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23d03cc37fc47b14eab79405df14105d
+      internalID: 1856545142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 158
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61857911e10860f448aa58c4ff100795
+      internalID: -1252170421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 121
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b12d2aea2a34a284eadf31d7d657c43f
+      internalID: 1491386854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 121
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0d48d274101aa5428fb78aa3b893425
+      internalID: -1901620527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 121
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.34375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7140307ec4053f4dab99c96a430f743
+      internalID: -979389653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5056bdd1e9ed5e45abb6038a02d3afe
+      internalID: 1586612841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 30
+        width: 32
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60d943a36d2401b4bab042bb70f067c9
+      internalID: -1680657808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4090909, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c203e65e12b8af41b9cfaa59f4c5add
+      internalID: -2135868936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e69c1558f6e246141804a22a5765c27a
+      internalID: -1941231839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9594b4581b7cdc2468590e112c07c985
+      internalID: -439804424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 0
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b66c76144dfffd54abe5268fb84c6efa
+      internalID: 2028454410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 121
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 728197652e7498b4ea5fa1035cc2fcf6
+      internalID: -292616790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 121
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c45a8b6e3e63d4a99f00b82741c78d
+      internalID: -1098472596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 30
+        width: 31
+        height: 27
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a505156f32ef12a40abcd9b93dc3a3ff
+      internalID: -507948438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 154
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5483871, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c94c7bd682d0cf14d8f5ff3e9a0c8dc8
+      internalID: 122258188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 153
+        width: 31
+        height: 35
+      alignment: 9
+      pivot: {x: 0.58064514, y: -0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48bac8d71b9bb5540bed0a9c9ca966fa
+      internalID: 1069709556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 60
+        width: 34
+        height: 28
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bec8e3a456d1af459ba6d3c340a2ea6
+      internalID: 146040679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 1
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcf832aed5c4fa948b6aeac78ff568de
+      internalID: -1061156450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14cb1627cbd641448a0aacd0caef1df5
+      internalID: -2145635907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a5258c2b90da644e99fb1e81aedb926
+      internalID: -1171155530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 121
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.34375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8318664b85a110f43866afe4e58551fc
+      internalID: 1136162297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 121
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 620335a42253c8845bb2d8dabc528092
+      internalID: 1260640414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c158b2be079cfb48a35f2af1149398e
+      internalID: -70280972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 30
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18f0e2d750f947f43bb046dddb3c3bd9
+      internalID: -1021611742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 121
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efd0342b492ddd244978cc4993cd9085
+      internalID: 64217343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 155
+        width: 31
+        height: 33
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a407cefd994a7342af5b7a25551c23d
+      internalID: 1745058882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 154
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2abf79973b410247b21a41c588de9c7
+      internalID: 839773661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 60
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13f0a67bfc50978468bcc08006bbf8d5
+      internalID: -145946884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b7fa94d1d8338f429ce5fc2dabbd65c
+      internalID: -1113096918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76cb57b8d5e955a4b9523dad838a9d33
+      internalID: -353998327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 60
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ee280a2af0b3c346813cbeaf3a168d0
+      internalID: -405068049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39d375b087b1edf4a89c8401d35d7118
+      internalID: -403842296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 421b40a580c5ee64eb62f3b1ac2a2fc4
+      internalID: -366951520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 30
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34b5ebff655131d40847a9ec29cab3e6
+      internalID: -1980903989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72bf55e12e7e473489c6314cc601059a
+      internalID: 1193088981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd38824f999cef84d8d2396245c079f8
+      internalID: 1312911575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6073267beee98a49bd91147802c90d1
+      internalID: 1866043503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36fa1eb05b093dd4182389f6021fe50d
+      internalID: 842113327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 30
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dabab260e5e7d4458fdff6cc4b9798d
+      internalID: -1826957618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 60
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6d7450c3fae5d041ab236bcb5b8760e
+      internalID: 1655371308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 30
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53cf2ff081d10c5448cf8e780bb56b07
+      internalID: 1596667885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 121
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4848485, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1c24427745977b4d882659a602c171d
+      internalID: -850703684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 159
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3814459d7027d548962a555b85ad89d
+      internalID: 1169369194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 158
+        width: 35
+        height: 30
+      alignment: 9
+      pivot: {x: 0.45714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89f4781b1bdbc8b4286ec5b8b90d9bbd
+      internalID: 109388304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 60
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bfb7f5a690251a49a807a6e8722e0eb
+      internalID: 1270724267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 59
+        width: 22
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c9b4a3554a81e24993986dcb3cdd20e
+      internalID: 1478804604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 59
+        width: 22
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8accc6dcd4b97ed46a5b5b51efe94f8d
+      internalID: -39705723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 60
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e098a79c8dd204f4387fc1417b4bd099
+      internalID: 2099641894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 30
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84040662a995f0441bba1e090c34521d
+      internalID: 1724414143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 29
+        width: 21
+        height: 28
+      alignment: 9
+      pivot: {x: 0.3809524, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8e8a0742d0cb9141a61de59805b4915
+      internalID: -250735730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2878fe5d911b49947b11d589ac40b961
+      internalID: -852964198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.6, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70b1263b007e1604e9c8305b33a90066
+      internalID: -610740034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 0
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8372955b69ef1f548bab302a8d5580c3
+      internalID: -1874382802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 60
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cecb20b6ea0138340a860887d106a17c
+      internalID: 1562640927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6b690561aa7fc44bab1087a8b6b3cf8
+      internalID: -1353980334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 159
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5294118, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 218e59d4dae13464f952aa0608100c76
+      internalID: 845694772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 155
+        width: 35
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32c9588f11dc19f48afe6d8a37c2b0bb
+      internalID: -1057082355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 154
+        width: 34
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5882353, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eb09a78bfd221b4689f7b7e78910950
+      internalID: 237108489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 60
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c1efa091ae8d64428af5bc73a2364aa
+      internalID: 1336652485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 30
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b4c041719d9e6f4fb83fbd0b8fc863c
+      internalID: 229060873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 193e08365e46ad2439e339f3c27f75ce
+      internalID: 283749475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 30
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83ce5469a9d18844b8b3470e23455d0d
+      internalID: 1749465647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 121
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78aa3a35deeba494fbab52a09a223f84
+      internalID: -202141788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 155
+        width: 31
+        height: 33
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c3855d1f1ed7984cac5c6af923422b6
+      internalID: 1050814951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 154
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d596ab3ec27a2a4ab2c7ddb69f4fe5d
+      internalID: -567600832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 60
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c0c8fc039d480647b2668136c2c0206
+      internalID: -603341648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f72120dcc84ab3e41bcccc05a60fa4de
+      internalID: -275933136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76df384c4a796514291fe500406b4c2e
+      internalID: 1132180489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 29
+        width: 25
+        height: 28
+      alignment: 9
+      pivot: {x: 0.48, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c0bdcf1a74225c49b844a4bb17caeae
+      internalID: -1670019223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 29
+        width: 24
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d868e4d080ee01d40a8fd86242296ba5
+      internalID: -1301965555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 29
+        width: 24
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a2cdbeac29dc9b4cbc82bd5bcc83fe5
+      internalID: 1681099802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 0
+        width: 24
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b45822231aa48d8458916770e45ff09b
+      internalID: -1771779655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 29
+        width: 25
+        height: 28
+      alignment: 9
+      pivot: {x: 0.48, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14dcf74f8b74d98428a91bb7b4e0bf2a
+      internalID: 387829660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 29
+        width: 25
+        height: 28
+      alignment: 9
+      pivot: {x: 0.48, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc801fe8c92f3414faa0be934a0e940a
+      internalID: 1035047080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25213e524295d594eb2181a60c229ed9
+      internalID: -811919960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b113ac4d1b91eb4c8a68797f4b18e47
+      internalID: 601010809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 0
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 335de4037664e2244be2d4c449029d7d
+      internalID: -634759264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e9aa5bc4123c4d42a5eb55f62b52624
+      internalID: 862714833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 30
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfd74409994d8b6448816ca9aa581ce2
+      internalID: -803812280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30012aee54abb5546bd8ffe9ecfacb50
+      internalID: -172798318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.56, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea10c951164a45747acbe534ec10b152
+      internalID: 1932067250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bdbdc3fc2043f248b6fd3df6f14d975
+      internalID: -1299584934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 158
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b74458b394196c044923820ebf69c928
+      internalID: -502792679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 29
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0d0fb3d94e0aab4f8c7ca5548f56bb6
+      internalID: -1017332152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79162059ec2eefc45975e115a0aca121
+      internalID: 395654190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99a88a6e721ee86449d402c3df24dcd8
+      internalID: -1627133845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 158
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9eb7f13f66328da4cbd6d0b69075ccbd
+      internalID: 2027255590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 158
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afbb90de97edb1f4da51ed653fc8878e
+      internalID: -1086725623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.37931034, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e6a946be99b52a4ba26f639b0e40715
+      internalID: 711204792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.37931034, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01d58edc2d17c70469274d859b299990
+      internalID: 670590117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 158
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b68cdfbccf38ac4ebb8e9e2535aaf47
+      internalID: 1448523463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 008046a9f1c1fff46b1b54f1cd5b2f14
+      internalID: 2099795261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d9db95b5e2aa9f4e8ec686c4a7b515e
+      internalID: 273151191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97c5ff1f562c4454388d842b0fe74e37
+      internalID: 1191538455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25e94c92c84ebbe448dd953b35a95e48
+      internalID: -2127914063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b1eaa8e980b44b40924389191157207
+      internalID: 392416466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9005b9662b7e1d54996f9d3ee20d10be
+      internalID: 2032039860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dbe528ccdd67f24f8784d36ac45e1ba
+      internalID: 1032898750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88825c9fffaf33e4ab20ddb01fced750
+      internalID: 923175852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 0
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2070fd980f23e454c817c3d8583368d8
+      internalID: 1026582035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 1
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 0.3809524, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d10b2991d1c95934589dcc02a7e499d7
+      internalID: -1490371545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb8c999d80c1d3e4381ccd4a5d2487d3
+      internalID: 1227047684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.61538464, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbf5fdf2ae044aa489e117394b1d1969
+      internalID: -851925622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 0
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b61edb1f36e4b974ead944f7dda49c98
+      internalID: 2038597335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac1e51ae3110f014597a40a94a68cf00
+      internalID: -810034740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 875982c7f32e53b48bf9a671d3f37835
+      internalID: 276699994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 176513a66fdc3aa4d90ee6415d2d2bbd
+      internalID: 1942881279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 154
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d533220f4dd21bc4fa6b610f2ae13ce7
+      internalID: 1046137676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 26
+        height: 36
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.027777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46698aaabd1873040823bf581949105a
+      internalID: -168464714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 60
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ceb5db138fb908489fa132db48a2817
+      internalID: 1435657856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 30
+        width: 33
+        height: 27
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aecfd2ecddb233439556e67464bd2de
+      internalID: -1611883604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 30
+        width: 33
+        height: 27
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ab30c1dae472f549b8db2b90a88acf3
+      internalID: -186183628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 29
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca9495d809750a94b9cb89cbc223fc05
+      internalID: -1593818921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 90
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 364551e5b3a58234f980340ea4217b5c
+      internalID: -384431811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 29
+        width: 25
+        height: 28
+      alignment: 9
+      pivot: {x: 0.56, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36c2ea7b00f9f1f4687edffbac2616c3
+      internalID: -1056221069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 158
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e141459986a56b947aba15531fb3349f
+      internalID: 1427490700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3548387, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 927cda627fd0679499e1b278111dc5e4
+      internalID: 1484182678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 30
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a35fb361012bb540a886e4f3551d09c
+      internalID: 923676679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 898d9528f09be5c4588fa54d910cbc90
+      internalID: 1979943407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 29
+        width: 25
+        height: 28
+      alignment: 9
+      pivot: {x: 0.48, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4efc419e35c9c854e839b1b1a7bd6daf
+      internalID: 912107755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 30
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b15a515a57e82124eb3869171312849e
+      internalID: 588849757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aceb12e33ee82424683736489d446c1b
+      internalID: 1662003062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d814fc8fd00b65141a48a776695b9963
+      internalID: 187625831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 60
+        width: 34
+        height: 28
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 470e395ee76c7ce418428571783ce98c
+      internalID: -406086608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 60
+        width: 33
+        height: 28
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15af04d88e2d8c54590c5a6a5d58f9ee
+      internalID: -144747967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4502c09a9295024e9f997921a65961b
+      internalID: 1887962530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 90
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27ccb8be6c63caa4fa009a2b6f4da1df
+      internalID: -2098767903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 0
+        width: 24
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04a61f360e948074c9f7910a49ac0520
+      internalID: -910829544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 60
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b28f60d8eb483c4c9e7dfaaa593d770
+      internalID: 290235257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 158
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3395bc21ae9b1cd4db52b359aa5a56dd
+      internalID: -514219970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 158
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85f8f07e3924d6542b752ff93b21b613
+      internalID: -227473910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 29
+        width: 24
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91f10c35ee797db40b633f503b406020
+      internalID: -1870691680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61c2e8aee4029954ab90e9ed6c452572
+      internalID: 2011374180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 90
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16c2a7174247eb046b58d4ea86879c21
+      internalID: 1684612431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 60
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 483c8a38410c54348b2d573a72c36477
+      internalID: -2060592993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 30
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac3763a72e0894a45a13b667b23cca46
+      internalID: -2131218326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 60
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c07a982f42e88d4e8b11cee846821f7
+      internalID: 698411654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c6be41247409d64cb641ed72c115021
+      internalID: 372936717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 158
+        width: 34
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c222d9d3f4b183c42b2a66fd40dcf617
+      internalID: -688558811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 121
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4848485, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3985296a65689f84e96be4bb5f7484a0
+      internalID: -881212190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 60
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91891cd150017e34d9f65467974f6f2c
+      internalID: 992228416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 0
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b374e9bdf5475664aae536aacbfb1de6
+      internalID: -199876802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 30
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 978443b2693d5284d8fa00fbaf5e45ec
+      internalID: 381868840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 30
+        width: 31
+        height: 27
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96bfffcf26089ea41b92ef23af14b35e
+      internalID: 726084552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 30
+        width: 32
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07344432182dd9f4099c444090b14426
+      internalID: -1883872768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 30
+        width: 36
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5555556, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a2dda81b7c7a8f4e954ba60a778d253
+      internalID: -1626535367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 60
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f76f5a1e92110a4cbefaef4ea946efd
+      internalID: 1340997083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: baa511f4f865208429ce07f6fca3e602
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      leather_armor_bow_attack_0: 698411654
+      leather_armor_bow_attack_1: 372936717
+      leather_armor_bow_attack_2: -688558811
+      leather_armor_bow_attack_3: -881212190
+      leather_armor_bow_attack_4: 992228416
+      leather_armor_bow_die_0: -2131218326
+      leather_armor_bow_idle_0: 2011374180
+      leather_armor_bow_idle_1: 1684612431
+      leather_armor_bow_idle_2: -2060592993
+      leather_armor_bow_power_shot_0: -199876802
+      leather_armor_bow_power_shot_1: 381868840
+      leather_armor_bow_power_shot_2: 726084552
+      leather_armor_bow_power_shot_3: -1883872768
+      leather_armor_bow_power_shot_4: -1626535367
+      leather_armor_bow_power_shot_5: 1340997083
+      leather_armor_dual_attack_0: -850703684
+      leather_armor_dual_attack_1: 1169369194
+      leather_armor_dual_attack_2: 109388304
+      leather_armor_dual_attack_3: 1270724267
+      leather_armor_dual_attack_4: 1478804604
+      leather_armor_dual_attack_5: -39705723
+      leather_armor_dual_attack_6: 2099641894
+      leather_armor_dual_die_0: 1596667885
+      leather_armor_dual_heavy_0: 845694772
+      leather_armor_dual_heavy_1: -1057082355
+      leather_armor_dual_heavy_2: 237108489
+      leather_armor_dual_heavy_3: 1336652485
+      leather_armor_dual_heavy_4: 229060873
+      leather_armor_dual_heavy_5: 283749475
+      leather_armor_dual_idle_0: -1113096918
+      leather_armor_dual_idle_1: -353998327
+      leather_armor_dual_idle_2: -405068049
+      leather_armor_dual_ready_0: -403842296
+      leather_armor_dual_ready_1: -366951520
+      leather_armor_dual_ready_2: -1980903989
+      leather_armor_dual_shout_0: 1749465647
+      leather_armor_dual_shout_1: -202141788
+      leather_armor_dual_shout_2: 1050814951
+      leather_armor_dual_shout_3: -567600832
+      leather_armor_dual_shout_4: -603341648
+      leather_armor_dual_spin_0: 1724414143
+      leather_armor_dual_spin_1: -250735730
+      leather_armor_dual_spin_2: -852964198
+      leather_armor_dual_spin_3: -610740034
+      leather_armor_dual_spin_4: -1874382802
+      leather_armor_dual_spin_5: 1562640927
+      leather_armor_dual_spin_6: -1353980334
+      leather_armor_dual_walk_0: 1193088981
+      leather_armor_dual_walk_1: 1312911575
+      leather_armor_dual_walk_2: 1866043503
+      leather_armor_dual_walk_3: 842113327
+      leather_armor_dual_walk_4: -1826957618
+      leather_armor_dual_walk_5: 1655371308
+      leather_armor_one_handed_attack_0: -1166487393
+      leather_armor_one_handed_attack_1: 393676160
+      leather_armor_one_handed_attack_2: 1241360732
+      leather_armor_one_handed_attack_3: -1417852474
+      leather_armor_one_handed_attack_4: 321595992
+      leather_armor_one_handed_cast_0: 1214337307
+      leather_armor_one_handed_cast_1: -414199821
+      leather_armor_one_handed_cast_2: 777322856
+      leather_armor_one_handed_cast_3: 1720547593
+      leather_armor_one_handed_cast_4: 1065919908
+      leather_armor_one_handed_cast_5: -1200427910
+      leather_armor_one_handed_die_0: -1072021292
+      leather_armor_one_handed_die_1: 878251408
+      leather_armor_one_handed_die_2: -265907326
+      leather_armor_one_handed_die_3: -1232062738
+      leather_armor_one_handed_double_4: -1171155530
+      leather_armor_one_handed_double_5: 1136162297
+      leather_armor_one_handed_double_6: 1260640414
+      leather_armor_one_handed_double_7: -70280972
+      leather_armor_one_handed_heavy_0: -507948438
+      leather_armor_one_handed_heavy_1: 122258188
+      leather_armor_one_handed_heavy_2: 1069709556
+      leather_armor_one_handed_heavy_3: 146040679
+      leather_armor_one_handed_heavy_4: -1061156450
+      leather_armor_one_handed_heavy_5: -2145635907
+      leather_armor_one_handed_idle_0: -1466234906
+      leather_armor_one_handed_idle_1: 690701779
+      leather_armor_one_handed_idle_2: 1021246758
+      leather_armor_one_handed_ready_0: 676569836
+      leather_armor_one_handed_ready_1: -2143486842
+      leather_armor_one_handed_ready_2: 2143372891
+      leather_armor_one_handed_shout_0: -1021611742
+      leather_armor_one_handed_shout_1: 64217343
+      leather_armor_one_handed_shout_2: 1745058882
+      leather_armor_one_handed_shout_3: 839773661
+      leather_armor_one_handed_shout_4: -145946884
+      leather_armor_one_handed_spin_0: -1680657808
+      leather_armor_one_handed_spin_1: -2135868936
+      leather_armor_one_handed_spin_2: -1941231839
+      leather_armor_one_handed_spin_3: -439804424
+      leather_armor_one_handed_spin_4: 2028454410
+      leather_armor_one_handed_spin_5: -292616790
+      leather_armor_one_handed_spin_6: -1098472596
+      leather_armor_one_handed_sweep_0: 1018269630
+      leather_armor_one_handed_sweep_1: -2068952372
+      leather_armor_one_handed_sweep_2: 1856545142
+      leather_armor_one_handed_sweep_3: -1252170421
+      leather_armor_one_handed_sweep_4: 1491386854
+      leather_armor_one_handed_sweep_5: -1901620527
+      leather_armor_one_handed_sweep_6: -979389653
+      leather_armor_one_handed_sweep_7: 1586612841
+      leather_armor_one_handed_walk_0: -1435464699
+      leather_armor_one_handed_walk_1: 476010003
+      leather_armor_one_handed_walk_2: -384232006
+      leather_armor_one_handed_walk_3: 1834357771
+      leather_armor_one_handed_walk_4: -1116655399
+      leather_armor_one_handed_walk_5: 837804943
+      leather_armor_two_handed_attack_0: -172798318
+      leather_armor_two_handed_attack_1: 1932067250
+      leather_armor_two_handed_attack_2: -1299584934
+      leather_armor_two_handed_attack_3: -502792679
+      leather_armor_two_handed_attack_4: -1017332152
+      leather_armor_two_handed_cast_0: 395654190
+      leather_armor_two_handed_cast_1: -1627133845
+      leather_armor_two_handed_cast_2: 2027255590
+      leather_armor_two_handed_cast_3: -1086725623
+      leather_armor_two_handed_cast_4: 711204792
+      leather_armor_two_handed_cast_5: 670590117
+      leather_armor_two_handed_cast_6: 1448523463
+      leather_armor_two_handed_die_0: -803812280
+      leather_armor_two_handed_double_0: -384431811
+      leather_armor_two_handed_double_1: -1056221069
+      leather_armor_two_handed_double_10: -406086608
+      leather_armor_two_handed_double_11: -144747967
+      leather_armor_two_handed_double_12: 1887962530
+      leather_armor_two_handed_double_13: -2098767903
+      leather_armor_two_handed_double_2: 1427490700
+      leather_armor_two_handed_double_3: 1484182678
+      leather_armor_two_handed_double_4: 923676679
+      leather_armor_two_handed_double_5: 1979943407
+      leather_armor_two_handed_double_6: 912107755
+      leather_armor_two_handed_double_7: 588849757
+      leather_armor_two_handed_double_8: 1662003062
+      leather_armor_two_handed_double_9: 187625831
+      leather_armor_two_handed_heavy_0: 1942881279
+      leather_armor_two_handed_heavy_1: 1046137676
+      leather_armor_two_handed_heavy_2: -168464714
+      leather_armor_two_handed_heavy_3: 1435657856
+      leather_armor_two_handed_heavy_4: -1611883604
+      leather_armor_two_handed_heavy_5: -186183628
+      leather_armor_two_handed_heavy_6: -1593818921
+      leather_armor_two_handed_idle_0: -275933136
+      leather_armor_two_handed_idle_1: 1132180489
+      leather_armor_two_handed_idle_2: -1670019223
+      leather_armor_two_handed_ready_0: -1301965555
+      leather_armor_two_handed_ready_1: 1681099802
+      leather_armor_two_handed_ready_2: -1771779655
+      leather_armor_two_handed_shout_0: -910829544
+      leather_armor_two_handed_shout_1: 290235257
+      leather_armor_two_handed_shout_2: -514219970
+      leather_armor_two_handed_shout_3: -227473910
+      leather_armor_two_handed_shout_4: -1870691680
+      leather_armor_two_handed_spin_0: 1026582035
+      leather_armor_two_handed_spin_1: -1490371545
+      leather_armor_two_handed_spin_2: 1227047684
+      leather_armor_two_handed_spin_3: -851925622
+      leather_armor_two_handed_spin_4: 2038597335
+      leather_armor_two_handed_spin_5: -810034740
+      leather_armor_two_handed_spin_6: 276699994
+      leather_armor_two_handed_sweep_0: 2099795261
+      leather_armor_two_handed_sweep_1: 273151191
+      leather_armor_two_handed_sweep_2: 1191538455
+      leather_armor_two_handed_sweep_3: -2127914063
+      leather_armor_two_handed_sweep_4: 392416466
+      leather_armor_two_handed_sweep_5: 2032039860
+      leather_armor_two_handed_sweep_6: 1032898750
+      leather_armor_two_handed_sweep_7: 923175852
+      leather_armor_two_handed_walk_0: 387829660
+      leather_armor_two_handed_walk_1: 1035047080
+      leather_armor_two_handed_walk_2: -811919960
+      leather_armor_two_handed_walk_3: 601010809
+      leather_armor_two_handed_walk_4: -634759264
+      leather_armor_two_handed_walk_5: 862714833
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

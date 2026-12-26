@@ -3,6 +3,7 @@ using Pit.ContentAssets;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Unity.Profiling;
+using UnityEngine;
 
 namespace Pit.Presentation.Map
 {
@@ -15,19 +16,17 @@ namespace Pit.Presentation.Map
     {
         private readonly UnitViews _units;
         private readonly HubWalkers _walkers;
-        private readonly SpriteFigures _figures;
         private readonly PresentationConfig _config;
         private readonly List<Stander> _all = new List<Stander>();
         // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.Standers.Sync");
-        // Half of a standing body's width and whether it is a tall one, read once for each look.
-        private readonly Dictionary<BodyLook, (float HalfWidth, bool IsTall)> _bodies = new Dictionary<BodyLook, (float, bool)>();
+        // Half of a standing body's width, whether it is a tall one and how far its soles reach under its feet's point, read once for each look.
+        private readonly Dictionary<BodyLook, (float HalfWidth, bool IsTall, float Soles)> _bodies = new Dictionary<BodyLook, (float, bool, float)>();
 
-        public Standers(UnitViews units, HubWalkers walkers, SpriteFigures figures, PresentationConfig config)
+        public Standers(UnitViews units, HubWalkers walkers, PresentationConfig config)
         {
             _units = units;
             _walkers = walkers;
-            _figures = figures;
             _config = config;
         }
 
@@ -65,18 +64,30 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Half the width a body of this look stands on, and whether it is a tall one, a human rather than a beast
-        /// (<see cref="PresentationConfig.GrassTallUnit"/>).
+        /// Half the width a body of this look stands on, whether it is a tall one, a human rather than a beast
+        /// (<see cref="PresentationConfig.GrassTallUnit"/>), and how far its soles reach under its feet's point as it stands and walks:
+        /// a sheet whose pivot is between the feet has the nearer foot under it.
         /// </summary>
-        internal (float HalfWidth, bool IsTall) BodyOf(BodyLook look)
+        internal (float HalfWidth, bool IsTall, float Soles) BodyOf(BodyLook look)
         {
             if (!_bodies.TryGetValue(look, out var body))
             {
-                body = (look.ShadowWidth * 0.5f, _figures.BoundsOf(look.Idle.Frames[0]).yMax >= _config.GrassTallUnit);
+                body = (look.ShadowWidth * 0.5f, look.MeasuredFrame.yMax >= _config.GrassTallUnit, Mathf.Max(SolesOf(look.Idle), SolesOf(look.Walk)));
                 _bodies.Add(look, body);
             }
 
             return body;
+        }
+
+        private float SolesOf(SpriteClip clip)
+        {
+            float soles = 0f;
+            foreach (var sprite in clip.Frames)
+            {
+                soles = Mathf.Max(soles, -sprite.bounds.min.y);
+            }
+
+            return soles;
         }
 
         private void Add(StampKey key, UnitView view)

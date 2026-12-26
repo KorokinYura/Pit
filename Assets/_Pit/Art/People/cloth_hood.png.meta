@@ -1,0 +1,4472 @@
+fileFormatVersion: 2
+guid: aaa219dc0afd38a48bdb4f79d8514f20
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5791464669868468729
+    second: cloth_hood_0
+  - first:
+      213: -286769906008576827
+    second: cloth_hood_1
+  - first:
+      213: -4803267912150236168
+    second: cloth_hood_2
+  - first:
+      213: -7388895307889213949
+    second: cloth_hood_3
+  - first:
+      213: 5780093766592189048
+    second: cloth_hood_4
+  - first:
+      213: -5409634634348582528
+    second: cloth_hood_5
+  - first:
+      213: -2415833811582385547
+    second: cloth_hood_6
+  - first:
+      213: -2971995708188865795
+    second: cloth_hood_7
+  - first:
+      213: -7352612217488431424
+    second: cloth_hood_8
+  - first:
+      213: -7726650967912855671
+    second: cloth_hood_9
+  - first:
+      213: -5490888929796341702
+    second: cloth_hood_10
+  - first:
+      213: -9019620873443726586
+    second: cloth_hood_11
+  - first:
+      213: -4967756575350423845
+    second: cloth_hood_12
+  - first:
+      213: 3220943770201781745
+    second: cloth_hood_13
+  - first:
+      213: -6187391852729765923
+    second: cloth_hood_14
+  - first:
+      213: -1807455095429203101
+    second: cloth_hood_15
+  - first:
+      213: 4574216515699984041
+    second: cloth_hood_16
+  - first:
+      213: 8628108840500094925
+    second: cloth_hood_17
+  - first:
+      213: 1139853094405099603
+    second: cloth_hood_18
+  - first:
+      213: 3889473429524691168
+    second: cloth_hood_19
+  - first:
+      213: 8752113748049320853
+    second: cloth_hood_20
+  - first:
+      213: -9150156822316982622
+    second: cloth_hood_21
+  - first:
+      213: 749718979103602590
+    second: cloth_hood_22
+  - first:
+      213: -3555031813202927423
+    second: cloth_hood_23
+  - first:
+      213: -5858902110873177570
+    second: cloth_hood_24
+  - first:
+      213: -844769041906548294
+    second: cloth_hood_25
+  - first:
+      213: -4464227413518035098
+    second: cloth_hood_26
+  - first:
+      213: -2881824438728090487
+    second: cloth_hood_27
+  - first:
+      213: -4609067512757638093
+    second: cloth_hood_28
+  - first:
+      213: 2460453248387108604
+    second: cloth_hood_29
+  - first:
+      213: 4417730291276429419
+    second: cloth_hood_30
+  - first:
+      213: -6627160852071163016
+    second: cloth_hood_31
+  - first:
+      213: 7979329183493765664
+    second: cloth_hood_32
+  - first:
+      213: 5974465682216490272
+    second: cloth_hood_33
+  - first:
+      213: -1358977564689830543
+    second: cloth_hood_34
+  - first:
+      213: -8957942482902346281
+    second: cloth_hood_35
+  - first:
+      213: 851108433205951962
+    second: cloth_hood_36
+  - first:
+      213: 1061092438377691142
+    second: cloth_hood_37
+  - first:
+      213: -1849869774985367072
+    second: cloth_hood_38
+  - first:
+      213: 2157010789121912963
+    second: cloth_hood_39
+  - first:
+      213: 4503564318657476551
+    second: cloth_hood_40
+  - first:
+      213: 5790445867305535008
+    second: cloth_hood_41
+  - first:
+      213: -7204545859072389636
+    second: cloth_hood_42
+  - first:
+      213: -5586020685465576275
+    second: cloth_hood_43
+  - first:
+      213: 4661339019297246119
+    second: cloth_hood_44
+  - first:
+      213: -2390670519041996000
+    second: cloth_hood_45
+  - first:
+      213: -3945975382183538410
+    second: cloth_hood_46
+  - first:
+      213: -8702506209622422215
+    second: cloth_hood_47
+  - first:
+      213: -3808028421183200283
+    second: cloth_hood_48
+  - first:
+      213: 3885399451287467333
+    second: cloth_hood_49
+  - first:
+      213: 2182828126490042077
+    second: cloth_hood_50
+  - first:
+      213: 7215537948871646908
+    second: cloth_hood_51
+  - first:
+      213: 4585224288675211719
+    second: cloth_hood_52
+  - first:
+      213: -191357800806212850
+    second: cloth_hood_53
+  - first:
+      213: 6438952085980324962
+    second: cloth_hood_54
+  - first:
+      213: 9212426292489280966
+    second: cloth_hood_55
+  - first:
+      213: -3428528754706534025
+    second: cloth_hood_56
+  - first:
+      213: -2242522869134612483
+    second: cloth_hood_57
+  - first:
+      213: 1152247862490124871
+    second: cloth_hood_58
+  - first:
+      213: 3945531280587503344
+    second: cloth_hood_59
+  - first:
+      213: 8060317316005802817
+    second: cloth_hood_60
+  - first:
+      213: -1462188007307701588
+    second: cloth_hood_61
+  - first:
+      213: -1403346285918845584
+    second: cloth_hood_62
+  - first:
+      213: -3146320335128886835
+    second: cloth_hood_63
+  - first:
+      213: -1676960954864290177
+    second: cloth_hood_64
+  - first:
+      213: 7319062578751415249
+    second: cloth_hood_65
+  - first:
+      213: 8194295078678545059
+    second: cloth_hood_66
+  - first:
+      213: -9112372833669543113
+    second: cloth_hood_67
+  - first:
+      213: -7821323592840900701
+    second: cloth_hood_68
+  - first:
+      213: -3388029525206930099
+    second: cloth_hood_69
+  - first:
+      213: -8430636619243727469
+    second: cloth_hood_70
+  - first:
+      213: -6144112493272365485
+    second: cloth_hood_71
+  - first:
+      213: -621959610064812840
+    second: cloth_hood_72
+  - first:
+      213: 3202901183861990228
+    second: cloth_hood_73
+  - first:
+      213: -4177633500032769594
+    second: cloth_hood_74
+  - first:
+      213: -5540140672520826601
+    second: cloth_hood_75
+  - first:
+      213: 6523036994534317331
+    second: cloth_hood_76
+  - first:
+      213: -4973077132983308129
+    second: cloth_hood_77
+  - first:
+      213: -8423559499932312036
+    second: cloth_hood_78
+  - first:
+      213: 6313582369600540254
+    second: cloth_hood_79
+  - first:
+      213: 1209271133056228297
+    second: cloth_hood_80
+  - first:
+      213: 7363695643214337034
+    second: cloth_hood_81
+  - first:
+      213: -2517415598217711621
+    second: cloth_hood_82
+  - first:
+      213: -6137559381377004928
+    second: cloth_hood_83
+  - first:
+      213: -818304801884338504
+    second: cloth_hood_84
+  - first:
+      213: -6126565470519527012
+    second: cloth_hood_85
+  - first:
+      213: -3590693640637798740
+    second: cloth_hood_86
+  - first:
+      213: 6323833978433528934
+    second: cloth_hood_87
+  - first:
+      213: 2569773594122982684
+    second: cloth_hood_88
+  - first:
+      213: 5447314228143449811
+    second: cloth_hood_89
+  - first:
+      213: -241031011764726708
+    second: cloth_hood_90
+  - first:
+      213: 111146810453661651
+    second: cloth_hood_91
+  - first:
+      213: -8203525630110801276
+    second: cloth_hood_92
+  - first:
+      213: 933049856876226762
+    second: cloth_hood_93
+  - first:
+      213: 4596074901088860619
+    second: cloth_hood_94
+  - first:
+      213: -8586410824138178478
+    second: cloth_hood_95
+  - first:
+      213: -7865067717321572857
+    second: cloth_hood_96
+  - first:
+      213: 5338356439974468847
+    second: cloth_hood_97
+  - first:
+      213: -7809380635974411462
+    second: cloth_hood_98
+  - first:
+      213: 4266022921220072921
+    second: cloth_hood_99
+  - first:
+      213: -6565227084361831691
+    second: cloth_hood_100
+  - first:
+      213: 6657552853691183449
+    second: cloth_hood_101
+  - first:
+      213: -9201044296175149348
+    second: cloth_hood_102
+  - first:
+      213: 5817628059158851076
+    second: cloth_hood_103
+  - first:
+      213: 2630086530591448084
+    second: cloth_hood_104
+  - first:
+      213: -7496710147970708186
+    second: cloth_hood_105
+  - first:
+      213: 1305108879277032949
+    second: cloth_hood_106
+  - first:
+      213: 7546610660502056545
+    second: cloth_hood_107
+  - first:
+      213: -4453513071011678389
+    second: cloth_hood_108
+  - first:
+      213: -6493840591400785271
+    second: cloth_hood_109
+  - first:
+      213: 8113518426838847034
+    second: cloth_hood_110
+  - first:
+      213: -5580558942391886383
+    second: cloth_hood_111
+  - first:
+      213: -830900156202157261
+    second: cloth_hood_112
+  - first:
+      213: -5613270926892901576
+    second: cloth_hood_113
+  - first:
+      213: 2443945205735241329
+    second: cloth_hood_114
+  - first:
+      213: 2944676199765374194
+    second: cloth_hood_115
+  - first:
+      213: 4858224526351881885
+    second: cloth_hood_116
+  - first:
+      213: -5992540993558490406
+    second: cloth_hood_117
+  - first:
+      213: -6239029892764435885
+    second: cloth_hood_118
+  - first:
+      213: 7273013534691084768
+    second: cloth_hood_119
+  - first:
+      213: 5647810712235391602
+    second: cloth_hood_120
+  - first:
+      213: 4391661026027417452
+    second: cloth_hood_121
+  - first:
+      213: 3784455439080600915
+    second: cloth_hood_122
+  - first:
+      213: 2508572830882315527
+    second: cloth_hood_123
+  - first:
+      213: 1533503642125087915
+    second: cloth_hood_124
+  - first:
+      213: 6094327359354481640
+    second: cloth_hood_125
+  - first:
+      213: -5899300870960020978
+    second: cloth_hood_126
+  - first:
+      213: -4939560500012566770
+    second: cloth_hood_127
+  - first:
+      213: -2981684550564504001
+    second: cloth_hood_128
+  - first:
+      213: -1375546064441889840
+    second: cloth_hood_129
+  - first:
+      213: -6327488688720540755
+    second: cloth_hood_130
+  - first:
+      213: -2200041401203025680
+    second: cloth_hood_131
+  - first:
+      213: 779156627788256731
+    second: cloth_hood_132
+  - first:
+      213: -5768147241652729862
+    second: cloth_hood_133
+  - first:
+      213: 2002256459610770518
+    second: cloth_hood_134
+  - first:
+      213: -8632672490712700057
+    second: cloth_hood_135
+  - first:
+      213: 2343145316258902249
+    second: cloth_hood_136
+  - first:
+      213: -4178760211045236719
+    second: cloth_hood_137
+  - first:
+      213: 4569622466476633998
+    second: cloth_hood_138
+  - first:
+      213: -7212742447186600147
+    second: cloth_hood_139
+  - first:
+      213: 4146512384475751600
+    second: cloth_hood_140
+  - first:
+      213: 6640497857600300576
+    second: cloth_hood_141
+  - first:
+      213: 7952757575411969960
+    second: cloth_hood_142
+  - first:
+      213: 8217331774203418675
+    second: cloth_hood_143
+  - first:
+      213: 2737815950997515370
+    second: cloth_hood_144
+  - first:
+      213: -5806132693492635257
+    second: cloth_hood_145
+  - first:
+      213: 8804848485984094469
+    second: cloth_hood_146
+  - first:
+      213: 8957612449097999172
+    second: cloth_hood_147
+  - first:
+      213: 5296354329228568250
+    second: cloth_hood_148
+  - first:
+      213: -7675463173864464097
+    second: cloth_hood_149
+  - first:
+      213: 5990190378929774257
+    second: cloth_hood_150
+  - first:
+      213: -5737610028849707374
+    second: cloth_hood_151
+  - first:
+      213: -6023823120494951586
+    second: cloth_hood_152
+  - first:
+      213: -5467678458870917914
+    second: cloth_hood_153
+  - first:
+      213: 1714399158120320624
+    second: cloth_hood_154
+  - first:
+      213: -2546514579620935852
+    second: cloth_hood_155
+  - first:
+      213: 895768986489892272
+    second: cloth_hood_156
+  - first:
+      213: 7730463301108141066
+    second: cloth_hood_157
+  - first:
+      213: -3509586267318267550
+    second: cloth_hood_158
+  - first:
+      213: 6242323851536861591
+    second: cloth_hood_159
+  - first:
+      213: -2193881016905005731
+    second: cloth_hood_160
+  - first:
+      213: -7997487777222626527
+    second: cloth_hood_161
+  - first:
+      213: 4478192795856934244
+    second: cloth_hood_162
+  - first:
+      213: 3331717439993034322
+    second: cloth_hood_163
+  - first:
+      213: 1979289502544496853
+    second: cloth_hood_164
+  - first:
+      213: -819228239794480574
+    second: cloth_hood_165
+  - first:
+      213: -2991845046154867628
+    second: cloth_hood_166
+  - first:
+      213: 6722639906680122828
+    second: cloth_hood_167
+  - first:
+      213: -7091441543538247177
+    second: cloth_hood_168
+  - first:
+      213: -3325257888609403547
+    second: cloth_hood_169
+  - first:
+      213: -332037230330243792
+    second: cloth_hood_170
+  - first:
+      213: -6158631628059071134
+    second: cloth_hood_171
+  - first:
+      213: 6585963410880545781
+    second: cloth_hood_172
+  - first:
+      213: 1470100158569362963
+    second: cloth_hood_173
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e84bc1261f531c4196ac763aa1bbff4
+      internalID: -1553027163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e41c9a4a6641934285ff3839a7b00b9
+      internalID: 1959182886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79c792ce5e26560469eed685d936d837
+      internalID: -1791490051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60eb2e8fc8117204e8f55fb978ea0b85
+      internalID: 1607894467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34238daec36a264428d4c7aab0a932eb
+      internalID: 1199970802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 274823319c2b556468ecc775c29ffc41
+      internalID: 1741067777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 113c35987e3430d46a890c8280ed76fc
+      internalID: -920675124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65cab7392d4ccd44eac29dfd5e2ea42a
+      internalID: 1169305839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b165e2e2df96d974588adf33ab7eee06
+      internalID: -2137637879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0641ab8cb5bbf9745bc4315092b33886
+      internalID: -1415741973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 1
+        width: 33
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a4d8b19d3e57e349bb96a28cf7dee4e
+      internalID: -1293815936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 8
+        width: 34
+        height: 27
+      alignment: 9
+      pivot: {x: 0.7941176, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc74081d09fe60845b9b29ae279b9180
+      internalID: -1314829860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 9
+        width: 33
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebee6045e0c178a4190514b3f10f6396
+      internalID: 807434970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1976fa86458b5f94e8440e0b6d7a1926
+      internalID: -2064351255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4e9f068606ee1e46a92afceaec652af
+      internalID: -206373426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4616e50f85093af4481b303b1b834827
+      internalID: -1215607607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4a71861c2f260c45bb4640eb35e049d
+      internalID: -1285383046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dde4797b361220d4bba99184dec502fe
+      internalID: -1265102856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47e54ab505fb1b241b4b5ecc2cb6d437
+      internalID: 1558097875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a61fc376ca6c8ef429b5808ccea337eb
+      internalID: -1000409992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4be69d2515b3d9346993f5a65201fe79
+      internalID: -79570914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d34b75dbc0de4a445b5ac18d61bb8462
+      internalID: 1822677570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f047d8cb25b83f446a6489703ac994c0
+      internalID: -276087396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02b1dc681331a5d49bfcc488c6298c00
+      internalID: -173616776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45c016526ec27114fa2ba775e6398ea5
+      internalID: -1391091329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 980a62d2123347b4fba94bce92bccc56
+      internalID: 541928214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28971827239869042bc71628b079294d
+      internalID: 882235385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34dc203a58ee8ef4d8f990e61f961e32
+      internalID: -1805608070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06154326d04e07d4d8e519edd11ec801
+      internalID: 570813737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5657833f88e23f54c873ac9bf6bee275
+      internalID: -843233110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b837ab90379aad4587fc580da191771
+      internalID: -2054088288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4146e0e05b1f8e42aba2803dbd2a418
+      internalID: 2035333659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 119d634ce70d9e441bb854b59355173e
+      internalID: -619818425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0ae0850b7a4d5b43a25c0b12cf3893f
+      internalID: -463849204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb59a9041f1dc984fbcbe2d089b9ef92
+      internalID: 1165418297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ab55a4fdeff3ae488bbae0fd190dc8d
+      internalID: 1975989616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8131fec05c21c274f939cf93cb4bb4dc
+      internalID: -957593422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce61c0a6dbc239c4691b62dcd64745c7
+      internalID: -1000155278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83567bba21d0f184ab93b1842e07f810
+      internalID: -181577094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f13b697de0823c3418b71fb64d19f827
+      internalID: 935415756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99ad490b11bf5d8498bb07df735749dc
+      internalID: -1403382818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd73f5b8aff64e84aad9a5e81c4568d6
+      internalID: 2130137550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58aed36e9e853b94c8d976b2663685bb
+      internalID: 1117372498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.28, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c63b26afe9100ee4894368d04ebc3850
+      internalID: -45583202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.44, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdfab33c73b92d3438e9a2dfea4d5adc
+      internalID: 953643010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46f9d043249a8144aa9bd2588e2fe234
+      internalID: -1122923124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86022d61756fc6041ab63986ad45cf90
+      internalID: -530304816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e7e887172a9bb94babb9aa02fc694a5
+      internalID: -511655244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 399b5b325567fb94b8e2940a874b2722
+      internalID: 1576493317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 831560f29a94e744a864f93eb411060c
+      internalID: 308922240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f993b4dd35d49854a8641db2684aceb2
+      internalID: -203269308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6939a4ef53cbfb94ba480600e69348b5
+      internalID: 928442842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd09c715a11c4d34a893b18fe0afa5d2
+      internalID: -209777215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c162ee3a1ea82c499c36a5a2351f9a3
+      internalID: -1727804302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcbb5d39b0388314da44ce85e9717859
+      internalID: -1991787365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a7b41cf0bfb3af4ea8e9b52b7cc1168
+      internalID: -507817620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae74d9f81f7ef154394ad2542abb935f
+      internalID: -1586150602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9f68e64ef66d6b4ca99bb26cc474694
+      internalID: 1374860333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41185f1ce8f96574f9f2afa3d3105b02
+      internalID: 2147175492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34930cb9b7e10d040bae9245ec91d6f4
+      internalID: -1985490334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b617a92f0e12434e8b1faef3c32ac4d
+      internalID: 337562522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8a6117eeedc8824cb00e4106a40db56
+      internalID: 62698845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 858aea98a22de52499d0389a4b598f19
+      internalID: -1326134237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00fbebf1aed652a45818acb402b07423
+      internalID: -1485039717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcf5a0948ae38ed40be142b83d4beaaf
+      internalID: 493232394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5fea72833b0a904f984133e6dda4fed
+      internalID: 1022195008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 165875444e08e0b4c8a94c7a517c85ac
+      internalID: -578804688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8623a78ad2b94044180447c06dd2ea25
+      internalID: 588750966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 505bca23b5e4d7b40a7aa24b465a4fda
+      internalID: -388703570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7242bd7aae51f5c4896dc7aeae799f16
+      internalID: 1177379307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ccfba9fdd198b343aacc72c73ee6afc
+      internalID: -2077053815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66dac5a37e3e9d6489323486e692ed38
+      internalID: -647707481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98cf35b44c15f9343801f1e8e21b5d86
+      internalID: -1515000376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 636dcdb1f798e674a9e6086f401ad0c6
+      internalID: 1878095727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e203b09e9ba897540ab032813b2437f1
+      internalID: -1137424876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7785e283c6f3f5b4b8e405d9f5c6be0e
+      internalID: -2107365457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e6f1927e6fd78047b9222c0af5467d8
+      internalID: -839622031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b6cb67fe7e933447a856879e8ccd8a1
+      internalID: -2105838058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cdd191761d7d15408eb47c9dc69d828
+      internalID: -156507042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 196d554df84a5f54e917159515ee30ed
+      internalID: 1386600821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e9f54b14855ff84289a372dabb0085d
+      internalID: -1565320530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35dd19ba4d3abc64099c859f2e7286fe
+      internalID: 2139454025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a06015413426d240ba890af9189ad90
+      internalID: 721641997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98dd0b277b239334fbc906e2a384d98a
+      internalID: -1336980581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 217004596ccd10d408f370354517fa3f
+      internalID: 521755096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c15d686296019941b3e04a6dda13c48
+      internalID: 610063017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6766956478c9d724aa8c52843d26b494
+      internalID: 1237423248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 848e264f96501b84aba4f964581006e1
+      internalID: -776014962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04a4473833bf22f40947d20c45297193
+      internalID: 762954447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deeeda55be7b4664e9c7dc9690f96929
+      internalID: -1088795875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23bff4854fb2ec94c8f2f3de70fca748
+      internalID: -331183899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb9dd9cdfa72aa441bcea036a8798c45
+      internalID: 153459188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 551e5602a2daa904088bda7c205793a9
+      internalID: -1406893263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99046be5f5f1fed42b4873125861bdd3
+      internalID: -2001137691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cf12e918fb644044b583d68f553fe00
+      internalID: -873899031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c594c3711db2a84c9abda87acb79f9d
+      internalID: 544865149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 150
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 187308eab3edfea4ba585882131d4384
+      internalID: 121230496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f3d547f65ea90c4486e194007a4bd13
+      internalID: -946462459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2ef464d6fba792448d0478c9652c61e
+      internalID: -220927939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf4dc388967f745489f2c77fe031fa0c
+      internalID: 2087065003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b74a3002bea71cc4abd92e660d684b81
+      internalID: 110817846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2acd69057b1847e40b70ff54cd861f6e
+      internalID: -878526183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 268f5526d94b76647ab41372f6c7c0f8
+      internalID: 602185731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d15d6a28ad9369b4885222c46e79fb11
+      internalID: -874015771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cf909edaedc57444a0c377d9ae4d8d5
+      internalID: -414784276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aed706915a0cc64ca90e07a2f0bd321
+      internalID: 84554855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f721d24886538e843ad98bfe2e2a0761
+      internalID: -1007578578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7b94fb9f06103f4cb35cdcaac222767
+      internalID: -1172806790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29f1b68220a5e77479ebb78104a675dd
+      internalID: -1288134253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e5b498667c80114dae88ed5c63cf968
+      internalID: 831864718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6adfba3158c186247842923d4e2e1a20
+      internalID: 2126270252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0d17203dbd1db3428947105bf3278ec
+      internalID: -753338699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.64, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 417628c9bf32fc34c8e0f72953019257
+      internalID: 1269244230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21b079dac31522547a35c63e3f01dbc7
+      internalID: -888025002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 406a650722e9b6c4fb3a1f42b9fd897e
+      internalID: 1299262262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14c6f3724f8ee8f42b0f6445f911c253
+      internalID: -1547326220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b1a0d6252bfedb41becdf3d1db54278
+      internalID: -344604180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03b6fabf1a792cb4e888d2e2f4e33a88
+      internalID: -837192776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b89f48b9b4011d4090767e4330bfb9b
+      internalID: -1722170392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a06ce5e0e3dca4447ac86ea39295c13c
+      internalID: -2039370618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45041e3f85fcaec43ba0dc79c654f747
+      internalID: -1549968705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc46031226d708748842717e8b28360d
+      internalID: -1209444455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 112
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96803bac475b4ef4191c885e3685beaa
+      internalID: -1447575953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48e926148ff75c74fac4d05f650db58a
+      internalID: -2065355775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6715281fa1b3fd439e05d720320c1a2
+      internalID: -908783865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5f82e3169757f54ea1a90ead3e1db89
+      internalID: -1168397868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cffcb99dc4436e4499427f109fb20b4a
+      internalID: 299912764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2b8d9d2e5d27754c9c1d37d3d47a2e2
+      internalID: -1013180162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03c1e71a5751a204285e375360c52ce6
+      internalID: -1595323679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 74
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa0fc56a6b7862047aac927ab4feb43e
+      internalID: -1275555188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 74
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30a9341fb1142f04184c688dc2b1061e
+      internalID: 1263930629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74b7a746bbb15ab45ae48f7af9584873
+      internalID: 1525015518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97d9af7bc37bed243bee795b34993a2a
+      internalID: -1283475907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b988c6d5d20a6c8418f866ea5821392c
+      internalID: 657497546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cda3d60ce11997428904e8047070ce8
+      internalID: -1652727158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e681b9c30f202f41baeeb11260835da
+      internalID: -385682653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aa8ceb05fa47aa409fe6d36e240157d
+      internalID: 1542072956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.4, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e05b5037d6671c647abba9b779477e19
+      internalID: 100112975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67cf8bb98f2306c45ae5f00bfcaffaae
+      internalID: -28336736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65fbd16e38e68f8458120f647ded3dcc
+      internalID: -418828069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 149
+        width: 25
+        height: 37
+      alignment: 9
+      pivot: {x: 0.64, y: -0.35135135}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22a9c85454de85547b7495fe447a2ea5
+      internalID: 656273328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9a7f971543cf264aa7f4e61bf45091b
+      internalID: -235234923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 74
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a329640f0874ec84580b5d63f57f123e
+      internalID: 462866908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 74
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c8b5475707a7dc49bae5f0bfdbd6ce3
+      internalID: -36337819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 969d5bb174aa10f4bb3c15b714e6c856
+      internalID: 2049671772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0aaad269adccf764787700c2ff90c49a
+      internalID: 181991886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbd96c2e0ff1c2d409f7539079f8dc5e
+      internalID: 1297567136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45c90b6fa08e31d4fa15a695badcd5ad
+      internalID: -2130511698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59491a0f024fe2341bc98c7b5131fd09
+      internalID: -2116100919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f32116692d6ea86459c7f6b343043f7b
+      internalID: 232327084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08fc9b4521ec81b4bbfb4029149d9b25
+      internalID: 1032619868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cb2d04f47d86df4ebcee3902f955401
+      internalID: 680486100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50a623d74dce1f24ba7e58d9d0f56f70
+      internalID: 1632794879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63f2f1a640e26e6408e1237890720323
+      internalID: -1121967549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1de7e1270247bcf41978230581dc6de9
+      internalID: -319316368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4217827a0d2c27941ad51e5cfd6b7b57
+      internalID: 1307450062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca45a4f4199609f40a2db945cc145fe9
+      internalID: 2144324889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c09b6a091bc9b348bec244c273b8268
+      internalID: -1915061964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 010c7d3a1c81b674d8c144d9061fa2e3
+      internalID: -1056529936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79b0f2a55b1e5ce4584100669b1f5f0f
+      internalID: -2074754658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d5704e5766d544459f6434e2f8058d9
+      internalID: 402827345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f43f4290a8771c746850b946bf464318
+      internalID: 4717740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a6e3cafa48e4d444b473ea57d7a1750
+      internalID: -516418836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.64, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 325b377892d5f6a4aa6f61753a35ed6b
+      internalID: -1503105873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45daeb7a28ff6664587eedfb0b7325d7
+      internalID: -934776769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 0
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4f2537b1351ca04785ac407a71b7c11
+      internalID: 57135113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b860f64c7bc1b1a4381242fc9cfe90ae
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cloth_hood_bow_attack_0: 1307450062
+      cloth_hood_bow_attack_1: 2144324889
+      cloth_hood_bow_attack_2: -1915061964
+      cloth_hood_bow_attack_3: -1056529936
+      cloth_hood_bow_attack_4: -2074754658
+      cloth_hood_bow_die_0: -319316368
+      cloth_hood_bow_idle_0: 680486100
+      cloth_hood_bow_idle_1: 1632794879
+      cloth_hood_bow_idle_2: -1121967549
+      cloth_hood_bow_power_shot_0: 402827345
+      cloth_hood_bow_power_shot_1: 4717740
+      cloth_hood_bow_power_shot_2: -516418836
+      cloth_hood_bow_power_shot_3: -1503105873
+      cloth_hood_bow_power_shot_4: -934776769
+      cloth_hood_bow_power_shot_5: 57135113
+      cloth_hood_dual_attack_0: -1485039717
+      cloth_hood_dual_attack_1: 493232394
+      cloth_hood_dual_attack_2: 1022195008
+      cloth_hood_dual_attack_3: -578804688
+      cloth_hood_dual_attack_4: 588750966
+      cloth_hood_dual_attack_5: -388703570
+      cloth_hood_dual_attack_6: 1177379307
+      cloth_hood_dual_heavy_0: -2105838058
+      cloth_hood_dual_heavy_1: -156507042
+      cloth_hood_dual_heavy_2: 1386600821
+      cloth_hood_dual_heavy_3: -1565320530
+      cloth_hood_dual_heavy_4: 2139454025
+      cloth_hood_dual_heavy_5: 721641997
+      cloth_hood_dual_idle_0: -1991787365
+      cloth_hood_dual_idle_1: -507817620
+      cloth_hood_dual_idle_2: -1586150602
+      cloth_hood_dual_ready_0: 1374860333
+      cloth_hood_dual_ready_1: 2147175492
+      cloth_hood_dual_ready_2: -1985490334
+      cloth_hood_dual_shout_0: -1336980581
+      cloth_hood_dual_shout_1: 521755096
+      cloth_hood_dual_shout_2: 610063017
+      cloth_hood_dual_shout_3: 1237423248
+      cloth_hood_dual_shout_4: -776014962
+      cloth_hood_dual_spin_0: -2077053815
+      cloth_hood_dual_spin_1: -647707481
+      cloth_hood_dual_spin_2: -1515000376
+      cloth_hood_dual_spin_3: 1878095727
+      cloth_hood_dual_spin_4: -1137424876
+      cloth_hood_dual_spin_5: -2107365457
+      cloth_hood_dual_spin_6: -839622031
+      cloth_hood_dual_walk_0: 337562522
+      cloth_hood_dual_walk_1: 62698845
+      cloth_hood_dual_walk_4: -1326134237
+      cloth_hood_one_handed_attack_0: -2064351255
+      cloth_hood_one_handed_attack_1: -206373426
+      cloth_hood_one_handed_attack_2: -1215607607
+      cloth_hood_one_handed_attack_3: -1285383046
+      cloth_hood_one_handed_attack_4: -1265102856
+      cloth_hood_one_handed_cast_0: 1558097875
+      cloth_hood_one_handed_cast_1: -1000409992
+      cloth_hood_one_handed_cast_2: -79570914
+      cloth_hood_one_handed_cast_3: 1822677570
+      cloth_hood_one_handed_cast_4: -276087396
+      cloth_hood_one_handed_cast_5: -173616776
+      cloth_hood_one_handed_die_0: -1415741973
+      cloth_hood_one_handed_die_1: -1293815936
+      cloth_hood_one_handed_die_2: -1314829860
+      cloth_hood_one_handed_die_3: 807434970
+      cloth_hood_one_handed_double_4: -1122923124
+      cloth_hood_one_handed_double_5: -530304816
+      cloth_hood_one_handed_double_6: -511655244
+      cloth_hood_one_handed_double_7: 1576493317
+      cloth_hood_one_handed_heavy_0: 935415756
+      cloth_hood_one_handed_heavy_1: -1403382818
+      cloth_hood_one_handed_heavy_2: 2130137550
+      cloth_hood_one_handed_heavy_3: 1117372498
+      cloth_hood_one_handed_heavy_4: -45583202
+      cloth_hood_one_handed_heavy_5: 953643010
+      cloth_hood_one_handed_idle_0: -1553027163
+      cloth_hood_one_handed_idle_1: 1959182886
+      cloth_hood_one_handed_idle_2: -1791490051
+      cloth_hood_one_handed_ready_0: 1607894467
+      cloth_hood_one_handed_ready_1: 1199970802
+      cloth_hood_one_handed_ready_2: 1741067777
+      cloth_hood_one_handed_shout_0: 308922240
+      cloth_hood_one_handed_shout_1: -203269308
+      cloth_hood_one_handed_shout_2: 928442842
+      cloth_hood_one_handed_shout_3: -209777215
+      cloth_hood_one_handed_shout_4: -1727804302
+      cloth_hood_one_handed_spin_0: -619818425
+      cloth_hood_one_handed_spin_1: -463849204
+      cloth_hood_one_handed_spin_2: 1165418297
+      cloth_hood_one_handed_spin_3: 1975989616
+      cloth_hood_one_handed_spin_4: -957593422
+      cloth_hood_one_handed_spin_5: -1000155278
+      cloth_hood_one_handed_spin_6: -181577094
+      cloth_hood_one_handed_sweep_0: -1391091329
+      cloth_hood_one_handed_sweep_1: 541928214
+      cloth_hood_one_handed_sweep_2: 882235385
+      cloth_hood_one_handed_sweep_3: -1805608070
+      cloth_hood_one_handed_sweep_4: 570813737
+      cloth_hood_one_handed_sweep_5: -843233110
+      cloth_hood_one_handed_sweep_6: -2054088288
+      cloth_hood_one_handed_sweep_7: 2035333659
+      cloth_hood_one_handed_walk_0: -920675124
+      cloth_hood_one_handed_walk_1: 1169305839
+      cloth_hood_one_handed_walk_4: -2137637879
+      cloth_hood_two_handed_attack_0: -220927939
+      cloth_hood_two_handed_attack_1: 2087065003
+      cloth_hood_two_handed_attack_2: 110817846
+      cloth_hood_two_handed_attack_3: -878526183
+      cloth_hood_two_handed_attack_4: 602185731
+      cloth_hood_two_handed_cast_0: -874015771
+      cloth_hood_two_handed_cast_1: -414784276
+      cloth_hood_two_handed_cast_2: 84554855
+      cloth_hood_two_handed_cast_3: -1007578578
+      cloth_hood_two_handed_cast_4: -1172806790
+      cloth_hood_two_handed_cast_5: -1288134253
+      cloth_hood_two_handed_cast_6: 831864718
+      cloth_hood_two_handed_die_0: -946462459
+      cloth_hood_two_handed_double_0: -1283475907
+      cloth_hood_two_handed_double_1: 657497546
+      cloth_hood_two_handed_double_10: 462866908
+      cloth_hood_two_handed_double_11: -36337819
+      cloth_hood_two_handed_double_12: 2049671772
+      cloth_hood_two_handed_double_13: 181991886
+      cloth_hood_two_handed_double_2: -1652727158
+      cloth_hood_two_handed_double_3: -385682653
+      cloth_hood_two_handed_double_4: 1542072956
+      cloth_hood_two_handed_double_5: 100112975
+      cloth_hood_two_handed_double_6: -28336736
+      cloth_hood_two_handed_double_7: -418828069
+      cloth_hood_two_handed_double_8: 656273328
+      cloth_hood_two_handed_double_9: -235234923
+      cloth_hood_two_handed_heavy_0: -1168397868
+      cloth_hood_two_handed_heavy_1: 299912764
+      cloth_hood_two_handed_heavy_2: -1013180162
+      cloth_hood_two_handed_heavy_3: -1595323679
+      cloth_hood_two_handed_heavy_4: -1275555188
+      cloth_hood_two_handed_heavy_5: 1263930629
+      cloth_hood_two_handed_heavy_6: 1525015518
+      cloth_hood_two_handed_idle_0: 762954447
+      cloth_hood_two_handed_idle_1: -1088795875
+      cloth_hood_two_handed_idle_2: -331183899
+      cloth_hood_two_handed_ready_0: 153459188
+      cloth_hood_two_handed_ready_1: -1406893263
+      cloth_hood_two_handed_ready_2: -2001137691
+      cloth_hood_two_handed_shout_0: 1297567136
+      cloth_hood_two_handed_shout_1: -2130511698
+      cloth_hood_two_handed_shout_2: -2116100919
+      cloth_hood_two_handed_shout_3: 232327084
+      cloth_hood_two_handed_shout_4: 1032619868
+      cloth_hood_two_handed_spin_0: -1722170392
+      cloth_hood_two_handed_spin_1: -2039370618
+      cloth_hood_two_handed_spin_2: -1549968705
+      cloth_hood_two_handed_spin_3: -1209444455
+      cloth_hood_two_handed_spin_4: -1447575953
+      cloth_hood_two_handed_spin_5: -2065355775
+      cloth_hood_two_handed_spin_6: -908783865
+      cloth_hood_two_handed_sweep_0: 2126270252
+      cloth_hood_two_handed_sweep_1: -753338699
+      cloth_hood_two_handed_sweep_2: 1269244230
+      cloth_hood_two_handed_sweep_3: -888025002
+      cloth_hood_two_handed_sweep_4: 1299262262
+      cloth_hood_two_handed_sweep_5: -1547326220
+      cloth_hood_two_handed_sweep_6: -344604180
+      cloth_hood_two_handed_sweep_7: -837192776
+      cloth_hood_two_handed_walk_0: -873899031
+      cloth_hood_two_handed_walk_1: 544865149
+      cloth_hood_two_handed_walk_4: 121230496
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

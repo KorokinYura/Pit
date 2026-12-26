@@ -1,0 +1,2680 @@
+fileFormatVersion: 2
+guid: 92d8aecceca2487488f8ed4ed99693f9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1597617932817284714
+    second: hair_shaggy_0
+  - first:
+      213: 1515486430620830056
+    second: hair_shaggy_1
+  - first:
+      213: 3410589390117402614
+    second: hair_shaggy_2
+  - first:
+      213: 1735137187752996159
+    second: hair_shaggy_3
+  - first:
+      213: 3863877913636223893
+    second: hair_shaggy_4
+  - first:
+      213: 5713544303618818086
+    second: hair_shaggy_5
+  - first:
+      213: -3419610505995718104
+    second: hair_shaggy_6
+  - first:
+      213: -5609028941333260455
+    second: hair_shaggy_7
+  - first:
+      213: 7318655718621189597
+    second: hair_shaggy_8
+  - first:
+      213: -654483381046379551
+    second: hair_shaggy_9
+  - first:
+      213: -306868047605096913
+    second: hair_shaggy_10
+  - first:
+      213: 3657472821370550884
+    second: hair_shaggy_11
+  - first:
+      213: 2139372316908216582
+    second: hair_shaggy_12
+  - first:
+      213: -2553019277611125856
+    second: hair_shaggy_13
+  - first:
+      213: 2163190478992773217
+    second: hair_shaggy_14
+  - first:
+      213: 4371201955291035106
+    second: hair_shaggy_15
+  - first:
+      213: 324220227880506387
+    second: hair_shaggy_16
+  - first:
+      213: 3078855937097286771
+    second: hair_shaggy_17
+  - first:
+      213: -7991886396578919558
+    second: hair_shaggy_18
+  - first:
+      213: 6942401023634859299
+    second: hair_shaggy_19
+  - first:
+      213: -677527822134228767
+    second: hair_shaggy_20
+  - first:
+      213: 7097209770487976924
+    second: hair_shaggy_21
+  - first:
+      213: 7325853765504815652
+    second: hair_shaggy_22
+  - first:
+      213: -7743190419858477997
+    second: hair_shaggy_23
+  - first:
+      213: 809285794059087955
+    second: hair_shaggy_24
+  - first:
+      213: 2590922307028551515
+    second: hair_shaggy_25
+  - first:
+      213: 1266129383511603626
+    second: hair_shaggy_26
+  - first:
+      213: -898832612108311869
+    second: hair_shaggy_27
+  - first:
+      213: 4362802001119445227
+    second: hair_shaggy_28
+  - first:
+      213: -1737809138652581883
+    second: hair_shaggy_29
+  - first:
+      213: 3559390016788919248
+    second: hair_shaggy_30
+  - first:
+      213: -5588521502592869333
+    second: hair_shaggy_31
+  - first:
+      213: 3385003972713324494
+    second: hair_shaggy_32
+  - first:
+      213: 7219472626961655111
+    second: hair_shaggy_33
+  - first:
+      213: -6905745685447446138
+    second: hair_shaggy_34
+  - first:
+      213: -3412903404682358250
+    second: hair_shaggy_35
+  - first:
+      213: 3535243156903684510
+    second: hair_shaggy_36
+  - first:
+      213: -1361322951300774476
+    second: hair_shaggy_37
+  - first:
+      213: 4538651979042640683
+    second: hair_shaggy_38
+  - first:
+      213: 6628794053092296026
+    second: hair_shaggy_39
+  - first:
+      213: 307810054662676293
+    second: hair_shaggy_40
+  - first:
+      213: 503226483666085292
+    second: hair_shaggy_41
+  - first:
+      213: -7450784286460573990
+    second: hair_shaggy_42
+  - first:
+      213: -4485837674799207115
+    second: hair_shaggy_43
+  - first:
+      213: 5966171170353723378
+    second: hair_shaggy_44
+  - first:
+      213: -7376189890165430172
+    second: hair_shaggy_45
+  - first:
+      213: -7667366497276779236
+    second: hair_shaggy_46
+  - first:
+      213: 4068563394730187135
+    second: hair_shaggy_47
+  - first:
+      213: -6272794599064964350
+    second: hair_shaggy_48
+  - first:
+      213: -8773444508976913393
+    second: hair_shaggy_49
+  - first:
+      213: -9174121558070103601
+    second: hair_shaggy_50
+  - first:
+      213: 6162382669631820180
+    second: hair_shaggy_51
+  - first:
+      213: -5575162647301681857
+    second: hair_shaggy_52
+  - first:
+      213: 3495216411813306530
+    second: hair_shaggy_53
+  - first:
+      213: -8537083071344018117
+    second: hair_shaggy_54
+  - first:
+      213: -475152464112322823
+    second: hair_shaggy_55
+  - first:
+      213: -8430693915113496450
+    second: hair_shaggy_56
+  - first:
+      213: 4714686937141673659
+    second: hair_shaggy_57
+  - first:
+      213: -5134708875891503316
+    second: hair_shaggy_58
+  - first:
+      213: -4706565066414124202
+    second: hair_shaggy_59
+  - first:
+      213: 6008148013584924250
+    second: hair_shaggy_60
+  - first:
+      213: 160668905710601576
+    second: hair_shaggy_61
+  - first:
+      213: 6537374021227572446
+    second: hair_shaggy_62
+  - first:
+      213: -3377991546439843428
+    second: hair_shaggy_63
+  - first:
+      213: -1930466359373506095
+    second: hair_shaggy_64
+  - first:
+      213: -1897579665036875407
+    second: hair_shaggy_65
+  - first:
+      213: -5167135933038904915
+    second: hair_shaggy_66
+  - first:
+      213: -2040089647520852092
+    second: hair_shaggy_67
+  - first:
+      213: -2530778878327076234
+    second: hair_shaggy_68
+  - first:
+      213: 1890295893504167276
+    second: hair_shaggy_69
+  - first:
+      213: 6982969011052365723
+    second: hair_shaggy_70
+  - first:
+      213: -5385141495082404790
+    second: hair_shaggy_71
+  - first:
+      213: -3589911579725407556
+    second: hair_shaggy_72
+  - first:
+      213: 389268321788839791
+    second: hair_shaggy_73
+  - first:
+      213: 816522771634420151
+    second: hair_shaggy_74
+  - first:
+      213: 6495650548477981176
+    second: hair_shaggy_75
+  - first:
+      213: 2075060807289748552
+    second: hair_shaggy_76
+  - first:
+      213: -1918299710099451045
+    second: hair_shaggy_77
+  - first:
+      213: -8383929013485507319
+    second: hair_shaggy_78
+  - first:
+      213: 5342315815065730883
+    second: hair_shaggy_79
+  - first:
+      213: 8401491105922391118
+    second: hair_shaggy_80
+  - first:
+      213: 7443713544631369566
+    second: hair_shaggy_81
+  - first:
+      213: 4638414794670691238
+    second: hair_shaggy_82
+  - first:
+      213: -1226822448439582792
+    second: hair_shaggy_83
+  - first:
+      213: -1489854217670309213
+    second: hair_shaggy_84
+  - first:
+      213: -2531805503278256153
+    second: hair_shaggy_85
+  - first:
+      213: 2649515517903054056
+    second: hair_shaggy_86
+  - first:
+      213: -8213791539279351504
+    second: hair_shaggy_87
+  - first:
+      213: -7612210995730208552
+    second: hair_shaggy_88
+  - first:
+      213: 922682922918251295
+    second: hair_shaggy_89
+  - first:
+      213: 2065709687314092970
+    second: hair_shaggy_90
+  - first:
+      213: -4764681074881690652
+    second: hair_shaggy_91
+  - first:
+      213: 4378004427448827259
+    second: hair_shaggy_92
+  - first:
+      213: -5459550630981910936
+    second: hair_shaggy_93
+  - first:
+      213: 7904895812169856371
+    second: hair_shaggy_94
+  - first:
+      213: -1276131403175709786
+    second: hair_shaggy_95
+  - first:
+      213: 6862816175057795835
+    second: hair_shaggy_96
+  - first:
+      213: -2822324253105422953
+    second: hair_shaggy_97
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e67f446ab1dd884b9d7a1a5870db10d
+      internalID: 1356757132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e2ed8c3cd8b41a4382d9f529bc1c658
+      internalID: -593574177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96182f2bcc017df43824218087e9ba5a
+      internalID: 1015207414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68d61df8b9c8598428b36163bc418b7a
+      internalID: 1943165052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03e09abab711b3849b1540b53a77e7e9
+      internalID: -1928938851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92748f1a45bdd4148a1aa81a02e4bce7
+      internalID: 915662337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e8c39e64d048e74892c98621ea701a6
+      internalID: 744019309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 59
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.7586207, y: -0.62068963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28fa2c60adbea4d4b8c341eb6bcc6138
+      internalID: -629614471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 61
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 1, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e40c61d0086180b4d8a79d356ddfb64b
+      internalID: 859786625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 61
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 1.037037, y: 0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 334286725f6f00b4da21a4dd20cbf70d
+      internalID: 1011669609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baa8d5fb786833646a5e835492168fa9
+      internalID: 909741695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3bbda6158b9c3441a3190c617a2b35e
+      internalID: 1047379637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 533dab49b87a2e546988dca9116d9965
+      internalID: -1028353659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b77660d807c60e44285f6839979388e5
+      internalID: 592607860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d7217f260e73214da83e99b83e24eb3
+      internalID: -454120522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c72fd301d49886d4dac1df95697c4db3
+      internalID: 221057590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1631768a30f4faa42b38d482fa6006ea
+      internalID: -1464232837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5203e38de8117e4993bed642696e132
+      internalID: -2113743834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26e1fb441542e4849a620be549b3a6b3
+      internalID: -1397011366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 177a02803d3369742bcd15745f7b6ee9
+      internalID: 1451087777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad431ec25d540a1419d69b5c7dddb709
+      internalID: 1067032661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d92738d6456a140458af1f5417f09848
+      internalID: 517452973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f12d63e793f42b84198fe9f67f9906be
+      internalID: 786050656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc4476b643c955f4d9a79f24b39eb7f4
+      internalID: -1568701183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8e75f00f03b4194da4becc482ecc01a
+      internalID: -377723825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 725c96e7f8af48143b7bce328d565046
+      internalID: 827482803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb619de3fa65b8c429e82e391ce20bc4
+      internalID: -2052757337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 1
+        width: 28
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c99f1a2446740444a8d841344673287
+      internalID: 2063841792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4d3c1bb0d0b3c345b12f86aa9e6b034
+      internalID: -1668587648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 58
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dac5d010d0b76c741b119fd10be11124
+      internalID: -1893441487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b95158e476b33b4a8676f729b8268ae
+      internalID: -395639791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9413aba91136bd1488fb9a63b37295fe
+      internalID: 43992727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 1
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec26813fffd9bce4fbc1dd469f4e3931
+      internalID: -671204933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a21fafa2015f68f44abbdfa0775d43c4
+      internalID: 1954109217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65fbac2b8f8759d46a7aaac6c1478274
+      internalID: -1715335116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 0
+        width: 25
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c710c68be3be2cb4499862947f24c31c
+      internalID: 1397685809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 0
+        width: 25
+        height: 27
+      alignment: 9
+      pivot: {x: 0.64, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 514c8e447a1d0064e975a5f98b567735
+      internalID: 330644760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 757a2b8cbf864ca43b6bc50f1e2b80a8
+      internalID: -2119792026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.7407407}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67118c1077bb8d34892d01c4e22b4075
+      internalID: 449124263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a21e91a030acad340add5ae671b9ca42
+      internalID: -1032210498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09da1e02d2b63d9488c9cc03d14f1814
+      internalID: 1120916864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25ed8a9403ba851459c94e2d029b435e
+      internalID: 1121408955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 973bc534a81e82b4db7ede56aa3365ac
+      internalID: 1610570348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1c0437bea62df94990ea157a8556473
+      internalID: 60074304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9866ed1bd53d4bc428dca8b5e468d30a
+      internalID: -18484660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58bef4c068064a54e8f6b9ed7d6c73f6
+      internalID: 768539718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b3bdd0dd875ed546a9eb884eabd3a78
+      internalID: 454126538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09a5f0e73c0d4f447b3564e7bde70858
+      internalID: 274838683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b16dad946a097cd488025943b26bf9ff
+      internalID: -1086659102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26b0bf135e9fd1644b840c9f57a957da
+      internalID: 1697794958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4249e6be6eba764885b5f6c344fbdd4
+      internalID: 341036276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb40008420650624e80984c44323ca3f
+      internalID: 1265821222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0281f7a3e3894e04cb04da9961605115
+      internalID: -1492226972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3a3e8a8a055de94680e0379f4397b0f
+      internalID: -1885886873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91c63b88e98d2374aa250c089cd7ac4a
+      internalID: -1568678792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 1
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8537561970001f143b92965882df920c
+      internalID: -1347816344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 692478438d3bbbe468d1455af3727915
+      internalID: -297494697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3529f98df01f5e43ae463a0c4a55bef
+      internalID: 310224285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 189c9a72850c33742b725575f6cc9bce
+      internalID: -1345235736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97a02250af0487143be8026ca641f82c
+      internalID: -1747664630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 816cc768caa129c4fa7f2996cb6325a1
+      internalID: -626270957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 433021f91ecb0574596f5e586dbeacdc
+      internalID: 2099456594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d47e757c366f7884db0fdcb45cbb68cf
+      internalID: 2050098038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21d68196462a0a54eaf7e34cb3b936c4
+      internalID: -428759165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 433fd4053ddfec543819c78ed7465d5c
+      internalID: 1073893141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df4861f0dd4bf9e4abc5bb36c03e6d4f
+      internalID: -1684914502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62d30178b442c2f4eafbf1ec0eb7c3af
+      internalID: -1033482141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28db7ee31d66a7243ac4446e5cae4e7d
+      internalID: 408906553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72f455b48931a2d408a89e05acc796b0
+      internalID: -1034939503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 144a625d8806f0548acad50c6f9785dc
+      internalID: 1024028899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e28b617f7f0f1dd46ab51272c4571a70
+      internalID: 1491425603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df4aaf48fb25d984e898c43bdec29a95
+      internalID: 1212646477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 1
+        width: 28
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2275a556b14ddb742bbecc9ed77c525a
+      internalID: -180834194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1337b870fc46464498d94809c2bceed7
+      internalID: 384686475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39e6dd9a30ae9d64dbdc69b0204ed2a5
+      internalID: 608254087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2eedcef844c35234eaffaf31ff2b1029
+      internalID: -1516978409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3594b772e9524e145abdb90a97bb412c
+      internalID: 491664649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd3f9b015e1e624a9a192808015d165
+      internalID: -933811322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 0
+        width: 25
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5c6a29e7fda35548b5929f720876f64
+      internalID: -1731167310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 628625b83f52fef40a03e199aecdd535
+      internalID: 1887758831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 374c687a4f78a3541950c2273b50b90b
+      internalID: -1159478035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a471c5ee91fd76d4b84940043d221233
+      internalID: -1252448553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 264c2728a96b35a44868f915e3b63b8c
+      internalID: -1882480342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d41b1b4bea5ada46ac5a6820620cbc2
+      internalID: -1570110833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ed44adc446253b4fa9da11220687196
+      internalID: 451969213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ec67737059f709429718134783f6640
+      internalID: 1856260958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6f003b68d5667849bce569688f4b55e
+      internalID: 1804720395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b30bc22ea732b342b2e7236ea38cd48
+      internalID: 1006024695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a04a0aaddbcffa40a022240f0b13c36
+      internalID: 1109946462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b3320b148ea74f449932cf7767096c1
+      internalID: -1388369274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49e3f9f510779be4c9b22d6067150674
+      internalID: 377815759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52a57cbbed6e474478ff6c492a811d60
+      internalID: 528864646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79065affbe5455e42b7abdc70328e88c
+      internalID: -1898676742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.7407407}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0f99b539929cc945b8b3d2609c922b9
+      internalID: 1082819534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.7407407}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f300938258472e443982f6a50858853a
+      internalID: 806888521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.7407407}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0135c41e5b5922468222937ab0dad50
+      internalID: -48382647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44161acf852d13e43b0579189ccbfa23
+      internalID: 32921866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9655e62c63b3f4942b3afc3873d935b7
+      internalID: 434166406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3877b785bb1c4ac4cb28c15a4fd17351
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hair_shaggy_bow_attack_1: 528864646
+      hair_shaggy_bow_attack_2: -1898676742
+      hair_shaggy_bow_power_shot_1: 1082819534
+      hair_shaggy_bow_power_shot_2: 806888521
+      hair_shaggy_bow_power_shot_3: -48382647
+      hair_shaggy_bow_power_shot_4: 32921866
+      hair_shaggy_bow_power_shot_5: 434166406
+      hair_shaggy_dual_attack_0: -1086659102
+      hair_shaggy_dual_attack_1: 1697794958
+      hair_shaggy_dual_attack_3: 341036276
+      hair_shaggy_dual_attack_4: 1265821222
+      hair_shaggy_dual_attack_5: -1492226972
+      hair_shaggy_dual_attack_6: -1885886873
+      hair_shaggy_dual_heavy_0: -297494697
+      hair_shaggy_dual_heavy_1: 310224285
+      hair_shaggy_dual_heavy_2: -1345235736
+      hair_shaggy_dual_heavy_3: -1747664630
+      hair_shaggy_dual_heavy_4: -626270957
+      hair_shaggy_dual_heavy_5: 2099456594
+      hair_shaggy_dual_spin_3: -1568678792
+      hair_shaggy_dual_spin_5: -1347816344
+      hair_shaggy_one_handed_attack_0: 909741695
+      hair_shaggy_one_handed_attack_1: 1047379637
+      hair_shaggy_one_handed_attack_2: -1028353659
+      hair_shaggy_one_handed_attack_3: 592607860
+      hair_shaggy_one_handed_attack_4: -454120522
+      hair_shaggy_one_handed_cast_0: 221057590
+      hair_shaggy_one_handed_cast_1: -1464232837
+      hair_shaggy_one_handed_cast_2: -2113743834
+      hair_shaggy_one_handed_cast_3: -1397011366
+      hair_shaggy_one_handed_cast_4: 1451087777
+      hair_shaggy_one_handed_cast_5: 1067032661
+      hair_shaggy_one_handed_die_0: 744019309
+      hair_shaggy_one_handed_die_1: -629614471
+      hair_shaggy_one_handed_die_2: 859786625
+      hair_shaggy_one_handed_die_3: 1011669609
+      hair_shaggy_one_handed_double_4: 1120916864
+      hair_shaggy_one_handed_double_6: 1121408955
+      hair_shaggy_one_handed_double_7: 1610570348
+      hair_shaggy_one_handed_heavy_0: -1715335116
+      hair_shaggy_one_handed_heavy_1: 1397685809
+      hair_shaggy_one_handed_heavy_2: 330644760
+      hair_shaggy_one_handed_heavy_3: -2119792026
+      hair_shaggy_one_handed_heavy_4: 449124263
+      hair_shaggy_one_handed_heavy_5: -1032210498
+      hair_shaggy_one_handed_idle_0: 1356757132
+      hair_shaggy_one_handed_idle_1: -593574177
+      hair_shaggy_one_handed_idle_2: 1015207414
+      hair_shaggy_one_handed_ready_1: 1943165052
+      hair_shaggy_one_handed_ready_2: -1928938851
+      hair_shaggy_one_handed_shout_0: 60074304
+      hair_shaggy_one_handed_shout_1: -18484660
+      hair_shaggy_one_handed_shout_2: 768539718
+      hair_shaggy_one_handed_shout_3: 454126538
+      hair_shaggy_one_handed_shout_4: 274838683
+      hair_shaggy_one_handed_spin_0: 2063841792
+      hair_shaggy_one_handed_spin_1: -1668587648
+      hair_shaggy_one_handed_spin_2: -1893441487
+      hair_shaggy_one_handed_spin_3: -395639791
+      hair_shaggy_one_handed_spin_4: 43992727
+      hair_shaggy_one_handed_spin_5: -671204933
+      hair_shaggy_one_handed_spin_6: 1954109217
+      hair_shaggy_one_handed_sweep_0: 517452973
+      hair_shaggy_one_handed_sweep_1: 786050656
+      hair_shaggy_one_handed_sweep_2: -1568701183
+      hair_shaggy_one_handed_sweep_3: -377723825
+      hair_shaggy_one_handed_sweep_4: 827482803
+      hair_shaggy_one_handed_sweep_7: -2052757337
+      hair_shaggy_one_handed_walk_4: 915662337
+      hair_shaggy_two_handed_attack_0: 2050098038
+      hair_shaggy_two_handed_attack_1: -428759165
+      hair_shaggy_two_handed_cast_1: 1073893141
+      hair_shaggy_two_handed_cast_2: -1684914502
+      hair_shaggy_two_handed_cast_3: -1033482141
+      hair_shaggy_two_handed_double_1: -1731167310
+      hair_shaggy_two_handed_double_10: 1804720395
+      hair_shaggy_two_handed_double_12: 1006024695
+      hair_shaggy_two_handed_double_2: 1887758831
+      hair_shaggy_two_handed_double_3: -1159478035
+      hair_shaggy_two_handed_double_4: -1252448553
+      hair_shaggy_two_handed_double_5: -1882480342
+      hair_shaggy_two_handed_double_6: -1570110833
+      hair_shaggy_two_handed_double_7: 451969213
+      hair_shaggy_two_handed_double_8: 1856260958
+      hair_shaggy_two_handed_heavy_1: 608254087
+      hair_shaggy_two_handed_heavy_2: -1516978409
+      hair_shaggy_two_handed_heavy_3: 491664649
+      hair_shaggy_two_handed_heavy_6: -933811322
+      hair_shaggy_two_handed_shout_1: 1109946462
+      hair_shaggy_two_handed_shout_2: -1388369274
+      hair_shaggy_two_handed_shout_3: 377815759
+      hair_shaggy_two_handed_spin_0: -180834194
+      hair_shaggy_two_handed_spin_3: 384686475
+      hair_shaggy_two_handed_sweep_0: 408906553
+      hair_shaggy_two_handed_sweep_2: -1034939503
+      hair_shaggy_two_handed_sweep_3: 1024028899
+      hair_shaggy_two_handed_sweep_5: 1491425603
+      hair_shaggy_two_handed_sweep_6: 1212646477
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

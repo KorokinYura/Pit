@@ -1,0 +1,1302 @@
+fileFormatVersion: 2
+guid: 325e84a7a7e044f44a89309c01d0523a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7301819870090696761
+    second: hair_topknot_0
+  - first:
+      213: 7612974209531209111
+    second: hair_topknot_1
+  - first:
+      213: -4457957797421868780
+    second: hair_topknot_2
+  - first:
+      213: -1956265048580826564
+    second: hair_topknot_3
+  - first:
+      213: -1938612462040747119
+    second: hair_topknot_4
+  - first:
+      213: 876779391048590096
+    second: hair_topknot_5
+  - first:
+      213: -4111106304610206616
+    second: hair_topknot_6
+  - first:
+      213: 6192031860882691073
+    second: hair_topknot_7
+  - first:
+      213: -6674634540893859859
+    second: hair_topknot_8
+  - first:
+      213: -6097531982634513169
+    second: hair_topknot_9
+  - first:
+      213: -755545662814237043
+    second: hair_topknot_10
+  - first:
+      213: -7203888701062049845
+    second: hair_topknot_11
+  - first:
+      213: -7789075962672013641
+    second: hair_topknot_12
+  - first:
+      213: -6335113518943138896
+    second: hair_topknot_13
+  - first:
+      213: -4716751480968734867
+    second: hair_topknot_14
+  - first:
+      213: 7581325457394794561
+    second: hair_topknot_15
+  - first:
+      213: 922221233201397127
+    second: hair_topknot_16
+  - first:
+      213: -210321838871456478
+    second: hair_topknot_17
+  - first:
+      213: -588235148295766523
+    second: hair_topknot_18
+  - first:
+      213: 3676267946743081736
+    second: hair_topknot_19
+  - first:
+      213: -7097138759393762969
+    second: hair_topknot_20
+  - first:
+      213: 1254213011092795159
+    second: hair_topknot_21
+  - first:
+      213: 8619705002405091605
+    second: hair_topknot_22
+  - first:
+      213: -2460328258135988326
+    second: hair_topknot_23
+  - first:
+      213: -9053906512192686405
+    second: hair_topknot_24
+  - first:
+      213: -5911841844886754710
+    second: hair_topknot_25
+  - first:
+      213: 5350243472014554063
+    second: hair_topknot_26
+  - first:
+      213: 5807017558161013425
+    second: hair_topknot_27
+  - first:
+      213: 5373222847281168268
+    second: hair_topknot_28
+  - first:
+      213: 9174941661857422212
+    second: hair_topknot_29
+  - first:
+      213: -871571939579175271
+    second: hair_topknot_30
+  - first:
+      213: 1017888838105489947
+    second: hair_topknot_31
+  - first:
+      213: 7262948000871284474
+    second: hair_topknot_32
+  - first:
+      213: -6608660420731105262
+    second: hair_topknot_33
+  - first:
+      213: -4997055939322443154
+    second: hair_topknot_34
+  - first:
+      213: 223618408544094192
+    second: hair_topknot_35
+  - first:
+      213: 3361938038544117497
+    second: hair_topknot_36
+  - first:
+      213: -1829884280419728801
+    second: hair_topknot_37
+  - first:
+      213: -72079654352274766
+    second: hair_topknot_38
+  - first:
+      213: 8370391830092728279
+    second: hair_topknot_39
+  - first:
+      213: -2490577979502878329
+    second: hair_topknot_40
+  - first:
+      213: -7475885981063327529
+    second: hair_topknot_41
+  - first:
+      213: -5542341561121429452
+    second: hair_topknot_42
+  - first:
+      213: -7912898569469296438
+    second: hair_topknot_43
+  - first:
+      213: 7721141571681648941
+    second: hair_topknot_44
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 883e033f209f8eb48837dfdb91559609
+      internalID: -883745669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d98a2eae49d9aec47a1a18708c515290
+      internalID: -1786460514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f073d31210df4514fbcb156c853d6c9d
+      internalID: -535316615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54b58923e8d64244f8b9c2ea6e0f3155
+      internalID: 292580410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4222a3721fb7b644fa4b4b44f1aa4a63
+      internalID: 63613033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 1, y: -1.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5828da12d89df0468aa644c6325bedf
+      internalID: 306398636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 22
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.6111112, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d70de31713e438489eca60490f69df7
+      internalID: 380710080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 23
+        width: 17
+        height: 22
+      alignment: 9
+      pivot: {x: 1.7647059, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a5b16632f028a64f9739c5d1720d309
+      internalID: 1306145592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43b2be6d99cdfac41a1051c17b8f5325
+      internalID: -1255779729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c69e85592d569742a983a41f26204c6
+      internalID: -1058711027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3478261, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d415c84a2137da4784e73388d0701dd
+      internalID: -1701001723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 844b434d2afc82f44aed4c9e138a7840
+      internalID: -51481633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9b45bf5e2424974f9c775a8e9b3d839
+      internalID: 1551007396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8549500c3fe62846b267855f9d9e6fb
+      internalID: 1870195919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f01d1a7c5f39d2a49b4a59fb3ac77035
+      internalID: -839699720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.39130434, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6688de874cb4f54cba91c4df79c3684
+      internalID: 1501296920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 3
+        width: 23
+        height: 16
+      alignment: 9
+      pivot: {x: 0.47826087, y: -2.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c53054026662f44e906855f394078e4
+      internalID: -677696576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 21
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93aa92f5bc75c5b48922262cb9532960
+      internalID: 1988454765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 22
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b9b6454d0905584499d66e9b14d97e4
+      internalID: -854576398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 21
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47a98b3ee4defaf44ad1e42723281cd7
+      internalID: -309153412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 24
+        width: 23
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 211e61fc127431c4cb1a985c9a16e82c
+      internalID: 1113620478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 2
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: 0.47826087, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb265fa53a8b3184985e271636c8bd56
+      internalID: 63576294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cb0259863053c14a87430d3308d6c31
+      internalID: 1701460554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.8421053}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ad40f730f7009e4888e405cd8b1673e
+      internalID: 788040944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3043478, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1288d98e3e97c9b4795335d632c8a227
+      internalID: 1987015886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.26086956, y: -1.5789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cefc1b8bd537a44eb98299dc275949f
+      internalID: -292874437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.8421053}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a0ddeb76359db84db23f4db88f4b3e8
+      internalID: -264099831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3043478, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e30c847e0eefd604986eb354cda7bc08
+      internalID: 1426660999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9554fdb1bcc73ec469196704f0500a9c
+      internalID: 964165487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc43045509cf179439e9046b72e65adf
+      internalID: 860501811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15af72a7c23d240418669869a95bfec6
+      internalID: -1084462250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.26086956, y: -1.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee7cf5d9475d1be4b807b6e0bf3f08a9
+      internalID: -24979258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.7368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4525db327e5fdb7409b6f7bf53829f28
+      internalID: -647839522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 0
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df81f5ec63b8451409a846a1ea5a7b6e
+      internalID: 134412089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.8421053}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3211de1c769604428c248387fe1b59c
+      internalID: 1433385683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99a8c35c8c2ddb043b80a38eadec081f
+      internalID: -517592696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3478261, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2518ab9d411d674a9faa521f080ebc7
+      internalID: 530030606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3043478, y: -1.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bd0d1bb9a9221640b9d86ab26373fcb
+      internalID: -45382262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.39130434, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c37fa4959abffaf4782dde75b3199ea3
+      internalID: 17490709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7a1e635f09baf94db0f15a3f9306822
+      internalID: -1547056138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.26086956, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e13f7f604f8a65b45bbacef1de0f56b1
+      internalID: 1601445406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.5789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85300ef9f2976744aa981fdd98f9188f
+      internalID: -162270652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.5789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be283550b5dcf104ebdb7e3c97b3895e
+      internalID: -1893050069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.5789474}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 329972ba885835c4388cc11f35327e82
+      internalID: -1753855277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50f29aab23b91334da34428a4721ac6d
+      internalID: 103557446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 07dbcef2c93d72e488bb142765baa3cf
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hair_topknot_bow_power_shot_1: -162270652
+      hair_topknot_bow_power_shot_2: -1893050069
+      hair_topknot_bow_power_shot_3: -1753855277
+      hair_topknot_bow_power_shot_4: 103557446
+      hair_topknot_dual_attack_4: 1426660999
+      hair_topknot_dual_heavy_0: 964165487
+      hair_topknot_dual_heavy_1: 860501811
+      hair_topknot_dual_heavy_2: -1084462250
+      hair_topknot_dual_heavy_4: -24979258
+      hair_topknot_one_handed_attack_0: -1255779729
+      hair_topknot_one_handed_attack_1: -1058711027
+      hair_topknot_one_handed_attack_2: -1701001723
+      hair_topknot_one_handed_attack_4: -51481633
+      hair_topknot_one_handed_cast_2: 1551007396
+      hair_topknot_one_handed_cast_3: 1870195919
+      hair_topknot_one_handed_die_0: 63613033
+      hair_topknot_one_handed_die_1: 306398636
+      hair_topknot_one_handed_die_2: 380710080
+      hair_topknot_one_handed_die_3: 1306145592
+      hair_topknot_one_handed_heavy_0: 1701460554
+      hair_topknot_one_handed_heavy_2: 788040944
+      hair_topknot_one_handed_heavy_3: 1987015886
+      hair_topknot_one_handed_heavy_4: -292874437
+      hair_topknot_one_handed_idle_0: -883745669
+      hair_topknot_one_handed_idle_2: -1786460514
+      hair_topknot_one_handed_ready_1: -535316615
+      hair_topknot_one_handed_ready_2: 292580410
+      hair_topknot_one_handed_shout_3: -264099831
+      hair_topknot_one_handed_spin_0: -677696576
+      hair_topknot_one_handed_spin_1: 1988454765
+      hair_topknot_one_handed_spin_2: -854576398
+      hair_topknot_one_handed_spin_3: -309153412
+      hair_topknot_one_handed_spin_4: 1113620478
+      hair_topknot_one_handed_spin_5: 63576294
+      hair_topknot_one_handed_sweep_0: -839699720
+      hair_topknot_one_handed_sweep_4: 1501296920
+      hair_topknot_two_handed_attack_1: -647839522
+      hair_topknot_two_handed_double_1: -517592696
+      hair_topknot_two_handed_double_10: 1601445406
+      hair_topknot_two_handed_double_3: 530030606
+      hair_topknot_two_handed_double_4: -45382262
+      hair_topknot_two_handed_double_5: 17490709
+      hair_topknot_two_handed_double_7: -1547056138
+      hair_topknot_two_handed_heavy_1: 134412089
+      hair_topknot_two_handed_heavy_2: 1433385683
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -75,7 +75,7 @@ namespace Pit.Tests.PlayMode
             yield return Stand("tree_tile", "boulder_tile");
             var body = _tiles.Track(new GameObject("Unit")).AddComponent<SpriteRenderer>();
             _tiles.Show(body.gameObject);
-            body.sprite = _game.Container.Resolve<ContentAssetIndex>().Appearance!.MaleBody.Idle.Frames[0];
+            body.sprite = _game.Container.Resolve<ContentAssetIndex>().Appearance!.MaleBody.Of(WeaponSet.OneHanded)!.Idle.Frames[0];
             Assert.That(body.sprite.packed, Is.True, "from the units' atlas, as in the game");
             body.sortingLayerID = _tiles.Tilemap.GetComponent<TilemapRenderer>().sortingLayerID;
             body.spriteSortPoint = SpriteSortPoint.Pivot;

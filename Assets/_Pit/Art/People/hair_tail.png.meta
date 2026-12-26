@@ -1,0 +1,3394 @@
+fileFormatVersion: 2
+guid: 1fd527af03a72ba44b6fdd94d9b3037d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -381683243860372101
+    second: hair_tail_0
+  - first:
+      213: 1353715064081779995
+    second: hair_tail_1
+  - first:
+      213: 3639494546421457892
+    second: hair_tail_2
+  - first:
+      213: -4203644671988313066
+    second: hair_tail_3
+  - first:
+      213: 4744966454270246
+    second: hair_tail_4
+  - first:
+      213: 6403079933372811114
+    second: hair_tail_5
+  - first:
+      213: 201293764215220339
+    second: hair_tail_6
+  - first:
+      213: -964877157261424088
+    second: hair_tail_7
+  - first:
+      213: 2577234195205421433
+    second: hair_tail_8
+  - first:
+      213: -6345146066305265403
+    second: hair_tail_9
+  - first:
+      213: -521273565487647350
+    second: hair_tail_10
+  - first:
+      213: 7370369254846402183
+    second: hair_tail_11
+  - first:
+      213: 8526607766068245523
+    second: hair_tail_12
+  - first:
+      213: -1936286288228946241
+    second: hair_tail_13
+  - first:
+      213: 380958369798299849
+    second: hair_tail_14
+  - first:
+      213: -5554012966204963315
+    second: hair_tail_15
+  - first:
+      213: 6602171825380241085
+    second: hair_tail_16
+  - first:
+      213: 2365809349439090380
+    second: hair_tail_17
+  - first:
+      213: -8216599883591013016
+    second: hair_tail_18
+  - first:
+      213: 612786003793491195
+    second: hair_tail_19
+  - first:
+      213: 776683335687582079
+    second: hair_tail_20
+  - first:
+      213: -5062265404841651031
+    second: hair_tail_21
+  - first:
+      213: 5237132262662680648
+    second: hair_tail_22
+  - first:
+      213: 4821604867996610232
+    second: hair_tail_23
+  - first:
+      213: -2475982983918515308
+    second: hair_tail_24
+  - first:
+      213: -7643724395197654849
+    second: hair_tail_25
+  - first:
+      213: -7285707704203421468
+    second: hair_tail_26
+  - first:
+      213: 1825433563145665337
+    second: hair_tail_27
+  - first:
+      213: -1848339114878120293
+    second: hair_tail_28
+  - first:
+      213: -3725637058560360712
+    second: hair_tail_29
+  - first:
+      213: -7953003552163545305
+    second: hair_tail_30
+  - first:
+      213: -2767739586253876280
+    second: hair_tail_31
+  - first:
+      213: -1265156362024773071
+    second: hair_tail_32
+  - first:
+      213: -3296257358096179564
+    second: hair_tail_33
+  - first:
+      213: 4283202304945827356
+    second: hair_tail_34
+  - first:
+      213: 2921361038405158393
+    second: hair_tail_35
+  - first:
+      213: -2284869234380875310
+    second: hair_tail_36
+  - first:
+      213: -2535379553985738812
+    second: hair_tail_37
+  - first:
+      213: -9186509206054220349
+    second: hair_tail_38
+  - first:
+      213: 8449760632370680430
+    second: hair_tail_39
+  - first:
+      213: -4786261093047850999
+    second: hair_tail_40
+  - first:
+      213: 3476812922270610793
+    second: hair_tail_41
+  - first:
+      213: 1763287614773360030
+    second: hair_tail_42
+  - first:
+      213: 2574931892875943520
+    second: hair_tail_43
+  - first:
+      213: 8126501086051059120
+    second: hair_tail_44
+  - first:
+      213: 1759574249387982171
+    second: hair_tail_45
+  - first:
+      213: 2404144145935060530
+    second: hair_tail_46
+  - first:
+      213: 5588992534152197684
+    second: hair_tail_47
+  - first:
+      213: 577616748918450499
+    second: hair_tail_48
+  - first:
+      213: -8975094090853519322
+    second: hair_tail_49
+  - first:
+      213: -6877818331148810656
+    second: hair_tail_50
+  - first:
+      213: 1264291114537241366
+    second: hair_tail_51
+  - first:
+      213: -4225080673221473610
+    second: hair_tail_52
+  - first:
+      213: 4044184139629644424
+    second: hair_tail_53
+  - first:
+      213: -776886346222297419
+    second: hair_tail_54
+  - first:
+      213: 7618904430944194633
+    second: hair_tail_55
+  - first:
+      213: -7766240342878783427
+    second: hair_tail_56
+  - first:
+      213: -2958365929272379088
+    second: hair_tail_57
+  - first:
+      213: 1943648465993619521
+    second: hair_tail_58
+  - first:
+      213: -1381723001940692486
+    second: hair_tail_59
+  - first:
+      213: 3486822027920504702
+    second: hair_tail_60
+  - first:
+      213: 8534895343085405365
+    second: hair_tail_61
+  - first:
+      213: 2757303826486646988
+    second: hair_tail_62
+  - first:
+      213: 2570080022299912309
+    second: hair_tail_63
+  - first:
+      213: -6992891629420028733
+    second: hair_tail_64
+  - first:
+      213: -5938663283280327072
+    second: hair_tail_65
+  - first:
+      213: -7250825411933662226
+    second: hair_tail_66
+  - first:
+      213: -6754839525783037635
+    second: hair_tail_67
+  - first:
+      213: -8679862090514166200
+    second: hair_tail_68
+  - first:
+      213: 2507800450769635785
+    second: hair_tail_69
+  - first:
+      213: 4661762334655439735
+    second: hair_tail_70
+  - first:
+      213: 5179801848845822217
+    second: hair_tail_71
+  - first:
+      213: 1618537870220881956
+    second: hair_tail_72
+  - first:
+      213: -4731283649021289740
+    second: hair_tail_73
+  - first:
+      213: -2117432460997575389
+    second: hair_tail_74
+  - first:
+      213: -8896197888608069713
+    second: hair_tail_75
+  - first:
+      213: 9012650103037595588
+    second: hair_tail_76
+  - first:
+      213: -5927019768433965326
+    second: hair_tail_77
+  - first:
+      213: 1982197224072052673
+    second: hair_tail_78
+  - first:
+      213: -3883747959601180635
+    second: hair_tail_79
+  - first:
+      213: -4249005762577181697
+    second: hair_tail_80
+  - first:
+      213: -2574495115351206228
+    second: hair_tail_81
+  - first:
+      213: -152918892640006556
+    second: hair_tail_82
+  - first:
+      213: 6537780702211316882
+    second: hair_tail_83
+  - first:
+      213: 1960884305248517315
+    second: hair_tail_84
+  - first:
+      213: 4541257265242697434
+    second: hair_tail_85
+  - first:
+      213: -2964918504553998382
+    second: hair_tail_86
+  - first:
+      213: -457590672591215788
+    second: hair_tail_87
+  - first:
+      213: -3999061263000924829
+    second: hair_tail_88
+  - first:
+      213: 4395823540275569025
+    second: hair_tail_89
+  - first:
+      213: 5739559365230373497
+    second: hair_tail_90
+  - first:
+      213: 7450971841108519650
+    second: hair_tail_91
+  - first:
+      213: 8053692487488449011
+    second: hair_tail_92
+  - first:
+      213: 4204038396203516391
+    second: hair_tail_93
+  - first:
+      213: 3198074929141173564
+    second: hair_tail_94
+  - first:
+      213: 1433841707282227513
+    second: hair_tail_95
+  - first:
+      213: 960088676350646211
+    second: hair_tail_96
+  - first:
+      213: 3580759837953252112
+    second: hair_tail_97
+  - first:
+      213: -5190956811519130345
+    second: hair_tail_98
+  - first:
+      213: 8444590876920005149
+    second: hair_tail_99
+  - first:
+      213: 2690522699866619414
+    second: hair_tail_100
+  - first:
+      213: -6284862569921286464
+    second: hair_tail_101
+  - first:
+      213: 8063850545447339874
+    second: hair_tail_102
+  - first:
+      213: -4120421350786146971
+    second: hair_tail_103
+  - first:
+      213: 5415512965378303932
+    second: hair_tail_104
+  - first:
+      213: -1800665207333233178
+    second: hair_tail_105
+  - first:
+      213: -27348102321822828
+    second: hair_tail_106
+  - first:
+      213: 1635694788449093747
+    second: hair_tail_107
+  - first:
+      213: 5454135636742460366
+    second: hair_tail_108
+  - first:
+      213: 3001855238135750356
+    second: hair_tail_109
+  - first:
+      213: 5669629178486861798
+    second: hair_tail_110
+  - first:
+      213: -2899742847881174266
+    second: hair_tail_111
+  - first:
+      213: 7460628100318912009
+    second: hair_tail_112
+  - first:
+      213: 1373925449049889133
+    second: hair_tail_113
+  - first:
+      213: 1880681313392544616
+    second: hair_tail_114
+  - first:
+      213: -7435517372865378042
+    second: hair_tail_115
+  - first:
+      213: 2351770691193945802
+    second: hair_tail_116
+  - first:
+      213: 56695136816137474
+    second: hair_tail_117
+  - first:
+      213: 1683644134128081809
+    second: hair_tail_118
+  - first:
+      213: -7877357303244431553
+    second: hair_tail_119
+  - first:
+      213: -1240685990482667458
+    second: hair_tail_120
+  - first:
+      213: 2202513816974496953
+    second: hair_tail_121
+  - first:
+      213: 7792507667166258291
+    second: hair_tail_122
+  - first:
+      213: -3132656230982193707
+    second: hair_tail_123
+  - first:
+      213: 1167590718386595256
+    second: hair_tail_124
+  - first:
+      213: -4939098622582638710
+    second: hair_tail_125
+  - first:
+      213: 2008787698077387351
+    second: hair_tail_126
+  - first:
+      213: -4492782885830420396
+    second: hair_tail_127
+  - first:
+      213: -5691324678249635644
+    second: hair_tail_128
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hair_tail_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68f72fbce9820dc4e94b04054250f82c
+      internalID: 1952365330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a78f36c9bd07464a911888980461cbf
+      internalID: 1411875016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a877069e014baf648ba781c3a4a7289c
+      internalID: 1347807072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a34fdc954282f14b81aee1c191124aa
+      internalID: 151533174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 182ef09b76187604a8af9f35094fbd1b
+      internalID: 460836952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 501d3cc943c9efd468cfa0428a7169a0
+      internalID: 2080148515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df981fef309568945bdd5bee53c7c7a1
+      internalID: 1957833294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc41bcd64945ffb4481ca3955f8e5d95
+      internalID: 686534314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 24
+        height: 34
+      alignment: 9
+      pivot: {x: 0.875, y: -0.32352942}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddd5d044f2c05154a9df791cb48159b8
+      internalID: 2103068799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 7
+        width: 33
+        height: 27
+      alignment: 9
+      pivot: {x: 0.7878788, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d8bcabebf0bab14fac312bd192ebcce
+      internalID: -708939527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 8
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.7647059, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84380a1ff1118eb4591adf9018f0470d
+      internalID: -1737100473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92b2fc5bb19349948932e784e8d80b08
+      internalID: 1033743448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79eac12263abdbe489f8beb7ff2be8b0
+      internalID: 794100114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: faf2cdba8c35f22498a3e368c66195c9
+      internalID: 482151170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3cdef8202a3c9a439367909054ec49a
+      internalID: 636641348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f8593e4f05a276469661e306c4243d3
+      internalID: 374875946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af9ae5ea11ab08d4a8638af1a8d44047
+      internalID: -1686062365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b74357cc124e5642943f8f2415094d6
+      internalID: -2144713167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12cc27c8fbc1b8f42b647a0674c80fda
+      internalID: -2014745153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8138ade8c01ab264ab8ff23c3684f3f4
+      internalID: 926028773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b55d6514be9efb648974027d201a1c82
+      internalID: 87654862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9006304f9bb47174cbb7944a97ef099c
+      internalID: -1371491687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31cffe5648cc48742895cbd3803e651a
+      internalID: -802365223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 494a122ca6beab24f94228a0c1ab62f8
+      internalID: 742079849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0fd9b4b429a1c046819245efe76d386
+      internalID: -202586199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea6a19bfb236aad488404bd400773d44
+      internalID: 1252740893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60607a5b1e370e94a85487d3f49e6da6
+      internalID: 435174938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 37
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 576ec6c8b09dd604fb8d44356f218290
+      internalID: 2131556191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 36
+        width: 23
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4347826, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b58565968215334d8dd5bfaf86b595a
+      internalID: -277394108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 37
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5da66b6bc84598946be584985b5cc065
+      internalID: -817052938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 11
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.1304348}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9597ad1c2c55fe4c90d0704ed2ee270
+      internalID: -878432392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 3
+        width: 25
+        height: 31
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5483871}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0cdcdc1a5a0b4749b2e45987e5a0adb
+      internalID: -1207207761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7c889b5671359d4e9a81c3dc88d1849
+      internalID: -1948405394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba598fce2d239cc43b77f3054594523e
+      internalID: 2022960310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35b9e39981f9c7344921930c2d5baf07
+      internalID: 1040059865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba1fe9e1611f7d94f85bc48beb5a28af
+      internalID: 717827420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6bcfd4cfac4ce34a9db042dca1e28cf
+      internalID: 324805093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6248256cbbe06de49a9ca2a7fad5fdec
+      internalID: -2055110217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.28, y: -0.31428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca48f9673f658e04aa32c597be8c31a0
+      internalID: -719231874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d39b7a801ba8a443b9127e3af6fe01a
+      internalID: 45165691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e92ef2b4b5ebb7f4298bd93ff0a3689c
+      internalID: -1924947936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9611c8077214dfa4c8c33510b750d189
+      internalID: 1570071925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f46ed736f1c02841b1138d1fd80389c
+      internalID: -1549328879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4093c6c9221cf254eb762db64b5d4149
+      internalID: -1114281324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcd9dc2f7abbf694ab1c9906f5314c4a
+      internalID: -97237373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ecd8bfad5ff82341a26f5d857ea8600
+      internalID: -1270975093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58162dc0d320e4d40b842ccd16aafbd6
+      internalID: 1842292141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34b3542860a94ca45a6d7ed1533b6987
+      internalID: -950049123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c6a3b529ffb2b9479fe48bdf085c9b9
+      internalID: -1939266496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01ffd627565134a458a9b6a8d5d80a4e
+      internalID: 317688313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8fabdd6df290b7409b2a531b2e2a288
+      internalID: -2112509710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 605b1c6014994c047b2616f21e9369d9
+      internalID: 544128901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd2e0c303a4200549995866ad3d3bb59
+      internalID: -1565257304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 721aa2d0a7452fa4f8e717aafe779970
+      internalID: -1389141771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22e3cd34c4ce5bc45999a66e60db399f
+      internalID: -141845655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f92d18867306b54f828bd88381c4061
+      internalID: -1063371719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffaf28f231b649640940806911cdb777
+      internalID: -1651378271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 74
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd01a54c0c3a61d40af5657b837aa780
+      internalID: -1836045741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f84b8a241f0802d45b9112287e06099c
+      internalID: 1940727892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 1
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fb2bafaa0a4997448826d2979eeb5fa
+      internalID: 261057580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.34285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 423bdd338cb841349a8a94fb3a75570c
+      internalID: 1694806562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 36
+        width: 23
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4347826, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b678018f4b43f7c4da9d899e62b04528
+      internalID: 1787221804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48b730558b45d28429b526697746ac7d
+      internalID: 346218433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 2
+        width: 25
+        height: 32
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 842e4e682a0748a45996ac9721905569
+      internalID: 366917049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31bf755ecd8f5de4bb795e4ba0a10229
+      internalID: 1507540366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7412c5b701d56548a00ee4d3506e5a1
+      internalID: -769353629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d90dde31014c3a144a17ac9e5d069643
+      internalID: 1362455528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 73
+        width: 24
+        height: 36
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b4d2565c84b71140a54a9930879ce7b
+      internalID: 1608046707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 73
+        width: 24
+        height: 36
+      alignment: 9
+      pivot: {x: 0.625, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6552734d15478b140bc1e681c9d4543a
+      internalID: 322026571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69842b672a19ca94b94bf962b7d745f8
+      internalID: -1333342896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.28, y: -0.34285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7117da8bef07cc429d268cf6faf7c6a
+      internalID: 380338216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb6f61455a1ba514abf16597fc1bef07
+      internalID: 248485319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2805c72d2c6bd143b465b1d9917163a
+      internalID: 936601231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a94b911c88a511d4db4cc5cf39c85e6f
+      internalID: -282402960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d13689d6d8735d44b955d99865b9ede
+      internalID: -1471238226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dba67b7d4d5bf04d88f409ddba468d9
+      internalID: -1890295409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df675e0f963207748bbdeb0139c9b44b
+      internalID: 502266555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1844ffc21ff34d439b0d7c6cc04e15c
+      internalID: 2020342090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 042d224789d94d5468ed0bdafe5ad094
+      internalID: 1432725129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5eb18082b8f50c54d9a29e5a38e8e164
+      internalID: 750980400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1263df3316f1c8043a082c3ad6593399
+      internalID: -1317321058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5774fdc07f6e3840b92df8bf9b58c65
+      internalID: 128909533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ec480f75d4847d42bfacbe158c3ee1b
+      internalID: 1262571126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 704cd7493860d99498cb146e31906869
+      internalID: -156473170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 366a5c438a51570438c64ad77ca55ef6
+      internalID: -513998809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 106cff9a12730714981d3085d027c5c7
+      internalID: -1001317572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 522507917c25af94593b63dc0353b61e
+      internalID: 667736847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a2c1e95b64fcaf46b1f84546fc87a71
+      internalID: -799011240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 731e3a8303a57f34888e13048ca4be33
+      internalID: -757296765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e027ad97b6a353b438aa9e2701e3a82e
+      internalID: -709939998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a861bc15e0beed42bd1cbfd852c465d
+      internalID: -941585983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b82764dfc2a408e43bc58c0e851f3bc8
+      internalID: -768733252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd8fc191309e33d40a426a185258928e
+      internalID: -412295687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b62aa359c9987e4798bc53f9838443f
+      internalID: -1129996524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b0a45b2603aaaa4aad4fb4c3bdcbe9d
+      internalID: 2059128333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d367dcaeffc93048b7f1c9b7854a74b
+      internalID: 93555019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 2
+        width: 25
+        height: 32
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ec3a6665f6ad08439417663e05617f2
+      internalID: -770151633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96947e0207fc5d240b88dc60d55f1cee
+      internalID: 1907836352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 73
+        width: 21
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a6d42daaff45bd418a42e2e2e757e3d
+      internalID: 1382964397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 73
+        width: 24
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccdb0ada651dc7b4281cff6d4d881db9
+      internalID: 838963924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ff109fbe5372db4bb4d38f4ee4b945a
+      internalID: -222138858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.28, y: -0.31428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa764dce73a4aa148b7104bfb40a7118
+      internalID: 1397972574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9f2b97a956b1e84584e2f8ff2ba800c
+      internalID: 919182304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 925a204247f377645a1d92c5a25219d9
+      internalID: 1745825922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b86e38dbfc076a5478df2d918d00a5e2
+      internalID: 465127747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6811827078acd9f47b0ccb7462f83609
+      internalID: -96070724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.32, y: -0.34285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed48495c3610cfd488b99a9f57e07b74
+      internalID: 14516256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: feb20bb06b954884d9f062205011cb7b
+      internalID: 1338854553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d03b74fe87dec04ea819859ef5ab255
+      internalID: -449910701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 1
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.64, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35f3f80b01139fd4aba587060a62e84c
+      internalID: 412800109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 1
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.64, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd3a5e4f0872d4d4b9e02554e50700db
+      internalID: 932570917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acfadbe1c51257242a39e289e7fca642
+      internalID: 30487722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.28, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b1ea2432c598aa4d8b2b5404bcb78ab
+      internalID: -2070541201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.28, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27f2191a75d2dfa4bbb83ff2539773b9
+      internalID: -1770426385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 111
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 015bf39add3f6b3479557dac123cf478
+      internalID: -1722147193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 73
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7001b20052266324c969752e46c47a2e
+      internalID: -1083046826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 73
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83b8dc7d83cc5bd478bc4e6ecba4768d
+      internalID: 1061859207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 73
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58ebd05efa1219e44ad8bec8592e2646
+      internalID: 952497567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 455a9dd9bf3f88c41b06a658d8c3cd37
+      internalID: -1267647209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8de626c3ffba93247b4926dcb4dd2a48
+      internalID: -1946570441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 73
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff9341d600a741c408509829865803e5
+      internalID: -1868738813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 73
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a209119f29bcda241a98ad9b3d807730
+      internalID: 1823286350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 73
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a2824ca12fc1de4a99e208243433bd9
+      internalID: 1702307313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 73
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.64, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 722f5f6af80978b40adde5d1bd12b74e
+      internalID: 1264521519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 36
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baff33dbd87224945a83747e4eb86d8e
+      internalID: 1201093495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e4af8e68c7418a546b38cab171ffec35
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hair_tail_bow_attack_1: 1061859207
+      hair_tail_bow_attack_2: 952497567
+      hair_tail_bow_attack_3: -1267647209
+      hair_tail_bow_attack_4: -1946570441
+      hair_tail_bow_power_shot_1: -1868738813
+      hair_tail_bow_power_shot_2: 1823286350
+      hair_tail_bow_power_shot_3: 1702307313
+      hair_tail_bow_power_shot_4: 1264521519
+      hair_tail_bow_power_shot_5: 1201093495
+      hair_tail_dual_attack_0: -141845655
+      hair_tail_dual_attack_2: -1063371719
+      hair_tail_dual_attack_3: -1651378271
+      hair_tail_dual_attack_4: -1836045741
+      hair_tail_dual_attack_5: 1940727892
+      hair_tail_dual_attack_6: 261057580
+      hair_tail_dual_die_0: -1389141771
+      hair_tail_dual_heavy_0: 1362455528
+      hair_tail_dual_heavy_1: 1608046707
+      hair_tail_dual_heavy_2: 322026571
+      hair_tail_dual_heavy_3: -1333342896
+      hair_tail_dual_heavy_4: 380338216
+      hair_tail_dual_heavy_5: 248485319
+      hair_tail_dual_idle_0: 1842292141
+      hair_tail_dual_idle_1: -950049123
+      hair_tail_dual_idle_2: -1939266496
+      hair_tail_dual_ready_1: 317688313
+      hair_tail_dual_ready_2: -2112509710
+      hair_tail_dual_shout_0: 936601231
+      hair_tail_dual_shout_1: -282402960
+      hair_tail_dual_shout_2: -1471238226
+      hair_tail_dual_spin_0: 1694806562
+      hair_tail_dual_spin_1: 1787221804
+      hair_tail_dual_spin_2: 346218433
+      hair_tail_dual_spin_4: 366917049
+      hair_tail_dual_spin_5: 1507540366
+      hair_tail_dual_spin_6: -769353629
+      hair_tail_dual_walk_0: 544128901
+      hair_tail_dual_walk_1: -1565257304
+      hair_tail_one_handed_attack_0: 1033743448
+      hair_tail_one_handed_attack_1: 794100114
+      hair_tail_one_handed_attack_2: 482151170
+      hair_tail_one_handed_attack_3: 636641348
+      hair_tail_one_handed_attack_4: 374875946
+      hair_tail_one_handed_cast_0: -1686062365
+      hair_tail_one_handed_cast_1: -2144713167
+      hair_tail_one_handed_cast_2: -2014745153
+      hair_tail_one_handed_cast_3: 926028773
+      hair_tail_one_handed_cast_4: 87654862
+      hair_tail_one_handed_cast_5: -1371491687
+      hair_tail_one_handed_die_0: 686534314
+      hair_tail_one_handed_die_1: 2103068799
+      hair_tail_one_handed_die_2: -708939527
+      hair_tail_one_handed_die_3: -1737100473
+      hair_tail_one_handed_double_4: -1924947936
+      hair_tail_one_handed_double_6: 1570071925
+      hair_tail_one_handed_heavy_0: 1040059865
+      hair_tail_one_handed_heavy_1: 717827420
+      hair_tail_one_handed_heavy_2: 324805093
+      hair_tail_one_handed_heavy_3: -2055110217
+      hair_tail_one_handed_heavy_4: -719231874
+      hair_tail_one_handed_heavy_5: 45165691
+      hair_tail_one_handed_idle_0: 1952365330
+      hair_tail_one_handed_idle_1: 1411875016
+      hair_tail_one_handed_idle_2: 1347807072
+      hair_tail_one_handed_ready_0: 151533174
+      hair_tail_one_handed_ready_2: 460836952
+      hair_tail_one_handed_shout_0: -1549328879
+      hair_tail_one_handed_shout_1: -1114281324
+      hair_tail_one_handed_shout_2: -97237373
+      hair_tail_one_handed_shout_3: -1270975093
+      hair_tail_one_handed_spin_0: 2131556191
+      hair_tail_one_handed_spin_1: -277394108
+      hair_tail_one_handed_spin_2: -817052938
+      hair_tail_one_handed_spin_3: -878432392
+      hair_tail_one_handed_spin_4: -1207207761
+      hair_tail_one_handed_spin_5: -1948405394
+      hair_tail_one_handed_spin_6: 2022960310
+      hair_tail_one_handed_sweep_0: -802365223
+      hair_tail_one_handed_sweep_1: 742079849
+      hair_tail_one_handed_sweep_2: -202586199
+      hair_tail_one_handed_sweep_3: 1252740893
+      hair_tail_one_handed_sweep_4: 435174938
+      hair_tail_one_handed_walk_0: 2080148515
+      hair_tail_one_handed_walk_1: 1957833294
+      hair_tail_two_handed_attack_0: -1317321058
+      hair_tail_two_handed_attack_1: 128909533
+      hair_tail_two_handed_attack_2: 1262571126
+      hair_tail_two_handed_attack_3: -156473170
+      hair_tail_two_handed_attack_4: -513998809
+      hair_tail_two_handed_cast_0: -1001317572
+      hair_tail_two_handed_cast_1: 667736847
+      hair_tail_two_handed_cast_2: -799011240
+      hair_tail_two_handed_cast_5: -757296765
+      hair_tail_two_handed_double_1: 1745825922
+      hair_tail_two_handed_double_10: -2070541201
+      hair_tail_two_handed_double_11: -1770426385
+      hair_tail_two_handed_double_2: 465127747
+      hair_tail_two_handed_double_3: -96070724
+      hair_tail_two_handed_double_4: 14516256
+      hair_tail_two_handed_double_5: 1338854553
+      hair_tail_two_handed_double_6: -449910701
+      hair_tail_two_handed_double_7: 412800109
+      hair_tail_two_handed_double_8: 932570917
+      hair_tail_two_handed_double_9: 30487722
+      hair_tail_two_handed_heavy_0: 1907836352
+      hair_tail_two_handed_heavy_1: 1382964397
+      hair_tail_two_handed_heavy_2: 838963924
+      hair_tail_two_handed_heavy_3: -222138858
+      hair_tail_two_handed_heavy_4: 1397972574
+      hair_tail_two_handed_heavy_6: 919182304
+      hair_tail_two_handed_idle_0: -1890295409
+      hair_tail_two_handed_idle_1: 502266555
+      hair_tail_two_handed_idle_2: 2020342090
+      hair_tail_two_handed_ready_2: 1432725129
+      hair_tail_two_handed_shout_1: -1722147193
+      hair_tail_two_handed_shout_3: -1083046826
+      hair_tail_two_handed_spin_4: -770151633
+      hair_tail_two_handed_sweep_0: -709939998
+      hair_tail_two_handed_sweep_1: -941585983
+      hair_tail_two_handed_sweep_2: -768733252
+      hair_tail_two_handed_sweep_3: -412295687
+      hair_tail_two_handed_sweep_4: -1129996524
+      hair_tail_two_handed_sweep_5: 2059128333
+      hair_tail_two_handed_sweep_6: 93555019
+      hair_tail_two_handed_walk_1: 750980400
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

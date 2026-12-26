@@ -10,8 +10,8 @@ namespace Pit.Presentation.Units
     /// The look a unit is drawn with: a character's appearance body (its class's look without an appearance) tinted with
     /// its skin tone, or an enemy's look, from the content assets, with
     /// <see cref="PresentationConfig.FallbackLook"/> for content without an asset and in place of each incomplete clip
-    /// (an attack clip whose hit frame is outside it takes the fallback's hit frame too). Each look is checked once and
-    /// remembered; a substitution is logged once per look. Each look's pick bounds are read once too.
+    /// (a strike whose hit frames are wrong is one of them); a broken clip of another motion is left out. Each look is checked once
+    /// and remembered; a substitution is logged once per look. Each look's pick bounds are read once too.
     /// </summary>
     public sealed class UnitLooks
     {
@@ -19,9 +19,8 @@ namespace Pit.Presentation.Units
         private readonly Dictionary<ContentId, BodyLook> _classes = new Dictionary<ContentId, BodyLook>();
         private readonly Dictionary<ContentId, BodyLook> _enemies = new Dictionary<ContentId, BodyLook>();
         private readonly Dictionary<ContentId, Color> _skins = new Dictionary<ContentId, Color>();
-        // The appearance's bodies, checked on first use.
-        private BodyLook? _male;
-        private BodyLook? _female;
+        // The appearance's bodies by the set asked for, checked on first use.
+        private readonly Dictionary<(BodyType Body, WeaponSet Held), DrawnBody> _bodies = new Dictionary<(BodyType, WeaponSet), DrawnBody>();
         // By reference: a look is a content asset's object or the fallback, never rebuilt while the presentation runs.
         private readonly Dictionary<BodyLook, Rect> _pickBounds = new Dictionary<BodyLook, Rect>();
 
@@ -32,7 +31,7 @@ namespace Pit.Presentation.Units
             CheckFallback();
         }
 
-        /// <summary>The look of a unit that is neither a character nor an enemy: the config's, without a broken shooting or casting clip.</summary>
+        /// <summary>The look of a unit that is neither a character nor an enemy: the config's, without a broken motion's clip.</summary>
         public BodyLook Fallback { get; private set; }
 
         public BodyLook ForClass(ContentId id)
@@ -48,22 +47,47 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A character's look: its appearance's body (<see cref="AppearanceAsset.MaleBody"/> or
-        /// <see cref="AppearanceAsset.FemaleBody"/>, completed from the fallback as a class look is), or its class look
-        /// when it has none. <see cref="UnitStyler"/> passes none for content without an appearance asset.
+        /// <see cref="AppearanceAsset.FemaleBody"/>) with the clips of the set it holds, completed from the fallback as a class
+        /// look is, or its class look, which has no sets, when it has no appearance. A body without the held set stands in
+        /// <see cref="WeaponSet.OneHanded"/>, logged once. <see cref="UnitStyler"/> passes no appearance for content without an
+        /// appearance asset.
         /// </summary>
-        public BodyLook ForCharacter(ContentId classId, Appearance? appearance)
+        public DrawnBody ForCharacter(ContentId classId, Appearance? appearance, WeaponSet held)
         {
             if (appearance == null)
             {
-                return ForClass(classId);
+                return new DrawnBody(ForClass(classId), WeaponSet.OneHanded);
             }
 
-            var asset = _assets.Appearance!;
-
             // Only a known body (AppearanceOptions.IsKnownBody) reaches here; anything but female draws the default, male.
-            return appearance.Value.Body == BodyType.Female
-                ? _female ??= Complete(asset.FemaleBody, $"Appearance '{asset.name}' {nameof(AppearanceAsset.FemaleBody)}")
-                : _male ??= Complete(asset.MaleBody, $"Appearance '{asset.name}' {nameof(AppearanceAsset.MaleBody)}");
+            return ForBody(appearance.Value.Body == BodyType.Female ? BodyType.Female : BodyType.Male, held);
+        }
+
+        private DrawnBody ForBody(BodyType type, WeaponSet held)
+        {
+            var key = (type, held);
+            if (!_bodies.TryGetValue(key, out var body))
+            {
+                body = CheckBody(type, held);
+                _bodies.Add(key, body);
+            }
+
+            return body;
+        }
+
+        private DrawnBody CheckBody(BodyType type, WeaponSet held)
+        {
+            var asset = _assets.Appearance!;
+            bool isFemale = type == BodyType.Female;
+            var look = (isFemale ? asset.FemaleBody : asset.MaleBody).Of(held);
+            string owner = $"Appearance '{asset.name}' {(isFemale ? nameof(AppearanceAsset.FemaleBody) : nameof(AppearanceAsset.MaleBody))} {held}";
+            if (look == null && held != WeaponSet.OneHanded)
+            {
+                Debug.LogWarning($"{owner} has no look; it stands as {WeaponSet.OneHanded}.");
+                return ForBody(type, WeaponSet.OneHanded);
+            }
+
+            return new DrawnBody(Complete(look, owner), held);
         }
 
         /// <summary>
@@ -92,16 +116,14 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Where a click hits a body drawn with the look, relative to its feet and unscaled: the bounds of the look's first
-        /// idle frame, the whole art frame with its empty margins. One area for every frame and facing, so a click never
-        /// misses on a frame change; read once per look. Its top is the body's height for the hit effects too (<see cref="PresentationConfig.HitHeightShare"/>).
+        /// Where a click hits a body drawn with the look, relative to its feet and unscaled: <see cref="BodyLook.MeasuredFrame"/>,
+        /// with its empty margins. One area for every frame and facing, so a click never misses on a frame change; read once per look. Its top is the body's height for the hit effects too (<see cref="PresentationConfig.HitHeightShare"/>).
         /// </summary>
         public Rect PickBoundsOf(in BodyLook look)
         {
             if (!_pickBounds.TryGetValue(look, out var bounds))
             {
-                var sprite = look.Idle.Frames[0].bounds;
-                bounds = new Rect(sprite.min.x, sprite.min.y, sprite.size.x, sprite.size.y);
+                bounds = look.MeasuredFrame;
                 _pickBounds.Add(look, bounds);
             }
 
@@ -121,18 +143,18 @@ namespace Pit.Presentation.Units
 
             AddIfIncomplete(incomplete, "Idle", fallback.Idle);
             AddIfIncomplete(incomplete, "Walk", fallback.Walk);
-            if (fallback.Attack == null || !fallback.IsAttackComplete)
+            AddIfIncomplete(incomplete, "Die", fallback.Die);
+            if (fallback.SwingOf(SwingMotion.Strike) is not { IsComplete: true })
             {
-                incomplete.Add("Attack");
+                incomplete.Add(nameof(SwingMotion.Strike));
             }
 
-            AddIfIncomplete(incomplete, "Die", fallback.Die);
             if (incomplete.Count > 0)
             {
-                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, a missing frame, or the hit frame outside the attack clip. Units drawn with them will fail.");
+                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, a missing frame, or hit frames that don't rise inside the strike. Units drawn with them will fail.");
             }
 
-            // Its own stand-in, so nothing is replaced: this only leaves out a broken shooting or casting clip.
+            // Its own stand-in, so nothing is replaced: this only leaves out broken motions.
             Fallback = Complete(fallback, "PresentationConfig.FallbackLook");
         }
 
@@ -171,8 +193,9 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The look itself when it is complete, else a copy with the fallback's clips in place of the incomplete ones and without a
-        /// broken shooting or casting clip, in whose place it strikes; an empty one of those two is no mistake.
+        /// The look itself when it is complete, else a copy with the fallback's clips in place of the incomplete ones and without
+        /// the broken clips it can do without: another motion's, in whose place it strikes, and the fight stance's. One of those that
+        /// is missing is no mistake.
         /// </summary>
         private BodyLook Complete(BodyLook? look, string owner)
         {
@@ -183,33 +206,59 @@ namespace Pit.Presentation.Units
                 return fallback;
             }
 
-            var attack = look.Attack != null && look.IsAttackComplete ? look.Attack : null;
             var complete = new BodyLook
             {
                 Idle = Pick(look.Idle, fallback.Idle),
+                Ready = look.Ready.IsComplete ? look.Ready : new SpriteClip(),
                 Walk = Pick(look.Walk, fallback.Walk),
-                Attack = attack ?? fallback.Attack,
-                AttackHitFrame = attack != null ? look.AttackHitFrame : fallback.AttackHitFrame,
                 Die = Pick(look.Die, fallback.Die),
-                Shoot = look.IsShootComplete ? look.Shoot : new SpriteClip(),
-                ShootHitFrame = look.ShootHitFrame,
-                Cast = look.IsCastComplete ? look.Cast : new SpriteClip(),
-                CastHitFrame = look.CastHitFrame,
+                Frame = look.Frame,
                 Tint = look.Tint,
                 ShadowWidth = look.ShadowWidth,
                 Trail = look.Trail,
             };
             var replaced = new List<string>();
-            AddIfReplaced(replaced, "Idle", look.Idle, complete.Idle);
-            AddIfReplaced(replaced, "Walk", look.Walk, complete.Walk);
-            AddIfReplaced(replaced, "Attack", look.Attack, complete.Attack);
-            AddIfReplaced(replaced, "Die", look.Die, complete.Die);
+            AddIfReplaced(replaced, nameof(BodyLook.Idle), look.Idle, complete.Idle);
+            AddIfReplaced(replaced, nameof(BodyLook.Walk), look.Walk, complete.Walk);
+            AddIfReplaced(replaced, nameof(BodyLook.Die), look.Die, complete.Die);
+            var strike = look.SwingOf(SwingMotion.Strike);
+            if (strike is not { IsComplete: true } && fallback.SwingOf(SwingMotion.Strike) != strike)
+            {
+                strike = fallback.SwingOf(SwingMotion.Strike);
+                replaced.Add(nameof(SwingMotion.Strike));
+            }
+
+            if (strike != null)
+            {
+                complete.Swings.Add(strike);
+            }
+
             var leftOut = new List<string>();
-            AddIfLeftOut(leftOut, "Shoot", look.Shoot, look.IsShootComplete);
-            AddIfLeftOut(leftOut, "Cast", look.Cast, look.IsCastComplete);
+            if (!look.Ready.IsComplete && look.Ready.Frames.Length > 0)
+            {
+                leftOut.Add(nameof(BodyLook.Ready));
+            }
+
+            foreach (var swing in look.Swings)
+            {
+                if (swing.Motion == SwingMotion.Strike && swing == look.SwingOf(SwingMotion.Strike))
+                {
+                    continue;
+                }
+
+                if (swing.IsComplete && complete.SwingOf(swing.Motion) == null)
+                {
+                    complete.Swings.Add(swing);
+                }
+                else
+                {
+                    leftOut.Add(swing.Motion.ToString());
+                }
+            }
+
             if (leftOut.Count > 0)
             {
-                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, or the hit frame outside the clip; left out, it strikes instead.");
+                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, hit frames that don't rise inside the clip, or a motion that is there twice; left out, it strikes instead.");
             }
 
             if (replaced.Count == 0)
@@ -217,22 +266,13 @@ namespace Pit.Presentation.Units
                 return leftOut.Count == 0 ? look : complete;
             }
 
-            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, a missing frame, or the hit frame outside the attack clip; drawn with the fallback look's.");
+            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, a missing frame, or hit frames that don't rise inside the strike; drawn with the fallback look's.");
             return complete;
         }
 
         private SpriteClip Pick(SpriteClip? clip, SpriteClip fallback)
         {
             return clip != null && clip.IsComplete ? clip : fallback;
-        }
-
-        /// <summary>Names a shooting or casting clip that is broken, not one that is empty.</summary>
-        private void AddIfLeftOut(List<string> leftOut, string name, SpriteClip? clip, bool isComplete)
-        {
-            if (!isComplete && (clip == null || clip.Frames.Length > 0))
-            {
-                leftOut.Add(name);
-            }
         }
 
         private void AddIfReplaced(List<string> replaced, string name, SpriteClip? own, SpriteClip used)

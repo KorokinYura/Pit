@@ -10,7 +10,8 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// Styles a unit view for what it draws, the one place living units' views (<see cref="UnitViews"/>) and fallen
     /// characters' bodies (<see cref="Bodies"/>) are styled, and the hub's walkers: a character's body (its appearance's, or
-    /// its class look without an appearance) tinted with its skin tone, its gear, hair and beard; a villager's put together
+    /// its class look without an appearance) with the clips of what it holds (<see cref="HeldSet"/>), tinted with its skin tone, its
+    /// gear, hair and beard; a villager's put together
     /// the same way from its own keys and outfit; an enemy's look with no layers. With them comes the trail the unit's swing
     /// leaves (<see cref="UnitView.Trail"/>). Writes
     /// only what changed (<see cref="UnitViewFactory.Apply"/>, <see cref="UnitLayers.Apply"/>), so it is called again
@@ -22,13 +23,15 @@ namespace Pit.Presentation.Units
         private readonly UnitViewFactory _factory;
         private readonly UnitLooks _looks;
         private readonly UnitLayers _layers;
+        private readonly HeldSet _held;
 
-        public UnitStyler(ContentAssetIndex assets, UnitViewFactory factory, UnitLooks looks, UnitLayers layers)
+        public UnitStyler(ContentAssetIndex assets, UnitViewFactory factory, UnitLooks looks, UnitLayers layers, HeldSet held)
         {
             _assets = assets;
             _factory = factory;
             _looks = looks;
             _layers = layers;
+            _held = held;
         }
 
         /// <summary>
@@ -67,8 +70,8 @@ namespace Pit.Presentation.Units
         public CharacterLook ChooseCharacter(ContentId classId, Appearance? appearance, ReadOnlySpan<EquipmentSlot> equipment)
         {
             var drawn = _assets.Appearance != null ? appearance : null;
-            var body = _looks.ForCharacter(classId, drawn);
-            return new CharacterLook(body, _looks.TintOf(body, drawn), _layers.Choose(body, equipment, drawn));
+            var body = _looks.ForCharacter(classId, drawn, _held.Of(equipment));
+            return new CharacterLook(body.Look, _looks.TintOf(body.Look, drawn), _layers.Choose(body, equipment, drawn));
         }
 
         /// <summary>
@@ -92,9 +95,9 @@ namespace Pit.Presentation.Units
                 Skin = IdOf(villager.Skin),
             };
             view.Appearance = appearance;
-            var body = _looks.ForCharacter(default, appearance);
-            _factory.Apply(view, body, _looks.TintOf(body, appearance));
-            _layers.Apply(view, _layers.Choose(body, villager, appearance));
+            var body = _looks.ForCharacter(default, appearance, WeaponSet.OneHanded);
+            _factory.Apply(view, body.Look, _looks.TintOf(body.Look, appearance));
+            _layers.Apply(view, _layers.Choose(body.Look, villager, appearance));
             view.Trail = SwingTrail.None;
         }
 
