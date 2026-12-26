@@ -26,7 +26,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## How a stat is counted
 
-- **One formula for all:** (base + all flat) × the level's bonus × the base stat's bonus × what the hands make of it × (100 + all percent) / 100, rounded down once at the end. A factor that doesn't concern the stat is 1; the hands' is the weapon's speed and what a pair does (below).
+- **One formula for all:** (base + all flat) × the level's bonus × the base stat's bonus × what the hands make of it × (100 + all percent) / 100, rounded down once at the end. A factor that doesn't concern the stat is 1; the hands' is the weapon's speed and a pair's attack percent.
 - **The level's bonus** is `LevelBonusPercent` for each level above 1, on both attacks and both defenses. Health and mana grow by the class's growth per level instead. So the level gives little damage and the weapon most of it.
 - Flat and percent modifiers come from the same places as before: gear with its enhancement, armor sets, passives, effects.
 - **Fractions count.** Health, both attacks, both defenses, damage and heals are kept to a hundredth of a point, so that a bonus of 1% isn't lost. **[Yura]** for health. The assets hold whole points. The screen shows whole numbers: a hit and a stat rounded to the nearest, health rounded up, so nothing alive shows 0.

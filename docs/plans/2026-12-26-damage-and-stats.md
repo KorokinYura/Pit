@@ -22,7 +22,7 @@
 - **The chunk budget:** an enemy's chunk still holds sixteen (`TauntTests.Enemy_ChunkHoldsSixteen`): the new components are only on characters, and `StatBlock` gets no new field.
 - **Old saves load as they are:** a save holds the level and the items, not the stats. No key changes.
 - **Each task moves the numbers its own rule needs**, by a throwaway batchmode script, so its tests with the shipped content are green; Task 3 sets the rest and looks at the whole.
-- **Hundredths:** health, both attacks, both defenses, damage and heals are `int` hundredths of a point in the simulation, as the regeneration is today; assets and modifiers stay whole points, and only `StatRules` and the content builders multiply.
+- **Hundredths:** health, both attacks, both defenses, damage and heals are `int` hundredths of a point in the simulation, as the regeneration is today; assets and modifiers stay whole points, and only `StatRules`, the content builders and `SimConfigAuthoring` (`MinDamage`) multiply. What is at least 1 today, a hit, a heal, a hit of damage over time, stays at least a whole point.
 - The speed ceilings stay (`docs/process.md`, "Test runs").
 
 ## Review Focus
@@ -39,7 +39,7 @@
 
 **Reviewers:** architecture, design, performance. **Read:** design stats-and-damage.md, combat.md; guidelines content, testing.
 
-**Produces:** `CombatRules.DefenseUnit` (100), set on `SimConfigAuthoring`; `CalculateDamage` with attack × percent × `DefenseUnit` / (100 × defense) for each part, computed in `long`; a floor of 1 point for both defenses in `StatRules`; the bake refuses a class or an enemy without defense or magic defense. `Health`, `DamageRequest`, `HealRequest`, `HitEvent`, `HealEvent`, a hit of damage over time and the final `MaxHp`, attacks and defenses in hundredths; `RegenerationSystem` gives health its hundredths instead of whole points. The shown numbers go through one place in the UI and presentation (whole points; health rounded up).
+**Produces:** `CombatRules.DefenseUnit` (100), set on `SimConfigAuthoring`; `CalculateDamage` with attack × percent × `DefenseUnit` / defense for each part, computed in `long` (attack and defense in hundredths, `DefenseUnit` in points: the result is in hundredths); a floor of 1 point for both defenses in `StatRules`; the bake refuses a class or an enemy without defense or magic defense. `Health`, `DamageRequest`, `HealRequest`, `HitEvent`, `HealEvent`, a hit of damage over time and the final `MaxHp`, attacks and defenses in hundredths; Regeneration adds its hundredths straight to health, so `HealthRegen.Fraction` goes, and `StatRules.ApplyRegen` takes its share of a maximum that is in hundredths already; mana keeps its whole points and fraction. A `HealEvent` of regeneration is raised for the whole points gained. The shown numbers go through one place in the UI, presentation and the debug panel (whole points; health rounded up).
 
 The numbers of this task: the defense of classes, armor, jewelry, sets and enemies. A new character without armor about 60, in full gear of rank 0 about 130, of rank 1 about 200; magic defense about the same; enemies from 60 for a rat to 150 for a bandit. Flat defense in effects becomes a percent.
 
@@ -82,7 +82,7 @@ The numbers of this task: every weapon's attacks and speed, the classes' bare ha
 
 **Reviewers:** architecture, design, performance. **Read:** design stats-and-damage.md (Dual wield), combat.md (Several hits in one use), weapon-motions.md; guidelines systems, items, requests, testing.
 
-**Produces:** `DualWieldWeakerPercent` (20), `DualWieldAttackPercent` (125) and `DualWieldSpeedPercent` (80) on `StatRules`, `DualWieldHitIntervalTicks` (3) on `CombatRules`, all from `SimConfigAuthoring`, which refuses an attack and a speed percent whose product is below 1; the pair's attack, its speed and the main hand's share, counted from `HeldWeapons`; the pair's cooldown from the stronger weapon's in whole ticks (`CalculateCooldownTicks`); `Swing.IsDual`, fixed at the start; a share on `HitOrigin` that only the damage formula reads. `SimStateHasher` hashes what `Swing` gains.
+**Produces:** `DualWieldWeakerPercent` (20), `DualWieldAttackPercent` (125) and `DualWieldSpeedPercent` (80) on `StatRules`, `DualWieldHitIntervalTicks` (3) on `CombatRules`, all from `SimConfigAuthoring`, which refuses an attack and a speed percent whose product is below 1; the pair's attack, its speed and the main hand's share, counted from `HeldWeapons`; the pair's cooldown from the stronger weapon's in whole ticks (`CalculateCooldownTicks`), so `FinalStats.AttackSpeed` leaves the pair's percent out and it is applied once, there and in the swing's time; `Swing.IsDual`, fixed at the start; a share on `HitOrigin` that only the damage formula reads. `SimStateHasher` hashes what `Swing` gains.
 
 - [ ] Tests, the numbers: attacks 20 and 20 give 30 and two blows of 15; 20 and 5 give 26.25 and blows of 21 and 5.25; the stronger one in the off hand gives the same sum; the magic attack takes its own stronger weapon; one weapon in either hand, or one with a shield, counts in full.
 - [ ] Test, the promise: attack ÷ cooldown ticks of the pair is never below the stronger weapon's alone, for second weapons from very weak to equal, every attack speed from `MinSpeedPercent` to 250, weapons of different speeds, with flat and percent modifiers.
@@ -97,5 +97,6 @@ The numbers of this task: every weapon's attacks and speed, the classes' bare ha
 **Produces:** the six base stats in the stats window above the others, each with a tooltip that says what it gives; the attack speed on a weapon's card and in its tooltip; the tavern's class card with the six; a stat line for each, so that an item that gives one names it.
 
 - [ ] Tests: the lines and their order; the shown value counts gear and effects; the window's height with every line; a weapon's card shows both attacks and the speed, a shield's none.
+- [ ] The stats window shows a pair's attack speed with its percent in.
 - [ ] Pictures of the stats window, a weapon's card and the tavern for Yura before the milestone's test runs.
 - [ ] `stats-and-damage.md` loses its "Planned", characters-and-progression.md its "Built today"; combat.md, items-and-enhancement.md and skills.md name what changed.
