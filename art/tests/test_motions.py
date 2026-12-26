@@ -1,4 +1,5 @@
 """The motions' tables: python3 -m unittest discover art/tests"""
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -20,6 +21,13 @@ class MotionsTests(unittest.TestCase):
             self.assertEqual([clips[clip] for clip in ("idle", "ready", "walk", "die")], [4, 4, 6, 4], name)
             self.assertIn("attack", clips)
             self.assertIn("power_shot" if name == "bow" else "cast", clips)
+
+    def test_the_fight_stance_is_told_from_idle(self):
+        for name in (*BLADES, "bow"):  # the sets drawn so far
+            rest, ready = motions.pose(name, "idle", 0), motions.pose(name, "ready", 0)
+            moved = max(math.dist(rest.main_hand, ready.main_hand), math.dist(rest.off_hand, ready.off_hand))
+            turned = abs(rest.main_way[0] - ready.main_way[0])
+            self.assertTrue(moved > 4 or turned > 20, name)
 
     def test_skills_with_motions_of_their_own(self):
         for name in motions.SETS:

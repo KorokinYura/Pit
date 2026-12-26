@@ -62,10 +62,11 @@ READY = {
     "two_handed": Pose(main_hand=(7.4, 17, 11), main_way=(52, 4), grip=6.6),
     "spear": Pose(main_hand=(10.6, 17.6, 9), main_way=(66, 2), grip=15),
     "spear_shield": Pose(main_hand=(15, 21, 0), main_way=(12, 2)),
-    "bow": Pose(),
+    "bow": Pose(main_hand=(19, 20.4, 2), off_hand=(5.6, 20, 10.4), draw=.2, yaw=26),
     "staff": Pose(main_hand=(12.6, 20.6, 8), main_way=(8, 2), grip=7.6),
 }
 CARRY = {**READY,
+         "bow": Pose(),
          "two_handed": Pose(main_hand=(10.5, 15, 10), main_way=(30, 4), grip=6.6),
          "spear": Pose(main_hand=(11, 17.4, 8), main_way=(38, 2), grip=13),
          "staff": Pose(main_hand=(11.4, 18.6, 8), main_way=(24, 2), grip=7.6)}
@@ -235,7 +236,7 @@ def _spin(strike):
 
 def _shout(name):
     """The weapon thrown up, a call to the group or to the enemies."""
-    ready = READY[name]
+    ready = CARRY[name] if name == "bow" else READY[name]  # a bow without the arrow on its string
     if ready.grip is not None:
         up = [replace(ready, main_hand=(13, 27, 8), main_way=(10, 0)), replace(ready, main_hand=(13.4, 33, 6), main_way=(2, -4))]
     else:
