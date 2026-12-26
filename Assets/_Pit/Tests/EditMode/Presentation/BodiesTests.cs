@@ -4,6 +4,7 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -445,6 +446,29 @@ namespace Pit.Tests.Presentation
             Assert.That(unit.Shadow.enabled, Is.True);
             Assert.That((_frame.Bodies.Count, _frame.Bodies.RisingCount), Is.EqualTo((0, 0)));
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count), "drawn once");
+        }
+
+        /// <summary>It got up from the fight it fell in, within the seconds its last blow kept it ready: it stands idle.</summary>
+        [Test]
+        public void RiseEndsSoonAfterABlow_StandsIdle()
+        {
+            _sim.Tick();
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = new ContentId("slash"), Target = _other, StartTick = tick, ImpactTick = tick + 1 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            float struckAt = _now + 1f;
+            DrawAt(struckAt);
+            Assert.That(UnitView(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition");
+
+            Kill(_hero);
+            _sim.Queue(new ReviveRequest { Character = _hero, Percent = 30 });
+            _sim.Tick();
+            float start = _now + TickSeconds;
+            DrawAt(start);
+            StandUp(start);
+
+            Assert.That(_now, Is.LessThan(struckAt + _rig.Config.ReadySeconds), "precondition: soon");
+            Assert.That(UnitView(_hero).Clip, Is.EqualTo(UnitClip.Idle));
         }
 
         /// <summary>Its unit comes in at the entry, as any that rejoins.</summary>

@@ -255,6 +255,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.MarkOrder, Is.GreaterThan(0), "and over the bars, in an order of its own");
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a blow with another to come shows its hit frame");
+            Assert.That(config.ReadySeconds, Is.GreaterThan(3f), "an archer stands ready between its shots, three seconds apart");
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
             Assert.That(config.ProjectileHeight, Is.GreaterThan(0f), "an arrow flies above the ground");

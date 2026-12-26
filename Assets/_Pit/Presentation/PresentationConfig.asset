@@ -60,6 +60,7 @@ MonoBehaviour:
   FacingDeadZone: 0.1
   SnapDistance: 2
   HitHoldSeconds: 0.1
+  ReadySeconds: 4
   ChargeClipSpeed: 2
   CorpseSeconds: 3
   CorpseFadeSeconds: 1

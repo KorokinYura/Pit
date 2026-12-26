@@ -1215,6 +1215,7 @@ namespace Pit.Tests.Presentation
         {
             var clip = ViewFor(unit).Clip switch
             {
+                UnitClip.Ready => clips.Ready,
                 UnitClip.Walk => clips.Walk,
                 UnitClip.Swing => clips.SwingOf(ViewFor(unit).Motion)!,
                 UnitClip.Die => clips.Die,

@@ -152,6 +152,12 @@ namespace Pit.Presentation.Units
         /// <summary>Seconds from that swing's start to its impact, when the clip shows its hit frame.</summary>
         public float SecondsToImpact { get; set; }
 
+        /// <summary>
+        /// Until when it stands ready, in the presentation's (scaled) seconds: <see cref="PresentationConfig.ReadySeconds"/> after the
+        /// impact of that swing, or after its cancel; 0 when it played none since it was taken.
+        /// </summary>
+        public float ReadyUntil { get; set; }
+
         /// <summary>That swing goes on from a landed hit of the same use, whose hit frame it shows first.</summary>
         public bool IsNextHit { get; set; }
 

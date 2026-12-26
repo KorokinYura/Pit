@@ -671,6 +671,275 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The seconds count from the impact, whenever the swing was first seen; then it stands idle.</summary>
+        [Test]
+        public void AfterASwing_StandsReady_ThenIdle([Values(0f, 0.3f)] float elapsed)
+        {
+            var look = CreateReadyLook();
+            var view = CreateView(look);
+            var armor = _rig.CreateGearFor(look);
+            Wear(view, (UnitLayer.Armor, armor));
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed, _now, SwingMotion.Strike);
+            float idleAt = 0.4f - elapsed + _rig.Config.ReadySeconds;
+
+            AssertShows(view, 1f, UnitClip.Ready, look.Ready, armor.Ready);
+            AssertShows(view, idleAt - 0.01f, UnitClip.Ready, look.Ready, armor.Ready);
+            AssertShows(view, idleAt + 0.01f, UnitClip.Idle, look.Idle, armor.Idle);
+
+            _now += idleAt;
+            Move(view, Vector2.zero);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle), "a new tick doesn't bring it back");
+        }
+
+        [Test]
+        public void Stance_Loops()
+        {
+            var look = CreateReadyLook();
+            var view = CreateView(look);
+            Swing(view, "slash", 0.1f);
+
+            var seen = new HashSet<int>();
+            for (float seconds = 1f; seconds < 1f + look.Ready.Frames.Length / look.Ready.FramesPerSecond; seconds += 0.02f)
+            {
+                seen.Add(FrameAt(view, seconds));
+                Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), $"{seconds} s");
+            }
+
+            Assert.That(seen, Is.EquivalentTo(new[] { 0, 1, 2 }));
+        }
+
+        /// <summary>A walk interrupts the stance and doesn't start its seconds anew.</summary>
+        [Test]
+        public void WalkInTheStance_ComesBackToIt_UntilTheSameMoment()
+        {
+            var view = CreateView(CreateReadyLook());
+            float start = _now;
+            Swing(view, "slash", 0.4f);
+            FrameAt(view, 1f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+
+            _now = start + 2f;
+            Move(view, new Vector2(0.4f, -0.2f));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk));
+
+            _now = start + 3f;
+            Move(view, Vector2.zero);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "back to the stance");
+
+            _now = start;
+            FrameAt(view, 0.4f + _rig.Config.ReadySeconds - 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready));
+            FrameAt(view, 0.4f + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        [Test]
+        public void WalkPastTheStance_StandsIdle()
+        {
+            var view = CreateView(CreateReadyLook());
+            Swing(view, "slash", 0.4f);
+            _now += 0.5f;
+            Move(view, new Vector2(0.4f, -0.2f));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition");
+
+            _now += _rig.Config.ReadySeconds;
+            Move(view, Vector2.zero);
+
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        [Test]
+        public void SecondSwing_CountsFromItsOwnImpact()
+        {
+            var view = CreateView(CreateReadyLook());
+            Swing(view, "slash", 0.4f);
+            FrameAt(view, 3f);
+            _now += 3f;
+
+            _animator.Swing(view, startTick: 31, impactTick: 35, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, _now, SwingMotion.Strike);
+
+            FrameAt(view, 0.4f + _rig.Config.ReadySeconds - 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready));
+            FrameAt(view, 0.4f + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>Far from its impact, so that the two moments can't be taken for each other.</summary>
+        [Test]
+        public void CancelledSwing_StandsReady_FromItsCancel()
+        {
+            var look = CreateReadyLook();
+            var view = CreateView(look);
+            Swing(view, "fireball", 2f);
+            FrameAt(view, 0.5f);
+
+            _animator.Cancel(view, _now + 0.5f);
+
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready));
+            FrameAt(view, 0.5f + _rig.Config.ReadySeconds - 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready));
+            FrameAt(view, 0.5f + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>The stance's first frame is held whatever the view's phase; free again, it breathes on in it until its seconds are over.</summary>
+        [Test]
+        public void BrokenSwing_FreezesTheStancesFirstFrame()
+        {
+            var look = CreateReadyLook();
+            // The golden ratio's step past one half: not the first frame.
+            var view = CreateView(look, 1);
+            int phased = (int)(view.Phase * look.Ready.Frames.Length);
+            Assert.That(phased, Is.GreaterThan(0), "precondition");
+            float round = look.Ready.Frames.Length / look.Ready.FramesPerSecond;
+            Assert.That(round, Is.LessThan(_rig.Config.ReadySeconds), "precondition: free within the stance");
+            Swing(view, "slash", 0.4f);
+            FrameAt(view, 0.2f);
+            _now += 0.2f;
+
+            _animator.Break(view, _now);
+            _animator.Freeze(view, true, _now);
+
+            Assert.That((FrameAt(view, 0f), view.Clip), Is.EqualTo((0, UnitClip.Ready)));
+            Assert.That(view.Body.sprite, Is.SameAs(look.Ready.Frames[0]));
+            Assert.That((FrameAt(view, 0.4f * round), view.Clip), Is.EqualTo((0, UnitClip.Ready)), "still");
+
+            _now += round;
+            _animator.Freeze(view, false, _now);
+            Assert.That((FrameAt(view, 0.01f), view.Clip), Is.EqualTo((phased, UnitClip.Ready)), "free");
+            FrameAt(view, _rig.Config.ReadySeconds - round + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle), "from the moment it was broken off");
+        }
+
+        /// <summary>Stunned while it stands ready: the frame stays for the whole stun, past the stance's end too.</summary>
+        [Test]
+        public void FrozenInTheStance_HoldsItsFrame_ThenIdle()
+        {
+            var view = CreateView(CreateReadyLook());
+            Swing(view, "slash", 0.1f);
+            _now += 3f;
+            int held = FrameAt(view, 0f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+
+            _animator.Freeze(view, true, _now);
+            Assert.That((FrameAt(view, 5f), view.Clip), Is.EqualTo((held, UnitClip.Ready)));
+
+            _now += 5f;
+            _animator.Freeze(view, false, _now);
+            FrameAt(view, 0f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>Never a mix: the body or one worn piece without the stance, and the whole figure stands idle.</summary>
+        [Test]
+        public void StanceMissing_WholeFigureStandsIdle([Values] bool isBodysMissing)
+        {
+            var look = CreateReadyLook();
+            var armor = _rig.CreateGearFor(look);
+            var helmet = _rig.CreateGearFor(look);
+            if (isBodysMissing)
+            {
+                look.Ready = new SpriteClip();
+            }
+            else
+            {
+                helmet.Ready = new SpriteClip();
+            }
+
+            var view = CreateView(look);
+            Wear(view, (UnitLayer.Armor, armor), (UnitLayer.Helmet, helmet));
+            Swing(view, "slash", 0.4f);
+
+            AssertShows(view, 1f, UnitClip.Idle, look.Idle, armor.Idle);
+            _now += 1f;
+            Move(view, Vector2.zero);
+            AssertShows(view, 0f, UnitClip.Idle, look.Idle, armor.Idle);
+            Assert.That(helmet.Idle.Frames, Has.Member(view.Renderers[(int)UnitLayer.Helmet].sprite));
+        }
+
+        /// <summary>Another weapon taken while it stands ready: the new set's stance from the same moment, up to the same end.</summary>
+        [Test]
+        public void SetChangedInTheStance_NewSetsStance()
+        {
+            var before = CreateReadyLook();
+            var view = CreateView(before);
+            Wear(view, (UnitLayer.MainHand, _rig.CreateGearFor(before)));
+            Swing(view, "slash", 0.4f);
+            FrameAt(view, 1f);
+            float start = view.ClipStart;
+
+            var after = CreateDualLook();
+            after.Ready = _rig.CreateClip(5);
+            var weapon = _rig.CreateGearFor(after);
+            _factory.Apply(view, after, after.Tint);
+            Wear(view, (UnitLayer.MainHand, weapon));
+
+            AssertShows(view, 1f, UnitClip.Ready, after.Ready, weapon.Ready, UnitLayer.MainHand);
+            Assert.That(view.ClipStart, Is.EqualTo(start), "the same moment");
+            FrameAt(view, 0.4f + _rig.Config.ReadySeconds - 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready));
+            FrameAt(view, 0.4f + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>A piece without the stance put on in it, by a stunned one too: the whole figure stands idle at once.</summary>
+        [Test]
+        public void GearWithoutStancePutOnInIt_WholeFigureStandsIdle([Values] bool isStunned)
+        {
+            var look = CreateReadyLook();
+            var view = CreateView(look);
+            Swing(view, "slash", 0.4f);
+            if (isStunned)
+            {
+                _animator.Break(view, _now);
+            }
+
+            FrameAt(view, 1f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+
+            var armor = _rig.CreateGearFor(look);
+            armor.Ready = new SpriteClip();
+            Wear(view, (UnitLayer.Armor, armor));
+
+            AssertShows(view, 1f, UnitClip.Idle, look.Idle, armor.Idle);
+            if (isStunned)
+            {
+                Assert.That((FrameAt(view, 1f), FrameAt(view, 3f)), Is.EqualTo((0, 0)), "held");
+            }
+        }
+
+        /// <summary>A view released in the stance and taken again, as for a character that got up, doesn't go on with it.</summary>
+        [Test]
+        public void ViewTakenAgain_StandsIdle()
+        {
+            var view = CreateView(CreateReadyLook());
+            Swing(view, "slash", 0.4f);
+            _now += 1f;
+            FrameAt(view, 0f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+
+            _animator.Begin(view, 0, Facing.Right, _now);
+
+            FrameAt(view, 0f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+            Move(view, Vector2.zero);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        [Test]
+        public void Stance_AllocatesNothing()
+        {
+            var look = CreateReadyLook();
+            var view = CreateView(look);
+            Wear(view, (UnitLayer.Armor, _rig.CreateGearFor(look)));
+            Swing(view, "slash", 0.4f);
+
+            Assert.That(() => { _animator.Animate(view, _now + 1f); }, Is.Not.AllocatingGCMemory());
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+            Assert.That(() => { _animator.Move(view, Vector2.zero, ScreenTile, _now + 1.1f); }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { _animator.Animate(view, _now + 5f); }, Is.Not.AllocatingGCMemory());
+        }
+
         /// <summary>A view styled for the fallback look and begun for an entity index at the current time.</summary>
         private UnitView CreateView(int index)
         {
@@ -680,12 +949,20 @@ namespace Pit.Tests.Presentation
             return view;
         }
 
-        private UnitView CreateView(BodyLook look)
+        private UnitView CreateView(BodyLook look, int index = 0)
         {
             var view = _factory.Create();
             _factory.Apply(view, look, look.Tint);
-            _animator.Begin(view, 0, Facing.Right, _now);
+            _animator.Begin(view, index, Facing.Right, _now);
             return view;
+        }
+
+        /// <summary>A body with a fight stance of its own.</summary>
+        private BodyLook CreateReadyLook()
+        {
+            var look = _rig.CreateCastingLook();
+            look.Ready = _rig.CreateClip(3);
+            return look;
         }
 
         /// <summary>A body whose strike is two blows, one with each hand.</summary>
@@ -726,6 +1003,15 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Body.sprite, Is.SameAs(Strike(look).Clip.Frames[view.Frame]), "the body");
             Assert.That(view.Renderers[(int)UnitLayer.Armor].sprite, Is.SameAs(armor.SwingOf(SwingMotion.Strike)!.Frames[view.Frame]), "the armor");
             Assert.That(view.Renderers[(int)UnitLayer.Helmet].sprite, Is.SameAs(helmet.SwingOf(SwingMotion.Strike)!.Frames[view.Frame]), "the helmet");
+        }
+
+        /// <summary>So many seconds from now the view plays the clip, the body and a layer the same frame of theirs.</summary>
+        private void AssertShows(UnitView view, float seconds, UnitClip clip, SpriteClip body, SpriteClip gear, UnitLayer layer = UnitLayer.Armor)
+        {
+            int frame = FrameAt(view, seconds);
+            Assert.That(view.Clip, Is.EqualTo(clip), $"{seconds} s");
+            Assert.That(view.Body.sprite, Is.SameAs(body.Frames[frame]), $"the body, {seconds} s");
+            Assert.That(view.Renderers[(int)layer].sprite, Is.SameAs(gear.Frames[frame]), $"{layer}, {seconds} s");
         }
 
         private int HitFrame => Strike(_rig.Config.FallbackLook).HitFrames[0];

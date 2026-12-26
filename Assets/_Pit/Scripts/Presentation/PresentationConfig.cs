@@ -48,6 +48,9 @@ namespace Pit.Presentation
         [Tooltip("In a use of several hits, how long a swing's clip shows its hit frame after a hit before it winds up for the next (seconds of scaled time), at most the whole time between the two.")]
         [Min(0f)]
         public float HitHoldSeconds;
+        [Tooltip("How long after its last swing's impact, or that swing's cancel, a standing unit stands ready instead of idle (seconds of scaled time). Longer than the wait between two shots of a bow.")]
+        [Min(0f)]
+        public float ReadySeconds;
         [Tooltip("How many times faster than in a walk the walk clip of a charging unit plays.")]
         [Min(MinClipSpeed)]
         public float ChargeClipSpeed = 1f;

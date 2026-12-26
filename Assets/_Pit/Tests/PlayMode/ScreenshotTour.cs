@@ -4355,12 +4355,12 @@ namespace Pit.Tests.PlayMode
             return _game.World.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp;
         }
 
-        /// <summary>Runs a staged fight on by whole frames, then the game stands still again. A unit's idle clip starts with the step, whatever its phase.</summary>
+        /// <summary>Runs a staged fight on by whole frames, then the game stands still again. A standing unit's clip starts with the step, whatever its phase.</summary>
         private IEnumerator Step(float seconds)
         {
             foreach (var unit in _game.Container.Resolve<UnitViews>().Visible)
             {
-                if (_game.Container.Resolve<UnitViews>().TryGetView(unit.Entity, out var view) && view.Clip == UnitClip.Idle)
+                if (_game.Container.Resolve<UnitViews>().TryGetView(unit.Entity, out var view) && view.Clip is UnitClip.Idle or UnitClip.Ready)
                 {
                     view.ClipStart = Time.time;
                 }

@@ -928,7 +928,7 @@ namespace Pit.Tests.Presentation
             _sim.EntityManager.SetComponentEnabled<Swing>(_hero, false);
             _sim.Tick();
             DrawAtAlpha(0f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "a cancelled cast ends as a strike does");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "a cancelled cast ends as a strike does");
 
             StartSwing(_hero, rat, impactTicks: 4);
             DrawAtAlpha(0f);
@@ -1128,6 +1128,66 @@ namespace Pit.Tests.Presentation
             Assert.That(look.Idle.Frames, Has.Member(BodyOf(_hero).sprite));
         }
 
+        /// <summary>The shipped character stands ready in all it wears; a beast, which has no stance, idle.</summary>
+        [Test]
+        public void AfterItsBlow_CharacterStandsReady_EnemyIdle()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 2);
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(rat, new Swing { SkillId = new ContentId("slash"), Target = _hero, StartTick = tick, ImpactTick = tick + 2 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(rat, true);
+            float start = _now + 1f;
+            DrawAt(start);
+            Assert.That((ViewFor(_hero).Clip, ViewFor(rat).Clip), Is.EqualTo((UnitClip.Swing, UnitClip.Swing)), "precondition");
+
+            float impact = start + 2f * TickSeconds;
+            _frame.Sync(impact + 2f);
+
+            var view = ViewFor(_hero);
+            Assert.That((view.Clip, ViewFor(rat).Clip), Is.EqualTo((UnitClip.Ready, UnitClip.Idle)));
+            Assert.That(view.Body.sprite, Is.SameAs(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[view.Frame]));
+            int worn = 0;
+            for (int layer = 0; layer < view.LayerClips.Length; layer++)
+            {
+                if (view.LayerClips[layer] is { } gear)
+                {
+                    Assert.That(view.Renderers[layer].sprite, Is.SameAs(gear.Ready.Frames[view.Frame]), $"{(UnitLayer)layer}");
+                    worn++;
+                }
+            }
+
+            Assert.That(worn, Is.GreaterThan(0), "precondition: it wears something");
+            _frame.Sync(impact + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>A skill that lands in the tick it starts, as a potion, a scroll and a stance do, plays no clip: the stance ends when it would have.</summary>
+        [Test]
+        public void SwingWithoutAClip_LeavesTheStanceAlone()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            StartSwing(_hero, rat, impactTicks: 2);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick(2);
+            float impact = start + 2f * TickSeconds;
+            DrawAt(impact + 2f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+
+            int ratHp = _sim.EntityManager.GetComponentData<Health>(rat).Current;
+            _sim.OrderSkill(_hero, "slash", rat);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(ratHp), "precondition: the slash landed");
+            DrawAt(impact + 2.1f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "not ended");
+
+            _sim.Tick();
+            DrawAt(impact + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "nor begun anew");
+        }
+
         [Test]
         public void SameSwing_NotRestarted()
         {
@@ -1290,7 +1350,7 @@ namespace Pit.Tests.Presentation
             Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
         }
 
-        /// <summary>The cancelled swing's clip doesn't stay raised: the unit stands in the idle's first frame.</summary>
+        /// <summary>The cancelled swing's clip doesn't stay raised: the unit stands in the fight stance's first frame.</summary>
         [Test]
         public void StunInAttackClip_StandsFrozen()
         {
@@ -1303,8 +1363,8 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the stun cancelled the swing");
             DrawAt(_now + TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
-            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
         }
 
         /// <summary>A stun a tick before the blow, first drawn when the blow would long have landed: the raised arm isn't what is held.</summary>
@@ -1322,8 +1382,8 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.CurrentTick, Is.GreaterThan(impactTick), "precondition: no frame saw the ticks between");
             DrawAt(_now + 2f * TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
-            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
         }
 
         /// <summary>A blow that landed in the tick of the stun was struck: its frame is held, not the idle's.</summary>
@@ -1548,8 +1608,8 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the push broke the swing");
             DrawAt(_now + TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
-            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
         }
 
         /// <summary>A view released while its unit was pushed (a death in a tick no frame saw) doesn't stand still for the unit that takes it.</summary>

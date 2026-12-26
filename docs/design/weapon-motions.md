@@ -1,6 +1,6 @@
 # Stances and strikes
 
-How a character stands, walks and strikes with each kind of weapon. The figure is built, and so are the stances out of a fight, walks and basic attacks of the one-handed, dual wield (one blow of its two), two-handed and bow sets, and the spells' cast; the rest is **planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
+How a character stands, walks and strikes with each kind of weapon. The figure is built, and so are the stances out of a fight and in it, the walks and the basic attacks of the one-handed, dual wield (one blow of its two), two-handed and bow sets, and the spells' cast; the rest is **planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
 
 ## The figure
 
@@ -15,7 +15,8 @@ How a character stands, walks and strikes with each kind of weapon. The figure i
 - A two-handed weapon is held in both hands. Out of a fight the two-handed sword is held in front of the body. **[Yura]**
 - Dual wield makes two blows in a row, one with each hand. **[Yura]**
 - A strike goes to the side the unit looks to and does not cross the whole body. **[Yura]**
-- There is also a fight stance: the character stands in it between its strikes and for a moment after the last one.
+- There is also a fight stance: a standing character is in it between its strikes and for `ReadySeconds` (`PresentationConfig`) after the last one's impact, or after that strike was cancelled. A walk interrupts it and doesn't start the time anew; a potion, a scroll or a stance skill neither starts nor ends it.
+- A stun or a push that breaks a strike off holds the first frame of the fight stance. A character that just appeared or got up stands as out of a fight.
 
 | Set | Held by | Out of a fight | Basic attack |
 |---|---|---|---|

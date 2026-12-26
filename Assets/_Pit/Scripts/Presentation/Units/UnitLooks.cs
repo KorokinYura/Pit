@@ -258,7 +258,7 @@ namespace Pit.Presentation.Units
 
             if (leftOut.Count > 0)
             {
-                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, hit frames that don't rise inside the clip, or a motion that is there twice; left out, it strikes instead.");
+                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, hit frames that don't rise inside the clip, or a motion that is there twice; left out, it stands idle or strikes instead.");
             }
 
             if (replaced.Count == 0)

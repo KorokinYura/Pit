@@ -118,6 +118,7 @@ namespace Pit.Tests.Support
             Config.FacingDeadZone = 0.1f;
             Config.SnapDistance = 2f;
             Config.HitHoldSeconds = 0.1f;
+            Config.ReadySeconds = 4f;
             Config.ChargeClipSpeed = 2.5f;
             Config.CorpseSeconds = 1f;
             Config.CorpseFadeSeconds = 0.5f;
@@ -349,6 +350,7 @@ namespace Pit.Tests.Support
             return new BodyLook
             {
                 Idle = CreateClip(look.Idle.Frames.Length),
+                Ready = CreateClip(look.Ready.Frames.Length),
                 Walk = CreateClip(look.Walk.Frames.Length),
                 Die = CreateClip(look.Die.Frames.Length),
                 Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length, swing.HitFrames)),
@@ -363,6 +365,7 @@ namespace Pit.Tests.Support
             return new GearClips
             {
                 Idle = CreateClip(look.Idle.Frames.Length),
+                Ready = CreateClip(look.Ready.Frames.Length),
                 Walk = CreateClip(look.Walk.Frames.Length),
                 Die = CreateClip(look.Die.Frames.Length),
                 Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length)),
