@@ -147,7 +147,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 ### Style (from Cradle)
 
 - **English only** in code, comments, identifiers, logs, commit messages and documents.
-- C# with nullable reference types in managed assemblies, switched on per assembly by a `csc.rsp` with `-nullable:enable` next to the asmdef; `Pit.Sim` doesn't need it (structs).
+- C# with nullable reference types in managed assemblies, switched on per assembly by a `csc.rsp` with `-nullable:enable` next to the asmdef; `Pit.Sim` doesn't need it (structs). A nullable warning is fixed at its cause, never switched off; the compiler doesn't learn from an `Assert.That`, so after one that proves a value is there, a test writes `!` at the first member access (`view!.Look`), which covers the later ones; a value that is only passed on gets its `!` where it is assigned, since `Take(value!)` teaches the compiler nothing.
 - `PascalCase` for types, methods, properties, public component fields. `_camelCase` for private class fields. `camelCase` for locals and parameters.
 - Classes are `sealed` by default. Event data and contexts are `readonly struct`.
 - Serialized authoring/ScriptableObject fields: `[field: SerializeField] public T Name { get; private set; }` or public fields in Authoring.

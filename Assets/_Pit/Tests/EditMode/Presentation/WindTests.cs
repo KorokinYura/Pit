@@ -236,7 +236,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_wind.PlantMaterial == null, Is.True);
             Assert.That(material == null, Is.True, "what nobody released goes too");
-            Assert.DoesNotThrow(() => _wind.Release(material), "the map view may go after the wind");
+            Assert.DoesNotThrow(() => _wind.Release(material!), "the map view may go after the wind");
             Assert.That(_config.PlantMaterial != null, Is.True, "the asset stays");
         }
 

@@ -90,7 +90,7 @@ if ($SkipBuild) {
     $null = $editor.Handle
     $editor.WaitForExit()
     if (Test-Path $buildLogPath) {
-        $warnings = @(Select-String -Path $buildLogPath -Pattern "warning (PIT|UNT|UAC|UAL|EA)\d+" |
+        $warnings = @(Select-String -Path $buildLogPath -Pattern "warning (CS|PIT|UNT|UAC|UAL|EA)\d+" |
             ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique)
         $warnings | ForEach-Object { Write-Host $_ }
     }
