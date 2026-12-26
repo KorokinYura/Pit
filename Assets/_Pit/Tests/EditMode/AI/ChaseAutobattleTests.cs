@@ -210,15 +210,18 @@ namespace Pit.Tests.AI
             TickUntilHit(sim, rat);
         }
 
-        /// <summary>The order ends the chase of the auto-attack: from where it leads the hero sees nobody, and it stands.</summary>
+        /// <summary>The order ends the chase of the auto-attack: a skill that lets the hero walk up again doesn't bring it back.</summary>
         [Test]
         public void AutoAttack_MoveOrderOnTheWay_Forgotten()
         {
             using var sim = NewSimWithStandingRats(WithWall());
             var (hero, rat) = AutoAttackerOnlyRemembering(sim);
+            sim.PutOnBar(hero, 1, BattleCry);
 
             sim.OrderManualMove(hero, sim.LocalPosition(hero) - new float2(1f, 0f));
             sim.Tick(20);
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = new ContentId(BattleCry) });
+            Assert.That(sim.SkillsSwung(hero, 20), Is.EqualTo(new[] { new ContentId(BattleCry) }), "precondition: used");
 
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.None), "precondition: it arrived");
             Assert.That(EdgeDistance(sim, hero, rat), Is.GreaterThan(sim.GetSingleton<DecisionRules>().AutoAttackRadius), "precondition");

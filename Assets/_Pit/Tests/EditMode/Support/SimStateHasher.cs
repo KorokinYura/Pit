@@ -429,6 +429,7 @@ namespace Pit.Tests.Support
                 Add((int)order.UseWalk);
                 Add(order.IsWayBlocked ? 1 : 0);
                 Add(IdOf(sim, order.AutoTarget));
+                Add(order.IsHoldingPlace ? 1 : 0);
                 var charge = entities.GetComponentData<Charge>(unit);
                 Add(entities.IsComponentEnabled<Charge>(unit) ? 1 : 0);
                 Add(IdOf(sim, charge.Target));

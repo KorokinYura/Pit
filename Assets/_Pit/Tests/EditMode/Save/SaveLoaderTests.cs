@@ -899,6 +899,27 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("a")).IsOn, Is.EqualTo(isOn));
         }
 
+        /// <summary>The place held after a move order is not saved: the character starts at the entry and may walk up to enemies.</summary>
+        [Test]
+        public void HeldPlace_NotSaved()
+        {
+            var save = SaveOf(world =>
+            {
+                var hero = world.HireInArena();
+                world.Observe(world.EntityManager.GetComponentData<GroupMember>(hero).Group);
+                world.SetControlMode(hero, ControlMode.Manual);
+                world.OrderManualMove(hero, new float2(2.5f, 1.5f));
+                Assert.That(world.EntityManager.GetComponentData<ManualOrder>(hero).IsHoldingPlace, Is.True, "precondition");
+            });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out _);
+            sim.Tick(2);
+
+            var loaded = sim.FindCharacter(save.Characters.Single().Name);
+            Assert.That(sim.EntityManager.GetComponentData<Control>(loaded).Mode, Is.EqualTo(ControlMode.Manual), "precondition");
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(loaded).IsHoldingPlace, Is.False);
+        }
+
         /// <summary>0 is a value of its own ("never"), so it comes back as 0, not as the default.</summary>
         [TestCase(45)]
         [TestCase(0)]

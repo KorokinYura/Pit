@@ -196,7 +196,7 @@ When a looped slot is needed:
 - The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more.
 - The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step, so one blocked for good still gives up.
 - With a place chosen on this side, the way to that place counts, and one close by is no way round: an archer that sees its target only over water gives it up sooner, as on open ground.
-- It ends when the walk is used up, the target dies, falls or leaves, the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off, an order, a walk to use a skill by hand, a smaller search distance, another group mode, or the target dropped as unreachable.
+- It ends when the walk is used up, the target dies, falls or leaves, the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off (manual), an order, a walk for a use by hand, a smaller search distance, another group mode, or the target dropped as unreachable.
 - A remembered enemy counts as a picked one for skills and modes; loot and a body to raise still come first. The leader and a character in spread have no leash, so they stay where the chase took them.
 - An enemy comes on past `RetaliationTicks` and past a taunt's end while it goes round something. Nothing of it is saved.
 

@@ -168,6 +168,12 @@ namespace Pit.Sim.AI
             }
 
             context.ClearUse(character);
+            // On its way to the place it still holds it: a heal on a retreat doesn't send it back to the enemies.
+            if (order.UseItemId.IsNone && order.Kind != ManualOrderKind.Move)
+            {
+                context.LeavePlace(character);
+            }
+
             context.Act(character, skill.Id, target, order.UseItemId, aim);
             return true;
         }

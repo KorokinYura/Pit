@@ -179,6 +179,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "order position", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Position = new float2(1f, 2f)));
             AssertChangesHash(sim, "order target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Target = hero));
             AssertChangesHash(sim, "auto-attack's target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.AutoTarget = hero));
+            AssertChangesHash(sim, "held place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsHoldingPlace = true));
             AssertChangesHash(sim, "waiting skill", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseSkillId = new ContentId("drink_rage")));
             AssertChangesHash(sim, "waiting item", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseItemId = new ContentId("rage_potion")));
             AssertChangesHash(sim, "waiting aim kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Kind = AimKind.Place));

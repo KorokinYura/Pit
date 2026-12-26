@@ -21,7 +21,7 @@ namespace Pit.UI.Stats
     {
         private const string Kind = "Stats";
         private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
-        private const string AutoAttackDescription = "Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. Off: stands and doesn't fight back.";
+        private const string AutoAttackDescription = "Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon; after a move order stays there and attacks only those in reach. Off: stands and doesn't fight back.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]

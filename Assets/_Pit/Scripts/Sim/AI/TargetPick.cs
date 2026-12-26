@@ -162,7 +162,8 @@ namespace Pit.Sim.AI
 
     /// <summary>
     /// Whether a character can reach a candidate: its cell can be walked to, or the attack reach covers it from where the
-    /// character stands. The cells come first: a shot's line costs a ray, and the pick asks this only as far as it needs.
+    /// character stands. CanReach asks the cells first: a shot's line costs a ray. PickNearest needs to know whom the attack covers,
+    /// so it asks for the lines first. Either asks only as far as it needs.
     /// </summary>
     public readonly struct TargetReach
     {

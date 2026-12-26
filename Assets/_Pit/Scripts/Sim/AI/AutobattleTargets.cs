@@ -39,6 +39,13 @@ namespace Pit.Sim.AI
             return context.Picks.PickNearest(held, context.Candidates, reach);
         }
 
+        /// <summary>The same, but only among those the attack reach covers from where the character stands, so it walks to nobody.</summary>
+        public Entity FindCoveredTarget(Entity character, Entity held, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
+        {
+            // With everybody beyond the radius there are only candidates to attack from here (TargetCandidate.OnlyFromHere).
+            return FindNearestTarget(character, held, float.NegativeInfinity, map, enemies, attackReach, ref context);
+        }
+
         /// <summary>
         /// The enemy the character goes round something after (ChaseMemory), asked only when the search above found nobody. The
         /// search distance doesn't limit it, but a member's leash to its <paramref name="leader"/> does, a dropped one doesn't

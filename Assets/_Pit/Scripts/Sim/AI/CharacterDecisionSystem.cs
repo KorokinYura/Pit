@@ -365,7 +365,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// A character under manual control with neither an order nor a hand use: while its AutoAttack is on it goes for the enemy it
         /// attacked last or the nearest one (AutobattleTargets.FindNearestTarget), else the one it remembers, with its basic attack
-        /// as an attack order does; with nobody, or off, it stands where it is. In spread it claims nobody.
+        /// as an attack order does; with nobody, or off, it stands where it is. While it holds its place (ManualOrder.IsHoldingPlace) it
+        /// attacks only whom it covers from there and remembers nobody. In spread it claims nobody.
         /// </summary>
         private void AttackByItself(Entity character, in NavGridView map, NativeArray<Entity> enemies, ref SkillBlob basicAttack, ref DecisionContext context)
         {
@@ -374,8 +375,16 @@ namespace Pit.Sim.AI
             if (context.AutoAttacks[character].IsOn)
             {
                 var attackReach = context.ReachOf(character, ref basicAttack, 1);
-                var picked = _targets.FindNearestTarget(character, context.ManualOrders[character].AutoTarget, context.Rules.AutoAttackRadius, map, enemies, attackReach, ref context);
-                target = PickedOrRemembered(character, picked, Entity.Null, map, attackReach, ref context, out isRemembered);
+                var order = context.ManualOrders[character];
+                if (order.IsHoldingPlace)
+                {
+                    target = _targets.FindCoveredTarget(character, order.AutoTarget, map, enemies, attackReach, ref context);
+                }
+                else
+                {
+                    var picked = _targets.FindNearestTarget(character, order.AutoTarget, context.Rules.AutoAttackRadius, map, enemies, attackReach, ref context);
+                    target = PickedOrRemembered(character, picked, Entity.Null, map, attackReach, ref context, out isRemembered);
+                }
             }
 
             HoldAutoTarget(character, target, ref context);

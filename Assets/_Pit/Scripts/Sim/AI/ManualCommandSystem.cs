@@ -274,7 +274,7 @@ namespace Pit.Sim.AI
         /// Replaces the character's move or attack order. A hand use it walks for is dropped without a word; one that waits goes on
         /// waiting, but no longer walks: this order is the later one, over a use of the same tick too. Whom the character attacked by
         /// itself is forgotten, and so is the place chosen to fight from, for an order on the same target too: the player corrects the
-        /// character with it.
+        /// character with it. From a move order on it holds its place (ManualOrder.IsHoldingPlace), until an attack order.
         /// </summary>
         private void SetOrder(ref SystemState state, Entity character, ManualOrderKind kind, float2 position, Entity target)
         {
@@ -284,6 +284,7 @@ namespace Pit.Sim.AI
             order.Position = position;
             order.Target = target;
             order.AutoTarget = Entity.Null;
+            order.IsHoldingPlace = kind == ManualOrderKind.Move;
             if (order.HasUse)
             {
                 order.UseWalk = UseWalk.Forbidden;

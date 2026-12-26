@@ -146,6 +146,13 @@ namespace Pit.Sim.Roster
         /// </summary>
         public Entity AutoTarget;
 
+        /// <summary>
+        /// The auto-attack walks to nobody and hits only whom it covers from where the character stands. A move order sets it and it
+        /// outlasts that order, however it ends; an attack order ends it, and so does a skill used by hand (no consumable) once the
+        /// move order is over.
+        /// </summary>
+        public bool IsHoldingPlace;
+
         public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
 
         public readonly bool IsWalkingToUse => UseWalk == UseWalk.Walking || UseWalk == UseWalk.SearchFailed;

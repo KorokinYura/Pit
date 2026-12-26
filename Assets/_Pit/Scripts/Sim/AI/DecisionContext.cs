@@ -265,6 +265,14 @@ namespace Pit.Sim.AI
             ManualOrders[character] = order;
         }
 
+        /// <summary>The character holds its place no more (ManualOrder.IsHoldingPlace): its auto-attack may walk up to enemies.</summary>
+        public void LeavePlace(Entity character)
+        {
+            var order = ManualOrders[character];
+            order.IsHoldingPlace = false;
+            ManualOrders[character] = order;
+        }
+
         /// <summary>Ends the waiting hand use, and with it the stand it was walked to; the move or attack order goes on.</summary>
         public void ClearUse(Entity character)
         {

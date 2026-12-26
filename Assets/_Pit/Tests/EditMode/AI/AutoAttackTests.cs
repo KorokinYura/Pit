@@ -34,6 +34,10 @@ namespace Pit.Tests.AI
         private readonly float2 _near = new float2(5.5f, 1.5f);
         /// <summary>4.4 from the hero's edge, another way than <see cref="_near"/>.</summary>
         private readonly float2 _above = new float2(1.5f, 6.5f);
+        /// <summary>One step from the entry; <see cref="_near"/> and <see cref="_above"/> are in the auto-attack radius from here too.</summary>
+        private readonly float2 _aside = new float2(2.5f, 1.5f);
+        /// <summary>The middle of the pen (WithPen).</summary>
+        private readonly float2 _penned = new float2(5.5f, 4.5f);
 
         [Test]
         public void EnemyInRadius_WalksUpAndAttacks()
@@ -132,7 +136,7 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(hero), stand), Is.LessThan(0.05f), "it doesn't walk back");
         }
 
-        /// <summary>It strikes whoever got in its way to the target, and with nobody covered goes on to the one it had.</summary>
+        /// <summary>Whoever got in its way and is in reach becomes its target instead, the nearest first.</summary>
         [Test]
         public void TargetNotCovered_StrikesTheNearestCovered()
         {
@@ -186,22 +190,20 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, hero, target), Is.LessThanOrEqualTo(SlashRange));
         }
 
-        /// <summary>The order ends the old target: where it leads another rat is the nearest, and that one is taken.</summary>
+        /// <summary>The order ends the old target: of two it covers where it arrives the nearest is taken.</summary>
         [Test]
         public void MoveOrder_TakesTheNearestAnew()
         {
             using var sim = NewSim();
             var hero = Solo(sim);
-            var first = sim.SpawnEnemy("rat", Arena, _near);
-            var other = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 7.5f));
+            var first = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
             sim.Tick(2);
             Assert.That(AutoTargetOf(sim, hero), Is.EqualTo(first), "precondition");
+            var other = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 2.3f));
 
-            sim.OrderManualMove(hero, new float2(2.5f, 4.5f));
-            sim.Teleport(hero, new float2(2.5f, 4.5f));
-            TickUntilOrderEnds(sim, hero);
+            MoveTo(sim, hero, sim.LocalPosition(hero));
             Assert.That(EdgeDistance(sim, hero, other), Is.LessThan(EdgeDistance(sim, hero, first)), "precondition");
-            Assert.That(EdgeDistance(sim, hero, first), Is.LessThan(5f), "precondition: still in the radius");
+            Assert.That(EdgeDistance(sim, hero, first), Is.LessThan(SlashRange), "precondition: covered too");
             sim.Tick(2);
 
             Assert.That(AutoTargetOf(sim, hero), Is.EqualTo(other));
@@ -272,12 +274,9 @@ namespace Pit.Tests.AI
         [Test]
         public void WalledIn_NotATarget()
         {
-            var content = Content();
-            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(
-                Enumerable.Range(0, 9).Where(i => i != 4).Select(i => new int2(4 + (i % 3), 1 + (i / 3))));
-            using var sim = NewSim(content);
+            using var sim = NewSim(WithPen());
             var hero = Solo(sim);
-            sim.SpawnEnemy("rat", Arena, new float2(5.5f, 2.5f));
+            sim.SpawnEnemy("rat", Arena, _penned);
             sim.Tick();
             Assert.That(IsWalking(sim, hero), Is.False);
 
@@ -318,9 +317,9 @@ namespace Pit.Tests.AI
             Assert.That(sim.SkillsSwung(hero, Ticks), Does.Contain(Id(Slash)));
         }
 
-        /// <summary>No hits on the way, and no fighting instead of it; where it arrives the auto-attack goes on.</summary>
+        /// <summary>The retreat: no hits on the way, and where it arrives it stays, though the rat is within the radius.</summary>
         [Test]
-        public void MoveOrder_NoHitsOnTheWay_GoesOnAfterIt()
+        public void MoveOrder_NoHitsOnTheWay_HoldsThePlaceAfterIt()
         {
             using var sim = NewSim();
             var hero = Solo(sim);
@@ -335,8 +334,277 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(math.distance(sim.LocalPosition(hero), goal), Is.LessThan(0.3f), "precondition: it arrived");
-            Assert.That(sim.SkillsSwung(hero, Ticks), Does.Contain(Id(Slash)));
+            Assert.That(EdgeDistance(sim, hero, rat), Is.LessThan(5f), "precondition: in the radius");
+            AssertHolds(sim, hero);
+        }
+
+        /// <summary>With the one it reaches dead it walks to no other, and pushed away it doesn't walk back.</summary>
+        [Test]
+        public void HeldPlace_HitsOnlyWhomItReaches()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            MoveTo(sim, hero, _aside);
+            var start = sim.LocalPosition(hero);
+            sim.SpawnEnemy("rat", Arena, _near);
+            var beside = sim.SpawnEnemy("rat", Arena, start + new float2(0f, 0.9f));
+
+            Assert.That(sim.SkillsSwung(hero, Ticks), Is.Not.Empty.And.All.EqualTo(Id(Slash)));
+            Assert.That(AutoTargetOf(sim, hero), Is.EqualTo(beside));
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
+
+            Kill(sim, beside);
+            sim.Tick(20);
+            AssertHolds(sim, hero);
+
+            sim.Queue(new PushRequest { Target = hero, Direction = new float2(0f, 1f), Distance = 1f });
+            sim.Tick(20);
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.GreaterThan(0.5f), "precondition: pushed");
+            AssertHolds(sim, hero);
+        }
+
+        /// <summary>It shoots one beyond the radius from the spot, and walks round no wall for a nearer one.</summary>
+        [Test]
+        public void HeldPlace_Bow_ShootsFromTheSpot()
+        {
+            var content = new BowContent().Add(Content());
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(new[] { new int2(1, 3), new int2(2, 3) });
+            using var sim = NewSim(content);
+            var hero = Solo(sim);
+            sim.Equip(hero, BowContent.ShortBow, 0);
+            MoveTo(sim, hero, _aside);
+            var start = sim.LocalPosition(hero);
+            sim.SpawnEnemy("rat", Arena, start + new float2(0f, 3.5f));
+            AssertHolds(sim, hero);
+
+            // 5.5 from the hero's edge; the bow reaches 6.
+            var open = sim.SpawnEnemy("rat", Arena, start + new float2(6.1f, 0f));
+            Assert.That(sim.SkillsSwung(hero, Ticks), Does.Contain(Id(BowContent.Shot)));
+            Assert.That(AutoTargetOf(sim, hero), Is.EqualTo(open));
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
+        }
+
+        /// <summary>The order ends at once, with no way to its place: the character holds where it is.</summary>
+        [Test]
+        public void MoveOrder_NoWay_HoldsThePlace()
+        {
+            using var sim = NewSim(WithPen());
+            var hero = Solo(sim);
+            MoveTo(sim, hero, _penned);
+            sim.SpawnEnemy("rat", Arena, _above);
+
+            AssertHolds(sim, hero);
+        }
+
+        [Test]
+        public void HeldPlace_AttackOrder_EndsIt()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            MoveTo(sim, hero, _aside);
+            var ordered = sim.SpawnEnemy("rat", Arena, _near);
+            var next = sim.SpawnEnemy("rat", Arena, _above);
+
+            sim.OrderManualAttack(hero, ordered);
+            Kill(sim, ordered);
+            sim.Tick(Ticks);
+
+            Assert.That(EdgeDistance(sim, hero, next), Is.LessThanOrEqualTo(SlashRange));
+        }
+
+        [Test]
+        public void HeldPlace_SkillByHand_EndsIt()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            sim.PutOnBar(hero, 1, "drink_rage");
+            MoveTo(sim, hero, _aside);
+            var rat = sim.SpawnEnemy("rat", Arena, _near);
+            AssertHolds(sim, hero);
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = Id("drink_rage") });
+            sim.Tick(Ticks);
+
             Assert.That(EdgeDistance(sim, hero, rat), Is.LessThanOrEqualTo(SlashRange));
+        }
+
+        /// <summary>The hold counts from where the move order ends: a heal on a retreat doesn't send the character back.</summary>
+        [Test]
+        public void MoveOrder_SkillByHandOnTheWay_HoldsThePlaceAfterIt()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            sim.PutOnBar(hero, 1, "drink_rage");
+            sim.SpawnEnemy("rat", Arena, _above);
+            sim.OrderManualMove(hero, new float2(4.5f, 3.5f));
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = Id("drink_rage") });
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.Move), "precondition: the order goes on");
+            sim.Tick(Ticks);
+
+            AssertHolds(sim, hero);
+        }
+
+        [Test]
+        public void HeldPlace_Consumable_KeepsIt()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            sim.PutOnBar(hero, 1, itemKey: "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
+            MoveTo(sim, hero, _aside);
+            sim.SpawnEnemy("rat", Arena, _near);
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, ItemId = Id("rage_potion") });
+            sim.Tick(10);
+
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.Zero, "precondition: drunk");
+            AssertHolds(sim, hero);
+        }
+
+        /// <summary>Refused at the click (nobody named) or when it is to be used (no way to the one named).</summary>
+        [Test]
+        public void HeldPlace_RefusedUse_KeepsIt([Values] bool isAtTheClick)
+        {
+            using var sim = NewSim(WithBolt(WithPen()));
+            var hero = Solo(sim);
+            sim.PutOnBar(hero, 1, Bolt);
+            MoveTo(sim, hero, _aside);
+            var penned = sim.SpawnEnemy("rat", Arena, _penned);
+            sim.SpawnEnemy("rat", Arena, _above);
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = Id(Bolt), Aim = isAtTheClick ? default : new SkillAim { Kind = AimKind.Unit, Unit = penned } });
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Has.Length.EqualTo(1), "precondition");
+            AssertHolds(sim, hero);
+        }
+
+        /// <summary>The walk alone doesn't end it: when its target dies on the way the character holds where it got to.</summary>
+        [Test]
+        public void HeldPlace_WalkForAHandUse_EndsWhenItGoesOff([Values] bool isUsed)
+        {
+            using var sim = NewSim(WithBolt());
+            var hero = Solo(sim);
+            sim.PutOnBar(hero, 1, Bolt);
+            MoveTo(sim, hero, _aside);
+            var named = sim.SpawnEnemy("rat", Arena, _near);
+            var next = sim.SpawnEnemy("rat", Arena, new float2(4.5f, 5.5f));
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = Id(Bolt), Aim = new SkillAim { Kind = AimKind.Unit, Unit = named } });
+            sim.Tick(5);
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).IsWalkingToUse, Is.True, "precondition");
+            if (isUsed)
+            {
+                Assert.That(sim.SkillsSwung(hero, Ticks), Does.Contain(Id(Bolt)), "precondition");
+            }
+
+            Kill(sim, named);
+            if (isUsed)
+            {
+                sim.Tick(Ticks);
+                Assert.That(EdgeDistance(sim, hero, next), Is.LessThanOrEqualTo(SlashRange));
+            }
+            else
+            {
+                sim.Tick(5);
+                AssertHolds(sim, hero);
+            }
+        }
+
+        /// <summary>Off it hits nobody, and switched on again it still holds.</summary>
+        [Test]
+        public void HeldPlace_SwitchedOff_HitsNobody()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            MoveTo(sim, hero, _aside);
+            var beside = sim.SpawnEnemy("rat", Arena, sim.LocalPosition(hero) + new float2(0f, 0.9f));
+            sim.SpawnEnemy("rat", Arena, _near);
+
+            sim.SetAutoAttack(hero, false);
+            AssertHolds(sim, hero);
+
+            sim.SetAutoAttack(hero, true);
+            Assert.That(sim.SkillsSwung(hero, 20), Does.Contain(Id(Slash)));
+            Kill(sim, beside);
+            sim.Tick(20);
+            AssertHolds(sim, hero);
+        }
+
+        [Test]
+        public void HeldPlace_UnwatchedGroup_Holds()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            MoveTo(sim, hero, _aside);
+            sim.Observe(sim.CreateGroup(sim.Hire("other", "warrior")));
+            sim.SpawnEnemy("rat", Arena, _near);
+
+            AssertHolds(sim, hero);
+        }
+
+        [Test]
+        public void HeldPlace_ControlModeSwitched_EndsIt()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            MoveTo(sim, hero, _aside);
+
+            sim.SetControlMode(hero, ControlMode.Auto);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SpawnEnemy("rat", Arena, _near);
+            sim.Tick();
+
+            Assert.That(IsWalking(sim, hero), Is.True);
+        }
+
+        [Test]
+        public void HeldPlace_SentAgainOrRejoined_EndsIt([Values] bool isRejoining)
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
+            MoveTo(sim, hero, _aside);
+            if (isRejoining)
+            {
+                sim.RequestDamage(hero, 1_000_000);
+                sim.Tick(2);
+                sim.Rejoin(group);
+            }
+            else
+            {
+                sim.Recall(group);
+                sim.SendGroup(group, Arena);
+            }
+
+            sim.SpawnEnemy("rat", Arena, _near);
+            sim.Tick(2);
+
+            Assert.That(IsWalking(sim, hero), Is.True);
+        }
+
+        /// <summary>The member has a rat of its own beside it, yet goes for the one the leader hits from its place.</summary>
+        [Test]
+        public void HeldPlace_LeaderTargetIsTheGroupsFocus()
+        {
+            using var sim = NewSim();
+            var leader = sim.Hire("leader", "warrior");
+            var member = sim.Hire("member", "warrior");
+            var group = sim.CreateGroup(leader, member);
+            sim.SendGroup(group, Arena);
+            sim.Observe(group);
+            sim.SetGroupTargetMode(group, GroupTargetMode.Focus);
+            sim.SetControlMode(leader, ControlMode.Manual);
+            MoveTo(sim, leader, _aside);
+            sim.Teleport(member, new float2(6.5f, 1.5f));
+            var target = sim.SpawnEnemy("rat", Arena, sim.LocalPosition(leader) + new float2(0f, 0.9f));
+            sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            sim.Tick(Ticks);
+
+            Assert.That(EdgeDistance(sim, member, target), Is.LessThanOrEqualTo(SlashRange));
         }
 
         /// <summary>The ordered one, not the one beside it; when it dies the auto-attack takes the nearest.</summary>
@@ -511,11 +779,20 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>With a melee blow by hand at one named enemy.</summary>
-        private ContentDefinitions WithBolt()
+        private ContentDefinitions WithBolt(ContentDefinitions? content = null)
         {
-            var content = Content();
+            content ??= Content();
             content.Skills.Add(new SkillDefinition { Key = Bolt, Target = SkillTarget.Enemy, Range = 1f, CooldownTicks = 10, DamagePercent = 100 });
             content.Classes.Find(definition => definition.Key == "warrior").Skills.Add(Bolt);
+            return content;
+        }
+
+        /// <summary>With one free cell of the arena walled in.</summary>
+        private ContentDefinitions WithPen()
+        {
+            var content = Content();
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(
+                Enumerable.Range(0, 9).Where(i => i != 4).Select(i => new int2(4 + (i % 3), 3 + (i / 3))));
             return content;
         }
 
@@ -536,14 +813,24 @@ namespace Pit.Tests.AI
             return hero;
         }
 
-        private void TickUntilOrderEnds(SimTestWorld sim, Entity hero)
+        /// <summary>Orders the move and waits until the order is over.</summary>
+        private void MoveTo(SimTestWorld sim, Entity hero, float2 place)
         {
+            sim.OrderManualMove(hero, place);
             for (int tick = 0; tick < Ticks && sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind != ManualOrderKind.None; tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.None), "precondition: it arrived");
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.None), "precondition: the order is over");
+        }
+
+        /// <summary>For a while it hits nobody and stays where it is.</summary>
+        private void AssertHolds(SimTestWorld sim, Entity hero)
+        {
+            var place = sim.LocalPosition(hero);
+            Assert.That(sim.SkillsSwung(hero, 30), Is.Empty);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.05f));
         }
 
         private Entity AutoTargetOf(SimTestWorld sim, Entity character)
