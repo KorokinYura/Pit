@@ -335,7 +335,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the bow's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots an arrow"), "the shot it gives");
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("\nRange "), "how far its shot flies");
             Shoot("37-item-card-bow");
         }
 
@@ -1131,7 +1131,7 @@ namespace Pit.Tests.PlayMode
             yield return OpenSkills(hero);
             var grid = ShownSkills();
             yield return ShootSkillTip(grid, heal, "of magic attack as health", "69-heal-tip");
-            yield return ShootSkillTip(grid, shot, "of magic attack", "70-holy-bolt-tip");
+            yield return ShootSkillTip(grid, shot, "Magic damage ", "70-holy-bolt-tip");
             yield return ShootSkillTip(grid, resurrection, "Raises a dead member of the group with ", "71-resurrection-tip");
         }
 
@@ -1332,7 +1332,7 @@ namespace Pit.Tests.PlayMode
             BecomeArcher(hero);
             var shot = OverTimeShotOf(hero);
             yield return OpenSkills(hero);
-            yield return ShootSkillTip(ShownSkills(), shot, "of physical attack per second", "103-serrated-arrow-tip");
+            yield return ShootSkillTip(ShownSkills(), shot, "% per second", "103-serrated-arrow-tip");
         }
 
         /// <summary>
@@ -1509,7 +1509,7 @@ namespace Pit.Tests.PlayMode
             AssertDimmed(dimmed, true, "the shot tied to another bow");
 
             yield return Hover(lit);
-            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Shoots an arrow"));
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("\nRange "));
             Shoot("40-archer-shot");
             Leave(lit);
 

@@ -34,7 +34,7 @@ namespace Pit.UI.Common
         private const string NoBreakEnd = "</nobr>";
 
         private readonly UiConfig _config;
-        // Only for the content's words: a shot's, and an upgraded skill's name, its own and the one an upgrade gives it.
+        // Only for the content's words: an upgraded skill's name, its own and the one an upgrade gives it.
         private readonly ContentAssetIndex _assets;
         private readonly EntityQuery _content;
         private readonly EntityQuery _simConfig;
@@ -157,7 +157,7 @@ namespace Pit.UI.Common
         /// <summary>What using an item gives, each line in its kind's color (<see cref="Markup"/>); empty for an item without a use skill.</summary>
         public string Use(ContentId item) => Find(_uses, item);
 
-        /// <summary>The basic attack an item gives whoever holds it (a bow's shot), in a skill's lines, before the holder's attack speed and shot range; empty for an item without one.</summary>
+        /// <summary>How the basic attack an item gives whoever holds it goes (a bow's shot): its range and cooldown in a skill's lines, before the holder's attack speed and shot range; empty for an item without one.</summary>
         public string BasicAttack(ContentId item) => Find(_basicAttacks, item);
 
         /// <summary>
@@ -242,7 +242,7 @@ namespace Pit.UI.Common
                 return own;
             }
 
-            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, isUse: false, lacksMana, shotRange, bonus);
+            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, isItems: false, lacksMana, shotRange, bonus);
             _usersSkills[key] = text;
             return text;
         }
@@ -316,13 +316,13 @@ namespace Pit.UI.Common
                 int skill = item.UseSkillId.IsNone ? -1 : blob.FindSkill(item.UseSkillId);
                 if (skill >= 0)
                 {
-                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, isUse: true);
+                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, isItems: true);
                 }
 
                 int basicAttack = item.BasicAttackSkillId.IsNone ? -1 : blob.FindSkill(item.BasicAttackSkillId);
                 if (basicAttack >= 0)
                 {
-                    _basicAttacks[item.Id] = TextOf(ref blob, ref blob.Skills[basicAttack], 1, isUse: false);
+                    _basicAttacks[item.Id] = TextOf(ref blob, ref blob.Skills[basicAttack], 1, isItems: true);
                 }
             }
 
@@ -408,23 +408,23 @@ namespace Pit.UI.Common
             var texts = new LevelTexts(skill.IsShot, values: new string[count], lackingMana: new string[count], titles: new string[count]);
             for (int level = 1; level <= count; level++)
             {
-                texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isUse: false);
-                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isUse: false, lacksMana: true) : texts.Values[level - 1];
+                texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isItems: false);
+                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isItems: false, lacksMana: true) : texts.Values[level - 1];
                 texts.Titles[level - 1] = count > 1 ? $"{Markup.Level}Level {level}{ColorTag.End}" : string.Empty;
             }
 
             return texts;
         }
 
-        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead.</param>
+        /// <param name="isItems">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isItems, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
         {
             var number = default(NumberText);
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isUse, lacksMana, shotRange, bonus);
+            AppendLevel(ref blob, ref skill, level, isItems, lacksMana, shotRange, bonus);
             int start = _text.Length;
             if (skill.InventorySlotBonus > 0)
             {
@@ -446,43 +446,24 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: a charge's run, a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
-        /// deal it), how far it pushes, heal, mana restore, resurrection, effect (at the level's strength) and how long it lasts, reach, that it
-        /// is aimed by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
-        /// modifiers. Each line is in its kind's color (<see cref="Markup"/>).
+        /// What a level gives, a line each: whom an area hits, damage (with how many hits deal it), how far it pushes, heal, mana
+        /// restore, resurrection, effect (at the level's strength) and how long it lasts, reach, what a toggle drains or a use
+        /// costs, its cooldown, then a passive's modifiers. That it shoots, rushes, is aimed or stays on is not said (Yura,
+        /// 2026-12-26). Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
-        /// <param name="isUse">A consumable's use: no damage, no reach but of one that raises the dead.</param>
+        /// <param name="isItems">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool lacksMana, int shotRange, SkillBonus bonus)
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isItems, bool lacksMana, int shotRange, SkillBonus bonus)
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;
             int start = _text.Length;
-            if (!isUse && skill.IsCharge)
-            {
-                NewLine().Append("Rushes at the enemy");
-            }
-
-            string shotWords = !isUse && skill.IsShot ? _assets.ShotText(skill.Id) : string.Empty;
-            if (shotWords.Length > 0)
-            {
-                default(RawText).AppendName(NewLine(), shotWords);
-            }
-
-            if (!isUse)
+            if (!isItems)
             {
                 AppendArea(ref skill, skill.AreaRadiusWith(bonus.AreaRadius));
-            }
-
-            if (!isUse && level.Damages)
-            {
-                AppendDamage(ref skill, ref level, hits);
-            }
-            else if (!isUse && hits > 1)
-            {
-                AppendHits(hits);
+                AppendHits(ref level, hits);
             }
 
             if (skill.PushDistance > 0f)
@@ -516,19 +497,10 @@ namespace Pit.UI.Common
 
             Paint(start, Markup.Duration);
             start = _text.Length;
-            // The user of what raises the dead goes to the body, so a consumable names that range too.
-            if (!isUse || skill.Target == SkillTarget.FallenAlly)
+            // An item names it where it matters: a bow's shot, and what raises the dead, whose user goes to the body.
+            if (!isItems || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
             {
                 AppendReach(ref skill, levelNumber, shotRange);
-                if (IsAimedByHand(ref skill))
-                {
-                    NewLine().Append("Aimed with the mouse");
-                }
-            }
-
-            if (skill.IsToggle)
-            {
-                NewLine().Append("Stays on until switched off");
             }
 
             Paint(start, Markup.Use);
@@ -575,37 +547,39 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Damage 150% of physical attack": each part the skill scales with, both on one line; its kind (which crit stats and
-        /// speed it uses) in brackets only where it says more: a hybrid ("Damage 100% of physical attack + 50% of magic attack
-        /// (magic)") or a single part of the other type ("Damage 100% of physical attack (magic)"). Of several hits "2 hits, each
-        /// 100% of physical attack".
+        /// "Damage 150%" (<see cref="AppendDamage"/>), of several hits "2 hits, each 100%", or "2 hits" alone when they deal none;
+        /// no line for a single hit without damage.
         /// </summary>
-        private void AppendDamage(ref SkillBlob skill, ref SkillLevelBlob level, int hits)
+        private void AppendHits(ref SkillLevelBlob level, int hits)
         {
-            bool isMagicKind = skill.Kind == SkillKind.Magic;
-            bool hasMagic = level.MagicDamagePercent > 0;
-            bool showsKind = (level.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
             if (hits > 1)
             {
-                AppendHits(hits);
-                _text.Append(", each ");
+                default(NumberText).AppendWhole(NewLine(), hits).Append(" hits");
+                if (level.Damages)
+                {
+                    AppendAttackPercents(_text.Append(", each "), level.DamagePercent, level.MagicDamagePercent);
+                }
             }
-            else
+            else if (level.Damages)
             {
-                NewLine().Append("Damage ");
-            }
-
-            AppendAttackPercents(level.DamagePercent, level.MagicDamagePercent);
-
-            if (showsKind)
-            {
-                _text.Append(" (").Append(isMagicKind ? "magic" : "physical").Append(')');
+                NewLine();
+                AppendDamage(level.DamagePercent, level.MagicDamagePercent);
             }
         }
 
-        private void AppendHits(int hits)
+        /// <summary>
+        /// "Damage 150%" of physical attack, "Magic damage 150%" of magic attack, "Damage 100% physical + 50% magic" of both.
+        /// </summary>
+        private void AppendDamage(int physical, int magic)
         {
-            default(NumberText).AppendWhole(NewLine(), hits).Append(" hits");
+            if (physical > 0)
+            {
+                AppendAttackPercents(_text.Append("Damage "), physical, magic);
+            }
+            else
+            {
+                default(NumberText).AppendWhole(_text.Append("Magic damage "), magic).Append('%');
+            }
         }
 
         /// <summary>
@@ -693,8 +667,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it stuns or taunts, each modifier and the damage over time ("40% of physical attack per second", "50% of magic
-        /// attack every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
+        /// That it stuns or taunts, each modifier and the damage over time ("Damage 40% per second", "Magic damage 50%
+        /// every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
         /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("6 damage per second"); 0 elsewhere.</param>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent, int hitDamage = 0)
@@ -727,7 +701,7 @@ namespace Pit.UI.Common
             }
             else
             {
-                AppendAttackPercents(HitPercentAt(effect.HitAttackPercent, powerPercent), HitPercentAt(effect.HitMagicAttackPercent, powerPercent));
+                AppendDamage(HitPercentAt(effect.HitAttackPercent, powerPercent), HitPercentAt(effect.HitMagicAttackPercent, powerPercent));
             }
 
             if (effect.HitIntervalTicks == _ticksPerSecond)
@@ -746,23 +720,18 @@ namespace Pit.UI.Common
             return percent > 0 ? math.max(1, _rules.ScaleByPower(percent, powerPercent)) : 0;
         }
 
-        /// <summary>"100% of physical attack + 50% of magic attack": each part above 0.</summary>
-        private void AppendAttackPercents(int physical, int magic)
+        /// <summary>"100%", "50% magic", "100% physical + 50% magic": physical attack alone goes without its name.</summary>
+        private void AppendAttackPercents(StringBuilder text, int physical, int magic)
         {
             var number = default(NumberText);
             if (physical > 0)
             {
-                number.AppendWhole(_text, physical).Append("% of physical attack");
-            }
-
-            if (physical > 0 && magic > 0)
-            {
-                _text.Append(" + ");
+                number.AppendWhole(text, physical).Append(magic > 0 ? "% physical + " : "%");
             }
 
             if (magic > 0)
             {
-                number.AppendWhole(_text, magic).Append("% of magic attack");
+                number.AppendWhole(text, magic).Append("% magic");
             }
         }
 
@@ -784,15 +753,6 @@ namespace Pit.UI.Common
                 stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true, PerInterval);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
-        }
-
-        /// <summary>
-        /// By hand its slot is pressed first and the player points then: at a place, an enemy, an ally or a body. Nobody has a basic
-        /// attack in a slot: it goes by an order.
-        /// </summary>
-        private bool IsAimedByHand(ref SkillBlob skill)
-        {
-            return !skill.IsPassive && !skill.IsBasicAttack && (skill.IsAimed || skill.TakesNamedUnit || skill.Target == SkillTarget.FallenAlly);
         }
 
         /// <summary>"Range 0.5" for an enemy or an ally, "Range 2 to 6" with a minimum, "Radius 20" for the group, nothing for oneself; how far, as the simulation reaches.</summary>

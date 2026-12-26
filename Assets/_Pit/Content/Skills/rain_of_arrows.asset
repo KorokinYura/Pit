@@ -29,7 +29,6 @@ MonoBehaviour:
   HitIntervalTicks: 0
   ProjectileSpeed: 0
   ProjectileSprite: {fileID: 0}
-  ShotText: 
   AreaRadius: 1.5
   AreaClip:
     Frames:

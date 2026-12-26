@@ -198,7 +198,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{assets.SkillDescription(Id("battle_cry"))}\nPhysical attack +20%\nDuration 10 s\nRadius 6\nCooldown 15 s"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Physical attack +20%\nDuration 10 s\nRadius 6\nCooldown 15 s\n{assets.SkillDescription(Id("battle_cry"))}"));
             _stage.Panel.Leave(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 
@@ -564,7 +564,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Pack mule"));
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith(row.Description.text + "\n"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.Contain($"\n{row.Description.text}"));
             _stage.Panel.Leave(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 
@@ -577,9 +577,9 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.Name.text, Is.EqualTo("Toughness"));
         }
 
-        /// <summary>The skill's own words, what it gives from the content, then what learning it needs.</summary>
+        /// <summary>What it gives from the content, the skill's own words, then what learning it needs.</summary>
         [Test]
-        public void SkillTooltip_DescriptionThenFactsThenMore()
+        public void SkillTooltip_FactsThenDescriptionThenMore()
         {
             var view = Open();
             ShowTab(view, SkillTab.Learn);
@@ -587,7 +587,7 @@ namespace Pit.Tests.UI
             var assets = _stage.Panel.Assets;
 
             _stage.Panel.Hover(view.Rows[Toughness]);
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nNeeds: character level 2"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"Max health +10%\n{assets.SkillDescription(Id("toughness"))}\nNeeds: character level 2"));
         }
 
         [Test]

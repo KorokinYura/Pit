@@ -165,9 +165,6 @@ namespace Pit.Presentation
         /// <summary>What the skill's projectile looks like; null for a skill without one (it doesn't shoot) or an unknown id.</summary>
         public Sprite? ProjectileSprite(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.ProjectileSprite) : null;
 
-        /// <summary>What the skill's shot does, in words; empty for a skill without them (it doesn't shoot) or an unknown id.</summary>
-        public string ShotText(ContentId id) => TryGetSkill(id, out var skill) ? skill.ShotText : string.Empty;
-
         /// <summary>What an upgrade makes its upgraded skill be called; empty for one that leaves the name, a skill that is no upgrade or an unknown id.</summary>
         public string UpgradedName(ContentId upgrade) => TryGetSkill(upgrade, out var skill) && !string.IsNullOrWhiteSpace(skill.UpgradedName) ? skill.UpgradedName : string.Empty;
 

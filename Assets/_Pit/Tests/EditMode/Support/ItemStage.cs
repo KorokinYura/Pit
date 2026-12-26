@@ -82,10 +82,6 @@ namespace Pit.Tests.Support
                 bow.Equipment = EquipmentType.TwoHandedWeapon;
                 bow.Weapon = WeaponType.PhysicalBow;
                 bow.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Flat = 3 });
-                var shot = Track(ScriptableObject.CreateInstance<SkillAsset>());
-                shot.name = BowContent.Shot;
-                shot.ShotText = "Shoots an arrow";
-                catalog.Assets.Add(shot);
                 Assets = new ContentAssetIndex(catalog);
                 Parts = new UiParts(Ui, Assets, new Controls());
             }

@@ -143,19 +143,19 @@ namespace Pit.Tests.UI
 
             Assert.That(drawn, Does.Contain("Weapon: sword, axe"));
             Assert.That(drawn, Does.Not.Contain("<color").And.Not.Contain("</color>").And.Not.Contain("noparse"));
-            Assert.That(drawn, Does.StartWith(_stage.Panel.Assets.SkillDescription(new ContentId("whirlwind"))));
+            Assert.That(drawn, Does.Contain($"\n{_stage.Panel.Assets.SkillDescription(new ContentId("whirlwind"))}\n"));
         }
 
-        /// <summary>Under the description what it gives, then what it needs (Yura, 2026-12-21).</summary>
+        /// <summary>What it gives, its description, as on an item's card (Yura, 2026-12-26), then what it needs.</summary>
         [Test]
-        public void Tooltip_Order_DescriptionWhatItGivesRequirements()
+        public void Tooltip_Order_WhatItGivesDescriptionRequirements()
         {
             var view = Open();
             _stage.Click(view.Tabs[(int)SkillTab.Passive]);
             _stage.Panel.Hover(SlotOf(view.PassiveGrid, "toughness"));
 
             string description = _stage.Panel.Assets.SkillDescription(new ContentId("toughness"));
-            Assert.That(Drawn(), Is.EqualTo($"{description}\nMax health +10%\nArmor: heavy"));
+            Assert.That(Drawn(), Is.EqualTo($"Max health +10%\n{description}\nArmor: heavy"));
         }
 
         /// <summary>
@@ -169,7 +169,7 @@ namespace Pit.Tests.UI
             var view = Open();
             var shot = SlotOf(view.ActiveGrid, ArcherContent.PowerShot);
             _stage.Panel.Hover(shot);
-            Assert.That(Drawn(), Does.Contain("\nShoots an arrow\n").And.Contain("\nRange 6\n"));
+            Assert.That(Drawn(), Does.Contain("\nRange 6\n"));
 
             Sim.SetKnownLevel(_stage.Hero, ArcherContent.EagleEye, 1);
             Sim.Tick(2);

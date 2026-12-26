@@ -173,16 +173,14 @@ namespace Pit.Tests.UI
             AssertBody("Consumable", "Physical attack +30%", "Duration 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
-        /// <summary>A bow says the shot it gives its holder after its stats, in a skill's lines and colors, from the content's skill (Plan 06 M5; Yura, 2026-12-26).</summary>
+        /// <summary>A bow says how its shot goes after its stats, in a skill's lines and colors, from the content's skill (Plan 06 M5), without the damage (Yura, 2026-12-26).</summary>
         [Test]
         public void Card_Bow_ItsShotAfterTheStats()
         {
             Open(new ShownItem(_stage.ShortBow, place: ItemPlace.Inventory));
 
-            AssertBody("Physical bow · Rank 0", "Physical attack 3", "Shoots an arrow", "Damage 250% of physical attack", "Range 6", "Cooldown 3 s", "About the Short bow.", "Price 120", "Right click: equip");
+            AssertBody("Physical bow · Rank 0", "Physical attack 3", "Range 6", "Cooldown 3 s", "About the Short bow.", "Price 120", "Right click: equip");
             var colors = _stage.Ui.Config.LineColors;
-            AssertLineColor("Shoots an arrow", colors.Gain);
-            AssertLineColor("Damage 250% of physical attack", colors.Gain);
             AssertLineColor("Range 6", colors.Use);
             AssertLineColor("Cooldown 3 s", colors.Cooldown);
         }

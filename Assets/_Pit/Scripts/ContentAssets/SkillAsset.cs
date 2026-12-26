@@ -62,8 +62,6 @@ namespace Pit.ContentAssets
         public float ProjectileSpeed;
         [Tooltip("The flying projectile, drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
         public Sprite? ProjectileSprite;
-        [Tooltip("What the shot does, in a few words without a full stop (\"Shoots an arrow\"): the first line of its tooltip, and of the shot on the card of a weapon that gives it. Presentation only, but required with a Projectile Speed.")]
-        public string ShotText = "";
         [Min(0f)]
         [Tooltip("The hit lands on every enemy of the user this close to its target, in tiles from the target's center to a body's edge, the target included; walls don't stop it. 0: only the target. Only on an active skill whose Target is Enemy, never a toggle or a basic attack.")]
         public float AreaRadius;

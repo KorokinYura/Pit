@@ -8,9 +8,10 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// The tooltip of a skill on one level, wherever it is, its lines colored by kind (<see cref="LineMarkup"/>): the level
-    /// ("Level 2"), the description, what the level gives (from the content; what a use costs in the warning color while the
-    /// character's mana is short), when it wakes (a toggle asleep for mana, on the bar), what it needs (the lines the shown
-    /// character's gear doesn't meet in the warning color; Yura, 2026-12-21) and what the caller adds. The bar and the known
+    /// ("Level 2"), what the level gives (from the content; what a use costs in the warning color while the character's mana is
+    /// short), when it wakes (a toggle asleep for mana, on the bar), the description, in an item card's order (Yura,
+    /// 2026-12-26), what it needs (the lines the shown character's gear doesn't meet in the warning color; Yura, 2026-12-21)
+    /// and what the caller adds. The bar and the known
     /// skills' tabs show the level the character has, the Learn tab the one it would reach (Yura, 2026-12-25). A shot's range
     /// is the shown character's, and a skill's hits, area and name (<see cref="SkillUser.NameOf"/>) are those its working
     /// upgrades give it.
@@ -39,9 +40,9 @@ namespace Pit.UI.Common
         {
             _body.Clear();
             AddLine(_facts.SkillLevel(skill, level));
-            AddDescription(skill);
             AddLine(_facts.Skill(skill, level, lacksMana, user.ShotRange, user.BonusOf(skill)));
             AddLine(isWaitingForMana ? _facts.AsleepToggle : string.Empty);
+            AddDescription(skill);
             AddLine(_facts.Requirements(skill, user.Gear));
             AddLine(needs);
             _tooltip.Show(hovered, over, user.NameOf(skill, _assets), _body);

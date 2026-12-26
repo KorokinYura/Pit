@@ -27,7 +27,6 @@ MonoBehaviour:
   ImpactTicks: 3
   ProjectileSpeed: 10
   ProjectileSprite: {fileID: 21300000, guid: 3f43fae0388d204488d70e9f21317445, type: 3}
-  ShotText: Shoots a spark
   Effect: {fileID: 0}
   EffectChancePermille: 1000
   HealPercent: 0

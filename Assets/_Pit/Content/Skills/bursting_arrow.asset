@@ -29,7 +29,6 @@ MonoBehaviour:
   HitIntervalTicks: 0
   ProjectileSpeed: 18
   ProjectileSprite: {fileID: 21300000, guid: 05ae8ff8fa2dfb84c84a32fa03d0674b, type: 3}
-  ShotText: Shoots an arrow
   AreaRadius: 1.5
   AreaClip:
     Frames:

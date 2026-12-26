@@ -82,7 +82,6 @@ namespace Pit.Tests.Content
                     case SkillAsset skill:
                         words.Add((skill.name, skill.DisplayName));
                         words.Add((skill.name, skill.Description));
-                        words.Add((skill.name, skill.ShotText));
                         words.Add((skill.name, skill.UpgradedName));
                         break;
                     case EffectAsset effect:
@@ -137,25 +136,6 @@ namespace Pit.Tests.Content
             {
                 AssertShown(skill.name, skill.Icon, skill.DisplayName, skill.Description);
             }
-        }
-
-        /// <summary>
-        /// What a shot's tooltip starts with (Plan 06 M6 Task 8): each shipped shot says what it is, an enemy's too, and no other
-        /// skill has such words.
-        /// </summary>
-        [Test]
-        public void EveryShot_HasItsWords()
-        {
-            var words = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>()
-                .Where(skill => skill.ProjectileSpeed > 0f || skill.ShotText.Length > 0)
-                .Select(skill => (skill.name, skill.ShotText));
-
-            Assert.That(words, Is.EquivalentTo(new[]
-            {
-                ("bow_shot", "Shoots an arrow"), ("power_shot", "Shoots an arrow"), ("arcane_arrow", "Shoots an arrow"), ("bandit_shot", "Shoots an arrow"),
-                ("serrated_arrow", "Shoots an arrow"), ("hobbling_shot", "Shoots an arrow"), ("frost_arrow", "Shoots an arrow"), ("bursting_arrow", "Shoots an arrow"),
-                ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"), ("holy_bolt", "Shoots a bolt of light"),
-            }));
         }
 
         /// <summary>What the shipped upgrades make their skills be called (Yura, 2026-12-23), written as a display name is.</summary>
@@ -390,8 +370,6 @@ namespace Pit.Tests.Content
                 skill.Description = "";
                 skill.Icon = null;
                 skill.Category = SkillCategory.None;
-                // The converter refuses a shot without words.
-                skill.ShotText = "Other words";
                 skill.UpgradedName = "";
                 skill.AreaClip = new SpriteClip();
                 skill.ConeClips = Array.Empty<SpriteClip>();
