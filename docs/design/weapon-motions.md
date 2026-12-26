@@ -15,8 +15,8 @@ How a character stands, walks and strikes with each kind of weapon. The figure i
 - A two-handed weapon is held in both hands. Out of a fight the two-handed sword is held in front of the body. **[Yura]**
 - Dual wield makes two blows in a row, one with each hand. **[Yura]**
 - A strike goes to the side the unit looks to and does not cross the whole body. **[Yura]**
-- There is also a fight stance: a standing character is in it between its strikes and for `ReadySeconds` (`PresentationConfig`) after the last one's impact, or after that strike was cancelled. A walk interrupts it and doesn't start the time anew; a potion, a scroll or a stance skill neither starts nor ends it.
-- A stun or a push that breaks a strike off holds the first frame of the fight stance. A character that just appeared or got up stands as out of a fight.
+- There is also a fight stance: a standing character is in it for `ReadySeconds` (`PresentationConfig`) after the impact of its last swing (a blow, a shot, a spell, a heal or a shout), or after that swing was cancelled. A walk interrupts it and doesn't start the time anew; a potion, a scroll or a toggle neither starts nor ends it.
+- A character that just appeared or got up stands as out of a fight.
 
 | Set | Held by | Out of a fight | Basic attack |
 |---|---|---|---|
