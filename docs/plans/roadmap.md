@@ -25,7 +25,6 @@ To decide when gear gives the stats (Plan 08):
 
 - A small resistance does nothing to the shipped poison (its few hits round back up; design: combat, Resistance).
 - `Resistance` (how long) and `DebuffResist` (the chance) have near names: one stat or two.
-- A use for `treated_leather`, and a source for `great_axe`, coal and iron ore.
 
 ## After that
 

@@ -9,19 +9,20 @@
 - Eight decorated locations of different sizes, each with its own enemies, harder one after another and opened over time. **[Yura]**
 - Gear of ranks 0 and 1 and the low end of rank 2, all with icons. **[Yura]**
 - The game goes on after the end: every open location can still be farmed. **[Yura]**
+- The build has no test tools. **[Yura]**
 - Not in it: the world map, settlements with reputation, generated dungeons, weather, alchemy, backgrounds.
 
-## The story **[Yura]**
+## The story
 
-- The player's character is a free mercenary. Bandits have taken a castle not far from the first locations, and the troops of the local duke gather for a siege.
-- The game starts in one of the duke's outposts. The village (the hub) is the duke's too. The tavern hires other mercenaries.
-- Every location is tied to the preparations: the main chain sends the player there for something the siege needs, and the quests' texts say what.
-- The story is told only in NPC lines and quest texts, without cutscenes. Its details, the names and the texts are worked out apart.
-- After the castle comes one more, final quest. Yura describes it later.
+- The player's character is a free mercenary. Bandits have taken a castle not far from the first locations, and the troops of the local duke gather for a siege. **[Yura]**
+- The game starts in one of the duke's outposts. The village (the hub) is the duke's too. The tavern hires other mercenaries. **[Yura]**
+- Every location is tied to the preparations: the main chain sends the player there for something the siege needs, and the quests' texts say what. **[Yura]**
+- The story is told only in NPC lines and quest texts, without cutscenes. Its details, the names and the texts are worked out apart. **[Yura]**
+- After the castle comes one more, final quest. Yura describes it later. **[Yura]**
 
-## Locations **[Yura]**
+## Locations
 
-The list and the order Yura agreed to. Boss lairs are small locations of their own ([world](world-and-locations.md#boss-locations)). The names and the enemies are a first list.
+The list, the order and what ties each to the siege: **[Yura]**. Boss lairs are small locations of their own ([world](world-and-locations.md#boss-locations)). The names and the enemies are a first list.
 
 | Location | Size | Enemies | Boss | What the siege needs there |
 |---|---|---|---|---|
@@ -34,21 +35,20 @@ The list and the order Yura agreed to. Boss lairs are small locations of their o
 | Bandit road | large | bandits, archers, brutes | the ataman | the castle cut off from help |
 | Castle | medium | the garrison | the ringleader | the siege itself |
 
-- A location's size, its enemies' numbers and its zones are content. The fields get a new map, much smaller than the shipped `field`; the shipped one stays in the project for the speed tests and is not in the demo.
-- The rat burrow is made from the shipped `cellar`.
-- The main chain opens the locations; the swamp opens by a passage found in the old forest. ([Opening locations](world-and-locations.md#opening-locations))
-- Early enemies are mostly passive and not social, later ones aggressive and social. ([Temperament](combat.md#planned-temperament))
-- Only humanoids drop gold ([economy](economy.md#gold-in-and-out)), so the first money comes from quests and trophies.
+- A location's size, its enemies' numbers and its zones are content. The fields get a new map, much smaller than the shipped `field`; the shipped one stays in the project for the speed tests and is not in the demo. **[Yura]**
+- The rat burrow is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
+- The main chain opens the locations; the swamp opens by a passage found in the old forest. **[Yura]** ([Opening locations](world-and-locations.md#opening-locations))
+- Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#planned-temperament))
 
-## Bosses **[Yura]**
+## Bosses
 
-- A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group.
-- The rat king is the exception, since one new character has to beat it: about 25 times a rat's health and a weak attack. Yura tests it himself.
+- A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
+- The rat king is the exception, since one new character has to beat it: about 25 times a rat's health and a weak attack. Yura tests it himself. **[Yura]**
 - Every boss drops a part of its own, which recipes for better gear take.
 
 ## Items
 
-- The kinds: every weapon type with the shield, four pieces of each armor type, and the cloak ([items](items-and-enhancement.md#ranks-yura)).
+- The kinds: every weapon type with the shield (the magic bow starts at rank 1, see [classes](classes.md#shared-rules)), four pieces of each armor type, and the cloak ([items](items-and-enhancement.md#ranks-yura)).
 - Steps inside a rank are not marked anywhere, only the stats differ: 4 steps for weapons and shields, 3 for armor and cloaks. **[Yura]** Rank 2 has one step in the demo.
 - Every item has an icon of its own. On a character the steps of one rank share a drawing and differ in color and details. **[Yura]**
 - Whole items drop rarely: about 0.5% a kill for rank 0 and 0.1% for rank 1. Resources and parts drop more often. **[Yura]**
@@ -61,15 +61,9 @@ The list and the order Yura agreed to. Boss lairs are small locations of their o
 - A soldier's kill gives no experience and no loot. **[Yura]**
 - After the ringleader's death the game shows a closing message. The siege can be fought again for a key. **[Yura]**
 - Soldiers are a third side in combat, allies: enemies and soldiers attack each other, the player gives them no orders, and no skill of the player's side harms them. Heals and buffs don't reach them either. The guards of the outpost are the same kind of unit.
-- The siege is a run with a key, like a boss location, so the waves start anew on every entry.
+- The siege is a run by the rules of a boss location (a key, an instance, no Rejoin), but with the ringleader among its garrison, so the waves start anew on every entry. The main chain gives the first key.
 
 ## Sound
 
 - Effects, ambience and music are ready-made, taken from free libraries whose license allows it, never generated. Yura hears examples before they go in. **[Yura]**
 - The settings get volumes: all, effects, music. The file list with each sound's source and license is kept in the project.
-
-## Open questions
-
-- The final quest after the castle.
-- Which location's enemies are the first aggressive ones.
-- Jewelry in the demo: how many pieces and from where.

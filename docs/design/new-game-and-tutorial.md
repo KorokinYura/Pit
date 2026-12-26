@@ -12,7 +12,7 @@
 
 - The player creates the first character in the character editor: a name, the looks and a starter class (the warrior, the archer or the elemental mage). **[Yura]** It is the first free hire (`FreeHires`). Later characters are hired in the tavern. Planned after the demo: a background (see [characters](characters-and-progression.md)). **[Yura]**
 - The character appears in the **outpost**, a small location of the duke's: a round camp with a palisade, guards at its entrance and NPCs inside, and rats outside it. **[Yura]** It is in a group of its own, so every group rule applies from the first moment. The guards keep enemies out, so nothing attacks a player who reads.
-- The hub is closed until the tutorial opens it. Until then Recall is not available, and a character that died comes back only with Rejoin. **[Yura]**
+- The hub is closed until the tutorial opens it. Until then Recall is not available, and a wiped-out group comes back only with Rejoin. **[Yura]**
 
 ## The training
 
@@ -29,9 +29,10 @@ A chain of quests from an NPC of the camp, who explains each step in a few lines
 | 7 | Craft a weapon in the village's forge | the village, the stash, crafting |
 | 8 | Hire a second character, free, and go to the fields as a group | groups, sending, the group's orders |
 
-- **The king's fang.** The rat king drops the key part of a rank 0 weapon of the step below the top. One fang serves every class: each weapon type has a recipe of its own that takes it. The quest makes sure of the first one, later ones drop rarely. **[Yura]**
+- **The king's fang.** The rat king drops the key part of a rank 0 weapon of the step below the top. One fang serves every class: each weapon type that has a rank 0 has a recipe of its own that takes it (the arcane archer's is the plain bow's). The quest makes sure of the first one, later ones drop rarely. **[Yura]**
 - The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.
 - **Buttons appear step by step:** a window's button and key come with the quest that teaches it. After the training all are there. **[Yura]** A character that has no quest left in the training sees them all, so a save never locks a window.
+- The group reaches the rat burrow, and leaves it, by a passage in the outpost ([world](world-and-locations.md#opening-locations)). Killing the king opens the village: from then on Recall and sending work.
 - The rat burrow is an ordinary location: no key, Rejoin works, and the king respawns, so a new player can't get stuck. **[Yura]**
 - The training can't be skipped in the game; the debug panel gets a button that completes it. Its progress is the quest log, saved like any quest.
 - New for quests: talking to an NPC, a training dummy, wearing an item, learning a skill, switching on autobattle and crafting as objectives, and a free hire as a reward (see [quests](quests.md)).

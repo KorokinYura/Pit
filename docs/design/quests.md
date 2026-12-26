@@ -21,7 +21,7 @@
 
 - The game is about growing a squad, the story only ties it together ([demo](demo.md)), but it should not scare the player with a heap of content at once: a **main chain** of quests leads through the game and opens it step by step. **[Yura]**
 - **Level gates:** finishing a main quest gives a valuable reward, and the next main quest can be taken only once a set level is reached. **[Yura]** The levels are not tuned now: they are balanced much later, once much of the game is built and it is clear how long its parts should take. **[Yura, 2026-12-20]** Whose level counts (any hired character, as the reach objective counts) is asked when the demo's main chain is planned.
-- In the demo the chain follows the preparations for the siege ([demo](demo.md#the-story-yura)) and opens the locations (see world, opening locations). **[Yura]**
+- In the demo the chain follows the preparations for the siege ([demo](demo.md#the-story)) and opens the locations (see world, opening locations). **[Yura]**
 - Besides the main chain each location has **side quests**, one-time and repeatable. **[Yura]** How they are taken (the board, as now, or in the location) is asked when the demo's main chain is planned.
 - The tutorial (see [new-game-and-tutorial.md](new-game-and-tutorial.md)) gives the first main quest. **[Yura]**
 
