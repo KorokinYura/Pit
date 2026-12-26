@@ -1,91 +1,57 @@
 # Roadmap
 
-Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It holds only what is open: the state table, the next work, the tech debt and the later ideas; what the done plans built is in their files and in `roadmap-history.md`.
+What is being built now and what comes next. The rules are in `docs/design/`, how the work runs in `docs/process.md`, put-off work in GitHub Issues (label `tech-debt`).
 
-Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by the specialist reviewer agents that the review table in `docs/process.md` names; once per plan an independent review of what changed on `main` since the last such review (Yura, 2026-12-19). Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md` and the overrides in `docs/process.md`).
+- Everything up to M1 of Plan 07 is built and merged. The finished plans and the documents before they were cut are in git: `git show 061554ec:docs/plans/<file>`.
+- The last whole-`main` review looked at `main` at c74d6e94 (2026-12-24, after Plan 06). The next one comes after Plan 07 and starts from there.
+
+## The order (Yura, 2026-12-19 and 2026-12-20)
+
+- Content comes before any full balance pass: enough for several hours of dense play, 5 to 10 playable classes, several locations of different difficulty, a main quest chain that leads the player through the game, and many new weapons and armor with their crafting or other sources. **[Yura]**
+- It is built by layers, mechanics before the classes that use them, as four plans: 06 to 09. **[Yura]**
+- Plans 08 and 09 are only outlines here. Before a plan is written, and again before each of its milestones is detailed, Yura is asked about its details, since much may change. **[Yura]**
+- Level gates and the experience curve are not tuned in these plans; they are balanced much later. **[Yura]**
 
 | Plan | State |
 |---|---|
-| 01 — Unity DOTS foundation and core simulation | done (PRs #3, #4, #5) |
-| 02 — items and economy | done (PRs #6, #7) |
-| 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; PRs #10, #11, #15) |
-| 04 — presentation | done (`2026-12-07-04-presentation.md`; PRs #21, #22, #23); its whole-`main` review was skipped (Yura, 2026-12-08) |
-| Large maps and spawn zones | done (`2026-12-08-large-maps-and-spawn-zones.md`; PRs #25, #26) |
-| Field art pass | done (`2026-12-08-field-art-pass.md`; PR #27) |
-| Main review fixes (after Large maps and Field art) | done (`2026-12-08-main-review-fixes.md`; PR #28) |
-| Death and the new look | done (`2026-12-08-death-and-new-look.md`; PRs #31, #32, #33) |
-| Main review fixes (after Death and the new look) | done (`2026-12-09-main-review-fixes.md`; PR #34) |
-| 05 — UI and hub | done (`2026-12-09-05-ui-and-hub.md`; PRs #36 to #45 and #49 to #53); open questions: design README section 6 |
-| Stash cap | done (`2026-12-18-stash-cap.md`; PR #54) |
-| Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
-| Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
-| **06 — combat mechanics** | **done** (2026-12-24): plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); M4 done (mana, regeneration, toggles; PR #68); M5 done (projectiles, bows, the archer, the bandit archer; PR #75); M6 done (area, cone, burst and several-hit skills, skill upgrades, the basic attack setting, the elemental mage, aiming with the mouse; PR #76); M7 done (taunt, resurrection as a skill and a scroll, the healer; PR #82); M8 done (stun, resistance, knockback, the charge; PR #91) |
-| Visual pass | **done** (2026-12-23): plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); M1 done (unit shadows, worn ground, health bars and loot names on Alt, loot icons, the helmet setting; PR #69); M2 done (flashes and recoil, weapon trails, blood, dust, a heal's light, a cloud on a poison tick, the screen shake setting; PR #72); M3 done (the forest past the field and the village, their uneven borders, the darkness, the cellar's walls and floor, the camera kept over the map; PR #74); ran beside 06 in a second clone |
-| Living world | **done** (2026-12-24): plan approved (`2026-12-22-living-world.md`, PR #71; 3 milestones: wind, meadow grass, water); M1 merged (PR #77: plants that sway in travelling gusts, short tufts of grass on the flat ground, a stronger wind that comes by itself or by a setting in the test tab Weather; the brawl at 1920×1080 is under its ceiling, `measurements.md`); M2 done (PR #84: eight meadows of knee-high and waist-high grass on the field, a meadow and a wheat field in the village, pressed by whoever walks or lies in them and by loot, with paths, aimed shapes and loot seen in it; 0.2 to 0.4 ms in the brawl); M3 done (PR #94: water that ripples and foams, two ponds and a stream with a bridge and two fords on the field, a pond with a jetty in the village; deep water stops feet, not shots; far water is walked up to; enemies come round it; rings and splashes when wading); ran beside 06 in the visual pass's second clone. Its rule for enemies that come round the water gave way to the Chase memory's, next row |
-| Chase memory | **done** (2026-12-25, PR #102; `2026-12-24-chase-memory.md`): an enemy, or a character on autobattle, keeps its target while it goes round something, for as long as the way there is and a share more. One general rule in place of the one for water; and "No clear way." for a charge at a near enemy behind water or a tree. |
-| Shoot from here | **done** (2026-12-25, PR #104; `2026-12-25-shoot-from-here.md`): whoever can use its skill on its target from its own side of water or a fence does so and doesn't go round: attack orders, skills by hand, autobattle and enemies with bows. |
-| Shots over low obstacles | **done** (2026-12-25, PR #105; no plan document): what is low, a fence, a stump, a log, stops feet and lets every shot over, as deep water does (`MapTile.IsLow`); three more gates in the fence of the bandit camp, five in all. |
-| The body a press would raise | **done** (2026-12-23, PR #86): a yellow outline, and the skill pressed before the body is picked (`2026-12-23-raise-body-highlight.md`, one task after Plan 06 M7): a resurrection or its scroll is pressed first and aimed; the dead member under the cursor that it reaches, picked by its lying figure, is then outlined with its name, and a click raises that one or nobody |
-| Aiming at enemies and allies | **done** (2026-12-23, PR #88): a skill used by hand on one enemy, and the heal, is pressed first, then the target under the cursor is outlined and clicked; the same slot pressed again does nothing, and the game never picks for the player (`2026-12-23-target-aiming.md`, after the body a click would raise) |
-| Walking up to a skill's target | **done** (2026-12-23, PR #89): a skill used by hand on a target out of its reach makes the character walk up and use it there, any new order cancels it; the target under the cursor is outlined and clicked near or far; a heal and a raising also take a member's entry on the group panel; an area aimed at a point past the reach is walked up to as well, round an obstacle too (`2026-12-23-skill-walk-to-target.md`, 6 of 6 tasks) |
-| Main review fixes (after Plan 06) | done (`2026-12-24-main-review-fixes.md`; PR #95) |
-| 07 — classes | **in progress** (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee): M1 done (PR #97: the archer's full set, the arcane archer, bleeding, damage over time from the attack, the motions of shooting and casting); next M2 (magic), detailed with Yura before it starts |
-| 08 — items and crafting | after 07; plan not written yet |
-| 09 — the start of the game and the world | after 08; plan not written yet |
-| Drawing speed | **done** (2026-12-24), beside 06 and the living world, in a third clone: `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93); M3 done (fewer path searches, Task 7; PR #96); M2 done (a probe of what glow, particles, weather and night would cost: all of it together fits; PR #99); the merged unit layers, the ground and the atlas postponed (Tech debt below; Yura, 2026-12-24) |
-| Second layer | later |
-| Final version (Yura's ideas of 2026-12-07) | ideas, not planned yet |
+| 06 — combat mechanics | done |
+| 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged) done; next M2 (magic), then M3 (support) and M4 (melee), each detailed with Yura before it starts |
+| 08 — items and crafting | after 07, not written yet |
+| 09 — the start of the game and the world | after 08, not written yet |
+| Balance pass | after the content; notes for it: [balance-report.md](../architecture/balance-report.md) |
 
-What each done plan built: its plan file, its PRs and `roadmap-history.md` (the old state table and the done plans' sections, kept verbatim).
+Plan 07 also shows the shared skill book rule (one book teaches skills of several classes): the Rare spellbook teaches the warrior's Crushing blow (Whirlwind) and the mage's Ice spikes.
 
-## Content for several hours of play (Plans 06 to 09; Yura, 2026-12-19 and 2026-12-20)
-
-**[Yura, 2026-12-19]** The next work is content, enough for several hours of dense play, before any full balance pass: 5 to 10 playable classes, several locations of different difficulty, a main quest chain that leads the player through the game, and many new weapons and armor with their crafting or other sources. A full balance pass waits until that content is in.
-
-**[Yura, 2026-12-20]** The rules decided for it are in `docs/design/` as planned (characters, planned classes; skills; combat, bows; items; quests, the main chain; world, opening locations; new game and tutorial). The work is built **by layers**, mechanics before the classes that use them (Yura chose it as better for the code), as four plans in this order. Each is only an outline here: before a plan is written, and again before each of its milestones is detailed, Yura is asked about its details, since much may change (Yura, 2026-12-20). The milestones below are a first cut, one line each, and change when the plan is written. Level gates and the experience curve are not tuned in these plans (Yura, 2026-12-20: balanced much later).
-
-Every new mechanic of Plan 06 ships with at least one skill or item that uses it, so it can be tried in play and not only in tests: on first versions of the planned classes (hired in the tavern, reworked in place by Plan 07), or added to what already exists (the warrior, the current enemies and items) until the classes of Plan 07 replace them (Yura, 2026-12-20).
-
-### Plan 06 — combat mechanics
-
-Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; done, PR #62); M2 weapon and armor types, magic attack and magic defense, armor sets (done, 2026-12-21, PR #63); M3 skill levels and exclusive buffs (done, 2026-12-22); M4 mana, regeneration and toggles (done, 2026-12-22); M5 projectiles and bows (done, 2026-12-23); M6 area and multi-hit attacks, skill upgrades, the basic attack setting, the elemental mage and aiming with the mouse (done, 2026-12-23); M7 taunt, resurrection and the healer (done, 2026-12-23); M8 stun, resistance, knockback and charge (done, 2026-12-24, PR #91). Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
-
-### Plan 07 — classes
-
-Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each detailed with Yura before it starts (M2 to M4 are outlines with a "To ask" list):
-
-1. M1 ranged: the archer, the arcane archer, damage over time from the attack, the shooting and casting motions (done, 2026-12-24, PR #97).
-2. M2 magic: the elemental mage (with ice spikes), the shaman.
-3. M3 support: the healer, the Runekeeper (the buffer).
-4. M4 melee: the warrior by weapon, the Guardian (the tank), block, parry and counter.
-
-The shared skill book rule (one book teaches skills of several classes) shows here: the Rare spellbook teaches the warrior's Crushing blow (Whirlwind) and the mage's Ice spikes.
-
-### Plan 08 — items and crafting
+## Plan 08 — items and crafting (outline)
 
 1. Gear by type and rank: weapons of every class's types and robe, light and heavy armor across the ranks, with their looks.
 2. Recipe unlocks: the forge's basic recipes; the others bought from the trader, given by quests or dropped.
 3. Sources by theme: ore, coal and the other resources dropped by the enemies they fit; the current dead ends closed (coal and iron ore, `treated_leather`, `great_axe`).
 
-To decide there: a small resistance does nothing to the shipped poison (its few hits round back up; design: combat, Resistance), which matters once gear gives the stat.
+To decide there:
 
-### Plan 09 — the start of the game and the world
+- A small resistance does nothing to the shipped poison (its few hits round back up; design: combat, Resistance), which matters once gear gives the stat.
+- `Resistance` (how long) and `DebuffResist` (the chance) have near names: one stat or two, once gear gives them.
+
+## Plan 09 — the start of the game and the world (outline)
 
 1. The start: a new game in the allied camp with a palisade in the starting location, the camp NPC's monologue and the first main quest, the hub closed until the tutorial opens it.
 2. The main chain: level-gated main quests with valuable rewards, opening locations as their rewards. To ask: whose level a gate checks, which tutorial quests belong to the main chain, how side quests are taken (the board, or something in the location).
 3. New locations, one or two per milestone: each with its own look, enemies with their own loot tables, drops by theme and side quests (one-time and repeatable).
 4. A check that the content holds several hours of play.
 
-Kept from the older lists and not yet placed in a plan: monster tiers (design: combat).
+## After that
 
-**After the content (not a task of the content plan):** the balance pass below.
+Everything else that is decided is marked **Planned** in `docs/design/` (its README, section 4, lists it). The order isn't set. What depends on what:
 
-- Balance pass, measured with the headless balance report (`tools/run-balance-report.ps1`). Yura (2026-12-06): not critical now, tuned over time. The first report (Plan 03) shows levelling far too fast (a solo warrior goes from level 1 to 14 in 2 hours in the field, about 23k experience per hour: the `XpBase` curve is too flat for rats giving 20 experience on a 10 s respawn), a hire paid from about 25 minutes of gold (about 5 minutes with the loot sold), gear and level changing the results by only about 5% because respawn timers cap the kills, and 6–11 deaths per hour.
-- For the balance pass (Plan 07 M1): with a physical bow the arcane archer's Arcane arrow is weaker than the archer's Power shot, and a hybrid's hit pays both defenses.
+- Freezing a location without a group is also a performance gain, so it may come earlier, once locations grow.
+- Settlements need the friendly NPCs; generated dungeons need the boss locations' instances and the world map's send window.
+- Weather and night are presentation only, so they can come at any time.
+- Accuracy and dodge go well with block, parry and counter.
 
 ## Tech debt
 
-Found by reviews and deferred, grouped by the review that found it; each is best done when the code around it changes.
+Waits for Yura's yes to two lists: what becomes a GitHub issue and what is dropped. Then this section goes. The plans it names are deleted: `git show 061554ec:docs/plans/<file>`.
 
 ### From the state table (moved here on 2026-12-19)
 
@@ -205,43 +171,10 @@ Found by the whole-`main` review of 2026-12-24 (`2026-12-24-main-review-fixes.md
 - **Two tooltips on a tavern class row:** on a dimmed row the reason disappears when the pointer goes from the name to the rest of the row, since the row and its name each have a tooltip (found in Task 5 of the fixes; older than them). One tooltip on the row is enough.
 - **A lost blow's attack pose:** a unit whose push is first drawn only after its lost blow was due keeps that blow's attack pose (Plan 06 M8's review). It needs a start tick on `Push` (`Sim/Movement/Push.cs`) that `UnitViews` reads. Best after the path search and water work, which hold those files.
 
-## Later
+### From the old list of later work
 
 - Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`). Check that the first release build has no wrench, no Debug window and no test requests.
-
-- Accuracy and dodge.
-- A dead member's body behind a tree or a wall seen through it, as a living unit is: `PropFade` knows only living units, so a body to raise can lie hidden (an idea from the review of `2026-12-23-skill-walk-to-target.md`, not decided by Yura).
-- A member's entry on the group panel shows that the aimed skill can be used on it (an idea from the same review, not decided by Yura).
-- Ideas from Yura (2026-12-05), order not set:
-  - Enemy spawning: a random spot around a zone cell instead of a point, packs of several enemies in one zone, patrols near the enemy's home cell (design: world).
-  - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
-  - Life steal, one stat (design: combat).
-  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Trophies stack as high as the materials that stack highest (`MaxStack`, Yura 2026-12-14) and are cheap, a low `Price` (design: economy). The trophy item kind itself, the rat tail and the wolf tail, is built (Plan 05 M4d, Task 19f, Yura 2026-12-13); the wolf pelt stays a resource. What is left is the humanoid-only gold rule.
-- Second layer: item sets, gem sockets, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items). Recipe unlocks moved to Plan 08, armor sets to Plan 06 (M2).
-
-## Final version (Yura, 2026-12-07)
-
-Ideas for the final version of the game, recorded as planned rules in `docs/design/`; plans and their order are not set yet.
-
-- Death: bodies staying in the location are built (Death and the new look, M1); resurrection is built too (Plan 06 M7: the healer's skill and a scroll any class can use; design: characters).
-- Large locations with spots of different difficulty, friendly NPCs that a character walks up to (dialog, quests), rare elite spawns (design: world, quests).
-- Opening locations: few open at the start, more by quest rewards and found passages; sending a group through a passage; the world map and its send window (design: world, interface).
-- Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
-- Freezing a combat location that has no group in it (design: world). Also a performance gain, so it may come earlier, once locations grow.
-- A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
-- Skills: the mage's ice spikes (projectiles and the elemental mage are built, Plan 06 M5 and M6; only the launch from a buff is missing, Plan 07), the warrior's charge with a minimum and a maximum range (built, Plan 06 M8) (design: skills).
-- Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
-- Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
-
-## Wider game (Yura, 2026-12-08)
-
-Ideas mostly taken from Stoneshard (generated dungeons and weather are Yura's own), recorded as planned rules in `docs/design/`; plans and their order are not set yet.
-
-- Weapon skills: each weapon type has its own active and passive skills (design: skills). Who learns which was decided on 2026-12-20 (each class is bound to its weapon types); they come with Plans 06 and 07.
-- More damage over time: burning (Plan 07; poison, bleeding, stun and knockback are built) (design: combat).
-- Block, parry and counter (the counter a warrior passive, Yura 2026-12-08), new stats (design: combat). Goes well with accuracy and dodge.
-- Backgrounds for new characters in the character editor (design: characters). Needs the editor (Plan 05).
-- Alchemy and cooking: potions and meals from ingredients, herb zones on maps (design: items). Meals share an exclusive buff group (exclusive buffs built in Plan 06 M3).
-- Settlements and reputation: contracts, a trader whose goods open with reputation (design: world). Needs the friendly NPCs of the final version.
-- Generated dungeons: locations of their own, entered from the send window (Yura, 2026-12-08), next to the painted locations (design: world). Needs the boss locations' instances and the world map's send window.
-- Weather and night, only the look (design: interface). Presentation only, so it can come at any time.
+- A dead member's body behind a tree or a wall seen through it, as a living unit is: `PropFade` knows only living units, so a body to raise can lie hidden (an idea of a review, not decided by Yura).
+- A member's entry on the group panel shows that the aimed skill can be used on it (an idea of the same review, not decided by Yura).
+- The chosen Body button of the character editor reads weaker than the other (art, Plan 05 M5b).
+- Dragging part of a stack, and comparing a hovered item with the worn one: left out of Plan 05, never asked of Yura again.
