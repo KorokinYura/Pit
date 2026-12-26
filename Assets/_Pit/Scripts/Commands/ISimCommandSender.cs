@@ -40,6 +40,9 @@ namespace Pit.Commands
 
         void OrderAttack(Entity character, Entity target);
 
+        /// <summary>The character walks after another member of its group.</summary>
+        void OrderFollow(Entity character, Entity ally);
+
         /// <summary>
         /// Uses a skill-bar slot once by hand; the ids are what the player saw in the slot, <paramref name="aim"/> what the player
         /// pointed at: none is right only for a skill that goes at once, one that needs pointing is refused.

@@ -117,6 +117,7 @@ MonoBehaviour:
     Trail: 0
   BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   HoldsBackBasicAttack: 0
+  AutoAttacks: 1
   Skills:
   - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   - {fileID: 11400000, guid: 2ea3b097437491c4aa01dcc59953b951, type: 2}

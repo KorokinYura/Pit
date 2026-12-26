@@ -10,9 +10,8 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Picks the targets of a manually controlled character that the player has no say in: of a skill used by hand that goes at
-    /// once (Pick), and of the basic attack of an idle one (NearestEnemy). Entity.Null when none is in range. Whom an aimed
-    /// skill takes the player says, and it is never picked here.
+    /// Picks the target of a skill used by hand that goes at once: the player has no say in it. Whom an aimed skill takes the player
+    /// says, and it is never picked here.
     /// </summary>
     public struct HandUseTarget
     {
@@ -66,7 +65,7 @@ namespace Pit.Sim.AI
         /// The nearest enemy the reach covers; Entity.Null for none. A shot casts one ray per enemy in range, nearest first, up to
         /// the first clear one.
         /// </summary>
-        public Entity NearestEnemy(Entity character, in SkillReach reach)
+        private Entity NearestEnemy(Entity character, in SkillReach reach)
         {
             var body = Body(character);
             if (!reach.NeedsLine)

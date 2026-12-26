@@ -131,6 +131,7 @@ namespace Pit.Tests.AI
             sim.DisableSystem<EnemyDecisionSystem>();
             var hero = Solo(sim, SmallRadius);
             sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SetAutoAttack(hero, false);
             sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
 

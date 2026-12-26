@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -36,6 +37,7 @@ namespace Pit.Tests.Performance
             foreach (var walker in walkers)
             {
                 sim.SetControlMode(walker, ControlMode.Manual);
+                sim.EntityManager.SetComponentData(walker, new AutoAttack { IsOn = false });
             }
         }
 

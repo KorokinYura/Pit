@@ -8,6 +8,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Map;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
@@ -25,6 +26,7 @@ using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -136,6 +138,8 @@ namespace Pit.Tests.PlayMode
             var entityManager = _game.World.EntityManager;
             var hero = container.Resolve<Selection>().Selected;
             var sender = container.Resolve<ISimCommandSender>();
+            var camera = container.Resolve<CameraRig>();
+            var screen = new MapScreen(container.Resolve<PresentationScene>(), container.Resolve<PresentationConfig>(), container.Resolve<IsoProjection>(), camera);
             // Owned by the world and disposed with it.
             var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ManualMoveRequest>());
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -152,17 +156,26 @@ namespace Pit.Tests.PlayMode
 
                 var row = (RectTransform)shown.Members[0].transform;
                 var rect = (RectTransform)shown.transform;
-                // On the member, then on the frame's top edge, above the group's name.
-                foreach (var point in new[] { row.TransformPoint(row.rect.center), rect.TransformPoint(new Vector2(rect.rect.center.x, rect.rect.yMax - 2f)) })
+                // Above the group's name.
+                var edge = rect.TransformPoint(new Vector2(rect.rect.center.x, rect.rect.yMax - 2f));
+                foreach (var point in new[] { row.TransformPoint(row.rect.center), edge })
                 {
                     yield return Click(mouse, point);
                     Assert.That(container.Resolve<EventSystemPointer>().IsPointerOverUi(), Is.True);
-                    Assert.That(moves.CalculateEntityCount(), Is.Zero, "no order");
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero));
                 }
+
+                // The camera may be by the map's edge, with nothing behind the panel.
+                screen.LookAt((float2)container.Resolve<WatchedLocation>().Size / 2f);
+                yield return screen.Settle(() => null);
+                // The button that orders; on the member it would open the inventory. Without the panel it would be a move order.
+                Assert.That(container.Resolve<WorldPointer>().Pick(edge).Kind, Is.EqualTo(PointerHitKind.Ground), "precondition: ground behind the panel");
+                yield return Press(mouse, edge, MouseButton.Right);
+                Assert.That(moves.CalculateEntityCount(), Is.Zero, "no order");
             }
             finally
             {
+                camera.Follow();
                 InputSystem.RemoveDevice(mouse);
                 entityManager.DestroyEntity(moves);
                 sender.SetControlMode(hero, ControlMode.Auto);
@@ -235,6 +248,8 @@ namespace Pit.Tests.PlayMode
                 yield return null;
                 Assert.That(view.Create.isActiveAndEnabled, Is.True);
                 var field = view.Create.Name.Field;
+                // An order, if it reached the world.
+                yield return Press(mouse, CenterOf(field), MouseButton.Right);
                 yield return Click(mouse, CenterOf(field));
                 Assert.That(field.isFocused, Is.True);
                 // Those the other tests left behind, paused.
@@ -576,7 +591,7 @@ namespace Pit.Tests.PlayMode
                 Assert.That(HitAt(world), Is.Null, "precondition: the world");
                 foreach (var point in new[] { bar, panel, world })
                 {
-                    // Nothing there has a use for this button.
+                    // The hero is on autobattle, so a right click in the world orders nothing.
                     yield return Press(mouse, point, MouseButton.Right);
                     yield return Press(mouse, point, MouseButton.Middle);
                     Assert.That(WindowAt(Shared), Is.SameAs(_top));
@@ -625,11 +640,11 @@ namespace Pit.Tests.PlayMode
                 dialog.Ask(container.Resolve<BottomBarView>(), "Title", "Question?", () => Assert.Fail("not asked"));
                 yield return null;
                 Assert.That(HitAt(ground), Is.SameAs(dialog.Shade.gameObject), "precondition: outside the dialog");
-                yield return Click(mouse, ground);
+                yield return Press(mouse, ground, MouseButton.Right);
                 yield return null;
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(orders.CalculateEntityCount(), Is.Zero, "no order");
-                yield return Click(mouse, ground);
+                yield return Press(mouse, ground, MouseButton.Right);
                 yield return null;
                 Assert.That(orders.CalculateEntityCount(), Is.EqualTo(1), "the next click is an order");
 

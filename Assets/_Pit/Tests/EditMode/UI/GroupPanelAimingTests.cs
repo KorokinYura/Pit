@@ -264,7 +264,7 @@ namespace Pit.Tests.UI
         public void CalledOff_ClickOnEntrySelectsAtOnce()
         {
             _stage.Press(Mend);
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.BodyOnScreen(Member));
 
             ClickEntry(Member);
 

@@ -390,11 +390,10 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The game's rules and its presentation together, frame by frame: an enemy and a dead member's body far out of the skill's
-        /// reach are outlined, and one click there ends in the use; a double click too, whose second one would order an attack or a
-        /// walk and so drop the use, were it not held back (<see cref="Aiming.HoldsClicks"/>).
+        /// reach are outlined, and one click there ends in the use.
         /// </summary>
         [Test]
-        public void Loop_ClickOnAFarOne_WalksUpAndUsesTheSkill([Values] bool isBody, [Values] bool isDoubleClick)
+        public void Loop_ClickOnAFarOne_WalksUpAndUsesTheSkill([Values] bool isBody)
         {
             using var sim = new SimTestWorld(new ReviveContent().Add(new TestContent().Create()));
             using var rig = new PresentationRig();
@@ -433,13 +432,6 @@ namespace Pit.Tests.Presentation
 
             orders.Click(point);
             Assert.That(container.Resolve<Aiming>().IsOn, Is.False, "one click");
-            if (isDoubleClick)
-            {
-                // The next frame, after a tick: no time has passed for the guard.
-                sim.Tick();
-                loop.LateTick();
-                orders.Click(point);
-            }
 
             var swing = default(Swing);
             for (int i = 0; i < 200 && swing.SkillId != slot.SkillId; i++)
@@ -472,7 +464,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void WorldInput_RightButton_EndsAiming()
+        public void WorldInput_RightButton_EndsAimingAndOrders()
         {
             using var sim = new SimTestWorld(new AreaContent().Add(new TestContent().Create()), decisions: false);
             using var rig = new PresentationRig();
@@ -488,10 +480,10 @@ namespace Pit.Tests.Presentation
             var world = container.Resolve<IReadOnlyList<ITickable>>().OfType<WorldInput>().Single();
             var aiming = container.Resolve<Aiming>();
             aiming.Begin(hero, 0, slot);
+            var point = GroundBeside(hero, sim, rig, container);
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                var point = new Vector2(300f, 200f);
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
                 InputSystem.Update();
                 world.Tick();
@@ -501,6 +493,40 @@ namespace Pit.Tests.Presentation
                 InputSystem.Update();
                 world.Tick();
                 Assert.That(aiming.IsOn, Is.False);
+                Assert.That(sim.CountEntitiesWith<ManualMoveRequest>(), Is.EqualTo(1), "and the walk there");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        [Test]
+        public void WorldInput_LeftButton_OrdersNothing()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var input = new EditModeInput();
+            LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+            using var container = BuildContainer(sim, rig);
+            var (hero, _) = SendHeroToRat(sim);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            LoopOf(container).LateTick();
+            container.Resolve<Controls>().Start();
+            var world = container.Resolve<IReadOnlyList<ITickable>>().OfType<WorldInput>().Single();
+            var point = GroundBeside(hero, sim, rig, container);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+                InputSystem.Update();
+                world.Tick();
+                Assert.That(sim.CountEntitiesWith<ManualMoveRequest>(), Is.Zero);
+
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Right));
+                InputSystem.Update();
+                world.Tick();
+                Assert.That(sim.CountEntitiesWith<ManualMoveRequest>(), Is.EqualTo(1), "the right one at the same point does");
             }
             finally
             {
@@ -761,6 +787,17 @@ namespace Pit.Tests.Presentation
             sim.SetKnownLevel(hero, AreaContent.Sweep, 1);
             sim.PutOnBar(hero, 0, AreaContent.Sweep);
             return new SkillBarSlot { SkillId = new ContentId(AreaContent.Sweep) };
+        }
+
+        /// <summary>The camera goes to the hero; a screen point on the ground some tiles beside it.</summary>
+        private Vector2 GroundBeside(Entity hero, SimTestWorld sim, PresentationRig rig, IObjectResolver container)
+        {
+            var projection = container.Resolve<IsoProjection>();
+            var place = sim.LocalPosition(hero);
+            rig.Scene.Camera.transform.position = rig.Scene.ViewRoot.TransformPoint(projection.ToView(place)) + new Vector3(0f, 0f, -10f);
+            var point = rig.ToScreen(projection.ToView(place + new float2(3f, 0f)));
+            Assert.That(container.Resolve<WorldPointer>().Pick(point).Kind, Is.EqualTo(PointerHitKind.Ground), "precondition");
+            return point;
         }
 
         /// <summary>A hero alone in the watched field and a rat, a tick after they came.</summary>

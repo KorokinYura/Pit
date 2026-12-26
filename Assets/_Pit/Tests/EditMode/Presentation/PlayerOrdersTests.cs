@@ -7,6 +7,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -28,6 +29,7 @@ namespace Pit.Tests.Presentation
         private Bodies _bodies = null!;
         private Selection _selection = null!;
         private CameraRig _camera = null!;
+        private WorldPointer _pointer = null!;
         private PlayerOrders _orders = null!;
         private Entity _a;
         private Entity _b;
@@ -47,10 +49,10 @@ namespace Pit.Tests.Presentation
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection, _rig.Assets);
-            var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
+            _pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), pointer, _rig.Config);
-            _orders = new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, pointer, characterOrders));
+            var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), _pointer, _rig.Config);
+            _orders = new PlayerOrders(_pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, _pointer, characterOrders));
 
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");
@@ -77,11 +79,11 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void ClickGround_MovesSelection()
+        public void RightClickGround_MovesSelection()
         {
             var target = new float2(5.5f, 6.5f);
 
-            _orders.Click(GroundOnScreen(target));
+            _orders.Order(GroundOnScreen(target));
 
             Assert.That(_commands.Sent.Count, Is.EqualTo(1), string.Join("; ", _commands.Sent));
             Assert.That(_commands.Sent[0].Kind, Is.EqualTo(SentCommandKind.Move));
@@ -90,14 +92,30 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void AutoCharacter_GroundClickEnemyClickSendNothing()
+        public void LeftClick_GroundOrEnemy_DoesNothing()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
-            _sim.SetControlMode(_a, ControlMode.Auto);
+            _sim.Tick();
             Draw();
 
             _orders.Click(GroundOnScreen(new float2(5.5f, 6.5f)));
             _orders.Click(BodyCenterOnScreen(rat));
+
+            Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void AutoCharacter_RightClickSendsNothing()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
+            _sim.SetControlMode(_a, ControlMode.Auto);
+            _sim.Tick();
+            Draw();
+
+            _orders.Order(GroundOnScreen(new float2(5.5f, 6.5f)));
+            _orders.Order(BodyCenterOnScreen(rat));
+            _orders.Order(BodyCenterOnScreen(_b));
 
             Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
         }
@@ -115,13 +133,13 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void ClickEnemy_AttacksWithSelection()
+        public void RightClickEnemy_AttacksWithSelection()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
             _sim.Tick();
             Draw();
 
-            _orders.Click(BodyCenterOnScreen(rat));
+            _orders.Order(BodyCenterOnScreen(rat));
 
             var attacks = Sent(SentCommandKind.Attack);
             Assert.That(attacks.Length, Is.EqualTo(1), string.Join("; ", _commands.Sent));
@@ -135,7 +153,7 @@ namespace Pit.Tests.Presentation
         {
             _ui.IsOver = true;
 
-            _orders.Click(GroundOnScreen(new float2(5.5f, 6.5f)));
+            _orders.Order(GroundOnScreen(new float2(5.5f, 6.5f)));
             _orders.Click(BodyCenterOnScreen(_b));
 
             Assert.That(_commands.Sent, Is.Empty);
@@ -168,23 +186,70 @@ namespace Pit.Tests.Presentation
             _sim.Observe(Entity.Null);
             _sim.Tick();
             Draw();
-            _orders.Click(GroundOnScreen(new float2(5.5f, 6.5f)));
-            _orders.Click(ratOnScreen);
-            _orders.Click(heroOnScreen);
+            foreach (var point in new[] { GroundOnScreen(new float2(5.5f, 6.5f)), ratOnScreen, heroOnScreen })
+            {
+                _orders.Click(point);
+                _orders.Order(point);
+            }
+
             _orders.ToggleAuto();
 
             Assert.That(_commands.Sent, Is.Empty);
         }
 
         [Test]
-        public void NoSelection_GroundClickSendsNothing()
+        public void NoSelection_RightClickSendsNothing()
         {
             // A frame without the selection's sync: the watched location is drawn and nothing is selected yet.
             var orders = CreateOrders(new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World)));
 
-            orders.Click(GroundOnScreen(new float2(5.5f, 6.5f)));
+            orders.Order(GroundOnScreen(new float2(5.5f, 6.5f)));
 
             Assert.That(_commands.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void RightClick_OffTheMap_SendsNothing()
+        {
+            _orders.Order(GroundOnScreen(new float2(-2.5f, 3.5f)));
+
+            Assert.That(_commands.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void RightClickSelected_OrdersNothing()
+        {
+            _orders.Order(BodyCenterOnScreen(_a));
+
+            Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void RightClickAlly_FollowsWithSelection()
+        {
+            _orders.Order(BodyCenterOnScreen(_b));
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Follow, _a, _b) }));
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        /// <summary>In a melee the margin of a body in front must not take the click meant for the enemy behind it.</summary>
+        [Test]
+        public void RightClickEnemy_OwnCharacterInFront_Attacks([Values] bool isSelected)
+        {
+            var front = isSelected ? _a : _b;
+            // Local +x goes up the screen, so to the back. No tick: physics would push the bodies apart.
+            var rat = _sim.SpawnEnemy("rat", "field", _sim.LocalPosition(front) + new float2(0.1f, 0f));
+            Draw();
+            var (near, far) = (FindVisible(front).PickBounds, FindVisible(rat).PickBounds);
+            var point = _rig.ToScreen(0.5f * (Vector2.Max(near.min, far.min) + Vector2.Min(near.max, far.max)));
+            Assert.That(_pointer.TryPickUnit(point, TeamKind.Enemies, out _), Is.True, "precondition: the enemy is under the pointer too");
+            Assert.That(_pointer.Pick(point).Unit, Is.EqualTo(front), "precondition: drawn in front");
+
+            _orders.Order(point);
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Attack, _a, rat) }));
         }
 
         [Test]
@@ -210,7 +275,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void ClickOtherGroupsCharacter_NotSelected()
+        public void OtherGroupsCharacter_IsGround()
         {
             var stranger = _sim.Hire("stranger", "warrior");
             var otherGroup = _sim.CreateGroup(stranger);
@@ -220,6 +285,9 @@ namespace Pit.Tests.Presentation
             Draw();
 
             _orders.Click(BodyCenterOnScreen(stranger));
+            Assert.That(_commands.Sent, Is.Empty, "a left click");
+
+            _orders.Order(BodyCenterOnScreen(stranger));
 
             Assert.That(_selection.Selected, Is.EqualTo(_a));
             var moves = Sent(SentCommandKind.Move);
@@ -347,6 +415,25 @@ namespace Pit.Tests.Presentation
             Assert.That(village.Rig.Scene.CameraTarget.position, Is.EqualTo(target), "the camera stays");
             Assert.That(village.Camera.IsFollowing, Is.False, "and doesn't follow in the village");
             Assert.That(village.Commands.Sent, Is.Empty, "selecting orders nobody");
+        }
+
+        [Test]
+        public void HubRightClick_DoesNothing()
+        {
+            using var village = new VillageStage();
+            var a = village.Sim.Hire("a", "warrior");
+            village.ShowHub();
+            var opener = new TestBuildingOpener();
+            village.Openers.Add(opener);
+            var walker = village.WalkerOf(a);
+            village.PlaceInSight(walker);
+
+            village.Orders.Order(village.PointOn(walker));
+            village.Orders.Order(village.PointOn(BuildingKind.Tavern));
+
+            Assert.That(village.Selection.Selected, Is.EqualTo(Entity.Null));
+            Assert.That(opener.Opened, Is.Empty);
+            Assert.That(village.Commands.Sent, Is.Empty);
         }
 
         [Test]

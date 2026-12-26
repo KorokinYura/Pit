@@ -28,7 +28,7 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// A unit's attack or skill between its start and its impact: enabled when the skill is used (its cooldown starts
     /// then) and disabled once SkillImpactSystem has landed it at <see cref="ImpactTick"/> (its last hit, of several), or when
-    /// a manual move order cancels it. While it is enabled the unit stands still and starts nothing new. Every unit has one
+    /// a manual move or follow order cancels it. While it is enabled the unit stands still and starts nothing new. Every unit has one
     /// (UnitFactory); it leaves with the unit, so a swing never lands after death or recall, and it is not saved.
     /// </summary>
     public struct Swing : IComponentData, IEnableableComponent

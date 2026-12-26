@@ -648,6 +648,7 @@ namespace Pit.Tests.Combat
         {
             var hero = Hero(sim);
             sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SetAutoAttack(hero, false);
             sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
             return hero;
         }

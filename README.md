@@ -22,14 +22,15 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
 |---|---|
 | Left click on an own character | Selects it (and the camera follows it again) |
 | `Space` | Switches the selected character between autobattle and manual control |
-| Left click on the ground | The selected character walks there (manual control only) |
-| Left click on an enemy | The selected character attacks it (manual control only) |
+| Right click on the ground | The selected character walks there (manual control only) |
+| Right click on an enemy | The selected character attacks it (manual control only) |
+| Right click on an ally | The selected character follows it (manual control only) |
 | Mouse wheel | Zooms: forward is closer |
 | Middle mouse drag | Pans a free camera, which stops following |
 | `Enter` | The camera follows the selected character again |
 | `1` to `9`, `0` | Use a slot of the bottom bar, as a left click on it (manual control only) |
 | The key or slot of an aimed skill, then a left click | Aims it, then uses it at the place or on the unit clicked; for a heal or a resurrection, also on a member's entry on the group panel (manual control only) |
-| Right click (on the field or the bottom bar) or `Esc` while aiming | Calls the aiming off |
+| Right click (on the field or the bottom bar) or `Esc` while aiming | Calls the aiming off; the right click on the field also gives its order |
 | Left `Alt` | While held, shows the loot names, and with the setting Health bars at On Alt also every health bar |
 | `I` or `Tab`, `K`, `T` | The selected character's inventory, skills and stats windows |
 | `G`, `J` | The groups and the quests windows |

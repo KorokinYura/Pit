@@ -216,7 +216,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// A click over a UI graphic is the UI's: it sends no order into the world. The same click with the graphic gone
+        /// A right click over a UI graphic is the UI's: it sends no order into the world. The same click with the graphic gone
         /// sends one, so the test sees that the click would have landed. Paused, so the requests stay to be counted.
         /// </summary>
         [UnityTest]
@@ -268,13 +268,13 @@ namespace Pit.Tests.PlayMode
                 rect.anchorMax = Vector2.one;
                 rect.sizeDelta = Vector2.zero;
 
-                yield return Click(mouse, point);
+                yield return RightClick(mouse, point);
                 Assert.That(pointer.IsPointerOverUi(), Is.True, "the pointer is over the graphic");
                 Assert.That(moves.CalculateEntityCount(), Is.Zero, "a click over the UI sends no order");
 
                 Object.Destroy(cover);
                 yield return null;
-                yield return Click(mouse, point);
+                yield return RightClick(mouse, point);
                 Assert.That(pointer.IsPointerOverUi(), Is.False, "the graphic is gone");
                 Assert.That(moves.CalculateEntityCount(), Is.EqualTo(1), "the same click reaches the world without it");
             }
@@ -289,13 +289,13 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Moves a mouse to a screen point, presses its left button and lets it go, one frame each.</summary>
-        private IEnumerator Click(Mouse mouse, Vector2 point)
+        /// <summary>Moves a mouse to a screen point, presses its right button and lets it go, one frame each.</summary>
+        private IEnumerator RightClick(Mouse mouse, Vector2 point)
         {
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             yield return null;
             yield return null;
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Right));
             yield return null;
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             yield return null;

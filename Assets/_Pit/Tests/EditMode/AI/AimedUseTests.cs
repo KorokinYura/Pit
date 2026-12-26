@@ -1746,6 +1746,7 @@ namespace Pit.Tests.AI
             var group = sim.CreateGroup(characters);
             foreach (var character in characters)
             {
+                sim.SetAutoAttack(character, false);
                 sim.SetControlMode(character, ControlMode.Manual);
             }
 

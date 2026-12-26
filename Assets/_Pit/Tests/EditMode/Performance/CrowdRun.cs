@@ -70,6 +70,7 @@ namespace Pit.Tests.Performance
         private long[] _xpBefore = Array.Empty<long>();
         private long[] _xpAfter = Array.Empty<long>();
         private bool[] _aliveAfter = Array.Empty<bool>();
+        private (ControlMode Mode, ManualOrderKind Order, bool IsHolding)[] _ordersAfter = Array.Empty<(ControlMode, ManualOrderKind, bool)>();
 
         /// <param name="provoked">
         /// Every rat, however far, is hurt by a tank again and again (<see cref="Provoke"/>), so the whole location walks
@@ -108,6 +109,12 @@ namespace Pit.Tests.Performance
 
         /// <summary>Each measured tick's path requests; set by Measure.</summary>
         public List<PathSearchCounts> Searches { get; } = new List<PathSearchCounts>();
+
+        /// <summary>Each measured tick's searches of the tanks for a place to shoot from; set by Measure.</summary>
+        public List<StandSearchCounts> StandSearches { get; } = new List<StandSearchCounts>();
+
+        /// <summary>The tanks that attack somebody by themselves after each measured tick (none on autobattle).</summary>
+        public List<int> AutoTargets { get; } = new List<int>();
 
         /// <summary>Why the units asked for them, tick by tick.</summary>
         public List<PathRequestReasons.Requests> Reasons { get; } = new List<PathRequestReasons.Requests>();
@@ -164,6 +171,13 @@ namespace Pit.Tests.Performance
             return $"path requests {searches} closing {closed} cells in all, per tick {Searches.Average(tick => tick.Searches):F2} (most {Searches.Max(tick => tick.Searches)}) closing {Searches.Average(tick => tick.ClosedCells):F0} (most {Searches.Max(tick => tick.ClosedCells)}; most in one request {Searches.Max(tick => tick.MostClosedCells)}), failed {Searches.Sum(tick => tick.FailedPaths)}; " +
                 $"arrows in the air {Flying.Average():F2} (most {Flying.Max()}); " +
                 $"enemies walking after a target beyond their aggro range {FarChasers.Average():F2} (most {FarChasers.Max()}), the farthest {FarthestChase:F1} tiles away";
+        }
+
+        /// <summary>Whom the tanks attacked by themselves, and what their searches for a place to shoot from cost.</summary>
+        public string DescribeAutoAttacks()
+        {
+            return $"tanks with a target of their own {AutoTargets.Average():F1} of {_tanks.Length} (fewest {AutoTargets.Min()}), basic attacks {BasicAttacks}; " +
+                $"searches for a stand {StandSearches.Sum(tick => tick.Searches)} (most in a tick {StandSearches.Max(tick => tick.Searches)}), bends {StandSearches.Sum(tick => tick.Bends)}, closing {StandSearches.Sum(tick => (long)tick.ClosedCells)} cells (most {StandSearches.Max(tick => tick.ClosedCells)}), rays {StandSearches.Sum(tick => (long)tick.Rays)} (most {StandSearches.Max(tick => tick.Rays)})";
         }
 
         /// <summary>What the area skills did, and the <paramref name="count"/> slowest ticks with their damage requests, the slowest first.</summary>
@@ -275,6 +289,14 @@ namespace Pit.Tests.Performance
             spawnStopwatch.Stop();
             SpawnTickMs = spawnStopwatch.Elapsed.TotalMilliseconds;
             sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
+            if (_arms.IsManual)
+            {
+                // The rats stand farther than the shipped auto-attack looks.
+                var rules = sim.GetSingleton<DecisionRules>();
+                rules.AutoAttackRadius = rules.DefaultSearchRadius;
+                sim.SetSingleton(rules);
+            }
+
             _tanks = new Entity[_locationCount * _tanksPerLocation];
             for (int l = 0; l < _locationCount; l++)
             {
@@ -290,6 +312,12 @@ namespace Pit.Tests.Performance
 
                     LoopSkills(sim, members[t], t);
                     sim.EntityManager.SetComponentData(members[t], new BasicAttackUse { IsHeldBack = _arms.HoldsBackBasicAttack });
+                    if (_arms.IsManual)
+                    {
+                        // Not by request: each would run a tick.
+                        sim.EntityManager.SetComponentData(members[t], new Control { Mode = ControlMode.Manual });
+                        sim.EntityManager.SetComponentData(members[t], new AutoAttack { IsOn = true });
+                    }
                 }
 
                 for (int first = 0; first < members.Length; first += _groupSize)
@@ -297,6 +325,14 @@ namespace Pit.Tests.Performance
                     var grouped = members.Skip(first).Take(_groupSize).ToArray();
                     var group = sim.CreateGroup(grouped);
                     sim.SendGroup(group, $"crowd{l}");
+                    if (_arms.IsHoldingPlace)
+                    {
+                        foreach (var tank in grouped)
+                        {
+                            sim.EntityManager.SetComponentData(tank, new ManualOrder { IsHoldingPlace = true });
+                        }
+                    }
+
                     if (_arms.IsFalling)
                     {
                         Falls.Follow(sim, grouped, l);
@@ -360,6 +396,8 @@ namespace Pit.Tests.Performance
                 tickStopwatch.Stop();
                 TickMs[i] = tickStopwatch.Elapsed.TotalMilliseconds;
                 Searches.Add(sim.LastPathSearches());
+                StandSearches.Add(sim.CharacterStandSearches());
+                AutoTargets.Add(_tanks.Count(tank => OrderOf(sim, tank).AutoTarget != Entity.Null));
                 Reasons.Add(reasons.Count(sim));
                 Flying.Add(sim.CountEntitiesWith<Projectile>());
                 FarChasers.Add(CountFarChasers(sim, content));
@@ -401,6 +439,7 @@ namespace Pit.Tests.Performance
             }
 
             _aliveAfter = _tanks.Select(tank => sim.EntityManager.HasComponent<LocalTransform>(tank)).ToArray();
+            _ordersAfter = _tanks.Select(tank => (sim.EntityManager.GetComponentData<Control>(tank).Mode, OrderOf(sim, tank).Kind, OrderOf(sim, tank).IsHoldingPlace)).ToArray();
             _xpAfter = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
             SlowestFirst = Enumerable.Range(0, MeasuredTicks).OrderByDescending(tick => TickMs[tick]).ToArray();
             P99TickMs = TickMs[SlowestFirst[MeasuredTicks - 1 - (int)(MeasuredTicks * 0.99)]];
@@ -540,6 +579,12 @@ namespace Pit.Tests.Performance
             }
         }
 
+        /// <summary>A dead tank has none.</summary>
+        private ManualOrder OrderOf(SimTestWorld sim, Entity tank)
+        {
+            return sim.EntityManager.HasComponent<ManualOrder>(tank) ? sim.EntityManager.GetComponentData<ManualOrder>(tank) : default;
+        }
+
         /// <summary>The tanks whose basic attack began in the last tick, one that already hit too.</summary>
         private int CountBasicAttacks(SimTestWorld sim)
         {
@@ -615,6 +660,12 @@ namespace Pit.Tests.Performance
             {
                 Assert.That(_xpAfter[i], Is.GreaterThan(_xpBefore[i]), $"tank {i} stopped fighting");
             }
+        }
+
+        /// <summary>The tanks of a manual crowd stayed under manual control without an order, and hold their place if they did at the start.</summary>
+        public void AssertManual()
+        {
+            Assert.That(_ordersAfter, Is.All.EqualTo((ControlMode.Manual, ManualOrderKind.None, _arms.IsHoldingPlace)));
         }
 
         public void AssertTanksSurvived()

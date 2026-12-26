@@ -470,6 +470,7 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             var sender = container.Resolve<ISimCommandSender>();
+            var characterOrders = container.Resolve<ICharacterCommandSender>();
             var settings = container.Resolve<GameSettings>();
             var selection = container.Resolve<Selection>();
             var lines = container.Resolve<PathLines>();
@@ -492,6 +493,8 @@ namespace Pit.Tests.PlayMode
                 foreach (var walker in walkers)
                 {
                     sender.SetControlMode(walker, ControlMode.Manual);
+                    // Between two orders it stands, also with an enemy near.
+                    characterOrders.SetAutoAttack(walker, false);
                 }
 
                 yield return Until(() => selection.Selected == walkers[0]);
@@ -547,6 +550,7 @@ namespace Pit.Tests.PlayMode
                 settings.Paths = paths;
                 foreach (var walker in walkers)
                 {
+                    characterOrders.SetAutoAttack(walker, true);
                     sender.SetControlMode(walker, ControlMode.Auto);
                 }
 

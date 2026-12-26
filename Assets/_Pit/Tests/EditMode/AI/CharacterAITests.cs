@@ -803,6 +803,7 @@ namespace Pit.Tests.AI
             using var sim = new SimTestWorld();
             var hero = Solo(sim, "field");
             TakeControl(sim, hero);
+            sim.SetAutoAttack(hero, false);
             var rat = sim.SpawnEnemy("rat", "field", new float2(1.5f, 6.5f));
 
             sim.OrderManualAttack(hero, rat);
@@ -825,7 +826,7 @@ namespace Pit.Tests.AI
             ulong manualObserved = RunInField(ControlMode.Manual, observe: true);
 
             Assert.That(manualElsewhere, Is.EqualTo(manualObserved));
-            Assert.That(manualElsewhere, Is.Not.EqualTo(auto), "a manual hero without orders stands still");
+            Assert.That(manualElsewhere, Is.Not.EqualTo(auto), "a manual hero without orders looks no farther than its auto-attack");
         }
 
         /// <summary>The view goes to the hub or to another group and comes back: the hero walks on to where it was sent.</summary>
