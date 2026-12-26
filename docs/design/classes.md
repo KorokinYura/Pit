@@ -24,7 +24,7 @@ Physical; a physical bow; light armor; a starter class. **Built** (Plan 07 M1), 
 - From the hire: Power shot and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk, not its attacks), both looped on a new archer's bar.
 - Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
 - Learned, passive: Eagle eye, Bursting shot and **Light step** (`light_step`: all three crit chances, in light armor).
-- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its shots need a physical bow, as Power shot does; Hunter's zeal needs none. The arrows of the rain fall from above: they need no clear line, and Eagle eye, which lengthens shots, does not lengthen it.
+- **[Yura, 2026-12-24]** for this split and the trial numbers of its skills. Not his but an agent's: mana costs, raises, prices and the effects' chances. **[builder]** Its shots need a physical bow, as Power shot does; Hunter's zeal needs none. The arrows of the rain fall from above: they need no clear line, and Eagle eye, which lengthens shots, does not lengthen it.
 
 ### Arcane archer (`arcane_archer`, the planned magic archer)
 
@@ -34,7 +34,8 @@ Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (
 - From the hire: Arcane arrow (the archer's until Plan 07; counts from both attacks) and **Frost arrow** (`frost_arrow`: both attacks, slows its target's walk and attacks), both looped on a new arcane archer's bar.
 - Learned, active: **Enchanted arrows** (`enchanted_arrows`: a toggle for any bow; while it works a basic shot also carries a share of the magic attack; drains mana as the warrior's stances do), **Bursting arrow** (`bursting_arrow`: both attacks, bursts on everyone in a circle).
 - Learned, passive: Eagle eye (shared with the archer), **Arcane string** (`arcane_string`: more magic attack with any bow in hand), **Clear mind** (`clear_mind`: more mana in light armor).
-- **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its arrows are magic skills: they use the magic crit and the cast speed. Enchanted arrows fly the plain arrow; the buff's icon and the numbers tell. Hobbling shot's slow and Frost arrow's are two effects, so on one target they add up, down to the floor every slow has (`MinSpeedPercent`). An archer that already learned Arcane arrow has the new one, with any bow.
+- **[Yura, 2026-12-24]** for this split and the trial numbers of its skills. Not his but an agent's: mana costs, raises, prices, the effects' chances, its base stats, Frost arrow's cooldown and the levels it learns Eagle eye, Arcane string and Clear mind at.
+- Its arrows are magic skills: they use the magic crit and the cast speed. Enchanted arrows fly the plain arrow; the buff's icon and the numbers tell. Hobbling shot's slow and Frost arrow's are two effects, so on one target they add up, down to the floor every slow has (`MinSpeedPercent`). An archer that already learned Arcane arrow has the new one, with any bow.
 
 ### Elemental mage (`elemental_mage`)
 

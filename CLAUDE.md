@@ -52,7 +52,7 @@ The main (coordinating) session follows `docs/process.md`: milestones, the per-t
 | Maps, sprites, atlases | `create-tile-palette-or-rule-tiles`, `sprite-editor`, `manage-sprite-atlas` |
 | Adding a package | `unity-package-management` |
 
-- No git worktrees (`superpowers:using-git-worktrees`, also in the setup of subagent-driven-development): a second copy of the Unity project re-imports `Library`, and Yura's editor is open on `D:\MyProjects\Pit`. Work on the milestone branch in place. The exceptions, each decided by Yura: the visual pass (`docs/plans/2026-12-21-visual-pass.md`; Yura, 2026-12-21) runs beside Plan 06 in its own clone, `D:\MyProjects\Pit-visual`, with no editor open there: its test runs go through that clone's `tools/run-editmode-tests.ps1`. The living world plan (`docs/plans/2026-12-22-living-world.md`) uses the same clone after it, under the same rules (Yura, 2026-12-22).
+- No git worktrees (`superpowers:using-git-worktrees`, also in the setup of subagent-driven-development): a second copy of the Unity project re-imports `Library`, and Yura's editor is open on `D:\MyProjects\Pit`. Work on the milestone branch in place. The exception, each time decided by Yura: work beside the main plan in a clone of its own (`D:\MyProjects\Pit-visual`, `D:\MyProjects\Pit-speed`), with no editor open there. Its test runs go through that clone's `tools/run-editmode-tests.ps1`, every `unity` command gets `--project-path <clone>` (without it the command can reach Yura's editor), and `tools/format.ps1` needs a `Pit.slnx` generated in the clone.
 
 Not for Pit: `create-2d-physics`, `fix-3d-physics-collisions`, `initialize-ai-navigation`. Units move on Unity Physics for DOTS and paths come from Pit's own A* (rules 1 and 6).
 

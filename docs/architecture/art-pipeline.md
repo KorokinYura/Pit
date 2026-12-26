@@ -42,6 +42,7 @@ Once: `python3 -m pip install -r art/requirements.txt` (Python 3.12 or newer; on
 ## Rules
 
 - **Change the script, not its output.** A PNG or a manifest edited by hand is lost at the next run. A layout number that changes while a window is built goes into `ui_art.py` or its `kit*` file in the same commit; a session on a machine without Python makes the same edit in the script and in the manifest, and the next `--check` proves they agree.
+- **Props are modeled, not painted flat. [Yura]** `Prop3D` (`village/village_art.py`) builds them from boxes, logs and surfaces of revolution, shaded by their normals.
 - **Replacing a sprite:** keep its name, canvas size and pivot, so its `.meta`, tiles and maps stay valid. A plant's sway mask is drawn from its sprite: run `build.py` and commit both.
 - **The health bar's sprites** are named one by one in `Placeholders/HealthBarAtlas.spriteatlasv2`; one left out of it would undo the bars' merged drawing (`MainSceneTests.HealthBarSprites_InOneAtlas`).
 - **A new sprite set:** extend the script of its area; a new script gets a `write(art_root)` and a line in `build.py`'s `SETS`.
