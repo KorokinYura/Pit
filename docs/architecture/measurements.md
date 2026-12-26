@@ -14,8 +14,8 @@ Frame times are tick frames average / p99, other frames average / p99, ms, on Yu
 | `WallDenseFieldTests.WallDenseMap_250Units_FrameUnderCeiling` (rats) | `FrameCeilingMs` 16.67, `TickFrameP99CeilingMs` 38 | harness 13.09 / 20.65, 9.82 / 12.51 | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the water was merged |
 | `WallDenseFieldTests.FieldBorder_250Humanoids_Printed` | printed | tick average / p99: 15.17 / 23.79 at 1920×1080, 15.36 / 22.86 at 640×480 | 2026-12-23, d724ac93 | harness, full PlayMode suite, PC load not logged |
 | `WallDenseFieldTests.FieldBorder_50Hitting_Printed` | printed | tick average / p99: 16.79 / 24.88 at 1920×1080, 16.74 / 24.08 at 640×480 | 2026-12-23, d724ac93 | same run |
-| `WallDenseMap_50Hitting` alone, the first hits' two frames | aim: under 33.3 | frame that shows the hits / next: built 14.56 ± 0.38 / 11.47 ± 1.81; harness 34.36 ± 1.28 / 17.63 ± 0.41 | 2026-12-24, on 0c1050c7 with Task 3's code | 1920×1080, 50 hit at once, four runs of each |
-| Entry into the field (`BigFieldTests` switch back) and `Pit.HitPrewarm.Start` | - | worst frame built 76.40 and 77.11, harness 131.54 and 142.56; prewarm built 60.71 and 56.58, harness 60.94 and 65.30 | 2026-12-24, 0193cc69 | the five-scene runs |
+| `WallDenseMap_50Hitting` alone, the first hits' two frames | aim: under 33.3 | frame that shows the hits / next: built 14.56 ± 0.38 / 11.47 ± 1.81; harness 34.36 ± 1.28 / 17.63 ± 0.41 | 2026-12-24, on 0c1050c7 with the pools and the pipelines' warm-up | 1920×1080, 50 hit at once, four runs of each |
+| Entry into the field (`BigFieldTests` switch back) and `Pit.HitPrewarm.Start` | - | worst frame built 76.40 and 77.11, harness 131.54 and 142.56; prewarm built 60.71 and 56.58, harness 60.94 and 65.30, later 69.43 to 76.19 | 2026-12-24, 0193cc69 | the five-scene runs |
 
 Built game beside harness, two runs of each (2026-12-24, 0193cc69, 1920×1080, before the water), tick frames average / p99, run 1; run 2:
 
@@ -29,12 +29,12 @@ Built game beside harness, two runs of each (2026-12-24, 0193cc69, 1920×1080, b
 
 **What it means for later work:**
 - The harness's frames are about twice as long as the built game's, 2.0 to 2.4 times on tick frames and 2.3 to 2.5 on the others: its ceilings guard against the game getting slower and don't tell a player's frame time.
-- In the harness the brawl sits close to `FrameCeilingMs`: 15.41 to 16.37 ms on average in 11 counted runs.
+- In the harness the brawl sits close to `FrameCeilingMs`: 15.41 to 16.37 ms on average in 11 counted runs on the screen it had before 2026-12-24, 16.72 (red) in a whole suite on the lighter one it has now; judge a red average by two quiet runs.
 - In the built game the main thread limits the frame; in a brawl's tick frame the simulation's fixed step (2.48 ms, `UnitMovementSystem` 1.75 of it) leads, drawing leads in the other frames.
 - Walk orders come every 120 frames, so faster frames bring more orders per tick (about 2.5 times as often in the built game): its crowds' p99 and worst frames compare neither with the harness nor with play, and movement's place among the costs isn't settled until orders go by tick.
-- A graphics driver that forces vertical sync holds the built game at 16.7 ms a frame; such a run's frame times say nothing.
+- A graphics driver that forces vertical sync holds the built game at 16.7 ms a frame; such a run's frame times say nothing, and its card's time reads high (2.87 ms against 1.43).
 - The pools take about 28 ms off the first hits' frame in the built game; the pipelines' warm-up (`HitPipelines.WarmUp()`) takes 2.37 ± 0.54 ms more off with Unity's pipeline cache moved aside, so it stays, though no gain is shown with a warm cache.
-- `TickFrameP99CeilingMs` 38 is loose (the rats' p99 measured 15.80 to 21.42 ms); a later change of the ceilings may tighten it to about 33 ms.
+- `TickFrameP99CeilingMs` 38 looked loose while the rats' p99 was 15.80 to 21.42 ms (to 2026-12-09); since then it has reached 23.42, so the old thought of about 33 ms no longer holds.
 - The `FieldBorder_*` cases have no ceiling, and their tick-frame p99 is over 16.67 ms.
 
 ## The humanoid crowd
@@ -43,11 +43,11 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `WallDenseFieldTests.WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.70 / 22.52, other frames 11.25 / 14.86; with left Alt held 15.18 and 15.25 on average (900c1de4) | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
-| `WallDenseFieldTests.WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average, two runs: 15.65 / 15.48 and 15.20 / 15.07; p99 25.57 at 1920×1080 on the screen before (3f1833a6) | 2026-12-24, bc94b3e6 | fullest screen without water (its place since that day), quiet PC, with the waters |
+| `WallDenseFieldTests.WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.70 / 22.52, other frames 11.25 / 14.86; with left Alt held 15.18 and 15.25 on average at 1920×1080 and 640×480 (900c1de4) | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
+| `WallDenseFieldTests.WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average 16.72 at 1920×1080, red; alone again green. Quiet, two runs (2026-12-24, bc94b3e6): 15.65 / 15.48 and 15.20 / 15.07; p99 25.57 at 1920×1080 on the screen before (3f1833a6) | 2026-12-25, fd695254 | full PlayMode suite; the fullest screen without water, its place since 2026-12-24 |
 | `WallDenseFieldTests.WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
 | `WallDenseFieldTests.WallDenseMap_50Hitting_WithSigns_Printed` | printed | tick frames average / p99 16.65 / 24.71, other frames 12.19 / 16.59; draw calls with / without signs 1878 / 1876 (74924837) | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters |
-| `WallDenseFieldTests.WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames average / p99 16.28 / 25.66, other frames 12.05 / 15.98 | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters |
+| `WallDenseFieldTests.WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
 | `WallDenseFieldTests.WallDenseMap_50Hitting_InAFord_Printed` | printed | wading adds 2.42 and 2.70 to a tick frame net; first all-wading frame 70.18 and 52.92 | 2026-12-24, - | 260 units in a planted ford |
 
 **What it means for later work:**
@@ -57,6 +57,8 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 - Don't retry: GPU instancing on the sprites' material (bars stay 514 draws), or a shader copy the SRP Batcher refuses (bars of two textures drawn with the wrong texture).
 - A shader of their own on the plants alone breaks the batches (about 85 to 140 SetPass calls more in a crowd), so units and projectiles are drawn by it too (`SortedSpriteMaterial`); the crowd's render still took about 0.2 to 0.4 ms more, cause not proven.
 - Short tufts as ordinary `Decor` sprites were too dear (brawl 16.19 to 17.07 ms, red), so they are drawn together (`TuftMesh`); merged shadows and bars pay for the wind, which is not free.
+- The tufts as one mesh took 0.1 to 0.27 ms off the camera's render in the brawl, compared across two sessions; in the humanoid crowd nothing past the noise.
+- Don't retry: writing the wind's values into the shared material once instead of every frame gains nothing.
 - The meadows cost about 0.1 ms in the brawl, and all of the living world's M2 0.2 to 0.4 ms; the grass's press shows nothing on tick frames and 0.3 ms on the others.
 - **The ground under the tall grass:** a soil of its own under the meadows on the dark-grass blend tilemap (about 1,700 more tiles) cost the brawl about 1 ms a frame and is gone: the driver made a new resource every frame (why is not proven), so measure before adding many blend tiles.
 - Tall grass over a mark is cut by depth: a stencil number of the grass's own doubled the SetPass calls (61 against 31).
@@ -113,7 +115,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 **What it means for later work:**
 - `EntryCeilingMs` rose from 120 to 150 ms for the forest past the map, which is drawn once at the entry; Yura let it rise to 150 ms at most ("it isn't critical", 2026-12-22) [Yura].
-- The entry's margin is thin: with the group around (64, 84) at `MaxZoom` the switch took 147.6 ms on average and once 162.4, against 138.0 before the meadows (2026-12-24, 900c1de4); plan anything added to the entry with a budget.
+- The entry's margin is thin: with the group around (64, 84) at `MaxZoom` the median is 139.5 and 138.3 ms at 1920×1080 and one switch took 162.2 (2026-12-24, 757ecc5a); plan anything added to the entry with a budget.
 - The entry is mostly `Instantiate` (about 46 ms) and `Pit.GroundBlend.Draw` (36 to 40 ms); the ground's cost is the tilemap's own `SetTiles` (about 0.7 µs a tile), not the mask computation, so a single corner pass did not shorten the switch measurably.
 - One switch proves nothing: single entries of one build differ by 7 to 8 ms (standard deviation) and scatter from 125 to 181 ms, about one in five with a 3 to 7 ms collection; judge by medians and by the parts' markers, not by the whole frame.
 - Waters cost the entry about 3.5 ms at (8, 8) and 2.8 at (64, 84) (3 to 4 ms are accepted); what is left is mostly making textures (over 64 KB: 0.5 to 1 ms, smaller: 0.05), and one texture for all waters saves nothing.
@@ -132,7 +134,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 | `VillageTests.Village_Stash1000Items_Scrolled_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `WindowsTickFrameP99CeilingMs` 38 | Tick frames average / p99 8.53 / 12.10 and 8.26 / 12.48; opening frame (2026-12-18) 28.62 / 31.27, sort 0.14 / 0.18 | 2026-12-23, 59b57338 | `DefaultZoom` |
 | `VillageTests.Village_ShopSell1000Items_Scrolled_FrameUnderCeiling` | the same | Tick frames 8.57 / 11.37 and 8.35 / 12.26; opening frame (2026-12-18) 13.29 / 10.32, sort 0.20 / 0.17 | 2026-12-23, 59b57338 | `DefaultZoom` |
 | `VillageTests.Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling` | the same | Tick frames 7.84 / 10.90 and 7.53 / 10.38; opening frame (2026-12-18) 28.66 / 19.50, sort 4.05 (cold) / 0.18 | 2026-12-23, 59b57338 | `DefaultZoom` |
-| `VillageTests.Village_TavernShopQuestsSettings_Open_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageWindowsTickFrameP99CeilingMs` 13 | Tick frames average / p99, 1920×1080 and 640×480: tavern 4.98 / 6.76 and 4.90 / 7.39; Buy 5.38 / 7.49 and 5.23 / 7.11; Buyback 5.06 / 6.90 and 5.04 / 7.02 | 2026-12-23, 59b57338 | `DefaultZoom`; opening frames (2026-12-19) 11.05 / 13.03, 24.11 / 23.89, 9.77 / 8.46 |
+| `VillageTests.Village_TavernShopQuestsSettings_Open_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageWindowsTickFrameP99CeilingMs` 13 | Tick frames average / p99, 1920×1080 and 640×480: tavern 4.98 / 6.76 and 4.90 / 7.39; Buy 5.38 / 7.49 and 5.23 / 7.11; Buyback 5.06 / 6.90 and 5.04 / 7.02. Buy at 640×480 once had a p99 of 13.47 in the whole suite, red, and 9.62 alone (74924837) | 2026-12-23, 59b57338 | `DefaultZoom`; opening frames (2026-12-19) 11.05 / 13.03, 24.11 / 23.89, 9.77 / 8.46 |
 
 **What it means for later work:**
 - A scrolled list needs its content on a nested `Canvas` with Pixel Perfect off (`overridePixelPerfect`): on the windows' Pixel Perfect canvas the stash window took 18.30 and 18.41 ms a tick frame (red; `UpdateBatches` 11.3 ms), on its own canvas 8.96 and 9.05 ms (`UpdateBatches` 2.8 ms).
@@ -152,7 +154,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 | First visit, the frame of the switch, still bright (no test) | - | 76 ms, against 152 to 160 without the fade | 2026-12-24, - | same |
 
 **What it means for later work:**
-- Making the 124 unit views at the game's start (about 20 ms there) saves only about 16 of the first visit's 61 ms; `Pit.UnitViews.Sync` still takes 20 ms then (about 2 on the second visit).
+- The switch's frame took 60.7 and 62.1 ms on the first visit, 8.6 and 9.3 on the second (2026-12-24). Making the 124 unit views at the game's start (about 20 ms there) saves only about 16 of the 61; `Pit.UnitViews.Sync` still takes 20 ms then (about 2 on the second visit).
 
 ## The Kill enemies burst
 
@@ -183,8 +185,9 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 - [Yura] Only 1920×1080 is measured, with 500 steady tick frames for a window or paths set, so p99 is the 5th slowest frame: compare with older runs only at this size, and the p99 with care.
 - The PlayMode tests share one loaded game: every window open read 16.75 and 16.82 ms (red) with the camera left at `MaxZoom` by `BigFieldTests` and 14.20 alone; a test that depends on the zoom sets it and puts it back.
 - Whole-suite runs are slower than `-Filter` runs, and a game or a recorder on the PC breaks `FrameCeilingMs`; full runs of one commit have differed by 2 ms on average and 13.85 against 24.48 ms at p99, so compare builds in turn on a quiet PC.
-- The bar and the group panel stay on one canvas: with every bar redrawn each tick its cost was 0.34 and 0.31 ms a frame on average, worst 2.76 and 2.32 ms (Task 9, 1366×768 and 1920×1080); class icons and effects later raised it to 0.68 to 0.89 ms.
-- The windows' layer is a nested canvas: with every window open it lowered the canvas's cost by a fifth (1.71 to 1.48 ms at 1366×768, 2.13 to 1.70 ms at 1920×1080, Task 14).
+- The bar and the group panel stay on one canvas: with every bar redrawn each tick its cost was 0.34 and 0.31 ms a frame on average, worst 2.76 and 2.32 ms (1366×768 and 1920×1080); with class icons and effects it is 0.68 to 0.96 ms, worst 4.43 to 9.56.
+- The canvas is also updated inside the test's own camera render (`UIEvents.WillRenderCanvases`), which the UI canvas time leaves out: 0.63 to 1.48 ms more on average.
+- The windows' layer is a nested canvas: with every window open it lowered the canvas's cost by a fifth (1.71 to 1.48 ms at 1366×768, 2.13 to 1.70 ms at 1920×1080).
 - A nested `Canvas` and `GraphicRaycaster` on every window did not pay, don't repeat it: `UpdateBatches` 2.95 to 3.90 ms against 2.92 to 3.95 ms, slowest frames 35.12 to 49.21 against 33.14 to 45.49 ms.
 - With every window open the slowest steady tick frames (30.10 to 45.83 ms in six runs) are canvas batching (`UGUI.Rendering.UpdateBatches`, 23 to 37 ms of them), not the readers, the simulation or garbage collection.
 - Pixel Perfect off on the windows' canvases was kept: `UpdateBatches` 2.14 to 2.10 ms (noise) and 2.03 to 1.85 ms, every window's p99 5.8 ms lower at 1366×768 and 7.8 ms at 1920×1080, and no pixel differed at 1366×768 (not compared at 1920×1080).
@@ -226,19 +229,20 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.513 and 1.466 average, worst 8.625 and 10.538, run system by system (4f89a515). Long orders (a996467b): 1149 and 1147 ticks for 274 cells, 1005 and 1012 for 250, all arrived | 2026-12-22, 4f89a515; 2026-12-23, a996467b | 4f89a515 with `L2.bin` running; a996467b quiet |
 | `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.434 to 1.604 average, p99 7.452 to 8.300; stance 1.426 to 1.563, p99 5.316 to 6.977 | 2026-12-22, 85105002 | four runs, `L2.bin` running |
 | `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 (2026-12-25, the run with the stands) | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` windows open |
-| `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, - (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
+| `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
 
 **What it means for later work:**
 - `BigField_ZonesRoundObstacles` is the case nearest `BigFieldWorstTickCeilingMs` (20): with everybody searching in the walkers' order tick the worst was 17.412 (60 path requests closing 33 139 cells), 2.6 ms left, and 17.768 in a later run.
 - That is not its bound: both decision systems may close about 12 400 cells in a tick, about 18.1 ms (estimate), and a skill by hand with no way to its target in that tick (also at a fence or a stump) adds up to 2.6 ms, which could pass 20; rare, and no test covers it.
 - A path search costs about 0.33 µs per closed cell with the smoothing, one request closes at most `MaxSearchNodes` (8000); the worst ticks are searches landing on one tick. Estimate, not measured: a wedged group of 4 on partial paths costs about 10.6 ms in one tick of every `RepathIntervalTicks`; no stress case covers it.
 - 96 units searching a long way round in one tick make ticks of 32 to 36 ms, with or without the stand rule; so `StandCrowdTests` asserts only that stand searches keep to their share.
-- Path searches a tick: 6.68 on average, most 19, before they were repeated only when needed (2026-12-24); in `BigField_Archers` that change took requests over 600 ticks from 3440 to 2769 and closed cells from 778 258 to 69 665.
+- Repeating a path search only when needed (2026-12-24) took `BigField_Archers`' requests over 600 ticks from 3440 to 2769 and closed cells from 778 258 to 69 665.
 - Stands (shooting from the own side) cost nothing without bows. With bows `CharacterDecisionSystem` rose from 0.885 and 0.861 to 1.578 and 1.589 ms, with every rat provoked `EnemyDecisionSystem` from 1.003 and 0.992 to 1.287 and 1.297.
 - All stands of 48 characters lost in one tick cost at worst 14.361 ms in the six ticks from there, mostly path searches.
 - The chase memory shows no difference in the whole tick; the characters' decisions pay 0.1 to 0.2 µs per character, probably real.
 - Full looped skill bars cost 0.02 to 0.19 ms a tick, within the spread of the plain field; the toggle, regeneration and effect systems add next to nothing.
 - With the field's waters the slowest ticks grew (9.9 against 6.8 ms, 8.1 against 5.9: more cells closed), still half of the ceiling; averages are the same. The water's rules change no path on dry maps.
+- The shipped locations have 1554 wall bodies sharing 45 colliders (2026-12-24).
 - A pack taunted from behind a fence (1.779 / 4.976 / 5.466) pays for its long walk round, which goes on well after the taunt: don't read it as the price of a taunt.
 - Walking each partial leg to its end without searching on the way made a long order slower (1408 ticks against 1169): don't go back to it.
 - Walls must be created with their whole archetype and one collider per size: before that `LocationBootstrapSystem` took 2.9 to 3.3 ms of the spawn tick, after it 0.68 to 0.69.
@@ -277,7 +281,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `HitEffects_50Areas_SyncUnderCeiling` | 2 | 0.432 / 2.721, new-tick frames 1.253 | 2026-12-24, - | |
 | `HitNumbers_150Active_SyncUnderCeiling` | 2 | 0.810 average | 2026-12-23, 74924837 | not quiet |
 | `ProjectileViews_100Flying_SyncUnderCeiling` | 2, worst 15 | 0.062 average | 2026-12-23, 74924837 | 100 arrows |
-| `AimShape_ShotWhileWalking_SyncUnderCeiling` | 2, worst 2 | 0.073 / 0.120 | 2026-12-23, 075bb616 | |
+| `AimShape_ShotWhileWalking_SyncUnderCeiling` | 2 (average) | 0.073 / 0.120 | 2026-12-23, 075bb616 | |
 | `AimedUnitHighlight_AnotherTargetEveryFrame_SyncUnderCeiling` | 2, worst 2 | enemy 0.038 / 0.086, member 0.107 / 0.295 (10 layers), body 0.101 / 0.270 (9 layers and name) | 2026-12-23, 075bb616 | 510 drawn units |
 | `PathLines_50LongPaths_SyncUnderCeiling` | `PathLinesCeilingMs` 1.3, pending Yura's OK | 0.863 / 1.282 | 2026-12-23, 25f6a2e2 | |
 | `PathLines_50LongPaths_AllLaidWholeInOneFrame_UnderCeiling` | `PathLinesWholeCeilingMs` 10, pending Yura's OK | 6.947 / 9.316 | 2026-12-23, 25f6a2e2 | |
@@ -319,12 +323,13 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 **What it means for later work:**
 - A late game's autosave is a hitch the player sees; a save grows with the roster and the stash, and the full-stash figure is no upper bound, since it held no enhanced items.
+- An autosave (every 5 minutes) can fall into a measured set of the rendered tests and be its worst frame; the printout then names `Pit.Save`.
 
 ## Atlas pages
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page of 2048 | 1389 sprites on 1 page, 2048×2048 RGBA32, about 16 MB | 2026-12-24, - | StandaloneWindows64, padding 2 |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page of 2048 | 1389 sprites on 1 page, 2048×2048 RGBA32, about 16 MB; the sprites fill about 67 % of the page | 2026-12-24, - | StandaloneWindows64, padding 2 |
 | `HitsAtlas.spriteatlasv2` (throwaway script) | 1 page of 2048 | 313 sprites on 1 page, 2048×2048 RGBA32 | 2026-12-24, - | an atlas of its own, apart from the units' |
 
 ## Balance report memory (`BalanceReport`)
@@ -332,3 +337,20 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 **What it means for later work:**
 - A game-hour run inside one editor frame grows the batchmode editor by about 1.5 GB a wall-clock minute, to over 40 GB, since `Allocator.Temp` is freed only between frames; with `ResetUpdateAllocator` every step and one frame a game minute it stays at about 1.2 GB.
 - A `UnityTest` stops after 3 minutes by default, so the report's `[Timeout]` is raised.
+
+## What the ceilings were set from
+
+A p99 ceiling is about 1.5 times the highest p99 measured until then, rounded up; the tests' comments name the same numbers.
+
+| Test, ceiling | Set from | When |
+|---|---|---|
+| `WallDenseFieldTests`, `TickFrameP99CeilingMs` 38 | 24.77 at 1920×1080 (22.83 at 640×480) | 2026-12-08 |
+| `WallDenseFieldTests`, `HumanoidTickFrameP99CeilingMs` 35 | 22.76 at 640×480; 37 over the crowd of about 120 characters (24.46) | 2026-12-09 |
+| `BigFieldTests`, `TickFrameP99CeilingMs` 24 | 15.60 at 1920×1080, the second of two runs | 2026-12-08 |
+| `BigFieldTests`, `HubEntryCeilingMs` 49 | the switch's worst frame, 32.01 at 1920×1080 | 2026-12-13 |
+| `BigFieldTests`, `MainCapacity` 14000 frames | about twice the most frames recorded, 6884 | 2026-12-09 |
+| `VillageTests`, `VillageTickFrameP99CeilingMs` 14 | 9.19 at 640×480 [Yura's OK] | 2026-12-19 |
+| `VillageTests`, `VillageWindowsTickFrameP99CeilingMs` 13 | 8.48, Buy at 1920×1080 [Yura's OK] | 2026-12-19 |
+| `GroupPanelFieldTests`, fight 32, settings 33, windows 38, paths 33 | 20.84, 21.58, 24.87, 21.79 [Yura's OK] | 2026-12-19 |
+| `StressTests`, `PathLinesCeilingMs` 1.3, `PathLinesWholeCeilingMs` 10 | averages 0.859 and 6.582, pending Yura's OK | 2026-12-18 |
+| `StressTests`, the crowds' floors (`Fewest…`) | about half of what the first run counted, such as 114 charges started and 102 blows landed | 2026-12-23 and 2026-12-24 |
