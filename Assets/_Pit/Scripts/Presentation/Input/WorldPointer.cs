@@ -31,7 +31,7 @@ namespace Pit.Presentation.Input
         /// <summary>
         /// The unit whose drawn body holds the point (the one drawn in front: the lower feet on screen first, then the
         /// smaller entity index): an enemy, or a character of the watched group. Characters of other groups are skipped, so
-        /// an enemy behind one is still hit, and with nothing else there the point is ground, so a click walks. Off the
+        /// an enemy behind one is still hit, and with nothing else there the point is ground, so an order walks. Off the
         /// map and in the hub view: none.
         /// </summary>
         public PointerHit Pick(Vector2 screenPosition)

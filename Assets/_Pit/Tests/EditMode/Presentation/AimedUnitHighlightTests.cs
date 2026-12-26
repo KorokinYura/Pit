@@ -269,7 +269,7 @@ namespace Pit.Tests.Presentation
             ShowMember();
             var view = _stage.FallenView(Member);
 
-            _stage.Orders.CancelAim();
+            _stage.Orders.Order(_stage.FallenOnScreen(Member));
             Draw();
 
             AssertNobody("nothing is aimed any more");

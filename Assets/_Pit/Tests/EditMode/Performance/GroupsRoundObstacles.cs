@@ -11,8 +11,10 @@ using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Tests.Performance
 {
@@ -20,8 +22,10 @@ namespace Pit.Tests.Performance
     /// Four groups on autobattle on the shipped field that all set out in one tick after a target they see across something: two over
     /// the pond by its west border, two through the walled bandit camp's east side, each on a way of 40 to 75 tiles that leads out of their
     /// search distance, so that the memory (ChaseMemory) holds the target. In every mode whole groups follow by memory alone in some
-    /// ticks, in spread often; in defend and focus it is mostly the leader, and the others mostly walk to it or after its target. Every round everyone is put back and forgets everything; the
-    /// groups take the three modes in turn, another one each round. The targets do nothing but stand, or walk to and fro on their side.
+    /// ticks, in spread often; in defend and focus it is mostly the leader, and the others mostly walk to it or after its target. The
+    /// members' bars are empty, so they do nothing but walk and strike. Every round everyone is put back and forgets everything, the
+    /// zones' enemies are sent home, and the groups take the three modes in turn, another one each round. The targets do nothing but
+    /// stand, or walk to and fro on their side.
     /// </summary>
     public sealed class GroupsRoundObstacles
     {
@@ -91,6 +95,12 @@ namespace Pit.Tests.Performance
             {
                 bool seesFar = haveBows && i / MembersPerGroup < GroupsByThePond;
                 sim.EntityManager.SetComponentData(members[i], new SearchRadius { Value = seesFar ? ArchersSearchDistance : SearchDistance });
+                // A skill that is ready as the round begins would be used in the tick in which all set out.
+                var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(members[i]);
+                for (int slot = 0; slot < bar.Length; slot++)
+                {
+                    bar[slot] = default;
+                }
             }
 
             _targets = _targetPlaces.Select(_ => sim.SpawnEnemy(Prey, FieldKey, Middle(_hidden))).ToArray();
@@ -127,6 +137,7 @@ namespace Pit.Tests.Performance
             if (roundTick == HideTick)
             {
                 _round = _tick / RoundTicks;
+                SendZonesHome();
                 for (int i = 0; i < _members.Length; i++)
                 {
                     PutBack(_members[i], _starts[i]);
@@ -227,12 +238,31 @@ namespace Pit.Tests.Performance
                 && math.distance(_sim.EntityManager.GetComponentData<MoveIntent>(_members[member]).TargetPosition, _sim.ToWorld(FieldKey, _sim.LocalPosition(leader))) <= ToLeaderDistance;
         }
 
+        /// <summary>The zones' enemies that ran after the members would stand by their first cells, and be nearer than the targets.</summary>
+        private void SendZonesHome()
+        {
+            var entities = _sim.EntityManager;
+            using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<HomePosition>());
+            using var enemies = query.ToEntityArray(Allocator.Temp);
+            foreach (var enemy in enemies)
+            {
+                entities.SetComponentData(enemy, LocalTransform.FromPosition(new float3(entities.GetComponentData<HomePosition>(enemy).Value, 0f)));
+                Stop(enemy);
+            }
+        }
+
         /// <summary>On its cell as if it had just come: healthy, on no way, after nobody.</summary>
         private void PutBack(Entity unit, int2 cell)
         {
-            var entities = _sim.EntityManager;
             _sim.Teleport(unit, Middle(cell));
-            entities.SetComponentData(unit, new Health { Current = SturdyHp });
+            _sim.EntityManager.SetComponentData(unit, new Health { Current = SturdyHp });
+            Stop(unit);
+        }
+
+        /// <summary>On no way, after nobody.</summary>
+        private void Stop(Entity unit)
+        {
+            var entities = _sim.EntityManager;
             entities.SetComponentData(unit, default(ChasedTarget));
             // The rest empty, but with the tick of its last search: PathRequestReasons takes another one for a search.
             entities.SetComponentData(unit, new PathState { SearchTick = entities.GetComponentData<PathState>(unit).SearchTick });

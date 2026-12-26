@@ -74,6 +74,11 @@ namespace Pit.Tests.Support
             Sent.Add(new SentCommand(SentCommandKind.Attack, character, target: target));
         }
 
+        public void OrderFollow(Entity character, Entity ally)
+        {
+            Sent.Add(new SentCommand(SentCommandKind.Follow, character, target: ally));
+        }
+
         public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, in SkillAim aim)
         {
             Sent.Add(new SentCommand(SentCommandKind.UseSlot, character, slot: slot, skillId: skillId, itemId: itemId, aim: aim));

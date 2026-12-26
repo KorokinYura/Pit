@@ -112,6 +112,7 @@ MonoBehaviour:
     ShadowWidth: 0.46875
   BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   HoldsBackBasicAttack: 1
+  AutoAttacks: 0
   Skills:
   - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   - {fileID: 11400000, guid: aa999fae55aa44d5ba60126c5c74f02c, type: 2}

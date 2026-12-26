@@ -91,6 +91,7 @@ namespace Pit.Tests.AI
         {
             using var sim = NewSimWithStandingRats(WithWall());
             var (hero, rat) = PutAtTheEdgeOfSight(sim);
+            sim.SetAutoAttack(hero, false);
             sim.Observe(GroupOf(sim, hero));
             sim.Teleport(hero, EdgeStart);
             sim.EntityManager.SetComponentData(hero, default(ChasedTarget));
@@ -193,6 +194,89 @@ namespace Pit.Tests.AI
             sim.SetControlMode(hero, ControlMode.Auto);
 
             AssertForgotten(sim, hero, rat);
+        }
+
+        /// <summary>
+        /// Under manual control and without an order (AutoAttack): the way round leads out of the auto-attack radius.
+        /// </summary>
+        [Test]
+        public void AutoAttack_RoundAWall_Arrives()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var hero = Solo(sim, SearchDistance);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var rat = sim.TickUntilEnemyIn(Field);
+
+            TickUntilOnlyRemembered(sim, hero, rat, sim.GetSingleton<DecisionRules>().AutoAttackRadius);
+
+            TickUntilHit(sim, rat);
+        }
+
+        /// <summary>
+        /// The order ends the chase of the auto-attack: a skill that lets the hero walk up again doesn't bring it back.
+        /// </summary>
+        [Test]
+        public void AutoAttack_MoveOrderOnTheWay_Forgotten()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var (hero, rat) = AutoAttackerOnlyRemembering(sim);
+            sim.PutOnBar(hero, 1, BattleCry);
+
+            sim.OrderManualMove(hero, sim.LocalPosition(hero) - new float2(1f, 0f));
+            sim.Tick(20);
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = new ContentId(BattleCry) });
+            Assert.That(sim.SkillsSwung(hero, 20), Is.EqualTo(new[] { new ContentId(BattleCry) }), "precondition: used");
+
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.None), "precondition: it arrived");
+            Assert.That(EdgeDistance(sim, hero, rat), Is.GreaterThan(sim.GetSingleton<DecisionRules>().AutoAttackRadius), "precondition");
+            AssertForgotten(sim, hero, rat);
+        }
+
+        /// <summary>A walk for a hand use isn't paid from the chase, so it ends it; a use from the spot doesn't.</summary>
+        [Test]
+        public void AutoAttack_HandUseOnTheWay_OnlyAWalkForgets([Values] bool isWalked)
+        {
+            const string bolt = "bolt";
+            var content = WithWall();
+            content.Skills.Add(new SkillDefinition { Key = bolt, Target = SkillTarget.Enemy, Range = 1f, CooldownTicks = 10, DamagePercent = 100 });
+            content.Classes.Find(definition => definition.Key == "warrior").Skills.Add(bolt);
+            using var sim = NewSimWithStandingRats(content);
+            var (hero, rat) = AutoAttackerOnlyRemembering(sim);
+            string skill = isWalked ? bolt : BattleCry;
+            sim.PutOnBar(hero, 1, skill);
+            // Killed by the blow, so nothing but the memory is left to go after.
+            var beside = isWalked ? sim.SpawnEnemy("rat", Field, sim.LocalPosition(hero) - new float2(3f, 0f)) : Entity.Null;
+            if (isWalked)
+            {
+                sim.EntityManager.SetComponentData(beside, new Health { Current = 1 });
+            }
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = new ContentId(skill), Aim = isWalked ? new SkillAim { Kind = AimKind.Unit, Unit = beside } : default });
+            var swung = sim.SkillsSwung(hero, 20);
+
+            Assert.That(swung, Is.EqualTo(new[] { new ContentId(skill) }), "precondition: used");
+            Assert.That(sim.EntityManager.Exists(beside), Is.False, "precondition: dead");
+            Assert.That(EdgeDistance(sim, hero, rat), Is.GreaterThan(sim.GetSingleton<DecisionRules>().AutoAttackRadius), "precondition");
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(isWalked ? Entity.Null : rat));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.EqualTo(!isWalked));
+        }
+
+        /// <summary>
+        /// The box ends the chase it began, also while the hero does something else; autobattle's own chase it leaves alone.
+        /// </summary>
+        [Test]
+        public void AutoAttackSwitchedOff_ForgetsItsOwnChase([Values] ControlMode mode)
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var hero = Solo(sim, SearchDistance);
+            sim.SetControlMode(hero, mode);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+            sim.DisableSystem<CharacterDecisionSystem>();
+
+            sim.SetAutoAttack(hero, false);
+
+            Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(mode == ControlMode.Manual ? Entity.Null : rat));
         }
 
         /// <summary>One that looks less far gives up what it no longer looks for; one that looks farther goes on.</summary>
@@ -547,6 +631,19 @@ namespace Pit.Tests.AI
             sim.SendGroup(sim.CreateGroup(hero), Field);
             sim.Teleport(hero, Across);
             return hero;
+        }
+
+        /// <summary>
+        /// Under manual control in the watched group, on its way round with the rat out of the auto-attack radius.
+        /// </summary>
+        private (Entity Hero, Entity Rat) AutoAttackerOnlyRemembering(SimTestWorld sim)
+        {
+            var hero = Solo(sim, SearchDistance);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            sim.Observe(GroupOf(sim, hero));
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat, sim.GetSingleton<DecisionRules>().AutoAttackRadius);
+            return (hero, rat);
         }
 
         /// <summary>The hero beside the wall, where it has not yet seen the rat across.</summary>

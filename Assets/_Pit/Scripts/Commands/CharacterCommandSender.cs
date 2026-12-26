@@ -58,6 +58,11 @@ namespace Pit.Commands
             _writer.Write(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
         }
 
+        public void SetAutoAttack(Entity character, bool isOn)
+        {
+            _writer.Write(new SetAutoAttackRequest { Character = character, IsOn = isOn });
+        }
+
         public void LearnSkill(Entity character, ContentId skillId)
         {
             _writer.Write(new LearnSkillRequest { Character = character, SkillId = skillId });

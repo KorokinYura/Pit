@@ -229,7 +229,8 @@ namespace Pit.Tests.Core
         [TestCase(typeof(SetThresholdSystem), typeof(Pit.Sim.Crafting.CraftItemSystem))]
         [TestCase(typeof(SetSearchRadiusSystem), typeof(SetThresholdSystem))]
         [TestCase(typeof(SetBasicAttackUseSystem), typeof(SetSearchRadiusSystem))]
-        [TestCase(typeof(SetGroupTacticsSystem), typeof(SetBasicAttackUseSystem))]
+        [TestCase(typeof(SetAutoAttackSystem), typeof(SetBasicAttackUseSystem))]
+        [TestCase(typeof(SetGroupTacticsSystem), typeof(SetAutoAttackSystem))]
         public void ManaRestoreAndThresholds_HaveFixedSlots(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");

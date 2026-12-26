@@ -105,6 +105,7 @@ namespace Pit.Tests.App
             sender.ObserveGroup(group);
             sender.OrderMove(character, new float2(3f, 4f));
             sender.OrderAttack(character, target);
+            sender.OrderFollow(character, target);
             sender.SetControlMode(character, ControlMode.Manual);
             sender.UseSkillBarSlot(character, 3, new ContentId("battle_cry"), new ContentId("rage_potion"), new SkillAim { Kind = AimKind.Place, Unit = target, Place = new float2(5f, 6f) });
 
@@ -133,6 +134,8 @@ namespace Pit.Tests.App
             var attack = Request<ManualAttackRequest>(entityManager);
             Assert.That(attack.Character, Is.EqualTo(character));
             Assert.That(attack.Target, Is.EqualTo(target));
+            var follow = Request<ManualFollowRequest>(entityManager);
+            Assert.That((follow.Character, follow.Ally), Is.EqualTo((character, target)));
             var mode = Request<SetControlModeRequest>(entityManager);
             Assert.That(mode.Character, Is.EqualTo(character));
             Assert.That(mode.Mode, Is.EqualTo(ControlMode.Manual));

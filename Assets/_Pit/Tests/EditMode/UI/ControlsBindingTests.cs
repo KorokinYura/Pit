@@ -118,16 +118,19 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>The right button ends the aiming; Press only tells the UI that a button went down.</summary>
-        [Test]
-        public void CancelAim_BoundToRightButton()
+        /// <summary>
+        /// The right button gives the orders, the left one selects and strikes; Press only tells the UI that a button went down.
+        /// </summary>
+        [TestCase("Order", "<Mouse>/rightButton")]
+        [TestCase("Click", "<Mouse>/leftButton")]
+        public void WorldButton_BoundToOneMouseButton(string name, string path)
         {
             foreach (var asset in _assets)
             {
-                var cancel = asset.FindAction("World/CancelAim", throwIfNotFound: true);
-                Assert.That(cancel.type, Is.EqualTo(InputActionType.Button));
-                Assert.That(PathsOf(asset, "World/CancelAim"), Is.EqualTo(new[] { "<Mouse>/rightButton" }));
-                Assert.That(ActionsOn(asset, "<Mouse>/rightButton"), Is.EquivalentTo(new[] { "CancelAim", "Press" }));
+                var action = asset.FindAction($"World/{name}", throwIfNotFound: true);
+                Assert.That(action.type, Is.EqualTo(InputActionType.Button));
+                Assert.That(PathsOf(asset, $"World/{name}"), Is.EqualTo(new[] { path }));
+                Assert.That(ActionsOn(asset, path), Is.EquivalentTo(new[] { name, "Press" }));
             }
         }
 

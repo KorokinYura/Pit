@@ -960,6 +960,7 @@ namespace Pit.Tests.AI
             foreach (var hero in heroes)
             {
                 sim.SetControlMode(hero, ControlMode.Manual);
+                sim.SetAutoAttack(hero, false);
             }
 
             sim.Observe(group);

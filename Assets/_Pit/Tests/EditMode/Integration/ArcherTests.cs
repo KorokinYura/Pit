@@ -188,6 +188,7 @@ namespace Pit.Tests.Integration
             var archer = sim.Hire("archer", ArcherContent.Archer);
             var group = sim.CreateGroup(archer);
             sim.SetControlMode(archer, ControlMode.Manual);
+            sim.SetAutoAttack(archer, false);
             sim.Observe(group);
             sim.SendGroup(group, Arena);
             sim.SetKnownLevel(archer, ArcherContent.RainOfArrows, 1);

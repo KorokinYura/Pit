@@ -805,6 +805,7 @@ namespace Pit.Tests.Combat
         {
             var hero = Runner(sim);
             sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SetAutoAttack(hero, false);
             sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
             sim.PutOnBar(hero, 0, Charge);
             sim.EnableSystem<CharacterDecisionSystem>();

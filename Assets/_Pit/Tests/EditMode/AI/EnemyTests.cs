@@ -8,6 +8,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -491,13 +492,14 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A warrior sent alone to the location (entry (1.5, 1.5)), manually controlled and observed with no order,
-        /// so character AI never moves it.
+        /// A warrior sent alone to the location (entry (1.5, 1.5)), manually controlled and observed with no order and its auto-attack
+        /// off, so it stands and hits nobody.
         /// </summary>
         private Entity Solo(SimTestWorld sim, string locationKey)
         {
             var hero = sim.Hire("hero", "warrior");
             sim.EntityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+            sim.EntityManager.SetComponentData(hero, new AutoAttack { IsOn = false });
             var group = sim.CreateGroup(hero);
             sim.Observe(group);
             sim.SendGroup(group, locationKey);

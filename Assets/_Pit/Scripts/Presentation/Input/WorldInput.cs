@@ -39,9 +39,9 @@ namespace Pit.Presentation.Input
                 _orders.Click(point);
             }
 
-            if (actions.CancelAim.WasPerformedThisFrame())
+            if (actions.Order.WasPerformedThisFrame())
             {
-                _orders.CancelAim();
+                _orders.Order(point);
             }
 
             if (_controls.IsPressed(actions.ToggleAuto))

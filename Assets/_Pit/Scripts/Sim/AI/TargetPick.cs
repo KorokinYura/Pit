@@ -11,8 +11,8 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Picks the enemy a character on autobattle attacks, by its group's target mode, from its candidates (sorted by edge
-    /// distance, ties by PersistentId) that it can reach (TargetReach). Entity.Null when none can be reached.
+    /// Picks the enemy a character attacks by itself, by its group's target mode (Pick) or without one (PickNearest), from its
+    /// candidates (sorted by edge distance, ties by PersistentId) that it can reach (TargetReach). Entity.Null when none can be reached.
     /// </summary>
     public struct TargetPick
     {
@@ -47,6 +47,42 @@ namespace Pit.Sim.AI
                 default:
                     return Defend(group, candidates, reach);
             }
+        }
+
+        /// <summary>
+        /// Whom the attack covers from here comes first, so nobody is passed unhurt: the held one, else the nearest. With nobody
+        /// covered the held one while it can be walked to, else the nearest that can.
+        /// </summary>
+        public Entity PickNearest(Entity held, NativeList<TargetCandidate> candidates, in TargetReach reach)
+        {
+            int heldIndex = IndexOf(candidates, held);
+            if (heldIndex >= 0 && reach.CoversFromHere(candidates[heldIndex]))
+            {
+                return held;
+            }
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (i != heldIndex && reach.CoversFromHere(candidates[i]))
+                {
+                    return candidates[i].Enemy.Unit;
+                }
+            }
+
+            if (heldIndex >= 0 && reach.CanWalkTo(candidates[heldIndex]))
+            {
+                return held;
+            }
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (reach.CanWalkTo(candidates[i]))
+                {
+                    return candidates[i].Enemy.Unit;
+                }
+            }
+
+            return Entity.Null;
         }
 
         private Entity Defend(Entity group, NativeList<TargetCandidate> candidates, in TargetReach reach)
@@ -105,26 +141,29 @@ namespace Pit.Sim.AI
 
         private bool IsReachableCandidate(NativeList<TargetCandidate> candidates, Entity enemy, in TargetReach reach)
         {
-            if (enemy == Entity.Null)
-            {
-                return false;
-            }
+            int index = IndexOf(candidates, enemy);
+            return index >= 0 && reach.CanReach(candidates[index]);
+        }
 
-            for (int i = 0; i < candidates.Length; i++)
+        /// <summary>-1 for none, as for Entity.Null.</summary>
+        private int IndexOf(NativeList<TargetCandidate> candidates, Entity enemy)
+        {
+            for (int i = 0; i < candidates.Length && enemy != Entity.Null; i++)
             {
                 if (candidates[i].Enemy.Unit == enemy)
                 {
-                    return reach.CanReach(candidates[i]);
+                    return i;
                 }
             }
 
-            return false;
+            return -1;
         }
     }
 
     /// <summary>
     /// Whether a character can reach a candidate: its cell can be walked to, or the attack reach covers it from where the
-    /// character stands. The cells come first: a shot's line costs a ray, and the pick asks this only as far as it needs.
+    /// character stands. CanReach asks the cells first: a shot's line costs a ray. PickNearest needs to know whom the attack covers,
+    /// so it asks for the lines first. Either asks only as far as it needs.
     /// </summary>
     public readonly struct TargetReach
     {
@@ -149,9 +188,23 @@ namespace Pit.Sim.AI
 
         public bool CanReach(in TargetCandidate candidate)
         {
-            var enemy = new UnitBody(_transforms[candidate.Enemy.Unit].Position.xy, _radii[candidate.Enemy.Unit].Value);
-            return (!candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(enemy.Position)))
-                || _attackReach.Covers(_body, enemy, _line);
+            return CanWalkTo(candidate) || CoversFromHere(candidate);
+        }
+
+        public bool CanWalkTo(in TargetCandidate candidate)
+        {
+            return !candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(BodyOf(candidate).Position));
+        }
+
+        /// <summary>For a shot in range this costs a ray.</summary>
+        public bool CoversFromHere(in TargetCandidate candidate)
+        {
+            return _attackReach.Covers(_body, BodyOf(candidate), _line);
+        }
+
+        private UnitBody BodyOf(in TargetCandidate candidate)
+        {
+            return new UnitBody(_transforms[candidate.Enemy.Unit].Position.xy, _radii[candidate.Enemy.Unit].Value);
         }
     }
 }

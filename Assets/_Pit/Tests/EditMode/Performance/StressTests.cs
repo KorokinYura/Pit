@@ -251,6 +251,53 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// The first two crowds of <see cref="WalledLocations_ArchersAgainstMelee_BySystem_Printed"/> on autobattle and under manual
+        /// control with the auto-attack on, and the one with bows holding its place: what characters without autobattle cost beside
+        /// those with it.
+        /// </summary>
+        [Test]
+        public void AutoAttackCrowds_BySystem_Printed()
+        {
+            var rows = new[]
+            {
+                (Name: "melee, autobattle", Arms: new CrowdArms()),
+                (Name: "melee, auto-attack", Arms: new CrowdArms { IsManual = true }),
+                (Name: "bows, autobattle", Arms: Bows()),
+                (Name: "bows, auto-attack", Arms: Bows(isManual: true)),
+                (Name: "bows, auto-attack holding the place", Arms: Bows(isManual: true, isHoldingPlace: true)),
+            };
+            foreach (var (name, arms) in rows)
+            {
+                var run = new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true, arms: arms);
+                var splits = new List<Dictionary<string, double>>();
+
+                double millisecondsPerTick = run.Measure(splits);
+                int[] slowest = run.SlowestFirst.Take(SlowestTicks).ToArray();
+                var slow = Sum(slowest.Select(tick => splits[tick]));
+
+                Print($"12 walled locations by system, {name} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                PrintRequests(run);
+                TestContext.WriteLine($"[Stress]   {run.DescribeAutoAttacks()}");
+                TestContext.WriteLine($"[Stress]   average ms per tick: {Split(Sum(splits), MeasuredTicks)}");
+                TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}");
+                Assert.That(run.Flying.Max(), arms.IsShooting ? Is.GreaterThan(0) : Is.Zero, "arrows fly only with bows");
+                if (!arms.IsManual)
+                {
+                    run.AssertTanksFoughtThroughout();
+                    continue;
+                }
+
+                run.AssertTanksSurvived();
+                run.AssertManual();
+                Assert.That(run.BasicAttacks, Is.Positive, "tanks attacked by themselves");
+                if (!arms.IsHoldingPlace)
+                {
+                    Assert.That(run.AutoTargets.Average(), Is.GreaterThan(12 * ArchersPerLocation / 2), "tanks with a target of their own");
+                }
+            }
+        }
+
+        /// <summary>
         /// The walled crowd with the shipped area skills: every tank loops Blade storm, which spins twice, and Cleave, every
         /// second one Double strike too, among rats that outlive several blows. Prints what landed and the slowest ticks with
         /// their damage requests.
@@ -3216,9 +3263,9 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>A bow and its basic shot; an arrow takes about a tenth of a rat's health.</summary>
-        private CrowdArms Bows()
+        private CrowdArms Bows(bool isManual = false, bool isHoldingPlace = false)
         {
-            return new CrowdArms { Weapon = BowContent.ShortBow, RatMaxHp = 1000 };
+            return new CrowdArms { Weapon = BowContent.ShortBow, RatMaxHp = 1000, IsManual = isManual, IsHoldingPlace = isHoldingPlace };
         }
 
         /// <summary>The bow with a Power shot that bursts; the rats survive so much longer that as many still chase as with plain bows.</summary>
@@ -3559,6 +3606,11 @@ namespace Pit.Tests.Performance
                     {
                         _sim.SetControlMode(walker, ControlMode.Manual);
                     }
+
+                    // Without an order they strike whom they reach from where they stand, and walk up to nobody.
+                    var decisionRules = _sim.GetSingleton<DecisionRules>();
+                    decisionRules.AutoAttackRadius = 0.001f;
+                    _sim.SetSingleton(decisionRules);
 
                     for (int g = 0; g < zones.Length; g++)
                     {
