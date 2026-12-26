@@ -61,7 +61,7 @@ The list, the order and what ties each to the siege: **[Yura]**. Boss lairs are 
 - A soldier's kill gives no experience and no loot. **[Yura]**
 - After the ringleader's death the game shows a closing message. The siege can be fought again for a key. **[Yura]**
 - Soldiers are a third side in combat, allies: enemies and soldiers attack each other, the player gives them no orders, and no skill of the player's side harms them. Heals and buffs don't reach them either. The guards of the outpost are the same kind of unit.
-- The siege is a run by the rules of a boss location (a key, an instance, no Rejoin), but with the ringleader among its garrison, so the waves start anew on every entry. The main chain gives the first key.
+- The siege is a run by the rules of a boss location (a key, an instance, no Rejoin), so the waves start anew on every entry. Unlike in a lair, the ringleader stands among the garrison. The main chain gives the first key.
 
 ## Sound
 
