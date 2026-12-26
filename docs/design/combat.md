@@ -4,12 +4,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## Hits and damage
 
-- **A hit's damage** has two parts: physical attack × the skill's `DamagePercent` minus defense, and magic attack × its `MagicDamagePercent` minus magic defense. **[Yura]** Each part stops at 0 by itself; the sum is at least `MinDamage` when either percent is above 0, and a skill with neither deals no damage.
-- **Order:** the two parts are added up, then the damage spread, then the crit, last the attacker's `DamageDealt` (percent; again never below `MinDamage`). One number per hit.
-- **Magic attack and magic defense [Yura]** are stats like the others, shown in the stats window. Armor gives defense, jewelry magic defense.
+- What a hit deals, its two parts, the order of its steps and where attack and defense come from: [stats-and-damage.md](stats-and-damage.md).
 - Every basic attack is physical, a staff's and a bow's too **[Yura]**; only a bow's shot can carry a magic part (`ShotMagic`, see Bows).
 - The rat king has a purely magic melee strike (`spark_strike`), so that magic defense matters in play. **[Yura]**
-- Attack speed shortens the basic attack's cooldown; no speed changes a skill's own cooldown. **[Yura]**
 - **Damage spread.** Every hit varies within ±`DamageSpreadPercent`, rolled after defense, never below `MinDamage`; damage over time and heals don't spread. **[Yura]** The simulation's seeded random rolls it, so a run stays reproducible.
 - There is no miss chance yet. Planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
 
@@ -94,7 +91,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand).
 - An area around the user and a cone look anew for whoever is in them at each hit; an area around a target ends with its target.
 - A shot sends one projectile per hit, none once its target is dead, gone or (not one named by hand) out of range.
-- Planned: [dual wield](weapon-motions.md#dual-wield).
+- Planned: [dual wield](stats-and-damage.md#dual-wield).
 
 ## Area hits
 
@@ -240,7 +237,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 
 - A bow replaces its holder's basic attack with a shot, whatever the class (`BasicAttack` on the item), and is two-handed. **[Yura]** A skill tied to other weapon types doesn't work with it, one tied to none does. **[Yura]** Planned: each class is bound to its weapon types ([classes.md](classes.md)). **[Yura]**
 - All basic attacks of a unit share one cooldown, the one the last attack started, so swapping weapons never gives an extra blow. A swing already begun ends as the attack it was.
-- **A shot against a blow.** A bow hits harder than a melee weapon and shoots less often; attack speed speeds it up. **[Yura]** Defense is taken from every hit, so a rare strong shot loses less to it. Both shipped bows shoot `bow_shot`.
+- **A shot against a blow.** A bow hits harder than a melee weapon and shoots less often; attack speed speeds it up. **[Yura]** Both shipped bows shoot `bow_shot`.
 - **Range.** The skill's `Range` plus the stat `ShotRange` (tenths of a tile), which passives raise **[Yura]** (Eagle eye); for everything that flies, never for melee.
 - **A clear line.** A shot needs a straight line between the two centers that crosses nothing tall: no wall, tree or rock; what is low blocks feet, not the line. **[Yura]** Low is: deep water, fences, stumps, fallen logs. Units never block a shot. Otherwise the shooter walks until the line opens.
 - The line is asked for only at the swing's start, so a target that steps behind a tree is still hit.
