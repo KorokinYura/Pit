@@ -85,7 +85,7 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 Branch `characters-in-game`, which holds M1's art. Task 1 is drawn in the cloud, the rest is built on Yura's PC. Until M3 the bandits and the beasts keep their old sheets.
 
-Graphics only: the damage of two weapons and their second blow (weapon-motions.md, Dual wield) are not built here, but with the rework of the damage calculation (Yura, 2026-12-26). No task changes a damage rule.
+Graphics only: the damage of two weapons and their second blow are not built here, but in [Plan 10](2026-12-26-damage-and-stats.md) (Yura, 2026-12-26). No task changes a damage rule.
 
 How it fits together: a character's body has one `BodyLook` for each weapon set, and an item one `GearClips` for each set. The hands choose the set once, when the look is chosen; from there a view holds the `BodyLook` of its set as it does today, so the animator and the corpses need to know nothing of sets.
 

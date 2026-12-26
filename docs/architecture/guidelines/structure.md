@@ -36,7 +36,6 @@ Assets/_Pit/
                     HealthBarAtlas.spriteatlasv2: packs the health bar's frame and fill, so the bars are drawn merged (included in builds)
   Art/People/       the characters and villagers: bodies, hair, beards, gear and clothes, a sheet each, cut by `people.manifest.json` (`docs/architecture/art-pipeline.md`)
   Art/Units/        the enemies, and the characters' old sheets, which nothing uses; the redrawn beasts (New look Task 11) `rat`, `rat_king`, `wolf`, side-on, frames `<sheet>_<clip>_<i>`, listed in `beasts.manifest.json`; the redrawn bandit (New look Task 12) `bandit`, one fixed look on the humanoid frame, frames `<sheet>_<clip>_<i>`, listed in `bandit.manifest.json`; the bandit archer (Plan 06 M5) `bandit_archer`, the same way, listed in `bandit_archer.manifest.json`
-  Art/People/       the redrawn people, not in the game yet: one trimmed and packed sheet a layer, listed in `people.manifest.json`
   Art/UI/           the UI kit (frames, slots, buttons, bars, loop animations), listed in `ui.manifest.json`; `Fonts/`: the pixel font, its static bitmap font asset and `LICENSE.md`; `UiAtlas.spriteatlasv2` packs `Art/UI/` and `Art/Icons/` (included in builds)
   Art/Icons/        item and skill icons, 32×32, listed in the same manifest
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring
