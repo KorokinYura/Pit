@@ -173,7 +173,7 @@ def _skin_tones(head, middle, tipped):
     under the chin. Lit by its volume, the small head gets a blown-up cheek. middle: the head's (column, row); tipped: its roll."""
     row, column = np.indices(head.shape)
     right, down = column - middle[0], row - middle[1]
-    across, below = right * math.cos(tipped) + down * math.sin(tipped), down * math.cos(tipped) - right * math.sin(tipped)
+    across, below = right * math.cos(tipped) - down * math.sin(tipped), down * math.cos(tipped) + right * math.sin(tipped)
     next_column, next_row, second_row = (np.pad(head, ((0, y), (0, x)))[y:, x:] for y, x in ((0, 1), (1, 0), (2, 0)))
     tone = np.full(head.shape, 4)
     tone[(below > 1) & (across < -5.6 + (below - 1) * 1.1)] = 3
@@ -202,7 +202,7 @@ def face(figure, parts):
         if facing[2] < -.2:
             return
         head = owner == head_part
-        middle, front = seen(0, 0, 0), seen(-1.9, 1, 9.2)
+        middle, front = seen(0, 0, 0), seen(-1.9, .2, 9.2)
         tones = _skin_tones(head, (middle[0] - 2, front[1]) if not figure.pose.fall else middle, math.radians(86 * figure.pose.fall))
         color[head, :3] = np.clip(skin, 0, 255)[tones[head]]
 
@@ -211,7 +211,7 @@ def face(figure, parts):
                 color[row, column, :3] = np.clip(colors[mark], 0, 255)
 
         if facing[2] < .55:            # a side view shows one eye
-            column, row = seen(4.2 * (NEAR if facing[0] > 0 else FAR_SIDE), 1, 8.4)
+            column, row = seen(4.2 * (NEAR if facing[0] > 0 else FAR_SIDE), .2, 8.4)
             for x in (0, 1):
                 for y, mark in ((-3, "B"), (-1, "K"), (0, "K")):
                     dot(column + x, row + y, mark)

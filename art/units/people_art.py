@@ -194,12 +194,17 @@ def manifest_text(manifest):
     return written(manifest, 0) + "\n"
 
 
+def _frame_rates(motion_set):
+    return {clip: OWN_RATES.get((motion_set, clip), FRAME_RATES[clip]) for clip in motions.CLIPS[motion_set]}
+
+
 def write(art_root):
     out = Path(art_root) / "People"
     out.mkdir(parents=True, exist_ok=True)
     drawn = _drawn()
     manifest = {"pixelsPerUnit": PIXELS_PER_UNIT, "filter": "point", "sets": list(SETS), "clips": {name: motions.CLIPS[name] for name in SETS},
-                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {name: {clip: OWN_RATES.get((name, clip), FRAME_RATES[clip]) for clip in motions.CLIPS[name]} for name in SETS}, "layerOrder": list(STACK),
+                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {name: _frame_rates(name) for name in SETS},
+                "layerOrder": list(STACK),
                 "items": ITEMS, "appearance": APPEARANCE, "sheets": {}}
     for name in SHEETS:
         sheet, manifest["sheets"][name] = _sheet(name, drawn)

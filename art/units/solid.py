@@ -52,7 +52,6 @@ RAMPS = {
     "red": ramp("300e18", "521621", "7c2229", "a63831", "c95a40", "e58862"),
     "green": ramp("17231f", "24382b", "365138", "4d6c44", "6d8b54", "93ab6c"),
     "hood": ramp("17161c", "282629", "3d3a38", "55514a", "716c5e", "918b76"),
-    "robe": ramp("12121f", "1e2036", "2e3555", "435475", "5f7a96", "8fa9b8"),
     "cord": ramp("6a5c50", "8a7a68", "a89880", "c8b89c", "e4d8bc", "fbf4de"),
     "cord_pale": ramp("5a5a78", "7c7e9c", "9ca2be", "bcc4da", "d8e0ee", "f2f8ff"),
     "gem_blue": ramp("16305a", "24568e", "3b86c0", "66b6e0", "a5e0f4", "f0ffff", is_graded=False),

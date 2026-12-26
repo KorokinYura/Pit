@@ -85,7 +85,7 @@ The files, in `art/units/`: `solid.py` (shapes, light, palettes, `render`), `mot
 
 1. The sheets imported; a look holds its clips by set; the held weapons choose the set (`UnitLayers`, `WornGear`, `UnitAnimator`). What reads a sprite's pixel size is checked at 64 pixels per unit (the outline, wading, the atlas), and what reads the first idle frame's bounds keeps today's box, since frames are trimmed (the click, the health bar). `LooksTests` compares sprites with the manifest's `rect` and `pivot`, no longer with one frame size. `Art/People` joins `UnitsAtlas` and the sheets it replaces leave it, else it takes a second page.
 2. The fight stance.
-3. A motion for each skill: more values of `SwingMotion`, the clips of the shipped skills; `shout` is for those that strike nobody (Battle cry, Taunt).
+3. A motion for each skill: more values of `SwingMotion`, the clips of the shipped skills; `shout` is for those that strike nobody (Battle cry, Taunt). The two-handed `double` has 0.47 s between its blows, Double strike's `HitIntervalTicks` 0.3 s: the clip is played faster, unless Yura wants a longer interval.
 4. Dual wield: `DualWieldWeaponPercent`, the two blows and their halves (weapon-motions.md, Dual wield).
 5. Speed with 50 geared characters, the screenshot tour, the old sheets and scripts removed.
 

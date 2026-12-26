@@ -43,9 +43,9 @@ def _fringe(ends, radius, tip):
 
 
 def hair_short(figure):
-    fringe = _fringe([((2, 10.6, 5), (-7.4, 5.4, 7.2)), ((2, 11, 6), (-2.6, 5.6, 10)), ((3, 10.8, 6), (2.6, 6, 10)), ((4, 10, 5), (7.6, 5, 7))], 2.8, 1.2)
+    fringe = _fringe([((2, 10.6, 5), (-7.4, 6.2, 7.2)), ((2, 11, 6), (-2.6, 7.2, 10)), ((3, 10.8, 6), (2.6, 7.4, 10)), ((4, 10, 5), (7.6, 5, 7))], 2.8, 1.2)
     temples = [(capsule((side * 9.2, 3, 2.4), (side * 9.0, -2.6, 3.4), 1.6, .8), 5) for side in SIDES]
-    return _hair(figure, "hair_brown", [(_scalp("male", 3.6), 5), (fringe, 4), *temples])
+    return _hair(figure, "hair_brown", [(_scalp("male", 4.8), 5), (fringe, 4), *temples])
 
 
 def hair_cropped(figure):
@@ -108,7 +108,7 @@ def hair_bob(figure):
 
 def _beard(figure, *shapes):
     """Opened at the mouth, which is painted on the bare face."""
-    shape = cut(melt(1.0, *shapes), ellipsoid((0, -6.3, 11.4), (2.2, .85, 2.4)))
+    shape = cut(melt(1.0, *shapes), ellipsoid((-1.9, -5.9, 9.6), (1.7, .9, 3.4)))
     return figure.settle([Part("hair_brown", figure.on_head(shape), "Beard", texture=_locks(figure, 6, .12))])
 
 
@@ -146,8 +146,8 @@ def leather_cap(figure):
     dome = ellipsoid((0, 2.4, 0), (11.0, 11.0, 11.0))
     seams = lambda p, x, y: -.22 * (np.abs(np.sin(np.arctan2(figure.in_head(p)[..., 0], figure.in_head(p)[..., 2]) * 2)) < .10)
     return figure.settle([
-        Part("leather", figure.on_head(both(dome, above(3.4))), "Helmet", texture=seams),
-        Part("leather_dark", figure.on_head(both(grow(dome, .6), band(2.0, 4.6))), "Helmet", bias=.04),
+        Part("leather", figure.on_head(both(dome, above(4.6))), "Helmet", texture=seams),
+        Part("leather_dark", figure.on_head(both(grow(dome, .6), band(3.6, 6.0))), "Helmet", bias=.04),
         Part("gold", figure.on_head(ellipsoid((0, 13.4, 0), (1.4, 1.0, 1.4))), "Helmet"),
         Part("leather", figure.on_head(_neck_guard(-5.4)), "Helmet", bias=-.08)])
 
@@ -155,17 +155,17 @@ def leather_cap(figure):
 def iron_helmet(figure):
     dome = ellipsoid((0, 2.4, 0), (11.3, 11.6, 11.3))
     return figure.settle([
-        Part("steel", figure.on_head(both(dome, above(2.6))), "Helmet", bias=-.10),
-        Part("iron", figure.on_head(both(grow(dome, .7), band(1.6, 4.0))), "Helmet", texture=lambda p, x, y: .25 * (x % 4 == 0)),
-        Part("steel", figure.on_head(both(grow(dome, .9), rib(0, .9), above(4))), "Helmet", bias=.08, is_lined=False),
-        Part("steel", figure.on_head(box((0, -.6, 11.6), (1.1, 3.6, .8))), "Helmet", bias=.1),
+        Part("steel", figure.on_head(both(dome, above(4.2))), "Helmet", bias=-.10),
+        Part("iron", figure.on_head(both(grow(dome, .7), band(3.4, 5.6))), "Helmet", texture=lambda p, x, y: .25 * (x % 4 == 0)),
+        Part("steel", figure.on_head(both(grow(dome, .9), rib(0, .9), above(5.6))), "Helmet", bias=.08, is_lined=False),
+        Part("steel", figure.on_head(box((-1.6, 1.4, 11.6), (.9, 2.6, .8))), "Helmet", bias=.1),
         Part("steel", figure.on_head(_neck_guard(-8.6)), "Helmet", bias=-.14)])
 
 
 def cloth_hood(figure):
-    opening = ellipsoid((0, -3.0, 11), (7.8, 9.0, 9.6))
+    opening = ellipsoid((-1.2, -2.6, 11), (8.4, 9.4, 9.6))
     outer = melt(2.4, ellipsoid((0, 1.8, -.8), (11.8, 11.6, 11.4)), ellipsoid((0, 8.6, -7), (5, 4.2, 5)), ellipsoid((0, -8.6, .6), (11.0, 5.4, 9.8)))
-    hem = both(shell(ellipsoid((0, -3.0, 11), (8.7, 9.9, 9.6)), .9), grow(outer, .9), lambda p: 1 - p[..., 2])
+    hem = both(shell(ellipsoid((-1.2, -2.6, 11), (9.3, 10.3, 9.6)), .9), grow(outer, .9), lambda p: 1 - p[..., 2])
     lean, bob = figure.pose.lean, figure.pose.bob
     cape = lathe([(20.6 + bob, 11.0, 7.8, lean), (24 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], _cape_folds)
 

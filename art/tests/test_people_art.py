@@ -80,6 +80,24 @@ class LayersTests(unittest.TestCase):
                     eyes = (painted.color[painted.owner == head][:, :3] == (22, 14, 22)).all(1).sum()
                     self.assertEqual(eyes > 2, facing > -.2, (kind, clip, i, eyes))
 
+    def test_hair_and_headgear_leave_the_eyes_open(self):
+        posed = Posed(motions.pose("one_handed", "idle", 0))
+        for kind, hairstyles in garments.HAIRSTYLES.items():
+            is_eye = (posed.layer(f"body_{kind}")[..., :3] == (22, 14, 22)).all(2)
+            for draw in (*hairstyles, *garments.HEADGEAR):
+                is_open = is_eye & (posed.layer(draw.__name__)[..., 3] == 0)
+                self.assertGreaterEqual(is_open.sum(), is_eye.sum() / 2, (kind, draw.__name__))
+
+    def test_a_lying_head_is_lit_on_the_forehead(self):
+        for kind in figure.WIDTHS:
+            shape, stand = Posed(motions.pose("one_handed", "die", 3)).figure(kind)
+            painted = solid.render(stand.parts, figure.face(shape, stand.parts))
+            head = next(i for i, part in enumerate(stand.parts) if part.name == "head")
+            origin, axes = shape.whole()
+            middle, crown = (solid.project(origin + axes @ (shape.head_center + shape.head @ np.array((0, y, 0)))) for y in (0, 9))
+            is_lightest = (painted.owner == head) & (painted.color[..., 0] == painted.color[painted.owner == head][:, 0].max())
+            self.assertGreater((np.where(is_lightest)[1].mean() - middle[0]) * (crown[0] - middle[0]), 0, kind)
+
     def test_the_cheeks_of_a_face_are_even(self):
         """The skin between the near ear and the nose has one tone: shading by volume blows the cheek up."""
         for kind in figure.WIDTHS:
@@ -90,8 +108,8 @@ class LayersTests(unittest.TestCase):
 
     def test_the_skin_is_light_enough_for_a_tint(self):
         for kind in figure.WIDTHS:
-            _, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
-            picture = solid.render(stand.parts)
+            shape, stand = Posed(motions.pose("one_handed", "idle", 0)).figure(kind)
+            picture = solid.render(stand.parts, figure.face(shape, stand.parts))
             head = next(i for i, part in enumerate(stand.parts) if part.name == "head")
             self.assertGreater(picture.color[picture.owner == head][:, :3].min(1).max(), 204, kind)
 
