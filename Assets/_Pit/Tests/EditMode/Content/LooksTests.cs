@@ -866,7 +866,7 @@ namespace Pit.Tests.Content
             return ShippedLooks().FindAll(look => enemies.Contains(look.Name));
         }
 
-        /// <summary>Every sprite people and enemies are drawn from: the shipped looks, their gear, hair and beards.</summary>
+        /// <summary>Every sprite people and enemies are drawn from: the shipped looks, their gear, hair and beards, and the villagers' clothes.</summary>
         private List<Sprite> UnitSprites()
         {
             var sprites = ShippedLooks().SelectMany(shipped => Sprites(shipped.Look)).ToList();
@@ -875,6 +875,12 @@ namespace Pit.Tests.Content
                 sprites.AddRange(Sprites(item.Look.Worn));
                 sprites.AddRange(Sprites(item.Look.OffHand));
                 sprites.AddRange(Sprites(item.Look.Over));
+            }
+
+            foreach (var piece in new ShippedHub().Asset().Villagers.SelectMany(villager => villager.Outfit))
+            {
+                sprites.AddRange(Sprites(piece.Look.Worn));
+                sprites.AddRange(Sprites(piece.Look.Over));
             }
 
             sprites.AddRange(AppearanceSprites());

@@ -324,7 +324,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 4427 sprites on 1 page, 2048×4096 RGBA32, 32 MB, 52 % full; limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 against 15.63 ± 0.17 ms in the harness, main thread 7.15 in both built, the same draw calls | 2026-12-27, be817575 | StandaloneWindows64, padding 2 |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 4427 sprites on 1 page, 2048×4096 RGBA32, 32 MB, 52 % full; limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 in the harness, main thread 7.15 on both built, the same draw calls | 2026-12-27, be817575 | StandaloneWindows64, padding 2 |
 | `HitsAtlas.spriteatlasv2` (throwaway script) | 1 page of 2048 | 313 sprites on 1 page, 2048×2048 RGBA32 | 2026-12-24, - | an atlas of its own, apart from the units' |
 
 ## Balance report memory (`BalanceReport`)
