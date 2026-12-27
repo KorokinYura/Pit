@@ -36,9 +36,10 @@ The list, the order and what ties each to the siege: **[Yura]**. Boss lairs are 
 | Castle | medium | the garrison | the ringleader | the siege itself |
 
 - A location's size, its enemies' numbers and its zones are content. The fields get a new map, much smaller than the shipped `field`; the shipped one stays in the project for the speed tests and is not in the demo. **[Yura]**
+- Its spots differ: in some the enemies stand close together, in others they are spread over a clearing, so that social ones come in crowds or one by one. **[Yura]**
 - The rat burrow is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
 - The main chain opens the locations; the swamp opens by a passage found in the old forest. **[Yura]** ([Opening locations](world-and-locations.md#opening-locations))
-- Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#planned-temperament))
+- Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#temperament))
 
 ## Bosses
 
@@ -51,7 +52,7 @@ The list, the order and what ties each to the siege: **[Yura]**. Boss lairs are 
 - The kinds: every weapon type with the shield (the magic bow starts at rank 1, see [classes](classes.md#shared-rules)), four pieces of each armor type, and the cloak ([items](items-and-enhancement.md#ranks-yura)).
 - Steps inside a rank are not marked anywhere, only the stats differ: 4 steps for weapons and shields, 3 for armor and cloaks. **[Yura]** Rank 2 has one step in the demo.
 - Every item has an icon of its own. On a character the steps of one rank share a drawing and differ in color and details. **[Yura]**
-- Whole items drop rarely: about 0.5% a kill for rank 0 and 0.1% for rank 1. Resources and parts drop more often. **[Yura]**
+- Whole items drop rarely: 0.1% a kill for rank 0 and 0.01% for rank 1, for all items of the rank together. Resources and parts drop more often. **[Yura]**
 - Shipped items become steps of their type and rank and keep their keys.
 
 ## The siege
