@@ -9,8 +9,9 @@ namespace Pit.DevTools
 {
     /// <summary>
     /// The dev tools in the game: at the start they add the Debug window to the game's windows and show its wrench in the
-    /// group panel, and in a build the version in the corner; every frame, before its ticks, they open or close the window on its key, advance Quick start and keep
-    /// the rejected commands, whether the window is open or not. UiLoop refreshes the window itself, as any other.
+    /// group panel, and in a build the version in the corner; every frame, before its ticks, they open or close the window
+    /// on its key, advance Quick start and keep the rejected commands, whether the window is open or not. UiLoop refreshes
+    /// the window itself, as any other.
     /// </summary>
     public sealed class DebugTools : IStartable, ITickable, IDisposable
     {
