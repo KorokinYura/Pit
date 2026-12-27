@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
+using Pit.Sim.Economy;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -1671,6 +1672,52 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_BeastWithGold_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).Kind = CreatureKind.Beast, "rat"),
+                (d => (Rat(d).Kind, Rat(d).GoldMin, Rat(d).GoldMax) = (CreatureKind.Beast, 0, 1), "rat"),
+            });
+        }
+
+        [Test]
+        public void Build_BeastWithoutGold_Valid()
+        {
+            var definitions = new TestContent().Create();
+            (Rat(definitions).Kind, Rat(definitions).GoldMin, Rat(definitions).GoldMax) = (CreatureKind.Beast, 0, 0);
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.IsCreated, Is.True);
+        }
+
+        [Test]
+        public void Build_UnknownCreatureKind_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => (Rat(d).Kind, Rat(d).GoldMin, Rat(d).GoldMax) = ((CreatureKind)5, 0, 0), "rat"),
+            });
+        }
+
+        /// <summary>Every enemy's kind: Humanoid is the default, so a new one that didn't state its own shows here.</summary>
+        [Test]
+        public void ShippedEnemies_CreatureKinds()
+        {
+            var kinds = new ShippedContent().Create().Enemies.Select(enemy => (enemy.Key, enemy.Kind));
+
+            Assert.That(kinds, Is.EquivalentTo(new[]
+            {
+                ("rat", CreatureKind.Beast),
+                ("rat_king", CreatureKind.Beast),
+                ("wolf", CreatureKind.Beast),
+                ("bandit", CreatureKind.Humanoid),
+                ("bandit_archer", CreatureKind.Humanoid),
+            }));
+        }
+
+        [Test]
         public void Build_EnemyWithoutLootTable_Throws()
         {
             var definitions = new TestContent().Create();
@@ -1804,10 +1851,15 @@ namespace Pit.Tests.Content
             Assert.That(enemies["bandit_archer"], Is.EqualTo(new[] { 0, 1 }));
         }
 
-        /// <summary>The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and the gold range strictly rise.</summary>
+        /// <summary>
+        /// The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and what a kill is worth
+        /// on average strictly rise.
+        /// </summary>
         [Test]
         public void ShippedEnemies_DifficultyOrder_RatWolfBandit()
         {
+            using var subscene = new SimulationSubscene();
+            var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             var order = new[] { "rat", "wolf", "bandit" };
@@ -1822,9 +1874,41 @@ namespace Pit.Tests.Content
                 Assert.That(content.Enemies[stronger].Stats.MaxHp, Is.GreaterThan(content.Enemies[weaker].Stats.MaxHp), $"{pair}: MaxHp");
                 Assert.That(content.Enemies[stronger].Stats.Attack, Is.GreaterThan(content.Enemies[weaker].Stats.Attack), $"{pair}: Attack");
                 Assert.That(content.Enemies[stronger].XpReward, Is.GreaterThan(content.Enemies[weaker].XpReward), $"{pair}: experience");
-                Assert.That(content.Enemies[stronger].GoldMin, Is.GreaterThan(content.Enemies[weaker].GoldMin), $"{pair}: GoldMin");
-                Assert.That(content.Enemies[stronger].GoldMax, Is.GreaterThan(content.Enemies[weaker].GoldMax), $"{pair}: GoldMax");
+                Assert.That(KillWorth(ref content, economy, order[i]), Is.GreaterThan(KillWorth(ref content, economy, order[i - 1])), $"{pair}: worth");
             }
+
+            Assert.That(KillWorth(ref content, economy, "rat"), Is.InRange(1.0, 3.0), "a rat's worth");
+        }
+
+        /// <summary>What a kill brings on average, in gold: its gold and all it drops, the entries and the rolls, sold to the shop.</summary>
+        private double KillWorth(ref ContentBlob content, EconomyRules economy, string enemyKey)
+        {
+            ref var enemy = ref content.Enemies[content.FindEnemy(new ContentId(enemyKey))];
+            double worth = (enemy.GoldMin + enemy.GoldMax) / 2.0;
+            foreach (var entry in LootOf(ref content, enemyKey))
+            {
+                worth += entry.ChancePermille / 1000.0 * (entry.Min + entry.Max) / 2.0 * PieceWorth(ref content, economy, entry.ItemId);
+            }
+
+            foreach (var (chancePerMillion, items) in RollsOf(ref content, enemyKey))
+            {
+                double listed = 0;
+                foreach (var item in items)
+                {
+                    listed += PieceWorth(ref content, economy, item);
+                }
+
+                worth += chancePerMillion / 1_000_000.0 * listed / items.Count;
+            }
+
+            return worth;
+        }
+
+        /// <summary>One piece's share of a full stack's sale: the shop rounds a sale down, which one cheap piece alone would feel most.</summary>
+        private double PieceWorth(ref ContentBlob content, EconomyRules economy, ContentId itemId)
+        {
+            ref var item = ref content.Items[content.FindItem(itemId)];
+            return item.IsSellable ? economy.CalculateSellPrice(item.Price, item.MaxStack) / (double)item.MaxStack : 0;
         }
 
         private List<LootEntryBlob> LootOf(ref ContentBlob content, string enemyKey)

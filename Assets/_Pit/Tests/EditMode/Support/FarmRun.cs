@@ -32,13 +32,12 @@ namespace Pit.Tests.Support
             sim.Gold = 2 * settings.CreateEconomyRules().HireCost;
             var hero = sim.HireAfterStarter("hero", classKey);
             sim.SetSearchRadius(hero, SearchRadius);
-            sim.Gold = 0;
             int[] kills = new int[Thirds];
             var swings = new List<ContentId>();
             Farm(sim, hero, sim.CreateGroup(hero), kills, swings);
 
             var character = sim.EntityManager.GetComponentData<Character>(hero);
-            return new FarmResult(kills, character.Level > 1 || character.Xp > 0, sim.Gold, swings);
+            return new FarmResult(kills, character.Level > 1 || character.Xp > 0, swings);
         }
 
         private void Farm(SimTestWorld sim, Entity hero, Entity group, int[] kills, List<ContentId> swings)

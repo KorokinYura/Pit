@@ -12,6 +12,8 @@ namespace Pit.ContentAssets
     {
         [Tooltip("What the interface calls it (a quest's objective); empty: its key. Presentation only: no rule reads it.")]
         public string DisplayName = "";
+        [Tooltip("Humanoid or Beast. Only a humanoid drops gold; a beast pays with trophies in its loot table.")]
+        public CreatureKind Kind;
         [Tooltip("MaxHp, Defense, MagicDefense, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit. MaxMana, HpRegen and ManaRegen stay 0: enemies have no mana and don't regenerate. ShotRange, DamageDealt and ShotMagic stay 0: they come from modifiers. Resistance is percent, 0 to 100.")]
         public StatBlock Stats = new StatBlock { AttackSpeed = 100, CastSpeed = 100, MoveSpeed = 100, BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
         [Tooltip("Above 0 and below 0.7. At 0.5 or more the enemy is wide: its zone's cells touch no wall, deep water or other low obstacle, and its region of the map has no one-cell passage.")]
@@ -24,9 +26,10 @@ namespace Pit.ContentAssets
         public List<SkillAsset> Skills = new List<SkillAsset>();
         [Min(0)]
         public int XpReward;
+        [Tooltip("The least gold a kill pays. 0 on a beast.")]
         [Min(0)]
         public int GoldMin;
-        [Tooltip("At least GoldMin.")]
+        [Tooltip("At least GoldMin. 0 on a beast.")]
         [Min(0)]
         public int GoldMax;
         public LootTableAsset? LootTable;

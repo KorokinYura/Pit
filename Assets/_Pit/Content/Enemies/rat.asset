@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: rat
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
   DisplayName: Rat
+  Kind: 10
   Stats:
     MaxHp: 30
     Attack: 2
@@ -88,8 +89,8 @@ MonoBehaviour:
   BasicAttack: {fileID: 11400000, guid: e351aaad3490de84bb11d499a55214a2, type: 2}
   Skills: []
   XpReward: 20
-  GoldMin: 1
-  GoldMax: 3
+  GoldMin: 0
+  GoldMax: 0
   LootTable: {fileID: 11400000, guid: a8cbe8f94ccdfbe46a48e5ada37b0504, type: 2}
   AggroRange: 5
   LeashRange: 15

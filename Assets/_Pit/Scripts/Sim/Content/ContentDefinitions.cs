@@ -334,6 +334,8 @@ namespace Pit.Sim.Content
     public sealed class EnemyDefinition
     {
         public string Key = string.Empty;
+        /// <summary>Only for the bake's check of the gold; not in the blob.</summary>
+        public CreatureKind Kind;
         public StatBlock Stats;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;

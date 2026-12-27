@@ -409,6 +409,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_CreatureKind()
+        {
+            var rat = Create<EnemyAsset>("rat");
+            var bandit = Create<EnemyAsset>("bandit");
+            rat.Kind = CreatureKind.Beast;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, bandit });
+
+            Assert.That(content.Enemies.Select(enemy => enemy.Kind), Is.EqualTo(new[] { CreatureKind.Beast, CreatureKind.Humanoid }));
+        }
+
+        [Test]
         public void Convert_Temperament()
         {
             var rat = Create<EnemyAsset>("rat");
@@ -953,7 +965,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
                 Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(15));
                 Assert.That(sword.Price, Is.EqualTo(300));
-                Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(4));
+                Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(6));
             }
             finally
             {

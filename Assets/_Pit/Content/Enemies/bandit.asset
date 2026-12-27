@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: bandit
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
   DisplayName: Bandit
+  Kind: 0
   Stats:
     MaxHp: 140
     Attack: 9

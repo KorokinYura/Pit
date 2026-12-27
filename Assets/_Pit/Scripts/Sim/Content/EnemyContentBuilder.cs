@@ -38,6 +38,8 @@ namespace Pit.Sim.Content
                 _units.RejectMissingDefense(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
+                RejectUnknownKind(definition);
+                RejectBeastGold(definition);
                 RejectBadLeash(definition);
                 RejectUnknownTemperament(definition);
                 RejectBadClan(definition);
@@ -88,6 +90,23 @@ namespace Pit.Sim.Content
             if (definition.GoldMin < 0 || definition.GoldMax < definition.GoldMin || definition.GoldMax == int.MaxValue || definition.XpReward < 0 || !(definition.AggroRange >= 0f))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs 0 ≤ GoldMin ≤ GoldMax < {int.MaxValue}, XpReward ≥ 0 and AggroRange ≥ 0.");
+            }
+        }
+
+        private void RejectUnknownKind(EnemyDefinition definition)
+        {
+            if (!Enum.IsDefined(typeof(CreatureKind), definition.Kind))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' has no known creature kind ({definition.Kind}).");
+            }
+        }
+
+        /// <summary>Only a humanoid carries gold; what a beast pays is in its loot table.</summary>
+        private void RejectBeastGold(EnemyDefinition definition)
+        {
+            if (definition.Kind != CreatureKind.Humanoid && definition.GoldMax > 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' is a {definition.Kind} and needs GoldMin and GoldMax 0 ({definition.GoldMin}, {definition.GoldMax}): only humanoids drop gold.");
             }
         }
 

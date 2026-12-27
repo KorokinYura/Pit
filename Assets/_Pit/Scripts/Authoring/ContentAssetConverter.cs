@@ -277,6 +277,7 @@ namespace Pit.Authoring
             return new EnemyDefinition
             {
                 Key = asset.name,
+                Kind = asset.Kind,
                 Stats = asset.Stats,
                 BodyRadius = asset.BodyRadius,
                 BasicAttackSkill = KeyOf(asset.BasicAttack),

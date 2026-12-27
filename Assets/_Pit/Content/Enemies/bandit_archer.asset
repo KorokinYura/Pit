@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: bandit_archer
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
   DisplayName: Bandit archer
+  Kind: 0
   Stats:
     MaxHp: 100
     Attack: 9
