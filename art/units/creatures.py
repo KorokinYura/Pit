@@ -242,7 +242,8 @@ def _rat_leg(beast, build, leg, side):
         shoulder, foot = beast.at(6.4, 5.4, side * 3.6), beast.foot(leg, side, 8.4, 1.2, side * 3.78)
         elbow = (shoulder + foot) / 2 + vec(-1.2, -.2, side * .4)
         beast.add(build.fur, capsule(shoulder, elbow, 2.4, 1.7), bias=shade)
-        beast.add("bare_skin", melt(.5, capsule(elbow, foot, 1.25, 1.0), capsule(foot, foot + vec(2.0, -.3, .2), 1.1, .8)), bias=shade - .04, name=PAWS[side])
+        beast.add("bare_skin", melt(.5, capsule(elbow, foot, 1.25, 1.0), capsule(foot, foot + vec(2.0, -.3, .2), 1.1, .8)),
+                  bias=shade - .04, name=PAWS[side])
         return
     foot = beast.foot(leg, side, -3.4, 1.1, side * 5.06)
     haunch = beast.at(-5.6, 6.4, side * 3.96) + vec(.6 + beast.stance.feet.get((leg, side), (0, 0))[0] * .3, -1.4, side * .8)

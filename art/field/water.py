@@ -257,7 +257,7 @@ def streaks(rng, frames, h, w):
 def feet_sheets(seed, half, depth, below, clear=0):
     """The patch of water that hides the feet and the broken ring of foam where the body meets it (4 frames, a loop), pivot at the feet.
 
-    The patch covers every pixel up to `half` to each side and `depth` rows up from the soles, which stand at the pivot. No body
+    The patch covers every pixel up to `half` to each side and `depth` rows up from the soles, which stand at the pivot. No foot
     reaches past that, so there it breaks up into streaks, `below` rows nearer to the viewer too: the real water shows between
     them, and the patch has no outline of its own. A body wades as deep as its sheet is drawn.
     clear: empty rows on top, which keep a sheet's canvas and with it its import.
@@ -288,6 +288,7 @@ def feet_sheets(seed, half, depth, below, clear=0):
 
 # Humans (their legs, boots and the cloak's hem at any step), a rat's paws, and the paws of a wolf and of the rat king: the near ones
 # of a standing beast to their tops, while the far ones, higher on the screen, may look out behind them.
+# A fifth number is feet_sheets' clear.
 FEET = {"": (71, 14, 7, 3, 2), "_small": (73, 13, 4, 3), "_wide": (79, 28, 8, 4)}
 
 

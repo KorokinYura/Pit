@@ -38,7 +38,7 @@ def feet(name, clip, i):
         shape = figure.Figure(motions.pose(look.motion_set, clip, i))
         parts = look.wear(shape)
         owner, labels = solid.render(parts, stand=solid.Stand.of(figure.bare(shape))).owner, [part.layer for part in parts]
-    return {foot: places(np.isin(owner, [k for k, label in enumerate(labels) if label == foot])) for foot in ("near paw", "far paw", "Boots")}
+    return {foot: places(np.isin(owner, [k for k, label in enumerate(labels) if label == foot])) for foot in (*creatures.PAWS.values(), "Boots")}
 
 
 def covered(size):
@@ -63,12 +63,26 @@ class WadingTests(unittest.TestCase):
     def from_soles(self, name, pixels):
         return {(x, up - self.soles[name]) for x, up in pixels}
 
+    def test_every_frame_has_feet_to_check(self):
+        """A beast's far paws may be hidden behind it."""
+        for (name, clip, i), seen in self.feet.items():
+            foot = creatures.PAWS[creatures.NEAR] if name in creatures.BEASTS else "Boots"
+            self.assertTrue(seen[foot], (name, clip, i))
+
+    def test_a_standing_humans_soles_are_under_water(self):
+        """The soles: the lowest boot pixel of each column."""
+        for (name, clip, i), seen in self.feet.items():
+            if clip == "idle" and name not in creatures.BEASTS:
+                wet, _ = covered(SIZES[name])
+                soles = dict(sorted(self.from_soles(name, seen["Boots"]), reverse=True))
+                self.assertEqual(set(soles.items()) - wet, set(), (name, i))
+
     def test_a_standing_beasts_near_paws_are_under_water(self):
         """The far ones stand higher on the screen and may look out behind them."""
         for (name, clip, i), seen in self.feet.items():
             if clip == "idle":
                 wet, _ = covered(SIZES[name])
-                self.assertEqual(self.from_soles(name, seen["near paw"]) - wet, set(), (name, i))
+                self.assertEqual(self.from_soles(name, seen[creatures.PAWS[creatures.NEAR]]) - wet, set(), (name, i))
 
     def test_no_foot_reaches_past_the_side_of_its_patch(self):
         for (name, clip, i), seen in self.feet.items():

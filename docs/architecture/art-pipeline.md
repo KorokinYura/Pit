@@ -29,7 +29,7 @@ Once: `python3 -m pip install -r art/requirements.txt` (Python 3.12 or newer; on
 
 - `python3 -I art/build.py` draws everything and writes only the files that changed.
 - `python3 -I art/build.py --check` writes nothing and lists every file that differs from what the scripts draw, and every PNG no script draws. It is the scripts' test: run it before a commit that touches `art/` or a generated file. Nothing runs it automatically. It takes over a minute, most of it the people.
-- `python3 -m unittest discover art/tests` tests the renderer, the people's motions, layers and sheets, the enemies and the water around their feet (about a minute).
+- `python3 -m unittest discover art/tests` tests the renderer, the people's motions, layers and sheets, the enemies and the water around their feet (about a minute and a half on four cores).
 - The pixels repeat with the pinned versions on an x86-64 processor with AVX2 (the cloud's). On another machine a few building sheets differ by single pixels: if only buildings you didn't touch are listed, it is the machine, so don't commit them.
 - To look at a sample without touching `Assets/`: `python3 -I art/<folder>/<script>.py <folder to write>`. `art/village/village_scene.py <out.png> [<sample folder>]` places the field, the village and two people in one scene, taking what the sample lacks from the shipped art; `art/units/preview_people.py <out folder>` shows the people from their shipped sheets, dressed, in every clip.
 
