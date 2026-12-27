@@ -1,4 +1,5 @@
 """The motions' tables: python3 -m unittest discover art/tests"""
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -21,11 +22,25 @@ class MotionsTests(unittest.TestCase):
             self.assertIn("attack", clips)
             self.assertIn("power_shot" if name == "bow" else "cast", clips)
 
+    def test_the_fight_stance_is_told_from_idle(self):
+        for name in (*BLADES, "bow"):  # the sets drawn so far
+            rest, ready = motions.pose(name, "idle", 0), motions.pose(name, "ready", 0)
+            moved = max(math.dist(rest.main_hand, ready.main_hand), math.dist(rest.off_hand, ready.off_hand))
+            turned = abs(rest.main_way[0] - ready.main_way[0])
+            self.assertTrue(moved > 4 or turned > 20, name)
+
     def test_skills_with_motions_of_their_own(self):
         for name in motions.SETS:
             for clip in ("sweep", "spin", "heavy", "double"):
                 self.assertEqual(clip in motions.CLIPS[name], name in BLADES, (name, clip))
             self.assertEqual("bash" in motions.CLIPS[name], name == "spear_shield")
+
+    def test_a_skill_strikes_unlike_the_basic_attack(self):
+        for name in motions.SETS:
+            blows = {clip: [motions.pose(name, clip, hit) for hit in hits] for clip, hits in motions.HIT_FRAMES[name].items()}
+            basic = blows.pop("attack")
+            for clip, poses in blows.items():
+                self.assertFalse(all(pose in basic for pose in poses), (name, clip))
 
     def test_hits_lie_inside_the_clip_and_two_blows_have_two(self):
         for name in motions.SETS:
