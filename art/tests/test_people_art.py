@@ -11,6 +11,7 @@ import figure
 import garments
 import motions
 import people_art
+import sheets
 import solid
 import villagers
 from people_art import SHEETS, STACK, Posed
@@ -62,7 +63,7 @@ class LayersTests(unittest.TestCase):
             outlines = set()
             for clip in ("idle", "walk"):
                 for i in range(motions.CLIPS["one_handed"][clip]):
-                    pixels, _, _ = people_art._trimmed(people_art.layer(name, "one_handed", clip, i))
+                    pixels, _, _ = sheets.trimmed(people_art.layer(name, "one_handed", clip, i))
                     outlines.add((pixels.shape, shown(pixels).tobytes()))
             self.assertEqual(len(outlines), 1, name)
 

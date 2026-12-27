@@ -1,0 +1,87 @@
+{
+ "pixelsPerUnit": 64,
+ "filter": "point",
+ "sheets": {
+  "rat": {
+   "sprites": [
+    {"name": "rat_idle_0", "rect": [54, 1, 48, 21], "pivot": [25, 3]},
+    {"name": "rat_idle_1", "rect": [362, 2, 48, 20], "pivot": [25, 3]},
+    {"name": "rat_idle_2", "rect": [412, 2, 48, 20], "pivot": [25, 3]},
+    {"name": "rat_idle_3", "rect": [462, 2, 48, 20], "pivot": [25, 3]},
+    {"name": "rat_walk_0", "rect": [512, 2, 48, 20], "pivot": [25, 2]},
+    {"name": "rat_walk_1", "rect": [104, 1, 48, 21], "pivot": [25, 3]},
+    {"name": "rat_walk_2", "rect": [562, 2, 48, 20], "pivot": [25, 3]},
+    {"name": "rat_walk_3", "rect": [154, 1, 48, 21], "pivot": [25, 3]},
+    {"name": "rat_walk_4", "rect": [204, 1, 48, 21], "pivot": [25, 3]},
+    {"name": "rat_walk_5", "rect": [612, 2, 48, 20], "pivot": [25, 3]},
+    {"name": "rat_attack_0", "rect": [858, 3, 45, 19], "pivot": [25, 3]},
+    {"name": "rat_attack_1", "rect": [0, 0, 52, 22], "pivot": [25, 2]},
+    {"name": "rat_attack_2", "rect": [254, 2, 54, 20], "pivot": [25, 4]},
+    {"name": "rat_attack_3", "rect": [310, 2, 50, 20], "pivot": [25, 4]},
+    {"name": "rat_attack_4", "rect": [662, 2, 48, 20], "pivot": [25, 3]},
+    {"name": "rat_die_0", "rect": [762, 2, 46, 20], "pivot": [25, 3]},
+    {"name": "rat_die_1", "rect": [810, 2, 46, 20], "pivot": [24, 3]},
+    {"name": "rat_die_2", "rect": [712, 2, 48, 20], "pivot": [24, 3]},
+    {"name": "rat_die_3", "rect": [905, 4, 48, 18], "pivot": [24, 3]}
+   ],
+   "clips": {"idle": [0, 1, 2, 3], "walk": [4, 5, 6, 7, 8, 9], "attack": [10, 11, 12, 13, 14], "die": [15, 16, 17, 18]},
+   "hitFrames": {"attack": [2]},
+   "frameRates": {"idle": 4, "walk": 10, "attack": 10, "die": 8},
+   "frame": [-21, -3, 42, 21]
+  },
+  "rat_king": {
+   "sprites": [
+    {"name": "rat_king_idle_0", "rect": [893, 54, 93, 42], "pivot": [48, 5]},
+    {"name": "rat_king_idle_1", "rect": [381, 1, 93, 41], "pivot": [48, 5]},
+    {"name": "rat_king_idle_2", "rect": [476, 1, 93, 41], "pivot": [48, 5]},
+    {"name": "rat_king_idle_3", "rect": [0, 0, 93, 42], "pivot": [48, 5]},
+    {"name": "rat_king_walk_0", "rect": [95, 0, 93, 42], "pivot": [48, 4]},
+    {"name": "rat_king_walk_1", "rect": [190, 0, 93, 42], "pivot": [48, 4]},
+    {"name": "rat_king_walk_2", "rect": [797, 54, 94, 42], "pivot": [48, 6]},
+    {"name": "rat_king_walk_3", "rect": [506, 53, 93, 43], "pivot": [48, 5]},
+    {"name": "rat_king_walk_4", "rect": [601, 53, 93, 43], "pivot": [48, 5]},
+    {"name": "rat_king_walk_5", "rect": [285, 1, 94, 41], "pivot": [48, 5]},
+    {"name": "rat_king_attack_0", "rect": [771, 2, 87, 40], "pivot": [48, 5]},
+    {"name": "rat_king_attack_1", "rect": [0, 44, 101, 52], "pivot": [48, 4]},
+    {"name": "rat_king_attack_2", "rect": [301, 53, 106, 43], "pivot": [48, 7]},
+    {"name": "rat_king_attack_3", "rect": [696, 54, 99, 42], "pivot": [48, 6]},
+    {"name": "rat_king_attack_4", "rect": [409, 53, 95, 43], "pivot": [48, 6]},
+    {"name": "rat_king_die_0", "rect": [209, 48, 90, 48], "pivot": [48, 5]},
+    {"name": "rat_king_die_1", "rect": [678, 2, 91, 40], "pivot": [47, 2]},
+    {"name": "rat_king_die_2", "rect": [571, 2, 105, 40], "pivot": [46, 3]},
+    {"name": "rat_king_die_3", "rect": [103, 47, 104, 49], "pivot": [46, 15]}
+   ],
+   "clips": {"idle": [0, 1, 2, 3], "walk": [4, 5, 6, 7, 8, 9], "attack": [10, 11, 12, 13, 14], "die": [15, 16, 17, 18]},
+   "hitFrames": {"attack": [2]},
+   "frameRates": {"idle": 4, "walk": 10, "attack": 10, "die": 8},
+   "frame": [-41, -5, 82, 42]
+  },
+  "wolf": {
+   "sprites": [
+    {"name": "wolf_idle_0", "rect": [59, 33, 56, 41], "pivot": [24, 3]},
+    {"name": "wolf_idle_1", "rect": [351, 34, 56, 40], "pivot": [24, 3]},
+    {"name": "wolf_idle_2", "rect": [233, 34, 57, 40], "pivot": [25, 3]},
+    {"name": "wolf_idle_3", "rect": [409, 34, 56, 40], "pivot": [24, 3]},
+    {"name": "wolf_walk_0", "rect": [524, 35, 56, 39], "pivot": [24, 1]},
+    {"name": "wolf_walk_1", "rect": [292, 34, 57, 40], "pivot": [25, 2]},
+    {"name": "wolf_walk_2", "rect": [0, 33, 57, 41], "pivot": [25, 4]},
+    {"name": "wolf_walk_3", "rect": [117, 33, 56, 41], "pivot": [24, 3]},
+    {"name": "wolf_walk_4", "rect": [175, 33, 56, 41], "pivot": [24, 3]},
+    {"name": "wolf_walk_5", "rect": [582, 35, 56, 39], "pivot": [24, 2]},
+    {"name": "wolf_attack_0", "rect": [876, 39, 55, 35], "pivot": [27, 3]},
+    {"name": "wolf_attack_1", "rect": [467, 34, 55, 40], "pivot": [20, 1]},
+    {"name": "wolf_attack_2", "rect": [814, 38, 60, 36], "pivot": [19, 4]},
+    {"name": "wolf_attack_3", "rect": [755, 37, 57, 37], "pivot": [21, 4]},
+    {"name": "wolf_attack_4", "rect": [640, 35, 56, 39], "pivot": [23, 3]},
+    {"name": "wolf_die_0", "rect": [698, 36, 55, 38], "pivot": [26, 3]},
+    {"name": "wolf_die_1", "rect": [0, 0, 57, 31], "pivot": [24, 2]},
+    {"name": "wolf_die_2", "rect": [933, 43, 59, 31], "pivot": [22, 4]},
+    {"name": "wolf_die_3", "rect": [59, 7, 59, 24], "pivot": [22, 5]}
+   ],
+   "clips": {"idle": [0, 1, 2, 3], "walk": [4, 5, 6, 7, 8, 9], "attack": [10, 11, 12, 13, 14], "die": [15, 16, 17, 18]},
+   "hitFrames": {"attack": [2]},
+   "frameRates": {"idle": 4, "walk": 10, "attack": 10, "die": 8},
+   "frame": [-27, -3, 54, 41]
+  }
+ }
+}

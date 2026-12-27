@@ -67,6 +67,17 @@ RAMPS = {
     "hair_blond": ramp("4a2c1c", "744924", "a06f30", "c89644", "e3bb62", "f6dc92"),
     "hair_ginger": ramp("36150e", "5e2a16", "8a441e", "b4662c", "d48c44", "eeb468"),
     "hair_auburn": ramp("200c0a", "3a1611", "5c2618", "7e3a20", "9c5230", "ba7448"),
+    "rat_fur": ramp("141012", "241d1f", "3a3031", "534542", "6e5d55", "8e7a6b"),
+    "rat_king_fur": ramp("141013", "241c21", "392e33", "524447", "6f5e5a", "8f7c70"),
+    "rat_belly": ramp("2e2120", "4c3a34", "6e584a", "927a64", "b49c80", "d0bc9c"),
+    "bare_skin": ramp("43202a", "6e3a42", "9c5c5c", "c48478", "dea894", "f0c8b0"),
+    "wolf_fur": ramp("151113", "292224", "42383a", "5f524d", "827164", "a69480"),
+    "wolf_back": ramp("0e0c0f", "19161a", "272226", "393235", "504746", "6e625c"),
+    "wolf_belly": ramp("352b2a", "574a44", "7d6e62", "a19280", "c0b29c", "dcd0ba"),
+    "nose": ramp("171215", "2a2226", "40363a", "5a4e50", "766a68", "948882"),
+    "tooth": ramp("6a5c50", "9a8c78", "c4b8a0", "e0d6be", "f2ead4", "fffaea", is_graded=False),
+    "mouth": ramp("24080e", "3e0e16", "5e1a22", "822c30", "a4443f", "c0605a"),
+    "mantle": ramp("1c0a10", "34101a", "561a22", "78262a", "983a34", "b65c48"),
 }
 
 
@@ -191,6 +202,10 @@ def lathe(profile, folds=None):
         over = np.abs(p[..., 1] - y)
         return np.where(over > 0, np.sqrt(np.maximum(d, 0) ** 2 + over ** 2), d) * .8
     return field
+
+
+def scaled(shape, by):
+    return lambda p: shape(p / by) * by
 
 
 def rotation(yaw=0.0, pitch=0.0, roll=0.0):

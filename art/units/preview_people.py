@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
+import sheets
 import solid
 
 SHIPPED = Path(__file__).parents[2] / "Assets/_Pit/Art/People"
@@ -40,13 +41,8 @@ class Wardrobe:
         return self.sheets[name]
 
     def layer(self, name, motion_set, clip, i, tint=(255, 255, 255)):
-        entry, canvas = self.manifest["sheets"][name], np.zeros((solid.HEIGHT, solid.WIDTH, 4), np.uint8)
-        index = entry["frames"][motion_set][clip][i]
-        (x, y, width, height), (left, below) = entry["sprites"][index]["rect"], entry["sprites"][index]["pivot"]
-        pixels = self.pixels(name)
-        top = pixels.shape[0] - y - height
-        column, row = solid.WIDTH // 2 - left, solid.HEIGHT - solid.FOOT + below
-        canvas[row - height:row, column:column + width] = pixels[top:top + height, x:x + width]
+        entry = self.manifest["sheets"][name]
+        canvas = sheets.unpacked(self.pixels(name), entry["sprites"][entry["frames"][motion_set][clip][i]])
         canvas[..., :3] = canvas[..., :3] * (np.array(tint) / 255)
         return canvas
 
@@ -90,12 +86,12 @@ def looks(wardrobe):
     cells += [(beard, wardrobe.dressed("body_male", "skin_tan", ["hair_cropped", beard, *BASIC], "one_handed", "idle", 0)) for beard in looks_of["beards"]]
     cells += [(skin, wardrobe.dressed(body, skin, [hair], "one_handed", "idle", 0))
               for skin, body, hair in zip(looks_of["skinTones"], ("body_female", "body_male") * 2, ("hair_long", "hair_short", "hair_bob", "hair_topknot"))]
-    for item, sheets in wardrobe.manifest["items"].items():
+    for item, worn in wardrobe.manifest["items"].items():
         for body, skin, hairstyles in bodies:
-            name = sheets["Worn"]
+            name = worn["Worn"]
             sets = list(wardrobe.manifest["sheets"][name]["frames"])
             basic = [other for other in BASIC if not other.endswith(item.split("_")[-1])]
-            cells.append((item, wardrobe.dressed(body, skin, [hairstyles[0], *basic, *sheets.values()] if "Over" in sheets else [hairstyles[0], *basic, name], sets[0], "ready", 0)))
+            cells.append((item, wardrobe.dressed(body, skin, [hairstyles[0], *basic, *worn.values()] if "Over" in worn else [hairstyles[0], *basic, name], sets[0], "ready", 0)))
     return _board(cells, 10, (28, 22, 104, 92))
 
 
