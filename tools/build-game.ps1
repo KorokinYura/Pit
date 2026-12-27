@@ -86,7 +86,8 @@ if (Test-Path $latestDir) {
     }
 }
 
-$running = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$OutputDir$([System.IO.Path]::DirectorySeparatorChar)", [StringComparison]::OrdinalIgnoreCase) })
+$insideOutput = $OutputDir.TrimEnd("\", "/") + [System.IO.Path]::DirectorySeparatorChar
+$running = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($insideOutput, [StringComparison]::OrdinalIgnoreCase) })
 if ($running.Count -gt 0) {
     Write-Host "A build of the game is running ($($running[0].Path)): close it first."
     exit 1
@@ -112,7 +113,9 @@ $numbers = @(Get-OldBuilds | ForEach-Object { Get-Number $_.Name })
 if ($latestVersion) { $numbers += Get-Number $latestVersion }
 $number = 1 + [int]($numbers | Measure-Object -Maximum).Maximum
 $version = "$projectVersion.$number"
-$newDir = Join-Path $OutputDir "Pit $version"
+# Not yet named by its version: a build that was cut off must not count as one.
+$newDir = Join-Path $OutputDir "Pit new"
+if (Test-Path $newDir) { Remove-Item -Recurse -Force $newDir }
 
 $code = git -C $projectPath log -1 --format="%h %s"
 $branch = git -C $projectPath rev-parse --abbrev-ref HEAD
@@ -131,6 +134,7 @@ $editorArgs = @(
     "-logFile", "`"$logPath`""
 )
 Write-Host "Building $version from $code"
+$editor = $null
 Backup-Settings
 try {
     # Not -Wait: that also waits for the licensing client the editor leaves running for other editors.
@@ -141,7 +145,8 @@ try {
     while (-not $editor.WaitForExit(500)) { }
 } finally {
     # After Ctrl+C the editor may still be running.
-    if ($editor -and -not $editor.HasExited) { $editor.Kill(); $editor.WaitForExit() }
+    try { if ($editor -and -not $editor.HasExited) { $editor.Kill(); $editor.WaitForExit() } }
+    catch { Write-Host "WARNING: the editor was not stopped: $($_.Exception.Message)" }
     Restore-Settings
 }
 
@@ -169,7 +174,7 @@ try {
         throw
     }
 } catch {
-    Write-Host "Built $newDir, but it could not become $latestDir ($($_.Exception.Message)). Close what uses these folders and rename them by hand."
+    Write-Host "Built $version into $newDir, but it could not become $latestDir ($($_.Exception.Message)). The next run deletes it. The build before it is in $latestDir or $setAsideDir."
     exit 1
 }
 Write-Host "Built $version`: $(Join-Path $latestDir "Pit.exe")"
