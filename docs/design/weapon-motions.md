@@ -34,9 +34,10 @@ With empty hands, or one weapon in the off hand alone, a character moves as with
 
 - A skill's strike is not the basic attack's. **[Yura]**
 - **A wide sweep** (Cleave) passes in front of the body, on the viewer's side, so the weapon is always seen. It starts at the shoulder with the arm bent, and the arm opens along the way. **[Yura]**
-- **Double strike** with a two-handed weapon is a blow down, the weapon drawn back to the body, then a blow straight forward. **[Yura]** It is played as fast as the time between its two hits needs.
-- Blade storm turns with the weapon held out, Shield bash drives the shield forward, and Power shot is drawn longer and lower than a plain shot.
+- **Double strike** with a two-handed weapon is a blow down, the weapon drawn back to the body, then a blow straight forward. It is played as fast as the time between its two hits needs. **[Yura]** With two weapons it is a sweep of the main one, then a cut from below with the second; with one, a blow and a backhand.
+- Blade storm turns with the weapon held out, and Power shot is drawn longer and lower than a plain shot.
 - Skills that look alike share a motion. Crushing blow and the blow that ends a Charge come down from overhead; Battle cry, Taunt, Second wind and Hunter's zeal are a shout, the weapon raised; every spell raises the staff or the wand high before it is sent; the other shots are the bow's plain one.
-- **[builder]** An enemy's skill, and one without a motion of its own, is played as the basic attack. Every other skill gets a motion when its class is drawn.
+- An enemy's skill is played as the basic attack, and so is a skill without a motion until its class is drawn.
+- **Planned:** Shield bash drives the shield forward.
 
 The numbers of dual wield: [stats-and-damage.md](stats-and-damage.md#dual-wield).

@@ -141,6 +141,15 @@ _DUAL_BLOWS = [_lunge(.1, main_hand=(16, 33, -3), main_way=(-12, -4), off_hand=(
                _lunge(1.2, main_hand=(8, 15, -7), main_way=(60, -8), off_hand=(17.6, 20.4, 13), off_way=(86, 4), yaw=66, lean=3.2),
                _lunge(1.2, main_hand=(9, 15.4, -6), main_way=(50, -4), off_hand=(15.2, 14.2, 13.8), off_way=(116, 6), yaw=66, lean=3),
                _lunge(.4, main_hand=(14, 15.4, -1), main_way=(44, 4), off_hand=(-3, 14, 13), off_way=(20, 10), yaw=40, lean=.8)]
+# A sweep of the main weapon, then the second one cuts from below.
+_DUAL_DOUBLE = [replace(_SWEEP[1], off_hand=(-11, 19, 6), off_way=(-30, 6)),
+                replace(_SWEEP[4], off_hand=(-11.4, 20, 5), off_way=(-40, 8)),
+                replace(_SWEEP[5], off_hand=(-11.4, 18, 6), off_way=(-60, 8)),
+                _lunge(1.1, main_hand=(21, 24, -3), main_way=(40, -8), off_hand=(-6, 13.6, 13), off_way=(-150, 20), yaw=36, lean=2),
+                _lunge(1.2, main_hand=(9, 20, -7), main_way=(20, -8), off_hand=(12.6, 13.6, 14), off_way=(128, 14), yaw=58, lean=2.4),
+                _lunge(1.3, main_hand=(7, 18, -7), main_way=(24, -8), off_hand=(18, 22.6, 12.6), off_way=(70, 2), yaw=66, lean=3.2),
+                _lunge(1, main_hand=(8, 16.4, -6), main_way=(34, -4), off_hand=(15.4, 29, 11), off_way=(26, -6), yaw=60, lean=2),
+                _lunge(.4, main_hand=(14, 15.4, -1), main_way=(44, 4), off_hand=(-3, 16, 13), off_way=(20, 10), yaw=40, lean=.8)]
 _DUAL_OVERHEAD = [_lunge(.1, main_hand=(16.6, 28, -3), main_way=(14, 0), off_hand=(-13.4, 27, 7), off_way=(-14, 0), yaw=26, lean=-1, bob=-1),
                   _lunge(-.1, main_hand=(16, 36, -4), main_way=(-14, -8), off_hand=(-12.6, 35, 6), off_way=(10, -8), yaw=26, lean=-2.2, bob=.8),
                   _lunge(-.1, main_hand=(15.6, 37, -4), main_way=(-24, -10), off_hand=(-12.4, 36, 6), off_way=(2, -10), yaw=26, lean=-2.6, bob=1.2),
@@ -246,7 +255,7 @@ def _shout(name):
 
 _BLADES = {  # the warrior's skills, for each set that can hold a sword or an axe: clip -> (poses, hit frames)
     "one_handed": {"sweep": (_SWEEP, [5]), "spin": (_spin(_BLOW[2]), [3]), "heavy": (_OVERHEAD, [3]), "double": (_BLOW[:4] + _BACKHAND, [2, 5])},
-    "dual": {"sweep": (_SWEEP, [5]), "spin": (_spin(_DUAL_OVERHEAD[3]), [3]), "heavy": (_DUAL_OVERHEAD, [3]), "double": (_DUAL_BLOWS, [1, 4])},
+    "dual": {"sweep": (_SWEEP, [5]), "spin": (_spin(_DUAL_OVERHEAD[3]), [3]), "heavy": (_DUAL_OVERHEAD, [3]), "double": (_DUAL_DOUBLE, [2, 5])},
     "two_handed": {"sweep": (_TWO_SWEEP, [5]), "spin": (_spin(_TWO_SWING[2]), [3]), "heavy": (_TWO_OVERHEAD, [3]),
                    "double": (_TWO_DOUBLE, [3, 10])},
 }

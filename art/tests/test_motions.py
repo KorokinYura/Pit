@@ -35,6 +35,13 @@ class MotionsTests(unittest.TestCase):
                 self.assertEqual(clip in motions.CLIPS[name], name in BLADES, (name, clip))
             self.assertEqual("bash" in motions.CLIPS[name], name == "spear_shield")
 
+    def test_a_skill_strikes_unlike_the_basic_attack(self):
+        for name in motions.SETS:
+            blows = {clip: [motions.pose(name, clip, hit) for hit in hits] for clip, hits in motions.HIT_FRAMES[name].items()}
+            basic = blows.pop("attack")
+            for clip, poses in blows.items():
+                self.assertFalse(all(pose in basic for pose in poses), (name, clip))
+
     def test_hits_lie_inside_the_clip_and_two_blows_have_two(self):
         for name in motions.SETS:
             for clip, hits in motions.HIT_FRAMES[name].items():
