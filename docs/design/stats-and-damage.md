@@ -1,6 +1,6 @@
 # Stats and damage
 
-Where a unit's stats come from and what a hit deals. Weapons, defense and base stats work about as in Lineage 2. **[Yura]** The rules are built ([the plan](../plans/2026-12-26-damage-and-stats.md)).
+Where a unit's stats come from and what a hit deals. Weapons, defense and base stats work about as in Lineage 2. **[Yura]**
 
 What the marks mean: [README.md](README.md). Numbers live in the content assets and in the config (`SimConfigAuthoring`).
 
@@ -42,7 +42,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## Dual wield
 
-- A second weapon never lowers the damage a second, however weak it is. **[Yura]** So two weapons deal what the stronger one does plus a share of the weaker.
+- A second weapon never lowers the damage a second, however weak it is. **[Yura]** So two weapons deal what the stronger one does plus a share of the weaker. This holds while all one-handed weapons have one attack speed.
 - **The attack of a pair** = (the stronger weapon + `DualWieldWeakerPercent` of the weaker one + the other flat attack) × `DualWieldAttackPercent`; **its speed** = the stronger weapon's × `DualWieldSpeedPercent`. The last two together never make less than 1 (checked by the bake). The basic attack's cooldown is the stronger weapon's in whole ticks, lengthened by the speed percent and rounded down, so rounding takes nothing from the pair either.
 - The stronger weapon is the one with the higher physical attack × speed, enhancement included (at a tie the main hand's); the magic attack takes the higher of the two as its stronger one. A weapon alone in either hand counts in full.
 - The basic attack is two blows, one with each hand **[Yura]**: two hits of one use ([combat](combat.md#several-hits-in-one-use)), `DualWieldHitIntervalTicks` apart. They share the pair's attack as the two weapons' attacks stand to each other. Each rolls its own spread, crit and effect chance; the second is lost when the first one kills.

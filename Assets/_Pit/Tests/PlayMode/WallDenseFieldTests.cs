@@ -89,8 +89,8 @@ namespace Pit.Tests.PlayMode
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
         // Arrows in the air in every measured frame: as many as the screen may hold characters to shoot them, all at once. That
-        // is a volley's peak, harsher than play, where 50 archers keep at most about 8 bow shots in the air (one each per 2 s, over
-        // 6 tiles at 18 tiles a second), and shot skills add a few.
+        // is a volley's peak, harsher than play, where 50 archers keep about 8 bow shots in the air by estimate
+        // from the shipped bow, and shot skills add a few.
         private const int ArrowCount = 50;
         // An arrow this near its target (tiles) turns to another one: more than it (18 tiles a second) and the target cover
         // toward each other in the three ticks the longest frame may hold (Maximum Allowed Timestep), so none lands.
