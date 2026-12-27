@@ -171,7 +171,7 @@ namespace Pit.Tests.Content.FieldWays
             }
 
             var chase = new FieldChase(pair, $"{(isSlowed ? "slowed " : "")}{enemyKey} {(isShot ? "shot" : "that sees it")}");
-            Watch(chase, enemy, () => Sim.EntityManager.HealthOf(hero) < SturdyHp);
+            Watch(chase, enemy, () => Sim.EntityManager.HealthInHundredths(hero) < PointReads.Hundredths(SturdyHp));
             Remove(enemy);
             return chase;
         }
@@ -183,7 +183,7 @@ namespace Pit.Tests.Content.FieldWays
             Sim.EntityManager.SetComponentData(hero, new SearchRadius { Value = searchDistance });
             var rat = Sim.SpawnEnemy(Rat, FieldKey, Middle(pair.To));
             var chase = new FieldChase(pair, $"character that looks {searchDistance:F0} far");
-            Watch(chase, hero, () => Sim.EntityManager.HealthOf(rat) < SturdyHp);
+            Watch(chase, hero, () => Sim.EntityManager.HealthInHundredths(rat) < PointReads.Hundredths(SturdyHp));
             Remove(rat);
             return chase;
         }
