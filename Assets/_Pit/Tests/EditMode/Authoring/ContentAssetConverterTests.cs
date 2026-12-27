@@ -445,6 +445,21 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_LootRolls()
+        {
+            var sword = Create<ItemAsset>("iron_sword");
+            var helmet = Create<ItemAsset>("iron_helmet");
+            var loot = Create<LootTableAsset>("bandit_loot");
+            loot.Rolls.Add(new LootTableAsset.LootRoll { ChancePerMillion = 100, Items = { sword, helmet } });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { sword, helmet, loot });
+
+            var roll = content.LootTables.Single().Rolls.Single();
+            Assert.That(roll.ChancePerMillion, Is.EqualTo(100));
+            Assert.That(roll.Items, Is.EqualTo(new[] { "iron_sword", "iron_helmet" }));
+        }
+
+        [Test]
         public void Convert_EffectReferenceBecomesKey()
         {
             var poison = Create<EffectAsset>("poison");

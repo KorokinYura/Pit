@@ -14,9 +14,9 @@ namespace Pit.Sim.Loot
 {
     /// <summary>
     /// Drops the loot of enemies that died this tick: each entry of the enemy's loot table rolls its chance and, when it
-    /// hits, becomes one ground item of a random count, scattered around the victim (on the victim's spot when the
-    /// scatter would land where the victim's region doesn't reach). Deaths are handled by victim PersistentId, so the
-    /// rolls are deterministic.
+    /// hits, becomes one ground item of a random count; then each of its rolls has one chance for its whole list and, when it
+    /// hits, drops one piece of one of its items (<see cref="DeathDrops"/> says where). Deaths are handled by victim
+    /// PersistentId, so the rolls are deterministic.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(KillRewardSystem))]
@@ -69,6 +69,7 @@ namespace Pit.Sim.Loot
 
                 var location = locations[registry.GetLocation(death.LocationIndex)];
                 var map = new NavGridView(content, location.ContentIndex, location.Origin);
+                var drops = new DeathDrops(death, map, config.LootScatter, tick + (uint)config.GroundItemDespawnTicks, groundItems);
                 ref var entries = ref content.Value.LootTables[tableIndex].Entries;
                 for (int e = 0; e < entries.Length; e++)
                 {
@@ -79,13 +80,21 @@ namespace Pit.Sim.Loot
                     }
 
                     int count = random.Value.NextInt(entry.Min, entry.Max + 1);
-                    var position = death.Position + random.Value.NextFloat2(-config.LootScatter, config.LootScatter);
-                    if (!map.AreConnected(map.ToCell(death.Position), map.ToCell(position)))
+                    drops.Drop(entry.ItemId, count, ref random, ref persistentIds);
+                }
+
+                ref var rolls = ref content.Value.LootTables[tableIndex].Rolls;
+                for (int r = 0; r < rolls.Length; r++)
+                {
+                    ref var roll = ref rolls[r];
+                    if (!random.RollPerMillion(roll.ChancePerMillion))
                     {
-                        position = death.Position;
+                        continue;
                     }
 
-                    groundItems.Create(entry.ItemId, count, death.LocationIndex, position, persistentIds.Allocate(), tick + (uint)config.GroundItemDespawnTicks);
+                    // Draws for a list of one item too, as an entry does for a count that can't vary.
+                    int item = random.Value.NextInt(roll.ItemIds.Length);
+                    drops.Drop(roll.ItemIds[item], 1, ref random, ref persistentIds);
                 }
             }
 

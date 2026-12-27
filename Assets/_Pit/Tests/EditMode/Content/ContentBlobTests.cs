@@ -1457,6 +1457,44 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_LootRolls_InTheBlobInContentOrder()
+        {
+            var definitions = new TestContent().Create();
+            RatLoot(definitions).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1_000_000, Items = { "wooden_shield", "rusty_sword" } });
+            RatLoot(definitions).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1, Items = { "iron_sword" } });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            var rolls = RollsOf(ref blob.Value, "rat");
+
+            Assert.That(rolls.Select(roll => roll.ChancePerMillion), Is.EqualTo(new[] { 1_000_000, 1 }));
+            Assert.That(rolls[0].Items, Is.EqualTo(new[] { new ContentId("wooden_shield"), new ContentId("rusty_sword") }));
+            Assert.That(rolls[1].Items, Is.EqualTo(new[] { new ContentId("iron_sword") }));
+        }
+
+        [Test]
+        public void Build_BadLootRoll_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 0, Items = { "rusty_sword" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = -1, Items = { "rusty_sword" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1_000_001, Items = { "rusty_sword" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000 }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = { "rusty_sword", "wooden_shield", "rusty_sword" } }), "rusty_sword"),
+            });
+        }
+
+        [Test]
+        public void Build_LootRollWithUnknownItem_Throws()
+        {
+            AssertEachThrows<KeyNotFoundException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = { "rusty_sword", "no_such_item" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = { string.Empty } }), "rat_loot"),
+            });
+        }
+
+        [Test]
         public void Build_UnitThatCanNotActOrMove_Throws()
         {
             var cases = new (Action<ContentDefinitions> Break, string Key)[]
@@ -1687,21 +1725,83 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit archer drops what the bandit does, as often, and now and then the bow it shoots (Yura, 2026-12-22).</summary>
+        /// <summary>The bandit archer drops what the bandit does, its rolls with the same chances, and the bow it shoots (Yura, 2026-12-22), which shares the starting rank's roll.</summary>
         [Test]
-        public void ShippedBanditArcher_DropsTheBanditsLootAndRarelyAShortBow()
+        public void ShippedBanditArcher_DropsTheBanditsLootAndAShortBow()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var entries = LootOf(ref content, "bandit_archer");
-            var banditEntries = LootOf(ref content, "bandit");
-            var bows = entries.FindAll(entry => entry.ItemId == new ContentId("short_bow"));
+            var rolls = RollsOf(ref content, "bandit_archer");
+            var bow = new ContentId("short_bow");
+            var withBow = rolls.Single(roll => roll.Items.Contains(bow));
 
-            Assert.That(bows, Has.Count.EqualTo(1));
-            Assert.That((bows[0].Min, bows[0].Max), Is.EqualTo((1, 1)));
-            Assert.That(bows[0].ChancePermille, Is.InRange(1, banditEntries.Min(entry => entry.ChancePermille)), "as rare as the bandit's rarest drop, or rarer");
-            entries.Remove(bows[0]);
-            Assert.That(entries, Is.EqualTo(banditEntries));
+            Assert.That(content.Items[content.FindItem(bow)].Rank, Is.EqualTo(0));
+            withBow.Items.Remove(bow);
+            var banditRolls = RollsOf(ref content, "bandit");
+            Assert.That(rolls.Select(roll => roll.ChancePerMillion), Is.EqualTo(banditRolls.Select(roll => roll.ChancePerMillion)));
+            Assert.That(rolls.Select(roll => roll.Items), Is.EqualTo(banditRolls.Select(roll => roll.Items)));
+            Assert.That(LootOf(ref content, "bandit_archer"), Is.EqualTo(LootOf(ref content, "bandit")));
+        }
+
+        /// <summary>
+        /// Whole items are worth something (Yura, 2026-12-27): one chance a kill for all of a rank together. A boss, known by its
+        /// control immunity, drops them its own way. A roll may hold something else than equipment, but never beside it.
+        /// </summary>
+        [Test]
+        public void ShippedEnemies_DropEquipmentOnlyByOneRareRollARank()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var chances = new Dictionary<int, int> { [0] = 1000, [1] = 100 };
+            var enemies = new Dictionary<string, int[]>();
+
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                if (content.Enemies[i].IsControlImmune)
+                {
+                    continue;
+                }
+
+                string key = content.Enemies[i].Key.ToString();
+                foreach (var entry in LootOf(ref content, key))
+                {
+                    Assert.That(content.Items[content.FindItem(entry.ItemId)].Kind, Is.Not.EqualTo(ItemKind.Equipment), $"{key}: an entry drops equipment");
+                }
+
+                var ranks = new List<int>();
+                foreach (var roll in RollsOf(ref content, key))
+                {
+                    var rolled = new List<int>();
+                    foreach (var id in roll.Items)
+                    {
+                        ref var item = ref content.Items[content.FindItem(id)];
+                        if (item.Kind == ItemKind.Equipment)
+                        {
+                            rolled.Add(item.Rank);
+                        }
+                    }
+
+                    if (rolled.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    Assert.That(rolled, Has.Count.EqualTo(roll.Items.Count), $"{key}: a roll mixes equipment with something else");
+                    int rank = rolled[0];
+                    Assert.That(rolled, Is.All.EqualTo(rank), $"{key}: a roll mixes ranks");
+                    Assert.That(chances, Does.ContainKey(rank), $"{key}: rank {rank}");
+                    Assert.That(roll.ChancePerMillion, Is.EqualTo(chances[rank]), $"{key}: rank {rank}");
+                    ranks.Add(rank);
+                }
+
+                Assert.That(ranks, Is.Unique, $"{key}: one roll a rank");
+                enemies.Add(key, ranks.ToArray());
+            }
+
+            Assert.That(enemies["rat"], Is.EqualTo(new[] { 0 }));
+            Assert.That(enemies["wolf"], Is.EqualTo(new[] { 0 }));
+            Assert.That(enemies["bandit"], Is.EqualTo(new[] { 0, 1 }));
+            Assert.That(enemies["bandit_archer"], Is.EqualTo(new[] { 0, 1 }));
         }
 
         /// <summary>The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and the gold range strictly rise.</summary>
@@ -1739,6 +1839,25 @@ namespace Pit.Tests.Content
             }
 
             return entries;
+        }
+
+        private List<(int ChancePerMillion, List<ContentId> Items)> RollsOf(ref ContentBlob content, string enemyKey)
+        {
+            int enemy = content.FindEnemy(new ContentId(enemyKey));
+            Assert.That(enemy, Is.GreaterThanOrEqualTo(0), $"{enemyKey} is in the content");
+            ref var table = ref content.LootTables[content.FindLootTable(content.Enemies[enemy].LootTableId)];
+            var rolls = new List<(int ChancePerMillion, List<ContentId> Items)>();
+            for (int i = 0; i < table.Rolls.Length; i++)
+            {
+                rolls.Add((table.Rolls[i].ChancePerMillion, table.Rolls[i].ItemIds.ToArray().ToList()));
+            }
+
+            return rolls;
+        }
+
+        private LootTableDefinition RatLoot(ContentDefinitions definitions)
+        {
+            return definitions.LootTables.Find(table => table.Key == "rat_loot");
         }
 
         [Test]

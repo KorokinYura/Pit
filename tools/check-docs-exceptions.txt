@@ -8,7 +8,7 @@ docs/architecture/art-pipeline.md 25600 1
 docs/architecture/balance-report.md 25600 1
 docs/architecture/dots-guidelines.md 25600 1
 docs/architecture/guidelines/analyzers.md 25600 1
-docs/architecture/guidelines/content.md 25880 6
+docs/architecture/guidelines/content.md 25709 6
 docs/architecture/guidelines/items.md 25600 5
 docs/architecture/guidelines/locations-and-groups.md 25600 2
 docs/architecture/guidelines/movement.md 25600 12

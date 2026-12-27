@@ -302,6 +302,11 @@ namespace Pit.Authoring
                 definition.Entries.Add(new LootEntryDefinition { Item = KeyOf(entry.Item), ChancePermille = entry.ChancePermille, Min = entry.Min, Max = entry.Max });
             }
 
+            foreach (var roll in asset.Rolls)
+            {
+                definition.Rolls.Add(new LootRollDefinition { ChancePerMillion = roll.ChancePerMillion, Items = KeysOf(roll.Items) });
+            }
+
             return definition;
         }
 

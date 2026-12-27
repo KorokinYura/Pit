@@ -481,10 +481,18 @@ namespace Pit.Sim.Content
         public int Max;
     }
 
+    /// <summary>One chance for the whole list, then one piece of one of its items, each as likely as the others.</summary>
+    public sealed class LootRollDefinition
+    {
+        public int ChancePerMillion;
+        public List<string> Items = new List<string>();
+    }
+
     public sealed class LootTableDefinition
     {
         public string Key = string.Empty;
         public List<LootEntryDefinition> Entries = new List<LootEntryDefinition>();
+        public List<LootRollDefinition> Rolls = new List<LootRollDefinition>();
     }
 
     /// <summary>

@@ -148,6 +148,33 @@ namespace Pit.Sim.Content
                         Max = loot.Max,
                     };
                 }
+
+                BuildLootRolls(ref builder, ref entry.Rolls, definition, ids);
+            }
+        }
+
+        private void BuildLootRolls(ref BlobBuilder builder, ref BlobArray<LootRollBlob> rolls, LootTableDefinition definition, KnownIds ids)
+        {
+            var array = builder.Allocate(ref rolls, definition.Rolls.Count);
+            for (int r = 0; r < definition.Rolls.Count; r++)
+            {
+                var roll = definition.Rolls[r];
+                if (roll.ChancePerMillion < 1 || roll.ChancePerMillion > 1_000_000 || roll.Items.Count == 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Loot table '{definition.Key}' roll {r} needs a chance in 1..1000000 ({roll.ChancePerMillion}) and at least one item.");
+                }
+
+                array[r].ChancePerMillion = roll.ChancePerMillion;
+                var items = builder.Allocate(ref array[r].ItemIds, roll.Items.Count);
+                var listed = new HashSet<ContentId>();
+                for (int i = 0; i < roll.Items.Count; i++)
+                {
+                    items[i] = _keys.ResolveRequired(roll.Items[i], ids.Items, "item", definition.Key);
+                    if (!listed.Add(items[i]))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definition), $"Loot table '{definition.Key}' roll {r} lists '{roll.Items[i]}' twice; its items are equally likely.");
+                    }
+                }
             }
         }
     }
