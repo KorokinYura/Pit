@@ -41,7 +41,6 @@ function Get-Changes { @(git -C $projectPath -c core.quotepath=off status --porc
 
 # Copied, not checked out of git, so uncommitted edits stay.
 function Backup-Settings {
-    if (Test-Path $settingsBackup) { Remove-Item -Recurse -Force $settingsBackup }
     foreach ($folder in $settings) {
         $to = Join-Path $settingsBackup $folder
         New-Item -ItemType Directory -Force (Split-Path -Parent $to) | Out-Null
@@ -49,15 +48,22 @@ function Backup-Settings {
     }
 }
 
-function Restore-Settings {
+# The backed up files the project's own differ from, by their paths in the project.
+function Get-RewrittenSettings {
     foreach ($file in Get-ChildItem $settingsBackup -Recurse -File) {
         $path = $file.FullName.Substring($settingsBackup.Length + 1)
         $target = Join-Path $projectPath $path
-        if (-not (Test-Path $target) -or (Get-FileHash $target).Hash -ne (Get-FileHash $file.FullName).Hash) {
-            Copy-Item -Force $file.FullName $target
-            Write-Host "Put back what the build rewrote: $path"
-        }
+        if (-not (Test-Path $target) -or (Get-FileHash $target).Hash -ne (Get-FileHash $file.FullName).Hash) { $path }
     }
+}
+
+# The backup goes last: one that is still there means a build that was cut off.
+function Restore-Settings {
+    foreach ($path in @(Get-RewrittenSettings)) {
+        Copy-Item -Force (Join-Path $settingsBackup $path) (Join-Path $projectPath $path)
+        Write-Host "Put back what the build rewrote: $path"
+    }
+    Remove-Item -Recurse -Force $settingsBackup
 }
 
 # A virus scanner may hold a new file for a moment.
@@ -86,9 +92,19 @@ if ($running.Count -gt 0) {
     exit 1
 }
 
+if (Test-Path $settingsBackup) {
+    $rewritten = @(Get-RewrittenSettings)
+    if ($rewritten.Count -gt 0) {
+        Write-Host "The last build was cut off and left its own settings in the project: $($rewritten -join ', ')."
+        Write-Host "Copy them back from $settingsBackup, or delete that folder to keep them as they are."
+        exit 1
+    }
+    Remove-Item -Recurse -Force $settingsBackup
+}
+
 $versionLine = Select-String -Path (Join-Path $projectPath "ProjectSettings/ProjectSettings.asset") -Pattern '^  bundleVersion: (\d+\.\d+)$'
 if (-not $versionLine) {
-    Write-Host "bundleVersion in ProjectSettings/ProjectSettings.asset is not two numbers, such as 0.1. Did a build that was cut off leave its own there? $settingsBackup has the files from before it."
+    Write-Host "bundleVersion in ProjectSettings/ProjectSettings.asset is not two numbers, such as 0.1."
     exit 1
 }
 $projectVersion = $versionLine.Matches[0].Groups[1].Value
@@ -121,9 +137,10 @@ try {
     $editor = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $editorArgs -NoNewWindow -PassThru
     # Read now: PowerShell gives no exit code later without it.
     $null = $editor.Handle
-    $editor.WaitForExit()
+    # In short waits: PowerShell acts on Ctrl+C only between two calls.
+    while (-not $editor.WaitForExit(500)) { }
 } finally {
-    # Also after Ctrl+C, where the editor may still be closing.
+    # After Ctrl+C the editor may still be running.
     if ($editor -and -not $editor.HasExited) { $editor.Kill(); $editor.WaitForExit() }
     Restore-Settings
 }
