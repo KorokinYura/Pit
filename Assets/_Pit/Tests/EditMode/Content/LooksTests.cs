@@ -227,6 +227,15 @@ namespace Pit.Tests.Content
             Assert.That(left, Is.EqualTo(new[] { PlaceholderFolder + "generic.png" }), "only the fallback's sheet stays");
         }
 
+        /// <summary>People are drawn from Art/People: Art/Units holds the enemies' sheets alone, and the atlas packs none that nothing uses.</summary>
+        [Test]
+        public void UnitsFolder_OnlyTheEnemiesSheets()
+        {
+            var used = EnemyLooks().SelectMany(enemy => Sprites(enemy.Look)).Select(AssetDatabase.GetAssetPath).Distinct();
+            Assert.That(Directory.GetFiles(UnitsFolder, "*.png").Select(path => path.Replace('\\', '/')), Is.EquivalentTo(used));
+            Assert.That(Directory.GetFiles(UnitsFolder, "*.manifest.json").Select(Path.GetFileName), Is.EquivalentTo(_redrawnEnemies.Select(enemy => enemy.Manifest).Distinct()));
+        }
+
         [Test]
         public void ShippedSkinTones_Opaque()
         {
@@ -434,7 +443,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Point filtered, the old sheets' pixels per unit, twice the map's, pivot at the feet (bottom center).</summary>
+        /// <summary>Point filtered, twice the map's pixels per unit, pivot at the feet (bottom center).</summary>
         [Test]
         public void EnemiesAndFallback_PointFilteredPivotAtFeet()
         {

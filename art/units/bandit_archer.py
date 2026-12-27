@@ -21,7 +21,7 @@ import gear
 import rig
 from draw import Canvas, Material, W, H, capsule, ellipse, polygon
 from local import Frame
-from units_art import APPEARANCE, cutter, frame
+from bandit import SKIN_TONES, bare_body, cutter
 
 SKIN_TONE = "skin_fair"
 HOOD = Material((206, 178, 128), (174, 146, 100), (138, 112, 76), (98, 78, 54), grain=0.12)
@@ -78,7 +78,7 @@ def draw_fist(out, hand, seed):
     """A bare fist closed over what it holds."""
     def paint(c):
         c.part(ellipse(hand[0], hand[1] + 0.4, 2.1, 2.2), body.SKIN, seed)
-        c.rgba[..., :3] *= np.array(APPEARANCE["skinTones"][SKIN_TONE]) / 255
+        c.rgba[..., :3] *= np.array(SKIN_TONES[SKIN_TONE]) / 255
     layer(out, paint)
 
 
@@ -169,10 +169,8 @@ def draw(pose, clip, i, seed=131):
     out = np.zeros((H, W, 4), float)
     if pose.lying < 1.0:   # lying flat, it is under the body
         layer(out, lambda c: draw_quiver(c, pose, seed + 60))
-    skin = frame("body_male", clip, i, pose)
-    m = skin.mask
-    out[m] = skin.rgba[m]
-    out[m, :3] *= np.array(APPEARANCE["skinTones"][SKIN_TONE]) / 255
+    skin = bare_body(pose, SKIN_TONE)
+    out[skin.mask] = skin.rgba[skin.mask]
     layer(out, lambda c: draw_trousers(c, pose, seed, cut))
     layer(out, lambda c: draw_boots(c, pose, seed + 10, cut))
     layer(out, lambda c: draw_tunic(c, pose, seed + 20, cut))

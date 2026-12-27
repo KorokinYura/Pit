@@ -12,6 +12,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "units"))
+import solid
+from preview_people import Wardrobe
+
 OUT = sys.argv[1]
 SHIPPED = Path(__file__).resolve().parents[2] / "Assets/_Pit/Art"
 SAMPLE = Path(sys.argv[2]) if len(sys.argv) > 2 else SHIPPED
@@ -115,26 +119,11 @@ for key, x, y in trees:
     cx, cy = center(x, y)
     add(x + y, im, im.width / 2, 16, cx, cy)
 
-uman = json.load(open(art("Units/units.manifest.json")))
-
-
-def frame(sheet, tint=None):
-    im = Image.open(art(f"Units/{sheet}.png")).convert("RGBA").crop((0, 0, 82, 116))
-    if tint:
-        a = np.asarray(im).astype(np.float32)
-        a[..., :3] *= np.array(tint, np.float32) / 255.0
-        im = Image.fromarray(a.clip(0, 255).astype(np.uint8))
-    return im
-
-
+wardrobe = Wardrobe(art("People"))
 for x, y, skin, hair, armor in people:
-    p = frame("body_female" if hair == "hair_long" else "body_male", uman["appearance"]["skinTones"][skin])
-    for layer in ("cloth_boots", armor, hair):
-        if layer:
-            p.alpha_composite(frame(layer, (120, 86, 52) if layer.startswith("hair") else None))
-    p = p.resize((41, 58), Image.NEAREST)
+    p = wardrobe.dressed("body_female" if hair == "hair_long" else "body_male", skin, ["cloth_boots", armor, hair], "one_handed", "idle", 0)
     cx, cy = center(x, y)
-    add(x + y - 0.01, p, 20.5, 0, cx, cy + 0)
+    add(x + y - 0.01, p, solid.WIDTH / 2, solid.FOOT, cx, cy)
 
 for _, _, im, px, py in sorted(items, key=lambda t: (-t[0], t[1])):
     img.alpha_composite(im, (px, py))

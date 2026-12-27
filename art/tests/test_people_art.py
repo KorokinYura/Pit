@@ -1,5 +1,4 @@
 """The people's layers and their sheets: python3 -m unittest discover art/tests"""
-import json
 import sys
 import unittest
 from concurrent.futures import ProcessPoolExecutor
@@ -15,7 +14,7 @@ import people_art
 import solid
 import villagers
 from people_art import SHEETS, STACK, Posed
-from preview_people import SHIPPED, Wardrobe
+from preview_people import Wardrobe
 
 CLOTHES = ["cloth_gloves", "cloth_boots", "cloth_cloak", "cloth_cloak_over", "beard_full", "iron_helmet"]
 HELD = {"one_handed": ["iron_sword", "wooden_shield"], "dual": ["iron_sword", "iron_sword_offhand"], "two_handed": ["great_axe"], "bow": ["short_bow"]}
@@ -51,9 +50,6 @@ class LayersTests(unittest.TestCase):
         named += [*looks["bodies"].values(), *looks["maleHairstyles"], *looks["femaleHairstyles"], *looks["beards"]]
         named += {piece["sheet"] for villager in villagers.VILLAGERS for piece in villager["outfit"]}
         self.assertEqual(sorted(named), sorted(SHEETS))
-        old = json.loads((SHIPPED.parent / "Units/units.manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(people_art.ITEMS, old["items"])
-        self.assertEqual({k: v for k, v in looks.items() if k != "skinTones"}, {k: v for k, v in old["appearance"].items() if k != "skinTones"})
 
     def test_parts_go_to_their_sheets_layer(self):
         posed = Posed(motions.pose("one_handed", "idle", 0))

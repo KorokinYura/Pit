@@ -1,5 +1,4 @@
 """The villagers' clothes: python3 -m unittest discover art/tests"""
-import json
 import sys
 import unittest
 from pathlib import Path
@@ -12,7 +11,7 @@ import motions
 import people_art
 import solid
 from people_art import SHEETS, Posed
-from preview_people import SHIPPED, Wardrobe
+from preview_people import Wardrobe
 
 LAYERS = {"villager_cap": "Helmet", "villager_headscarf": "Helmet", "villager_straw_hat": "Helmet", "villager_shirt_apron": "Armor",
           "villager_smith_apron": "Armor", "villager_tunic_long": "Armor", "villager_tunic_short": "Armor", "villager_trousers_shoes": "Boots"}
@@ -42,10 +41,6 @@ class VillagersTests(unittest.TestCase):
             self.assertEqual(entry["layer"], layer, name)
             self.assertEqual({motion_set: {clip: len(indices) for clip, indices in clips.items()} for motion_set, clips in entry["frames"].items()},
                              {"one_handed": CLIPS}, name)
-
-    def test_the_villagers_are_those_of_the_old_sheets(self):
-        old = json.loads((SHIPPED.parent / "Units/units.manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(self.manifest["villagers"], old["villagers"])
 
     def test_what_a_tint_colors_is_light_and_undyed(self):
         for name in self.tinted():
