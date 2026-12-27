@@ -1547,6 +1547,9 @@ namespace Pit.Tests.PlayMode
                 _game.SetEnemyDecisions(true);
             };
             yield return _game.NextTick();
+            // It outlives both shots and the plain ones between: a shot whose target dies is broken off. After its first tick,
+            // which cuts its health to its maximum.
+            _game.World.EntityManager.SetComponentData(target, new Health { Current = 1_000_000 });
             sender.OrderAttack(hero, target);
             yield return ShootOnItsWay(hero, usable, target, "42-field-archer");
 
@@ -3897,8 +3900,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The cell nearest the map's middle with open ground around it, a blocked cell two to the right on the screen and open
-        /// ground behind that one; in world positions.
+        /// The cell nearest the map's middle with open ground around it, a cell two to the right on the screen blocked by something
+        /// tall (a shot flies over what is low) and open ground behind that one; in world positions.
         /// </summary>
         private float2 BeforeAWall(NavGridView grid)
         {
@@ -3911,7 +3914,7 @@ namespace Pit.Tests.PlayMode
                 {
                     var cell = new int2(x, y);
                     float distance = math.distance((float2)cell, (float2)grid.Size / 2f);
-                    if (distance < least && !grid.IsWalkable(cell + (2 * right)) && grid.IsWalkable(cell + (3 * right)) && IsOpenAround(grid, cell, 1))
+                    if (distance < least && !grid.IsWalkable(cell + (2 * right)) && !grid.IsLow(cell + (2 * right)) && grid.IsWalkable(cell + (3 * right)) && IsOpenAround(grid, cell, 1))
                     {
                         least = distance;
                         best = cell;
