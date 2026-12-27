@@ -139,7 +139,7 @@ namespace Pit.Tests.Combat
             using var sim = NewSim();
             var hero = Solo(sim);
             sim.Give(hero, "bandage", 1);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 50 });
+            sim.EntityManager.SetHealth(hero, 50);
 
             sim.OrderSkill(hero, "drink_bandage", hero, "bandage");
             sim.Tick();
@@ -286,7 +286,7 @@ namespace Pit.Tests.Combat
             sim.Tick();
             Assert.That(sim.CurrentTick, Is.EqualTo(start + 15));
             Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.Swinging), "the impact tick itself");
-            Assert.That(Hp(sim, rat), Is.EqualTo(110), "the first swing landed: 12 - 2");
+            Assert.That(Hp(sim, rat), Is.EqualTo(110), "the first swing landed: 12 against defense 120");
 
             sim.OrderSkill(hero, "slash", rat);
             sim.Tick();
@@ -446,7 +446,7 @@ namespace Pit.Tests.Combat
             sim.Tick(Impact + 10 + Impact);
 
             Assert.That(sim.EntityManager.Exists(first), Is.False, "the first rat died mid-swing");
-            Assert.That(Hp(sim, second), Is.LessThan(30), "after the wasted swing the hero picked the other rat");
+            Assert.That(sim.EntityManager.HealthInHundredths(second), Is.LessThan(PointReads.Hundredths(30)), "after the wasted swing the hero picked the other rat");
         }
 
         private bool IsSwingingAt(SimTestWorld sim, Entity unit, Entity target)
@@ -653,7 +653,7 @@ namespace Pit.Tests.Combat
 
         private int Hp(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private SkillUseResult Result(SimTestWorld sim, Entity unit)

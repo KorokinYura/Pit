@@ -76,10 +76,10 @@ namespace Pit.Tests.Roster
             Assert.That(math.distance(home, sim.ToWorld(Arena, Entry)), Is.LessThan(0.001f), "home is the entry, as for one that arrived");
         }
 
-        [TestCase(100, 30, 30, 30)]
-        [TestCase(95, 30, 28, 28)]
-        [TestCase(50, 1, 1, 0, Description = "never less than 1 health")]
-        public void HealthAndMana_ShareOfMax(int max, int percent, int health, int mana)
+        [TestCase(100, 30, 3000, 30)]
+        [TestCase(95, 30, 2850, 28)]
+        [TestCase(50, 1, 100, 0, Description = "never less than 1 health")]
+        public void HealthAndMana_ShareOfMax(int max, int percent, int healthInHundredths, int mana)
         {
             var content = Content(percent);
             var warrior = content.Classes.Find(definition => definition.Key == "warrior");
@@ -89,7 +89,7 @@ namespace Pit.Tests.Roster
 
             RaiseUp(sim, raiser, dead);
 
-            Assert.That((HealthOf(sim, dead), ManaOf(sim, dead)), Is.EqualTo((health, mana)));
+            Assert.That((sim.EntityManager.HealthInHundredths(dead), ManaOf(sim, dead)), Is.EqualTo((healthInHundredths, mana)));
             Assert.That(ManaOf(sim, raiser), Is.EqualTo(max - ReviveContent.ManaCost));
         }
 
@@ -678,7 +678,7 @@ namespace Pit.Tests.Roster
             {
                 MakeRaiser(sim, party[0], 3);
                 sim.AddModifier(party[0], StatType.MaxHp, 10000);
-                sim.EntityManager.SetComponentData(party[0], new Health { Current = 10000 });
+                sim.EntityManager.SetHealth(party[0], 10000);
             }
 
             sim.Tick(60);
@@ -898,7 +898,7 @@ namespace Pit.Tests.Roster
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private int ManaOf(SimTestWorld sim, Entity unit)

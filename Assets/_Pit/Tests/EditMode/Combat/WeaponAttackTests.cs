@@ -98,7 +98,7 @@ namespace Pit.Tests.Combat
             Use(sim, hero, BowContent.Shot, rat);
             sim.Tick(15);
 
-            Assert.That(DamageTo(sim, rat), Is.EqualTo(2 * 37));
+            Assert.That(DamageTo(sim, rat), Is.EqualTo(75), "15 by 250%, doubled");
         }
 
         [Test]
@@ -124,7 +124,7 @@ namespace Pit.Tests.Combat
             var content = Content();
             var rats = content.Enemies.Find(enemy => enemy.Key == "rat");
             rats.Stats.MagicDefense = 1000;
-            rats.Stats.Defense = 5;
+            rats.Stats.Defense = 200;
             using var sim = NewSim(content);
             var hero = Solo(sim, BowContent.RuneBow);
             var rat = sim.SpawnEnemy("rat", Arena, Far);
@@ -132,8 +132,8 @@ namespace Pit.Tests.Combat
             Use(sim, hero, BowContent.Shot, rat);
             sim.Tick(15);
 
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MagicAttack, Is.EqualTo(8), "precondition");
-            Assert.That(DamageTo(sim, rat), Is.EqualTo(40 - 5));
+            Assert.That(sim.EntityManager.StatsInPoints(hero).MagicAttack, Is.EqualTo(8), "precondition");
+            Assert.That(DamageTo(sim, rat), Is.EqualTo(40 / 2));
         }
 
         /// <summary>All basic attacks of a unit share one cooldown, so taking another weapon gives no extra blow; its other skills don't.</summary>
@@ -234,7 +234,7 @@ namespace Pit.Tests.Combat
             sim.Equip(hero, "great_axe", MainHand);
             sim.Tick(10);
 
-            Assert.That(DamageTo(sim, rat), Is.EqualTo(37), "15 by 250%, as it left the bow");
+            Assert.That(PointReads.Hundredths(RatHealth) - sim.EntityManager.HealthInHundredths(rat), Is.EqualTo(3750), "15 by 250%, as it left the bow");
         }
 
         /// <summary>From 7 tiles it walks into the shot's 6 (edge to edge) and no nearer, and shoots every 3 seconds from there.</summary>
@@ -364,7 +364,7 @@ namespace Pit.Tests.Combat
 
         private int DamageTo(SimTestWorld sim, Entity rat)
         {
-            return RatHealth - sim.EntityManager.GetComponentData<Health>(rat).Current;
+            return RatHealth - sim.EntityManager.HealthOf(rat);
         }
 
         private (ContentId Main, ContentId Off) Hands(SimTestWorld sim, Entity hero)

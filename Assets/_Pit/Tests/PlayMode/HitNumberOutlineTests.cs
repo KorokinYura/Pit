@@ -116,9 +116,9 @@ namespace Pit.Tests.PlayMode
             _hero = entityManager.GetBuffer<GroupMemberEntry>(container.Resolve<WatchedLocation>().Group, true)[0].Character;
             _health = entityManager.GetComponentData<Health>(_hero);
             // One digit: centered, its edges fall on half a font pixel.
-            yield return Show(scene, new DamageRequest { Target = _hero, Amount = 4 }, "4");
-            yield return Show(scene, new DamageRequest { Target = _hero, Amount = 14, IsCritical = true }, "14");
-            yield return Show(scene, new HealRequest { Target = _hero, Amount = 24 }, "+24");
+            yield return Show(scene, new DamageRequest { Target = _hero, Amount = 4 * StatRules.Point }, "4");
+            yield return Show(scene, new DamageRequest { Target = _hero, Amount = 14 * StatRules.Point, IsCritical = true }, "14");
+            yield return Show(scene, new HealRequest { Target = _hero, Amount = 24 * StatRules.Point }, "+24");
             // Paused: no tick shows another number, and the time the numbers are drawn at stands still.
             Time.timeScale = 0f;
             yield return null;
@@ -312,7 +312,7 @@ namespace Pit.Tests.PlayMode
             for (int i = 0; i < Tries && FindNumber(scene, text) == null; i++)
             {
                 // Hurt, so a heal restores something, and far from dying.
-                entityManager.SetComponentData(_hero, new Health { Current = HurtHealth });
+                entityManager.SetComponentData(_hero, new Health { Current = HurtHealth * StatRules.Point });
                 entityManager.AddComponentData(entityManager.CreateEntity(), request);
                 yield return _game.NextTick();
                 yield return null;

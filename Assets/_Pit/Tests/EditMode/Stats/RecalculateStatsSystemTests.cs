@@ -13,8 +13,8 @@ namespace Pit.Tests.Stats
             var unit = sim.CreateStatEntity(maxHp: 100, currentHp: 100);
             sim.EntityManager.GetBuffer<StatModifier>(unit).Add(new StatModifier { Stat = StatType.MaxHp, Flat = -40 });
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp, Is.EqualTo(60));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(unit).Current, Is.EqualTo(60));
+            Assert.That(sim.EntityManager.StatsInPoints(unit).MaxHp, Is.EqualTo(60));
+            Assert.That(sim.EntityManager.HealthOf(unit), Is.EqualTo(60));
             Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(unit), Is.False);
         }
 
@@ -26,7 +26,7 @@ namespace Pit.Tests.Stats
             sim.Tick();
             sim.EntityManager.GetBuffer<StatModifier>(unit).Add(new StatModifier { Stat = StatType.MaxHp, Flat = -40 });
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.StatsInPoints(unit).MaxHp, Is.EqualTo(100));
         }
 
         [Test]
@@ -36,8 +36,8 @@ namespace Pit.Tests.Stats
             var unit = sim.CreateStatEntity(maxHp: 100, currentHp: 50);
             sim.EntityManager.GetBuffer<StatModifier>(unit).Add(new StatModifier { Stat = StatType.MaxHp, Flat = 40 });
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp, Is.EqualTo(140));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(unit).Current, Is.EqualTo(50));
+            Assert.That(sim.EntityManager.StatsInPoints(unit).MaxHp, Is.EqualTo(140));
+            Assert.That(sim.EntityManager.HealthOf(unit), Is.EqualTo(50));
         }
     }
 }

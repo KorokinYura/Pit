@@ -14,31 +14,16 @@ namespace Pit.Sim.Progression
             return (long)XpBase * level * (level + 1);
         }
 
-        /// <summary>Class base stats plus growth for every level above 1.</summary>
+        /// <summary>
+        /// Class base stats plus the growth of health and mana for every level above 1; nothing else grows here (StatRules raises
+        /// both attacks and both defenses by the level).
+        /// </summary>
         public StatBlock CalculateBaseStats(in StatBlock baseStats, in StatBlock growthPerLevel, int level)
         {
-            int levelsGained = level - 1;
-            return new StatBlock
-            {
-                MaxHp = baseStats.MaxHp + growthPerLevel.MaxHp * levelsGained,
-                Attack = baseStats.Attack + growthPerLevel.Attack * levelsGained,
-                Defense = baseStats.Defense + growthPerLevel.Defense * levelsGained,
-                DebuffResist = baseStats.DebuffResist + growthPerLevel.DebuffResist * levelsGained,
-                AttackSpeed = baseStats.AttackSpeed + growthPerLevel.AttackSpeed * levelsGained,
-                CastSpeed = baseStats.CastSpeed + growthPerLevel.CastSpeed * levelsGained,
-                MoveSpeed = baseStats.MoveSpeed + growthPerLevel.MoveSpeed * levelsGained,
-                BasicCritChance = baseStats.BasicCritChance + growthPerLevel.BasicCritChance * levelsGained,
-                BasicCritPower = baseStats.BasicCritPower + growthPerLevel.BasicCritPower * levelsGained,
-                PhysicalCritChance = baseStats.PhysicalCritChance + growthPerLevel.PhysicalCritChance * levelsGained,
-                PhysicalCritPower = baseStats.PhysicalCritPower + growthPerLevel.PhysicalCritPower * levelsGained,
-                MagicCritChance = baseStats.MagicCritChance + growthPerLevel.MagicCritChance * levelsGained,
-                MagicCritPower = baseStats.MagicCritPower + growthPerLevel.MagicCritPower * levelsGained,
-                MagicAttack = baseStats.MagicAttack + growthPerLevel.MagicAttack * levelsGained,
-                MagicDefense = baseStats.MagicDefense + growthPerLevel.MagicDefense * levelsGained,
-                // A regeneration, ShotRange, DamageDealt and ShotMagic have no base to grow (UnitContentChecks): StatRules starts the former from the maximum.
-                MaxMana = baseStats.MaxMana + growthPerLevel.MaxMana * levelsGained,
-                Resistance = baseStats.Resistance + growthPerLevel.Resistance * levelsGained,
-            };
+            var stats = baseStats;
+            stats.MaxHp += growthPerLevel.MaxHp * (level - 1);
+            stats.MaxMana += growthPerLevel.MaxMana * (level - 1);
+            return stats;
         }
     }
 }

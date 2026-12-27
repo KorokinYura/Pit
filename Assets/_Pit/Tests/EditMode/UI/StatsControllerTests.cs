@@ -1,6 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
@@ -54,17 +56,87 @@ namespace Pit.Tests.UI
             var lines = _stage.Ui.Config.StatLines;
             Assert.That(view.Rows.Select(row => row.Name.text), Is.EqualTo(lines.Where(line => !line.IsInTooltipsOnly).Select(line => line.Name)), "in the table's order");
             Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo("120"));
-            Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("16"));
+            Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("12"), "12 and 1% a level");
             Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo("100%"));
             Assert.That(ValueOf(view, StatType.BasicCritChance), Is.EqualTo("5.5%"));
             Assert.That(ValueOf(view, StatType.BasicCritPower), Is.EqualTo("200%"));
-            _stage.Hover(view.Rows[0]);
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(lines[0].Description));
+            _stage.Hover(RowOf(view, StatType.Attack));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(lines.Single(line => line.Stat == StatType.Attack).Description));
 
-            stats.Attack = 33;
+            stats.Attack = PointReads.Hundredths(33);
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
             Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("33"));
+        }
+
+        /// <summary>A new config under the open window: the tooltip has its numbers though no stat shown changed.</summary>
+        [Test]
+        public void BaseStatTooltip_RulesChanged_NewNumbers()
+        {
+            var view = Open(_hero);
+            var rules = Sim.GetSingleton<StatRules>();
+            rules.StrengthAttackPermille = 70;
+            Sim.SetSingleton(rules);
+
+            // As UiLoop does, every frame before the windows.
+            _stage.Parts.Facts.Read();
+            _stage.Refresh();
+            _stage.Hover(RowOf(view, StatType.Strength));
+
+            Assert.That(_stage.Tooltip.Description.text, Does.Contain("Physical attack 7%"));
+        }
+
+        /// <summary>
+        /// The six base stats, first: the numbers the formulas use, gear and effects counted, each with a tooltip that says what a
+        /// point gives.
+        /// </summary>
+        [Test]
+        public void BaseStats_First_CountGearAndEffects_TooltipSaysWhatTheyGive()
+        {
+            _stage.Dispose();
+            _stage = null!;
+            var content = new TestContent().Create();
+            content.Classes.Find(entry => entry.Key == "warrior").CharacterStats.Strength = 41;
+            content.Items.Find(item => item.Key == "leather_cap").Modifiers.Add(new StatModifier { Stat = StatType.Strength, Flat = 4 });
+            _stage = new GroupPanelStage(hasWindows: true, content: content);
+            _hero = Sim.Hire("Bran", "warrior");
+            var view = Open(_hero);
+            Assert.That(view.Rows.Take(6).Select(row => (row.Name.text, row.Value.text)), Is.EqualTo(new[] { ("Strength", "41"), ("Dexterity", "30"), ("Vitality", "30"), ("Intelligence", "30"), ("Wisdom", "30"), ("Willpower", "30") }));
+
+            Sim.Equip(_hero, "leather_cap", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet));
+            Sim.Tick();
+            _stage.Refresh();
+            Assert.That(ValueOf(view, StatType.Strength), Is.EqualTo("45"), "an item's");
+
+            Sim.EntityManager.GetBuffer<StatModifier>(_hero).Add(new StatModifier { Stat = StatType.Strength, Percent = 20, SourceEffectId = new ContentId("battle_cry_fx") });
+            _stage.Refresh();
+            Assert.That(ValueOf(view, StatType.Strength), Is.EqualTo("54"), "an effect's");
+
+            foreach (var row in view.Rows.Take(6))
+            {
+                _stage.Hover(row);
+                Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(row.Name.text));
+                Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(_stage.Parts.Facts.BaseStat(row.Stat)).And.Not.Empty);
+                _stage.Leave(row);
+            }
+        }
+
+        /// <summary>Two weapons slow the basic attack, so the shown speed has their percent in; one weapon's hasn't.</summary>
+        [Test]
+        public void AttackSpeed_OfAPair_AsItsBasicAttack()
+        {
+            var layout = default(EquipmentLayout);
+            Sim.Equip(_hero, "rusty_sword", layout.SlotOf(EquipmentSlotKind.MainHand));
+            Sim.Tick();
+            var view = Open(_hero);
+            Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo("100%"), "one");
+
+            Sim.Equip(_hero, "rusty_sword", layout.SlotOf(EquipmentSlotKind.OffHand));
+            Sim.Tick();
+            _stage.Refresh();
+
+            Assert.That(Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value.AttackSpeed, Is.EqualTo(100), "precondition: the final one leaves it out");
+            Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo("80%"));
         }
 
         /// <summary>A line for tooltips only has no row (Plan 06 M7), and the rows after it keep their own stats.</summary>
@@ -73,7 +145,7 @@ namespace Pit.Tests.UI
         {
             var lines = _stage.Ui.Config.StatLines;
             var hidden = lines.Where(line => line.IsInTooltipsOnly).ToArray();
-            Assert.That(hidden.Select(line => line.Stat), Is.EquivalentTo(new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic }), "precondition: shipped so");
+            Assert.That(hidden.Select(line => line.Stat), Is.EquivalentTo(new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic, StatType.HpRegen, StatType.ManaRegen, StatType.ShotRange }), "precondition: shipped so");
             _stage.Ui.Config.StatLines = lines.OrderBy(line => !line.IsInTooltipsOnly).ToArray();
 
             var view = Open(_hero);
@@ -81,7 +153,7 @@ namespace Pit.Tests.UI
             Assert.That(view.Rows.Select(row => row.Name.text), Has.None.Matches<string>(name => hidden.Any(line => line.Name == name)));
             Assert.That(view.Rows, Has.Count.EqualTo(lines.Length - hidden.Length));
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo(stats.MaxHp.ToString()));
+            Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo(PointReads.WholePoints(stats.MaxHp).ToString()));
             Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo($"{stats.AttackSpeed}%"));
         }
 
@@ -226,13 +298,13 @@ namespace Pit.Tests.UI
             AssertBox(view.AutoAttack, false);
         }
 
-        /// <summary>"Drink mana at", under the heal threshold's: a slider and an order of its own.</summary>
+        /// <summary>"Mana restore at", beside the heal threshold's: a slider and an order of its own.</summary>
         [Test]
         public void Slider_SendsManaThreshold()
         {
             var view = Open(_hero);
             var sent = _stage.CharacterOrders.ManaThresholds;
-            Assert.That(view.ManaName.text, Is.EqualTo("Drink mana at"));
+            Assert.That(view.ManaName.text, Is.EqualTo("Mana restore at"));
             Assert.That((view.Mana.minValue, view.Mana.maxValue, view.Mana.value), Is.EqualTo((0f, 100f, 30f)));
             Assert.That(view.Mana.Readout.text, Is.EqualTo("30%"));
             Assert.That(sent, Is.Empty, "shown, not asked for");
@@ -390,6 +462,11 @@ namespace Pit.Tests.UI
         {
             int index = _stage.Ui.Config.StatLines.Where(line => !line.IsInTooltipsOnly).ToList().FindIndex(line => line.Stat == stat);
             return view.Rows[index].Value.text;
+        }
+
+        private StatRowView RowOf(StatsView view, StatType stat)
+        {
+            return view.Rows.Single(row => row.Stat == stat);
         }
     }
 }

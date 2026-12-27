@@ -21,14 +21,18 @@ namespace Pit.Tests.Balance
         [Test]
         public void ShortRun_FieldWarrior_EarnsGoldXpAndKills()
         {
-            var metrics = new BalanceRun(new TestContent().Create(), new TestConfig()).Run(Warriors("field", 1), 1, TenMinutes, UnloadEveryMinutes);
+            // Nothing heals the warrior and every bite takes at least MinDamage, a whole point: with its 100 health it falls once in
+            // the ten minutes however weak the rat is, so it gets twice that.
+            var content = new TestContent().Create();
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxHp = 200;
+            var metrics = new BalanceRun(content, new TestConfig()).Run(Warriors("field", 1), 1, TenMinutes, UnloadEveryMinutes);
 
             Assert.That(metrics.GoldPerHour, Is.GreaterThan(0));
             Assert.That(metrics.XpPerHour, Is.GreaterThan(0));
             Assert.That(metrics.KillsPerHour, Is.GreaterThan(0));
             Assert.That(metrics.LootValuePerHour, Is.GreaterThan(0), "rat tails reach the stash through the unloads");
-            // A level 1 warrior beats the test field's single rat (attack 6 against 100 HP) every time, so no death is the
-            // expected outcome here, not just an allowed one: a death would mean the run or the content changed.
+            // A level 1 warrior beats the test field's single rat every time, so no death is the expected outcome here, not just
+            // an allowed one: a death would mean the run or the content changed.
             Assert.That(metrics.DeathsPerHour, Is.EqualTo(0));
             Assert.That(metrics.EndLevel, Is.GreaterThanOrEqualTo(1));
             Assert.That(metrics.TickMs, Is.GreaterThan(0));

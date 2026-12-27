@@ -2458,14 +2458,14 @@ namespace Pit.Tests.AI
         private void SetHealth(SimTestWorld sim, Entity character, int current, int max)
         {
             var stats = sim.EntityManager.GetComponentData<FinalStats>(character);
-            stats.Value.MaxHp = max;
+            stats.Value.MaxHp = PointReads.Hundredths(max);
             sim.EntityManager.SetComponentData(character, stats);
-            sim.EntityManager.SetComponentData(character, new Health { Current = current });
+            sim.EntityManager.SetHealth(character, current);
         }
 
         private int HealthOf(SimTestWorld sim, Entity character)
         {
-            return sim.EntityManager.GetComponentData<Health>(character).Current;
+            return sim.EntityManager.HealthOf(character);
         }
 
         private Entity GroupOf(SimTestWorld sim, Entity character)

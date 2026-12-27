@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: short_bow
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Short bow
-  Description: A two-handed bow that adds physical attack.
+  Description: A two-handed bow that shoots slowly and hits hard from afar.
   Icon: {fileID: 21300000, guid: a46f06e4ba5cd364c814eef0abe2a147, type: 3}
   Kind: 10
   MaxStack: 1
@@ -23,11 +23,15 @@ MonoBehaviour:
   Equipment: 20
   Weapon: 64
   BasicAttack: {fileID: 11400000, guid: c4955d4717f6b32429da1d69bed0f734, type: 2}
+  AttackSpeed: 50
   Armor: 0
   Rank: 0
   Modifiers:
   - Stat: 10
-    Flat: 3
+    Flat: 30
+    Percent: 0
+  - Stat: 130
+    Flat: 12
     Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []

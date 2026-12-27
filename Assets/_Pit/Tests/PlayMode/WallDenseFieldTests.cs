@@ -89,7 +89,8 @@ namespace Pit.Tests.PlayMode
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
         // Arrows in the air in every measured frame: as many as the screen may hold characters to shoot them, all at once. That
-        // is a volley's peak, harsher than play, where 50 archers keep about 7 to 10 in the air.
+        // is a volley's peak, harsher than play, where 50 archers keep about 8 bow shots in the air by estimate
+        // from the shipped bow, and shot skills add a few.
         private const int ArrowCount = 50;
         // An arrow this near its target (tiles) turns to another one: more than it (18 tiles a second) and the target cover
         // toward each other in the three ticks the longest frame may hold (Maximum Allowed Timestep), so none lands.
@@ -115,7 +116,7 @@ namespace Pit.Tests.PlayMode
         // (it was 37 ms over the ~120-character crowd's 24.5 ms; measurements.md).
         private const double HumanoidTickFrameP99CeilingMs = 35.0;
 
-        // The brawl's units, half of them characters: each hits and is hit as often as a shipped sword's swing lands (every
+        // The brawl's units, half of them characters: each hits and is hit as often as a single sword's swing lands (every
         // ten ticks), a tenth of them in each tick, so in every frame some flash.
         private const int BrawlUnits = 50;
         private const int BrawlTicksBetweenHits = 10;
@@ -942,9 +943,9 @@ namespace Pit.Tests.PlayMode
         private void RequestHit(EntityManager entityManager, int index)
         {
             var target = _brawlers[index];
-            entityManager.SetComponentData(target, new Health { Current = BrawlUnits });
+            entityManager.SetComponentData(target, new Health { Current = BrawlUnits * StatRules.Point });
             var source = _brawlers[(index + 1) % _brawlers.Count];
-            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = target, Source = source, Amount = 1, IsCritical = _brawlHits++ % BrawlCritEvery == 0 });
+            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = target, Source = source, Amount = StatRules.Point, IsCritical = _brawlHits++ % BrawlCritEvery == 0 });
         }
 
         private SimClock Clock(EntityManager entityManager)
@@ -1177,10 +1178,12 @@ namespace Pit.Tests.PlayMode
             ref var looks = ref content.Value.Appearance;
             using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
             using var libraryQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
-            using var rulesQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>(), ComponentType.ReadOnly<DecisionRules>(), ComponentType.ReadOnly<LevelingRules>());
+            using var rulesQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>(), ComponentType.ReadOnly<DecisionRules>(), ComponentType.ReadOnly<LevelingRules>(), ComponentType.ReadOnly<StatRules>());
             var config = rulesQuery.GetSingleton<SimConfig>();
             var decisions = rulesQuery.GetSingleton<DecisionRules>();
             var stats = rulesQuery.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
+            var statRules = rulesQuery.GetSingleton<StatRules>();
+            var finalStats = statRules.CalculateFinalStats(stats, characterClass.CharacterStats, 1);
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             var characterCollider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
             var before = new HashSet<Entity>(_game.Living(location.Index));
@@ -1206,8 +1209,8 @@ namespace Pit.Tests.PlayMode
                         made++;
                         ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
                         using var commands = new EntityCommandBuffer(Allocator.Temp);
-                        var character = new CharacterFactory(commands, content).Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
-                        new UnitFactory(commands).AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp, stats.MaxMana);
+                        var character = new CharacterFactory(commands, content, statRules).Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, 1, stats, look, config, decisions);
+                        new UnitFactory(commands).AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, finalStats.MaxHp, finalStats.MaxMana);
                         commands.Playback(entityManager);
                     }
                     else

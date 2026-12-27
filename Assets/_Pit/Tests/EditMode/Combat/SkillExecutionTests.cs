@@ -28,7 +28,7 @@ namespace Pit.Tests.Combat
             sim.OrderSkill(hero, "slash", rat);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(18));
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(18));
             Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(rat).Source, Is.EqualTo(hero));
             Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.Used));
             Assert.That(sim.EntityManager.IsComponentEnabled<ActionIntent>(hero), Is.False);
@@ -45,7 +45,7 @@ namespace Pit.Tests.Combat
             sim.Tick();
 
             Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.OutOfRange));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(30));
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(30));
             Assert.That(sim.EntityManager.IsComponentEnabled<ActionIntent>(hero), Is.False);
         }
 
@@ -71,7 +71,7 @@ namespace Pit.Tests.Combat
             sim.Tick(1 + ImpactTicks);
 
             Assert.That(Result(sim, hero), Is.EqualTo(level == 3 ? SkillUseResult.Used : SkillUseResult.OutOfRange));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(level == 3 ? 6 : 30), "30 - 12 * 200%");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(level == 3 ? 6 : 30), "30 - 12 * 200%");
         }
 
         /// <summary>
@@ -96,7 +96,7 @@ namespace Pit.Tests.Combat
             sim.Tick(1 + ImpactTicks);
 
             Assert.That(Result(sim, user), Is.EqualTo(level == 2 ? SkillUseResult.Used : SkillUseResult.OutOfRange));
-            bool hasLanded = isAround ? sim.EntityManager.GetComponentData<Health>(target).Current < 30 : HasEffect(sim, target, "battle_cry_fx");
+            bool hasLanded = isAround ? sim.EntityManager.HealthOf(target) < 30 : HasEffect(sim, target, "battle_cry_fx");
             Assert.That(hasLanded, Is.EqualTo(level == 2), "at the impact too");
         }
 
@@ -111,7 +111,7 @@ namespace Pit.Tests.Combat
             sim.Tick(1 + ImpactTicks);
 
             Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.TooClose));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(30));
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(30));
             var cooldowns = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero));
             Assert.That(cooldowns.IsReady(new ContentId(LevelledContent.Strike), sim.CurrentTick), Is.True);
         }
@@ -141,7 +141,7 @@ namespace Pit.Tests.Combat
             Place(sim, rat, 2.25f);
             sim.Tick(ImpactTicks);
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(18));
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(18));
         }
 
         [Test]
@@ -166,7 +166,7 @@ namespace Pit.Tests.Combat
             sim.OrderSkill(hero, "slash", rat);
             sim.Tick();
             Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.Used));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(6));
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(6));
         }
 
         [Test]
@@ -378,7 +378,7 @@ namespace Pit.Tests.Combat
             sim.Tick();
 
             Assert.That(Result(sim, a), Is.EqualTo(SkillUseResult.InvalidTarget));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(b).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.HealthOf(b), Is.EqualTo(100));
         }
 
         [Test]
@@ -440,7 +440,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(Result(sim, rat), Is.EqualTo(SkillUseResult.Used));
             Assert.That(ReadyTick(sim, rat, "bite"), Is.EqualTo(sim.CurrentTick + 6));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(98), "bite: attack 6 - defense 4");
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(98), "bite: attack 6 against defense 300");
         }
 
         /// <summary>Taken when the swing starts, not when it lands; the hundredths regenerated so far stay.</summary>
@@ -458,7 +458,7 @@ namespace Pit.Tests.Combat
             Assert.That(ManaOf(sim, hero), Is.EqualTo(new Mana { Current = 42, Fraction = 30 }));
 
             sim.Tick(ImpactTicks);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(30), "precondition: it landed");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.LessThan(30), "precondition: it landed");
             Assert.That(ManaOf(sim, hero), Is.EqualTo(new Mana { Current = 42, Fraction = 30 }), "nothing more at the impact");
         }
 
@@ -475,7 +475,7 @@ namespace Pit.Tests.Combat
             sim.Teleport(rat, new float2(6.5f, 1.5f));
             sim.Tick(ImpactTicks);
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(30), "precondition: wasted");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(30), "precondition: wasted");
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: over");
             Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(92));
         }

@@ -43,7 +43,27 @@ namespace Pit.Tests.Support
 
         public StatRules CreateStatRules()
         {
-            return new StatRules { MinSpeedPercent = 10 };
+            // The base stats and the level count as in the game; the test classes' base stats are all neutral (TestContent).
+            return new StatRules
+            {
+                MinSpeedPercent = 10,
+                LevelBonusPercent = 1,
+                NeutralBaseStat = 30,
+                StrengthAttackPermille = 30,
+                StrengthCritPowerPermille = 10,
+                DexterityMoveSpeedPermille = 5,
+                DexterityAttackSpeedPermille = 10,
+                DexterityCritChancePermille = 10,
+                VitalityMaxHpPermille = 30,
+                IntelligenceMagicAttackPermille = 30,
+                IntelligenceCritPowerPermille = 10,
+                WisdomCastSpeedPermille = 10,
+                WisdomCritChancePermille = 10,
+                WillpowerMaxManaPermille = 10,
+                DualWieldWeakerPercent = 20,
+                DualWieldAttackPercent = 125,
+                DualWieldSpeedPercent = 80,
+            };
         }
 
         public LevelingRules CreateLevelingRules()
@@ -103,7 +123,7 @@ namespace Pit.Tests.Support
 
         public CombatRules CreateCombatRules()
         {
-            return new CombatRules { MinDamage = 1, DamageSpreadPercent = 0 };
+            return new CombatRules { MinDamage = 100, DefenseUnit = 100, DamageSpreadPercent = 0, DualWieldHitIntervalTicks = 3 };
         }
 
         /// <summary>The game's step; the shares are 0 (CreateStatRules), so nothing regenerates unless a test sets them.</summary>

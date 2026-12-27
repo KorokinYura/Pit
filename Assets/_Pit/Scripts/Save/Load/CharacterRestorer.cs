@@ -74,7 +74,7 @@ namespace Pit.Save.Load
             var name = new FixedString64Bytes();
             name.CopyFromTruncated(record.Name ?? string.Empty);
             var stats = _context.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
-            var character = new CharacterFactory(_commands, _content).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
+            var character = new CharacterFactory(_commands, _content, _context.GetSingleton<StatRules>()).Create(record.Id, name, ref characterClass, level, stats, AppearanceOf(record), _config, _decisions);
             _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
             _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
             _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
@@ -538,14 +538,17 @@ namespace Pit.Save.Load
 
         /// <summary>
         /// The skill's longest cooldown on levels 1 up to <paramref name="knownLevel"/> (a cooldown started before a raise
-        /// keeps its level's length) at the slowest attack speed (only a basic attack's depends on it).
+        /// keeps its level's length) at the slowest attack speed and, where it is the longer, with a pair of weapons (only a basic
+        /// attack's depends on either, and a pair doesn't shoot).
         /// </summary>
         private uint LongestCooldownOf(ref SkillBlob skill, int knownLevel)
         {
             int longest = 0;
             for (int level = 1; level <= skill.ClampLevel(knownLevel); level++)
             {
-                longest = Math.Max(longest, _combat.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, _stats.MinSpeedPercent));
+                int ticks = _combat.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, _stats.MinSpeedPercent);
+                int pairTicks = skill.IsBasicBlow ? _stats.CalculatePairTicks(ticks) : ticks;
+                longest = Math.Max(longest, Math.Max(ticks, pairTicks));
             }
 
             return (uint)longest;

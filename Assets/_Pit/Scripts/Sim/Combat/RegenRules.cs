@@ -1,5 +1,6 @@
 using Pit.Sim.Stats;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Combat
 {
@@ -9,8 +10,6 @@ namespace Pit.Sim.Combat
     /// </summary>
     public struct RegenRules : IComponentData
     {
-        private const int Hundredths = 100;
-
         /// <summary>Everyone regenerates at once, on the ticks divisible by this.</summary>
         public int IntervalTicks;
 
@@ -22,23 +21,46 @@ namespace Pit.Sim.Combat
             return tick % (uint)IntervalTicks == 0;
         }
 
-        /// <summary>The mana after gaining (or, below 0, losing) hundredths of a point; see the other overload.</summary>
+        /// <summary>Health after a regeneration step's hundredths, up to its maximum; above it, health is left as it is.</summary>
+        public int Regain(int health, int hundredths, int maxHp)
+        {
+            return (int)math.min(math.max(health, maxHp), (long)health + hundredths);
+        }
+
+        /// <summary>The whole points health passed on its way up, in hundredths: 40.9 to 41.1 is one, 41.1 to 41.9 none.</summary>
+        public int WholePointsGained(int from, int to)
+        {
+            return (to / StatRules.Point - from / StatRules.Point) * StatRules.Point;
+        }
+
+        /// <summary>
+        /// The mana after gaining (or, below 0, losing) hundredths of a point, kept within 0…max; empty or full, its fraction
+        /// is 0.
+        /// </summary>
         public Mana Change(Mana mana, long hundredths, int maxMana)
         {
-            var (current, fraction) = Change(mana.Current, mana.Fraction, hundredths, maxMana);
-            return new Mana { Current = current, Fraction = fraction };
+            // In long: a huge maximum in hundredths is above int.MaxValue.
+            long total = (long)mana.Current * StatRules.Point + mana.Fraction + hundredths;
+            if (total <= 0)
+            {
+                return default;
+            }
+
+            return total >= (long)maxMana * StatRules.Point
+                ? new Mana { Current = maxMana }
+                : new Mana { Current = (int)(total / StatRules.Point), Fraction = (int)(total % StatRules.Point) };
         }
 
         /// <summary>The mana after a use took whole points of it (a skill's ManaCost); its hundredths stay.</summary>
         public Mana Spend(Mana mana, int points, int maxMana)
         {
-            return Change(mana, -(long)points * Hundredths, maxMana);
+            return Change(mana, -(long)points * StatRules.Point, maxMana);
         }
 
         /// <summary>The mana after whole points of it came back at once (a skill's ManaPercent); its hundredths stay.</summary>
         public Mana Restore(Mana mana, int points, int maxMana)
         {
-            return Change(mana, (long)points * Hundredths, maxMana);
+            return Change(mana, (long)points * StatRules.Point, maxMana);
         }
 
         /// <summary>
@@ -56,7 +78,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         public bool CanPayDrain(Mana mana, long hundredths)
         {
-            return (long)mana.Current * Hundredths + mana.Fraction >= hundredths;
+            return (long)mana.Current * StatRules.Point + mana.Fraction >= hundredths;
         }
 
         /// <summary>Takes a toggle's drain when all of it is there; else returns false and takes nothing.</summary>
@@ -69,22 +91,6 @@ namespace Pit.Sim.Combat
 
             mana = Change(mana, -(long)hundredths, maxMana);
             return true;
-        }
-
-        /// <summary>
-        /// Whole points and the hundredths on top of them after a change in hundredths, kept within 0…max; empty or full, the
-        /// fraction is 0.
-        /// </summary>
-        public (int Current, int Fraction) Change(int current, int fraction, long hundredths, int max)
-        {
-            // In long: a huge maximum in hundredths is above int.MaxValue.
-            long total = (long)current * Hundredths + fraction + hundredths;
-            if (total <= 0)
-            {
-                return (0, 0);
-            }
-
-            return total >= (long)max * Hundredths ? (max, 0) : ((int)(total / Hundredths), (int)(total % Hundredths));
         }
     }
 }

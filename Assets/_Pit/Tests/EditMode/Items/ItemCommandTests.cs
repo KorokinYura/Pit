@@ -197,7 +197,7 @@ namespace Pit.Tests.Items
 
             AssertSlot(sim, sim.EquipmentOf(hero), 6, "copper_ring", 1);
             AssertSlot(sim, sim.EquipmentOf(hero), 7, "copper_ring", 1);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(14));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(1440), "in hundredths");
         }
 
         [Test]
@@ -257,7 +257,7 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(hero), 5, "rusty_sword", 1);
             AssertSlot(sim, sim.InventoryOf(hero), 0, "wooden_shield", 1);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(22));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300));
         }
 
         [Test]
@@ -274,7 +274,7 @@ namespace Pit.Tests.Items
             Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsEmpty, Is.True);
             AssertSlot(sim, sim.InventoryOf(hero), 7, "great_axe", 1);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(6));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(302));
         }
 
         /// <summary>An automatic slot (a right click) for a one-handed weapon is the main hand while a two-handed one is held.</summary>
@@ -313,7 +313,7 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(hero), 0, "great_axe", 1);
             Assert.That(Count(sim, hero, "leather_cap"), Is.EqualTo(19));
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(6));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(302));
         }
 
         [Test]
@@ -376,7 +376,7 @@ namespace Pit.Tests.Items
 
             AssertSlot(sim, sim.EquipmentOf(hero), 0, "iron_sword", 1);
             AssertSlot(sim, sim.EquipmentOf(hero), 1, "rusty_sword", 1);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(21));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(2625), "(18 + 20% of 15) × 125%, in hundredths, whichever hand holds the stronger");
         }
 
         [Test]
@@ -1048,7 +1048,7 @@ namespace Pit.Tests.Items
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
     }
 }

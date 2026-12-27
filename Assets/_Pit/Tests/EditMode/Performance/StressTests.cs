@@ -101,6 +101,8 @@ namespace Pit.Tests.Performance
         private const int FewestDenseAreas = 100;
         private const int FewestDenseSecondSpins = 27;
         private const int FewestDenseSecondStrikes = 8;
+        // Of the crowd with two swords, about half of the 167 counted.
+        private const int FewestSecondBlows = 80;
         // The bursting crowd of many tanks that hold their basic attack back.
         private const int FewestHeldBackBursts = 2550;
         private const int FewestHeldBackHitsBeyondOne = 970;
@@ -555,6 +557,21 @@ namespace Pit.Tests.Performance
             run.AssertTanksFoughtThroughout();
         }
 
+        /// <summary>The same crowd with a sword in each hand of every tank, so each basic attack is two blows, and rats that outlive the first.</summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_TwoSwords_TickUnderCeiling()
+        {
+            var run = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: new CrowdArms { Weapon = "iron_sword", IsPair = true, RatMaxHp = 100 });
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location with two swords", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.BasicAttacks} blows begun, {run.SecondBlows} second ones landed");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SecondBlows, Is.GreaterThan(FewestSecondBlows), "second blows of the pairs landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
         /// <summary>
         /// The one crowded location with the tanks of the area crowd: the most enemies around each of them, so the most damage
         /// requests an area.
@@ -695,7 +712,7 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The big field of <see cref="BigField_FourGroups_TickUnderCeiling"/> with every character's skill bar full of looped
-        /// slots (M2 Task 2): whirlwind, whose requirement the unarmed warriors don't meet, then battle_cry, second_wind,
+        /// slots (M2 Task 2): fireball, whose staff the warriors lack, then battle_cry, second_wind,
         /// rage_potion (none drops in the field, so none is held) and heal_potion (bandits may drop it, so a fighter may pick
         /// some up), over and over, so most decisions ask SkillUsability of every slot. The shipped costs and regeneration
         /// shares make mana move in it (M4 Task 3): the fighters spend and regain some while it is measured, and every
@@ -1677,7 +1694,7 @@ namespace Pit.Tests.Performance
             // A number lives NumberSeconds: this many new hits a tick keep about activeCount numbers on screen.
             int hitsPerTick = (int)math.ceil(activeCount * tickSeconds / stage.Rig.Config.NumberSeconds);
             // Enough health that the hero outlives every hit below.
-            sim.EntityManager.SetComponentData(stage.Hero, new Health { Current = 10_000_000 });
+            sim.EntityManager.SetHealth(stage.Hero, 10_000_000);
 
             // One frame per tick, every tick with new hits of varied amounts (so each new number lays out a new text);
             // the warm-up frames fill the pool and reach the steady count.
@@ -1834,7 +1851,7 @@ namespace Pit.Tests.Performance
             for (int i = 0; i < pairCount; i++)
             {
                 sim.Teleport(warriors[i], PlaceOf(i));
-                sim.EntityManager.SetComponentData(warriors[i], new Health { Current = sturdyHealth });
+                sim.EntityManager.SetHealth(warriors[i], sturdyHealth);
                 rats[i] = SpawnRat(i);
             }
 
@@ -1905,7 +1922,7 @@ namespace Pit.Tests.Performance
             Entity SpawnRat(int pair)
             {
                 var rat = sim.SpawnEnemy("rat", "crowd0", PlaceOf(pair) + new float2(1f, 0f));
-                sim.EntityManager.SetComponentData(rat, new Health { Current = sturdyHealth });
+                sim.EntityManager.SetHealth(rat, sturdyHealth);
                 return rat;
             }
 
@@ -1964,7 +1981,7 @@ namespace Pit.Tests.Performance
             for (int i = 0; i < warriorCount; i++)
             {
                 sim.Teleport(warriors[i], new float2(4f + 4f * (i % 5), 4f + 4f * (i / 5)));
-                sim.EntityManager.SetComponentData(warriors[i], new Health { Current = sturdyHealth });
+                sim.EntityManager.SetHealth(warriors[i], sturdyHealth);
             }
 
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
@@ -2346,7 +2363,7 @@ namespace Pit.Tests.Performance
             const int measuredTicks = 40;
             // Drawn beyond the least, for units that leave the picture while it runs.
             const int spareUnits = 10;
-            const int lethal = 100_000_000;
+            const int lethal = 10_000_000;
             // The first target every other time; -1 is nobody.
             int[] round = { 0, 1, 0, 2, -1 };
             string[] enemies = { "bandit", "wolf", "rat" };
@@ -3438,8 +3455,8 @@ namespace Pit.Tests.Performance
             private const int SturdyMaxHp = 100_000;
             private const int GroupSize = 4;
             private const float ArrivalDistance = 1f;
-            /// <summary>Tied to swords and axes; the warriors are unarmed.</summary>
-            private const string UnmetSkill = "whirlwind";
+            /// <summary>Tied to staffs; the warriors hold swords, or bows.</summary>
+            private const string UnmetSkill = "fireball";
             /// <summary>The looped skill the fighters spend their mana on; every warrior starts with it, at level 1.</summary>
             private const string CostlySkill = "battle_cry";
             private const int ManaHundredths = 100;
@@ -3593,6 +3610,11 @@ namespace Pit.Tests.Performance
                         {
                             _sim.Equip(character, Bow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                         }
+                    }
+
+                    if (fullLoopedBars)
+                    {
+                        Assert.That(_fighters.Where(fighter => _sim.AreRequirementsMet(fighter, UnmetSkill)), Is.Empty, $"precondition: {UnmetSkill} needs what no fighter holds");
                     }
 
                     if (everyoneInAStance)

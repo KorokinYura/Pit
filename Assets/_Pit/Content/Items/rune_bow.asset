@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: rune_bow
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Rune bow
-  Description: A two-handed magic bow that adds physical and magic attack.
+  Description: A two-handed magic bow whose runes strengthen the spells of its holder too.
   Icon: {fileID: 21300000, guid: 2f8158320089b014280d836f11c4512b, type: 3}
   Kind: 10
   MaxStack: 1
@@ -23,19 +23,20 @@ MonoBehaviour:
   Equipment: 20
   Weapon: 128
   BasicAttack: {fileID: 11400000, guid: c4955d4717f6b32429da1d69bed0f734, type: 2}
+  AttackSpeed: 50
   Armor: 0
   Rank: 1
   Modifiers:
   - Stat: 10
-    Flat: 4
+    Flat: 40
     Percent: 0
   - Stat: 130
-    Flat: 8
+    Flat: 24
     Percent: 0
   MaxEnhancementLevel: 10
   EnhancementModifiers:
   - Stat: 10
-    Flat: 1
+    Flat: 3
     Percent: 0
   - Stat: 130
     Flat: 1

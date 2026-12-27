@@ -7,6 +7,7 @@ namespace Pit.Sim.Combat
     {
         public Entity Target;
         public Entity Source;
+        /// <summary>In hundredths of a point (StatRules.Point).</summary>
         public int Amount;
     }
 }

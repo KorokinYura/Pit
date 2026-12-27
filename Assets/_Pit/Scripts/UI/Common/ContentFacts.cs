@@ -44,6 +44,7 @@ namespace Pit.UI.Common
         private readonly EntityQuery _effectRules;
         private readonly EntityQuery _combatRules;
         private readonly EntityQuery _regenRules;
+        private readonly EntityQuery _statRules;
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _basicAttacks = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
@@ -62,12 +63,14 @@ namespace Pit.UI.Common
         // Only the skills that need a type.
         private readonly Dictionary<ContentId, Needs> _needs = new Dictionary<ContentId, Needs>();
         private readonly Dictionary<StatType, StatLine> _stats = new Dictionary<StatType, StatLine>();
+        private readonly Dictionary<StatType, string> _baseStats = new Dictionary<StatType, string>();
         private readonly StringBuilder _text = new StringBuilder();
         // The content query's order version at the last build: a re-bake replaces the content entity.
         private int? _contentVersion;
         private int _ticksPerSecond;
         private int _regenIntervalTicks;
         private int _toggleWakePercent;
+        private StatRules _readStatRules;
         // How an effect's strength scales its values, as the simulation scales them; read with the content.
         private EffectRules _rules;
         // How far a skill reaches, as the simulation reaches; read with the content.
@@ -84,11 +87,12 @@ namespace Pit.UI.Common
             _effectRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EffectRules>());
             _combatRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CombatRules>());
             _regenRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RegenRules>());
+            _statRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
         }
 
         /// <summary>
         /// Rebuilds the texts when the content entity, the tick rate, the regeneration step or the toggles' waking share
-        /// changed since the last build; while the content is missing, as during a subscene's re-bake, it keeps what it has.
+        /// changed since the last build, the base stats' when the stat rules did; while the content is missing, as during a subscene's re-bake, it keeps what it has.
         /// </summary>
         public void Read()
         {
@@ -99,9 +103,16 @@ namespace Pit.UI.Common
                 || !_effectRules.TryGetSingleton<EffectRules>(out var rules)
                 || !_combatRules.TryGetSingleton<CombatRules>(out var combat)
                 || !_regenRules.TryGetSingleton<RegenRules>(out var regen)
+                || !_statRules.TryGetSingleton<StatRules>(out var statRules)
                 || !content.Blob.IsCreated)
             {
                 return;
+            }
+
+            if (_contentVersion == null || !statRules.Equals(_readStatRules))
+            {
+                _readStatRules = statRules;
+                BuildBaseStats(statRules);
             }
 
             if (version == _contentVersion
@@ -135,6 +146,12 @@ namespace Pit.UI.Common
         public string AsleepToggle { get; private set; } = "";
 
         /// <summary>
+        /// What a base stat is and what every point of it does ("Physical attack 3%"), by StatRules, for the stats window's
+        /// tooltip; empty for any other stat and before the content is read.
+        /// </summary>
+        public string BaseStat(StatType stat) => _baseStats.TryGetValue(stat, out string text) ? text : string.Empty;
+
+        /// <summary>
         /// What a skill gives on a level (1: as learning gives it), cut into 1…its maximum, each line in its kind's color
         /// (<see cref="Markup"/>); empty for an unknown one.
         /// </summary>
@@ -160,7 +177,7 @@ namespace Pit.UI.Common
         /// <summary>What using an item gives, each line in its kind's color (<see cref="Markup"/>); empty for an item without a use skill.</summary>
         public string Use(ContentId item) => Find(_uses, item);
 
-        /// <summary>How the basic attack an item gives whoever holds it goes (a bow's shot): its range and cooldown in a skill's lines, before the holder's attack speed and shot range; empty for an item without one.</summary>
+        /// <summary>How the basic attack an item gives whoever holds it goes (a bow's shot): its range in a skill's line, before the holder's shot range; empty for an item without one.</summary>
         public string BasicAttack(ContentId item) => Find(_basicAttacks, item);
 
         /// <summary>
@@ -184,8 +201,8 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What an effect does on a unit, without its duration: each modifier part at its strength (ActiveEffect.PowerPercent,
-        /// EffectRules.ScaleModifier) and the damage over time in health (ActiveEffect.HitDamage; 0 for an effect without it);
-        /// empty for an unknown one. A text is written the first time it is asked for, then kept until the content changes.
+        /// EffectRules.ScaleModifier) and the damage over time in whole points of health (RosterEffect.HitDamage; 0 for an
+        /// effect without it); empty for an unknown one. A text is written the first time it is asked for, then kept until the content changes.
         /// </summary>
         public string Effect(ContentId effect, int powerPercent, int hitDamage)
         {
@@ -245,7 +262,7 @@ namespace Pit.UI.Common
                 return own;
             }
 
-            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, isOnItem: false, lacksMana, shotRange, bonus);
+            text = TextOf(ref content.Value, ref content.Value.Skills[index], level, TextPlace.Skill, lacksMana, shotRange, bonus);
             _usersSkills[key] = text;
             return text;
         }
@@ -266,6 +283,38 @@ namespace Pit.UI.Common
         private string Find(Dictionary<ContentId, string> texts, ContentId id)
         {
             return texts.TryGetValue(id, out string text) ? text : string.Empty;
+        }
+
+        private void BuildBaseStats(in StatRules rules)
+        {
+            _baseStats.Clear();
+            foreach (var baseLine in _config.StatLines)
+            {
+                if (!default(BaseStatBlock).Holds(baseLine.Stat))
+                {
+                    continue;
+                }
+
+                _text.Clear().Append(baseLine.Description);
+                bool hasShare = false;
+                foreach (var line in _config.StatLines)
+                {
+                    if (!rules.TryFindBaseStat(line.Stat, out var baseStat, out int permille) || baseStat != baseLine.Stat || permille == 0)
+                    {
+                        continue;
+                    }
+
+                    if (!hasShare)
+                    {
+                        hasShare = true;
+                        default(NumberText).AppendWhole(NewLine().Append("Each point above "), rules.NeutralBaseStat).Append(" adds, each below takes away (of total):");
+                    }
+
+                    default(NumberText).AppendPermilleAsPercent(NewLine().Append(line.Name).Append(' '), permille);
+                }
+
+                _baseStats[baseLine.Stat] = _text.ToString();
+            }
         }
 
         private void Build(ref ContentBlob blob)
@@ -319,13 +368,13 @@ namespace Pit.UI.Common
                 int skill = item.UseSkillId.IsNone ? -1 : blob.FindSkill(item.UseSkillId);
                 if (skill >= 0)
                 {
-                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, isOnItem: true);
+                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, TextPlace.ItemUse);
                 }
 
                 int basicAttack = item.BasicAttackSkillId.IsNone ? -1 : blob.FindSkill(item.BasicAttackSkillId);
                 if (basicAttack >= 0)
                 {
-                    _basicAttacks[item.Id] = TextOf(ref blob, ref blob.Skills[basicAttack], 1, isOnItem: true);
+                    _basicAttacks[item.Id] = TextOf(ref blob, ref blob.Skills[basicAttack], 1, TextPlace.ItemBasicAttack);
                 }
             }
 
@@ -411,23 +460,23 @@ namespace Pit.UI.Common
             var texts = new LevelTexts(skill.IsShot, values: new string[count], lackingMana: new string[count], titles: new string[count]);
             for (int level = 1; level <= count; level++)
             {
-                texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isOnItem: false);
-                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isOnItem: false, lacksMana: true) : texts.Values[level - 1];
+                texts.Values[level - 1] = TextOf(ref blob, ref skill, level, TextPlace.Skill);
+                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, TextPlace.Skill, lacksMana: true) : texts.Values[level - 1];
                 texts.Titles[level - 1] = count > 1 ? $"{Markup.Level}Level {level}{ColorTag.End}" : string.Empty;
             }
 
             return texts;
         }
 
-        /// <param name="isOnItem">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
+        /// <param name="place">Where the text stands (<see cref="TextPlace"/>).</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isOnItem, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, TextPlace place, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
         {
             var number = default(NumberText);
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isOnItem, lacksMana, shotRange, bonus);
+            AppendLevel(ref blob, ref skill, level, place, lacksMana, shotRange, bonus);
             int start = _text.Length;
             if (skill.InventorySlotBonus > 0)
             {
@@ -454,16 +503,16 @@ namespace Pit.UI.Common
         /// costs, its cooldown, then a passive's modifiers. That it shoots or is aimed (Yura, 2026-12-26), rushes or
         /// stays on is not said. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
-        /// <param name="isOnItem">An item's use or basic attack: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</param>
+        /// <param name="place">Where the text stands (<see cref="TextPlace"/>).</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isOnItem, bool lacksMana, int shotRange, SkillBonus bonus)
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, TextPlace place, bool lacksMana, int shotRange, SkillBonus bonus)
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;
             int start = _text.Length;
-            if (!isOnItem)
+            if (place == TextPlace.Skill)
             {
                 AppendArea(ref skill, skill.AreaRadiusWith(bonus.AreaRadius));
                 AppendHits(ref level, hits);
@@ -501,7 +550,7 @@ namespace Pit.UI.Common
             Paint(start, Markup.Duration);
             start = _text.Length;
             // An item names it where it matters: a bow's shot, and what raises the dead, whose user goes to the body.
-            if (!isOnItem || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
+            if (place == TextPlace.Skill || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
             {
                 AppendReach(ref skill, levelNumber, shotRange);
             }
@@ -520,7 +569,7 @@ namespace Pit.UI.Common
 
             Paint(start, lacksMana ? Markup.Warning : Markup.Mana);
             start = _text.Length;
-            if (level.CooldownTicks > 0)
+            if (level.CooldownTicks > 0 && place != TextPlace.ItemBasicAttack)
             {
                 AppendSeconds(NewLine().Append("Cooldown "), level.CooldownTicks);
             }
@@ -637,7 +686,7 @@ namespace Pit.UI.Common
 
             if (level.HealAmount > 0)
             {
-                number.AppendWhole(_text, level.HealAmount).Append(" health");
+                number.AppendWhole(_text, default(ShownPoints).Amount(level.HealAmount)).Append(" health");
             }
 
             if (level.HealMagicPercent > 0)
@@ -872,6 +921,17 @@ namespace Pit.UI.Common
             {
                 return math.clamp(level, 1, Values.Length) - 1;
             }
+        }
+
+        /// <summary>Where a skill's text stands, which decides what of it is said.</summary>
+        private enum TextPlace
+        {
+            /// <summary>The skill's own: everything.</summary>
+            Skill = 0,
+            /// <summary>What using an item does: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</summary>
+            ItemUse = 10,
+            /// <summary>The basic attack an item gives: as a use, and no cooldown, since the item's attack speed, among its stats, changes it.</summary>
+            ItemBasicAttack = 20,
         }
 
         /// <summary>An effect's own values, as its asset has them.</summary>

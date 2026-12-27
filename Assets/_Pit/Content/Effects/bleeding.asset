@@ -38,10 +38,11 @@ MonoBehaviour:
   MarkClip:
     Frames: []
     FramesPerSecond: 8
+  HolderTint: {r: 1, g: 1, b: 1, a: 1}
   IsDebuff: 1
   DurationTicks: 60
   Modifiers: []
-  HitAttackPercent: 40
+  HitAttackPercent: 16
   HitMagicAttackPercent: 0
   HitIntervalTicks: 10
   ExclusiveGroup: 

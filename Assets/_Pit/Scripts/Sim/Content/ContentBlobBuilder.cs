@@ -115,6 +115,7 @@ namespace Pit.Sim.Content
                 _effects.RejectChancyBuffs(definitions);
                 _effects.RejectChancyStuns(definitions);
                 _effects.RejectRaisedEnemyShotRange(definitions);
+                _effects.RejectBaseStatsOnEnemies(definitions);
                 _effects.RejectBadTaunts(definitions);
                 _skills.RejectBadToggles(definitions);
                 _effects.RejectDebuffsOnFriends(definitions);

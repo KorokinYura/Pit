@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.AI;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -312,11 +313,11 @@ namespace Pit.Sim.Content
         private void RejectBadLevelNumbers(string skillKey, SkillLevelDefinition values, int level, int previousLevel)
         {
             bool badNeeds = values.Level < previousLevel || values.GoldCost < 0;
-            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.HealMagicPercent < 0 || values.EffectPowerPercent < 0 || values.EffectPowerPercent > ActiveEffect.MaxStrength;
+            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.HealAmount > int.MaxValue / StatRules.Point || values.HealMagicPercent < 0 || values.EffectPowerPercent < 0 || values.EffectPowerPercent > ActiveEffect.MaxStrength;
             bool badShares = values.HealPercent < 0 || values.HealPercent > 100 || values.ManaPercent < 0 || values.ManaPercent > 100 || values.RevivePercent < 0 || values.RevivePercent > 100;
             if (badNeeds || badValues || badShares)
             {
-                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, flat heal, heal percent of magic attack and effect power must be ≥ 0, the power at most {ActiveEffect.MaxStrength}, its other heal percent and its mana and revive percents 0…100.");
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, flat heal, heal percent of magic attack and effect power must be ≥ 0, the flat heal at most {int.MaxValue / StatRules.Point}, the power at most {ActiveEffect.MaxStrength}, its other heal percent and its mana and revive percents 0…100.");
             }
         }
 
@@ -396,7 +397,7 @@ namespace Pit.Sim.Content
             level.DamagePercent = definition.DamagePercent;
             level.MagicDamagePercent = definition.MagicDamagePercent;
             level.HealPercent = definition.HealPercent;
-            level.HealAmount = definition.HealAmount;
+            level.HealAmount = definition.HealAmount * StatRules.Point;
             level.HealMagicPercent = definition.HealMagicPercent;
             level.ManaPercent = definition.ManaPercent;
             level.RevivePercent = definition.RevivePercent;

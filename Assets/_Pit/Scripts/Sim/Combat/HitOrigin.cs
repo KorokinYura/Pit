@@ -19,6 +19,11 @@ namespace Pit.Sim.Combat
         public StatBlock Stats;
         /// <summary>The crit chance (x) and power (y) of the attack (CombatRules.CritOf).</summary>
         public int2 Crit;
+        /// <summary>
+        /// The part of the attack that the damage counts, of StatRules.WholeAttack: a blow of a pair's basic attack has its
+        /// hand's (StatRules.ShareOfBlow), every other hit the whole. Effects and heals always count the whole attack.
+        /// </summary>
+        public int AttackShare;
         /// <summary>A projectile lands it (HitEvent.IsShot), not a swing.</summary>
         public bool IsShot;
         /// <summary>The way the hit pushes when a projectile lands it (HitEvent.ShotWay, PushRequest.Direction); zero for a swing's own hit.</summary>

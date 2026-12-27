@@ -180,7 +180,7 @@ namespace Pit.Tests.Performance
         {
             var entities = _sim.EntityManager;
             _sim.Teleport(rat, Middle(cell));
-            entities.SetComponentData(rat, new Health { Current = SturdyHp });
+            entities.SetHealth(rat, SturdyHp);
             entities.SetComponentData(rat, default(EnemyTarget));
             entities.SetComponentData(rat, default(ChasedTarget));
             entities.SetComponentData(rat, default(PathState));

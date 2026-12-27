@@ -6,6 +6,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -170,7 +171,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         private void Land(in Projectile projectile, float2 flightWay, in NativeList<Entity> targets, ref SkillBlob skill, in CombatRules rules, LivingUnits living, ComponentLookup<LocalTransform> transforms, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, Stats = projectile.SourceStats, Crit = projectile.Crit, IsShot = true };
+            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = StatRules.WholeAttack, IsShot = true };
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];

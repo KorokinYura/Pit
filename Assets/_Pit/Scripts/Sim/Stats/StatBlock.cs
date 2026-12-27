@@ -2,7 +2,10 @@ using System;
 
 namespace Pit.Sim.Stats
 {
-    /// <summary>One value per <see cref="StatType"/>. Used for base stats, growth and final stats.</summary>
+    /// <summary>
+    /// One value per <see cref="StatType"/> but the six base stats (<see cref="BaseStatBlock"/>), which it refuses. Used for base stats and growth, in whole points, and for final stats, whose MaxHp,
+    /// both attacks and both defenses are in hundredths of a point (<see cref="FinalStats"/>).
+    /// </summary>
     [Serializable]
     public struct StatBlock : IEquatable<StatBlock>
     {

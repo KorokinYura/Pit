@@ -54,14 +54,14 @@ namespace Pit.Tests.Skills
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             // Level 2 base MaxHp is 110; +10 percent.
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(121));
             Assert.That(sim.Gold, Is.EqualTo(0));
 
             var group = sim.CreateGroup(hero);
             sim.SendGroup(group, "arena");
             sim.Recall(group);
 
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(121));
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace Pit.Tests.Skills
             sim.Equip(hero, "leather_cap", HelmetSlot);
             sim.Tick();
 
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo((110 + 5) * 110 / 100));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo((110 + 5) * 110), "in hundredths");
             Assert.That(Modifiers(sim, hero).Count(modifier => modifier.SourceSkillId == new ContentId("toughness")), Is.EqualTo(1));
         }
 
@@ -547,17 +547,17 @@ namespace Pit.Tests.Skills
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)
         {
-            sim.EntityManager.SetComponentData(unit, new Health { Current = health });
+            sim.EntityManager.SetHealth(unit, health);
         }
 
         private int Health(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private StatModifier[] Modifiers(SimTestWorld sim, Entity unit)

@@ -127,7 +127,7 @@ namespace Pit.Tests.Combat
 
         protected int Lost(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp - sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.StatsInPoints(unit).MaxHp - sim.EntityManager.HealthOf(unit);
         }
 
         protected bool IsCoolingDown(SimTestWorld sim, Entity unit, string skill)

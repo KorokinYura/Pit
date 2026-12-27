@@ -210,7 +210,7 @@ namespace Pit.Tests.AI
             Assert.That(EdgeDistance(sim, leader, target), Is.InRange(2f, 3f), "it waits at its range");
             Assert.That(EdgeDistance(sim, member, target), Is.LessThanOrEqualTo(0.5f), "the member beside the same enemy");
             Assert.That(sim.SkillsSwung(member, 30), Does.Contain(new ContentId("slash")));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(nearMember).Current, Is.EqualTo(100_000), "nobody's target");
+            Assert.That(sim.EntityManager.HealthOf(nearMember), Is.EqualTo(100_000), "nobody's target");
         }
 
         /// <summary>

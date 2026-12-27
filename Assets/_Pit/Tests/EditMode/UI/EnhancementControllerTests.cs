@@ -343,7 +343,7 @@ namespace Pit.Tests.UI
 
             Assert.That(view.ItemName.text, Is.EqualTo("+3 Iron sword"));
             Assert.That(view.Chance.text, Is.EqualTo("100%"));
-            Assert.That(Shown(view).Select(row => (row.Now.text, row.Arrow.enabled, row.Next.text)), Is.EqualTo(new[] { ("Physical attack +9", true, "+10") }));
+            Assert.That(Shown(view).Select(row => (row.Now.text, row.Arrow.enabled, row.Next.text)), Is.EqualTo(new[] { ("Physical attack +23", true, "+24") }));
             Assert.That(view.Level.text, Is.EqualTo("Enhancement 3/10"));
             Assert.That(view.Failure.text, Is.EqualTo("It can't fail."));
 

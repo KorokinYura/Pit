@@ -355,7 +355,7 @@ namespace Pit.Tests.Combat
             TickUntil(sim, () => Hits(sim).Length > 0, 30);
 
             Assert.That(DamageDealt(sim, rat), Is.EqualTo(damageDealt), "precondition");
-            Assert.That(Hits(sim).Single().Amount, Is.EqualTo(1), "5 attack against 4 defense: 1, and no less");
+            Assert.That(Hits(sim).Single().Points(), Is.EqualTo(1), "5 attack against 300 defense, cut by half or all: 1, and no less");
         }
 
         [Test]
@@ -364,7 +364,7 @@ namespace Pit.Tests.Combat
             using var sim = NewTauntSim();
             var tank = Hire(sim, Arena, ("tank", Center)).Single();
             var rat = Rats(sim, At(0f, 3.5f)).Single();
-            sim.EntityManager.GetBuffer<ActiveEffect>(tank).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = rat, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(tank).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), Source = rat, RemainingTicks = 50 });
             Use(sim, tank, Taunt, rat);
             sim.Tick();
 
@@ -372,7 +372,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(DamageDealt(sim, rat), Is.EqualTo(-50), "precondition");
             var hit = Hits(sim).Single();
-            Assert.That((hit.Source, hit.IsOverTime, hit.Amount), Is.EqualTo((rat, true, 3)));
+            Assert.That((hit.Source, hit.IsOverTime, hit.Points()), Is.EqualTo((rat, true, 3)));
         }
 
         /// <summary>An arrow keeps what its shooter had when it left; the next one is halved.</summary>
@@ -391,11 +391,11 @@ namespace Pit.Tests.Combat
             sim.Tick();
             Assert.That((IsTaunted(sim, archer), Lost(sim, tank)), Is.EqualTo((true, 0)), "precondition: taunted before it lands");
             sim.Tick(10);
-            Assert.That(Lost(sim, tank), Is.EqualTo(20), "24 attack against 4 defense");
+            Assert.That(Lost(sim, tank), Is.EqualTo(8), "24 attack against 300 defense");
 
             Use(sim, archer, ShootContent.Shoot, tank);
             sim.Tick(10);
-            Assert.That(Lost(sim, tank), Is.EqualTo(20 + 10));
+            Assert.That(Lost(sim, tank), Is.EqualTo(8 + 4));
         }
 
         /// <summary>An enemy that goes for the taunter attacks its group: members in defend mode take it before a nearer idle one.</summary>

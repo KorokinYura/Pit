@@ -174,7 +174,7 @@ namespace Pit.Tests.DevTools
             var a = _sim.Hire("a", "warrior");
             var group = _sim.CreateGroup(a);
             _sim.SendGroup(group, "field");
-            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = PointReads.Hundredths(100000) });
             _sim.Tick();
             _sim.Recall(group);
             Assert.That(_sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: wiped out, recalled to the hub");

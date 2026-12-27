@@ -41,7 +41,7 @@ namespace Pit.Tests.Combat
             using var sim = NewSim();
             var hero = Solo(sim);
             sim.SetKnownLevel(hero, "second_wind", 2);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(hero, 10);
 
             sim.OrderSkill(hero, "second_wind", hero);
             sim.Tick();
@@ -134,7 +134,7 @@ namespace Pit.Tests.Combat
 
         private int Hp(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private uint ReadyTick(SimTestWorld sim, Entity unit, string skillKey)

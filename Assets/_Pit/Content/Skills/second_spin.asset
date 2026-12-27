@@ -16,8 +16,10 @@ MonoBehaviour:
   Description: Blade storm goes on for another spin.
   Icon: {fileID: 21300000, guid: a6a7762e417d8504abf9da342926d924, type: 3}
   Category: 110
+  Motion: 0
   Target: 0
   Range: 0
+  MinRange: 0
   CooldownTicks: 0
   ManaCost: 0
   DamagePercent: 0
@@ -31,15 +33,24 @@ MonoBehaviour:
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
+  AreaClip:
+    Frames: []
+    FramesPerSecond: 8
+  ConeClips: []
+  IsAreaOnGround: 0
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 1
   PassiveModifiers:
   - Stat: 10
-    Flat: 2
+    Flat: 1
     Percent: 0
   InventorySlotBonus: 0
   AllowsDualWield: 0

@@ -68,6 +68,50 @@ namespace Pit.Tests.UI
             Assert.That(_facts.SetSteps(Id("no_such_set")), Is.Empty);
         }
 
+        /// <summary>
+        /// A base stat's tooltip: its description, then what a point does to each stat it multiplies, by the rules' numbers and
+        /// the stat lines' names. Rules that change after the first read are read again.
+        /// </summary>
+        [Test]
+        public void BaseStat_WhatAPointGives_FromTheRules()
+        {
+            var rules = _sim.GetSingleton<StatRules>();
+            rules.NeutralBaseStat = 20;
+            rules.StrengthAttackPermille = 45;
+            _sim.SetSingleton(rules);
+            _facts.Read();
+
+            Assert.That(_facts.BaseStat(StatType.Strength).Split('\n'), Is.EqualTo(new[]
+            {
+                DescriptionOf(StatType.Strength),
+                "Each point above 20 adds, each below takes away (of total):",
+                "Physical attack 4.5%",
+                "Basic crit power 1%",
+                "Physical crit power 1%",
+            }));
+            Assert.That(_facts.BaseStat(StatType.Vitality), Does.EndWith("\nMax health 3%"));
+            Assert.That(_facts.BaseStat(StatType.Attack), Is.Empty, "no base stat");
+        }
+
+        /// <summary>A share of 0 is no line, and a base stat without any says only what it is.</summary>
+        [Test]
+        public void BaseStat_SharesOfZero_LeftOut()
+        {
+            var rules = _sim.GetSingleton<StatRules>();
+            rules.StrengthCritPowerPermille = 0;
+            rules.VitalityMaxHpPermille = 0;
+            _sim.SetSingleton(rules);
+            _facts.Read();
+
+            Assert.That(_facts.BaseStat(StatType.Strength), Does.EndWith("(of total):\nPhysical attack 3%"));
+            Assert.That(_facts.BaseStat(StatType.Vitality), Is.EqualTo(DescriptionOf(StatType.Vitality)));
+        }
+
+        private string DescriptionOf(StatType stat)
+        {
+            return _config.StatLines.Single(line => line.Stat == stat).Description;
+        }
+
         [Test]
         public void Skill_Attack_DamagePercentRangeCooldown()
         {
@@ -306,11 +350,11 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", "Cooldown 60 s");
         }
 
-        /// <summary>How a bow's shot goes, in a skill's lines without its damage (Yura, 2026-12-26), its numbers from the skill; nothing for another item.</summary>
+        /// <summary>How a bow's shot goes, in a skill's lines without its damage (Yura, 2026-12-26) and its cooldown, which the bow's attack speed changes; nothing for another item.</summary>
         [Test]
-        public void BasicAttack_Bow_RangeCooldown()
+        public void BasicAttack_Bow_RangeOnly()
         {
-            AssertLines(_facts.BasicAttack(Id(BowContent.ShortBow)), "Range 5.5", "Cooldown 2.5 s");
+            AssertLines(_facts.BasicAttack(Id(BowContent.ShortBow)), "Range 5.5");
             Assert.That(_facts.BasicAttack(Id("iron_sword")), Is.Empty);
             Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
         }
@@ -773,9 +817,8 @@ namespace Pit.Tests.UI
         public void StatLine_Tiles_AddedDistance()
         {
             var text = new StringBuilder(64);
-            Assert.That(Written(text, StatFormat.Tiles, 0), Is.EqualTo("+0"));
-            Assert.That(Written(text, StatFormat.Tiles, 10), Is.EqualTo("+1 tile"));
-            Assert.That(Written(text, StatFormat.Tiles, 25), Is.EqualTo("+2.5 tiles"));
+            Assert.That(Amount(text, StatFormat.Tiles, 0, false), Is.EqualTo("+0"));
+            Assert.That(Amount(text, StatFormat.Tiles, 25, false), Is.EqualTo("+2.5 tiles"));
             Assert.That(Amount(text, StatFormat.Tiles, 10, false), Is.EqualTo("+1 tile"));
             Assert.That(Amount(text, StatFormat.Tiles, -5, false), Is.EqualTo("-0.5 tiles"));
             Assert.That(Amount(text, StatFormat.Tiles, 50, true), Is.EqualTo("+50%"));
@@ -783,7 +826,7 @@ namespace Pit.Tests.UI
             line.AppendTotal(text.Clear(), 10, isPercent: false, _facts.PerInterval);
             Assert.That(text.ToString(), Is.EqualTo("1 tile"));
 
-            Assert.That(() => line.Append(text.Clear(), 25, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+            Assert.That(() => line.AppendAmount(text.Clear(), 25, isPercent: false, _facts.PerInterval), Is.Not.AllocatingGCMemory());
         }
 
         /// <summary>

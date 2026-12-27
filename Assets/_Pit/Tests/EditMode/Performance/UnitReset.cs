@@ -26,7 +26,7 @@ namespace Pit.Tests.Performance
         {
             var entities = _sim.EntityManager;
             _sim.Teleport(unit, place);
-            entities.SetComponentData(unit, new Health { Current = SturdyHp });
+            entities.SetHealth(unit, SturdyHp);
             entities.SetComponentData(unit, default(ChasedTarget));
             entities.SetComponentData(unit, default(ChosenStand));
             entities.SetComponentData(unit, default(PathState));

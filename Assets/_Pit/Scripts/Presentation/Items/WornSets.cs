@@ -22,16 +22,17 @@ namespace Pit.Presentation.Items
         private readonly FixedList64Bytes<WornSet> _sets;
 
         /// <summary>Reads a character's equipment, read-only, against the content; an item or a set missing from it counts nothing.</summary>
-        public WornSets(DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content)
+        public WornSets(DynamicBuffer<EquipmentSlot> worn, ref ContentBlob content)
         {
+            var equipment = worn.AsNativeArray();
             IsRead = true;
             _pieces = default;
             _sets = default;
             var rule = default(SetPieces);
-            var worn = rule.FindWornSets(equipment, ref content);
-            for (int i = 0; i < worn.Length && _sets.Length < _sets.Capacity; i++)
+            var sets = rule.FindWornSets(equipment, ref content);
+            for (int i = 0; i < sets.Length && _sets.Length < _sets.Capacity; i++)
             {
-                ref var set = ref content.Sets[worn[i]];
+                ref var set = ref content.Sets[sets[i]];
                 var setId = set.Id;
                 int count = rule.CountWorn(ref set, equipment);
                 int reached = 0;

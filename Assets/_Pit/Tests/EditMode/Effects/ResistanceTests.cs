@@ -117,12 +117,11 @@ namespace Pit.Tests.Effects
         {
             var content = StunningContent();
             var warrior = content.Classes.Find(definition => definition.Key == "warrior");
-            (warrior.BaseStats.Resistance, warrior.GrowthPerLevel.Resistance) = (30, 10);
+            warrior.BaseStats.Resistance = 50;
             using var sim = NewSim(content);
             var hero = Hero(sim);
-            sim.SetLevel(hero, 3);
             sim.Tick(2);
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Resistance, Is.EqualTo(50), "30 + 10 * 2 levels");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Resistance, Is.EqualTo(50));
 
             Land(sim, hero, Daze);
 

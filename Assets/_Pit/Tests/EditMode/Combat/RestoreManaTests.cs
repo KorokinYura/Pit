@@ -116,7 +116,7 @@ namespace Pit.Tests.Combat
             // Without it the dead hero leaves its unit in the same tick.
             sim.DisableSystem<CharacterDeathSystem>();
             sim.SetMana(hero, 10);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 0 });
+            sim.EntityManager.SetHealth(hero, 0);
             sim.EntityManager.SetComponentEnabled<Dead>(hero, true);
 
             sim.RequestMana(hero, 40);

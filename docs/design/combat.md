@@ -55,7 +55,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ### Taunt
 
 - A tank holds enemies with a taunt: every enemy around it attacks only the taunter for a few seconds. **[Yura]** Chosen over a threat table, which would change every enemy's AI.
-- It deals no damage, and the taunted enemies deal much less damage while it lasts (the effect's `DamageDealt`). **[Yura]** The cut is on the final damage, not on the attack, which defense would turn into a far deeper one; poison and arrows already in the air are not cut.
+- It deals no damage, and the taunted enemies deal much less damage while it lasts (the effect's `DamageDealt`). **[Yura]** The cut is on the final damage; poison and arrows already in the air are not cut.
 - It lands by the debuff chance, on a boss too; the rat king has a base `DebuffResist`. **[Yura]**
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.
@@ -91,7 +91,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand).
 - An area around the user and a cone look anew for whoever is in them at each hit; an area around a target ends with its target.
 - A shot sends one projectile per hit, none once its target is dead, gone or (not one named by hand) out of range.
-- Planned: [dual wield](stats-and-damage.md#dual-wield).
+- A basic attack with two weapons is two hits too: [dual wield](stats-and-damage.md#dual-wield).
 
 ## Area hits
 

@@ -27,7 +27,7 @@ MonoBehaviour:
   Rank: 1
   Modifiers:
   - Stat: 20
-    Flat: 4
+    Flat: 60
     Percent: 0
   - Stat: 0
     Flat: 12

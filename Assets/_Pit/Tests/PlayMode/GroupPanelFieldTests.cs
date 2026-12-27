@@ -812,7 +812,7 @@ namespace Pit.Tests.PlayMode
                 for (int i = 0; i < count; i++)
                 {
                     string key = EffectKeys[i % EffectKeys.Length];
-                    effects.Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = EffectTicks, Level = 1, PowerPercent = 100, HitDamage = key == "poison" ? PoisonHit : 0 });
+                    effects.Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = EffectTicks, Level = 1, PowerPercent = 100, HitDamage = key == "poison" ? PoisonHit * StatRules.Point : 0 });
                 }
             }
         }
@@ -846,7 +846,7 @@ namespace Pit.Tests.PlayMode
         private void Damage(Entity target, int amount)
         {
             var request = _game.World.EntityManager.CreateEntity();
-            _game.World.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+            _game.World.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount * StatRules.Point });
         }
 
         /// <summary>The canvas gets the test's screen size and is drawn by the camera, over everything else in the picture.</summary>
@@ -1021,7 +1021,7 @@ namespace Pit.Tests.PlayMode
                 else
                 {
                     var request = entityManager.CreateEntity();
-                    entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = HealthChange + PoisonHeal });
+                    entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = (HealthChange + PoisonHeal) * StatRules.Point });
                     var restore = entityManager.CreateEntity();
                     entityManager.AddComponentData(restore, new RestoreManaRequest { Target = warrior, Amount = ManaChange + SkillMana });
                 }

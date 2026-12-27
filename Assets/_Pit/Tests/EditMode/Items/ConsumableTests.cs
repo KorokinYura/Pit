@@ -438,7 +438,7 @@ namespace Pit.Tests.Items
             sim.EntityManager.SetComponentEnabled<Dead>(hero, true);
 
             var heal = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(heal, new HealRequest { Target = hero, Source = hero, Amount = 50 });
+            sim.EntityManager.AddComponentData(heal, new HealRequest { Target = hero, Source = hero, Amount = PointReads.Hundredths(50) });
             sim.Tick();
 
             Assert.That(Health(sim, hero), Is.EqualTo(0));
@@ -478,12 +478,12 @@ namespace Pit.Tests.Items
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)
         {
-            sim.EntityManager.SetComponentData(unit, new Health { Current = health });
+            sim.EntityManager.SetHealth(unit, health);
         }
 
         private int Health(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private SkillUseResult LastResult(SimTestWorld sim, Entity unit)

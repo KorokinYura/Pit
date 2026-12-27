@@ -69,7 +69,7 @@ namespace Pit.Tests.Authoring
             armor.Armor = ArmorType.Robe;
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
-            warrior.BaseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            warrior.BaseStats = new StatBlock { MaxHp = 100, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.Add(slash);
             warrior.StartingGear.Add(armor);
@@ -472,6 +472,25 @@ namespace Pit.Tests.Authoring
             Assert.That((content.Items[1].Weapon, content.Items[1].Armor), Is.EqualTo((WeaponType.None, ArmorType.Light)));
         }
 
+        /// <summary>A class asset nobody filled in has neutral base stats, which the bake takes.</summary>
+        [Test]
+        public void Convert_BaseStatsAndWeaponSpeed()
+        {
+            var fresh = Create<ClassAsset>("fresh");
+            var strong = Create<ClassAsset>("strong");
+            strong.CharacterStats.Strength = 36;
+            var axe = Create<ItemAsset>("axe");
+            axe.AttackSpeed = 80;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { fresh, strong, axe });
+
+            var expected = new TestContent().NeutralStats();
+            Assert.That(content.Classes.Find(definition => definition.Key == "fresh").CharacterStats, Is.EqualTo(expected));
+            expected.Strength = 36;
+            Assert.That(content.Classes.Find(definition => definition.Key == "strong").CharacterStats, Is.EqualTo(expected));
+            Assert.That(content.Items[0].AttackSpeed, Is.EqualTo(80));
+        }
+
         [Test]
         public void Convert_SkillRequirements()
         {
@@ -700,7 +719,7 @@ namespace Pit.Tests.Authoring
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");
-            warrior.BaseStats.MaxHp = 100;
+            (warrior.BaseStats.MaxHp, warrior.BaseStats.Defense, warrior.BaseStats.MagicDefense) = (100, 100, 100);
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { warrior });
 
@@ -881,7 +900,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].Stats.BasicCritPower, Is.EqualTo(200));
                 ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
-                Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(3));
+                Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(15));
                 Assert.That(sword.Price, Is.EqualTo(300));
                 Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(4));
             }
@@ -970,7 +989,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.Items[content.FindItem(new ContentId("stable_weapon_scroll"))].Price, Is.EqualTo(30000), "Yura, 2026-12-07: stable scrolls cost 10x too");
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
-                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
+                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(PointReads.Hundredths(30)));
                 Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(13), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, double_strike, second_spin, taunt, charge");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
@@ -1014,8 +1033,9 @@ namespace Pit.Tests.Authoring
 
             Assert.That(classes, Is.GreaterThan(0));
             ref var warrior = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))];
-            Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
-            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("leather_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
+            Assert.That(warrior.StartingGear.Length, Is.EqualTo(2));
+            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("rusty_sword"), layout.SlotOf(EquipmentSlotKind.MainHand))));
+            Assert.That((warrior.StartingGear[1].ItemId, warrior.StartingGear[1].Slot), Is.EqualTo((new ContentId("leather_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
         }
 
         /// <summary>
@@ -1076,7 +1096,7 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             // The build needs a starter class.
             warrior.IsStarter = true;
-            warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 300, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.AddRange(new[] { slash, battleCry });
 
@@ -1087,7 +1107,7 @@ namespace Pit.Tests.Authoring
             loot.Entries.Add(new LootTableAsset.LootEntry { Item = tail, ChancePermille = 1000, Min = 1, Max = 1 });
 
             var rat = Create<EnemyAsset>("rat");
-            rat.Stats = new StatBlock { MaxHp = 30, Attack = 6, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            rat.Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             rat.BasicAttack = bite;
             rat.XpReward = 20;
             rat.GoldMin = 1;

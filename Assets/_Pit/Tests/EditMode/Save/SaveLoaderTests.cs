@@ -64,7 +64,55 @@ namespace Pit.Tests.Save
             using var sim = LoadedWorld(json, out _);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(sim.FindCharacter("a")).Value.Attack, Is.EqualTo(12 + 6 + 2));
+            Assert.That(sim.EntityManager.StatsInPoints(sim.FindCharacter("a")).Attack, Is.EqualTo(18 + 2));
+        }
+
+        /// <summary>Before its first tick a loaded character shows its own level's stats with bare hands, the level's percent of both attacks and both defenses too.</summary>
+        [Test]
+        public void Load_BeforeTheFirstTick_StatsOfItsLevel()
+        {
+            string json = _serializer.Serialize(SaveOf(world => world.SetLevel(world.Hire("a", "warrior"), 11)));
+
+            using var sim = LoadedWorld(json, out _);
+
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(sim.FindCharacter("a")).Value;
+            Assert.That((stats.Attack, stats.Defense, stats.MaxHp), Is.EqualTo((1320, 33000, 20000)), "12 and 300 × 1.1, 100 + 10 × 10");
+        }
+
+        /// <summary>
+        /// A save holds no stats, so one from before the base stats loads with them counted the new way: the level, the class's
+        /// base stats and the weapon in its hand.
+        /// </summary>
+        [Test]
+        public void Load_HeldWeaponsAndFinalStats_CountedAnew()
+        {
+            var content = new TestContent().Create();
+            var warrior = content.Classes.Find(definition => definition.Key == "warrior");
+            (warrior.CharacterStats.Strength, warrior.CharacterStats.Vitality) = (40, 40);
+            string json;
+            StatBlock before;
+            using (var original = new SimTestWorld(content))
+            {
+                var hero = original.Hire("a", "warrior");
+                original.SetLevel(hero, 11);
+                original.Put(original.EquipmentOf(hero), 0, "iron_sword", 1, instance: _states.CreateInstance(original, "iron_sword", 2));
+                original.Equip(hero, "wooden_shield", 1);
+                original.Tick();
+                before = original.EntityManager.GetComponentData<FinalStats>(hero).Value;
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            Assert.That((json.Contains("Strength"), json.Contains("Held")), Is.EqualTo((false, false)), "nothing of them is saved");
+            using var sim = new SimTestWorld(content);
+            sim.Tick();
+            _loader.Load(sim.World, _serializer.Deserialize(json));
+            sim.Tick();
+
+            var loaded = sim.FindCharacter("a");
+            var held = sim.EntityManager.GetComponentData<HeldWeapons>(loaded);
+            Assert.That((held.MainHand.Attack, held.MainHand.AttackSpeed, held.OffHand.IsWeapon), Is.EqualTo((20, 100, false)));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(loaded).Value, Is.EqualTo(before));
+            Assert.That((before.Attack, before.MaxHp), Is.EqualTo((2860, 26000)), "20 × 1.1 × 1.3, 200 × 1.3");
         }
 
         /// <summary>Starting gear dresses new hires only; a saved character keeps exactly its saved equipment (Yura, 2026-12-08).</summary>
@@ -162,7 +210,7 @@ namespace Pit.Tests.Save
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("field")));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(loaded).Current, Is.EqualTo(105), "100 + the cap's 5");
+            Assert.That(sim.EntityManager.HealthOf(loaded), Is.EqualTo(105), "100 + the cap's 5");
             Assert.That(math.distance(sim.LocalPosition(loaded), new float2(1.5f, 1.5f)), Is.LessThan(0.5f));
         }
 
@@ -400,6 +448,44 @@ namespace Pit.Tests.Save
         }
 
         /// <summary>
+        /// A pair's basic attack at the slowest attack speed, saved between its two blows: its cooldown, longer than any with one
+        /// weapon, loads as it was, and the second blow is lost.
+        /// </summary>
+        [Test]
+        public void SaveBetweenAPairsBlows_LongestCooldownKept_SecondBlowLost()
+        {
+            SaveGame save;
+            uint remaining;
+            using (var original = new SimTestWorld(decisions: false, enemyDecisions: false))
+            {
+                var hero = original.HireInArena();
+                original.EntityManager.GetBuffer<KnownSkill>(hero).Add(new KnownSkill { SkillId = new ContentId("dual_wield"), Level = 1 });
+                original.Equip(hero, "rusty_sword", 0);
+                original.Equip(hero, "iron_sword", 1);
+                original.AddModifier(hero, StatType.AttackSpeed, -1000);
+                original.Tick();
+                var rat = original.SpawnEnemy("rat_king", "arena", original.LocalPosition(hero) + new float2(0.8f, 0f));
+                original.Tick();
+                original.OrderSkill(hero, "slash", rat);
+                original.Tick();
+                var swing = original.EntityManager.GetComponentData<Swing>(hero);
+                Assert.That((original.EntityManager.IsComponentEnabled<Swing>(hero), swing.IsDual, swing.HitIndex), Is.EqualTo((true, true, 1)), "precondition: between the blows");
+                remaining = new SkillCooldownEditor(original.EntityManager.GetBuffer<SkillCooldown>(hero)).GetReadyTick(new ContentId("slash")) - original.CurrentTick;
+                Assert.That(remaining, Is.EqualTo(125), "precondition: longer than one weapon's 100");
+                save = _writer.Write(original.World);
+            }
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(ReadyTickOf(sim, "a", "slash"), Is.EqualTo(save.Tick + remaining));
+            var loaded = sim.FindCharacter("a");
+            sim.Tick(2);
+            Assert.That(sim.EntityManager.HasComponent<Swing>(loaded), Is.True, "precondition: back in the arena");
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(loaded), sim.EntityManager.GetComponentData<Swing>(loaded).IsDual), Is.EqualTo((false, false)));
+        }
+
+        /// <summary>
         /// Skill levels survive a save (Plan 06 M3): a starting skill's (battle_cry, a class skill) and a learned one's
         /// (strike); only levels above 1 are written.
         /// </summary>
@@ -586,7 +672,7 @@ namespace Pit.Tests.Save
                 world.Gold = 500;
                 world.Learn(hero, "toughness");
                 world.Raise(hero, "toughness");
-                Assert.That(world.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(138), "precondition: raised, +15%");
+                Assert.That(world.EntityManager.MaxHealthOf(hero), Is.EqualTo(138), "precondition: raised, +15%");
             }, content);
 
             using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
@@ -595,7 +681,7 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings, Is.Empty);
             var hero = sim.FindCharacter("a");
             Assert.That(sim.KnownLevel(hero, "toughness"), Is.EqualTo(2));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(138));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(138));
         }
 
         /// <summary>A learned skill gone from content is one repair, even with a saved level: the level is not warned about again.</summary>
@@ -690,7 +776,8 @@ namespace Pit.Tests.Save
 
         /// <summary>
         /// Yura, 2026-12-12: a cooldown no skill can have (hours long) is cut to the skill's longest one: the basic attack
-        /// slash (base 10) at the slowest attack speed (MinSpeedPercent 10) waits 100 ticks, battle cry its base 150.
+        /// slash (base 10) at the slowest attack speed (MinSpeedPercent 10) with a pair of weapons (DualWieldSpeedPercent 80) waits
+        /// 125 ticks, battle cry its base 150.
         /// </summary>
         [Test]
         public void Load_CooldownLongerThanSkillAllows_ClampedWithWarning()
@@ -703,11 +790,11 @@ namespace Pit.Tests.Save
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")));
-            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 100));
+            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 125));
             Assert.That(editor.GetReadyTick(new ContentId("battle_cry")), Is.EqualTo(save.Tick + 150));
             Assert.That(report.Warnings, Is.EqualTo(new[]
             {
-                $"Character 'a' has a cooldown of 400000 ticks for skill {Id("slash")}, longer than the skill's longest of 100; it is loaded as 100.",
+                $"Character 'a' has a cooldown of 400000 ticks for skill {Id("slash")}, longer than the skill's longest of 125; it is loaded as 125.",
                 $"Character 'a' has a cooldown of 400000 ticks for skill {Id("battle_cry")}, longer than the skill's longest of 150; it is loaded as 150.",
             }));
         }
@@ -741,8 +828,8 @@ namespace Pit.Tests.Save
 
         /// <summary>
         /// A saved cooldown of any basic attack is cut at its own longest, at the slowest attack speed (MinSpeedPercent 10):
-        /// the shot's base 30 at 300 ticks, slash's 10 at 100; a save from before the bows, with slash's cooldown on a
-        /// character that now holds a bow, holds the shot back.
+        /// the shot's base 30 at 300 ticks (nobody shoots with a pair of weapons), slash's 10 above 100;
+        /// a save from before the bows, with slash's cooldown on a character that now holds a bow, holds the shot back.
         /// </summary>
         [Test]
         public void Load_BasicAttackCooldowns_EachCutAtItsLongest()
@@ -795,14 +882,14 @@ namespace Pit.Tests.Save
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
             var record = save.Characters.Single();
-            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 100 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 125 });
             record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 150 });
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             Assert.That(report.Warnings, Is.Empty);
             var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")));
-            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 100));
+            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 125));
             Assert.That(editor.GetReadyTick(new ContentId("battle_cry")), Is.EqualTo(save.Tick + 150));
         }
 
@@ -834,7 +921,7 @@ namespace Pit.Tests.Save
             foreach (string name in new[] { "Hero 3", "Hero 5" })
             {
                 var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter(name)));
-                Assert.That(editor.IsReady(new ContentId("slash"), save.Tick + 100), Is.True, name);
+                Assert.That(editor.IsReady(new ContentId("slash"), save.Tick + 125), Is.True, name);
                 Assert.That(editor.IsReady(new ContentId("battle_cry"), save.Tick + 150), Is.True, name);
             }
 
@@ -2064,7 +2151,7 @@ namespace Pit.Tests.Save
                 var group = world.CreateGroup(a, world.Hire("b", "warrior"));
                 world.SendGroup(group, "arena");
                 world.Observe(group);
-                world.EntityManager.AddComponentData(world.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 1000 });
+                world.EntityManager.AddComponentData(world.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = PointReads.Hundredths(1000) });
                 world.Tick();
                 world.Tick(3);
             });

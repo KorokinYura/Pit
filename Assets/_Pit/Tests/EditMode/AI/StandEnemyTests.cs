@@ -411,7 +411,7 @@ namespace Pit.Tests.AI
             {
                 Key = BanditArcher,
                 BodyRadius = 0.3f,
-                Stats = new StatBlock { MaxHp = 1_000_000, Attack = 1, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 1_000_000, Attack = 1, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = BanditShot,
                 LootTable = "bandit_loot",
                 AggroRange = sight,

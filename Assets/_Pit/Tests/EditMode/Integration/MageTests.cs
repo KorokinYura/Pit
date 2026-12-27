@@ -78,7 +78,7 @@ namespace Pit.Tests.Integration
             Assert.That(swings.Count(skill => skill == Id(MageContent.Fireball)), Is.GreaterThan(1), "again when it is ready");
             Assert.That(swings.Distinct(), Is.EquivalentTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark) }), "no basic attack");
             Assert.That(EdgeDistance(sim, mage, rat), Is.InRange(4.5f, 5f), "it stands where both reach");
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>One ball hurts its target and the two within 1.5 of the target's center, and not the rat behind them.</summary>
@@ -97,10 +97,10 @@ namespace Pit.Tests.Integration
 
             foreach (var hurt in new[] { target, beside, behind })
             {
-                Assert.That(HealthOf(sim, hurt), Is.LessThan(RatHealth));
+                Assert.That(HealthOf(sim, hurt), Is.LessThan(PointReads.Hundredths(RatHealth)));
             }
 
-            Assert.That(HealthOf(sim, far), Is.EqualTo(RatHealth), "2.7 from the target's center");
+            Assert.That(HealthOf(sim, far), Is.EqualTo(PointReads.Hundredths(RatHealth)), "2.7 from the target's center");
         }
 
         /// <summary>Learned at level 3 for its gold (Plan 06 M8): it throws everyone within 2 tiles back by 2.5, 0.4 seconds after the order, and hurts nobody.</summary>
@@ -122,7 +122,7 @@ namespace Pit.Tests.Integration
 
             Assert.That(sim.LocalPosition(rats[0]).x, Is.EqualTo(9.2f).Within(0.1f));
             Assert.That(sim.LocalPosition(rats[1]).y, Is.EqualTo(1.8f).Within(0.1f));
-            Assert.That(rats.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(RatHealth));
+            Assert.That(rats.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>A sword is no staff: the order is refused, nothing flies and no mana is spent.</summary>
@@ -142,7 +142,7 @@ namespace Pit.Tests.Integration
             Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(mage).Value, Is.EqualTo(SkillUseResult.RequirementsNotMet));
             sim.Tick(10);
             Assert.That(sim.Projectiles(), Is.Empty);
-            Assert.That(HealthOf(sim, rat), Is.EqualTo(RatHealth));
+            Assert.That(HealthOf(sim, rat), Is.EqualTo(PointReads.Hundredths(RatHealth)));
             Assert.That(sim.EntityManager.GetComponentData<Mana>(mage).Current, Is.GreaterThanOrEqualTo(mana));
         }
 
@@ -159,7 +159,7 @@ namespace Pit.Tests.Integration
 
             Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
             Assert.That(EdgeDistance(sim, mage, rat), Is.LessThan(0.6f), "at melee range");
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>Alone in the shipped field it goes on killing, some in each third of the time, with both its skills, and gets experience and gold.</summary>
@@ -195,7 +195,7 @@ namespace Pit.Tests.Integration
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthInHundredths(unit);
         }
 
         private float EdgeDistance(SimTestWorld sim, Entity unit, Entity other)

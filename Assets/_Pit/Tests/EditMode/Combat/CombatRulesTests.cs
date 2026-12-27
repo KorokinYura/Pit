@@ -11,55 +11,78 @@ namespace Pit.Tests.Combat
 {
     public sealed class CombatRulesTests
     {
-        [Test]
-        public void Damage_FloorsAtOne()
+        /// <summary>Attack 200, in hundredths: a defense of CombatRules.DefenseUnit lets all of it through, twice that half of it.</summary>
+        [TestCase(5000, 40000)]
+        [TestCase(10000, 20000)]
+        [TestCase(20000, 10000)]
+        [TestCase(40000, 5000)]
+        public void Damage_DividedByDefense(int defense, int expected)
         {
-            Assert.That(Combat().CalculateDamage(5, 100, 50, 0, 0, 0), Is.EqualTo(1));
+            Assert.That(Combat().CalculateDamage(20000, 100, defense, 0, 0, 100), Is.EqualTo(expected), "the physical part");
+            Assert.That(Combat().CalculateDamage(0, 0, 100, 20000, 100, defense), Is.EqualTo(expected), "the magic part");
         }
 
+        /// <summary>The defense that halves nothing and doubles nothing is the config's.</summary>
         [Test]
-        public void Damage_Percent()
-        {
-            Assert.That(Combat().CalculateDamage(20, 50, 4, 0, 0, 0), Is.EqualTo(6));
-        }
-
-        [Test]
-        public void Damage_TwoParts_EachCutByItsDefense()
-        {
-            Assert.That(Combat().CalculateDamage(20, 100, 5, 10, 50, 2), Is.EqualTo(18), "20 * 100% - 5 = 15, plus 10 * 50% - 2 = 3");
-            Assert.That(Combat().CalculateDamage(20, 100, 8, 10, 50, 1), Is.EqualTo(16), "20 - 8 = 12, plus 5 - 1 = 4; with the defenses swapped 19 + 0 = 19");
-        }
-
-        [Test]
-        public void Damage_PartBelowItsDefense_AddsZero()
-        {
-            Assert.That(Combat().CalculateDamage(20, 100, 5, 10, 50, 40), Is.EqualTo(15), "the magic part 5 - 40 adds 0 and takes nothing from the physical 15");
-            Assert.That(Combat().CalculateDamage(20, 100, 50, 10, 100, 2), Is.EqualTo(8), "the physical part 20 - 50 adds 0 and takes nothing from the magic 8");
-        }
-
-        [Test]
-        public void Damage_OnlyMagic_FlooredAtMinDamage()
+        public void Damage_DefenseUnit()
         {
             var rules = Combat();
-            rules.MinDamage = 3;
+            rules.DefenseUnit = 50;
 
-            Assert.That(rules.CalculateDamage(100, 0, 0, 5, 100, 50), Is.EqualTo(3), "physical attack without a physical percent adds nothing");
-            Assert.That(rules.CalculateDamage(100, 0, 0, 20, 100, 2), Is.EqualTo(18));
+            Assert.That(rules.CalculateDamage(20000, 100, 5000, 0, 0, 100), Is.EqualTo(20000));
+            Assert.That(rules.CalculateDamage(20000, 100, 10000, 0, 0, 100), Is.EqualTo(10000));
+        }
+
+        [Test]
+        public void Damage_KeepsHundredths()
+        {
+            Assert.That(Combat().CalculateDamage(1200, 100, 7340, 0, 0, 100), Is.EqualTo(1634), "12 against 73.4 is 16.348");
+            Assert.That(Combat().CalculateDamage(1250, 150, 10000, 0, 0, 100), Is.EqualTo(1875), "150% of 12.5");
+        }
+
+        [Test]
+        public void Damage_FloorsAtMinDamage()
+        {
+            Assert.That(Combat().CalculateDamage(500, 100, 100_000_000, 0, 0, 100), Is.EqualTo(100), "a whole point");
+            Assert.That(Combat().CalculateDamage(0, 100, 10000, 0, 0, 100), Is.EqualTo(100), "without attack too");
+
+            var rules = Combat();
+            rules.MinDamage = 300;
+            Assert.That(rules.CalculateDamage(10000, 0, 100, 200, 100, 10000), Is.EqualTo(300), "physical attack without a physical percent adds nothing");
+        }
+
+        [Test]
+        public void Damage_TwoParts_EachDividedByItsDefense()
+        {
+            Assert.That(Combat().CalculateDamage(2000, 100, 5000, 1000, 50, 20000), Is.EqualTo(4250), "20 against 50 is 40, plus 5 against 200 is 2.5");
+            Assert.That(Combat().CalculateDamage(2000, 100, 20000, 1000, 50, 5000), Is.EqualTo(2000), "with the defenses swapped 10, plus 10");
         }
 
         [Test]
         public void Damage_NoPercents_Zero()
         {
-            Assert.That(Combat().CalculateDamage(20, 0, 0, 20, 0, 0), Is.EqualTo(0));
+            Assert.That(Combat().CalculateDamage(2000, 0, 100, 2000, 0, 100), Is.EqualTo(0));
+        }
+
+        /// <summary>StatRules never lets a defense below a point; stats that didn't come through it can't divide by zero either.</summary>
+        [Test]
+        public void Damage_NoDefense_CountsAsOne([Values(0, -500, 1, 99)] int defense)
+        {
+            int atOne = Combat().CalculateDamage(2000, 100, StatRules.Point, 0, 0, 100);
+
+            Assert.That(atOne, Is.EqualTo(200_000), "precondition: 20 against 1");
+            Assert.That(Combat().CalculateDamage(2000, 100, defense, 0, 0, 100), Is.EqualTo(atOne));
+            Assert.That(Combat().CalculateDamage(0, 0, 100, 2000, 100, defense), Is.EqualTo(atOne));
         }
 
         [Test]
         public void Damage_HugeAttack_ClampsInsteadOfOverflowing()
         {
-            Assert.That(Combat().CalculateDamage(1_000_000, 300, 0, 0, 0, 0), Is.EqualTo(3_000_000));
-            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 0, 0, 0, 0), Is.EqualTo(int.MaxValue));
-            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, int.MaxValue, 0, 0, 0), Is.EqualTo(int.MaxValue), "defense subtracts from the wide value");
-            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 0, int.MaxValue, 300, 0), Is.EqualTo(int.MaxValue), "both parts summed wide");
+            Assert.That(Combat().CalculateDamage(100_000_000, 300, 10000, 0, 0, 100), Is.EqualTo(300_000_000));
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 10000, 0, 0, 100), Is.EqualTo(int.MaxValue));
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 100, int.MaxValue, 300, 100), Is.EqualTo(int.MaxValue), "both parts summed wide");
+            Assert.That(Combat().CalculateDamage(int.MaxValue, int.MaxValue, 0, int.MaxValue, int.MaxValue, 0), Is.EqualTo(int.MaxValue), "the largest percents too");
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 100, int.MaxValue, 0, 0, 100), Is.EqualTo(10000), "an attack against as much defense is DefenseUnit");
         }
 
         [Test]
@@ -69,13 +92,12 @@ namespace Pit.Tests.Combat
             Assert.That(Combat().ApplyCrit(int.MaxValue, 200), Is.EqualTo(int.MaxValue));
         }
 
-        [TestCase(10, 0, 10)]
-        [TestCase(10, -50, 5)]
-        [TestCase(11, -50, 6, Description = "5.5, half up")]
-        [TestCase(10, 25, 13, Description = "12.5, half up")]
-        [TestCase(1, -50, 1)]
-        [TestCase(1, -60, 1, Description = "0.4 rounds to 0, but a hit takes at least MinDamage")]
-        [TestCase(1000, -100, 1)]
+        [TestCase(1000, 0, 1000)]
+        [TestCase(1000, -50, 500)]
+        [TestCase(1101, -50, 551, Description = "550.5 hundredths, half up")]
+        [TestCase(1050, 25, 1313, Description = "1312.5 hundredths, half up")]
+        [TestCase(100, -60, 100, Description = "0.4 of a point, but a hit takes at least MinDamage")]
+        [TestCase(1000, -100, 100)]
         [TestCase(int.MaxValue, 100, int.MaxValue)]
         [TestCase(int.MaxValue, 0, int.MaxValue)]
         public void DamageDealt_PercentPoints_HalfUp_NeverBelowMinDamage(int damage, int damageDealt, int expected)
@@ -84,34 +106,33 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
-        public void Heal_PercentOfMaxHpAtLeastOne()
+        public void Heal_PercentOfMaxHp_AtLeastAPoint()
         {
-            Assert.That(Combat().CalculateHeal(100, 40, 0, 0, 0), Is.EqualTo(40));
-            Assert.That(Combat().CalculateHeal(99, 40, 0, 0, 0), Is.EqualTo(39));
-            Assert.That(Combat().CalculateHeal(1, 1, 0, 0, 0), Is.EqualTo(1));
-            Assert.That(Combat().CalculateHeal(100, 0, 0, 0, 0), Is.EqualTo(0));
-            Assert.That(Combat().CalculateHeal(5, 10, 0, 0, 0), Is.EqualTo(1), "a tiny pool still heals 1");
+            Assert.That(Combat().CalculateHeal(10000, 40, 0, 0, 0), Is.EqualTo(4000));
+            Assert.That(Combat().CalculateHeal(9900, 40, 0, 0, 0), Is.EqualTo(3960), "39.6 of 99");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, 0, 0), Is.EqualTo(0));
+            Assert.That(Combat().CalculateHeal(500, 10, 0, 0, 0), Is.EqualTo(100), "a tiny pool still heals a whole point");
         }
 
         [Test]
         public void Heal_FlatAmountAddsToPercent()
         {
-            Assert.That(Combat().CalculateHeal(100, 0, 30, 0, 0), Is.EqualTo(30));
-            Assert.That(Combat().CalculateHeal(100, 10, 30, 0, 0), Is.EqualTo(40));
-            Assert.That(Combat().CalculateHeal(0, 0, 1, 0, 0), Is.EqualTo(1));
-            Assert.That(Combat().CalculateHeal(1000, 100, int.MaxValue, 0, 0), Is.EqualTo(int.MaxValue), "no overflow");
+            Assert.That(Combat().CalculateHeal(10000, 0, 3000, 0, 0), Is.EqualTo(3000));
+            Assert.That(Combat().CalculateHeal(10000, 10, 3000, 0, 0), Is.EqualTo(4000));
+            Assert.That(Combat().CalculateHeal(0, 0, 100, 0, 0), Is.EqualTo(100));
+            Assert.That(Combat().CalculateHeal(100_000, 100, int.MaxValue, 0, 0), Is.EqualTo(int.MaxValue), "no overflow");
         }
 
-        /// <summary>The flat amount, the share of the target's max health and the share of the healer's magic attack, each rounded down.</summary>
+        /// <summary>The flat amount, the share of the target's max health and the share of the healer's magic attack.</summary>
         [Test]
         public void Heal_AllThreePartsAddUp()
         {
-            Assert.That(Combat().CalculateHeal(100, 0, 0, 20, 150), Is.EqualTo(30), "magic attack alone");
-            Assert.That(Combat().CalculateHeal(100, 10, 5, 20, 150), Is.EqualTo(45), "5 + 10 + 30");
-            Assert.That(Combat().CalculateHeal(99, 10, 5, 21, 150), Is.EqualTo(45), "5 + 9.9 + 31.5");
-            Assert.That(Combat().CalculateHeal(100, 0, 0, 0, 150), Is.EqualTo(1), "a healer without magic attack still heals 1");
-            Assert.That(Combat().CalculateHeal(100, 40, 0, 1000, 0), Is.EqualTo(40), "magic attack counts only by its percent");
-            Assert.That(Combat().CalculateHeal(100, 0, 0, int.MaxValue, 200), Is.EqualTo(int.MaxValue), "no overflow");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, 2000, 150), Is.EqualTo(3000), "magic attack alone");
+            Assert.That(Combat().CalculateHeal(10000, 10, 500, 2000, 150), Is.EqualTo(4500), "5 + 10 + 30");
+            Assert.That(Combat().CalculateHeal(9900, 10, 500, 2100, 150), Is.EqualTo(4640), "5 + 9.9 + 31.5");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, 0, 150), Is.EqualTo(100), "a healer without magic attack still heals 1");
+            Assert.That(Combat().CalculateHeal(10000, 40, 0, 100_000, 0), Is.EqualTo(4000), "magic attack counts only by its percent");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, int.MaxValue, 200), Is.EqualTo(int.MaxValue), "no overflow");
         }
 
         [Test]
@@ -193,18 +214,20 @@ namespace Pit.Tests.Combat
 
             for (int i = 0; i < 10_000; i++)
             {
-                int damage = rules.ApplySpread(ref random, 100);
+                int damage = rules.ApplySpread(ref random, 10000);
                 lowest = math.min(lowest, damage);
                 highest = math.max(highest, damage);
             }
 
-            Assert.That((lowest, highest), Is.EqualTo((90, 110)));
+            Assert.That((lowest, highest), Is.EqualTo((9000, 11000)));
         }
 
         [Test]
         public void ApplySpread_RoundsHalfUp()
         {
             var rules = Combat(spread: 10);
+            // Below the numbers of the test.
+            rules.MinDamage = 1;
             var random = new SimRandom { Value = new Random(7) };
             var seen = new System.Collections.Generic.HashSet<int>();
 
@@ -224,7 +247,7 @@ namespace Pit.Tests.Combat
 
             for (int i = 0; i < 1000; i++)
             {
-                Assert.That(rules.ApplySpread(ref random, 1), Is.GreaterThanOrEqualTo(1));
+                Assert.That(rules.ApplySpread(ref random, 100), Is.GreaterThanOrEqualTo(100));
             }
         }
 

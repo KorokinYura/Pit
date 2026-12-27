@@ -510,6 +510,32 @@ namespace Pit.Tests.UI
             Assert.That(_layout.BoundsOf(row.Description).Overlaps(_layout.BoundsOf(row.Learn)), Is.False);
         }
 
+        /// <summary>What a class's skills say about themselves is whole on Learn's rows, to learn and to raise.</summary>
+        [Test]
+        public void ShippedDescriptions_WholeOnTheLearnRow()
+        {
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            var description = view.Rows[Toughness].Description;
+            var skills = new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>()
+                .SelectMany(shipped => shipped.Skills.Concat(shipped.Learnable.Select(entry => entry.Skill))).Distinct().ToArray();
+            Assert.That(skills, Is.Not.Empty);
+
+            var cut = new List<string>();
+            foreach (var skill in skills)
+            {
+                description.SetText(skill!.Description);
+                _layout.LayOut();
+                description.ForceMeshUpdate();
+                if (description.isTextTruncated)
+                {
+                    cut.Add(skill.name);
+                }
+            }
+
+            Assert.That(cut, Is.Empty);
+        }
+
         /// <summary>One after another left of the button, the unmet in the warning color, the book cut when there is no room.</summary>
         [Test]
         public void Needs_InARow_UnmetInWarningColor()

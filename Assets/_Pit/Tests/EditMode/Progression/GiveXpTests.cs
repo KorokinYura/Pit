@@ -23,11 +23,11 @@ namespace Pit.Tests.Progression
             Assert.That(sim.RejectionReasons(), Is.Empty);
             AssertProgress(sim, hero, 3, 50);
             Assert.That(sim.EntityManager.GetComponentData<BaseStats>(hero).Value.MaxHp, Is.EqualTo(120), "the base stats follow at once");
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(100), "the final stats not yet");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(100), "the final stats not yet");
             Assert.That(sim.CountEntitiesWith<GiveXpRequest>(), Is.EqualTo(0), "the request is used up");
 
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(120));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(120));
             AssertProgress(sim, hero, 3, 50);
         }
 

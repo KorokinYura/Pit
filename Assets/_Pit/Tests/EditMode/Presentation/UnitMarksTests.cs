@@ -429,7 +429,7 @@ namespace Pit.Tests.Presentation
 
         private void Wound(Entity unit)
         {
-            _sim.EntityManager.SetComponentData(unit, new Health { Current = _sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp - 1 });
+            _sim.EntityManager.SetComponentData(unit, new Health { Current = _sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp - StatRules.Point });
         }
 
         /// <summary>A frame that draws the newest tick.</summary>

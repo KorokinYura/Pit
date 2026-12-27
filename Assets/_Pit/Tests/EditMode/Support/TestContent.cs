@@ -6,7 +6,11 @@ using Unity.Mathematics;
 
 namespace Pit.Tests.Support
 {
-    /// <summary>The fixed content set used by all simulation tests (see plan 01, Task 3).</summary>
+    /// <summary>
+    /// The fixed content set used by all simulation tests (see plan 01, Task 3). Its defenses keep hits in whole points: a hit on
+    /// a rat takes the attack as it is, the warrior's basic attack takes 10 from a rat king, and a rat's bite 2 from a warrior.
+    /// Every weapon is as fast as its holder; its attack takes the place of the warrior's bare 12.
+    /// </summary>
     public sealed class TestContent
     {
         private const float UnitRadius = 0.3f;
@@ -53,6 +57,7 @@ namespace Pit.Tests.Support
                 IsStarter = true,
                 BodyRadius = UnitRadius,
                 BaseStats = WarriorStats(),
+                CharacterStats = NeutralStats(),
                 BasicAttackSkill = "slash",
             });
             return content;
@@ -104,7 +109,8 @@ namespace Pit.Tests.Support
                 IsStarter = true,
                 BodyRadius = UnitRadius,
                 BaseStats = WarriorStats(),
-                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1, MaxMana = 5 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, MaxMana = 5 },
+                CharacterStats = NeutralStats(),
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
                 Learnable = new List<LearnableSkillDefinition>
@@ -121,8 +127,9 @@ namespace Pit.Tests.Support
             {
                 Key = "cleric",
                 BodyRadius = UnitRadius,
-                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 },
-                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1, MaxMana = 5 },
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 300, MagicDefense = 100, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, MaxMana = 5 },
+                CharacterStats = NeutralStats(),
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
                 Learnable = new List<LearnableSkillDefinition>
@@ -132,9 +139,15 @@ namespace Pit.Tests.Support
             });
         }
 
+        /// <summary>Base stats that multiply nothing (TestConfig's NeutralBaseStat), so a test counts with the plain numbers.</summary>
+        public BaseStatBlock NeutralStats()
+        {
+            return new BaseStatBlock { Strength = 30, Dexterity = 30, Vitality = 30, Intelligence = 30, Wisdom = 30, Willpower = 30 };
+        }
+
         private StatBlock WarriorStats()
         {
-            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 };
+            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 300, MagicDefense = 100, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 };
         }
 
         private SkillDefinition Slash()
@@ -191,7 +204,7 @@ namespace Pit.Tests.Support
             {
                 Key = "rat",
                 BodyRadius = UnitRadius,
-                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "bite",
                 XpReward = 20,
                 GoldMin = 1,
@@ -203,7 +216,7 @@ namespace Pit.Tests.Support
             {
                 Key = "rat_king",
                 BodyRadius = UnitRadius,
-                Stats = new StatBlock { MaxHp = 120, Attack = 10, Defense = 2, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 120, Attack = 10, Defense = 120, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "bite",
                 Skills = new List<string> { "poison_bite" },
                 XpReward = 100,
@@ -231,17 +244,17 @@ namespace Pit.Tests.Support
             AddScroll(content, "weapon_scroll", ScrollCategory.Weapon, ScrollType.Normal, 300);
             AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
             AddScroll(content, "armor_scroll", ScrollCategory.Armor, ScrollType.Normal, 250);
-            AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 3)).Weapon = WeaponType.OneHandedSword;
+            Weapon(AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 15), Flat(StatType.MagicAttack, 1)), WeaponType.OneHandedSword);
             AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2)).Weapon = WeaponType.Shield;
             AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Light;
             AddEquipment(content, "cloth_armor", EquipmentType.Armor, 0, 300, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Robe;
             AddEquipment(content, "cloth_cloak", EquipmentType.Cloak, 0, 200, Flat(StatType.Defense, 1));
             AddEquipment(content, "cloth_hood", EquipmentType.Helmet, 0, 200, Flat(StatType.Defense, 1)).Armor = ArmorType.Robe;
-            Enhanceable(AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 6)), 10, Flat(StatType.Attack, 1)).Weapon = WeaponType.OneHandedSword;
+            Weapon(Enhanceable(AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 18), Flat(StatType.MagicAttack, 1)), 10, Flat(StatType.Attack, 1)), WeaponType.OneHandedSword);
             Enhanceable(AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, 1200, Flat(StatType.Defense, 3)), 5, Flat(StatType.MaxHp, 5)).Armor = ArmorType.Heavy;
             Enhanceable(AddEquipment(content, "fur_cloak", EquipmentType.Cloak, 1, 1200, Flat(StatType.Defense, 2)), 5, Flat(StatType.Defense, 1));
-            Enhanceable(AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 10)), 10, Flat(StatType.Attack, 2)).Weapon = WeaponType.TwoHandedAxe;
-            Enhanceable(AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 8)), 10, Flat(StatType.Attack, 2)).Weapon = WeaponType.OneHandedSword;
+            Weapon(Enhanceable(AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 22), Flat(StatType.MagicAttack, 1)), 10, Flat(StatType.Attack, 2)), WeaponType.TwoHandedAxe);
+            Weapon(Enhanceable(AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 20), Flat(StatType.MagicAttack, 1)), 10, Flat(StatType.Attack, 2)), WeaponType.OneHandedSword);
             AddEquipment(content, "copper_ring", EquipmentType.Ring, 0, 800, new StatModifier { Stat = StatType.Attack, Percent = 10 }).IsSellable = false;
             content.LootTables.Add(new LootTableDefinition
             {
@@ -299,6 +312,12 @@ namespace Pit.Tests.Support
             };
             content.Items.Add(item);
             return item;
+        }
+
+        private void Weapon(ItemDefinition item, WeaponType type)
+        {
+            item.Weapon = type;
+            item.AttackSpeed = 100;
         }
 
         private ItemDefinition Enhanceable(ItemDefinition item, int maxLevel, params StatModifier[] perLevel)

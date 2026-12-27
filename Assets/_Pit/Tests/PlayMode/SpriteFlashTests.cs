@@ -118,8 +118,8 @@ namespace Pit.Tests.PlayMode
             for (int i = 0; i < Tries && !(units.TryGetView(enemy, out var tried) && tried.Body.sharedMaterial == flash); i++)
             {
                 // Far from dying of the tries.
-                entityManager.SetComponentData(enemy, new Health { Current = Tries * 2 });
-                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = enemy, Source = hero, Amount = 1 });
+                entityManager.SetComponentData(enemy, new Health { Current = Tries * 2 * StatRules.Point });
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = enemy, Source = hero, Amount = StatRules.Point });
                 yield return _game.NextTick();
                 yield return null;
             }

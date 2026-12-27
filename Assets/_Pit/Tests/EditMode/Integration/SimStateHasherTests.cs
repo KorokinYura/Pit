@@ -251,6 +251,12 @@ namespace Pit.Tests.Integration
                 swing.HitIndex = 1;
                 entities.SetComponentData(hero, swing);
             });
+            AssertChangesHash(sim, "swing of a pair", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.MainHandShare = 500_000;
+                entities.SetComponentData(hero, swing);
+            });
             AssertChangesHash(sim, "swing extra area", () =>
             {
                 var swing = entities.GetComponentData<Swing>(hero);

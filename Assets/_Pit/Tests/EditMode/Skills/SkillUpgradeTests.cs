@@ -264,12 +264,12 @@ namespace Pit.Tests.Skills
                 using var sim = new SimTestWorld(content, decisions: false);
                 var hero = sim.Hire("hero", "warrior");
                 sim.Tick(2);
-                var before = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+                var before = sim.EntityManager.StatsInPoints(hero);
 
                 sim.SetKnownLevel(hero, upgrade.Key, 1);
                 sim.Tick(2);
 
-                var after = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+                var after = sim.EntityManager.StatsInPoints(hero);
                 Assert.That(sim.EntityManager.GetBuffer<KnownSkill>(hero).AsNativeArray().ToArray().Select(known => known.SkillId), Has.None.EqualTo(new ContentId(upgrade.UpgradedSkill)), $"precondition: {upgrade.Key}");
                 Assert.That(upgrade.PassiveModifiers, Is.Not.Empty.And.All.Matches<StatModifier>(modifier => modifier.Flat > 0 && modifier.Percent == 0), $"{upgrade.Key}: flat bonuses");
                 foreach (var modifier in upgrade.PassiveModifiers)
@@ -303,7 +303,7 @@ namespace Pit.Tests.Skills
 
         private int AttackOf(SimTestWorld sim, Entity hero)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack;
+            return sim.EntityManager.StatsInPoints(hero).Attack;
         }
 
         private void Upgrade(ContentDefinitions content, string key, string skill, int hits = 0, float area = 0f)

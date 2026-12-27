@@ -297,6 +297,29 @@ namespace Pit.Tests.DevTools
             Assert.That(view.Heal.interactable, Is.False, "filled");
         }
 
+        /// <summary>99.4 of 100 shows 100, but the heal has something to give.</summary>
+        [Test]
+        public void HealGroup_LessThanAPointMissing_On()
+        {
+            _stage.Start();
+            var view = _stage.Open();
+            var hero = Sim.Hire("hero", "warrior");
+            var group = Sim.CreateGroup(hero);
+            Sim.SendGroup(group, "arena");
+            Sim.Observe(group);
+            _stage.Frame(ticks: 1);
+            int full = Sim.EntityManager.GetComponentData<Health>(hero).Current;
+
+            Sim.EntityManager.SetComponentData(hero, new Health { Current = full - 60 });
+            _stage.Frame(ticks: 1);
+            Assert.That(view.Heal.interactable, Is.True);
+            _stage.Click(view.Heal);
+            _stage.Frame(ticks: 1);
+
+            Assert.That(Sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(full));
+            Assert.That(view.Heal.interactable, Is.False, "filled");
+        }
+
         /// <summary>A wiped group lies in its location, still watched, and nobody can be selected there: the group is the one to raise.</summary>
         [Test]
         public void HealGroup_WatchedGroupAllFallen_NobodySelected_SendsWatchedGroup()
@@ -564,7 +587,7 @@ namespace Pit.Tests.DevTools
             _stage.Frame(ticks: 1);
             Assert.That(view.Mana.text, Is.EqualTo($"MP {Grouped(row.MaxMana - 9)} / {Grouped(row.MaxMana)}"));
 
-            view.DrawCharacter(new RosterCharacter(hero, 1, "Aldric", row.ClassId, row.ClassName, 13, 0, row.XpToNext, 0, full, 0, row.MaxMana, isDead: true, isLeader: false, 0, 0));
+            view.DrawCharacter(new RosterCharacter(hero, 1, "Aldric", row.ClassId, row.ClassName, 13, 0, row.XpToNext, 0, full, isHealthFull: false, 0, row.MaxMana, isDead: true, isLeader: false, 0, 0));
             Assert.That((view.Health.text, view.Mana.text, view.ClassLevel.text), Is.EqualTo(("HP: dead", "", $"{row.ClassName}, level 13")));
         }
 
@@ -848,7 +871,7 @@ namespace Pit.Tests.DevTools
             _stage.Frame();
             string name = new string('W', 60);
             string className = "Stormcaller of the Northern Wastes";
-            view.DrawCharacter(new RosterCharacter(hero, 1, name, default, className, 100, 99_999_999, 99_999_999, 99_999, 99_999, 99_999, 99_999, isDead: false, isLeader: false, 0, 0));
+            view.DrawCharacter(new RosterCharacter(hero, 1, name, default, className, 100, 99_999_999, 99_999_999, 99_999, 99_999, isHealthFull: true, 99_999, 99_999, isDead: false, isLeader: false, 0, 0));
             string line = new string('m', 60);
             view.Bag.Rows[0].Show(line);
             var layout = new UiLayout(_stage.Ui.Canvas);

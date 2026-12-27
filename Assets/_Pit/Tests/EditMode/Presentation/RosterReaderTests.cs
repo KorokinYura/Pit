@@ -226,11 +226,11 @@ namespace Pit.Tests.Presentation
             var member = Snapshot.MemberOf(Snapshot.Groups[0], 0);
             Assert.That(member.Character, Is.EqualTo(dead));
             Assert.That(member.IsDead, Is.True);
-            Assert.That(member.Health, Is.Zero);
+            Assert.That((member.Health, member.IsHealthFull), Is.EqualTo((0, false)));
             Assert.That(member.MaxHealth, Is.EqualTo(MaxHpOf(dead)));
             var other = Snapshot.MemberOf(Snapshot.Groups[0], 1);
             Assert.That(other.IsDead, Is.False);
-            Assert.That(other.Health, Is.EqualTo(_sim.EntityManager.GetComponentData<Health>(living).Current));
+            Assert.That(other.Health, Is.EqualTo(_sim.EntityManager.HealthOf(living)));
             Assert.That(other.Health, Is.LessThan(other.MaxHealth), "precondition: hurt");
         }
 
@@ -242,7 +242,7 @@ namespace Pit.Tests.Presentation
             Read();
 
             Assert.That(MaxHpOf(pooled), Is.GreaterThan(0), "precondition");
-            Assert.That(Snapshot.Pool[0].Health, Is.EqualTo(MaxHpOf(pooled)));
+            Assert.That((Snapshot.Pool[0].Health, Snapshot.Pool[0].IsHealthFull), Is.EqualTo((MaxHpOf(pooled), true)));
             Assert.That(Snapshot.Pool[0].MaxHealth, Is.EqualTo(MaxHpOf(pooled)));
         }
 
@@ -557,7 +557,7 @@ namespace Pit.Tests.Presentation
             _sim.EntityManager.SetComponentData(hero, character);
             var effects = _sim.EntityManager.GetBuffer<ActiveEffect>(hero);
             effects.Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = 20, Level = 3, PowerPercent = 150 });
-            effects.Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100, HitDamage = 3 });
+            effects.Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3) });
             Read();
 
             var member = Snapshot.Members[0];
@@ -601,12 +601,12 @@ namespace Pit.Tests.Presentation
         public void StrongerBleeding_NewNumber()
         {
             var hero = GroupInArena(out _);
-            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100, HitDamage = 3 });
+            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3) });
             Read();
             Assert.That(Snapshot.EffectOf(Snapshot.Members[0], 0).HitDamage, Is.EqualTo(3), "precondition");
             uint version = _reader.Snapshot.Version;
 
-            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).HitDamage = 9;
+            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).HitDamage = PointReads.Hundredths(9);
             ReadNextTick();
 
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
@@ -637,7 +637,7 @@ namespace Pit.Tests.Presentation
             for (uint i = 1; i <= 100; i++)
             {
                 _sim.EntityManager.SetComponentData(clock, new SimClock { Tick = tick + i });
-                _sim.EntityManager.SetComponentData(hero, new Health { Current = 100 + (int)i });
+                _sim.EntityManager.SetHealth(hero, 100 + (int)i);
                 Read();
             }
         }
@@ -697,7 +697,7 @@ namespace Pit.Tests.Presentation
 
         private int MaxHpOf(Entity character)
         {
-            return _sim.EntityManager.GetComponentData<FinalStats>(character).Value.MaxHp;
+            return _sim.EntityManager.StatsInPoints(character).MaxHp;
         }
 
         private ulong IdOf(Entity entity)

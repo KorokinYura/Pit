@@ -39,23 +39,24 @@ namespace Pit.Tests.Effects
         }
 
         /// <summary>The percents of both attacks together, then the power, rounded down once at the end.</summary>
-        [TestCase(15, 40, 0, 0, 100, 6)]
-        [TestCase(15, 40, 0, 0, 120, 7)]
-        [TestCase(100, 0, 8, 50, 100, 4)]
-        [TestCase(15, 30, 9, 50, 100, 9)]
-        [TestCase(16, 0, 16, 0, 100, 0)]
+        [TestCase(1500, 40, 0, 0, 100, 600)]
+        [TestCase(1500, 40, 0, 0, 120, 720)]
+        [TestCase(1501, 40, 0, 0, 120, 720)]
+        [TestCase(10000, 0, 800, 50, 100, 400)]
+        [TestCase(1500, 30, 900, 50, 100, 900)]
+        [TestCase(1600, 0, 1600, 0, 100, 0)]
         public void HitDamage_PercentsOfBothAttacks_ThenPower(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent, int expected)
         {
             Assert.That(new TestConfig().CreateEffectRules().CalculateHitDamage(attack, attackPercent, magicAttack, magicPercent, powerPercent), Is.EqualTo(expected));
         }
 
         [Test]
-        public void HitDamage_TinyAttack_AtLeastOne()
+        public void HitDamage_TinyAttack_AtLeastAPoint()
         {
             var rules = new TestConfig().CreateEffectRules();
 
-            Assert.That(rules.CalculateHitDamage(1, 40, 0, 0, 100), Is.EqualTo(1));
-            Assert.That(rules.CalculateHitDamage(0, 0, 0, 40, 100), Is.EqualTo(1));
+            Assert.That(rules.CalculateHitDamage(100, 40, 0, 0, 100), Is.EqualTo(100));
+            Assert.That(rules.CalculateHitDamage(0, 0, 0, 40, 100), Is.EqualTo(100));
         }
 
         [Test]
@@ -88,7 +89,7 @@ namespace Pit.Tests.Effects
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(1));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(12));
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(12));
             Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(randomBefore), "a buff must not consume randomness");
         }
 
@@ -121,7 +122,7 @@ namespace Pit.Tests.Effects
             Assert.That(effects[0].RemainingTicks, Is.EqualTo(100));
             Assert.That(effects[0].Source, Is.EqualTo(secondSource));
             Assert.That(sim.EntityManager.GetBuffer<StatModifier>(target).Length, Is.EqualTo(1));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(12));
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(12));
         }
 
         [Test]
@@ -167,12 +168,12 @@ namespace Pit.Tests.Effects
             sim.Tick();
 
             sim.Tick(99);
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(12));
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(12));
 
             sim.Tick();
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetBuffer<StatModifier>(target).Length, Is.EqualTo(0));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(10));
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(10));
         }
 
         /// <summary>A toggle's effect lasts 0 ticks in its asset: endless, never counted down (Plan 06 M4), and refreshed as any other.</summary>
@@ -200,16 +201,16 @@ namespace Pit.Tests.Effects
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = 3, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), RemainingTicks = 50 });
 
             sim.Tick(9);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.HealthOf(target), Is.EqualTo(100));
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(97));
+            Assert.That(sim.EntityManager.HealthOf(target), Is.EqualTo(97));
 
             sim.Tick(50);
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(85));
+            Assert.That(sim.EntityManager.HealthOf(target), Is.EqualTo(85));
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
             Assert.That(DamageRequests(sim).Length, Is.EqualTo(0));
         }
@@ -283,9 +284,9 @@ namespace Pit.Tests.Effects
             Assert.That(rules.ScaleByPower(3, 125), Is.EqualTo(3));
         }
 
-        /// <summary>The rat king's poison as it ships: its bite's effect takes from its 16 attack what it always did.</summary>
+        /// <summary>The rat king's poison as it ships: two hits, each half of its attack, whatever the target's defense.</summary>
         [Test]
-        public void RatKingPoison_SameDamageAsBefore()
+        public void RatKingPoison_TwoHitsOfHalfItsAttack()
         {
             var content = new ShippedContent().Create();
             int attack = content.Enemies.Find(enemy => enemy.Key == "rat_king").Stats.Attack;
@@ -295,7 +296,7 @@ namespace Pit.Tests.Effects
 
             var hits = HitsWithin(sim, target, 70);
 
-            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { 8, 8 }));
+            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { attack / 2, attack / 2 }));
         }
 
         /// <summary>
@@ -316,7 +317,7 @@ namespace Pit.Tests.Effects
 
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single().HitDamage, Is.EqualTo(9), "30% of 10 and of 20");
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single().HitDamage, Is.EqualTo(PointReads.Hundredths(9)), "30% of 10 and of 20");
         }
 
         /// <summary>A debuff's damage over time scales with its power too: poison's 3 at 200% hits for 6.</summary>
@@ -332,7 +333,7 @@ namespace Pit.Tests.Effects
             // Any ten ticks in a row hold exactly one second's tick.
             sim.Tick(10);
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(94));
+            Assert.That(sim.EntityManager.HealthOf(target), Is.EqualTo(94));
         }
 
         /// <summary>The stronger damage over time stays, poison's as bleeding's (BleedingTests): 30% of 10 is 3, of 20 it is 6.</summary>
@@ -348,7 +349,7 @@ namespace Pit.Tests.Effects
             sim.Tick();
 
             var held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
-            Assert.That((held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((1, 6, 50)));
+            Assert.That((held.Level, PointReads.WholePoints(held.HitDamage), held.RemainingTicks), Is.EqualTo((1, 6, 50)));
         }
 
         /// <summary>
@@ -393,7 +394,7 @@ namespace Pit.Tests.Effects
             sim.Tick();
 
             Assert.That(ModifiersOf(sim, target, BattleCry).Select(modifier => modifier.Percent), Is.EqualTo(new[] { 30 }));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(13), "10 + 30%");
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(13), "10 + 30%");
             var effect = sim.EntityManager.GetBuffer<ActiveEffect>(target)[0];
             Assert.That((effect.Level, effect.PowerPercent, effect.RemainingTicks), Is.EqualTo((3, 150, 100)));
         }
@@ -446,7 +447,7 @@ namespace Pit.Tests.Effects
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = 3, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), RemainingTicks = 50 });
             sim.EntityManager.SetComponentEnabled<Dead>(target, true);
 
             sim.Tick(20);
@@ -537,21 +538,21 @@ namespace Pit.Tests.Effects
         /// </summary>
         private void AddPoison(SimTestWorld sim, Entity target, Entity source)
         {
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = 3, Source = source, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), Source = source, RemainingTicks = 50 });
             sim.EntityManager.SetComponentData(target, new LastDamagedBy { Source = source });
         }
 
         /// <summary>Ticks until the next poison hit on <paramref name="target"/> (at most one second).</summary>
         private void TickUntilPoisonHit(SimTestWorld sim, Entity target)
         {
-            int before = sim.EntityManager.GetComponentData<Health>(target).Current;
+            int before = sim.EntityManager.HealthOf(target);
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
-            for (int tick = 0; tick < ticksPerSecond && sim.EntityManager.GetComponentData<Health>(target).Current == before; tick++)
+            for (int tick = 0; tick < ticksPerSecond && sim.EntityManager.HealthOf(target) == before; tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.LessThan(before), "precondition: the poison hit");
+            Assert.That(sim.EntityManager.HealthOf(target), Is.LessThan(before), "precondition: the poison hit");
         }
 
         /// <summary>How many of 2000 fresh targets a 500 permille poison lands on.</summary>
@@ -613,7 +614,7 @@ namespace Pit.Tests.Effects
             stats.Attack = 10;
             stats.DebuffResist = debuffResist;
             sim.EntityManager.SetComponentData(target, new BaseStats { Value = stats });
-            sim.EntityManager.SetComponentData(target, new FinalStats { Value = stats });
+            sim.EntityManager.SetComponentData(target, new FinalStats { Value = sim.GetSingleton<StatRules>().CalculateFinalStats(stats) });
             sim.EntityManager.AddBuffer<ActiveEffect>(target);
             sim.EntityManager.AddComponentData(target, new LastDamagedBy { Source = Entity.Null });
             sim.EntityManager.AddComponent<Dead>(target);
@@ -626,7 +627,7 @@ namespace Pit.Tests.Effects
         private void RequestEffect(SimTestWorld sim, Entity target, string effectKey, int chancePermille, Entity source = default, int level = 1, int powerPercent = 100, int attack = 10, int magicAttack = 0)
         {
             var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent, Attack = attack, MagicAttack = magicAttack });
+            sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent, Attack = PointReads.Hundredths(attack), MagicAttack = PointReads.Hundredths(magicAttack) });
         }
 
         /// <summary>The test content with a poison that takes 80% of attack every 30 ticks for 60.</summary>
@@ -642,11 +643,11 @@ namespace Pit.Tests.Effects
         private List<(int Tick, int Damage)> HitsWithin(SimTestWorld sim, Entity target, int ticks)
         {
             var hits = new List<(int Tick, int Damage)>();
-            int health = sim.EntityManager.GetComponentData<Health>(target).Current;
+            int health = sim.EntityManager.HealthOf(target);
             for (int tick = 1; tick <= ticks; tick++)
             {
                 sim.Tick();
-                int left = sim.EntityManager.GetComponentData<Health>(target).Current;
+                int left = sim.EntityManager.HealthOf(target);
                 if (left != health)
                 {
                     hits.Add((tick, health - left));

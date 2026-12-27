@@ -39,7 +39,7 @@ namespace Pit.Tests.AI
 
             Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, attacker)), "the member goes for the leader's attacker");
             Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, attacker)), "and so does the leader");
-            Assert.That(sim.EntityManager.GetComponentData<Health>(idle).Current, Is.EqualTo(30));
+            Assert.That(sim.EntityManager.HealthOf(idle), Is.EqualTo(30));
         }
 
         [Test]

@@ -33,7 +33,7 @@ namespace Pit.Tests.AI
             sim.Tick(10);
 
             Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(30));
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(30));
         }
 
         [Test]
@@ -47,7 +47,7 @@ namespace Pit.Tests.AI
 
             sim.Tick(30);
 
-            Assert.That(!sim.EntityManager.Exists(rat) || sim.EntityManager.GetComponentData<Health>(rat).Current < 30, Is.True);
+            Assert.That(!sim.EntityManager.Exists(rat) || sim.EntityManager.HealthOf(rat) < 30, Is.True);
         }
 
         [Test]
@@ -68,7 +68,7 @@ namespace Pit.Tests.AI
             // Time to pick up the dropped tail, and more than enough to walk to the far rat and bite it.
             sim.Tick(100);
             Assert.That(sim.EntityManager.Exists(far), Is.True, "the rat outside is not killed");
-            Assert.That(sim.EntityManager.GetComponentData<Health>(far).Current, Is.EqualTo(30), "the rat outside is left alone");
+            Assert.That(sim.EntityManager.HealthOf(far), Is.EqualTo(30), "the rat outside is left alone");
         }
 
         [Test]

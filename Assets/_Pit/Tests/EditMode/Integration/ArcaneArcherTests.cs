@@ -18,8 +18,8 @@ namespace Pit.Tests.Integration
     /// <summary>
     /// The arcane archer (Plan 07 M1 Task 3) from the hire to the field, on the shipped content. In the arena it stands at the
     /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still. It never crits here, so
-    /// a hit's damage is exact: at level 1 it has 11 physical and 14 magic attack, the Short bow adds 3 physical, the Rune bow
-    /// 4 and 8.
+    /// a hit's damage is exact, and the rats' defenses of 100 let the attack through whole: its base stats are neutral
+    /// there, so it has its weapon's own attacks: 30 physical and 12 magic with the Short bow, 40 and 24 with the Rune bow.
     /// </summary>
     public sealed class ArcaneArcherTests
     {
@@ -61,15 +61,15 @@ namespace Pit.Tests.Integration
             Assert.That(later, Has.Member(Id(ArcherContent.ArcaneArrow)), "again when it is ready");
             Assert.That(later, Has.Member(Id(BowContent.Shot)).And.No.Member(Id("slash")));
             Assert.That(math.distance(sim.LocalPosition(archer), place), Is.LessThan(0.01f), "it stands");
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>200% of 14 physical and 150% of 14 magic attack: each part meets its own defense, which never eats into the other part.</summary>
-        [TestCase(0, 0, 28 + 21)]
-        [TestCase(5, 0, 23 + 21)]
-        [TestCase(0, 5, 28 + 16)]
-        [TestCase(1000, 0, 21)]
-        [TestCase(0, 1000, 28)]
+        /// <summary>80% of 30 physical and 150% of 12 magic attack: each part meets its own defense, which leaves the other part alone; in hundredths.</summary>
+        [TestCase(100, 100, 2400 + 1800)]
+        [TestCase(200, 100, 1200 + 1800)]
+        [TestCase(100, 200, 2400 + 900)]
+        [TestCase(1000, 100, 240 + 1800)]
+        [TestCase(100, 1000, 2400 + 180)]
         public void ArcaneArrow_BothAttacks_BothDefenses(int defense, int magicDefense, int damage)
         {
             var content = Content();
@@ -83,8 +83,8 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>The magic bow opens nothing new: the same arrows, stronger through both its attacks.</summary>
-        [TestCase(ArcherContent.ArcaneArrow, 28 + 21, 30 + 33)]
-        [TestCase(ArcaneArcherContent.FrostArrow, 14 + 14, 15 + 22)]
+        [TestCase(ArcherContent.ArcaneArrow, 2400 + 1800, 3200 + 3600)]
+        [TestCase(ArcaneArcherContent.FrostArrow, 1200 + 1200, 1600 + 2400)]
         public void RuneBow_MakesArrowsStronger(string arrow, int withShortBow, int withRuneBow)
         {
             Assert.That(DamageWith(BowContent.ShortBow, arrow), Is.EqualTo(withShortBow));
@@ -104,7 +104,7 @@ namespace Pit.Tests.Integration
             sim.OrderSkill(archer, ArcaneArcherContent.FrostArrow, rat);
             sim.Tick(12);
 
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth), "precondition: hit");
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)), "precondition: hit");
             var held = sim.EntityManager.GetBuffer<ActiveEffect>(rat).AsNativeArray().ToArray();
             Assert.That(held.Select(effect => effect.EffectId), Is.EqualTo(new[] { Id(ArcaneArcherContent.Chilled) }));
             var slowed = StatsOf(sim, rat);
@@ -135,28 +135,28 @@ namespace Pit.Tests.Integration
             sim.OrderSkill(archer, ArcaneArcherContent.BurstingArrow, target);
             sim.Tick(15);
 
-            Assert.That(HealthOf(sim, target), Is.LessThan(RatHealth));
-            Assert.That(HealthOf(sim, beside), Is.LessThan(RatHealth));
-            Assert.That(HealthOf(sim, behindTree), Is.LessThan(RatHealth), "no wall stops a burst");
-            Assert.That(HealthOf(sim, beyond), Is.EqualTo(RatHealth), "its edge is 2.7 from the target's center");
+            Assert.That(HealthOf(sim, target), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, beside), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, behindTree), Is.LessThan(PointReads.Hundredths(RatHealth)), "no wall stops a burst");
+            Assert.That(HealthOf(sim, beyond), Is.EqualTo(PointReads.Hundredths(RatHealth)), "its edge is 2.7 from the target's center");
         }
 
         /// <summary>10% more of the whole magic attack, the bow's too, with a bow of either kind in hand and with nothing else.</summary>
-        [TestCase(BowContent.ShortBow, 14, 15)]
-        [TestCase(BowContent.RuneBow, 22, 24)]
-        [TestCase(RustySword, 14, 14)]
+        [TestCase(BowContent.ShortBow, 1200, 1320)]
+        [TestCase(BowContent.RuneBow, 2400, 2640)]
+        [TestCase(RustySword, 500, 500)]
         public void ArcaneString_OnlyWithBow(string weapon, int without, int with)
         {
             using var sim = NewSim(decisions: false);
             var archer = HireArcher(sim);
             sim.Equip(archer, weapon, MainHand);
             sim.Tick(2);
-            Assert.That(StatsOf(sim, archer).MagicAttack, Is.EqualTo(without), "precondition");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(archer).Value.MagicAttack, Is.EqualTo(without), "precondition");
 
             sim.SetKnownLevel(archer, ArcaneArcherContent.ArcaneString, 1);
             sim.Tick(2);
 
-            Assert.That(StatsOf(sim, archer).MagicAttack, Is.EqualTo(with));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(archer).Value.MagicAttack, Is.EqualTo(with));
         }
 
         /// <summary>A fifth more mana while the body armor is light; the light armor off, what is above the maximum is gone.</summary>
@@ -215,7 +215,7 @@ namespace Pit.Tests.Integration
             var loaded = sim.FindCharacter("archer");
             Assert.That(sim.EntityManager.GetComponentData<Character>(loaded).ClassId, Is.EqualTo(Id(ArcaneArcherContent.ArcaneArcher)));
             Assert.That((sim.KnownLevel(loaded, ArcherContent.ArcaneArrow), sim.KnownLevel(loaded, ArcaneArcherContent.FrostArrow)), Is.EqualTo((2, 1)));
-            Assert.That(StatsOf(sim, loaded), Is.EqualTo(StatsOf(original, hired)), "its passives work after the load");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(loaded).Value, Is.EqualTo(original.EntityManager.GetComponentData<FinalStats>(hired).Value), "its passives work after the load");
         }
 
         /// <summary>Its bow in the bag, neither arrow can be used and neither holds anything up: it walks to the target and strikes.</summary>
@@ -231,7 +231,7 @@ namespace Pit.Tests.Integration
 
             Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
             Assert.That(math.distance(sim.LocalPosition(archer), sim.LocalPosition(rat)) - 0.6f, Is.LessThan(0.6f), "at melee range");
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>
@@ -297,6 +297,8 @@ namespace Pit.Tests.Integration
         {
             var content = new ShippedContent().CreateOnTestMaps(RatHealth);
             content.Classes.Find(characterClass => characterClass.Key == ArcaneArcherContent.ArcaneArcher).BaseStats.MagicCritChance = 0;
+            var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
+            (rat.Stats.Defense, rat.Stats.MagicDefense) = (100, 100);
             return content;
         }
 
@@ -313,14 +315,14 @@ namespace Pit.Tests.Integration
             return archer;
         }
 
-        /// <summary>What one use of the skill takes from a rat three tiles away.</summary>
+        /// <summary>What one use of the skill takes, in hundredths, from a rat three tiles away.</summary>
         private int DamageOf(SimTestWorld sim, Entity archer, string skill)
         {
             var rat = sim.SpawnEnemy("rat", Arena, new float2(4.5f, 1.5f));
             sim.Tick(2);
             sim.OrderSkill(archer, skill, rat);
             sim.Tick(12);
-            return RatHealth - HealthOf(sim, rat);
+            return PointReads.Hundredths(RatHealth) - HealthOf(sim, rat);
         }
 
         private int DamageWith(string bow, string skill)
@@ -333,12 +335,12 @@ namespace Pit.Tests.Integration
 
         private StatBlock StatsOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthInHundredths(unit);
         }
 
         private int ManaOf(SimTestWorld sim, Entity unit)

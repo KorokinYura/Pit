@@ -8,7 +8,8 @@ namespace Pit.Presentation.Stats
     public readonly struct StatsSnapshot : IEquatable<StatsSnapshot>
     {
         public readonly RosterCharacter Character;
-        public readonly StatBlock Stats;
+        /// <summary>Gear and effects counted; the attack speed is its basic attack's (<see cref="StatRules.CalculateBasicAttackSpeed"/>).</summary>
+        public readonly ShownStats Stats;
         /// <summary>Below this much of its health, in percent, it heals itself and its allies heal it.</summary>
         public readonly int HealPercent;
         /// <summary>Below this much of its mana, in percent, it drinks a mana potion and skills that restore mana are used on it.</summary>
@@ -24,7 +25,7 @@ namespace Pit.Presentation.Stats
         /// <summary>Under manual control and without an order it attacks enemies nearby.</summary>
         public readonly bool AutoAttacks;
 
-        public StatsSnapshot(in RosterCharacter character, in StatBlock stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool holdsBackBasicAttack, bool autoAttacks)
+        public StatsSnapshot(in RosterCharacter character, in ShownStats stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool holdsBackBasicAttack, bool autoAttacks)
         {
             Character = character;
             Stats = stats;

@@ -1420,7 +1420,7 @@ namespace Pit.Tests.Presentation
                 {
                     if (killsMember && tick == KillTick)
                     {
-                        sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = member, Amount = 100000 });
+                        sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = member, Amount = PointReads.Hundredths(100000) });
                     }
 
                     if (raisesMember && tick == RaiseTick)

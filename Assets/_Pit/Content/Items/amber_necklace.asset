@@ -27,7 +27,7 @@ MonoBehaviour:
   Rank: 0
   Modifiers:
   - Stat: 140
-    Flat: 3
+    Flat: 40
     Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []

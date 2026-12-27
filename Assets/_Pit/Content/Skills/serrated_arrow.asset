@@ -22,10 +22,10 @@ MonoBehaviour:
   MinRange: 0
   CooldownTicks: 100
   ManaCost: 12
-  DamagePercent: 150
+  DamagePercent: 60
   MagicDamagePercent: 0
   Kind: 0
-  ImpactTicks: 4
+  ImpactTicks: 2
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 18
@@ -68,7 +68,7 @@ MonoBehaviour:
     CooldownTicks: 100
     ManaCost: 12
     ManaDrain: 0
-    DamagePercent: 165
+    DamagePercent: 66
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
@@ -84,7 +84,7 @@ MonoBehaviour:
     CooldownTicks: 100
     ManaCost: 12
     ManaDrain: 0
-    DamagePercent: 180
+    DamagePercent: 72
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0

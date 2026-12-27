@@ -29,6 +29,9 @@ MonoBehaviour:
   - Stat: 160
     Flat: 3
     Percent: 0
+  - Stat: 140
+    Flat: 25
+    Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []
   Look:

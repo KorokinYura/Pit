@@ -147,7 +147,7 @@ namespace Pit.Presentation.Hits
                 var color = hit.TargetTeam == TeamKind.Players ? _config.CharacterHitColor
                     : hit.IsCritical ? _config.EnemyCritColor
                     : _config.EnemyHitColor;
-                Show(hit.Target, hit.Position, color, hit.IsCritical ? NumberKind.CritDamage : NumberKind.Damage, hit.Amount, now);
+                Show(hit.Target, hit.Position, color, hit.IsCritical ? NumberKind.CritDamage : NumberKind.Damage, default(ShownPoints).Amount(hit.Amount), now);
             }
         }
 
@@ -158,10 +158,11 @@ namespace Pit.Presentation.Hits
             {
                 var heal = heals[i];
                 var kind = heal.IsRegeneration ? NumberKind.Regeneration : NumberKind.Heal;
-                // Asked before Show: a number switched off costs no text layout.
-                if (IsShown(kind))
+                int points = default(ShownPoints).Amount(heal.Amount);
+                // Asked before Show: a number switched off costs no text layout. A heal that found next to nothing missing has none.
+                if (points > 0 && IsShown(kind))
                 {
-                    Show(heal.Target, heal.Position, _config.HealColor, kind, heal.Amount, now);
+                    Show(heal.Target, heal.Position, _config.HealColor, kind, points, now);
                 }
             }
         }
@@ -181,6 +182,7 @@ namespace Pit.Presentation.Hits
         }
 
         /// <param name="position">World position of the target at the event, used when the target isn't drawn.</param>
+        /// <param name="amount">In whole points.</param>
         private void Show(Entity target, float2 position, Color color, NumberKind kind, int amount, float now)
         {
             var view = _pool.Get();

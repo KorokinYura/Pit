@@ -134,7 +134,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             // One stat's change writes that stat.
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            stats.Attack = 99;
+            stats.Attack = PointReads.Hundredths(99);
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
 
@@ -146,32 +146,49 @@ namespace Pit.Tests.UI
             Assert.That(view.Heal.Readout.text, Is.EqualTo("?"));
         }
 
-        /// <summary>A character without a unit shows its stats too; a regeneration in points per regeneration step, in seconds.</summary>
-        [Test]
-        public void Mana_AndRegeneration_InPointsPerFiveSeconds()
+        /// <summary>
+        /// A regeneration has no row: the tooltip of its maximum says it, in points per regeneration step, in seconds, and follows it
+        /// under a still pointer.
+        /// </summary>
+        [TestCase(StatType.MaxHp, "Health regeneration")]
+        [TestCase(StatType.MaxMana, "Mana regeneration")]
+        public void MaximumTooltip_SaysItsRegeneration_Live(StatType maximum, string regeneration)
         {
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
             stats.HpRegen = 1450;
+            stats.ManaRegen = 1450;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            var view = Open();
+            string description = _stage.Ui.Config.StatLines.Single(line => line.Stat == maximum).Description;
+
+            _stage.Hover(view.Rows.Single(row => row.Stat == maximum));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo($"{description}\n{regeneration} 14.5 / 5 s"));
+
+            stats.HpRegen = 100;
             stats.ManaRegen = 100;
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
-
-            var view = Open();
-
-            Assert.That(ValueOf(view, "Max mana"), Is.EqualTo("100"));
-            Assert.That(ValueOf(view, "Mana regeneration"), Is.EqualTo("1.0 / 5 s"));
-            Assert.That(ValueOf(view, "Health regeneration"), Is.EqualTo("14.5 / 5 s"));
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo($"{description}\n{regeneration} 1.0 / 5 s"));
         }
 
-        [TestCase(0, "+0")]
-        [TestCase(10, "+1 tile")]
-        [TestCase(15, "+1.5 tiles")]
-        public void ShotRange_Tiles(int tenths, string text)
+        /// <summary>The same gap above every group's first row, the base stats' columns above the first; the rows of one group touch.</summary>
+        [Test]
+        public void Rows_InGroups_TheSameGapBetween()
         {
-            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            stats.ShotRange = tenths;
-            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            var view = Open();
+            _layout.LayOut();
+            float gap = (float)JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stats"]!["list"]!["groupGap"]!;
+            Assert.That(gap, Is.GreaterThan(0f));
+            var starts = _stage.Ui.Config.StatLines.Where(line => line.StartsGroup).Select(line => line.Stat).ToArray();
+            Assert.That(starts, Has.Length.EqualTo(5), "precondition");
 
-            Assert.That(ValueOf(Open(), "Shot range"), Is.EqualTo(text));
+            float bottom = _layout.BoundsOf(view.Rows[2]).yMin;
+            foreach (var row in view.Rows.Skip(6))
+            {
+                var place = _layout.BoundsOf(row);
+                Assert.That(bottom - place.yMax, Is.EqualTo(starts.Contains(row.Stat) ? gap : 0f).Within(0.01f), row.Name.text);
+                bottom = place.yMin;
+            }
         }
 
         [Test]
@@ -182,9 +199,7 @@ namespace Pit.Tests.UI
             var view = Open();
             view.Search.Show(1000f, 3f, 1000f);
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            stats.HpRegen = 99_990;
-            stats.ManaRegen = 99_990;
-            stats.ShotRange = 9_995;
+            stats.MaxMana = 99_999;
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
             _layout.LayOut();
@@ -192,9 +207,11 @@ namespace Pit.Tests.UI
             Assert.That(_layout.IsInside(_stage.Ui.Canvas, view), Is.True, "on the screen");
             float barTop = _layout.BoundsOf(_stage.Ui.Canvas).yMin + ((RectTransform)_stage.Ui.Config.BottomBarPrefab.transform).rect.height;
             Assert.That(_layout.BoundsOf(view).yMin, Is.GreaterThanOrEqualTo(barTop - 0.01f), "above the bottom bar");
+            float topBarBottom = _layout.BoundsOf(_stage.Ui.Canvas).yMax - ((RectTransform)_stage.Ui.Config.TopBarPrefab.transform).rect.height;
+            Assert.That(_layout.BoundsOf(view).yMax, Is.LessThanOrEqualTo(topBarBottom + 0.01f), "under the top bar");
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
             var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Mana, view.Search, view.HealName, view.ManaName, view.SearchName, view.BasicAttack, view.BasicAttackName, view.AutoAttack, view.AutoAttackName }).ToArray();
-            Assert.That(view.Rows, Has.Count.EqualTo(19), "precondition");
+            Assert.That(view.Rows, Has.Count.EqualTo(22), "precondition");
             foreach (var part in parts)
             {
                 Assert.That(_layout.IsInside(view, part), Is.True, part.name);
@@ -214,7 +231,19 @@ namespace Pit.Tests.UI
             }
 
             Assert.That(_layout.BoundsOf(view.BasicAttack).Overlaps(_layout.BoundsOf(view.AutoAttack)), Is.False, "a box over the other");
-            Assert.That(sliders.Select(slider => _layout.BoundsOf(slider).y), Is.Ordered.Descending, "heal, mana, search distance from the top");
+            foreach (var (name, slider) in new[] { (view.HealName, view.Heal), (view.ManaName, view.Mana) })
+            {
+                slider.value = slider.maxValue;
+                Assert.That(name.preferredWidth + slider.Readout.preferredWidth, Is.LessThan(slider.Readout.rectTransform.rect.width), name.text);
+            }
+
+            foreach (var bar in new[] { view.Xp, view.Health })
+            {
+                bar.SetText("9999999/9999999");
+                Assert.That(bar.preferredWidth, Is.LessThan(bar.rectTransform.rect.width), bar.name);
+            }
+
+            Assert.That(sliders.Select(slider => _layout.BoundsOf(slider).y), Is.Ordered.Descending, "heal and mana, search distance under them");
             foreach (var row in view.Rows)
             {
                 Assert.That(_layout.IsInside(row.transform.parent, row), Is.True, $"{row.Name.text} in the list's panel");
@@ -230,6 +259,58 @@ namespace Pit.Tests.UI
             }
 
             Assert.That(view.SearchName.preferredWidth + view.Search.Readout.preferredWidth, Is.LessThan(view.Search.Readout.rectTransform.rect.width));
+        }
+
+        /// <summary>The bars and the first two sliders stand in the base stats' columns, far enough apart that a press past one's end misses the other.</summary>
+        [Test]
+        public void BarsAndSliders_InTheBaseStatsColumns()
+        {
+            var view = Open();
+            _layout.LayOut();
+            float right = _layout.BoundsOf(view.Rows.Single(row => row.Stat == StatType.Intelligence)).xMin;
+
+            foreach (var (first, second) in new (Component, Component)[]
+            {
+                (view.Heal, view.Mana),
+                (view.HealName, view.ManaName),
+                (view.Heal.Readout, view.Mana.Readout),
+                (view.XpFill.transform.parent, view.HealthFill.transform.parent),
+            })
+            {
+                Assert.That(_layout.BoundsOf(second).xMin, Is.EqualTo(right).Within(0.01f), second.name);
+                Assert.That(_layout.BoundsOf(first).xMax, Is.EqualTo(right - 12f).Within(0.01f), first.name);
+            }
+
+            Assert.That(_layout.BoundsOf(view.Mana).xMax, Is.EqualTo(_layout.BoundsOf(view.Search).xMax).Within(0.01f));
+        }
+
+        /// <summary>Which bar is the experience: its name stands left of the longest value.</summary>
+        [Test]
+        public void XpBar_NamedInside_ClearOfTheLongestValue()
+        {
+            var view = Open();
+            view.Xp.SetText("9999999/9999999");
+            _layout.LayOut();
+
+            Assert.That(view.XpName.text, Is.EqualTo("XP"));
+            Assert.That(view.XpName.color, Is.EqualTo(_stage.Ui.Config.DigitColor));
+            var name = _layout.BoundsOf(view.XpName);
+            Assert.That(name.xMin, Is.GreaterThan(_layout.BoundsOf(view.XpFill).xMin), "in the bar");
+            Assert.That(name.xMin + view.XpName.preferredWidth, Is.LessThan(_layout.BoundsOf(view.Xp).center.x - view.Xp.preferredWidth / 2f - 2f));
+        }
+
+        /// <summary>They lie on the experience's gold, as the bottom bar's.</summary>
+        [Test]
+        public void XpAndItsName_RingedInTheShadowColor()
+        {
+            var view = Open();
+            Canvas.ForceUpdateCanvases();
+            foreach (var text in new[] { view.Xp, view.XpName })
+            {
+                text.SetText("12");
+                text.ForceMeshUpdate();
+                Assert.That(text.mesh.colors32, Does.Contain((Color32)_stage.Ui.Config.TextShadowColor), text.name);
+            }
         }
 
         /// <summary>The window is taller than its content by the room under the last check box; the content stays where it was.</summary>

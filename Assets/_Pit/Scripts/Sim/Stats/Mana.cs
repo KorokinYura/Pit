@@ -15,13 +15,4 @@ namespace Pit.Sim.Stats
         /// <summary>Hundredths of a point on top of <see cref="Current"/>, 0…99; 0 when it is empty or full.</summary>
         public int Fraction;
     }
-
-    /// <summary>
-    /// The hundredths of a point (0…99) a character's health regeneration keeps for its next step; it comes and goes with
-    /// <see cref="Mana"/>.
-    /// </summary>
-    public struct HealthRegen : IComponentData
-    {
-        public int Fraction;
-    }
 }

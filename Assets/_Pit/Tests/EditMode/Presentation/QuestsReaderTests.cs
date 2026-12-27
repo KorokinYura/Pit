@@ -309,7 +309,7 @@ namespace Pit.Tests.Presentation
             for (int i = 0; i < 3; i++)
             {
                 var enemy = _sim.SpawnEnemy("rat", "field", new float2(3.5f + i, 5.5f));
-                _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = enemy, Source = hero, Amount = 10000 });
+                _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = enemy, Source = hero, Amount = PointReads.Hundredths(10000) });
             }
 
             _sim.Tick();

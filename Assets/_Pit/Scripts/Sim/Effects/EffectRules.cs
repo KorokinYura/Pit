@@ -91,8 +91,8 @@ namespace Pit.Sim.Effects
 
         /// <summary>
         /// What a hit of damage over time takes (ActiveEffect.HitDamage): the percents of its source's physical and magic attack
-        /// together, at a strength of <paramref name="powerPercent"/>, rounded down once at the end; at least 1 when either
-        /// percent is above 0, else 0.
+        /// together, at a strength of <paramref name="powerPercent"/>, in hundredths as the attacks, rounded down once at the
+        /// end; at least a whole point when either percent is above 0, else 0.
         /// </summary>
         public int CalculateHitDamage(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent)
         {
@@ -102,7 +102,7 @@ namespace Pit.Sim.Effects
             }
 
             long percents = (long)attack * attackPercent + (long)magicAttack * magicPercent;
-            return (int)math.clamp(percents * powerPercent / 10000, 1L, int.MaxValue);
+            return (int)math.clamp(percents * powerPercent / 10000, StatRules.Point, int.MaxValue);
         }
     }
 }

@@ -85,7 +85,7 @@ namespace Pit.Tests.Items
             sim.Tick();
 
             Assert.That(sim.SeenItem(sim.EquipmentOf(hero), cloak), Is.EqualTo(new ContentId("cloth_cloak")), "auto-equipped into the cloak slot");
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1), "its Defense bonus");
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300 + 1), "its Defense bonus");
         }
 
         /// <summary>A scroll enhances an item of its own rank and of its category; the window and the simulation ask the same.</summary>
@@ -180,7 +180,7 @@ namespace Pit.Tests.Items
             Assert.That(sim.EntityManager.GetComponentData<Enhancement>(instance).Level, Is.EqualTo(1));
             Assert.That(sim.SeenItem(sim.InventoryOf(hero), 1).IsNone, Is.True, "the armor scroll used");
             Assert.That(sim.SeenItem(sim.InventoryOf(hero), 0), Is.EqualTo(new ContentId("weapon_scroll")), "the weapon scroll kept");
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 2 + 1), "base, the cloak and one level");
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300 + 2 + 1), "base, the cloak and one level");
         }
 
         /// <summary>A hood is headgear (Yura, 2026-12-08): it goes in the helmet slot and takes the cap's place.</summary>
@@ -218,7 +218,7 @@ namespace Pit.Tests.Items
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "copper_ring", 6);
             sim.Tick();
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(13));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(1320), "in hundredths");
         }
 
         [Test]
@@ -229,7 +229,7 @@ namespace Pit.Tests.Items
             sim.Equip(hero, "copper_ring", 6);
             sim.Equip(hero, "copper_ring", 7);
             sim.Tick();
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(14));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(1440), "in hundredths");
         }
 
         [Test]
@@ -242,7 +242,7 @@ namespace Pit.Tests.Items
             sim.Tick();
             var stats = Stats(sim, hero);
             Assert.That(stats.Attack, Is.EqualTo(15));
-            Assert.That(stats.Defense, Is.EqualTo(5));
+            Assert.That(stats.Defense, Is.EqualTo(301));
             Assert.That(stats.MaxHp, Is.EqualTo(105));
         }
 
@@ -252,11 +252,12 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "rusty_sword", 0);
+            sim.Equip(hero, "copper_ring", 6);
             sim.Tick();
             sim.EntityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             sim.Tick();
-            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(hero).Length, Is.EqualTo(1));
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
+            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(hero).Length, Is.EqualTo(1), "the ring's; the sword's attacks are held");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(1650), "15 and 10%, in hundredths");
         }
 
         [Test]
@@ -329,7 +330,7 @@ namespace Pit.Tests.Items
             sim.Tick();
 
             // Level 2 base MaxHp is 110; the cloth armor adds 5; toughness nothing.
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(115));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(115));
             Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
         }
 
@@ -339,20 +340,20 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld(HeavyToughness());
             var hero = LearnedToughness(sim);
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "precondition: no armor, no toughness");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(110), "precondition: no armor, no toughness");
 
             sim.Put(sim.InventoryOf(hero), 0, HeavyArmor, 1);
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), 3);
             sim.Tick();
 
             Assert.That(sim.SeenItem(sim.EquipmentOf(hero), 3), Is.EqualTo(new ContentId(HeavyArmor)), "precondition: worn");
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121), "110 + 10 percent");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(121), "110 + 10 percent");
             Assert.That(ToughnessModifiers(sim, hero), Is.EqualTo(1));
 
             sim.MoveItem(sim.EquipmentOf(hero), 3, sim.InventoryOf(hero), 0);
             sim.Tick();
 
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "taken off");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(110), "taken off");
             Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
         }
 
@@ -372,7 +373,7 @@ namespace Pit.Tests.Items
 
             var toughness = sim.EntityManager.GetBuffer<StatModifier>(hero).AsNativeArray().ToArray().Where(modifier => modifier.SourceSkillId == new ContentId("toughness")).ToArray();
             Assert.That(toughness.Select(modifier => (modifier.Stat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MaxHp, 15) }));
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(126), "110 + 15 percent, rounded down");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(12650), "110 + 15 percent, in hundredths");
         }
 
         /// <summary>Two of the cloth set's four pieces (Plan 06 M2 Task 5): its 2-piece step counts, the 4-piece one not yet.</summary>
@@ -386,8 +387,8 @@ namespace Pit.Tests.Items
             sim.Tick();
 
             Assert.That(SetModifiers(sim, hero, ClothSet), Is.EqualTo(new[] { (StatType.Defense, 1) }));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1 + 1 + 1), "base, the gloves, the boots and the 2-piece step");
-            Assert.That(Stats(sim, hero).MagicDefense, Is.Zero, "no 4-piece step");
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300 + 1 + 1 + 1), "base, the gloves, the boots and the 2-piece step");
+            Assert.That(Stats(sim, hero).MagicDefense, Is.EqualTo(100), "no 4-piece step");
         }
 
         /// <summary>The full set reaches every step: the partial bonus and the full one together.</summary>
@@ -401,8 +402,8 @@ namespace Pit.Tests.Items
 
             Assert.That(SetModifiers(sim, hero, ClothSet), Is.EquivalentTo(new[] { (StatType.Defense, 1), (StatType.MagicDefense, 1), (StatType.MaxHp, 10) }));
             var stats = Stats(sim, hero);
-            Assert.That(stats.Defense, Is.EqualTo(4 + 4 + 1), "base, one per piece and the 2-piece step");
-            Assert.That(stats.MagicDefense, Is.EqualTo(1));
+            Assert.That(stats.Defense, Is.EqualTo(300 + 4 + 1), "base, one per piece and the 2-piece step");
+            Assert.That(stats.MagicDefense, Is.EqualTo(100 + 1));
             Assert.That(stats.MaxHp, Is.EqualTo(100 + 5 + 10), "base, the cloth armor and the 4-piece step");
         }
 
@@ -425,7 +426,7 @@ namespace Pit.Tests.Items
             Assert.That(sim.EntityManager.GetComponentData<Enhancement>(instance).Level, Is.EqualTo(1));
             Assert.That(SetModifiers(sim, hero, IronSet), Is.EqualTo(new[] { (StatType.Attack, 2) }), "both pieces counted");
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 2));
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(100 + 5), "the helmet's enhancement level adds too");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(100 + 5), "the helmet's enhancement level adds too");
         }
 
         /// <summary>Taking a piece off rebuilds the stats: a step no longer reached is gone.</summary>
@@ -445,7 +446,7 @@ namespace Pit.Tests.Items
 
             Assert.That(sim.SeenItem(sim.InventoryOf(hero), 0), Is.EqualTo(new ContentId("cloth_gloves")), "precondition: taken off");
             Assert.That(SetModifiers(sim, hero, ClothSet), Is.Empty);
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1), "base and the boots");
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300 + 1), "base and the boots");
         }
 
         /// <summary>
@@ -463,7 +464,7 @@ namespace Pit.Tests.Items
             var database = sim.GetSingleton<ContentDatabase>();
             ref var content = ref database.Blob.Value;
 
-            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content);
+            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true).AsNativeArray(), ref content);
 
             var found = new ContentId[sets.Length];
             for (int i = 0; i < sets.Length; i++)
@@ -489,7 +490,7 @@ namespace Pit.Tests.Items
             Assert.That(SetModifiers(sim, hero, ClothSet), Is.EqualTo(new[] { (StatType.Defense, 1) }), "two cloth pieces of four");
             Assert.That(SetModifiers(sim, hero, IronSet), Is.EqualTo(new[] { (StatType.Attack, 2) }), "both iron pieces");
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 2));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 3 + 1 + 1 + 1), "base, the helmet, the gloves, the boots and the cloth step");
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300 + 3 + 1 + 1 + 1), "base, the helmet, the gloves, the boots and the cloth step");
         }
 
         /// <summary>
@@ -558,7 +559,7 @@ namespace Pit.Tests.Items
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private bool HasEffect(SimTestWorld sim, Entity unit, string effectKey)

@@ -289,7 +289,8 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
-            // The canvas is drawn through the camera here, so it moves with a walking hero, and a card whose slot moves closes.
+            // The canvas is drawn through the camera here, so it moves with it, and a card whose slot moves closes. Stopped time
+            // holds the hero still, but not the canvas: in a paused game the camera glides on to whom it follows (CameraRig.Sync).
             Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
@@ -324,7 +325,7 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
-            // As in ItemCards: a card whose slot moves closes.
+            // As in ItemCards: stopped time holds the hero still, not the camera.
             Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
@@ -413,11 +414,35 @@ namespace Pit.Tests.PlayMode
             Leave(costly!);
         }
 
+        /// <summary>The stats window as it opens, with a base stat's tooltip, with max health's, which says the regeneration, then with a weapon in each hand.</summary>
         [UnityTest]
         public IEnumerator Stats()
         {
             yield return StartInField();
-            yield return ShootOpenedByKey(Key.T, WindowId.Stats, Selected(), "05-stats");
+            var hero = Selected();
+            yield return ShootOpenedByKey(Key.T, WindowId.Stats, hero, "05-stats");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Stats.StatsView>();
+            var tip = view.Rows[0].Tip;
+            yield return Hover(tip);
+            Shoot("05b-stats-base-stat-tip");
+            Leave(tip);
+            foreach (var row in view.Rows)
+            {
+                if (row.Stat == Pit.Sim.Stats.StatType.MaxHp)
+                {
+                    tip = row.Tip;
+                }
+            }
+
+            yield return Hover(tip);
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Health regeneration "), "it says how much comes back");
+            Shoot("05d-stats-max-health-tip");
+            Leave(tip);
+            HoldPair(hero);
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Shoot("05c-stats-pair");
         }
 
         [UnityTest]
@@ -655,7 +680,7 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             var entityManager = _game.World.EntityManager;
             entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) / 2 });
-            entityManager.AddComponentData(entityManager.CreateEntity(), new HealRequest { Target = hero, Amount = 20 });
+            entityManager.AddComponentData(entityManager.CreateEntity(), new HealRequest { Target = hero, Amount = 20 * StatRules.Point });
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
             Assert.That((FlashOf(views, hero), effects.ActiveCount), Is.EqualTo(((FlashKind?)FlashKind.Heal, 1)), "the heal's flash and light");
@@ -910,7 +935,7 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             var entityManager = _game.World.EntityManager;
             var bodies = _game.Container.Resolve<Bodies>();
-            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = hero, Source = hero, Amount = 1_000_000 });
+            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = hero, Source = hero, Amount = 1_000_000 * StatRules.Point });
             yield return _game.NextTick();
             // The blow's own effects are gone and the body lies.
             yield return Step(ClearSeconds);
@@ -1164,7 +1189,7 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
-            // As in ItemCards: a card whose slot moves closes.
+            // As in ItemCards: stopped time holds the hero still, not the camera.
             Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
@@ -1549,7 +1574,7 @@ namespace Pit.Tests.PlayMode
             yield return _game.NextTick();
             // It outlives both shots and the plain ones between: a shot whose target dies is broken off. After its first tick,
             // which cuts its health to its maximum.
-            _game.World.EntityManager.SetComponentData(target, new Health { Current = 1_000_000 });
+            _game.World.EntityManager.SetComponentData(target, new Health { Current = 1_000_000 * StatRules.Point });
             sender.OrderAttack(hero, target);
             yield return ShootOnItsWay(hero, usable, target, "42-field-archer");
 
@@ -1736,8 +1761,8 @@ namespace Pit.Tests.PlayMode
                 }
             };
             yield return _game.NextTick();
-            _game.World.EntityManager.SetComponentData(enemies[0], new Health { Current = 1 });
-            _game.World.EntityManager.AddComponentData(_game.World.EntityManager.CreateEntity(), new DamageRequest { Target = enemies[0], Source = hero, Amount = 10 });
+            _game.World.EntityManager.SetComponentData(enemies[0], new Health { Current = StatRules.Point });
+            _game.World.EntityManager.AddComponentData(_game.World.EntityManager.CreateEntity(), new DamageRequest { Target = enemies[0], Source = hero, Amount = 10 * StatRules.Point });
             yield return _game.NextTick();
             yield return LookAt(zoom, high);
             // Its corpse lies until the picture, and the grass has given way.
@@ -2490,6 +2515,27 @@ namespace Pit.Tests.PlayMode
             };
         }
 
+        /// <summary>A setup shortcut, as <see cref="HoldBow"/>: the hero's own weapon in the other hand too.</summary>
+        private void HoldPair(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            Assert.That(entityManager.GetComponentData<HeldWeapons>(hero).MainHand.IsWeapon, "the hero starts with a weapon");
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            var layout = default(EquipmentLayout);
+            var weapon = equipment[layout.SlotOf(EquipmentSlotKind.MainHand)].ItemId;
+            equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = weapon };
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previous);
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+        }
+
         private void Arm(DynamicBuffer<EquipmentSlot> equipment, ContentId weapon)
         {
             var layout = default(EquipmentLayout);
@@ -2728,6 +2774,7 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            using var statRules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
             using var decisions = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
             using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -2743,7 +2790,7 @@ namespace Pit.Tests.PlayMode
             var group = entityManager.GetComponentData<GroupMember>(hero).Group;
 
             using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
-            var member = new CharacterFactory(commands, content).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
+            var member = new CharacterFactory(commands, content, statRules.GetSingleton<StatRules>()).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
             commands.SetComponent(member, new GroupMember { Group = group });
             commands.AppendToBuffer(group, new GroupMemberEntry { Character = member });
             // Fall reads nothing, so it gets no lookup.
@@ -2800,6 +2847,7 @@ namespace Pit.Tests.PlayMode
             ref var chosen = ref content.Classes[index];
             var character = entityManager.GetComponentData<Character>(hero);
             var baseStats = entityManager.GetComponentData<BaseStats>(hero);
+            var characterStats = entityManager.GetComponentData<CharacterStats>(hero);
             var mana = entityManager.GetComponentData<Mana>(hero);
             var known = entityManager.GetBuffer<KnownSkill>(hero);
             var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
@@ -2816,6 +2864,7 @@ namespace Pit.Tests.PlayMode
 
                 entityManager.SetComponentData(hero, character);
                 entityManager.SetComponentData(hero, baseStats);
+                entityManager.SetComponentData(hero, characterStats);
                 entityManager.GetBuffer<KnownSkill>(hero).CopyFrom(previousKnown);
                 entityManager.GetBuffer<SkillBarSlot>(hero).CopyFrom(previousBar);
                 entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previousGear);
@@ -2829,6 +2878,7 @@ namespace Pit.Tests.PlayMode
             var stats = levelingQuery.GetSingleton<LevelingRules>().CalculateBaseStats(chosen.BaseStats, chosen.GrowthPerLevel, character.Level);
             entityManager.SetComponentData(hero, new Character { ClassId = chosen.Id, Level = character.Level, Xp = character.Xp });
             entityManager.SetComponentData(hero, new BaseStats { Value = stats });
+            entityManager.SetComponentData(hero, new CharacterStats { Value = chosen.CharacterStats });
             var skills = new List<ContentId>();
             for (int i = 0; i < chosen.SkillIds.Length; i++)
             {
@@ -4004,7 +4054,7 @@ namespace Pit.Tests.PlayMode
 
             foreach (var blow in blows)
             {
-                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage, IsCritical = blow.IsCritical });
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage * StatRules.Point, IsCritical = blow.IsCritical });
             }
 
             yield return _game.NextTick();
@@ -4090,7 +4140,7 @@ namespace Pit.Tests.PlayMode
             var enemies = SpawnEnemies(beside, places);
             foreach (var enemy in enemies)
             {
-                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 });
+                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 * StatRules.Point });
             }
 
             return enemies;

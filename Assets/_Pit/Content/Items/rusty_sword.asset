@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: rusty_sword
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Rusty sword
-  Description: A worn one-handed sword that adds physical attack.
+  Description: A worn one-handed sword, still far better than bare hands.
   Icon: {fileID: 21300000, guid: 4e5f04f376e3d7f40b8496515ac40e21, type: 3}
   Kind: 10
   MaxStack: 1
@@ -23,11 +23,15 @@ MonoBehaviour:
   Equipment: 10
   Weapon: 1
   BasicAttack: {fileID: 0}
+  AttackSpeed: 100
   Armor: 0
   Rank: 0
   Modifiers:
   - Stat: 10
-    Flat: 3
+    Flat: 15
+    Percent: 0
+  - Stat: 130
+    Flat: 5
     Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []

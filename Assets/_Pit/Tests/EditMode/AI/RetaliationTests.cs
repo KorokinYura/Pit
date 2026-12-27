@@ -40,7 +40,7 @@ namespace Pit.Tests.AI
             Assert.That(TargetOf(sim, rat), Is.EqualTo(Entity.Null), "precondition: beyond its aggro range");
 
             sim.OrderSkill(hero, ShootContent.Shoot, rat);
-            for (int tick = 0; tick < 20 && sim.EntityManager.GetComponentData<Health>(rat).Current == 30; tick++)
+            for (int tick = 0; tick < 20 && sim.EntityManager.HealthOf(rat) == 30; tick++)
             {
                 sim.Tick();
             }
@@ -49,12 +49,12 @@ namespace Pit.Tests.AI
             Assert.That((attacker.Unit, attacker.Tick), Is.EqualTo((hero, sim.CurrentTick)));
             sim.Tick();
             Assert.That(TargetOf(sim, rat), Is.EqualTo(hero));
-            for (int tick = 0; tick < 60 && sim.EntityManager.GetComponentData<Health>(hero).Current == 100; tick++)
+            for (int tick = 0; tick < 60 && sim.EntityManager.HealthOf(hero) == 100; tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.LessThan(100));
         }
 
         [Test]
@@ -309,7 +309,7 @@ namespace Pit.Tests.AI
             sim.Tick(10);
 
             Assert.That(TargetOf(sim, rat), Is.EqualTo(hero));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.LessThan(100));
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False);
         }
 
@@ -320,10 +320,10 @@ namespace Pit.Tests.AI
             using var sim = NewSim(SlowRats());
             var hero = Solo(sim, Far);
             var rat = sim.TickUntilEnemyIn(Field);
-            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = hero, RemainingTicks = 90 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), Source = hero, RemainingTicks = 90 });
 
             sim.Tick(RetaliationTicks + 20);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.InRange(1, 15), "precondition: poisoned all the while, and alive");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.InRange(1, 15), "precondition: poisoned all the while, and alive");
             Assert.That(TargetOf(sim, rat), Is.EqualTo(hero));
 
             sim.Recall(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
@@ -382,7 +382,7 @@ namespace Pit.Tests.AI
             var other = sim.SpawnEnemy("rat", Field, Home + new float2(0f, 4f));
 
             Hit(sim, rat, other);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(29), "precondition: hit");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(29), "precondition: hit");
             Assert.That(sim.EntityManager.GetComponentData<LastAttacker>(rat), Is.EqualTo(default(LastAttacker)), "by its own side");
 
             sim.RequestDamage(rat, 0, source: hero);
@@ -418,7 +418,7 @@ namespace Pit.Tests.AI
             sim.RequestDamage(rat, 1);
             sim.Tick(2);
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(23), "precondition: all three landed");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(23), "precondition: all three landed");
             Assert.That(TargetOf(sim, rat), Is.EqualTo(second));
         }
 

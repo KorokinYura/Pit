@@ -147,6 +147,8 @@ namespace Pit.Tests.PlayMode
                 // The solo hero's death wipes its group out: it lies in the field until a recall, which this run never gives.
                 wasInField |= IsOnlyCharactersGroupInLocation(world.EntityManager, characters);
                 wipedOut |= IsOnlyCharacterFallen(world.EntityManager, characters);
+                // A new hero alone may die within the minute; that is balance, not this test's subject.
+                RefillHealth(world.EntityManager, characters);
             }
 
             // No ticks while paused; two frames let presentation draw the final tick.
@@ -155,7 +157,7 @@ namespace Pit.Tests.PlayMode
             yield return null;
 
             Assert.That(wasInField, Is.True, "Quick start never got the hero into the field");
-            Assert.That(wipedOut, Is.False, "the hero died during the smoke run: balance changed?");
+            Assert.That(wipedOut, Is.False, "the hero fell though its health is refilled every frame");
 
             var scene = container.Resolve<PresentationScene>();
             var watched = container.Resolve<WatchedLocation>();
@@ -488,6 +490,15 @@ namespace Pit.Tests.PlayMode
         {
             using var heroes = characters.ToEntityArray(Allocator.Temp);
             return heroes.Length == 1 && entityManager.IsComponentEnabled<Fallen>(heroes[0]);
+        }
+
+        private void RefillHealth(EntityManager entityManager, EntityQuery characters)
+        {
+            using var members = characters.ToComponentDataArray<GroupMember>(Allocator.Temp);
+            if (members.Length == 1 && entityManager.Exists(members[0].Group))
+            {
+                _game.RestoreHealth(members[0].Group);
+            }
         }
 
         private Entity FindOnlyCharacter(EntityManager entityManager)

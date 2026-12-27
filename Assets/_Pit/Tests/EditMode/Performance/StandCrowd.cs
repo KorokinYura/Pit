@@ -171,7 +171,7 @@ namespace Pit.Tests.Performance
             {
                 Key = BanditArcher,
                 BodyRadius = 0.3f,
-                Stats = new StatBlock { MaxHp = UnitReset.SturdyHp, Attack = 1, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                Stats = new StatBlock { MaxHp = UnitReset.SturdyHp, Attack = 1, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = BanditShot,
                 LootTable = BanditArcher,
                 AggroRange = SearchDistance,

@@ -80,7 +80,7 @@ namespace Pit.Tests.Integration
             sim.OrderSkill(archer, ArcherContent.HobblingShot, rat);
             sim.Tick(12);
 
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth), "precondition: hit");
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)), "precondition: hit");
             Assert.That(EffectsOf(sim, rat), Is.EqualTo(new[] { Id(ArcherContent.Hobbled) }));
             var slowed = StatsOf(sim, rat);
             Assert.That((slowed.MoveSpeed, slowed.AttackSpeed), Is.EqualTo((before.MoveSpeed * 60 / 100, before.AttackSpeed)));
@@ -104,7 +104,8 @@ namespace Pit.Tests.Integration
             Assert.That(StatsOf(sim, archer).ManaRegen, Is.Zero, "precondition: no mana comes back");
             sim.SpawnEnemy("rat", Arena, new float2(4.5f, 1.5f));
 
-            var swings = sim.SkillsSwung(archer, 50);
+            // Its bow shoots once in 20 ticks: a cooldown of 10 at half the speed.
+            var swings = sim.SkillsSwung(archer, 80);
 
             Assert.That(swings, Has.Count.GreaterThan(1), "it goes on with its bow");
             Assert.That(swings[0], Is.EqualTo(Id(firstSkill)));
@@ -172,11 +173,11 @@ namespace Pit.Tests.Integration
             Assert.That(ResultOf(sim, archer), Is.EqualTo(SkillUseResult.NoClearLine), "precondition: the tree is in the way");
 
             sim.OrderSkill(archer, ArcherContent.RainOfArrows, target);
-            sim.Tick(12);
+            sim.Tick(20);
 
-            Assert.That(HealthOf(sim, target), Is.LessThan(RatHealth));
-            Assert.That(HealthOf(sim, beside), Is.LessThan(RatHealth));
-            Assert.That(HealthOf(sim, beyond), Is.EqualTo(RatHealth), "its edge is 2 from the target's center");
+            Assert.That(HealthOf(sim, target), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, beside), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, beyond), Is.EqualTo(PointReads.Hundredths(RatHealth)), "its edge is 2 from the target's center");
         }
 
         /// <summary>By hand at a place where nobody stands: it falls right there and hurts whoever is near.</summary>
@@ -214,7 +215,7 @@ namespace Pit.Tests.Integration
             Assert.That(landed.Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (archer, Id(ArcherContent.RainOfArrows)) }));
             Assert.That(math.distance(landed[0].Position, place), Is.LessThan(0.01f));
             sim.Tick();
-            Assert.That(HealthOf(sim, near), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, near), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>At 6.5 from the rat's edge Eagle eye lets it shoot, but the rain is no shot and still reaches 6.</summary>
@@ -311,7 +312,7 @@ namespace Pit.Tests.Integration
 
             var held = sim.EntityManager.GetBuffer<ActiveEffect>(king).AsNativeArray().ToArray().Single();
             Assert.That((held.EffectId, held.Source), Is.EqualTo((Id(ArcherContent.Bleeding), archer)));
-            Assert.That(held.HitDamage, Is.EqualTo(8), "40% of 21: 12 and 2 a level, and the Short bow's 3");
+            Assert.That(held.HitDamage, Is.EqualTo(524), "16% of the Short bow's 30 × 1.03 of the level × 1.06 of Strength");
         }
 
         /// <summary>
@@ -386,12 +387,12 @@ namespace Pit.Tests.Integration
 
         private StatBlock StatsOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthInHundredths(unit);
         }
 
         private SkillUseResult ResultOf(SimTestWorld sim, Entity unit)

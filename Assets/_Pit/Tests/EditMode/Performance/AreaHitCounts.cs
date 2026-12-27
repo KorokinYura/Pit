@@ -17,8 +17,6 @@ namespace Pit.Tests.Performance
         private readonly HashSet<ContentId> _twiceHitting;
         // The swings the last tick left going, by who swings.
         private Dictionary<Entity, Swing> _swings = new Dictionary<Entity, Swing>();
-        // Of the swings going, those seen while they still had a hit after the next one, by who swings: their last hit is a second one.
-        private readonly Dictionary<Entity, ContentId> _repeating = new Dictionary<Entity, ContentId>();
 
         /// <param name="twiceHitting">The skills that land two hits a use, upgrades counted.</param>
         public AreaHitCounts(params string[] twiceHitting)
@@ -39,8 +37,8 @@ namespace Pit.Tests.Performance
         public List<int> Damages { get; } = new List<int>();
 
         /// <summary>
-        /// Over all ticks, how often each skill's second hit landed on somebody: the last hit of a swing that was seen before
-        /// with one more to come, so a skill that lands only one hit counts nothing.
+        /// Over all ticks, how often each skill's second hit landed on somebody: the last hit of a swing whose
+        /// earlier one landed (Swing.HitIndex), so a skill that lands only one hit counts nothing.
         /// </summary>
         public Dictionary<ContentId, int> SecondHits { get; } = new Dictionary<ContentId, int>();
 
@@ -70,8 +68,6 @@ namespace Pit.Tests.Performance
                 {
                     swings[fighter] = sim.EntityManager.GetComponentData<Swing>(fighter);
                 }
-
-                Follow(fighter, swings);
             }
 
             _swings = swings;
@@ -86,23 +82,6 @@ namespace Pit.Tests.Performance
         public string DescribeTick(int tick)
         {
             return $"{Damages[tick]} damage requests, {Areas[tick]} areas hitting {Targets[tick]}";
-        }
-
-        /// <summary>Marks a swing with a hit after its next one, and forgets the mark once that swing is over.</summary>
-        private void Follow(Entity fighter, Dictionary<Entity, Swing> swings)
-        {
-            if (!swings.TryGetValue(fighter, out var swing))
-            {
-                _repeating.Remove(fighter);
-            }
-            else if (swing.HitsLeft > 0)
-            {
-                _repeating[fighter] = swing.SkillId;
-            }
-            else if (_repeating.TryGetValue(fighter, out var skill) && skill != swing.SkillId)
-            {
-                _repeating.Remove(fighter);
-            }
         }
 
         private void Count(SimTestWorld sim)
@@ -123,7 +102,7 @@ namespace Pit.Tests.Performance
             var struck = hits.Where(hit => !hit.IsOverTime && !hit.IsShot).Select(hit => hit.Source).ToHashSet();
             foreach (var (fighter, swing) in _swings)
             {
-                bool isSecondHit = swing.HitsLeft == 0 && _repeating.TryGetValue(fighter, out var skill) && skill == swing.SkillId;
+                bool isSecondHit = swing.HitsLeft == 0 && swing.HitIndex > 0;
                 if (isSecondHit && _twiceHitting.Contains(swing.SkillId) && swing.ImpactTick <= sim.CurrentTick && struck.Contains(fighter))
                 {
                     SecondHits[swing.SkillId] = SecondHits.GetValueOrDefault(swing.SkillId) + 1;

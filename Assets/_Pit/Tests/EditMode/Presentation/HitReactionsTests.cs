@@ -726,7 +726,7 @@ namespace Pit.Tests.Presentation
 
         private void Wound(Entity unit)
         {
-            _sim.EntityManager.SetComponentData(unit, new Health { Current = 20 });
+            _sim.EntityManager.SetHealth(unit, 20);
         }
 
         private UnitView ViewOf(Entity unit)

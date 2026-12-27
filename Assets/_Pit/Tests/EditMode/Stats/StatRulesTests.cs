@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
@@ -7,8 +10,11 @@ namespace Pit.Tests.Stats
 {
     public sealed class StatRulesTests
     {
+        /// <summary>Every stat but the base stats, which have a block of their own.</summary>
+        private static IEnumerable<StatType> BlockStats => Enum.GetValues(typeof(StatType)).Cast<StatType>().Where(stat => !default(BaseStatBlock).Holds(stat));
+
         [Test]
-        public void Blocks_DifferInAnyStat([Values] StatType stat)
+        public void Blocks_DifferInAnyStat([ValueSource(nameof(BlockStats))] StatType stat)
         {
             var block = default(StatBlock);
             block.Set(stat, 1);
@@ -23,7 +29,7 @@ namespace Pit.Tests.Stats
         [Test]
         public void FlatThenPercent()
         {
-            Assert.That(Calc(attack: 10, (StatType.Attack, 10, 0), (StatType.Attack, 0, 50)).Attack, Is.EqualTo(30));
+            Assert.That(Calc(attack: 10, (StatType.Attack, 10, 0), (StatType.Attack, 0, 50)).Attack, Is.EqualTo(3000), "(10 + 10) * 150%, in hundredths");
         }
 
         [Test]
@@ -36,7 +42,7 @@ namespace Pit.Tests.Stats
         public void MaxHp_NeverBelowOne()
         {
             var stats = Calc(new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100 }, (StatType.MaxHp, 0, -100));
-            Assert.That(stats.MaxHp, Is.EqualTo(1), "modifiers alone never kill a unit");
+            Assert.That(stats.MaxHp, Is.EqualTo(StatRules.Point), "modifiers alone never kill a unit");
         }
 
         [Test]
@@ -67,8 +73,8 @@ namespace Pit.Tests.Stats
         public void ModifiersOfOtherStats_DoNotLeak()
         {
             var stats = Calc(attack: 10, (StatType.Defense, 5, 100));
-            Assert.That(stats.Attack, Is.EqualTo(10));
-            Assert.That(stats.Defense, Is.EqualTo(10));
+            Assert.That(stats.Attack, Is.EqualTo(1000));
+            Assert.That(stats.Defense, Is.EqualTo(1000));
         }
 
         [Test]
@@ -88,13 +94,75 @@ namespace Pit.Tests.Stats
         [Test]
         public void MagicStats_SumModifiers()
         {
-            var baseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, Attack = 10, Defense = 4, MagicAttack = 10, MagicDefense = 2 };
+            var baseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, Attack = 10, Defense = 4, MagicAttack = 10, MagicDefense = 20 };
 
-            var stats = Calc(baseStats, (StatType.MagicAttack, 10, 0), (StatType.MagicAttack, 0, 50), (StatType.MagicDefense, 3, 0), (StatType.MagicDefense, -20, 0));
+            var stats = Calc(baseStats, (StatType.MagicAttack, 10, 0), (StatType.MagicAttack, 0, 50), (StatType.MagicDefense, 13, 0), (StatType.MagicDefense, 0, -50));
 
-            Assert.That(stats.MagicAttack, Is.EqualTo(30), "(10 + 10) * 150 / 100");
-            Assert.That(stats.MagicDefense, Is.EqualTo(0), "never negative");
-            Assert.That((stats.Attack, stats.Defense), Is.EqualTo((10, 4)), "the physical stats untouched");
+            Assert.That(stats.MagicAttack, Is.EqualTo(3000), "(10 + 10) * 150%");
+            Assert.That(stats.MagicDefense, Is.EqualTo(1650), "(20 + 13) * 50%");
+            Assert.That((stats.Attack, stats.Defense), Is.EqualTo((1000, 400)), "the physical stats untouched");
+        }
+
+        /// <summary>They keep the hundredths a percent leaves; the others stay whole.</summary>
+        [Test]
+        public void HealthAttacksAndDefenses_InHundredths([Values(StatType.MaxHp, StatType.Attack, StatType.MagicAttack, StatType.Defense, StatType.MagicDefense)] StatType stat)
+        {
+            var baseStats = new StatBlock { AttackSpeed = 105, MaxMana = 105 };
+            baseStats.Set(stat, 105);
+
+            var stats = Calc(baseStats, (stat, 0, -5), (StatType.AttackSpeed, 0, -5), (StatType.MaxMana, 0, -5));
+
+            Assert.That((stats.Get(stat), stats.AttackSpeed, stats.MaxMana), Is.EqualTo((9975, 99, 99)), "95% of 105");
+        }
+
+        /// <summary>A hit is divided by it, so no debuffs take it all away.</summary>
+        [Test]
+        public void Defenses_NeverBelowAPoint([Values(StatType.Defense, StatType.MagicDefense)] StatType stat)
+        {
+            var baseStats = new StatBlock { MaxHp = 100, Defense = 60, MagicDefense = 60 };
+
+            Assert.That(Calc(baseStats, (stat, 0, -80), (stat, 0, -80)).Get(stat), Is.EqualTo(StatRules.Point), "several debuffs together");
+            Assert.That(Calc(baseStats, (stat, -500, 0)).Get(stat), Is.EqualTo(StatRules.Point));
+            Assert.That(Calc(baseStats, (stat, -500, -500)).Get(stat), Is.EqualTo(StatRules.Point), "two debuffs never multiply into a bonus");
+            Assert.That(Calc(new StatBlock { MaxHp = 100 }).Get(stat), Is.EqualTo(StatRules.Point), "none of its own");
+        }
+
+        /// <summary>A flat and a percent that each take more than there is never multiply into a gain.</summary>
+        [TestCase(StatType.MaxHp, StatRules.Point)]
+        [TestCase(StatType.Attack, 0)]
+        [TestCase(StatType.MagicAttack, 0)]
+        [TestCase(StatType.MaxMana, 0)]
+        [TestCase(StatType.DebuffResist, 0)]
+        [TestCase(StatType.BasicCritChance, 0)]
+        [TestCase(StatType.BasicCritPower, StatRules.MinCritPower)]
+        [TestCase(StatType.Resistance, 0)]
+        [TestCase(StatType.HpRegen, 0)]
+        [TestCase(StatType.ManaRegen, 0)]
+        public void FlatAndPercentBothBelowNothing_TheFloor(StatType stat, int floor)
+        {
+            var baseStats = new StatBlock { MaxHp = 100, MaxMana = 100, Attack = 60, MagicAttack = 60, BasicCritPower = 200 };
+
+            Assert.That(Calc(baseStats, (stat, -900, -500)).Get(stat), Is.EqualTo(floor));
+        }
+
+        [Test]
+        public void HugeStats_ClampInsteadOfOverflowing([Values(StatType.MaxHp, StatType.Attack, StatType.MagicAttack, StatType.Defense, StatType.MagicDefense)] StatType stat)
+        {
+            var baseStats = default(StatBlock);
+            baseStats.Set(stat, int.MaxValue);
+
+            Assert.That(Calc(baseStats, (stat, 1000, 0), (stat, 0, 300)).Get(stat), Is.EqualTo(int.MaxValue));
+        }
+
+        /// <summary>What a unit has until its modifiers are first counted (UnitFactory, CharacterFactory).</summary>
+        [Test]
+        public void WithoutModifiers_AsWithNone()
+        {
+            var rules = Regenerating(10, 10);
+            var baseStats = new StatBlock { MaxHp = 105, Attack = 7, MagicDefense = 60, AttackSpeed = 100, MaxMana = 50, Resistance = 20 };
+
+            Assert.That(rules.CalculateFinalStats(baseStats), Is.EqualTo(Calc(rules, baseStats)));
+            Assert.That(rules.CalculateFinalStats(baseStats).MaxHp, Is.EqualTo(10500));
         }
 
         [Test]
@@ -136,6 +204,7 @@ namespace Pit.Tests.Stats
             Assert.That(Calc(baseStats, (StatType.DamageDealt, -50, 0), (StatType.DamageDealt, 20, 0)).DamageDealt, Is.EqualTo(-30));
             Assert.That(Calc(baseStats, (StatType.DamageDealt, -50, 0), (StatType.DamageDealt, 0, 50)).DamageDealt, Is.EqualTo(-75));
             Assert.That(Calc(baseStats, (StatType.DamageDealt, -80, 0), (StatType.DamageDealt, -80, 0)).DamageDealt, Is.EqualTo(-100), "no damage at all is the least");
+            Assert.That(Calc(baseStats, (StatType.DamageDealt, -80, -500)).DamageDealt, Is.EqualTo(0), "a cut never turns into a bonus");
         }
 
         [Test]
@@ -149,12 +218,21 @@ namespace Pit.Tests.Stats
             Assert.That(Calc(baseStats, (StatType.Resistance, -30, 0)).Resistance, Is.Zero);
         }
 
-        /// <summary>A stat left out of any part of the block would be lost on its way or unseen by a comparison.</summary>
+        /// <summary>A stat left out of any part of its block would be lost on its way or unseen by a comparison.</summary>
         [Test]
-        public void StatBlock_EveryStat_SetGetAndEquals()
+        public void EveryStat_SetGetAndEquals_InItsBlock()
         {
             foreach (StatType stat in System.Enum.GetValues(typeof(StatType)))
             {
+                if (default(BaseStatBlock).Holds(stat))
+                {
+                    var six = default(BaseStatBlock);
+                    six.Set(stat, 7);
+                    Assert.That((six.Get(stat), six.Equals(default)), Is.EqualTo((7, false)), stat.ToString());
+                    Assert.That(() => default(StatBlock).Get(stat), Throws.TypeOf<System.ArgumentOutOfRangeException>(), "only modifiers name it");
+                    continue;
+                }
+
                 var block = default(StatBlock);
                 block.Set(stat, 7);
 

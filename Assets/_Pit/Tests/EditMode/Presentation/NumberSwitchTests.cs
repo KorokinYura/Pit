@@ -52,7 +52,7 @@ namespace Pit.Tests.Presentation
         public void HealNumbersOff_HealShowsNoNumber_DamageStillShown()
         {
             _settings.ShowHealNumbers = false;
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.EntityManager.SetHealth(_hero, 50);
             _sim.RequestHeal(_hero, 10);
             _sim.RequestDamage(_hero, 4);
             _sim.Tick();
@@ -66,7 +66,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SwitchingOff_ReleasesActiveNumbersOfThatKind()
         {
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.EntityManager.SetHealth(_hero, 50);
             _sim.RequestHeal(_hero, 10);
             _sim.RequestDamage(_hero, 4);
             _sim.RequestDamage(_hero, 7, isCritical: true);
@@ -215,7 +215,7 @@ namespace Pit.Tests.Presentation
             // Every tick, so nothing asked before is handled in an earlier one.
             regen.IntervalTicks = 1;
             _sim.SetSingleton(regen);
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.EntityManager.SetHealth(_hero, 50);
             var stats = _sim.EntityManager.GetComponentData<FinalStats>(_hero);
             // In hundredths of a point.
             stats.Value.HpRegen = 100;

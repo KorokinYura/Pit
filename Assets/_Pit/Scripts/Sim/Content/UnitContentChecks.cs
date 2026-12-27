@@ -21,8 +21,8 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Crit chances are permille (0…1000); a pair with a chance needs a power of at least 100, since an enemy hits
-        /// with its raw stats on the tick it spawns. A pair without a chance may leave its power at 0.
+        /// Crit chances are permille (0…1000); a pair with a chance needs a power of at least 100: StatRules would raise a lower
+        /// one, so it would say what no crit does. A pair without a chance may leave its power at 0.
         /// </summary>
         public void RejectBadCritStats(in StatBlock stats, string key)
         {
@@ -36,7 +36,7 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A regeneration is a share of the maximum (the config's) plus modifiers, so one on a class, its growth or an enemy
+        /// A regeneration is a share of the maximum (the config's) plus modifiers, so one on a class or an enemy
         /// would be read by nothing.
         /// </summary>
         public void RejectBaseRegeneration(in StatBlock stats, string key)
@@ -72,14 +72,25 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// An enemy's stats stand as they are until StatRules first calculates its final ones, so its Resistance is within their
-        /// bounds from the start.
+        /// An enemy's Resistance is within the bounds StatRules keeps it to, so the asset says what the enemy has.
         /// </summary>
         public void RejectBadEnemyResistance(in StatBlock stats, string key)
         {
             if (stats.Resistance < 0 || stats.Resistance > StatRules.MaxResistance)
             {
                 throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a Resistance of {stats.Resistance}; it is a percent, 0 to {StatRules.MaxResistance}.");
+            }
+        }
+
+        /// <summary>
+        /// A hit is divided by the defense (CombatRules.CalculateDamage), so a class or an enemy without one of its own would take
+        /// it as from a defense of 1: many times the attack.
+        /// </summary>
+        public void RejectMissingDefense(in StatBlock stats, string key)
+        {
+            if (stats.Defense < 1 || stats.MagicDefense < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs a Defense ({stats.Defense}) and a MagicDefense ({stats.MagicDefense}) of at least 1: a hit is divided by them.");
             }
         }
 
@@ -108,8 +119,8 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A unit needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed of at least 1 (an enemy acts with its raw stats on the tick
-        /// it spawns, and attack speed divides the cooldown) and a radius above 0 and below its kind's limit.
+        /// A unit needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed of at least 1 (StatRules would raise what is below, so the
+        /// asset would say what no unit has) and a radius above 0 and below its kind's limit.
         /// </summary>
         public void RejectBadBody(in StatBlock stats, float bodyRadius, float maxBodyRadius, string key)
         {

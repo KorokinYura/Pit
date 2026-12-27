@@ -106,6 +106,31 @@ namespace Pit.Tests.UI
             AssertBody("Consumable", "About the Potion.", "Price 120");
         }
 
+        /// <summary>Every shipped weapon's card says both attacks and the speed; a shield's says none of them.</summary>
+        [Test]
+        public void ShippedWeapons_SayAttacksAndSpeed_ShieldsNone()
+        {
+            var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+            var text = new ItemText(assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets);
+            int shields = 0;
+            int weapons = 0;
+            foreach (var item in new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().Where(item => item.Weapon != WeaponType.None))
+            {
+                var body = new StringBuilder();
+                text.WriteBody(body, new ShownItem(new ContentId(item.name)));
+                var lines = Regex.Replace(body.ToString(), "<[^>]*>", "").Split('\n');
+                bool isWeapon = item.Weapon != WeaponType.Shield;
+                weapons += isWeapon ? 1 : 0;
+                shields += isWeapon ? 0 : 1;
+                Assert.That(lines.Contains($"Attack speed {item.AttackSpeed}%"), Is.EqualTo(isWeapon), item.name);
+                Assert.That(lines.Any(line => line.StartsWith("Attack speed")), Is.EqualTo(isWeapon), item.name);
+                Assert.That(lines.Any(line => line.StartsWith("Physical attack")), Is.EqualTo(isWeapon), item.name);
+                Assert.That(lines.Any(line => line.StartsWith("Magic attack")), Is.EqualTo(isWeapon), item.name);
+            }
+
+            Assert.That((weapons > 0, shields > 0), Is.EqualTo((true, true)), "precondition");
+        }
+
         /// <summary>
         /// Decision 18: in the shop the card's last lines say what a right click does there, without counts (the tooltip
         /// has them), the Shift+right click only for an item that stacks; never the inventory's equip or enhance hints. A
@@ -173,16 +198,20 @@ namespace Pit.Tests.UI
             AssertBody("Consumable", "Physical attack +30%", "Duration 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
-        /// <summary>A bow says how its shot goes after its stats, in a skill's lines and colors, from the content's skill (Plan 06 M5), without the damage (Yura, 2026-12-26).</summary>
+        /// <summary>
+        /// A bow says how its shot goes after its stats, in a skill's lines and colors, from the content's skill (Plan 06 M5), without the damage (Yura, 2026-12-26).
+        /// Its cooldown is not said: the holder's shot waits for it at the bow's attack speed, which the stats name.
+        /// </summary>
         [Test]
-        public void Card_Bow_ItsShotAfterTheStats()
+        public void Card_Bow_ItsShotAfterTheStats_NoCooldown()
         {
+            Assert.That(_stage.Assets.TryGetItem(_stage.ShortBow, out var bow), Is.True);
+            bow!.AttackSpeed = 50;
+
             Open(new ShownItem(_stage.ShortBow, place: ItemPlace.Inventory));
 
-            AssertBody("Physical bow · Rank 0", "Physical attack 3", "Range 6", "Cooldown 3 s", "About the Short bow.", "Price 120", "Right click: equip");
-            var colors = _stage.Ui.Config.LineColors;
-            AssertLineColor("Range 6", colors.Use);
-            AssertLineColor("Cooldown 3 s", colors.Cooldown);
+            AssertBody("Physical bow · Rank 0", "Physical attack 3", "Attack speed 50%", "Range 6", "About the Short bow.", "Price 120", "Right click: equip");
+            AssertLineColor("Range 6", _stage.Ui.Config.LineColors.Use);
         }
 
         /// <summary>

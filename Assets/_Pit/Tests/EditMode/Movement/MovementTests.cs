@@ -11,6 +11,7 @@ using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -23,6 +24,9 @@ namespace Pit.Tests.Movement
 {
     public sealed class MovementTests
     {
+        // The way LongWalk tests take, about 190 tiles.
+        private const float WayStart = 1.5f;
+        private const float WayEnd = 191.5f;
         private const string Arena = "arena";
         private const float BodyRadius = 0.3f;
         private const float ArrivalTolerance = 0.15f;
@@ -581,6 +585,52 @@ namespace Pit.Tests.Movement
             Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance), "arrived");
             Assert.That(ticks, Is.LessThanOrEqualTo(TicksWithTimerSearches), "as fast as before");
             Assert.That(searchTicks, Is.Empty, "no search after the first");
+        }
+
+        /// <summary>
+        /// The slowest and the fastest class the game has, ordered together down a way as long as the shipped field's from its
+        /// entry to the bandits' camp: both arrive, and the slow one falls behind by no more than their speeds' difference makes
+        /// of the way and two tiles more, for their start and their bodies.
+        /// </summary>
+        [Test]
+        public void LongWalk_MostDifferentDexterity_GapIsTheSpeedsDifference()
+        {
+            using var sim = NewSim(LongWay());
+            var (fast, slow) = FastAndSlow(sim);
+            var (fastGoal, slowGoal) = (new float2(3.5f, WayEnd), new float2(5.5f, WayEnd));
+            sim.OrderMove(fast, fastGoal);
+            sim.OrderMove(slow, slowGoal);
+
+            float gap = WalkTo(sim, fast, slow, fastGoal, out int ticks);
+
+            TestContext.WriteLine($"ordered together: {gap:F2} tiles edge to edge after {ticks} ticks, {SpeedOf(sim, fast)} against {SpeedOf(sim, slow)} percent");
+            Assert.That(gap, Is.LessThan(LostOnTheWay(sim, fast, slow) + 2f), "two tiles for their start and their bodies");
+            sim.Tick(200);
+            Assert.That(math.distance(sim.LocalPosition(slow), slowGoal), Is.LessThan(ArrivalTolerance), "the slow one arrives too");
+        }
+
+        /// <summary>
+        /// The same way led by hand, the slow one on autobattle: it falls behind by no more than RegroupDistance and what
+        /// their speeds' difference makes of the way, with two tiles more for their start and their bodies,
+        /// and is back with its leader soon after the leader stops.
+        /// </summary>
+        [Test]
+        public void LongWalk_LedByHand_SlowFollowerComesBackToItsLeader()
+        {
+            using var sim = new SimTestWorld(LongWay());
+            var (fast, slow) = FastAndSlow(sim);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(fast).Group);
+            sim.SetControlMode(fast, ControlMode.Manual);
+            var goal = new float2(3.5f, WayEnd);
+            sim.OrderManualMove(fast, goal);
+
+            float gap = WalkTo(sim, fast, slow, goal, out int ticks);
+
+            var rules = sim.GetSingleton<DecisionRules>();
+            TestContext.WriteLine($"led by hand: {gap:F2} tiles edge to edge after {ticks} ticks, {SpeedOf(sim, fast)} against {SpeedOf(sim, slow)} percent");
+            Assert.That(gap, Is.LessThan(rules.RegroupDistance + LostOnTheWay(sim, fast, slow) + 2f));
+            sim.Tick(200);
+            Assert.That(math.distance(sim.LocalPosition(fast), sim.LocalPosition(slow)) - (2f * BodyRadius), Is.LessThan(rules.RegroupDistance), "back with its leader");
         }
 
         /// <summary>
@@ -1378,6 +1428,49 @@ namespace Pit.Tests.Movement
             var content = new TestContent().Create();
             content.Locations.Find(l => l.Key == Arena).Size = new int2(width, height);
             return content;
+        }
+
+        /// <summary>The arena as a strip as long as that way, a warrior with the most Dexterity a shipped class has and a cleric with the least.</summary>
+        private ContentDefinitions LongWay()
+        {
+            var dexterities = new ShippedContent().Create().Classes.Select(definition => definition.CharacterStats.Dexterity).ToArray();
+            Assert.That(dexterities.Max(), Is.GreaterThan(dexterities.Min()), "precondition: the classes differ");
+            var content = ArenaOfSize(10, 200);
+            content.Classes.Find(definition => definition.Key == "warrior").CharacterStats.Dexterity = dexterities.Max();
+            content.Classes.Find(definition => definition.Key == "cleric").CharacterStats.Dexterity = dexterities.Min();
+            return content;
+        }
+
+        private (Entity Fast, Entity Slow) FastAndSlow(SimTestWorld sim)
+        {
+            var fast = sim.Hire("fast", "warrior");
+            var slow = sim.Hire("slow", "cleric");
+            sim.SendGroup(sim.CreateGroup(fast, slow), Arena);
+            sim.Teleport(fast, new float2(3.5f, WayStart));
+            sim.Teleport(slow, new float2(5.5f, WayStart));
+            return (fast, slow);
+        }
+
+        /// <summary>Ticks until the fast one stands at its goal; returns how far apart the two bodies are then.</summary>
+        private float WalkTo(SimTestWorld sim, Entity fast, Entity slow, float2 goal, out int ticks)
+        {
+            for (ticks = 0; math.distance(sim.LocalPosition(fast), goal) > 0.5f; ticks++)
+            {
+                Assert.That(ticks, Is.LessThan(2000), $"still walking at {sim.LocalPosition(fast)}, the other at {sim.LocalPosition(slow)}");
+                sim.Tick();
+            }
+
+            return math.distance(sim.LocalPosition(fast), sim.LocalPosition(slow)) - (2f * BodyRadius);
+        }
+
+        private float LostOnTheWay(SimTestWorld sim, Entity fast, Entity slow)
+        {
+            return (WayEnd - WayStart) * (1f - ((float)SpeedOf(sim, slow) / SpeedOf(sim, fast)));
+        }
+
+        private int SpeedOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MoveSpeed;
         }
 
         /// <summary>Ticks while checking that a unit walking toward +y never moves back.</summary>

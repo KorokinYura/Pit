@@ -4,6 +4,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Progression;
+using Pit.Sim.Stats;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -35,6 +36,7 @@ namespace Pit.Sim.Roster
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<LevelingRules>();
+            state.RequireForUpdate<StatRules>();
             state.RequireForUpdate<PersistentIdAllocator>();
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<DecisionRules>();
@@ -54,7 +56,7 @@ namespace Pit.Sim.Roster
             ref var ids = ref SystemAPI.GetSingletonRW<PersistentIdAllocator>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
-            var characters = new CharacterFactory(commands, content);
+            var characters = new CharacterFactory(commands, content, SystemAPI.GetSingleton<StatRules>());
             var rule = new HireRule();
             var names = new CharacterNames();
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: copper_ring
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Copper ring
-  Description: A ring that raises physical attack.
+  Description: A ring that raises physical attack and magic defense.
   Icon: {fileID: 21300000, guid: 8852582ed8958d043af2cf155de657ca, type: 3}
   Kind: 10
   MaxStack: 1
@@ -29,6 +29,9 @@ MonoBehaviour:
   - Stat: 10
     Flat: 0
     Percent: 10
+  - Stat: 140
+    Flat: 20
+    Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []
   Look:

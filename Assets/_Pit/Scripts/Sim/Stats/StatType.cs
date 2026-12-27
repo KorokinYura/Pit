@@ -1,9 +1,14 @@
 namespace Pit.Sim.Stats
 {
+    /// <summary>
+    /// MaxHp, Attack, Defense, MagicAttack and MagicDefense are whole points in base stats and modifiers and hundredths of a
+    /// point in FinalStats; the others have one unit everywhere but for the regenerations.
+    /// </summary>
     public enum StatType
     {
         MaxHp = 0,
         Attack = 10,
+        /// <summary>Divides the physical part of the hits it takes (CombatRules.CalculateDamage).</summary>
         Defense = 20,
         DebuffResist = 30,
         AttackSpeed = 40,
@@ -20,7 +25,7 @@ namespace Pit.Sim.Stats
         CastSpeed = 120,
         /// <summary>Scales a skill's magic part (SkillLevelBlob.MagicDamagePercent), as Attack its physical part.</summary>
         MagicAttack = 130,
-        /// <summary>Cuts the magic part of the hits it takes, as Defense the physical part.</summary>
+        /// <summary>Divides the magic part of the hits it takes, as Defense the physical part.</summary>
         MagicDefense = 140,
         /// <summary>The most mana a character can have; an enemy has no mana.</summary>
         MaxMana = 150,
@@ -48,5 +53,16 @@ namespace Pit.Sim.Stats
         /// the skill's own MagicDamagePercent (SkillHits.Request). Comes from modifiers only (UnitContentChecks).
         /// </summary>
         ShotMagic = 210,
+        /// <summary>
+        /// The first of the six base stats of a character (<see cref="BaseStatBlock"/>): only modifiers name them, a
+        /// <see cref="StatBlock"/> holds none, and nothing changes one on an enemy, which has none
+        /// (EffectContentBuilder.RejectBaseStatsOnEnemies). What each multiplies: StatRules.
+        /// </summary>
+        Strength = 220,
+        Dexterity = 230,
+        Vitality = 240,
+        Intelligence = 250,
+        Wisdom = 260,
+        Willpower = 270,
     }
 }

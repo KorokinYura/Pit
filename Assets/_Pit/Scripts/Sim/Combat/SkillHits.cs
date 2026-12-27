@@ -297,8 +297,9 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// Requests the skill's damage, heal, mana, effect, push and rise for one target, with the stats, crit and level of
         /// <paramref name="origin"/> and the target's stats as they are now (the effect lands with that level and the level's
-        /// power). A damaging hit sums its physical and magic parts (CombatRules.CalculateDamage), then varies by the damage
-        /// spread (drawn first), then may crit, and last changes by the user's DamageDealt (CombatRules.ApplyDamageDealt);
+        /// power). A damaging hit sums its physical and magic parts (CombatRules.CalculateDamage), of which a blow of a pair of
+        /// weapons takes its share, then varies by the damage spread (drawn first), then may crit, and last changes by the
+        /// user's DamageDealt (CombatRules.ApplyDamageDealt);
         /// heals, mana, effects, pushes and rises never crit. A basic attack that flies has the user's ShotMagic on top of its
         /// magic percent; a blow and a skill's shot don't. A push goes the way PushWay says. A raised target is no unit:
         /// nothing of it but its fall is read.
@@ -312,6 +313,7 @@ namespace Pit.Sim.Combat
                 ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
                 int magicPercent = level.MagicDamagePercent + (skill.IsBasicAttack && skill.IsShot ? origin.Stats.ShotMagic : 0);
                 int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, targetStats.Defense, origin.Stats.MagicAttack, magicPercent, targetStats.MagicDefense);
+                amount = rules.TakeShare(amount, origin.AttackShare);
                 amount = rules.ApplySpread(ref random, amount);
                 bool isCritical = rules.RollCrit(ref random, origin.Crit.x);
                 if (isCritical)

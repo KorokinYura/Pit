@@ -28,7 +28,9 @@ namespace Pit.Sim.Combat
     /// Physical) or CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it. The swing counts at the
     /// level SkillLevels gives when it starts (the item's EffectPriority for an intent with an item, whose use skill has one
     /// level): the cooldown and the cost are that level's, and Swing.Level keeps it for the impact. What the user's upgrades add
-    /// to the skill is asked then too (SkillUpgrades) and kept in Swing.HitsLeft and Swing.ExtraAreaRadius.
+    /// to the skill is asked then too (SkillUpgrades) and kept in Swing.HitsLeft and Swing.ExtraAreaRadius. A basic attack with a
+    /// weapon in each hand has two hits (Swing.IsDual), with the hands' parts of the attack fixed here, and
+    /// is slower by StatRules.CalculatePairTicks, its cooldown too.
     /// A charge (SkillBlob.IsCharge) needs a way its user's body fits through, spends the same, and enables the user's Charge
     /// instead of the Swing: ChargeSystem starts the blow on arrival.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
@@ -49,6 +51,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<Charge> _charges;
         private BusyUnits _busy;
         private ComponentLookup<Mana> _mana;
+        private ComponentLookup<HeldWeapons> _weapons;
         private BufferLookup<SkillCooldown> _cooldowns;
         private BufferLookup<InventorySlot> _inventories;
         private SkillUsability _usability;
@@ -68,6 +71,7 @@ namespace Pit.Sim.Combat
                 .Build();
             state.RequireForUpdate(_users);
             state.RequireForUpdate<CombatRules>();
+            state.RequireForUpdate<StatRules>();
             state.RequireForUpdate<RegenRules>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
@@ -82,6 +86,7 @@ namespace Pit.Sim.Combat
             _charges = state.GetComponentLookup<Charge>();
             _busy = new BusyUnits(ref state);
             _mana = state.GetComponentLookup<Mana>();
+            _weapons = state.GetComponentLookup<HeldWeapons>(true);
             _cooldowns = state.GetBufferLookup<SkillCooldown>();
             _inventories = state.GetBufferLookup<InventorySlot>();
             _usability = new SkillUsability(ref state);
@@ -98,6 +103,7 @@ namespace Pit.Sim.Combat
             UpdateLookups(ref state);
 
             var rules = SystemAPI.GetSingleton<CombatRules>();
+            var statRules = SystemAPI.GetSingleton<StatRules>();
             var regen = SystemAPI.GetSingleton<RegenRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             float deltaTime = SystemAPI.Time.DeltaTime;
@@ -119,7 +125,7 @@ namespace Pit.Sim.Combat
             {
                 var user = users[i];
                 var intent = _actionIntents[user];
-                var result = Use(user, intent, content, rules, regen, line, sensor, tick, deltaTime, ref targets);
+                var result = Use(user, intent, content, rules, statRules, regen, line, sensor, tick, deltaTime, ref targets);
                 _lastResults[user] = new LastSkillResult { Value = result, SkillId = intent.SkillId };
                 _actionIntents.SetComponentEnabled(user, false);
             }
@@ -138,6 +144,7 @@ namespace Pit.Sim.Combat
             _charges.Update(ref state);
             _busy.Update(ref state);
             _mana.Update(ref state);
+            _weapons.Update(ref state);
             _cooldowns.Update(ref state);
             _inventories.Update(ref state);
             _usability.Update(ref state);
@@ -146,7 +153,7 @@ namespace Pit.Sim.Combat
             _hits.Update(ref state);
         }
 
-        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in RegenRules regen, in ShotLine line, UnitSensor sensor, uint tick, float deltaTime, ref NativeList<Entity> targets)
+        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in StatRules statRules, in RegenRules regen, in ShotLine line, UnitSensor sensor, uint tick, float deltaTime, ref NativeList<Entity> targets)
         {
             if (_busy.IsBusy(user))
             {
@@ -176,6 +183,13 @@ namespace Pit.Sim.Combat
             bool usesItem = !intent.ItemId.IsNone;
             var userStats = _finalStats[user].Value;
             int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, userStats.AttackSpeed);
+            int mainHandShare = skill.IsBasicBlow && _weapons.TryGetComponent(user, out var weapons) ? statRules.MainHandShareOf(weapons) : 0;
+            bool isDual = mainHandShare > 0;
+            if (isDual)
+            {
+                cooldownTicks = statRules.CalculatePairTicks(cooldownTicks);
+            }
+
             new SkillCooldownEditor(_cooldowns[user]).SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
             SpendMana(user, skill.AtLevel(level).ManaCost, userStats.MaxMana, regen);
             if (usesItem)
@@ -199,6 +213,11 @@ namespace Pit.Sim.Combat
             // A consumable stays instant; an attack's swing is timed by attack speed, a magic skill's cast by cast speed.
             int speed = rules.SwingSpeedOf(userStats, skill.IsBasicAttack, skill.Kind);
             int impactTicks = usesItem ? 0 : rules.CalculateImpactTicks(skill.ImpactTicks, speed);
+            if (isDual)
+            {
+                impactTicks = statRules.CalculatePairTicks(impactTicks);
+            }
+
             var bonus = _upgrades.Of(user, ref skill, content);
             _swings[user] = new Swing
             {
@@ -210,8 +229,10 @@ namespace Pit.Sim.Combat
                 ImpactTick = tick + (uint)impactTicks,
                 Level = level,
                 Direction = _hits.DirectionOf(user, intent.Target, intent.Aim, ref skill),
-                HitsLeft = skill.HitCount + bonus.Hits - 1,
+                // The bake gives a basic attack one hit and no upgrades.
+                HitsLeft = isDual ? 1 : skill.HitCount + bonus.Hits - 1,
                 ExtraAreaRadius = bonus.AreaRadius,
+                MainHandShare = mainHandShare,
             };
             _swings.SetComponentEnabled(user, true);
             return SkillUseResult.Used;

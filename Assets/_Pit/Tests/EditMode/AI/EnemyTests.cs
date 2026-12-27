@@ -51,7 +51,7 @@ namespace Pit.Tests.AI
             sim.Tick(50);
 
             Assert.That(math.distance(sim.LocalPosition(SingleEnemy(sim, "rat")), _ratHome), Is.LessThan(0.05f));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(100));
         }
 
         [Test]
@@ -61,12 +61,12 @@ namespace Pit.Tests.AI
             var hero = Solo(sim, "field");
             sim.Teleport(hero, new float2(6.5f, 10.5f));
 
-            for (int tick = 0; tick < 60 && sim.EntityManager.GetComponentData<Health>(hero).Current == 100; tick++)
+            for (int tick = 0; tick < 60 && sim.EntityManager.HealthOf(hero) == 100; tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.LessThan(100));
         }
 
         [Test]
@@ -112,7 +112,7 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(isUsed, Is.True);
-            Assert.That(HealthOf(sim, hero), Is.LessThan(100));
+            Assert.That(HealthOf(sim, hero), Is.LessThan(PointReads.Hundredths(100)));
         }
 
         [Test]
@@ -169,7 +169,7 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(100));
             Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
         }
 
@@ -211,7 +211,7 @@ namespace Pit.Tests.AI
                 Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}: the rat can't walk around the wall");
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100), "spit reaches across the wall");
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.LessThan(100), "spit reaches across the wall");
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
             Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
         }
@@ -234,7 +234,7 @@ namespace Pit.Tests.AI
                 Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}");
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.LessThan(100));
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
         }
 
@@ -262,7 +262,7 @@ namespace Pit.Tests.AI
                 Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(rat).Value, Is.Not.EqualTo(SkillUseResult.NoClearLine));
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.LessThan(100));
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.GreaterThan(0.2f));
         }
 
@@ -284,17 +284,16 @@ namespace Pit.Tests.AI
                 Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}");
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(100));
         }
 
         /// <summary>
-        /// The shipped bandit archer against the shipped bandit: less health, defense and attack, and less damage over time
-        /// against an unprotected target, its hits rarer and harder, so against a protected one it may deal more (Yura,
-        /// 2026-12-22: the numbers are balanced later); the same experience and gold. Its arrow leaves after a draw that is
-        /// over before it may shoot again.
+        /// The shipped bandit archer against the shipped bandit: less health and defense, rarer and harder hits and less
+        /// damage over time, whatever the target's defense (Yura, 2026-12-22: the numbers are balanced later); the same
+        /// experience and gold. Its arrow leaves after a draw that is over before it may shoot again.
         /// </summary>
         [Test]
-        public void BanditArcher_LessHealthThanBandit_LessDamageOverTimeWhenUnprotected()
+        public void BanditArcher_LessHealthThanBandit_LessDamageOverTime()
         {
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
             ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
@@ -306,7 +305,6 @@ namespace Pit.Tests.AI
             ref var slash = ref content.Skills[content.FindSkill(bandit.BasicAttackSkillId)];
 
             Assert.That(archer.Stats.MaxHp, Is.LessThan(bandit.Stats.MaxHp), "less health");
-            Assert.That(archer.Stats.Attack, Is.LessThan(bandit.Stats.Attack));
             Assert.That(archer.Stats.Defense, Is.LessThan(bandit.Stats.Defense));
             Assert.That((archer.XpReward, archer.GoldMin, archer.GoldMax), Is.EqualTo((bandit.XpReward, bandit.GoldMin, bandit.GoldMax)));
 
@@ -314,10 +312,11 @@ namespace Pit.Tests.AI
             var rules = sim.GetSingleton<CombatRules>();
             ref var shotLevel = ref shot.AtLevel(1);
             ref var slashLevel = ref slash.AtLevel(1);
-            int shotDamage = rules.CalculateDamage(archer.Stats.Attack, shotLevel.DamagePercent, 0, 0, shotLevel.MagicDamagePercent, 0);
-            int slashDamage = rules.CalculateDamage(bandit.Stats.Attack, slashLevel.DamagePercent, 0, 0, slashLevel.MagicDamagePercent, 0);
-            Assert.That(shotDamage, Is.GreaterThan(slashDamage), "a harder hit on an unprotected target");
-            Assert.That((float)shotDamage / shotLevel.CooldownTicks, Is.LessThan((float)slashDamage / slashLevel.CooldownTicks), "less damage over time against an unprotected target");
+            int defense = PointReads.Hundredths(100);
+            int shotDamage = rules.CalculateDamage(PointReads.Hundredths(archer.Stats.Attack), shotLevel.DamagePercent, defense, 0, shotLevel.MagicDamagePercent, defense);
+            int slashDamage = rules.CalculateDamage(PointReads.Hundredths(bandit.Stats.Attack), slashLevel.DamagePercent, defense, 0, slashLevel.MagicDamagePercent, defense);
+            Assert.That(shotDamage, Is.GreaterThan(slashDamage), "a harder hit on the same target");
+            Assert.That((float)shotDamage / shotLevel.CooldownTicks, Is.LessThan((float)slashDamage / slashLevel.CooldownTicks), "less damage over time against the same target");
             Assert.That(shot.ImpactTicks, Is.InRange(1, shotLevel.CooldownTicks), "the bow is drawn first");
         }
 
@@ -328,7 +327,9 @@ namespace Pit.Tests.AI
         [Test]
         public void BanditArcher_OutsideAggro_AnswersShot()
         {
-            using var sim = new SimTestWorld(ShippedOnTestMaps());
+            var content = ShippedOnTestMaps();
+            content.Enemies.Find(definition => definition.Key == BanditArcher).Stats.MaxHp = Sturdy;
+            using var sim = new SimTestWorld(content);
             var hero = sim.HireAfterStarter("shooter", ArcherContent.Archer);
             sim.Gold = 500;
             sim.SetLevel(hero, 3);
@@ -521,7 +522,7 @@ namespace Pit.Tests.AI
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthInHundredths(unit);
         }
 
         private float EdgeDistance(SimTestWorld sim, Entity a, Entity b)

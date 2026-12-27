@@ -255,7 +255,7 @@ namespace Pit.Tests.Performance
         private void PutBack(Entity unit, int2 cell)
         {
             _sim.Teleport(unit, Middle(cell));
-            _sim.EntityManager.SetComponentData(unit, new Health { Current = SturdyHp });
+            _sim.EntityManager.SetHealth(unit, SturdyHp);
             Stop(unit);
         }
 

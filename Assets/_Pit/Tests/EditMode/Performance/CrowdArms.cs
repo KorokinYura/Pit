@@ -13,6 +13,8 @@ namespace Pit.Tests.Performance
     {
         /// <summary>The item in every tank's main hand; empty for none. With the short bow the crowd shoots (<see cref="IsShooting"/>).</summary>
         public string Weapon = string.Empty;
+        /// <summary>A second such weapon in every tank's off hand, so its basic attack is two blows (<see cref="CrowdRun.SecondBlows"/>).</summary>
+        public bool IsPair;
         /// <summary>Shipped active skills every tank loops, with mana for all of them.</summary>
         public string[] Looped = Array.Empty<string>();
         /// <summary>More of them that only every second tank loops.</summary>

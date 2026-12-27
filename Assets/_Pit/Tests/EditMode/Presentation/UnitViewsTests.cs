@@ -208,8 +208,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void HealthBar_ShowsHealthFraction()
         {
-            int maxHp = _sim.EntityManager.GetComponentData<FinalStats>(_hero).Value.MaxHp;
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = maxHp / 2 });
+            _sim.EntityManager.SetHealth(_hero, _sim.EntityManager.MaxHealthOf(_hero) / 2);
 
             DrawAtAlpha(1f);
 
@@ -442,9 +441,9 @@ namespace Pit.Tests.Presentation
             StepHero(new float2(-0.25f, 0f), 2);
             Assert.That(ViewFor(_hero).Layers.localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
             var stats = _sim.EntityManager.GetComponentData<FinalStats>(_hero);
-            stats.Value.MaxHp = 100;
+            stats.Value.MaxHp = PointReads.Hundredths(100);
             _sim.EntityManager.SetComponentData(_hero, stats);
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 5 });
+            _sim.EntityManager.SetHealth(_hero, 5);
 
             DrawAtAlpha(1f);
 
@@ -1182,10 +1181,10 @@ namespace Pit.Tests.Presentation
             DrawAt(impact + 2f);
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "precondition");
 
-            int ratHp = _sim.EntityManager.GetComponentData<Health>(rat).Current;
+            int ratHp = _sim.EntityManager.HealthOf(rat);
             _sim.OrderSkill(_hero, "slash", rat);
             _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(ratHp), "precondition: the slash landed");
+            Assert.That(_sim.EntityManager.HealthOf(rat), Is.LessThan(ratHp), "precondition: the slash landed");
             DrawAt(impact + 2.1f);
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "not ended");
 
@@ -1321,7 +1320,7 @@ namespace Pit.Tests.Presentation
         {
             var rat = StandHeroBelowRat();
             _sim.Teleport(rat, new float2(6.5f, 5.3f));
-            _sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
+            _sim.EntityManager.SetHealth(rat, 1);
             var (frames, _, second) = DoubleStrikeOfHero();
             StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
             float start = _now + 1f;
@@ -1848,12 +1847,12 @@ namespace Pit.Tests.Presentation
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 5.3f));
             _sim.Tick();
             DrawAtAlpha(1f);
-            int ratHp = _sim.EntityManager.GetComponentData<Health>(rat).Current;
+            int ratHp = _sim.EntityManager.HealthOf(rat);
 
             // The test content's slash lands in the tick it starts: presentation never sees the swing on.
             _sim.OrderSkill(_hero, "slash", rat);
             _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(ratHp), "precondition: the slash landed");
+            Assert.That(_sim.EntityManager.HealthOf(rat), Is.LessThan(ratHp), "precondition: the slash landed");
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the swing is over");
 
             Assert.DoesNotThrow(() => DrawAtAlpha(0.5f));
@@ -2379,7 +2378,7 @@ namespace Pit.Tests.Presentation
 
         private void Wound(Entity unit)
         {
-            _sim.EntityManager.SetComponentData(unit, new Health { Current = MaxHpOf(unit) - 1 });
+            _sim.EntityManager.SetComponentData(unit, new Health { Current = MaxHpOf(unit) - StatRules.Point });
         }
 
         private int LocationIndex(string locationKey)
@@ -2426,8 +2425,8 @@ namespace Pit.Tests.Presentation
                 entityManager.AddComponentData(entity, LocalTransform.FromPosition(new float3(location.Origin + localPosition, 0f)));
                 entityManager.AddComponentData(entity, new Team { Value = TeamKind.Enemies });
                 entityManager.AddComponentData(entity, new BodyRadius { Value = 0.3f });
-                entityManager.AddComponentData(entity, new Health { Current = 10 });
-                entityManager.AddComponentData(entity, new FinalStats { Value = new StatBlock { MaxHp = 10 } });
+                entityManager.AddComponentData(entity, new Health { Current = PointReads.Hundredths(10) });
+                entityManager.AddComponentData(entity, new FinalStats { Value = new StatBlock { MaxHp = PointReads.Hundredths(10) } });
                 entityManager.AddSharedComponent(entity, new LocationId { Index = location.Index });
                 return entity;
             }

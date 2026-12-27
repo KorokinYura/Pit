@@ -14,6 +14,7 @@ using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
@@ -42,6 +43,8 @@ namespace Pit.Tests.Performance
         private const int ArcherShotCooldownTicks = 10;
         private const string RatArcher = "rat_archer";
         private const string BladeStorm = "blade_storm";
+        // The tanks' basic attack.
+        private const string Slash = "slash";
         private const string DoubleStrike = "double_strike";
         /// <summary>More than the skills cost in a whole run, so no tank ever waits for mana.</summary>
         private const int LoopingTankMaxMana = 100_000;
@@ -135,13 +138,16 @@ namespace Pit.Tests.Performance
         public List<int> Flying { get; } = new List<int>();
 
         /// <summary>What the tanks' area skills did in the measured ticks (all empty without them).</summary>
-        public AreaHitCounts AreaHits { get; } = new AreaHitCounts(BladeStorm, DoubleStrike);
+        public AreaHitCounts AreaHits { get; } = new AreaHitCounts(BladeStorm, DoubleStrike, Slash);
 
         /// <summary>How often a second spin of Blade storm hit somebody in the measured ticks.</summary>
         public int SecondSpins => AreaHits.SecondHitsOf(BladeStorm);
 
         /// <summary>How often the second blow of Double strike landed in the measured ticks.</summary>
         public int SecondStrikes => AreaHits.SecondHitsOf(DoubleStrike);
+
+        /// <summary>How often the off hand's blow of a basic attack with two weapons landed in the measured ticks.</summary>
+        public int SecondBlows => AreaHits.SecondHitsOf(Slash);
 
         /// <summary>The deaths of a crowd that dies by schedule and what came of them (all empty without them).</summary>
         public CrowdFalls Falls { get; }
@@ -283,6 +289,7 @@ namespace Pit.Tests.Performance
                 content.Classes.Find(definition => definition.Key == "tank").BaseStats = stats;
             }
 
+            KeepTankStrength(content);
             using var sim = new SimTestWorld(content);
             var spawnStopwatch = Stopwatch.StartNew();
             sim.Tick();
@@ -308,6 +315,11 @@ namespace Pit.Tests.Performance
                     if (_arms.Weapon.Length > 0)
                     {
                         sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                    }
+
+                    if (_arms.IsPair)
+                    {
+                        sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
                     }
 
                     LoopSkills(sim, members[t], t);
@@ -407,7 +419,7 @@ namespace Pit.Tests.Performance
                     Lines.Look(sim);
                 }
 
-                if (_arms.Looped.Length > 0)
+                if (_arms.Looped.Length > 0 || _arms.IsPair)
                 {
                     AreaHits.Look(sim, _tanks, isCounted: true);
                 }
@@ -476,6 +488,30 @@ namespace Pit.Tests.Performance
                 for (int zone = 0; zone < zones.Count; zone += 2)
                 {
                     zones[zone].Enemy = RatArcher;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The held weapon gets at least the tank's own attacks, whose place it takes, so an armed crowd kills no slower than a
+        /// bare-handed one.
+        /// </summary>
+        private void KeepTankStrength(ContentDefinitions content)
+        {
+            if (_arms.Weapon.Length == 0)
+            {
+                return;
+            }
+
+            var tank = content.Classes.Find(definition => definition.Key == "tank").BaseStats;
+            var modifiers = content.Items.Find(item => item.Key == _arms.Weapon).Modifiers;
+            for (int i = 0; i < modifiers.Count; i++)
+            {
+                var modifier = modifiers[i];
+                if (modifier.Stat == StatType.Attack || modifier.Stat == StatType.MagicAttack)
+                {
+                    modifier.Flat = math.max(modifier.Flat, modifier.Stat == StatType.Attack ? tank.Attack : tank.MagicAttack);
+                    modifiers[i] = modifier;
                 }
             }
         }

@@ -146,13 +146,13 @@ namespace Pit.Tests.Combat
             var stage = new ExclusiveBuffStage(sim);
             var hero = Solo(sim);
             stage.AddEffect(hero, BattleCryEffect, level: 5, powerPercent: 200);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 50 });
+            sim.EntityManager.SetHealth(hero, 50);
 
             sim.OrderSkill(hero, ExclusiveContent.Rally, hero);
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.EqualTo(SkillUseResult.Used));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(70));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(70));
             var cry = stage.EffectOf(hero, BattleCryEffect);
             Assert.That((cry.Level, cry.PowerPercent), Is.EqualTo((5, 200)), "the stronger one stays");
         }

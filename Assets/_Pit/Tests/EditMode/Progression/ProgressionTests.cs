@@ -72,41 +72,11 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
-        public void BaseStats_CastSpeedGrowsPerLevel()
-        {
-            var baseStats = new StatBlock { MaxHp = 100, CastSpeed = 100 };
-            var growth = new StatBlock { CastSpeed = 5 };
-
-            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
-
-            Assert.That(stats.CastSpeed, Is.EqualTo(110), "100 + 5 * 2 levels");
-        }
-
-        [Test]
         public void BaseStats_MaxManaGrowsPerLevel()
         {
             var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(new StatBlock { MaxMana = 100 }, new StatBlock { MaxMana = 5 }, 3);
 
             Assert.That(stats.MaxMana, Is.EqualTo(110), "100 + 5 * 2 levels");
-        }
-
-        [Test]
-        public void BaseStats_MagicStatsGrowPerLevel()
-        {
-            var baseStats = new StatBlock { MaxHp = 100, MagicAttack = 10, MagicDefense = 1 };
-            var growth = new StatBlock { MagicAttack = 3, MagicDefense = 2 };
-
-            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
-
-            Assert.That((stats.MagicAttack, stats.MagicDefense), Is.EqualTo((16, 5)), "10 + 3 * 2 levels, 1 + 2 * 2 levels");
-        }
-
-        [Test]
-        public void BaseStats_ResistanceGrowsPerLevel()
-        {
-            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(new StatBlock { Resistance = 10 }, new StatBlock { Resistance = 2 }, 3);
-
-            Assert.That(stats.Resistance, Is.EqualTo(14), "10 + 2 * 2 levels");
         }
 
         [Test]
@@ -126,7 +96,7 @@ namespace Pit.Tests.Progression
             Assert.That(sim.EntityManager.GetComponentData<BaseStats>(hero).Value.MaxHp, Is.EqualTo(120));
 
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(120));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(120));
         }
 
         [Test]
@@ -222,7 +192,7 @@ namespace Pit.Tests.Progression
             using var sim = new SimTestWorld();
             var hero = SendParty(sim, "cellar", "hero")[0];
             var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 1 });
+            sim.EntityManager.SetHealth(hero, 1);
 
             for (int tick = 0; tick < 300 && sim.EntityManager.HasComponent<LocalTransform>(hero); tick++)
             {
@@ -386,11 +356,11 @@ namespace Pit.Tests.Progression
             sim.DisableSystem<EnemyDeathSystem>();
             var hero = SendParty(sim, "field", "hero")[0];
             var rat = PoisonedRat(sim, source: Entity.Null);
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 3 });
+            sim.EntityManager.SetHealth(rat, 3);
 
             // Both hits are lethal and land in the poison's whole-second tick.
             sim.Tick(TicksToNextPoisonHit(sim) - 1);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(3), "precondition: the poison has not hit yet");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(3), "precondition: the poison has not hit yet");
             sim.RequestDamage(rat, 5, source: hero);
             sim.Tick();
 
@@ -447,8 +417,8 @@ namespace Pit.Tests.Progression
         private Entity PoisonedRat(SimTestWorld sim, Entity source)
         {
             var rat = Rats(sim).Single();
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
-            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = source, RemainingTicks = 50 });
+            sim.EntityManager.SetHealth(rat, 1);
+            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), Source = source, RemainingTicks = 50 });
             return rat;
         }
 

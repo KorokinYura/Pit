@@ -42,6 +42,7 @@ namespace Pit.Sim.Content
                 entry.Equipment = definition.Equipment;
                 entry.Weapon = definition.Weapon;
                 entry.BasicAttackSkillId = BuildBasicAttack(definition, skills, ids);
+                entry.AttackSpeed = definition.AttackSpeed;
                 entry.Armor = definition.Armor;
                 entry.Rank = definition.Rank;
                 entry.Price = definition.Price;
@@ -175,6 +176,7 @@ namespace Pit.Sim.Content
             }
 
             ValidateItemTypes(definition);
+            ValidateWeaponNumbers(definition);
             var fit = default(EquipmentFit);
             bool isScroll = definition.Kind == ItemKind.Scroll;
             if (definition.Rank < 0 || (definition.Rank > 0 && !fit.IsMain(definition.Equipment) && !isScroll))
@@ -226,6 +228,40 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with armor type {definition.Armor}; a helmet, an armor, gloves and boots need one, other items none.");
             }
+        }
+
+        /// <summary>
+        /// A weapon gives its holder's base attacks and multiplies its attack speed (StatRules), so it has all three; a shield is
+        /// no weapon, and nothing else has a speed.
+        /// </summary>
+        private void ValidateWeaponNumbers(ItemDefinition definition)
+        {
+            bool isWeapon = definition.Weapon != WeaponType.None && definition.Weapon != WeaponType.Shield;
+            if (!isWeapon && definition.AttackSpeed != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has an AttackSpeed of {definition.AttackSpeed}, but it is no weapon; only a weapon has one.");
+            }
+
+            if (isWeapon && (definition.AttackSpeed < 1 || FlatOf(definition.Modifiers, StatType.Attack) < 1 || FlatOf(definition.Modifiers, StatType.MagicAttack) < 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Weapon '{definition.Key}' needs an AttackSpeed ({definition.AttackSpeed}) and a flat Attack ({FlatOf(definition.Modifiers, StatType.Attack)}) and MagicAttack ({FlatOf(definition.Modifiers, StatType.MagicAttack)}) among its Modifiers, each above 0.");
+            }
+
+            if (isWeapon && (FlatOf(definition.EnhancementModifiers, StatType.Attack) < 0 || FlatOf(definition.EnhancementModifiers, StatType.MagicAttack) < 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Weapon '{definition.Key}' has EnhancementModifiers that lower its Attack or MagicAttack; a level never makes a weapon worse.");
+            }
+        }
+
+        private int FlatOf(List<StatModifier> modifiers, StatType stat)
+        {
+            int flat = 0;
+            foreach (var modifier in modifiers)
+            {
+                flat += modifier.Stat == stat ? modifier.Flat : 0;
+            }
+
+            return flat;
         }
 
         /// <summary>No bit (0), or one bit among the known ones.</summary>

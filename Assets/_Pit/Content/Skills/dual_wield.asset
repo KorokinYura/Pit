@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: dual_wield
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Dual wield
-  Description: Lets a one-handed weapon be held in the off hand.
+  Description: Holds a one-handed weapon in the off hand. Basic attacks use both hands, a little slower.
   Icon: {fileID: 21300000, guid: 99f3b214242505e42adb189b2721c13c, type: 3}
   Category: 120
   Target: 0

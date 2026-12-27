@@ -15,17 +15,26 @@ namespace Pit.Presentation.Roster
             _entityManager = world.EntityManager;
         }
 
-        /// <summary>Its unit's health, and whether it is fallen; without a unit, in the hub, a character is whole, or has none when it is fallen.</summary>
+        /// <summary>Its unit's health in whole points (<see cref="ShownPoints"/>), and whether it is fallen; without a unit, in the hub, a character is whole, or has none when it is fallen.</summary>
         public (int Current, int Max, bool IsFallen) Read(Entity character)
         {
             bool isFallen = IsFallen(character);
-            int max = _entityManager.GetComponentData<FinalStats>(character).Value.MaxHp;
+            var points = default(ShownPoints);
+            int max = points.Health(_entityManager.GetComponentData<FinalStats>(character).Value.MaxHp);
             if (_entityManager.HasComponent<Health>(character))
             {
-                return (_entityManager.GetComponentData<Health>(character).Current, max, isFallen);
+                return (points.Health(_entityManager.GetComponentData<Health>(character).Current), max, isFallen);
             }
 
             return (isFallen ? 0 : max, max, isFallen);
+        }
+
+        /// <summary>Alive with its exact maximum, which the shown points can't tell: 99.4 of 100 shows 100.</summary>
+        public bool IsFull(Entity character)
+        {
+            return !IsFallen(character)
+                && (!_entityManager.HasComponent<Health>(character)
+                    || _entityManager.GetComponentData<Health>(character).Current >= _entityManager.GetComponentData<FinalStats>(character).Value.MaxHp);
         }
 
         /// <summary>The one read of whether a character is fallen.</summary>

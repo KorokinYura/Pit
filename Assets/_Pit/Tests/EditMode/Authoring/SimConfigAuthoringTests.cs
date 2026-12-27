@@ -4,6 +4,7 @@ using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -106,6 +107,34 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateCombatRules().DamageSpreadPercent, Is.EqualTo(25));
         }
 
+        /// <summary>The damage is in hundredths, as every amount of damage; what defense is divided by stays in points.</summary>
+        [Test]
+        public void CreateCombatRules_MinDamageInHundredths_DefenseUnitInPoints()
+        {
+            _authoring.MinDamage = 2;
+            _authoring.DefenseUnit = 80;
+
+            var rules = _authoring.CreateCombatRules();
+
+            Assert.That((rules.MinDamage, rules.DefenseUnit), Is.EqualTo((200, 80)));
+        }
+
+        [Test]
+        public void CreateCombatRules_DefenseUnitBelowOne_Throws()
+        {
+            _authoring.DefenseUnit = 0;
+
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("DefenseUnit"));
+        }
+
+        [Test]
+        public void CreateCombatRules_MinDamageThatOverflowsInHundredths_Throws()
+        {
+            _authoring.MinDamage = int.MaxValue / StatRules.Point + 1;
+
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("MinDamage"));
+        }
+
         [Test]
         public void CreateCombatRules_DamageSpreadOutsideZeroToHundred_Throws()
         {
@@ -131,6 +160,70 @@ namespace Pit.Tests.Authoring
 
             _authoring.ManaRegenPermille = 0;
             Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()), "0 is valid: no regeneration");
+        }
+
+        [TestCase(nameof(SimConfigAuthoring.NeutralBaseStat), 0)]
+        [TestCase(nameof(SimConfigAuthoring.LevelBonusPercent), -1)]
+        [TestCase(nameof(SimConfigAuthoring.StrengthAttackPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.StrengthCritPowerPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DexterityMoveSpeedPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DexterityAttackSpeedPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DexterityCritChancePermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.VitalityMaxHpPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.IntelligenceMagicAttackPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.IntelligenceCritPowerPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.WisdomCastSpeedPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.WisdomCritChancePermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.WillpowerMaxManaPermille), -1)]
+        public void CreateStatRules_BaseStatNumberBelowItsLeast_Throws(string field, int value)
+        {
+            typeof(SimConfigAuthoring).GetField(field).SetValue(_authoring, value);
+
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains(field));
+        }
+
+        [TestCase(nameof(SimConfigAuthoring.DualWieldWeakerPercent), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DualWieldAttackPercent), 0)]
+        [TestCase(nameof(SimConfigAuthoring.DualWieldSpeedPercent), 0)]
+        public void CreateStatRules_DualWieldNumberBelowItsLeast_Throws(string field, int value)
+        {
+            typeof(SimConfigAuthoring).GetField(field).SetValue(_authoring, value);
+
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains(field));
+        }
+
+        /// <summary>A second weapon never lowers the damage a second: the pair's attack makes up for its speed.</summary>
+        [Test]
+        public void CreateStatRules_PairWeakerASecond_Throws()
+        {
+            _authoring.DualWieldAttackPercent = 124;
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("DualWieldAttackPercent").And.Message.Contains("DualWieldSpeedPercent"), "124% × 80%");
+
+            (_authoring.DualWieldAttackPercent, _authoring.DualWieldSpeedPercent) = (200, 50);
+            var rules = _authoring.CreateStatRules();
+            Assert.That((rules.DualWieldAttackPercent, rules.DualWieldSpeedPercent), Is.EqualTo((200, 50)), "exactly 1 is valid");
+
+            (_authoring.DualWieldAttackPercent, _authoring.DualWieldSpeedPercent) = (int.MaxValue, int.MaxValue);
+            Assert.That(() => _authoring.CreateStatRules(), Throws.Nothing, "counted wide");
+        }
+
+        [Test]
+        public void CreateCombatRules_DualWieldHitInterval_AtLeastOne()
+        {
+            _authoring.DualWieldHitIntervalTicks = 0;
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("DualWieldHitIntervalTicks"));
+
+            _authoring.DualWieldHitIntervalTicks = 5;
+            Assert.That(_authoring.CreateCombatRules().DualWieldHitIntervalTicks, Is.EqualTo(5));
+        }
+
+        /// <summary>The scene names every number of the base stats and of a pair itself, so it says the same as a fresh config.</summary>
+        [Test]
+        public void ShippedConfig_BaseStats()
+        {
+            using var subscene = new SimulationSubscene();
+
+            Assert.That(subscene.Find<SimConfigAuthoring>().CreateStatRules(), Is.EqualTo(_authoring.CreateStatRules()));
         }
 
         [Test]

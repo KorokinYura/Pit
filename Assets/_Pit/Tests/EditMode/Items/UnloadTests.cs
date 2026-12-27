@@ -234,7 +234,7 @@ namespace Pit.Tests.Items
             sim.Unload(hero);
 
             AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(15));
+            Assert.That(sim.EntityManager.StatsInPoints(hero).Attack, Is.EqualTo(15));
         }
 
         [Test]

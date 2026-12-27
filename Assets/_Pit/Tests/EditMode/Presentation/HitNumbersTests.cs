@@ -62,6 +62,22 @@ namespace Pit.Tests.Presentation
             Assert.That(Texts(), Is.EquivalentTo(new[] { "3", "4" }));
         }
 
+        /// <summary>To the nearest whole point; a heal that rounds to none shows nothing.</summary>
+        [Test]
+        public void Hundredths_ShownAsWholePoints()
+        {
+            var entities = _sim.EntityManager;
+            entities.SetComponentData(_hero, new Health { Current = 5000 });
+            entities.AddComponentData(entities.CreateEntity(), new HealRequest { Target = _hero, Amount = 750 });
+            entities.AddComponentData(entities.CreateEntity(), new HealRequest { Target = _hero, Amount = 40 });
+            entities.AddComponentData(entities.CreateEntity(), new DamageRequest { Target = _hero, Amount = 1635 });
+            _sim.Tick();
+
+            Draw();
+
+            Assert.That(Texts(), Is.EquivalentTo(new[] { "16", "+8" }));
+        }
+
         /// <summary>An area strikes a whole ring of rats in one tick: each has a number of its own.</summary>
         [Test]
         public void AreaHit_ANumberOnEachTarget()
@@ -170,7 +186,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Heal_HealColor()
         {
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.EntityManager.SetHealth(_hero, 50);
             _sim.RequestHeal(_hero, 10);
             _sim.Tick();
 
@@ -199,7 +215,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void HealAndManaInOneTick_NumbersNeverOverlap()
         {
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.EntityManager.SetHealth(_hero, 50);
             _sim.SetMana(_hero, 10);
             _sim.RequestHeal(_hero, 30);
             _sim.RequestMana(_hero, 40);
@@ -237,7 +253,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void EveryKind_DrawnWithTheConfigsOutline()
         {
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.EntityManager.SetHealth(_hero, 50);
             _sim.RequestDamage(_hero, 4);
             _sim.RequestDamage(_hero, 9, isCritical: true);
             _sim.RequestHeal(_hero, 10);
@@ -457,7 +473,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void EveryKind_HoldsFullAlphaThenFadesToTheEnd()
         {
-            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.EntityManager.SetHealth(_hero, 50);
             _sim.RequestDamage(_hero, 4);
             _sim.RequestDamage(_hero, 9, isCritical: true);
             _sim.RequestHeal(_hero, 10);

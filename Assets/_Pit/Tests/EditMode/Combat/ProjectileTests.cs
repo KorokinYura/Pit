@@ -46,7 +46,7 @@ namespace Pit.Tests.Combat
             var flying = sim.EntityManager.GetComponentData<Projectile>(projectile);
             Assert.That((flying.Target, flying.Source, flying.SkillId, flying.Level, flying.LaunchTick), Is.EqualTo((rat, hero, new ContentId(Shoot), 1, sim.CurrentTick)));
             Assert.That((flying.SourceTeam, flying.TargetId, flying.AreaRadius), Is.EqualTo((TeamKind.Players, sim.EntityManager.GetComponentData<PersistentId>(rat).Value, 0f)));
-            Assert.That(flying.SourceStats.Attack, Is.EqualTo(12));
+            Assert.That(flying.SourceStats.Attack, Is.EqualTo(PointReads.Hundredths(12)));
             Assert.That(sim.EntityManager.GetSharedComponent<LocationId>(projectile), Is.EqualTo(sim.EntityManager.GetSharedComponent<LocationId>(hero)));
             Assert.That(sim.LocalPosition(projectile).x, Is.EqualTo(Entry.x + 1.2f).Within(1e-3f), "one step from the shooter");
             Assert.That(Hp(sim, rat), Is.EqualTo(30));
@@ -280,7 +280,7 @@ namespace Pit.Tests.Combat
             var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 5.5f));
             sim.Teleport(first, new float2(1.5f, 5.5f));
             sim.Teleport(second, new float2(9.5f, 5.5f));
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(rat, 10);
 
             sim.OrderSkill(second, Shoot, rat);
             Fire(sim, first, rat);
@@ -291,7 +291,7 @@ namespace Pit.Tests.Combat
             }
 
             var hit = Events<HitEvent>(sim).Single();
-            Assert.That((hit.Source, hit.Amount), Is.EqualTo((first, 12)));
+            Assert.That((hit.Source, hit.Points()), Is.EqualTo((first, 12)));
             Assert.That(Events<UnitDiedEvent>(sim).Single().Killer, Is.EqualTo(first));
             Assert.That(sim.Projectiles(), Is.Empty, "both arrived");
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
@@ -311,12 +311,12 @@ namespace Pit.Tests.Combat
             sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).RemainingTicks = 3;
 
             Fire(sim, hero, rat);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15), "precondition: 12 + 30%");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(1560), "precondition: 12 + 30%");
             sim.Tick(4);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12), "precondition: the buff ended in flight");
             sim.Tick();
 
-            Assert.That(Hp(sim, rat), Is.EqualTo(15));
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.EqualTo(3000 - 1560));
         }
 
         [Test]
@@ -327,10 +327,10 @@ namespace Pit.Tests.Combat
             var rat = sim.SpawnEnemy("rat", Arena, Far);
 
             Fire(sim, hero, rat);
-            sim.AddModifier(rat, StatType.Defense, 5);
+            sim.AddModifier(rat, StatType.Defense, 20);
             sim.Tick(5);
 
-            Assert.That(Hp(sim, rat), Is.EqualTo(23), "30 - (12 - 5)");
+            Assert.That(Hp(sim, rat), Is.EqualTo(20), "12 against 100 + 20 takes 10");
         }
 
         /// <summary>The chance and power are the shooter's at the release, the roll is made at the arrival.</summary>
@@ -560,7 +560,7 @@ namespace Pit.Tests.Combat
             Assert.That(Hp(sim, hero), Is.EqualTo(100));
             sim.Tick();
 
-            Assert.That(Hp(sim, hero), Is.EqualTo(98), "6 - 4");
+            Assert.That(Hp(sim, hero), Is.EqualTo(98), "6 against defense 300");
         }
 
         /// <summary>A shot counts at the level its swing started with: a raise in flight changes nothing.</summary>
@@ -610,7 +610,7 @@ namespace Pit.Tests.Combat
         }
 
         /// <summary>
-        /// The damage two rat kings at the same distance take from two projectiles of one swing, whose places in the chunk
+        /// The damage, in hundredths, two rat kings at the same distance take from two projectiles of one swing, whose places in the chunk
         /// are swapped or not.
         /// </summary>
         private (int First, int Second) TwinShotDamage(bool isSwapped)
@@ -636,7 +636,8 @@ namespace Pit.Tests.Combat
             }
 
             Assert.That(sim.CountEntitiesWith<HitEvent>(), Is.EqualTo(2), "precondition: both arrive in one tick");
-            return (120 - Hp(sim, first), 120 - Hp(sim, second));
+            int whole = PointReads.Hundredths(120);
+            return (whole - sim.EntityManager.HealthInHundredths(first), whole - sim.EntityManager.HealthInHundredths(second));
         }
 
         /// <summary>
@@ -714,7 +715,7 @@ namespace Pit.Tests.Combat
         private Entity WeakRat(SimTestWorld sim)
         {
             var rat = sim.SpawnEnemy("rat", Arena, Far);
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 5 });
+            sim.EntityManager.SetHealth(rat, 5);
             return rat;
         }
 
@@ -767,12 +768,12 @@ namespace Pit.Tests.Combat
 
         private int Hp(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
     }
 }

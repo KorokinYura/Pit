@@ -17,8 +17,8 @@ MonoBehaviour:
   IsStarter: 0
   BaseStats:
     MaxHp: 80
-    Attack: 8
-    Defense: 2
+    Attack: 2
+    Defense: 55
     DebuffResist: 0
     AttackSpeed: 100
     MoveSpeed: 100
@@ -29,8 +29,8 @@ MonoBehaviour:
     MagicCritChance: 50
     MagicCritPower: 200
     CastSpeed: 100
-    MagicAttack: 16
-    MagicDefense: 2
+    MagicAttack: 3
+    MagicDefense: 65
     MaxMana: 120
     HpRegen: 0
     ManaRegen: 0
@@ -40,8 +40,8 @@ MonoBehaviour:
     ShotMagic: 0
   GrowthPerLevel:
     MaxHp: 8
-    Attack: 1
-    Defense: 1
+    Attack: 0
+    Defense: 0
     DebuffResist: 0
     AttackSpeed: 0
     MoveSpeed: 0
@@ -52,8 +52,8 @@ MonoBehaviour:
     MagicCritChance: 0
     MagicCritPower: 0
     CastSpeed: 0
-    MagicAttack: 2
-    MagicDefense: 1
+    MagicAttack: 0
+    MagicDefense: 0
     MaxMana: 6
     HpRegen: 0
     ManaRegen: 0
@@ -61,6 +61,13 @@ MonoBehaviour:
     DamageDealt: 0
     Resistance: 0
     ShotMagic: 0
+  CharacterStats:
+    Strength: 22
+    Dexterity: 26
+    Vitality: 28
+    Intelligence: 32
+    Wisdom: 36
+    Willpower: 36
   BodyRadius: 0.3
   Look:
     Idle:

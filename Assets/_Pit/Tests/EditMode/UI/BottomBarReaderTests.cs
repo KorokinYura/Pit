@@ -56,8 +56,8 @@ namespace Pit.Tests.UI
             Assert.That(snapshot.Character, Is.EqualTo(stage.Hero));
             Assert.That(snapshot.Id, Is.EqualTo(entityManager.GetComponentData<PersistentId>(stage.Hero).Value));
             Assert.That(snapshot.Name.ToString(), Is.EqualTo("hero0"));
-            Assert.That(snapshot.MaxHealth, Is.EqualTo(entityManager.GetComponentData<FinalStats>(stage.Hero).Value.MaxHp));
-            Assert.That(snapshot.Health, Is.EqualTo(entityManager.GetComponentData<Health>(stage.Hero).Current));
+            Assert.That(snapshot.MaxHealth, Is.EqualTo(entityManager.StatsInPoints(stage.Hero).MaxHp));
+            Assert.That(snapshot.Health, Is.EqualTo(entityManager.HealthOf(stage.Hero)));
             Assert.That(snapshot.Health, Is.LessThan(snapshot.MaxHealth), "precondition: hurt");
             Assert.That(snapshot.Mode, Is.EqualTo(ControlMode.Auto));
             Assert.That(snapshot.Slots, Has.Count.EqualTo(BottomBarStage.SlotCount));
@@ -382,7 +382,7 @@ namespace Pit.Tests.UI
 
             Read(stage);
 
-            int maxHealth = entityManager.GetComponentData<FinalStats>(stage.Hero).Value.MaxHp;
+            int maxHealth = entityManager.StatsInPoints(stage.Hero).MaxHp;
             Assert.That(maxHealth, Is.GreaterThan(0), "precondition");
             Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero));
             Assert.That((stage.Snapshot.Health, stage.Snapshot.MaxHealth), Is.EqualTo((maxHealth, maxHealth)));
@@ -403,7 +403,7 @@ namespace Pit.Tests.UI
             stage.Reader.Read();
 
             Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "precondition");
-            Assert.That((stage.Snapshot.Health, stage.Snapshot.MaxHealth), Is.EqualTo((0, entityManager.GetComponentData<FinalStats>(stage.Hero).Value.MaxHp)));
+            Assert.That((stage.Snapshot.Health, stage.Snapshot.MaxHealth), Is.EqualTo((0, entityManager.StatsInPoints(stage.Hero).MaxHp)));
         }
 
         [Test]
@@ -679,7 +679,7 @@ namespace Pit.Tests.UI
         private int CooldownTicks(BottomBarStage stage, string skillKey)
         {
             ref var content = ref stage.Sim.GetSingleton<ContentDatabase>().Blob.Value;
-            var stats = stage.Sim.EntityManager.GetComponentData<FinalStats>(stage.Hero).Value;
+            var stats = stage.Sim.EntityManager.StatsInPoints(stage.Hero);
             int baseTicks = content.Skills[content.FindSkill(new ContentId(skillKey))].AtLevel(1).CooldownTicks;
             return stage.Sim.GetSingleton<CombatRules>().CalculateCooldownTicks(baseTicks, false, stats.AttackSpeed);
         }

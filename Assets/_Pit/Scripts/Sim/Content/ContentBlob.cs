@@ -106,7 +106,10 @@ namespace Pit.Sim.Content
         public FixedString64Bytes Key;
         public bool IsStarter;
         public StatBlock BaseStats;
+        /// <summary>Of MaxHp and MaxMana only; both attacks and both defenses grow by StatRules.LevelBonusPercent.</summary>
         public StatBlock GrowthPerLevel;
+        /// <summary>The six base stats; no level changes them.</summary>
+        public BaseStatBlock CharacterStats;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
         /// <summary>What a new character's BasicAttackUse starts with.</summary>
@@ -404,6 +407,9 @@ namespace Pit.Sim.Content
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
 
+        /// <summary>A basic attack that strikes instead of flying: with a weapon in each hand it is two blows, and slower.</summary>
+        public bool IsBasicBlow => IsBasicAttack && !IsShot;
+
         /// <summary>Its use runs the user at the target (Pit.Sim.Combat.Charge), and the blow starts on arrival.</summary>
         public bool IsCharge => ChargeSpeed > 0f;
 
@@ -511,11 +517,12 @@ namespace Pit.Sim.Content
         public int ManaCost;
         /// <summary>A toggle's: hundredths of a point of mana taken every second while it is awake (ToggleUpkeepSystem); 0: free.</summary>
         public int ManaDrain;
-        /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
+        /// <summary>The physical percent: of the user's Attack, divided by the target's Defense (CombatRules.CalculateDamage).</summary>
         public int DamagePercent;
-        /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
+        /// <summary>The magic percent: of the user's MagicAttack, divided by the target's MagicDefense.</summary>
         public int MagicDamagePercent;
         public int HealPercent;
+        /// <summary>In hundredths of a point (StatRules.Point); the asset has whole ones.</summary>
         public int HealAmount;
         /// <summary>Percent of the user's MagicAttack added to the heal (CombatRules.CalculateHeal).</summary>
         public int HealMagicPercent;
@@ -624,6 +631,8 @@ namespace Pit.Sim.Content
         /// on anything else.
         /// </summary>
         public ContentId BasicAttackSkillId;
+        /// <summary>Percent, 100 = as the holder's own; above 0 on every weapon (its base of both attacks is in <see cref="Modifiers"/>), 0 on a shield and anything else.</summary>
+        public int AttackSpeed;
         /// <summary>One type on a helmet, an armor, gloves or boots; None on anything else.</summary>
         public ArmorType Armor;
         public int Rank;

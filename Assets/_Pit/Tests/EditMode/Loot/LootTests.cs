@@ -258,7 +258,7 @@ namespace Pit.Tests.Loot
         private void Kill(SimTestWorld sim, Entity unit)
         {
             var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = unit, Amount = 1000 });
+            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = unit, Amount = PointReads.Hundredths(1000) });
             sim.Tick();
         }
 

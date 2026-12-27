@@ -2,6 +2,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -28,6 +29,7 @@ namespace Pit.Sim.AI
             state.RequireForUpdate<ColliderLibrary>();
             state.RequireForUpdate<PersistentIdAllocator>();
             state.RequireForUpdate<SimRandom>();
+            state.RequireForUpdate<StatRules>();
         }
 
         [BurstCompile]
@@ -43,6 +45,7 @@ namespace Pit.Sim.AI
             var spawnSlots = SystemAPI.GetBufferLookup<SpawnSlotState>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var units = new UnitFactory(commands);
+            var statRules = SystemAPI.GetSingleton<StatRules>();
             // (zone, cell) pairs that a living enemy holds as its home; built only for locations with a due slot.
             var held = default(NativeHashSet<int3>);
 
@@ -84,7 +87,7 @@ namespace Pit.Sim.AI
                         slot.Cell = RollCell(ref zone, slot.Zone, held, ref random);
                         held.TryAdd(new int3(slot.Zone, slot.Cell));
                         var cellCenter = (float2)slot.Cell + 0.5f;
-                        slot.AliveEnemy = units.CreateEnemy(ref enemy, location.Index, s, location.Origin + cellCenter, persistentIds.Allocate(), collider);
+                        slot.AliveEnemy = units.CreateEnemy(ref enemy, statRules, location.Index, s, location.Origin + cellCenter, persistentIds.Allocate(), collider);
                     }
 
                     newSlots.Add(slot);

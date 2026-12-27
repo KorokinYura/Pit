@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Sim.Skills
@@ -7,7 +8,7 @@ namespace Pit.Sim.Skills
     /// <summary>
     /// Whether what a character holds and wears meets a skill's requirements (Yura, 2026-12-20/21): one of its weapon types
     /// in either hand, and its body armor of one of its armor types; a skill without one needs nothing. The one place of
-    /// that rule: SkillUsability asks it for a use, ApplyPermanentStatsSystem for a passive's modifiers, the UI for dimming.
+    /// that rule: SkillUsability asks it for a use, PermanentStats for a passive's modifiers, the UI for dimming.
     /// <c>default(SkillRequirements)</c> is enough to call it.
     /// </summary>
     public struct SkillRequirements
@@ -23,6 +24,12 @@ namespace Pit.Sim.Skills
         /// from content counts as nothing.
         /// </summary>
         public GearTypes GearOf(DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content)
+        {
+            return GearOf(equipment.AsNativeArray(), ref content);
+        }
+
+        /// <summary>The same of gear nobody wears yet (a hire's, HireStats).</summary>
+        public GearTypes GearOf(NativeArray<EquipmentSlot> equipment, ref ContentBlob content)
         {
             var layout = default(EquipmentLayout);
             int armorItem = ItemAt(equipment, layout.SlotOf(EquipmentSlotKind.Armor), ref content);
@@ -57,13 +64,13 @@ namespace Pit.Sim.Skills
             return skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
         }
 
-        private WeaponType WeaponAt(DynamicBuffer<EquipmentSlot> equipment, int slot, ref ContentBlob content)
+        private WeaponType WeaponAt(NativeArray<EquipmentSlot> equipment, int slot, ref ContentBlob content)
         {
             int item = ItemAt(equipment, slot, ref content);
             return item >= 0 ? content.Items[item].Weapon : WeaponType.None;
         }
 
-        private int ItemAt(DynamicBuffer<EquipmentSlot> equipment, int slot, ref ContentBlob content)
+        private int ItemAt(NativeArray<EquipmentSlot> equipment, int slot, ref ContentBlob content)
         {
             return slot < equipment.Length && !equipment[slot].IsEmpty ? content.FindItem(equipment[slot].ItemId) : -1;
         }

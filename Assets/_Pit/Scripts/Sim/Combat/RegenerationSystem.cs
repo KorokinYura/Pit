@@ -6,16 +6,14 @@ using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 using Unity.Transforms;
 
 namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Gives every living character in a location its health and mana regeneration (FinalStats), once every
-    /// RegenRules.IntervalTicks, in combat too; an enemy has no Mana and doesn't regenerate. The part of a point that is left is
-    /// kept for the next step, and dropped at the maximum. Regained whole points of health emit a HealEvent, and of mana a
-    /// ManaEvent, marked IsRegeneration. It writes only what changes and does no work on the other ticks.
+    /// RegenRules.IntervalTicks, in combat too; an enemy has no Mana and doesn't regenerate. Whole points of health
+    /// passed emit a HealEvent, and of mana a ManaEvent, marked IsRegeneration. It writes only what changes and does no work on the other ticks.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(EffectTickSystem))]
@@ -54,7 +52,7 @@ namespace Pit.Sim.Combat
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
             // Read-only here and set below: a RefRW would mark every chunk as changed, also when nothing is regained.
-            foreach (var (health, healthRegen, mana, finalStats, character) in SystemAPI.Query<RefRO<Health>, RefRO<HealthRegen>, RefRO<Mana>, RefRO<FinalStats>>()
+            foreach (var (health, mana, finalStats, character) in SystemAPI.Query<RefRO<Health>, RefRO<Mana>, RefRO<FinalStats>>()
                          .WithAll<LocalTransform>()
                          .WithDisabled<Dead>()
                          .WithEntityAccess())
@@ -69,20 +67,14 @@ namespace Pit.Sim.Combat
                 }
 
                 int current = health.ValueRO.Current;
-                // Health above its maximum is left as it is.
-                var (newHealth, fraction) = rules.Change(current, healthRegen.ValueRO.Fraction, stats.HpRegen, math.max(current, stats.MaxHp));
-                if (fraction != healthRegen.ValueRO.Fraction)
-                {
-                    SystemAPI.SetComponent(character, new HealthRegen { Fraction = fraction });
-                }
-
+                int newHealth = rules.Regain(current, stats.HpRegen, stats.MaxHp);
                 if (newHealth != current)
                 {
                     SystemAPI.SetComponent(character, new Health { Current = newHealth });
                 }
 
                 int regainedMana = newMana.Current - oldMana.Current;
-                int regainedHealth = newHealth - current;
+                int regainedHealth = rules.WholePointsGained(current, newHealth);
                 if (regainedMana <= 0 && regainedHealth <= 0)
                 {
                     continue;

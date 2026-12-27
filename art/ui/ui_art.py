@@ -334,19 +334,26 @@ SKILLS = {'w': 380,
 STATS = {'w': 260,
  'h': 442,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
- 'note': "442 tall since the auto-attack's check box (16 px); 426 since Plan 06 M6 Task 7 (the basic attack's check box, "
-         "16 px); 410 since M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 "
-         "since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, "
-         "was 300): 8 px of room under the last check box",
+ 'note': "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and "
+         "the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room "
+         "under the last check box",
  'level': {'x': 0, 'y': 0, 'h': 12, 'note': "'Level N' left (colors.text.title), the class's name right"},
- 'xp': {'x': 0, 'y': 14, 'w': 246, 'h': 12, 'note': "bar_back with bar_xp inside (2 px inset), the value centered ('45/600')"},
- 'health': {'x': 0, 'y': 28, 'w': 246, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
- 'list': {'x': 0, 'y': 44, 'w': 246, 'h': 236, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
-          'note': "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right "
-                  "(colors.text.digits); 19 stats fill it; the stat's description is its tooltip"},
- 'sliders': {'y': [284, 314, 344],
+ 'xp': {'x': 0, 'y': 14, 'w': 117, 'h': 12, 'name': {'x': 6, 'text': 'XP'},
+        'note': "bar_back with bar_xp inside (2 px inset), its name at the left inside, the value centered ('45/600')"},
+ 'health': {'x': 129, 'y': 14, 'w': 117, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
+ 'list': {'x': 0, 'y': 30, 'w': 246, 'h': 280, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
+          'baseStats': {'columns': 2, 'rows': 3, 'w': 111, 'gap': 12, 'h': 36,
+                        'note': "the six base stats above the others, down the left column and then the right: Strength, "
+                                "Dexterity, Vitality; Intelligence, Wisdom, Willpower"},
+          'groupGap': 8,
+          'note': "one line per UiConfig.StatLines entry but those for tooltips only: the name left (colors.text.text), "
+                  "the value right (colors.text.digits); groupGap above each line that starts a group "
+                  "(StatLine.StartsGroup); the base stats, 16 stats and 5 gaps fill it; the stat's description is its "
+                  "tooltip"},
+ 'sliders': {'y': [314, 344],
+             'columns': [{'x': 0, 'w': 117}, {'x': 129, 'w': 117}],
              'label': {'h': 12, 'note': "the name left, the value right (colors.text.digits): 'Heal at' 40%, "
-                                        "'Drink mana at' 30%, 'Search distance' 6.0"},
+                                        "'Mana restore at' 30%, 'Search distance' 6.0"},
              'slider': {'dy': 14, 'h': 12, 'w': 246,
                         'track': {'y': 2, 'h': 8, 'sprite': 'slider_track'},
                         'fill': {'inset': 2, 'h': 4, 'sprite': 'slider_fill', 'note': 'always 4 px tall: Sliced '
@@ -354,8 +361,8 @@ STATS = {'w': 260,
                         'thumb': {'w': 7, 'h': 12,
                                   'sprites': ['slider_thumb', 'slider_thumb_hover', 'slider_thumb_pressed',
                                               'slider_thumb_disabled']}},
-             'note': 'the heal threshold, the mana threshold, then the search distance; each a label row and, 14 below it, the '
-                     'slider'},
+             'note': 'the heal threshold and the mana threshold in the two columns, then the search distance over the whole '
+                     'width; each a label row and, 14 below it, the slider'},
  'basicAttack': {'y': 374, 'h': 12, 'box': 12, 'label': {'x': 18},
                  'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
                              'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],

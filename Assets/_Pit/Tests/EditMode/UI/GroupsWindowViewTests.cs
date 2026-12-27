@@ -765,7 +765,7 @@ namespace Pit.Tests.UI
             Assert.That(health.Select(view => view.Fill.fillAmount), Has.All.EqualTo(1f));
             Assert.That(health.Select(view => view.Dead.enabled), Has.All.False);
 
-            _stage.Sim.EntityManager.SetComponentData(rows[1].Drawn.Character, new Health { Current = rows[1].Drawn.MaxHealth / 2 });
+            _stage.Sim.EntityManager.SetHealth(rows[1].Drawn.Character, rows[1].Drawn.MaxHealth / 2);
             _stage.Sim.RequestDamage(rows[2].Drawn.Character, 100000);
             _stage.Sim.Tick();
             _stage.Panel.Refresh();
@@ -964,7 +964,7 @@ namespace Pit.Tests.UI
         /// <summary>The row's character described otherwise.</summary>
         private RosterCharacter Described(CharacterRowView row, string name, string className, int level, bool isLeader)
         {
-            return new RosterCharacter(row.Drawn.Character, row.Drawn.Id, name, default, className, level, 0, 1, 1, 1, 1, 1, isDead: false, isLeader, 0, 0);
+            return new RosterCharacter(row.Drawn.Character, row.Drawn.Id, name, default, className, level, 0, 1, 1, 1, isHealthFull: true, 1, 1, isDead: false, isLeader, 0, 0);
         }
 
         private void AssertTooLongClass(CharacterListView list)
@@ -1071,7 +1071,7 @@ namespace Pit.Tests.UI
         {
             for (int i = 0; i < frames; i++)
             {
-                _stage.Sim.EntityManager.SetComponentData(member, new Health { Current = 1 + i % 10 });
+                _stage.Sim.EntityManager.SetHealth(member, 1 + i % 10);
                 _stage.Panel.Refresh();
             }
         }

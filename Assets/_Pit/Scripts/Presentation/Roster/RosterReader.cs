@@ -231,6 +231,7 @@ namespace Pit.Presentation.Roster
                 leveling.CalculateXpToNextLevel(character.Level),
                 health,
                 maxHealth,
+                _health.IsFull(entity),
                 mana,
                 maxMana,
                 isFallen,
@@ -252,7 +253,7 @@ namespace Pit.Presentation.Roster
             {
                 bool isEndless = effect.RemainingTicks == ActiveEffect.Endless;
                 int secondsLeft = isEndless ? 0 : (effect.RemainingTicks + ticksPerSecond - 1) / ticksPerSecond;
-                _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft, effect.PowerPercent, effect.HitDamage, isEndless));
+                _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft, effect.PowerPercent, default(ShownPoints).Amount(effect.HitDamage), isEndless));
             }
 
             return effects.Length;

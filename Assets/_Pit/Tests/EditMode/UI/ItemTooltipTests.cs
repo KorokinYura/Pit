@@ -116,6 +116,37 @@ namespace Pit.Tests.UI
             Assert.That(Tooltip.gameObject.activeSelf, Is.False, "the pointer left");
         }
 
+        /// <summary>A weapon says its own attack speed, as the stats window writes it, before what it adds to its holder's.</summary>
+        [Test]
+        public void Weapon_BothAttacksAndSpeed_ShieldNone()
+        {
+            Assert.That(_stage.Assets.TryGetItem(_stage.Sword, out var sword), Is.True, "precondition");
+            sword!.AttackSpeed = 80;
+            sword.Modifiers.Add(new StatModifierEntry { Stat = StatType.MagicAttack, Flat = 2 });
+            sword.Modifiers.Add(new StatModifierEntry { Stat = StatType.AttackSpeed, Percent = 5 });
+            Show(new ShownItem(_stage.Sword, place: ItemPlace.Inventory));
+            AssertBody("Physical attack 6", "Magic attack 2", "Attack speed 80%", "Attack speed 5% of total");
+
+            sword.Weapon = WeaponType.Shield;
+            sword.AttackSpeed = 0;
+            sword.Modifiers.Clear();
+            sword.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 4 });
+            Show(new ShownItem(_stage.Sword, place: ItemPlace.Inventory));
+            AssertBody("Physical defense 4");
+        }
+
+        /// <summary>An item that gives a base stat names it, first.</summary>
+        [Test]
+        public void BaseStat_NamedFirst()
+        {
+            Assert.That(_stage.Assets.TryGetItem(_stage.Ring, out var ring), Is.True, "precondition");
+            ring!.Modifiers.Add(new StatModifierEntry { Stat = StatType.Wisdom, Flat = 3 });
+
+            Show(new ShownItem(_stage.Ring));
+
+            AssertBody("Wisdom 3", "Physical attack 10%", "Basic crit chance 0.5%");
+        }
+
         /// <summary>A stat written as a percent: the percent of it reads unlike the points of it.</summary>
         [Test]
         public void PercentStat_FlatAndPercent_ReadApart()
@@ -169,7 +200,7 @@ namespace Pit.Tests.UI
             bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId("iron_sword"), place: ItemPlace.Inventory));
 
             Assert.That(drawn, Is.EqualTo((shown.Name.text, shown.Name.color, shown.Description.text)));
-            Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 6"), "its stats only, the total without +");
+            Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 20\nMagic attack 7\nAttack speed 100%"), "its stats only, the total without +");
         }
 
         /// <summary>

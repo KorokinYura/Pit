@@ -740,7 +740,7 @@ namespace Pit.Tests.Support
             var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
 
             var commands = new EntityCommandBuffer(Allocator.Temp);
-            new UnitFactory(commands).CreateEnemy(ref enemy, location.Index, -1, location.Origin + localPosition, persistentId, collider);
+            new UnitFactory(commands).CreateEnemy(ref enemy, GetSingleton<StatRules>(), location.Index, -1, location.Origin + localPosition, persistentId, collider);
             commands.Playback(EntityManager);
             commands.Dispose();
 
@@ -786,18 +786,20 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>
+        /// <param name="amount">In whole points.</param>
         /// <param name="shotWay">The way the projectile that lands it flew, zero when it never moved; null for a blow.</param>
         public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount, IsCritical = isCritical, EffectId = effectId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
+            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = PointReads.Hundredths(amount), IsCritical = isCritical, EffectId = effectId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
         }
 
         /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>
+        /// <param name="amount">In whole points.</param>
         public void RequestHeal(Entity target, int amount)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = amount });
+            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = PointReads.Hundredths(amount) });
         }
 
         /// <summary>Requests mana for the next tick, as a skill that restores mana would.</summary>
@@ -829,14 +831,14 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentEnabled<MoveIntent>(unit, true);
         }
 
-        /// <summary>An entity with base/final stats, health, an empty modifier buffer and StatsDirty enabled.</summary>
+        /// <summary>An entity with base/final stats, health (both in whole points), an empty modifier buffer and StatsDirty enabled.</summary>
         public Entity CreateStatEntity(int maxHp, int currentHp)
         {
             var stats = new StatBlock { MaxHp = maxHp, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             var entity = EntityManager.CreateEntity(typeof(BaseStats), typeof(FinalStats), typeof(Health), typeof(StatsDirty));
             EntityManager.SetComponentData(entity, new BaseStats { Value = stats });
-            EntityManager.SetComponentData(entity, new FinalStats { Value = stats });
-            EntityManager.SetComponentData(entity, new Health { Current = currentHp });
+            EntityManager.SetComponentData(entity, new FinalStats { Value = GetSingleton<StatRules>().CalculateFinalStats(stats) });
+            EntityManager.SetHealth(entity, currentHp);
             EntityManager.AddBuffer<StatModifier>(entity);
             return entity;
         }

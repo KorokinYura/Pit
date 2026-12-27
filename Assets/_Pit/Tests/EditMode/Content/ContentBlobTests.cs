@@ -512,12 +512,10 @@ namespace Pit.Tests.Content
         {
             var onClass = new TestContent().Create();
             onClass.Classes.Find(c => c.Key == "warrior").BaseStats.Set(regeneration, 1);
-            var onGrowth = new TestContent().Create();
-            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.Set(regeneration, 1);
             var onEnemy = new TestContent().Create();
             onEnemy.Enemies.Find(e => e.Key == "rat").Stats.Set(regeneration, 1);
 
-            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("regeneration"), key);
             }
@@ -529,12 +527,10 @@ namespace Pit.Tests.Content
         {
             var onClass = new TestContent().Create();
             onClass.Classes.Find(c => c.Key == "warrior").BaseStats.ShotRange = 10;
-            var onGrowth = new TestContent().Create();
-            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.ShotRange = 1;
             var onEnemy = new TestContent().Create();
             onEnemy.Enemies.Find(e => e.Key == "rat").Stats.ShotRange = 10;
 
-            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("ShotRange"), key);
             }
@@ -546,12 +542,10 @@ namespace Pit.Tests.Content
         {
             var onClass = new TestContent().Create();
             onClass.Classes.Find(c => c.Key == "warrior").BaseStats.DamageDealt = -10;
-            var onGrowth = new TestContent().Create();
-            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.DamageDealt = 1;
             var onEnemy = new TestContent().Create();
             onEnemy.Enemies.Find(e => e.Key == "rat").Stats.DamageDealt = 10;
 
-            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("DamageDealt"), key);
             }
@@ -563,12 +557,10 @@ namespace Pit.Tests.Content
         {
             var onClass = new TestContent().Create();
             onClass.Classes.Find(c => c.Key == "warrior").BaseStats.ShotMagic = 10;
-            var onGrowth = new TestContent().Create();
-            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.ShotMagic = 1;
             var onEnemy = new TestContent().Create();
             onEnemy.Enemies.Find(e => e.Key == "rat").Stats.ShotMagic = 10;
 
-            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("ShotMagic"), key);
             }
@@ -1379,6 +1371,37 @@ namespace Pit.Tests.Content
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
         }
 
+        /// <summary>A hit is divided by the defense: a unit without one takes a hundred times the attack.</summary>
+        [Test]
+        public void Build_UnitWithoutDefense_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).Stats.Defense = 0, "'rat'"),
+                (d => Rat(d).Stats.MagicDefense = 0, "'rat'"),
+                (d => Warrior(d).BaseStats.Defense = 0, "'warrior'"),
+                (d => Warrior(d).BaseStats.MagicDefense = -1, "'warrior'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>The asset's whole points, as health is counted.</summary>
+        [Test]
+        public void Build_HealAmount_InHundredths()
+        {
+            var definitions = new TestContent().Create();
+            var bandage = definitions.Skills.Find(skill => skill.Key == "drink_bandage");
+            bandage.HealAmount = 30;
+            using (var blob = new ContentBlobBuilder().Build(definitions))
+            {
+                Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(3000));
+            }
+
+            bandage.HealAmount = int.MaxValue / StatRules.Point + 1;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'drink_bandage'"));
+        }
+
         [Test]
         public void Build_ClassRadiusHalfCell_Throws()
         {
@@ -1849,6 +1872,128 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A level never makes a weapon worse, so its attacks stay above 0 at every level.</summary>
+        [Test]
+        public void Build_EnhancementLoweringAWeaponsAttack_Throws([Values(StatType.Attack, StatType.MagicAttack)] StatType stat)
+        {
+            var definitions = new TestContent().Create();
+            Item(definitions, "iron_sword").EnhancementModifiers.Add(new StatModifier { Stat = stat, Flat = -5 });
+
+            AssertItemThrows(definitions, "iron_sword");
+        }
+
+        /// <summary>A weapon gives its holder's base attacks and speed, so it has all three.</summary>
+        [Test]
+        public void Build_WeaponWithoutItsNumbers_Throws()
+        {
+            foreach (var key in new[] { "rusty_sword", "great_axe" })
+            {
+                foreach (int speed in new[] { 0, -10 })
+                {
+                    var slow = new TestContent().Create();
+                    Item(slow, key).AttackSpeed = speed;
+                    AssertItemThrows(slow, key);
+                }
+
+                foreach (var stat in new[] { StatType.Attack, StatType.MagicAttack })
+                {
+                    var without = new TestContent().Create();
+                    Item(without, key).Modifiers.RemoveAll(modifier => modifier.Stat == stat);
+                    AssertItemThrows(without, key);
+
+                    var percent = new TestContent().Create();
+                    Item(percent, key).Modifiers.RemoveAll(modifier => modifier.Stat == stat);
+                    Item(percent, key).Modifiers.Add(new StatModifier { Stat = stat, Percent = 10 });
+                    AssertItemThrows(percent, key);
+                }
+            }
+        }
+
+        /// <summary>A shield is no weapon: alone in the hands it leaves them bare.</summary>
+        [Test]
+        public void Build_AttackSpeedOnNoWeapon_Throws()
+        {
+            foreach (var key in new[] { "wooden_shield", "leather_cap", "copper_ring", "rat_tail" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).AttackSpeed = 100;
+                AssertItemThrows(definitions, key);
+            }
+        }
+
+        [Test]
+        public void Build_AttackSpeed_InTheBlob()
+        {
+            var definitions = new TestContent().Create();
+            Item(definitions, "great_axe").AttackSpeed = 80;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId("great_axe"))].AttackSpeed, Is.EqualTo(80));
+            Assert.That(content.Items[content.FindItem(new ContentId("wooden_shield"))].AttackSpeed, Is.Zero);
+            Assert.That(content.Classes[0].CharacterStats, Is.EqualTo(new TestContent().NeutralStats()));
+        }
+
+        /// <summary>A class nobody gave base stats would count as far below neutral in all of them.</summary>
+        [Test]
+        public void Build_ClassBaseStatBelowOne_Throws([Values(StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower)] StatType stat)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(definition => definition.Key == "warrior").CharacterStats.Set(stat, 0);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains(stat.ToString()));
+        }
+
+        /// <summary>The base stats are left out: the growth's block can't hold one.</summary>
+        private static IEnumerable<StatType> StatsWithoutGrowth => Enum.GetValues(typeof(StatType)).Cast<StatType>()
+            .Where(stat => !default(BaseStatBlock).Holds(stat) && stat != StatType.MaxHp && stat != StatType.MaxMana);
+
+        /// <summary>Attacks and defenses grow by the config's LevelBonusPercent, and nothing else grows.</summary>
+        [Test]
+        public void Build_GrowthOfAnythingButHealthAndMana_Throws([ValueSource(nameof(StatsWithoutGrowth))] StatType stat)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(definition => definition.Key == "warrior").GrowthPerLevel.Set(stat, 1);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("GrowthPerLevel"));
+        }
+
+        /// <summary>
+        /// An enemy has no base stats, so an effect that lands on one and changes one would do nothing: a skill used on enemies
+        /// that no enemy has, and an enemy's skill on its own side. An enemy's debuff lands on characters and may.
+        /// </summary>
+        [TestCase("whirlwind", "rage_fx", null, true)]
+        [TestCase("battle_cry", "battle_cry_fx", "rat", true)]
+        [TestCase("battle_cry", "battle_cry_fx", null, false)]
+        [TestCase("poison_bite", "poison", "rat", false)]
+        public void Build_EffectChangingAnEnemysBaseStat_Throws(string skillKey, string effectKey, string? enemyKey, bool isRefused)
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, skillKey).Effect = effectKey;
+            foreach (var enemy in definitions.Enemies)
+            {
+                enemy.Skills.Remove(skillKey);
+                if (enemy.Key == enemyKey)
+                {
+                    enemy.Skills.Add(skillKey);
+                }
+            }
+
+            var valid = new ContentBlobBuilder().Build(definitions);
+            valid.Dispose();
+            definitions.Effects.Find(effect => effect.Key == effectKey).Modifiers.Add(new StatModifier { Stat = StatType.Strength, Flat = -5 });
+
+            if (isRefused)
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{skillKey}'").And.Message.Contains($"'{effectKey}'").And.Message.Contains("Strength"));
+                return;
+            }
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Assert.That(blob.IsCreated, Is.True);
+        }
+
         /// <summary>Only the helmet, the armor, the gloves and the boots carry an armor type (Yura, 2026-12-20).</summary>
         [Test]
         public void Build_ArmorTypeOutsideHelmetArmorGlovesBoots_Throws()
@@ -2200,7 +2345,7 @@ namespace Pit.Tests.Content
             Assert.That((attack.Damages, attack.Heals, spark.Damages, spark.Heals), Is.EqualTo((true, false, true, false)));
 
             ref var heal = ref bandage.AtLevel(1);
-            Assert.That((heal.HealPercent, heal.HealAmount, heal.Heals, heal.Damages, bandage.Heals), Is.EqualTo((5, 30, true, false, true)));
+            Assert.That((heal.HealPercent, heal.HealAmount, heal.Heals, heal.Damages, bandage.Heals), Is.EqualTo((5, PointReads.Hundredths(30), true, false, true)));
 
             ref var passive = ref toughness.AtLevel(1);
             Assert.That(passive.PassiveModifiers.Length, Is.EqualTo(1));
@@ -2247,7 +2392,7 @@ namespace Pit.Tests.Content
             Assert.That((cry.AtLevel(1).EffectPowerPercent, cry.AtLevel(2).EffectPowerPercent), Is.EqualTo((100, 125)));
 
             ref var wind = ref content.Skills[content.FindSkill(new ContentId("second_wind"))];
-            Assert.That((wind.AtLevel(2).HealPercent, wind.AtLevel(2).HealAmount, wind.AtLevel(2).Heals), Is.EqualTo((35, 12, true)));
+            Assert.That((wind.AtLevel(2).HealPercent, wind.AtLevel(2).HealAmount, wind.AtLevel(2).Heals), Is.EqualTo((35, PointReads.Hundredths(12), true)));
 
             ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
             Assert.That(toughness.AtLevel(2).PassiveModifiers.Length, Is.EqualTo(1));
