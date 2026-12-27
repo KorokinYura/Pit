@@ -3612,6 +3612,11 @@ namespace Pit.Tests.Performance
                         }
                     }
 
+                    if (fullLoopedBars)
+                    {
+                        Assert.That(_fighters.Where(fighter => _sim.AreRequirementsMet(fighter, UnmetSkill)), Is.Empty, $"precondition: {UnmetSkill} needs what no fighter holds");
+                    }
+
                     if (everyoneInAStance)
                     {
                         PutEveryoneInAStance(content);

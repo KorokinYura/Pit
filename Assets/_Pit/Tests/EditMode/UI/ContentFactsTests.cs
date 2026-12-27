@@ -350,11 +350,11 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", "Cooldown 60 s");
         }
 
-        /// <summary>How a bow's shot goes, in a skill's lines without its damage (Yura, 2026-12-26), its numbers from the skill; nothing for another item.</summary>
+        /// <summary>How a bow's shot goes, in a skill's lines without its damage (Yura, 2026-12-26) and its cooldown, which the bow's attack speed changes; nothing for another item.</summary>
         [Test]
-        public void BasicAttack_Bow_RangeCooldown()
+        public void BasicAttack_Bow_RangeOnly()
         {
-            AssertLines(_facts.BasicAttack(Id(BowContent.ShortBow)), "Range 5.5", "Cooldown 2.5 s");
+            AssertLines(_facts.BasicAttack(Id(BowContent.ShortBow)), "Range 5.5");
             Assert.That(_facts.BasicAttack(Id("iron_sword")), Is.Empty);
             Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
         }

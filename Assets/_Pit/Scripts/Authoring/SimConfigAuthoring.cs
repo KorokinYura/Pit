@@ -95,7 +95,7 @@ namespace Pit.Authoring
         [Tooltip("A point of Strength: the crit power of basic attacks and physical skills. In tenths of a percent.")]
         public int StrengthCritPowerPermille = 10;
         [Min(0)]
-        [Tooltip("A point of Dexterity: move speed. Small, since a group walks together. In tenths of a percent.")]
+        [Tooltip("A point of Dexterity: move speed. Small, since on a long walk a group stretches by it. In tenths of a percent.")]
         public int DexterityMoveSpeedPermille = 5;
         [Min(0)]
         [Tooltip("A point of Dexterity: attack speed. In tenths of a percent.")]

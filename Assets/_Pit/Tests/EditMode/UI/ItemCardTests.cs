@@ -198,16 +198,20 @@ namespace Pit.Tests.UI
             AssertBody("Consumable", "Physical attack +30%", "Duration 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
-        /// <summary>A bow says how its shot goes after its stats, in a skill's lines and colors, from the content's skill (Plan 06 M5), without the damage (Yura, 2026-12-26).</summary>
+        /// <summary>
+        /// A bow says how its shot goes after its stats, in a skill's lines and colors, from the content's skill (Plan 06 M5), without the damage (Yura, 2026-12-26).
+        /// Its cooldown is not said: the holder's shot waits for it at the bow's attack speed, which the stats name.
+        /// </summary>
         [Test]
-        public void Card_Bow_ItsShotAfterTheStats()
+        public void Card_Bow_ItsShotAfterTheStats_NoCooldown()
         {
+            Assert.That(_stage.Assets.TryGetItem(_stage.ShortBow, out var bow), Is.True);
+            bow!.AttackSpeed = 50;
+
             Open(new ShownItem(_stage.ShortBow, place: ItemPlace.Inventory));
 
-            AssertBody("Physical bow · Rank 0", "Physical attack 3", "Range 6", "Cooldown 3 s", "About the Short bow.", "Price 120", "Right click: equip");
-            var colors = _stage.Ui.Config.LineColors;
-            AssertLineColor("Range 6", colors.Use);
-            AssertLineColor("Cooldown 3 s", colors.Cooldown);
+            AssertBody("Physical bow · Rank 0", "Physical attack 3", "Attack speed 50%", "Range 6", "About the Short bow.", "Price 120", "Right click: equip");
+            AssertLineColor("Range 6", _stage.Ui.Config.LineColors.Use);
         }
 
         /// <summary>

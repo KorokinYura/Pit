@@ -20,7 +20,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 - Strength's crit power and Dexterity's crit chance are those of basic attacks and physical skills. Heals grow with Intelligence, through the magic attack.
 - A regeneration is a share of the maximum, so it grows with it and gets no second bonus.
-- The bonus to move speed is small: a group walks together.
+- The bonus to move speed is small (`DexterityMoveSpeedPermille`), and it stays though a group stretches on a long walk. **[Yura]** The slower fall behind by the difference in speed; idle on autobattle, they come back to a leader that has stopped, except in spread ([combat](combat.md#group-target-mode)).
 - Planned with accuracy and dodge: both from Dexterity.
 - Enemies have no base stats: their assets hold the attack, the defense and the rest as they are in a fight.
 

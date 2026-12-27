@@ -289,7 +289,8 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
-            // The canvas is drawn through the camera here, so it moves with a walking hero, and a card whose slot moves closes.
+            // The canvas is drawn through the camera here, so it moves with it, and a card whose slot moves closes. Stopped time
+            // holds the hero still, but not the canvas: in a paused game the camera glides on to whom it follows (CameraRig.Sync).
             Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
@@ -324,7 +325,7 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
-            // As in ItemCards: a card whose slot moves closes.
+            // As in ItemCards: stopped time holds the hero still, not the camera.
             Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
@@ -1176,7 +1177,7 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
-            // As in ItemCards: a card whose slot moves closes.
+            // As in ItemCards: stopped time holds the hero still, not the camera.
             Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
