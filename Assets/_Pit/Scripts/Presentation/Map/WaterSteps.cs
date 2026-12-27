@@ -13,7 +13,7 @@ namespace Pit.Presentation.Map
     /// a patch of water with a ring of foam where the body meets it (<see cref="UnitWade"/>), it has no shadow, and at every
     /// <see cref="PresentationConfig.SplashStride"/> of its way a splash is left under one foot, then under the other. Whoever stands
     /// has the ring only. Where a unit is drawn decides, not the cell the simulation has it on. The water around the feet is drawn for
-    /// the body's size (<see cref="Standers.BodyOf"/>): beasts wade less deep than humans and splash less, wide ones have a wider patch. On a bridge,
+    /// the body's size (<see cref="Standers.BodyOf"/>): a small beast wades less deep than a human, a wide one a little deeper, and beasts splash less. On a bridge,
     /// ashore and for what lies nothing changes. Right under the far shore, where the patch would lie on the bank, a body has its shadow
     /// and no ring, and splashes all the same; the ring comes back only <see cref="PresentationConfig.WadeReturnSeconds"/> after the
     /// patch has room again. All on scaled time, so in a paused game the rings stand still and nothing splashes. The ring hangs on its

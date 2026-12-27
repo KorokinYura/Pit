@@ -445,7 +445,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void EnemyWithoutCast_Strikes()
         {
-            var look = _rig.Looks.ForEnemy(new ContentId("bandit_archer"));
+            var look = _rig.Looks.ForEnemy(new ContentId("bandit_archer"), 0);
             Assert.That(look.SwingOf(SwingMotion.Cast), Is.Null, "precondition");
             var view = CreateView(look);
 

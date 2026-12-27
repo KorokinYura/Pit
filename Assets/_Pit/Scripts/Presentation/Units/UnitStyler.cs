@@ -101,10 +101,10 @@ namespace Pit.Presentation.Units
             view.Trail = SwingTrail.None;
         }
 
-        /// <summary>An enemy: its look and tint, no layers (a pooled view may have shown a character's).</summary>
-        public void StyleEnemy(UnitView view, ContentId definitionId)
+        /// <summary>An enemy: the look its entity's index picks and its tint, no layers (a pooled view may have shown a character's).</summary>
+        public void StyleEnemy(UnitView view, ContentId definitionId, int entityIndex)
         {
-            StyleBare(view, _looks.ForEnemy(definitionId));
+            StyleBare(view, _looks.ForEnemy(definitionId, entityIndex));
         }
 
         /// <summary>A unit that is neither a character nor an enemy: the fallback look, no layers.</summary>

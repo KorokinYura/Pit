@@ -232,21 +232,21 @@ namespace Pit.Tests.Presentation
             Assert.That(Copies(view).Select(copy => copy.transform.lossyScale.x), Is.All.EqualTo(-1f).Within(1e-4f));
         }
 
-        /// <summary>A person's sheet has half the pixels of a rat's, and the line round both is as wide.</summary>
+        /// <summary>A person's sheet has half the pixels of the mannequin's, and the line round both is as wide.</summary>
         [Test]
-        public void Show_PersonAsWideAsRat()
+        public void Show_PersonAsWideAsTheMannequin()
         {
             SetScreen(2160, 1f);
             var person = CreateView(_rig.Assets.Appearance!.MaleBody.Of(WeaponSet.OneHanded)!, Facing.Right);
-            var rat = CreateView(_rig.Looks.ForEnemy(new ContentId("rat")), Facing.Right);
-            Assert.That(person.Body.sprite.pixelsPerUnit, Is.EqualTo(rat.Body.sprite.pixelsPerUnit / 2f), "precondition");
+            var mannequin = CreateView(new ShippedPresentation().LoadConfig().FallbackLook, Facing.Right);
+            Assert.That(person.Body.sprite.pixelsPerUnit, Is.EqualTo(mannequin.Body.sprite.pixelsPerUnit / 2f), "precondition");
 
             _outline.Show(person);
             float around = WidthAround(person);
-            _outline.Show(rat);
+            _outline.Show(mannequin);
 
             Assert.That(around, Is.EqualTo(_rig.Config.TargetOutlineWidth / _rig.Config.ArtPixelsPerUnit).Within(0.001f));
-            Assert.That(WidthAround(rat), Is.EqualTo(around).Within(1e-5f));
+            Assert.That(WidthAround(mannequin), Is.EqualTo(around).Within(1e-5f));
 
             float WidthAround(UnitView view)
             {

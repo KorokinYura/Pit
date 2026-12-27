@@ -310,7 +310,7 @@ namespace Pit.Presentation.Units
                         }
                         else if (isEnemy)
                         {
-                            _styler.StyleEnemy(view, enemies[i].DefinitionId);
+                            _styler.StyleEnemy(view, enemies[i].DefinitionId, entity.Index);
                         }
                         else
                         {

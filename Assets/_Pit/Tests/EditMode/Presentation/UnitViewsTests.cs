@@ -42,6 +42,8 @@ namespace Pit.Tests.Presentation
         // The same with a motion of its own.
         private const string DoubleStrike = "double_strike";
         private const int HitInterval = 3;
+        // Drawn with the shipped bandit's looks.
+        private const string Bandit = "bandit";
         private const int ChilledTicks = 20;
 
         private SimTestWorld _sim = null!;
@@ -61,6 +63,16 @@ namespace Pit.Tests.Presentation
                 content.Skills.Add(new SkillDefinition { Key = key, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
             }
 
+            content.Enemies.Add(new EnemyDefinition
+            {
+                Key = Bandit,
+                BodyRadius = 0.3f,
+                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                BasicAttackSkill = "bite",
+                LootTable = "bandit_loot",
+                AggroRange = 5f,
+            });
+            content.LootTables.Add(new LootTableDefinition { Key = "bandit_loot", Entries = new List<LootEntryDefinition> { new LootEntryDefinition { Item = "rat_tail", ChancePermille = 1000, Min = 1, Max = 1 } } });
             // Drawn with the shipped effect's tint.
             content.Effects.Add(new EffectDefinition { Key = ArcaneArcherContent.Chilled, IsDebuff = true, DurationTicks = ChilledTicks });
             _sim = new SimTestWorld(content);
@@ -230,7 +242,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Body_DrawnAtItsSpriteSize_HealthBarAboveTheIdleFrame()
+        public void Body_DrawnAtItsSpriteSize_HealthBarAboveItsFrame()
         {
             var rat = _sim.TickUntilEnemyIn("field");
 
@@ -256,7 +268,7 @@ namespace Pit.Tests.Presentation
             var feet = ViewOf(rat).transform.position;
             Assert.That(frame.bounds.size.x, Is.EqualTo(_rig.Config.HealthBarSize.x).Within(1e-4f));
             Assert.That(frame.bounds.size.y, Is.EqualTo(_rig.Config.HealthBarSize.y).Within(1e-4f));
-            Assert.That(frame.bounds.min.y - feet.y, Is.EqualTo(look.Idle.Frames[0].bounds.max.y + _rig.Config.HealthBarOffset).Within(1e-4f));
+            Assert.That(frame.bounds.min.y - feet.y, Is.EqualTo(look.MeasuredFrame.yMax + _rig.Config.HealthBarOffset).Within(1e-4f));
             Assert.That(frame.bounds.center.x, Is.EqualTo(feet.x).Within(1e-4f));
             Assert.That(frame.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
             // The art's own colors, the fill a pixel (at 64 per unit) inside the frame on every side.
@@ -1908,6 +1920,39 @@ namespace Pit.Tests.Presentation
             Assert.That(ViewFor(next).Shadow.enabled, Is.True);
             Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.False, "the newcomer is at full health");
             Assert.That(ViewFor(next).Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>Bandits side by side are drawn in each of their looks; each keeps its own while it stands and as it falls.</summary>
+        [Test]
+        public void EnemyWithOtherLooks_KeepsItsLook_AliveAndAsCorpse()
+        {
+            var asset = ShippedEnemy(Bandit);
+            var looks = asset.AllLooks.ToList();
+            Assert.That(looks, Has.Count.EqualTo(3), "precondition");
+            var bandits = Enumerable.Range(0, 3).Select(i => _sim.SpawnEnemy(Bandit, "field", new float2(8.5f + (2f * i), 4.5f))).ToList();
+            Assert.That(bandits.Select(bandit => bandit.Index % 3), Is.Unique, "precondition: neighbors by index");
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            var views = bandits.Select(ViewFor).ToList();
+            var drawn = views.Select(view => view.Look!).ToList();
+            Assert.That(drawn, Is.EquivalentTo(looks));
+
+            _sim.Tick(3);
+            DrawAtAlpha(1f);
+            Assert.That(bandits.Select(bandit => ViewFor(bandit).Look), Is.EqualTo(drawn), "standing on");
+
+            foreach (var bandit in bandits)
+            {
+                _sim.RequestDamage(bandit, 1000);
+            }
+
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(_frame.Units.Corpses, Is.EquivalentTo(views), "precondition: they fell");
+            Assert.That(views.Select(view => view.Look), Is.EqualTo(drawn), "lying");
+            Assert.That(views.Select(view => view.Body.sprite), Is.EqualTo(drawn.Select(look => look.Die.Frames[0])));
         }
 
         [Test]

@@ -1,64 +1,64 @@
 fileFormatVersion: 2
-guid: d34c9b0155451784da160cf1d57ea313
+guid: a2d0b49ef46117648aad1523244cd943
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5237074582503671387
-    second: rat_0
+      213: 7444046612802208997
+    second: wolf_0
   - first:
-      213: -1962871195434815468
-    second: rat_1
+      213: -6836296053957781073
+    second: wolf_1
   - first:
-      213: 6665371358829242843
-    second: rat_2
+      213: 8955941877185701628
+    second: wolf_2
   - first:
-      213: -513956825706076816
-    second: rat_3
+      213: 8725252868083873810
+    second: wolf_3
   - first:
-      213: -8905257789077479170
-    second: rat_4
+      213: -130435296094828817
+    second: wolf_4
   - first:
-      213: -6745645932972450358
-    second: rat_5
+      213: 341809711022862023
+    second: wolf_5
   - first:
-      213: 8711110521761442959
-    second: rat_6
+      213: -6867248659564942541
+    second: wolf_6
   - first:
-      213: -6765687925566922741
-    second: rat_7
+      213: 3803076867598882718
+    second: wolf_7
   - first:
-      213: -4964200257161314209
-    second: rat_8
+      213: 1914954141795869858
+    second: wolf_8
   - first:
-      213: -999691463414030305
-    second: rat_9
+      213: 4215041585107827238
+    second: wolf_9
   - first:
-      213: -999331501223176569
-    second: rat_10
+      213: -6896256503865849178
+    second: wolf_10
   - first:
-      213: -709529006737182585
-    second: rat_11
+      213: -2078714079113573684
+    second: wolf_11
   - first:
-      213: -4152971693090577913
-    second: rat_12
+      213: 7776552957502355661
+    second: wolf_12
   - first:
-      213: 432061624521475977
-    second: rat_13
+      213: 6313525587761937531
+    second: wolf_13
   - first:
-      213: -3369896761457274979
-    second: rat_14
+      213: -488504495203071587
+    second: wolf_14
   - first:
-      213: 8152761059097010689
-    second: rat_15
+      213: -6516300716939948511
+    second: wolf_15
   - first:
-      213: -1632920675938659015
-    second: rat_16
+      213: -3376001349240545897
+    second: wolf_16
   - first:
-      213: -72479231825203340
-    second: rat_17
+      213: 1374034999203688758
+    second: wolf_17
   - first:
-      213: 7510122017933940338
-    second: rat_18
+      213: -6609160197918323945
+    second: wolf_18
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -105,7 +105,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 128
+  spritePixelsToUnits: 64
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -169,419 +169,419 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: rat_idle_0
+      name: wolf_idle_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 176
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 59
+        y: 33
+        width: 56
+        height: 41
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.07317073}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6ac2e18b7490e834d97e681dd4614d1b
-      internalID: 1470453285
+      spriteID: 8aab909137dc99647a37c6762eded4d8
+      internalID: 936123226
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_idle_1
+      name: wolf_idle_1
       rect:
         serializedVersion: 2
-        x: 84
-        y: 176
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 02c3018b883b9974d98217fe7c008c0e
-      internalID: -201026602
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_idle_2
-      rect:
-        serializedVersion: 2
-        x: 168
-        y: 176
-        width: 82
-        height: 34
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6a5e9f4369cbd3d42a43206a573316f2
-      internalID: 2100121735
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_idle_3
-      rect:
-        serializedVersion: 2
-        x: 252
-        y: 176
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f8089415fcf44134fbb9fe3c36ec4acd
-      internalID: 1453276964
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_walk_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 118
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2c1399d190e0ec143b8c569e51ebe8a4
-      internalID: -207425375
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_walk_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 118
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: da67d531eb562ff4eb9cc6e89cfe9507
-      internalID: -299440008
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_walk_2
-      rect:
-        serializedVersion: 2
-        x: 168
-        y: 118
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: afbb8d29b78097e4ebb0684c3e665552
-      internalID: 2054028780
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_walk_3
-      rect:
-        serializedVersion: 2
-        x: 252
-        y: 118
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 01b4c3feb10401f43950eb3d39518564
-      internalID: -1955566785
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_walk_4
-      rect:
-        serializedVersion: 2
-        x: 336
-        y: 118
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b524d2c38a97a624f87f19ed2c33793b
-      internalID: 1944941750
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_walk_5
-      rect:
-        serializedVersion: 2
-        x: 420
-        y: 118
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 68d6ce0cf054a9744b6090814470ef00
-      internalID: -248726687
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_attack_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 60
-        width: 82
-        height: 34
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0b6b8397b650ad24686f3acfb0f7a8e3
-      internalID: 1740929678
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_attack_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 60
-        width: 82
+        x: 351
+        y: 34
+        width: 56
         height: 40
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.075}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5f26eff8d2c80ce49bafe602bb17db69
-      internalID: -385739094
+      spriteID: 9d212e18acf3632499fb4a4c3e549894
+      internalID: -1801414223
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_attack_2
+      name: wolf_idle_2
       rect:
         serializedVersion: 2
-        x: 168
-        y: 60
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 233
+        y: 34
+        width: 57
+        height: 40
+      alignment: 9
+      pivot: {x: 0.4385965, y: 0.075}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 68e7f0ec105191844931b0e6f3613a79
-      internalID: -693362156
+      spriteID: 1dc54aabb7117be458a325a497ff5604
+      internalID: -1064339114
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_attack_3
+      name: wolf_idle_3
       rect:
         serializedVersion: 2
-        x: 252
-        y: 60
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 409
+        y: 34
+        width: 56
+        height: 40
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.075}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc4b2514671272d43b21ff0891e86d9a
-      internalID: -762854716
+      spriteID: d25804487ad2d984988b2dd27468d963
+      internalID: 148708180
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_attack_4
+      name: wolf_walk_0
       rect:
         serializedVersion: 2
-        x: 336
-        y: 60
-        width: 82
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 524
+        y: 35
+        width: 56
+        height: 39
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.025641026}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc0c4962b069a25468c9fce666b79c63
-      internalID: -401148305
+      spriteID: 9d0287da836e0f947aaa9772b8d5be64
+      internalID: -1232263635
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_die_0
+      name: wolf_walk_1
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 34
+        width: 57
+        height: 40
+      alignment: 9
+      pivot: {x: 0.4385965, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ef1f10143a941f4cb4cae2eb5161af1
+      internalID: 1093503092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_2
       rect:
         serializedVersion: 2
         x: 0
-        y: 2
-        width: 82
+        y: 33
+        width: 57
+        height: 41
+      alignment: 9
+      pivot: {x: 0.4385965, y: 0.09756097}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88a3dcad7666e97488b8e7bd4182c918
+      internalID: 1096632411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_3
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 33
+        width: 56
+        height: 41
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.07317073}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0364b9829c6f5d445abf6b249582aaf0
+      internalID: 1566314009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_4
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 33
+        width: 56
+        height: 41
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.07317073}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f519701b301670d479afc277d3c6a637
+      internalID: 1694659686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_5
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 35
+        width: 56
+        height: 39
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 592db4f95c50cee479741126c2e75a69
+      internalID: 1628402075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_0
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 39
+        width: 55
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4909091, y: 0.08571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1de887796401efa4a98ac1e8ae9216da
+      internalID: 1823522987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_1
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 34
+        width: 55
+        height: 40
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e76a1ff10801f24439e520e67d8a7110
+      internalID: 1041811790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_2
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 38
+        width: 60
+        height: 36
+      alignment: 9
+      pivot: {x: 0.31666666, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c226e6c4945ba4543b75a8a4307d43bb
+      internalID: -361204519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_3
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 37
+        width: 57
+        height: 37
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb57f71809693aa478dc7ecba6569d3e
+      internalID: -2001690050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_4
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 35
+        width: 56
+        height: 39
+      alignment: 9
+      pivot: {x: 0.4107143, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e739690012c3cdd438f66ac325905990
+      internalID: 1432660970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_die_0
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 36
+        width: 55
         height: 38
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+      alignment: 9
+      pivot: {x: 0.47272727, y: 0.078947365}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 43024e6ebd2646748b62b1f7c5f9e149
-      internalID: 75842323
+      spriteID: 3ef6757902115184a9c642c30c4f57c3
+      internalID: -1310168531
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_die_1
+      name: wolf_die_1
       rect:
         serializedVersion: 2
-        x: 84
-        y: 2
-        width: 82
-        height: 34
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 0
+        y: 0
+        width: 57
+        height: 31
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.06451613}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ae33661b9a493dc4c8b9dee35149677c
-      internalID: 1076338802
+      spriteID: e729f753471d93348b48b0dc2a76a367
+      internalID: -1955700344
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_die_2
+      name: wolf_die_2
       rect:
         serializedVersion: 2
-        x: 168
-        y: 2
-        width: 82
-        height: 34
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 933
+        y: 43
+        width: 59
+        height: 31
+      alignment: 9
+      pivot: {x: 0.37288135, y: 0.12903225}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9699bec71997a0c4e97372298ea9f73e
-      internalID: 907180042
+      spriteID: e9181a03c8a33ec4299668dcf9c8b93c
+      internalID: 1775302351
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_die_3
+      name: wolf_die_3
       rect:
         serializedVersion: 2
-        x: 252
-        y: 2
-        width: 82
-        height: 34
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 59
+        y: 7
+        width: 59
+        height: 24
+      alignment: 9
+      pivot: {x: 0.37288135, y: 0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c7bbfbbb00a21ce4b84c10e2276bed96
-      internalID: -15313255
+      spriteID: 48e3ca209ee27c44e85ff6fa3447fa2f
+      internalID: 1954423944
       vertices: []
       indices: 
       edges: []
@@ -590,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 4aca75d8e9e073f4696138d6f23ec35f
+    spriteID: f2919ffe5637fb943bbf27a50deedc38
     internalID: 0
     vertices: []
     indices: 
@@ -600,25 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      rat_attack_0: 1740929678
-      rat_attack_1: -385739094
-      rat_attack_2: -693362156
-      rat_attack_3: -762854716
-      rat_attack_4: -401148305
-      rat_die_0: 75842323
-      rat_die_1: 1076338802
-      rat_die_2: 907180042
-      rat_die_3: -15313255
-      rat_idle_0: 1470453285
-      rat_idle_1: -201026602
-      rat_idle_2: 2100121735
-      rat_idle_3: 1453276964
-      rat_walk_0: -207425375
-      rat_walk_1: -299440008
-      rat_walk_2: 2054028780
-      rat_walk_3: -1955566785
-      rat_walk_4: 1944941750
-      rat_walk_5: -248726687
+      wolf_attack_0: 1823522987
+      wolf_attack_1: 1041811790
+      wolf_attack_2: -361204519
+      wolf_attack_3: -2001690050
+      wolf_attack_4: 1432660970
+      wolf_die_0: -1310168531
+      wolf_die_1: -1955700344
+      wolf_die_2: 1775302351
+      wolf_die_3: 1954423944
+      wolf_idle_0: 936123226
+      wolf_idle_1: -1801414223
+      wolf_idle_2: -1064339114
+      wolf_idle_3: 148708180
+      wolf_walk_0: -1232263635
+      wolf_walk_1: 1093503092
+      wolf_walk_2: 1096632411
+      wolf_walk_3: 1566314009
+      wolf_walk_4: 1694659686
+      wolf_walk_5: 1628402075
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

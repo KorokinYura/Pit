@@ -1,7 +1,7 @@
 """Pixel primitives for the UI generator: masks on a small grid, form shading, outlines, blocky noise.
 
-Ideas follow art/units/draw.py (masks, four-shade materials, light from the top left, dark outline),
-generalized to any canvas size: UI art is drawn at 1 art px = 1 texture px (no SCALE).
+Masks, four-shade materials, light from the top left and a dark outline, on a canvas of any size: UI art is drawn at
+1 art px = 1 texture px.
 """
 import zlib
 
@@ -110,7 +110,7 @@ class Material:
 
 
 def shade_levels(mask, cuts=(0.22, 0.6, 0.84), across_weight=0.72):
-    """Form shading as in units/draw.py: where a pixel sits across its part, seen from the top-left light."""
+    """Form shading: where a pixel sits across its part, seen from the top-left light."""
     left, right = _run(mask, 0, -1), _run(mask, 0, 1)
     up, down = _run(mask, -1, 0), _run(mask, 1, 0)
     across = (left + 0.5) / (left + right + 1.0)

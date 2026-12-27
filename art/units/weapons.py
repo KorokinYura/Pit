@@ -69,6 +69,16 @@ def wooden_wand(figure, side):
                                 ("gem_gold", ellipsoid((0, 15, .3), (2 + glow * .6, 2.6 + glow * .6, 2 + glow * .6)), .18 + glow * .5, True)])
 
 
+def club(figure, side):
+    """A bandit's, no item; studded with nails."""
+    def nail(height, angle):
+        out, foot = vec(np.cos(angle), 0, np.sin(angle)), vec(0, height, 0)
+        return "steel", capsule(foot + out * 1.6, foot + out * 4.0 + vec(0, .5, 0), .75, .4), .2, False
+    shaft = chain([(0, -4.6, 0), (.3, 3, 0), (-.2, 9, 0), (.2, 14, 0), (0, 18.6, 0)], [1.3, 1.35, 2.2, 3.0, 2.7])
+    nails = [nail(height, angle) for height, angle in ((11, .2), (12.8, 1.5), (14.6, 2.9), (16.4, 1.9), (17.4, .4))]
+    return _held(figure, side, [("wood", shaft, -.06, True), ("leather_dark", capsule((0, -3, 0), (.2, 2.4, 0), 1.6), 0, False), *nails])
+
+
 def _bow(figure, wood, cord, tips=None):
     pose, hand, other = figure.pose, figure.hand[FAR_SIDE], figure.hand[NEAR]
     limb = [(1.4, -17, 0), (-1.8, -14, 0), (2, -7, 0), (3, 0, 0), (2, 7, 0), (-1.8, 14, 0), (1.4, 17, 0)]

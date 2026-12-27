@@ -231,7 +231,7 @@ namespace Pit.Tests.Presentation
         public void ShippedEnemies_StandOnTheirSideOfTheTallUnit()
         {
             float tall = new ShippedPresentation().LoadConfig().GrassTallUnit;
-            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().ToDictionary(enemy => enemy.name, enemy => enemy.Look.MeasuredFrame.yMax);
+            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.AllLooks.Select(look => (enemy.name, look.MeasuredFrame.yMax))).ToList();
 
             Assert.That(heights, Has.Count.GreaterThanOrEqualTo(5));
             foreach (var (name, height) in heights)
@@ -435,7 +435,7 @@ namespace Pit.Tests.Presentation
             var figures = new SpriteFigures();
             var pressers = new GrassPressers(new Standers(_frame.Units, _walkers, config), _frame.Units, _frame.Bodies, _loot, figures, config);
             float most = BinStamps.MostReach / config.ArtPixelsPerUnit;
-            var looks = _rig.Catalog.Assets.OfType<EnemyAsset>().Select(enemy => enemy.Look).Concat(_rig.Assets.Appearance!.MaleBody.Sets.Concat(_rig.Assets.Appearance.FemaleBody.Sets).Select(body => body.Look));
+            var looks = _rig.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.AllLooks).Concat(_rig.Assets.Appearance!.MaleBody.Sets.Concat(_rig.Assets.Appearance.FemaleBody.Sets).Select(body => body.Look));
             foreach (var look in looks)
             {
                 foreach (var sprite in look.Die.Frames)

@@ -949,7 +949,7 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             DrawAtAlpha(1f);
 
-            var ratLook = _rig.Looks.ForEnemy(new ContentId("rat"));
+            var ratLook = _rig.Looks.ForEnemy(new ContentId("rat"), rat.Index);
             Assert.That(ViewFor(rat).Root, Is.SameAs(heroObject), "precondition: the hero's pooled view was taken");
             Assert.That(ViewFor(rat).Look, Is.SameAs(ratLook));
             Assert.That(Renderer(rat, UnitLayer.Body).color, Is.EqualTo(ratLook.Tint), "no skin tone");

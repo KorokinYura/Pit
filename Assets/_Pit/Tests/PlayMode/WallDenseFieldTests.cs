@@ -58,7 +58,7 @@ namespace Pit.Tests.PlayMode
     /// <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts on those (their average and p99).
     /// The humanoid case (New look Task 13) fills the same screen with <see cref="MaxLayeredCharactersOnScreen"/> characters
     /// drawing every layer a character can show at once (body, six gear sheets with the cloak's two, hair and beard) and
-    /// bandits (one sheet each) for the rest instead of rats.
+    /// bandits (one sprite each) for the rest instead of rats.
     /// Two more cases have that crowd, walking and with a brawl in it, on the field's fullest screen with the forest past its
     /// border, printed without a ceiling and without the details below.
     /// The brawl under the ceilings has a screen of its own, the fullest without water; by the pond, on the others' screen, it is
