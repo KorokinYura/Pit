@@ -483,6 +483,23 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
+        public void Version_InTheBottomRightCorner_UnderEverything()
+        {
+            _stage.Start();
+            var canvas = _stage.Ui.Canvas.transform;
+            string name = _stage.Config.VersionPrefab.name;
+            Assert.That(canvas.GetComponentsInChildren<TMP_Text>(true).Any(text => text.name.StartsWith(name)), Is.False, "the editor's version is no build's");
+
+            _stage.Container.Resolve<VersionLabel>().Show("0.1.23");
+
+            var label = canvas.GetChild(0).GetComponent<TMP_Text>();
+            Assert.That(label.text, Is.EqualTo("0.1.23"));
+            Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+            Assert.That(label.raycastTarget, Is.False);
+            Assert.That((label.rectTransform.anchorMin, label.rectTransform.anchorMax, label.rectTransform.pivot), Is.EqualTo((Vector2.right, Vector2.right, Vector2.right)));
+        }
+
+        [Test]
         public void Status_SaysTheTick_ThousandsGrouped()
         {
             _stage.Start();

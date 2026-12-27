@@ -16,9 +16,9 @@ namespace Pit.DevTools
 
         protected override void Configure(IContainerBuilder builder)
         {
-            if (_config == null || _config.DebugWindowPrefab == null)
+            if (_config == null || _config.DebugWindowPrefab == null || _config.VersionPrefab == null)
             {
-                throw new InvalidOperationException("DevToolsLifetimeScope needs its dev tools config set in DevTools.unity, with the Debug window's prefab.");
+                throw new InvalidOperationException("DevToolsLifetimeScope needs its dev tools config set in DevTools.unity, with the prefabs of the Debug window and the version.");
             }
 
             new DevToolsInstaller(_config).Install(builder);

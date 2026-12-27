@@ -1950,8 +1950,9 @@ namespace Pit.Tests.UI
                 yield return window.Prefab.gameObject;
             }
 
-            // The dev tools' own window, which the game's config doesn't have.
+            // The dev tools' own, which the game's config doesn't have.
             yield return DevTools().DebugWindowPrefab.gameObject;
+            yield return DevTools().VersionPrefab.gameObject;
         }
     }
 }
