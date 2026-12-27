@@ -17,13 +17,14 @@ namespace Pit.Presentation.Hits
     /// hit: a star and blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at
     /// its feet, all the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
     /// (<see cref="UnitView.Trail"/>) at its own feet, as it faces, one for all it hit in the tick, but none for a
-    /// projectile's hit, which no swing landed, nor for a hit of one drawn as it casts or shouts. An area that landed, also one that hurt nobody: its skill's clip in its middle
-    /// on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a cone's for the way it points on the screen
-    /// (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that landed it, so that attacker has no other. A
-    /// crit has its own star and blood, and one crit makes the whole trail a crit's. A hit of a damage over time: only its
-    /// effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A heal that isn't regeneration: its light at the feet
-    /// of the living unit; one that fell in the same tick has none. One who is hit and isn't drawn has the hit's where the
-    /// event says, on a body of the fallback look's height. A dead member that starts to get up: a light where its body lies.
+    /// projectile's hit, which no swing landed, nor for a hit of one drawn as it casts or shouts. An area that landed, also one
+    /// that hurt nobody: its skill's clip in its middle on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a
+    /// cone's for the way it points on the screen (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that
+    /// landed it, so that attacker has no other. A crit has its own star and blood, and one crit makes the whole trail a
+    /// crit's. A hit of a damage over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A heal that
+    /// isn't regeneration: its light at the feet of the living unit; one that fell in the same tick has none. One who is hit and
+    /// isn't drawn has the hit's where the event says, on a body of the fallback look's height. A dead member that starts to get
+    /// up: a light where its body lies.
     /// All but an area that lies on the ground are on the overlay layer below the health bars: the debris (blood, dust, damage
     /// over time) undermost, over it the trails, areas, heals and rises, over them the stars, so a trail never hides where the
     /// blow lands. An area whose skill says so (<see cref="SkillAsset.IsAreaOnGround"/>) is on the ground layer at

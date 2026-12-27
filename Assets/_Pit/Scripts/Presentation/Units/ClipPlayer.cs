@@ -59,8 +59,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// The frame of a swing's clip that winds up again to the blow just drawn, for a use's next hit,
-        /// <paramref name="elapsed"/> seconds after the hit before it: the hit frame for <paramref name="holdSeconds"/> (at most the whole time to the impact), then
-        /// <see cref="AttackFrame"/> from <paramref name="firstFrame"/>, so the hit frame shows again exactly at the next impact.
+        /// <paramref name="elapsed"/> seconds after the hit before it: the hit frame for <paramref name="holdSeconds"/> (at
+        /// most the whole time to the impact), then <see cref="AttackFrame"/> from <paramref name="firstFrame"/>, so the hit
+        /// frame shows again exactly at the next impact.
         /// </summary>
         public int NextHitFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact, float holdSeconds, int firstFrame = 0)
         {

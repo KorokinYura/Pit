@@ -1354,6 +1354,7 @@ namespace Pit.Tests.Presentation
             var seen = new List<Sprite>();
             for (float seconds = 0f; ViewFor(_hero).Clip == UnitClip.Swing; seconds += 0.01f)
             {
+                Assert.That(seconds, Is.LessThan(3f), "the clip ends");
                 if (seen.Count == 0 || seen[^1] != BodyOf(_hero).sprite)
                 {
                     seen.Add(BodyOf(_hero).sprite);
@@ -1363,6 +1364,81 @@ namespace Pit.Tests.Presentation
             }
 
             Assert.That(seen, Is.EqualTo(new[] { frames[first], frames[^1] }));
+        }
+
+        /// <summary>
+        /// Broken off in the tick of its first blow, whose second is already in the swing: the first was struck, so its frame is held.
+        /// </summary>
+        [Test]
+        public void DoubleStrike_BrokenOffInTheFirstImpactTick_HoldsTheBlow([Values] bool isPush)
+        {
+            var (frames, first, _) = DoubleStrikeOfHero();
+            float start = StartDoubleStrike();
+            _sim.Tick();
+            DrawAt(start + TickSeconds);
+
+            BreakOff(isPush);
+            var swing = _sim.EntityManager.GetComponentData<Swing>(_hero);
+            Assert.That((swing.HitIndex, swing.StartTick), Is.EqualTo((1, _sim.CurrentTick)), "precondition: the first landed in this tick");
+            DrawAt(start + 2f * TickSeconds + 0.001f);
+
+            AssertHeld(frames[first]);
+        }
+
+        /// <summary>The blow to come is lost, the first or the second: its raised arm isn't what is held.</summary>
+        [Test]
+        public void DoubleStrike_BrokenOffBeforeABlow_StandsFrozen([Values] bool isPush, [Values] bool isFirstLanded)
+        {
+            float drawn = StartDoubleStrike();
+            if (isFirstLanded)
+            {
+                drawn = DrawFirstBlow(drawn);
+            }
+
+            BreakOff(isPush);
+            AssertBeforeImpact();
+            DrawAt(drawn + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
+        }
+
+        [Test]
+        public void DoubleStrike_BrokenOffAfterTheLastBlow_HoldsIt([Values] bool isPush)
+        {
+            var (frames, _, second) = DoubleStrikeOfHero();
+            float landed = DrawBothBlows();
+
+            BreakOff(isPush);
+            // Still within the hit frame.
+            DrawAt(landed + 0.02f);
+
+            AssertHeld(frames[second]);
+        }
+
+        /// <summary>A move order, which cancels a use before its first blow and between the two; after the last one only the clip is left to end.</summary>
+        [Test]
+        public void DoubleStrike_OrderedAway_WalksOff([Values(0, 1, 2)] int blowsLanded)
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            float drawn = blowsLanded == 2 ? DrawBothBlows() : StartDoubleStrike();
+            if (blowsLanded == 1)
+            {
+                drawn = DrawFirstBlow(drawn);
+            }
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
+            _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
+            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(0.25f, 0f));
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: no swing is left");
+            if (blowsLanded < 2)
+            {
+                AssertBeforeImpact();
+            }
+
+            DrawAt(drawn + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
         }
 
         /// <summary>A dead member has no place of its own: the one who raises it turns to its body.</summary>
@@ -1674,12 +1750,6 @@ namespace Pit.Tests.Presentation
 
             var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
             Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
-
-            bool IsOn<T>()
-                where T : unmanaged, IComponentData, IEnableableComponent
-            {
-                return _sim.EntityManager.IsComponentEnabled<T>(_hero);
-            }
         }
 
         /// <summary>A frame that sees the push, then one several ticks later: what the unit began meanwhile isn't held back.</summary>
@@ -2185,6 +2255,63 @@ namespace Pit.Tests.Presentation
         {
             var swing = _rig.ShippedBodyOf(_sim, _hero).SwingOf(SwingMotion.Double)!;
             return (swing.Clip.Frames, swing.HitFrames[0], swing.HitFrames[1]);
+        }
+
+        /// <summary>The hero starts a double strike at a rat in its reach, the first blow two ticks away; drawn at the time returned.</summary>
+        private float StartDoubleStrike()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            DrawAt(_now + 1f);
+            return _now;
+        }
+
+        /// <summary>The first blow of a double strike drawn at <paramref name="start"/> lands and is drawn, at the time returned.</summary>
+        private float DrawFirstBlow(float start)
+        {
+            _sim.Tick(2);
+            DrawAt(start + 2f * TickSeconds + 0.001f);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(DoubleStrikeOfHero().Frames[DoubleStrikeOfHero().First]), "precondition: the first lands");
+            return _now;
+        }
+
+        /// <summary>A double strike from its start to its second blow, both drawn as they land; the second at the time returned.</summary>
+        private float DrawBothBlows()
+        {
+            float landed = DrawFirstBlow(StartDoubleStrike());
+            _sim.Tick(HitInterval);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the second landed");
+            DrawAt(landed + HitInterval * TickSeconds + 0.001f);
+            return _now;
+        }
+
+        /// <summary>A tick in which a push or a stun lands on the hero.</summary>
+        private void BreakOff(bool isPush)
+        {
+            if (isPush)
+            {
+                _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, -1f), Distance = 2f });
+                _sim.Tick();
+            }
+            else
+            {
+                _sim.LandEffect(_hero, StunContent.Stunned);
+            }
+
+            Assert.That((IsOn<Swing>(), IsOn<Push>(), IsOn<Stunned>()), Is.EqualTo((false, isPush, !isPush)), "precondition: what holds the hero");
+        }
+
+        private bool IsOn<T>()
+            where T : unmanaged, IComponentData, IEnableableComponent
+        {
+            return _sim.EntityManager.IsComponentEnabled<T>(_hero);
+        }
+
+        /// <summary>The hero's last swing was gone before its blow.</summary>
+        private void AssertBeforeImpact()
+        {
+            Assert.That(_sim.CurrentTick, Is.LessThan(_sim.EntityManager.GetComponentData<Swing>(_hero).ImpactTick), "precondition: before its impact");
         }
 
         /// <summary>A new tick in which the hero started a charge at the target, as SkillExecutionSystem starts one; not drawn yet.</summary>

@@ -422,8 +422,8 @@ namespace Pit.Tests.Presentation
 
             Swing(view, "fireball", 0.6f);
 
-            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
             Assert.That(FrameAt(view, 0.61f), Is.EqualTo(HitFrame), "the hit at the impact all the same");
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
             AssertStrikes(view, look, armor, helmet);
         }
 
@@ -451,8 +451,8 @@ namespace Pit.Tests.Presentation
 
             Swing(view, "fireball", 0.6f);
 
-            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
             Assert.That(FrameAt(view, 0.61f), Is.EqualTo(Strike(look).HitFrames[0]));
+            Assert.That((view.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
         }
 
         [Test]

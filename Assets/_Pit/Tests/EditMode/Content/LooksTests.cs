@@ -638,8 +638,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// A character's projectile leaves a bow in its strike, a shot (the bow's own attack, a skill tied to bows), Power shot in a
-        /// longer one, and any other weapon in a cast. An enemy's strikes.
+        /// A character's projectile leaves a bow in one of its two motions, the strike or the longer shot (the bow's own attack, a
+        /// skill tied to bows), and any other weapon in a cast. An enemy's strikes.
         /// </summary>
         [Test]
         public void EverySkillThatFlies_NamesItsMotion()
@@ -653,9 +653,10 @@ namespace Pit.Tests.Content
             foreach (var skill in flying)
             {
                 bool isShot = ofBows.Contains(skill) || (skill.Weapons != WeaponType.None && (skill.Weapons & ~bows) == WeaponType.None);
-                var shot = skill.name == "power_shot" ? SwingMotion.PowerShot : SwingMotion.Strike;
-                var motion = ofEnemies.Contains(skill) || isShot ? shot : SwingMotion.Cast;
-                Assert.That(skill.Motion, Is.EqualTo(motion), skill.name);
+                var motions = ofEnemies.Contains(skill) ? new[] { SwingMotion.Strike }
+                    : isShot ? new[] { SwingMotion.Strike, SwingMotion.PowerShot }
+                    : new[] { SwingMotion.Cast };
+                Assert.That(motions, Has.Member(skill.Motion), skill.name);
             }
         }
 

@@ -9,11 +9,11 @@ namespace Pit.Presentation.Units
     /// Writes the sprites only when the frame, the look or the gear changed (a turn only mirrors). Looping clips
     /// (idle, ready, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
     /// clips played once (a swing's, die) start at their first frame and a new tick's move neither turns them nor switches
-    /// them to walk or a standing clip: a swing's plays out facing its target (then the view stands) unless the swing is cancelled or, after
-    /// its impact, the unit walks on; die holds its last frame, and is played backward by a body that gets up. A motion is played
-    /// only while the body and every shown layer have its clip; otherwise the whole figure strikes.
-    /// For <see cref="PresentationConfig.ReadySeconds"/> after its last swing's impact or cancel a standing unit stands ready, by the
-    /// same rule; otherwise it stands idle.
+    /// them to walk or a standing clip: a swing's plays out facing its target (then the view stands) unless the swing is
+    /// cancelled or, after its impact, the unit walks on; die holds its last frame, and is played backward by a body that
+    /// gets up. A motion is played only while the body and every shown layer have its clip; otherwise the whole figure strikes.
+    /// For <see cref="PresentationConfig.ReadySeconds"/> after its last swing's impact or cancel a standing unit stands
+    /// ready, by the same rule; otherwise it stands idle.
     /// A charging unit runs with its walk clip sped up (<see cref="Charge"/>); a stunned or pushed one's clip stands still
     /// (<see cref="Freeze"/>).
     /// </summary>
@@ -90,11 +90,11 @@ namespace Pit.Presentation.Units
         /// <summary>
         /// A swing first seen on a new tick (<paramref name="startTick"/> differs from the last one played): the view
         /// turns toward its target (<paramref name="toTarget"/>, the screen move from the unit to the target; none keeps
-        /// the facing) and plays the clip of the swing's <paramref name="motion"/> (the strike when the body or a shown layer lacks it)
-        /// from its start, <paramref name="elapsed"/> seconds ago, so that the hit frame shows <paramref name="secondsToImpact"/> after it.
-        /// <paramref name="hitIndex"/> is which hit of its use it lands, from 0: the clip plays on from the blow before to the one of
-        /// that number. Once the clip has no more blows, it holds the last one's hit frame
-        /// (<see cref="PresentationConfig.HitHoldSeconds"/>), then winds up to it again.
+        /// the facing) and plays the clip of the swing's <paramref name="motion"/> (the strike when the body or a shown
+        /// layer lacks it: <see cref="Animate"/>) from its start, <paramref name="elapsed"/> seconds ago, so that the hit
+        /// frame shows <paramref name="secondsToImpact"/> after it. <paramref name="hitIndex"/> is which hit of its use it
+        /// lands, from 0: the clip plays on from the blow before to the one of that number. Once the clip has no more blows,
+        /// it holds the last one's hit frame (<see cref="PresentationConfig.HitHoldSeconds"/>), then winds up to it again.
         /// </summary>
         public void Swing(UnitView view, uint startTick, uint impactTick, Vector2 toTarget, float secondsToImpact, float elapsed, float now, SwingMotion motion, int hitIndex)
         {
@@ -104,7 +104,7 @@ namespace Pit.Presentation.Units
             view.SecondsToImpact = secondsToImpact;
             view.ReadyUntil = now - elapsed + secondsToImpact + _config.ReadySeconds;
             Turn(view, _facing.From(toTarget, view.Facing, 0f, _config.FacingDeadZone), isNew: false);
-            view.Motion = HasMotion(view, motion) ? motion : SwingMotion.Strike;
+            view.Motion = motion;
             Play(view, UnitClip.Swing, now - elapsed, isNew: true);
         }
 
@@ -193,8 +193,8 @@ namespace Pit.Presentation.Units
         public void Animate(UnitView view, float now)
         {
             now = view.FrozenAt ?? now;
-            // Gear or a weapon of another set taken in the middle of a swing or of the stance may lack its clip: the whole figure strikes
-            // on, or stands idle, from the same moment.
+            // The body or a shown layer may lack the clip, from its start or since gear or a weapon of another set was taken in the
+            // middle of it: the whole figure strikes, or stands idle, from the same moment.
             if (view.Frame < 0)
             {
                 if (view.Clip == UnitClip.Swing)
@@ -267,9 +267,10 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The frame of a swing's clip now; -1 once it is over. Each hit of a use is the clip's next blow, played from the one before
-        /// it; hits past the last blow wind up to it again from the frame after the blow before it. A blow with others behind it is
-        /// followed by the clip's last frame: one that deals no damage is never shown.
+        /// The frame of a swing's clip now; -1 once it is over. Each hit of a use is the clip's next blow, played from the one
+        /// before it; hits past the last blow wind up to it again from the frame after the blow before it. A blow with others
+        /// behind it is followed by the clip's last frame, so a blow the use has no hit for is never shown; the next hit is
+        /// struck also when the one before killed the target, into the air.
         /// </summary>
         private int SwingFrame(UnitView view, SpriteClip clip, int[] hitFrames, float elapsed)
         {

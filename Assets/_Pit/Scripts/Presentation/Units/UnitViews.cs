@@ -334,7 +334,7 @@ namespace Pit.Presentation.Units
                         bool isSwingGone = !isSwinging && view.Clip == UnitClip.Swing;
                         // A push doesn't say when it came, so one first drawn after the blow was due holds the blow's clip.
                         bool isGoneBeforeImpact = isSwingGone && _clock.Tick < view.SwingImpact;
-                        if ((isGoneBeforeImpact && isPushed) || (isSwingGone && isStunned && hasSwing && hasEffects && IsBroken(swings[i], effects[i])))
+                        if ((isGoneBeforeImpact && isPushed) || (isSwingGone && isStunned && hasEffects && IsBroken(view, effects[i])))
                         {
                             _animator.Break(view, now);
                         }
@@ -422,16 +422,17 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Whether the stun that holds the unit ended its last swing before the blow, however many ticks ago: a blow lands before the
-        /// stuns of its tick. A stun applied again after that blow's tick, all of it between two frames, counts by its last time.
+        /// Whether the stun that holds the unit ended the swing the view draws before its blow, however many ticks ago: a blow lands
+        /// before the stuns of its tick, and the unit's own Swing may already hold the use's next hit. A stun applied again after
+        /// that blow's tick, all of it between two frames, counts by its last time.
         /// </summary>
-        private bool IsBroken(in Swing last, DynamicBuffer<ActiveEffect> effects)
+        private bool IsBroken(UnitView view, DynamicBuffer<ActiveEffect> effects)
         {
             for (int i = 0; i < effects.Length; i++)
             {
                 if (_assets.IsStun(effects[i].EffectId))
                 {
-                    return effects[i].AppliedTick < last.ImpactTick;
+                    return effects[i].AppliedTick < view.SwingImpact;
                 }
             }
 
