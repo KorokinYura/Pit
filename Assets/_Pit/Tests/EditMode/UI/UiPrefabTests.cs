@@ -39,6 +39,8 @@ namespace Pit.Tests.UI
     {
         /// <summary>The columns a corner bracket takes in window.png, from the window's side.</summary>
         private const float CornerWidth = 14f;
+        // A portrait's own canvas units to a world unit (CharacterPortrait).
+        private const float PortraitUnits = 128f;
 
         [Test]
         public void Prefabs_ReferencesSet_NoMissingScripts()
@@ -1083,7 +1085,6 @@ namespace Pit.Tests.UI
         [Test]
         public void TavernWindow_Drawing_WholeInsideTheBackdrop()
         {
-            const float unitsPerWorldUnit = 128f;
             var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab.GetComponent<TavernView>();
             var drawing = (RectTransform)view.Portrait.transform;
             var place = Place(drawing);
@@ -1099,8 +1100,8 @@ namespace Pit.Tests.UI
             Assert.That(sprites, Is.Not.Empty);
             foreach (var sprite in sprites)
             {
-                var low = feet + (scale * unitsPerWorldUnit * new Vector2(sprite.bounds.min.x, -sprite.bounds.max.y));
-                var high = feet + (scale * unitsPerWorldUnit * new Vector2(sprite.bounds.max.x, -sprite.bounds.min.y));
+                var low = feet + (scale * PortraitUnits * new Vector2(sprite.bounds.min.x, -sprite.bounds.max.y));
+                var high = feet + (scale * PortraitUnits * new Vector2(sprite.bounds.max.x, -sprite.bounds.min.y));
                 Assert.That(Mathf.Min(low.x, low.y), Is.GreaterThanOrEqualTo(0f), sprite.name);
                 Assert.That(high.x, Is.LessThanOrEqualTo(backdrop.x), sprite.name);
             }
@@ -1851,9 +1852,8 @@ namespace Pit.Tests.UI
         /// <summary>How far under the feet's point a standing body reaches, in a portrait's own canvas units.</summary>
         private float DeepestSole()
         {
-            const float unitsPerWorldUnit = 128f;
             var appearance = new ShippedContent().LoadCatalog().Assets.OfType<AppearanceAsset>().Single();
-            return appearance.MaleBody.Sets.Concat(appearance.FemaleBody.Sets).SelectMany(entry => entry.Look.Idle.Frames).Max(sprite => -sprite.bounds.min.y * unitsPerWorldUnit);
+            return appearance.MaleBody.Sets.Concat(appearance.FemaleBody.Sets).SelectMany(entry => entry.Look.Idle.Frames).Max(sprite => -sprite.bounds.min.y * PortraitUnits);
         }
 
         private Rect Block(JToken block)

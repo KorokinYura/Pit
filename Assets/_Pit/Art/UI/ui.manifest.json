@@ -6769,7 +6769,7 @@
         "h": 174
       },
       "feetY": 230,
-      "note": "the 82x116 unit frame at scale 1.5, its bottom edge (the point between the feet) at feetY, 26 left of the middle, so that a long weapon fits before it, the nearer sole 6 px into the floor (y 233); the helmet slot left empty; never dimmed",
+      "note": "the 82x116 unit frame at scale 1.5, its bottom edge (the point between the feet) at feetY, 26 left of the middle, so that a long weapon fits before it; an off-hand weapon's tip is cut at the wall's left edge; the nearer sole 6 px into the floor (y 233); the helmet slot left empty; never dimmed",
       "plate": {
         "x": 8,
         "y": 243,

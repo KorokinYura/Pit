@@ -336,25 +336,25 @@ namespace Pit.Tests.Content
                 packed.Add(AssetDatabase.GetAssetPath(packable));
             }
 
-            var sprites = new List<Sprite>(Sprites(config.FallbackLook));
-            foreach (var (_, look, _) in ShippedLooks())
-            {
-                sprites.AddRange(Sprites(look));
-            }
-
-            foreach (var item in ShippedMainSlotItems())
-            {
-                sprites.AddRange(Sprites(item.Look.Worn));
-                sprites.AddRange(Sprites(item.Look.OffHand));
-                sprites.AddRange(Sprites(item.Look.Over));
-            }
-
-            sprites.AddRange(AppearanceSprites());
-            foreach (var sprite in sprites)
+            foreach (var sprite in Sprites(config.FallbackLook).Concat(UnitSprites()))
             {
                 string path = AssetDatabase.GetAssetPath(sprite);
                 Assert.That(packed.Exists(folder => path == folder || path.StartsWith(folder + "/")), Is.True, $"{sprite.name} ({path}) is packed by the units atlas");
             }
+        }
+
+        /// <summary>
+        /// People and enemies are drawn from one texture: the units' atlas has them all on one page. Once they don't fit it, every
+        /// change from one page to the other within the crowd is a texture change.
+        /// </summary>
+        [Test]
+        public void UnitSprites_OnOnePage()
+        {
+            // A packed sprite's texture is its atlas's page, here in EditMode too.
+            var pages = UnitSprites().GroupBy(sprite => sprite.texture).Select(page => $"{page.Key.name} {page.Key.width}x{page.Key.height}: {page.Distinct().Count()} sprites").ToList();
+
+            Assert.That(UnitSprites().All(sprite => sprite.packed), Is.True);
+            Assert.That(pages, Has.Count.EqualTo(1), string.Join("; ", pages));
         }
 
         /// <summary>
@@ -613,12 +613,10 @@ namespace Pit.Tests.Content
             gear.Swings.Clear();
 
             Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Walk", "Die", "Strike" }));
-            Assert.That(gear.Fits(body), Is.False);
 
             gear = rig.CreateGearFor(body);
 
             Assert.That(gear.Misfits(body), Is.Empty);
-            Assert.That(gear.Fits(body), Is.True);
         }
 
         /// <summary>
@@ -866,6 +864,21 @@ namespace Pit.Tests.Content
         {
             var enemies = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().Select(enemy => enemy.name).ToHashSet();
             return ShippedLooks().FindAll(look => enemies.Contains(look.Name));
+        }
+
+        /// <summary>Every sprite people and enemies are drawn from: the shipped looks, their gear, hair and beards.</summary>
+        private List<Sprite> UnitSprites()
+        {
+            var sprites = ShippedLooks().SelectMany(shipped => Sprites(shipped.Look)).ToList();
+            foreach (var item in ShippedMainSlotItems())
+            {
+                sprites.AddRange(Sprites(item.Look.Worn));
+                sprites.AddRange(Sprites(item.Look.OffHand));
+                sprites.AddRange(Sprites(item.Look.Over));
+            }
+
+            sprites.AddRange(AppearanceSprites());
+            return sprites;
         }
 
         /// <summary>Every shipped item of a main equipment slot (weapons, shield, helmet, armor, gloves, boots, cloak).</summary>

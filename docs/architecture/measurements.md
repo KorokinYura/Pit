@@ -12,8 +12,8 @@ Frame times are tick frames average / p99, other frames average / p99, ms, on Yu
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `WallDenseFieldTests.WallDenseMap_250Units_FrameUnderCeiling` (rats) | `FrameCeilingMs` 16.67, `TickFrameP99CeilingMs` 38 | harness 13.09 / 20.65, 9.82 / 12.51 | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the water was merged |
-| `WallDenseFieldTests.FieldBorder_250Humanoids_Printed` | printed | tick average / p99: 15.17 / 23.79 at 1920×1080, 15.36 / 22.86 at 640×480 | 2026-12-23, d724ac93 | harness, full PlayMode suite, PC load not logged |
-| `WallDenseFieldTests.FieldBorder_50Hitting_Printed` | printed | tick average / p99: 16.79 / 24.88 at 1920×1080, 16.74 / 24.08 at 640×480 | 2026-12-23, d724ac93 | same run |
+| `WallDenseFieldTests.FieldBorder_250Humanoids_Printed` | printed | tick average / p99: 14.77 / 22.83 at 1920×1080, 14.32 / 20.75 at 640×480 | 2026-12-27, after be817575 | harness, the rendered tests in one run |
+| `WallDenseFieldTests.FieldBorder_50Hitting_Printed` | printed | tick average / p99: 16.47 / 23.49 at 1920×1080, 16.47 / 24.58 at 640×480 | 2026-12-27, after be817575 | same run |
 | `WallDenseMap_50Hitting` alone, the first hits' two frames | aim: under 33.3 | frame that shows the hits / next: built 14.56 ± 0.38 / 11.47 ± 1.81; harness 34.36 ± 1.28 / 17.63 ± 0.41 | 2026-12-24, on 0c1050c7 with the pools and the pipelines' warm-up | 1920×1080, 50 hit at once, four runs of each |
 | Entry into the field (`BigFieldTests` switch back) and `Pit.HitPrewarm.Start` | - | worst frame built 76.40 and 77.11, harness 131.54 and 142.56; prewarm built 60.71 and 56.58, harness 60.94 and 65.30, later 69.43 to 76.19 | 2026-12-24, 0193cc69 | the five-scene runs |
 
@@ -29,7 +29,6 @@ Built game beside harness, two runs of each (2026-12-24, 0193cc69, 1920×1080, b
 
 **What it means for later work:**
 - The harness's frames are about twice as long as the built game's, 2.0 to 2.4 times on tick frames and 2.3 to 2.5 on the others: its ceilings guard against the game getting slower and don't tell a player's frame time.
-- In the harness the brawl sits close to `FrameCeilingMs`: 15.41 to 16.37 ms on average in the 11 counted runs of the night of 2026-12-24 on the screen it had then, 16.72 (red) in a whole suite on the lighter one it has now; judge a red average by two quiet runs.
 - In the built game the main thread limits the frame; in a brawl's tick frame the simulation's fixed step (2.48 ms, `UnitMovementSystem` 1.75 of it) leads, drawing leads in the other frames.
 - Walk orders come every 120 frames, so faster frames bring more orders per tick (about 2.5 times as often in the built game): its crowds' p99 and worst frames compare neither with the harness nor with play, and movement's place among the costs isn't settled until orders go by tick.
 - A graphics driver that forces vertical sync holds the built game at 16.7 ms a frame; such a run's frame times say nothing, and its card's time reads high (2.87 ms against 1.43).
@@ -43,8 +42,8 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `WallDenseFieldTests.WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.70 / 22.52, other frames 11.25 / 14.86; with left Alt held 15.18 and 15.25 on average at 1920×1080 and 640×480 (900c1de4) | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
-| `WallDenseFieldTests.WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | 1920×1080, average / p99: 16.98 / 26.98, red, in the full suite; alone 16.55 / 25.81 and 16.08 / 26.85 (be1e8520 16.31 and 16.28) | 2026-12-26, 0e950e1f, alone 848b4500 | two `L2.bin` windows open; the fullest screen without water |
+| `WallDenseFieldTests.WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
+| `WallDenseFieldTests.WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99 15.85 / 23.29 at 1920×1080, 15.82 / 25.16 at 640×480, among the other rendered tests; 16.98 (red) in a full suite before (0e950e1f) | 2026-12-27, after be817575 | the fullest screen without water; 24 of the 50 characters with two swords |
 | `WallDenseFieldTests.WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
 | `WallDenseFieldTests.WallDenseMap_50Hitting_WithSigns_Printed` | printed | tick frames average / p99 16.65 / 24.71, other frames 12.19 / 16.59; draw calls with / without signs 1878 / 1876 (74924837) | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters |
 | `WallDenseFieldTests.WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
@@ -325,7 +324,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page of 2048 | 1389 sprites on 1 page, 2048×2048 RGBA32, about 16 MB; the sprites fill about 67 % of the page | 2026-12-24, - | StandaloneWindows64, padding 2 |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 4427 sprites on 1 page, 2048×4096 RGBA32, 32 MB, 52 % full; limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 against 15.63 ± 0.17 ms in the harness, main thread 7.15 in both built, the same draw calls | 2026-12-27, be817575 | StandaloneWindows64, padding 2 |
 | `HitsAtlas.spriteatlasv2` (throwaway script) | 1 page of 2048 | 313 sprites on 1 page, 2048×2048 RGBA32 | 2026-12-24, - | an atlas of its own, apart from the units' |
 
 ## Balance report memory (`BalanceReport`)

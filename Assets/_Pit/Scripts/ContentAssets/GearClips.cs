@@ -37,9 +37,6 @@ namespace Pit.ContentAssets
             return null;
         }
 
-        /// <summary>Nothing of it is among the <see cref="Misfits"/>.</summary>
-        public bool Fits(BodyLook body) => Misfits(body).Count == 0;
-
         /// <summary>
         /// The names of the clips that don't fit the body: missing, incomplete or of another frame count. Only idle, walk, die and
         /// the strike can't be missing; a clip the body lacks is never played, so it always fits.

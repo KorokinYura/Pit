@@ -29,7 +29,7 @@ namespace Pit.Presentation
         private const float MinClipSpeed = 0.1f;
 
         [Header("Units")]
-        [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, the hit frame outside the attack clip). Must itself be complete.")]
+        [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, a strike's hit frame outside its clip). Must itself be complete.")]
         public BodyLook FallbackLook = new BodyLook();
         [Tooltip("Sorting layer of unit bodies.")]
         public string UnitLayer = null!;

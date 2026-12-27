@@ -440,11 +440,10 @@ namespace Pit.Tests.PlayMode
             var characters = _spawned.Where(unit => entityManager.HasComponent<Character>(unit)).ToList();
             if (crowd == Crowd.Humanoids)
             {
-                // In pairs, since every second character is a brawler: both weapon sets fight.
                 for (int i = 0; i < characters.Count; i++)
                 {
                     _game.Dress(entityManager, characters[i], _gear);
-                    if (isBrawl && i % 4 >= 2)
+                    if (isBrawl && HoldsTwoSwords(i))
                     {
                         _game.Dress(entityManager, characters[i], _twoSwords);
                     }
@@ -540,6 +539,7 @@ namespace Pit.Tests.PlayMode
             int living = _game.Living(watched.Index).Length;
             int onScreen = CountOnScreen(entityManager, location, view, 0f);
             int fullyDrawn = CountFullyDrawn(units, characters);
+            int twoSworded = CountTwoSworded(units, characters);
             int views = units.Visible.Count;
             int bars = CountHealthBars(units);
             var size = watched.Size;
@@ -550,7 +550,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; at least {fewestArrows} arrows in the air; {Describe(crowd, characters.Count, fullyDrawn)}{(isBrawl ? ", about half of them with two swords" : string.Empty)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; at least {fewestArrows} arrows in the air; {Describe(crowd, characters.Count, fullyDrawn)}{(isBrawl ? $", {twoSworded} of them with two swords" : string.Empty)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
             if (isAtBorder)
             {
@@ -587,6 +587,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(fullyDrawn, Is.EqualTo(characters.Count), "every spawned character draws its body, gear, hair and beard");
+            Assert.That(twoSworded, Is.EqualTo(isBrawl ? Enumerable.Range(0, characters.Count).Count(HoldsTwoSwords) : 0), "characters drawn with two swords");
             Assert.That(views, Is.GreaterThanOrEqualTo(onScreen), "every unit on screen has a view");
             Assert.That(bars, Is.EqualTo(views), "every view shows its health bar");
             Assert.That(fewestArrows, Is.EqualTo(ArrowCount), "every arrow was in the air and drawn in every measured frame");
@@ -1046,6 +1047,17 @@ namespace Pit.Tests.PlayMode
             return characters.Count(character => units.TryGetView(character, out var view)
                 && _humanoidLayers.All(layer => view.Renderers[(int)layer].enabled && view.Renderers[(int)layer].sprite != null)
                 && !view.Renderers[(int)UnitLayer.Helmet].enabled);
+        }
+
+        /// <summary>In pairs, since every second character is a brawler: of those hit, some hold a sword and a shield, some two swords.</summary>
+        private bool HoldsTwoSwords(int character) => character % 4 >= 2;
+
+        /// <summary>How many of the characters are drawn with a body of the set of two weapons.</summary>
+        private int CountTwoSworded(UnitViews units, List<Entity> characters)
+        {
+            var appearance = _game.Container.Resolve<ContentAssetIndex>().Appearance!;
+            var bodies = new[] { appearance.MaleBody.Of(WeaponSet.Dual), appearance.FemaleBody.Of(WeaponSet.Dual) };
+            return characters.Count(character => units.TryGetView(character, out var view) && bodies.Contains(view.Look));
         }
 
         private int CountHealthBars(UnitViews units)
