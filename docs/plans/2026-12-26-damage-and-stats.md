@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** written, waits for Yura's yes. No code yet.
+**Status:** in progress (Yura's go, 2026-12-26).
 
 **Goal:** Attack comes from the weapon, defense divides damage, six base stats strengthen the rest, and two weapons strike twice.
 
