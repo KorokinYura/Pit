@@ -61,6 +61,7 @@ namespace Pit.Sim.Combat
                 .Build();
             state.RequireForUpdate(_swingers);
             state.RequireForUpdate<CombatRules>();
+            state.RequireForUpdate<StatRules>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SimRandom>();
@@ -99,6 +100,7 @@ namespace Pit.Sim.Combat
             _hits.Update(ref state);
 
             var rules = SystemAPI.GetSingleton<CombatRules>();
+            var statRules = SystemAPI.GetSingleton<StatRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             ref var content = ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value;
             ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
@@ -136,10 +138,10 @@ namespace Pit.Sim.Combat
                 }
 
                 ref var skill = ref content.Skills[skillIndex];
-                bool hasReached = Land(user, swing, ref skill, tick, rules, sensor, ref random, ref targets, ref commands);
+                bool hasReached = Land(user, swing, ref skill, tick, rules, statRules, sensor, ref random, ref targets, ref commands);
                 if (hasReached && swing.HitsLeft > 0)
                 {
-                    _swings[user] = NextHit(user, swing, ref skill, tick, rules);
+                    _swings[user] = NextHit(user, swing, ref skill, tick, rules, statRules);
                 }
                 else
                 {
@@ -158,22 +160,23 @@ namespace Pit.Sim.Combat
         /// The swing of the hit after the one that landed in this tick: it starts now, at the speed the user has now, and keeps
         /// everything the use started with (the target or the place, the level, a cone's direction, the extra area).
         /// </summary>
-        private Swing NextHit(Entity user, Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules)
+        private Swing NextHit(Entity user, Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, in StatRules statRules)
         {
             int speed = rules.SwingSpeedOf(_finalStats[user].Value, skill.IsBasicAttack, skill.Kind);
             swing.StartTick = tick;
-            swing.ImpactTick = tick + (uint)rules.CalculateHitInterval(skill.HitIntervalTicks, speed);
+            int interval = rules.CalculateHitInterval(swing.IsDual ? rules.DualWieldHitIntervalTicks : skill.HitIntervalTicks, speed);
+            swing.ImpactTick = tick + (uint)(swing.IsDual ? statRules.CalculatePairTicks(interval) : interval);
             swing.HitsLeft--;
             swing.HitIndex++;
             return swing;
         }
 
         /// <summary>Lands one hit of the swing; whether it reached anybody (a shot: whether one was launched).</summary>
-        private bool Land(Entity user, in Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
+        private bool Land(Entity user, in Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, in StatRules statRules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
             if (swing.Aim.IsPlace && skill.IsShot)
             {
-                Launch(OriginOf(user, swing, ref skill, rules), Entity.Null, swing.Aim.Place, skill.AreaRadiusWith(swing.ExtraAreaRadius), ref skill, tick, ref commands);
+                Launch(OriginOf(user, swing, ref skill, rules, statRules), Entity.Null, swing.Aim.Place, skill.AreaRadiusWith(swing.ExtraAreaRadius), ref skill, tick, ref commands);
                 return true;
             }
 
@@ -203,7 +206,7 @@ namespace Pit.Sim.Combat
                 RaiseArea(user, _transforms[swing.Target].Position.xy, float2.zero, skill.Id, ref commands);
             }
 
-            var origin = OriginOf(user, swing, ref skill, rules);
+            var origin = OriginOf(user, swing, ref skill, rules, statRules);
             for (int i = 0; i < targets.Length; i++)
             {
                 if (skill.IsShot)
@@ -219,10 +222,14 @@ namespace Pit.Sim.Combat
             return true;
         }
 
-        /// <summary>What the hits of the swing that lands now count with: the user's stats and crit of now.</summary>
-        private HitOrigin OriginOf(Entity user, in Swing swing, ref SkillBlob skill, in CombatRules rules)
+        /// <summary>
+        /// What the hits of the swing that lands now count with: the user's stats and crit of now, and for a blow of a pair the
+        /// part its hand had at the swing's start.
+        /// </summary>
+        private HitOrigin OriginOf(Entity user, in Swing swing, ref SkillBlob skill, in CombatRules rules, in StatRules statRules)
         {
             var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, Stats = _finalStats[user].Value };
+            origin.AttackShare = statRules.ShareOfBlow(swing.MainHandShare, swing.HitIndex);
             origin.Crit = rules.CritOf(origin.Stats, skill.IsBasicAttack, skill.Kind);
             return origin;
         }

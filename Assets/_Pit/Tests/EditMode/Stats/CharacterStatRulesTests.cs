@@ -190,27 +190,146 @@ namespace Pit.Tests.Stats
         }
 
         /// <summary>
-        /// Until two weapons have rules of their own: the one with more attack × speed gives its attack and its speed, the
-        /// main hand's at a tie, and the magic attack is the higher of the two.
+        /// (The stronger + 20% of the weaker) × 125%, whichever hand holds the stronger. The stronger is the one with more
+        /// attack × speed, the main hand's at a tie, and its speed counts: the pair's own percent is not in the stat.
         /// </summary>
-        [TestCase(20, 100, 15, 100, 2000, 100)]
-        [TestCase(15, 100, 20, 100, 2000, 100)]
-        [TestCase(30, 50, 20, 100, 2000, 100)]
-        [TestCase(20, 50, 10, 100, 2000, 50)]
-        public void TwoWeapons_TheStrongerOneAlone(int mainAttack, int mainSpeed, int offAttack, int offSpeed, int attack, int speed)
+        [TestCase(20, 100, 20, 100, 3000, 100)]
+        [TestCase(20, 100, 5, 100, 2625, 100)]
+        [TestCase(5, 100, 20, 100, 2625, 100)]
+        [TestCase(30, 50, 20, 100, 3250, 100)]
+        [TestCase(20, 50, 10, 100, 2750, 50)]
+        [TestCase(10, 100, 20, 50, 1750, 100)]
+        public void TwoWeapons_TheStrongerAndAShareOfTheWeaker(int mainAttack, int mainSpeed, int offAttack, int offSpeed, int attack, int speed)
         {
-            var weapons = new HeldWeapons
+            var stats = Calc(new StatBlock { Attack = 3, AttackSpeed = 100 }, Neutral(), Pair(mainAttack, mainSpeed, offAttack, offSpeed), 1);
+
+            Assert.That((stats.Attack, stats.AttackSpeed), Is.EqualTo((attack, speed)));
+        }
+
+        /// <summary>The weapon with the higher magic attack, though the other is the stronger in blows: (9 + 20% of 4) × 125%.</summary>
+        [Test]
+        public void TwoWeapons_MagicAttack_ItsOwnStrongerWeapon()
+        {
+            var weapons = Pair(20, 100, 5, 100);
+            (weapons.MainHand.MagicAttack, weapons.OffHand.MagicAttack) = (4, 9);
+            Assert.That(Calc(new StatBlock(), Neutral(), weapons, 1).MagicAttack, Is.EqualTo(1225));
+
+            (weapons.MainHand.MagicAttack, weapons.OffHand.MagicAttack) = (9, 4);
+            Assert.That(Calc(new StatBlock(), Neutral(), weapons, 1).MagicAttack, Is.EqualTo(1225));
+        }
+
+        /// <summary>The other flat attack is in the pair's percent as a weapon is: (20 + 1 + 4) × 125% × 104% × 110%, rounded down once.</summary>
+        [Test]
+        public void TwoWeapons_FlatLevelAndPercent_MultiplyThePair()
+        {
+            var stats = Calc(new StatBlock(), Neutral(), Pair(20, 100, 5, 100), 5, (StatType.Attack, 4, 0), (StatType.Attack, 0, 10));
+
+            Assert.That(stats.Attack, Is.EqualTo(3575));
+        }
+
+        /// <summary>
+        /// The promise: attack ÷ cooldown ticks of a pair is never below that of its stronger weapon alone, which is the one with the
+        /// higher attack × speed as StatRules defines it. The sweep doesn't ask whether the other weapon alone would do better: with
+        /// weapons of different speeds and a large flat bonus a faster one could. It counts the cooldown only: with slash's shipped times
+        /// the two blows outlast it from an attack speed of 334% on, which nothing shipped reaches.
+        /// </summary>
+        [Test]
+        public void TwoWeapons_NeverWeakerASecondThanTheStrongerAlone([Values(15, 20, 23, 31)] int strongerAttack, [Values(100, 80, 50)] int strongerSpeed)
+        {
+            var rules = Rules();
+            var combat = new TestConfig().CreateCombatRules();
+            var modifierSets = new[]
             {
-                MainHand = new HeldWeapon { Attack = mainAttack, MagicAttack = 4, AttackSpeed = mainSpeed },
-                OffHand = new HeldWeapon { Attack = offAttack, MagicAttack = 9, AttackSpeed = offSpeed },
+                new (StatType, int, int)[0],
+                new[] { (StatType.Attack, 7, 0) },
+                new[] { (StatType.Attack, 0, 33) },
+                new[] { (StatType.Attack, 13, 20) },
+                new[] { (StatType.Attack, -4, -55) },
             };
+            int compared = 0;
+            foreach (var modifiers in modifierSets)
+            {
+                foreach (int weakerSpeed in new[] { 100, 80, 50 })
+                {
+                    for (int weakerAttack = 1; weakerAttack * weakerSpeed <= strongerAttack * strongerSpeed; weakerAttack++)
+                    {
+                        foreach (int level in new[] { 1, 7 })
+                        {
+                            var baseStats = new StatBlock { Attack = 3, AttackSpeed = 100 };
+                            var alone = Calc(rules, baseStats, Neutral(), OneSword(strongerAttack, 1, strongerSpeed), level, modifiers);
+                            var pair = Calc(rules, baseStats, Neutral(), Pair(strongerAttack, strongerSpeed, weakerAttack, weakerSpeed), level, modifiers);
+                            string held = $"{strongerAttack} at {strongerSpeed}% with {weakerAttack} at {weakerSpeed}%, modifiers {string.Join(" ", modifiers)}, level {level}";
+                            Assert.That(pair.AttackSpeed, Is.EqualTo(alone.AttackSpeed), held);
+                            for (int speed = rules.MinSpeedPercent; speed <= 250; speed++)
+                            {
+                                foreach (int cooldown in new[] { 7, 10, 13, 30 })
+                                {
+                                    int aloneTicks = combat.CalculateCooldownTicks(cooldown, true, speed);
+                                    int pairTicks = rules.CalculatePairTicks(aloneTicks);
+                                    compared++;
+                                    if ((long)pair.Attack * aloneTicks < (long)alone.Attack * pairTicks)
+                                    {
+                                        Assert.Fail($"{held}, attack speed {speed}, cooldown {cooldown}: {pair.Attack} in {pairTicks} ticks, alone {alone.Attack} in {aloneTicks}");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
-            var stats = Calc(new StatBlock { Attack = 3, AttackSpeed = 100 }, Neutral(), weapons, 1);
+            Assert.That(compared, Is.GreaterThan(100_000), "precondition: a sweep");
+        }
 
-            Assert.That((stats.Attack, stats.AttackSpeed, stats.MagicAttack), Is.EqualTo((attack, speed, 900)));
+        /// <summary>Whole ticks lengthened by the pair's 80%, rounded down; what has a length keeps one, and nothing stays nothing.</summary>
+        [TestCase(10, 12)]
+        [TestCase(4, 5)]
+        [TestCase(3, 3)]
+        [TestCase(1, 1)]
+        [TestCase(0, 0)]
+        public void PairTicks_TheStrongerWeaponsLengthened(int alone, int pair)
+        {
+            Assert.That(Rules().CalculatePairTicks(alone), Is.EqualTo(pair));
+        }
 
-            weapons.MainHand.MagicAttack = 11;
-            Assert.That(Calc(new StatBlock(), Neutral(), weapons, 1).MagicAttack, Is.EqualTo(1100), "the main hand's when it is higher");
+        [Test]
+        public void PairTicks_FasterPair_AtLeastOneTick()
+        {
+            var rules = Rules();
+            rules.DualWieldSpeedPercent = 300;
+
+            Assert.That(rules.CalculatePairTicks(1), Is.EqualTo(1));
+        }
+
+        /// <summary>As the two attacks stand to each other; however far apart they are, each hand keeps a part.</summary>
+        [TestCase(20, 20, 500_000)]
+        [TestCase(20, 5, 800_000)]
+        [TestCase(5, 20, 200_000)]
+        [TestCase(15, 18, 454_545)]
+        [TestCase(int.MaxValue, int.MaxValue, 500_000)]
+        [TestCase(1, int.MaxValue, 1)]
+        [TestCase(int.MaxValue, 1, 999_999)]
+        public void MainHandShare_AsTheAttacksStand(int mainAttack, int offAttack, int share)
+        {
+            Assert.That(Rules().MainHandShareOf(Pair(mainAttack, 100, offAttack, 100)), Is.EqualTo(share));
+        }
+
+        [Test]
+        public void MainHandShare_NoPair_None()
+        {
+            var weapons = Pair(20, 100, 5, 100);
+            Assert.That(Rules().MainHandShareOf(new HeldWeapons { MainHand = weapons.MainHand }), Is.Zero);
+            Assert.That(Rules().MainHandShareOf(new HeldWeapons { OffHand = weapons.OffHand }), Is.Zero);
+            Assert.That(Rules().MainHandShareOf(BareHands), Is.Zero);
+        }
+
+        /// <summary>The first blow is the main hand's, the second the off hand's, together the whole; without a share every hit is whole.</summary>
+        [Test]
+        public void ShareOfBlow_TheHandsParts_ElseTheWhole()
+        {
+            var rules = Rules();
+            Assert.That((rules.ShareOfBlow(800_000, 0), rules.ShareOfBlow(800_000, 1)), Is.EqualTo((800_000, 200_000)));
+            Assert.That((rules.ShareOfBlow(0, 0), rules.ShareOfBlow(0, 1)), Is.EqualTo((StatRules.WholeAttack, StatRules.WholeAttack)));
         }
 
         [Test]
@@ -310,6 +429,15 @@ namespace Pit.Tests.Stats
         private HeldWeapons OneSword(int attack, int magicAttack, int speed)
         {
             return new HeldWeapons { MainHand = new HeldWeapon { Attack = attack, MagicAttack = magicAttack, AttackSpeed = speed } };
+        }
+
+        private HeldWeapons Pair(int mainAttack, int mainSpeed, int offAttack, int offSpeed)
+        {
+            return new HeldWeapons
+            {
+                MainHand = new HeldWeapon { Attack = mainAttack, MagicAttack = 1, AttackSpeed = mainSpeed },
+                OffHand = new HeldWeapon { Attack = offAttack, MagicAttack = 1, AttackSpeed = offSpeed },
+            };
         }
 
         private StatBlock Calc(in StatBlock baseStats, in BaseStatBlock characterStats, in HeldWeapons weapons, int level, params (StatType stat, int flat, int percent)[] modifiers)

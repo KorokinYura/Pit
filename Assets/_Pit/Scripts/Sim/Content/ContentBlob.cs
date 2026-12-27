@@ -407,6 +407,9 @@ namespace Pit.Sim.Content
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
 
+        /// <summary>A basic attack that strikes instead of flying: with a weapon in each hand it is two blows, and slower.</summary>
+        public bool IsBasicBlow => IsBasicAttack && !IsShot;
+
         /// <summary>Its use runs the user at the target (Pit.Sim.Combat.Charge), and the blow starts on arrival.</summary>
         public bool IsCharge => ChargeSpeed > 0f;
 

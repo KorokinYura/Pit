@@ -43,6 +43,8 @@ namespace Pit.Tests.Performance
         private const int ArcherShotCooldownTicks = 10;
         private const string RatArcher = "rat_archer";
         private const string BladeStorm = "blade_storm";
+        // The tanks' basic attack.
+        private const string Slash = "slash";
         private const string DoubleStrike = "double_strike";
         /// <summary>More than the skills cost in a whole run, so no tank ever waits for mana.</summary>
         private const int LoopingTankMaxMana = 100_000;
@@ -136,13 +138,16 @@ namespace Pit.Tests.Performance
         public List<int> Flying { get; } = new List<int>();
 
         /// <summary>What the tanks' area skills did in the measured ticks (all empty without them).</summary>
-        public AreaHitCounts AreaHits { get; } = new AreaHitCounts(BladeStorm, DoubleStrike);
+        public AreaHitCounts AreaHits { get; } = new AreaHitCounts(BladeStorm, DoubleStrike, Slash);
 
         /// <summary>How often a second spin of Blade storm hit somebody in the measured ticks.</summary>
         public int SecondSpins => AreaHits.SecondHitsOf(BladeStorm);
 
         /// <summary>How often the second blow of Double strike landed in the measured ticks.</summary>
         public int SecondStrikes => AreaHits.SecondHitsOf(DoubleStrike);
+
+        /// <summary>How often the off hand's blow of a basic attack with two weapons landed in the measured ticks.</summary>
+        public int SecondBlows => AreaHits.SecondHitsOf(Slash);
 
         /// <summary>The deaths of a crowd that dies by schedule and what came of them (all empty without them).</summary>
         public CrowdFalls Falls { get; }
@@ -312,6 +317,11 @@ namespace Pit.Tests.Performance
                         sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                     }
 
+                    if (_arms.IsPair)
+                    {
+                        sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+                    }
+
                     LoopSkills(sim, members[t], t);
                     sim.EntityManager.SetComponentData(members[t], new BasicAttackUse { IsHeldBack = _arms.HoldsBackBasicAttack });
                     if (_arms.IsManual)
@@ -409,7 +419,7 @@ namespace Pit.Tests.Performance
                     Lines.Look(sim);
                 }
 
-                if (_arms.Looped.Length > 0)
+                if (_arms.Looped.Length > 0 || _arms.IsPair)
                 {
                     AreaHits.Look(sim, _tanks, isCounted: true);
                 }

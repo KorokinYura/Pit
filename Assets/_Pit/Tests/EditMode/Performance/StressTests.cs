@@ -101,6 +101,8 @@ namespace Pit.Tests.Performance
         private const int FewestDenseAreas = 100;
         private const int FewestDenseSecondSpins = 27;
         private const int FewestDenseSecondStrikes = 8;
+        // Of the crowd with two swords, about half of the 167 counted.
+        private const int FewestSecondBlows = 80;
         // The bursting crowd of many tanks that hold their basic attack back.
         private const int FewestHeldBackBursts = 2550;
         private const int FewestHeldBackHitsBeyondOne = 970;
@@ -552,6 +554,21 @@ namespace Pit.Tests.Performance
 
             Print("1 crowded location", run, millisecondsPerTick);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>The same crowd with a sword in each hand of every tank, so each basic attack is two blows, and rats that outlive the first.</summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_TwoSwords_TickUnderCeiling()
+        {
+            var run = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: new CrowdArms { Weapon = "iron_sword", IsPair = true, RatMaxHp = 100 });
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location with two swords", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.BasicAttacks} blows begun, {run.SecondBlows} second ones landed");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SecondBlows, Is.GreaterThan(FewestSecondBlows), "second blows of the pairs landed");
             run.AssertTanksFoughtThroughout();
         }
 

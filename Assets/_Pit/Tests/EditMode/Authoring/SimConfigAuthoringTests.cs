@@ -182,7 +182,42 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains(field));
         }
 
-        /// <summary>The scene names every number of the base stats itself, so it says the same as a fresh config.</summary>
+        [TestCase(nameof(SimConfigAuthoring.DualWieldWeakerPercent), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DualWieldAttackPercent), 0)]
+        [TestCase(nameof(SimConfigAuthoring.DualWieldSpeedPercent), 0)]
+        public void CreateStatRules_DualWieldNumberBelowItsLeast_Throws(string field, int value)
+        {
+            typeof(SimConfigAuthoring).GetField(field).SetValue(_authoring, value);
+
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains(field));
+        }
+
+        /// <summary>A second weapon never lowers the damage a second: the pair's attack makes up for its speed.</summary>
+        [Test]
+        public void CreateStatRules_PairWeakerASecond_Throws()
+        {
+            _authoring.DualWieldAttackPercent = 124;
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("DualWieldAttackPercent").And.Message.Contains("DualWieldSpeedPercent"), "124% × 80%");
+
+            (_authoring.DualWieldAttackPercent, _authoring.DualWieldSpeedPercent) = (200, 50);
+            var rules = _authoring.CreateStatRules();
+            Assert.That((rules.DualWieldAttackPercent, rules.DualWieldSpeedPercent), Is.EqualTo((200, 50)), "exactly 1 is valid");
+
+            (_authoring.DualWieldAttackPercent, _authoring.DualWieldSpeedPercent) = (int.MaxValue, int.MaxValue);
+            Assert.That(() => _authoring.CreateStatRules(), Throws.Nothing, "counted wide");
+        }
+
+        [Test]
+        public void CreateCombatRules_DualWieldHitInterval_AtLeastOne()
+        {
+            _authoring.DualWieldHitIntervalTicks = 0;
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("DualWieldHitIntervalTicks"));
+
+            _authoring.DualWieldHitIntervalTicks = 5;
+            Assert.That(_authoring.CreateCombatRules().DualWieldHitIntervalTicks, Is.EqualTo(5));
+        }
+
+        /// <summary>The scene names every number of the base stats and of a pair itself, so it says the same as a fresh config.</summary>
         [Test]
         public void ShippedConfig_BaseStats()
         {

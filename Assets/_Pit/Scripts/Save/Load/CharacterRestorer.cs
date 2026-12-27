@@ -538,14 +538,17 @@ namespace Pit.Save.Load
 
         /// <summary>
         /// The skill's longest cooldown on levels 1 up to <paramref name="knownLevel"/> (a cooldown started before a raise
-        /// keeps its level's length) at the slowest attack speed (only a basic attack's depends on it).
+        /// keeps its level's length) at the slowest attack speed and, where it is the longer, with a pair of weapons (only a basic
+        /// attack's depends on either, and a pair doesn't shoot).
         /// </summary>
         private uint LongestCooldownOf(ref SkillBlob skill, int knownLevel)
         {
             int longest = 0;
             for (int level = 1; level <= skill.ClampLevel(knownLevel); level++)
             {
-                longest = Math.Max(longest, _combat.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, _stats.MinSpeedPercent));
+                int ticks = _combat.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, _stats.MinSpeedPercent);
+                int pairTicks = skill.IsBasicBlow ? _stats.CalculatePairTicks(ticks) : ticks;
+                longest = Math.Max(longest, Math.Max(ticks, pairTicks));
             }
 
             return (uint)longest;

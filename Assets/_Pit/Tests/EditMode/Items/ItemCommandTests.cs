@@ -376,7 +376,7 @@ namespace Pit.Tests.Items
 
             AssertSlot(sim, sim.EquipmentOf(hero), 0, "iron_sword", 1);
             AssertSlot(sim, sim.EquipmentOf(hero), 1, "rusty_sword", 1);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(2625), "(18 + 20% of 15) × 125%, in hundredths, whichever hand holds the stronger");
         }
 
         [Test]

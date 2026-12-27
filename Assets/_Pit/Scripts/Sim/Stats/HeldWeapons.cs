@@ -10,6 +10,9 @@ namespace Pit.Sim.Stats
     {
         public HeldWeapon MainHand;
         public HeldWeapon OffHand;
+
+        /// <summary>A weapon in each hand.</summary>
+        public bool IsPair => MainHand.IsWeapon && OffHand.IsWeapon;
     }
 
     /// <summary>A weapon's own numbers, in whole points, its enhancement included.</summary>

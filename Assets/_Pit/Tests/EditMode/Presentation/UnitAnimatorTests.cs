@@ -664,6 +664,24 @@ namespace Pit.Tests.Presentation
             Assert.That(FrameAt(view, interval + 1.1f / swing.Clip.FramesPerSecond), Is.EqualTo(second + 1), "played out");
         }
 
+        /// <summary>The basic attack of a drawn pair of weapons: the main hand's blow, then the off hand's, each at its impact.</summary>
+        [Test]
+        public void PairsBasicAttack_BothBlowsShown()
+        {
+            var look = ShippedBody(WeaponSet.Dual);
+            var strike = look.SwingOf(SwingMotion.Strike)!;
+            Assert.That(strike.HitFrames, Has.Length.EqualTo(2), "precondition: two blows");
+            var view = CreateView(look);
+
+            Swing(view, "slash", 0.5f);
+            Assert.That(FrameAt(view, 0.501f), Is.EqualTo(strike.HitFrames[0]));
+            _now += 0.5f;
+            SwingAgain(view, "slash", 0.3f, hitIndex: 1);
+
+            Assert.That((FrameAt(view, 0.299f), FrameAt(view, 0.301f)), Is.EqualTo((strike.HitFrames[1] - 1, strike.HitFrames[1])));
+            Assert.That(view.Body.sprite, Is.SameAs(strike.Clip.Frames[strike.HitFrames[1]]));
+        }
+
         /// <summary>A view that never showed the first blow, seen a third of the way to the second.</summary>
         [Test]
         public void SecondBlow_FirstSeenOnItsWay()

@@ -121,6 +121,18 @@ namespace Pit.Authoring
         [Min(0)]
         [Tooltip("A point of Willpower: max mana, and mana regeneration, a share of it. In tenths of a percent.")]
         public int WillpowerMaxManaPermille = 10;
+        [Min(0)]
+        [Tooltip("Of a pair of weapons: the percent of the weaker one's attack that is added to the stronger one's.")]
+        public int DualWieldWeakerPercent = 20;
+        [Min(1)]
+        [Tooltip("What a pair of weapons makes of both attacks, in percent. Times DualWieldSpeedPercent it is at least 1 (100% x 100%), so a second weapon never lowers the damage a second.")]
+        public int DualWieldAttackPercent = 125;
+        [Min(1)]
+        [Tooltip("The speed of a pair's basic attack, in percent of the stronger weapon's.")]
+        public int DualWieldSpeedPercent = 80;
+        [Min(1)]
+        [Tooltip("Ticks between the two blows of a basic attack with a pair of weapons, shortened by attack speed as the time to the first is.")]
+        public int DualWieldHitIntervalTicks = 3;
         [Min(1)]
         [Tooltip("Health and mana regenerate once every this many ticks, for everyone at once.")]
         public int RegenIntervalTicks = 50;
@@ -299,7 +311,11 @@ namespace Pit.Authoring
             };
         }
 
-        /// <summary>Throws ArgumentException unless both regenerations' permille, the level's bonus and every base stat's are ≥ 0 and NeutralBaseStat ≥ 1.</summary>
+        /// <summary>
+        /// Throws ArgumentException unless both regenerations' permille, the level's bonus, every base stat's and
+        /// DualWieldWeakerPercent are ≥ 0, NeutralBaseStat, DualWieldAttackPercent and DualWieldSpeedPercent ≥ 1, and the last two
+        /// together make at least 1.
+        /// </summary>
         public StatRules CreateStatRules()
         {
             if (HpRegenPermille < 0 || ManaRegenPermille < 0)
@@ -326,6 +342,7 @@ namespace Pit.Authoring
                 (nameof(WisdomCastSpeedPermille), WisdomCastSpeedPermille),
                 (nameof(WisdomCritChancePermille), WisdomCritChancePermille),
                 (nameof(WillpowerMaxManaPermille), WillpowerMaxManaPermille),
+                (nameof(DualWieldWeakerPercent), DualWieldWeakerPercent),
             };
             foreach (var (field, bonus) in bonuses)
             {
@@ -333,6 +350,11 @@ namespace Pit.Authoring
                 {
                     throw new ArgumentException($"SimConfigAuthoring needs {field} ({bonus}) >= 0.");
                 }
+            }
+
+            if (DualWieldAttackPercent < 1 || DualWieldSpeedPercent < 1 || (long)DualWieldAttackPercent * DualWieldSpeedPercent < 100 * 100)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs DualWieldAttackPercent ({DualWieldAttackPercent}) and DualWieldSpeedPercent ({DualWieldSpeedPercent}) >= 1 and their product >= 100 * 100: a second weapon would lower the damage a second.");
             }
 
             return new StatRules
@@ -353,12 +375,15 @@ namespace Pit.Authoring
                 WisdomCastSpeedPermille = WisdomCastSpeedPermille,
                 WisdomCritChancePermille = WisdomCritChancePermille,
                 WillpowerMaxManaPermille = WillpowerMaxManaPermille,
+                DualWieldWeakerPercent = DualWieldWeakerPercent,
+                DualWieldAttackPercent = DualWieldAttackPercent,
+                DualWieldSpeedPercent = DualWieldSpeedPercent,
             };
         }
 
         /// <summary>
-        /// Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100, DefenseUnit ≥ 1 and MinDamage ≥ 0 fits an int in
-        /// hundredths.
+        /// Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100, DefenseUnit ≥ 1, DualWieldHitIntervalTicks ≥ 1 and
+        /// MinDamage ≥ 0 fits an int in hundredths.
         /// </summary>
         public CombatRules CreateCombatRules()
         {
@@ -377,7 +402,18 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs 0 <= DamageSpreadPercent ({DamageSpreadPercent}) <= 100.");
             }
 
-            return new CombatRules { MinDamage = MinDamage * StatRules.Point, DefenseUnit = DefenseUnit, DamageSpreadPercent = DamageSpreadPercent };
+            if (DualWieldHitIntervalTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs DualWieldHitIntervalTicks ({DualWieldHitIntervalTicks}) >= 1.");
+            }
+
+            return new CombatRules
+            {
+                MinDamage = MinDamage * StatRules.Point,
+                DefenseUnit = DefenseUnit,
+                DamageSpreadPercent = DamageSpreadPercent,
+                DualWieldHitIntervalTicks = DualWieldHitIntervalTicks,
+            };
         }
 
         /// <summary>Throws ArgumentException unless RegenIntervalTicks ≥ 1 and 0 ≤ ToggleWakePercent ≤ 100.</summary>

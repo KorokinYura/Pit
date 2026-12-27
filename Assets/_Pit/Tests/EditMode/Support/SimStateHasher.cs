@@ -343,7 +343,7 @@ namespace Pit.Tests.Support
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
         /// and the fractions its regeneration keeps, exact
         /// position, effects (with their level, strength and source), stun, push (enabled, velocity, end tick), swing (enabled, skill, target's PersistentId, start and impact
-        /// ticks, level, direction, hits left, extra area, aim) and manual order, with the aim of its waiting use, of
+        /// ticks, level, direction, hits left, extra area, a pair's main hand share, aim) and manual order, with the aim of its waiting use, of
         /// a unit in a location.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
@@ -404,6 +404,7 @@ namespace Pit.Tests.Support
             Add(swing.HitsLeft);
             Add(swing.HitIndex);
             Add((ulong)math.asuint(swing.ExtraAreaRadius));
+            Add(swing.MainHandShare);
             var chased = entities.GetComponentData<ChasedTarget>(unit);
             Add(IdOf(sim, chased.Unit));
             Add((ulong)math.asuint(chased.WalkLeft));

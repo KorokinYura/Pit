@@ -64,17 +64,26 @@ namespace Pit.Sim.Combat
         /// </summary>
         public float2 Direction;
         /// <summary>
-        /// The hits after the next one (at the start SkillBlob.HitCount and the upgrades' extra hits, - 1). Each hit that
-        /// reaches somebody restarts the swing for the next with its own <see cref="StartTick"/> and
-        /// <see cref="ImpactTick"/>; one that reaches nobody ends it.
+        /// The hits after the next one (at the start SkillBlob.HitCount and the upgrades' extra hits, - 1; 1 for
+        /// <see cref="IsDual"/>). Each hit that reaches somebody restarts the swing for the next with its own
+        /// <see cref="StartTick"/> and <see cref="ImpactTick"/>; one that reaches nobody ends it.
         /// </summary>
         public int HitsLeft;
         /// <summary>
-        /// Which hit of the use lands next, from 0. No rule reads it: it tells which of a clip's blows is drawn.
+        /// Which hit of the use lands next, from 0. It tells which of a clip's blows is drawn and, for <see cref="IsDual"/>, which
+        /// hand strikes.
         /// </summary>
         public int HitIndex;
         /// <summary>Tiles the user's upgrades add to the skill's AreaRadius, fixed at the start (SkillUpgrades); 0 for none.</summary>
         public float ExtraAreaRadius;
+        /// <summary>
+        /// Of a basic attack begun with a weapon in each hand the main hand's part of the attack (StatRules.MainHandShareOf), fixed at
+        /// the start whatever the hands hold at the blows; 0 for every other swing.
+        /// </summary>
+        public int MainHandShare;
+
+        /// <summary>A basic attack with a weapon in each hand: two blows, the main hand's and the off hand's.</summary>
+        public bool IsDual => MainHandShare > 0;
     }
 
     /// <summary>Event (with SimEvent) created when a unit's health reaches 0; the kill is credited to <see cref="Killer"/>.</summary>

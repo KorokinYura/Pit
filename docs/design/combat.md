@@ -91,7 +91,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand).
 - An area around the user and a cone look anew for whoever is in them at each hit; an area around a target ends with its target.
 - A shot sends one projectile per hit, none once its target is dead, gone or (not one named by hand) out of range.
-- Planned: [dual wield](stats-and-damage.md#dual-wield).
+- A basic attack with two weapons is two hits too: [dual wield](stats-and-damage.md#dual-wield).
 
 ## Area hits
 

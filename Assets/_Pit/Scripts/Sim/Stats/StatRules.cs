@@ -37,6 +37,18 @@ namespace Pit.Sim.Stats
         public int WisdomCritChancePermille;
         public int WillpowerMaxManaPermille;
 
+        /// <summary>The share of the weaker weapon's attack that a pair of weapons adds to the stronger one's, in percent.</summary>
+        public int DualWieldWeakerPercent;
+
+        /// <summary>What a pair of weapons makes of both attacks, in percent.</summary>
+        public int DualWieldAttackPercent;
+
+        /// <summary>
+        /// The speed of a pair's basic attack, in percent of the stronger weapon's (<see cref="CalculatePairTicks"/>). The final
+        /// AttackSpeed leaves it out.
+        /// </summary>
+        public int DualWieldSpeedPercent;
+
         /// <summary>Crit chances are permille, so they never go above this.</summary>
         public const int MaxCritChance = 1000;
 
@@ -58,6 +70,9 @@ namespace Pit.Sim.Stats
         /// SimConfigAuthoring turn them into hundredths.
         /// </summary>
         public const int Point = 100;
+
+        /// <summary>The whole of an attack in the parts a pair's blows share it by (<see cref="ShareOfBlow"/>).</summary>
+        public const int WholeAttack = 1_000_000;
 
         /// <summary>
         /// MaxHp never drops to 0: health is clamped to MaxHp, so a MaxHp of 0 would kill the unit with no damage and
@@ -93,7 +108,9 @@ namespace Pit.Sim.Stats
         /// <summary>
         /// A character's: the level raises both attacks and both defenses by LevelBonusPercent, each base stat multiplies its
         /// stats, and a held weapon's attacks take the place of the bare hands' (the class's own) while its speed multiplies the
-        /// attack speed. A shield is no weapon.
+        /// attack speed. A shield is no weapon. Of a pair each attack is the stronger weapon's plus DualWieldWeakerPercent of the
+        /// weaker one's, all with the flat attack times DualWieldAttackPercent; its speed is the stronger weapon's alone, since the
+        /// pair's own percent lengthens only basic attacks (<see cref="CalculatePairTicks"/>).
         /// </summary>
         /// <param name="classStats">The six base stats before modifiers.</param>
         public StatBlock CalculateFinalStats(in StatBlock baseStats, in BaseStatBlock classStats, in HeldWeapons weapons, int level, DynamicBuffer<StatModifier> modifiers)
@@ -113,6 +130,47 @@ namespace Pit.Sim.Stats
         {
             SumModifiers(modifiers, out _, out _, out var flat, out var percent);
             return CombineCharacterStats(classStats, flat, percent);
+        }
+
+        /// <summary>
+        /// A length of the stronger weapon's basic attack (its cooldown, the time to a blow), in the whole ticks it takes alone, made
+        /// the pair's: longer by DualWieldSpeedPercent and rounded down, so that rounding never takes from the pair what its
+        /// attack makes up for. What takes a tick alone takes at least one.
+        /// </summary>
+        public int CalculatePairTicks(int ticks)
+        {
+            return ticks == 0 ? 0 : (int)math.clamp(ticks * 100L / DualWieldSpeedPercent, 1, int.MaxValue);
+        }
+
+        /// <summary>
+        /// The main hand's part of a pair's basic attack, of <see cref="WholeAttack"/>, as the two weapons' physical attacks stand
+        /// to each other: at least one part, and one left for the off hand. 0 for anything but a pair.
+        /// </summary>
+        public int MainHandShareOf(in HeldWeapons weapons)
+        {
+            if (!weapons.IsPair)
+            {
+                return 0;
+            }
+
+            long whole = (long)weapons.MainHand.Attack + weapons.OffHand.Attack;
+            return (int)math.clamp((long)weapons.MainHand.Attack * WholeAttack / whole, 1, WholeAttack - 1);
+        }
+
+        /// <summary>
+        /// The part of the attack that a hit of a swing counts, of <see cref="WholeAttack"/>: of a pair's basic attack the main hand's
+        /// for the first blow and the rest for the second, else the whole.
+        /// </summary>
+        /// <param name="mainHandShare">Swing.MainHandShare.</param>
+        /// <param name="hitIndex">Swing.HitIndex.</param>
+        public int ShareOfBlow(int mainHandShare, int hitIndex)
+        {
+            if (mainHandShare == 0)
+            {
+                return WholeAttack;
+            }
+
+            return hitIndex == 0 ? mainHandShare : WholeAttack - mainHandShare;
         }
 
         private void SumModifiers(DynamicBuffer<StatModifier> modifiers, out StatBlock flat, out StatBlock percent, out BaseStatBlock characterFlat, out BaseStatBlock characterPercent)
@@ -153,26 +211,37 @@ namespace Pit.Sim.Stats
         {
             var inHands = baseStats;
             var bonus = BonusOf(characterStats, level);
-            var weapon = StrongerOf(weapons);
+            bool isOffHandStronger = IsOffHandStronger(weapons);
+            var weapon = isOffHandStronger ? weapons.OffHand : weapons.MainHand;
             if (weapon.IsWeapon)
             {
                 inHands.Attack = weapon.Attack;
+                // Its own stronger weapon: a pair may have the blows from one hand and the magic from the other.
                 inHands.MagicAttack = math.max(weapons.MainHand.MagicAttack, weapons.OffHand.MagicAttack);
                 bonus.WeaponSpeedPercent = weapon.AttackSpeed;
+            }
+
+            if (weapons.IsPair)
+            {
+                int weakerAttack = isOffHandStronger ? weapons.MainHand.Attack : weapons.OffHand.Attack;
+                // A percent of whole points is hundredths.
+                bonus.SecondAttack = (long)weakerAttack * DualWieldWeakerPercent;
+                bonus.SecondMagicAttack = (long)math.min(weapons.MainHand.MagicAttack, weapons.OffHand.MagicAttack) * DualWieldWeakerPercent;
+                bonus.PairAttackPercent = DualWieldAttackPercent;
             }
 
             return Combine(inHands, flat, percent, bonus);
         }
 
         /// <summary>
-        /// The weapon with the higher physical attack × speed, the main hand's at a tie; one that is no weapon when both hands
-        /// are bare.
+        /// Which weapon is the stronger: the one with the higher physical attack × speed, the main hand's at a tie and with both
+        /// hands bare.
         /// </summary>
-        private HeldWeapon StrongerOf(in HeldWeapons weapons)
+        private bool IsOffHandStronger(in HeldWeapons weapons)
         {
             long mainHand = (long)weapons.MainHand.Attack * weapons.MainHand.AttackSpeed;
             long offHand = (long)weapons.OffHand.Attack * weapons.OffHand.AttackSpeed;
-            return offHand > mainHand ? weapons.OffHand : weapons.MainHand;
+            return offHand > mainHand;
         }
 
         private Bonus NoBonus()
@@ -181,6 +250,7 @@ namespace Pit.Sim.Stats
             {
                 LevelPercent = 100,
                 WeaponSpeedPercent = 100,
+                PairAttackPercent = 100,
                 Attack = 1000,
                 MagicAttack = 1000,
                 MaxHp = 1000,
@@ -201,6 +271,7 @@ namespace Pit.Sim.Stats
             {
                 LevelPercent = 100 + (long)LevelBonusPercent * math.max(0, level - 1),
                 WeaponSpeedPercent = 100,
+                PairAttackPercent = 100,
                 Attack = BaseStatFactor(stats.Strength, StrengthAttackPermille),
                 CritPower = BaseStatFactor(stats.Strength, StrengthCritPowerPermille),
                 MoveSpeed = BaseStatFactor(stats.Dexterity, DexterityMoveSpeedPermille),
@@ -227,7 +298,7 @@ namespace Pit.Sim.Stats
             return new StatBlock
             {
                 MaxHp = maxHp,
-                Attack = ApplyInHundredths(baseStats.Attack, flat.Attack, percent.Attack, 0, bonus.Attack, bonus.LevelPercent),
+                Attack = ApplyAttack(baseStats.Attack, bonus.SecondAttack, flat.Attack, percent.Attack, bonus.Attack, bonus),
                 Defense = ApplyInHundredths(baseStats.Defense, flat.Defense, percent.Defense, MinDefense, 1000, bonus.LevelPercent),
                 DebuffResist = Apply(baseStats.DebuffResist, flat.DebuffResist, percent.DebuffResist, 0),
                 AttackSpeed = Apply(baseStats.AttackSpeed, flat.AttackSpeed, percent.AttackSpeed, MinSpeedPercent, bonus.AttackSpeed, bonus.WeaponSpeedPercent),
@@ -239,7 +310,7 @@ namespace Pit.Sim.Stats
                 PhysicalCritPower = Apply(baseStats.PhysicalCritPower, flat.PhysicalCritPower, percent.PhysicalCritPower, MinCritPower, bonus.CritPower),
                 MagicCritChance = ApplyChance(baseStats.MagicCritChance, flat.MagicCritChance, percent.MagicCritChance, bonus.MagicCritChance),
                 MagicCritPower = Apply(baseStats.MagicCritPower, flat.MagicCritPower, percent.MagicCritPower, MinCritPower, bonus.MagicCritPower),
-                MagicAttack = ApplyInHundredths(baseStats.MagicAttack, flat.MagicAttack, percent.MagicAttack, 0, bonus.MagicAttack, bonus.LevelPercent),
+                MagicAttack = ApplyAttack(baseStats.MagicAttack, bonus.SecondMagicAttack, flat.MagicAttack, percent.MagicAttack, bonus.MagicAttack, bonus),
                 MagicDefense = ApplyInHundredths(baseStats.MagicDefense, flat.MagicDefense, percent.MagicDefense, MinDefense, 1000, bonus.LevelPercent),
                 MaxMana = maxMana,
                 HpRegen = ApplyRegen(maxHp, HpRegenPermille, flat.HpRegen, percent.HpRegen),
@@ -273,6 +344,14 @@ namespace Pit.Sim.Stats
             return Scale(Multiply(math.max(0L, (long)baseValue + flat), Point), percent, floor, permille, otherPercent);
         }
 
+        /// <summary>Either attack, in hundredths; one after another it has the level's and the pair's percent.</summary>
+        /// <param name="second">What a pair's weaker weapon adds, in hundredths.</param>
+        private int ApplyAttack(int baseValue, long second, int flat, int percent, long permille, in Bonus bonus)
+        {
+            long hundredths = math.max(0L, (((long)baseValue + flat) * Point) + second);
+            return Scale(hundredths, percent, 0, permille, Multiply(bonus.LevelPercent, bonus.PairAttackPercent), 100 * 100);
+        }
+
         /// <param name="permille">What the base stats make of it.</param>
         /// <param name="otherPercent">The level's or the weapon's factor.</param>
         private int Apply(int baseValue, int flat, int percent, int floor, long permille = 1000, long otherPercent = 100)
@@ -282,12 +361,13 @@ namespace Pit.Sim.Stats
 
         /// <summary>
         /// Every factor is multiplied before the one division, so the stat is rounded down once. A product beyond long stops at its
-        /// largest value: divided by the 10^7 below, that is still far above int.MaxValue, where the stat stops anyway.
+        /// largest value: divided by the 10^7 to 10^9 below, that is still above int.MaxValue, where the stat stops anyway.
         /// </summary>
-        private int Scale(long value, int percent, int floor, long permille, long otherPercent)
+        /// <param name="otherWhole">What <paramref name="otherPercent"/> is of: 100, or 100 × 100 for the product of two percents.</param>
+        private int Scale(long value, int percent, int floor, long permille, long otherPercent, long otherWhole = 100)
         {
             long product = Multiply(Multiply(Multiply(value, otherPercent), permille), PercentFactor(percent));
-            return (int)math.clamp(product / (100L * 1000 * 100), floor, int.MaxValue);
+            return (int)math.clamp(product / (otherWhole * 1000 * 100), floor, int.MaxValue);
         }
 
         /// <summary>DamageDealt, the one stat that may be negative.</summary>
@@ -314,6 +394,11 @@ namespace Pit.Sim.Stats
             public long LevelPercent;
             /// <summary>Of the attack speed.</summary>
             public long WeaponSpeedPercent;
+            /// <summary>Of both attacks: DualWieldAttackPercent for a pair of weapons, else 100.</summary>
+            public long PairAttackPercent;
+            /// <summary>What the weaker weapon of a pair adds to the attacks before every factor, in hundredths.</summary>
+            public long SecondAttack;
+            public long SecondMagicAttack;
 
             // The base stats' factors in permille.
             public long Attack;

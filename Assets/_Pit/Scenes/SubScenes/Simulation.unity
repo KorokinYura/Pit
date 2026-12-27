@@ -195,6 +195,10 @@ MonoBehaviour:
   WisdomCastSpeedPermille: 10
   WisdomCritChancePermille: 10
   WillpowerMaxManaPermille: 10
+  DualWieldWeakerPercent: 20
+  DualWieldAttackPercent: 125
+  DualWieldSpeedPercent: 80
+  DualWieldHitIntervalTicks: 3
   RegenIntervalTicks: 50
   ToggleWakePercent: 30
   MinDamage: 1

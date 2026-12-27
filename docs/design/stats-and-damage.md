@@ -1,6 +1,6 @@
 # Stats and damage
 
-Where a unit's stats come from and what a hit deals. **Planned** ([the plan](../plans/2026-12-26-damage-and-stats.md)): weapons, defense and base stats work about as in Lineage 2. **[Yura]** Built: all but a pair of weapons (Dual wield below): until then two weapons count as the stronger one alone, with the higher magic attack of the two.
+Where a unit's stats come from and what a hit deals. Weapons, defense and base stats work about as in Lineage 2. **[Yura]** The rules are built ([the plan](../plans/2026-12-26-damage-and-stats.md)).
 
 What the marks mean: [README.md](README.md). Numbers live in the content assets and in the config (`SimConfigAuthoring`).
 
@@ -46,6 +46,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **The attack of a pair** = (the stronger weapon + `DualWieldWeakerPercent` of the weaker one + the other flat attack) × `DualWieldAttackPercent`; **its speed** = the stronger weapon's × `DualWieldSpeedPercent`. The last two together never make less than 1 (checked by the bake). The basic attack's cooldown is the stronger weapon's in whole ticks, lengthened by the speed percent and rounded down, so rounding takes nothing from the pair either.
 - The stronger weapon is the one with the higher physical attack × speed, enhancement included (at a tie the main hand's); the magic attack takes the higher of the two as its stronger one. A weapon alone in either hand counts in full.
 - The basic attack is two blows, one with each hand **[Yura]**: two hits of one use ([combat](combat.md#several-hits-in-one-use)), `DualWieldHitIntervalTicks` apart. They share the pair's attack as the two weapons' attacks stand to each other. Each rolls its own spread, crit and effect chance; the second is lost when the first one kills.
+- Each hand's part is fixed when the swing starts; a weapon changed between the blows changes only the attack they count from.
+- A blow's effect counts the whole attack, not its hand's part.
+- The pair's speed percent slows the basic attack only, not a physical skill's time to impact.
 - A skill is one blow with both weapons: it counts from the pair's whole attack.
 
 ## What a hit deals

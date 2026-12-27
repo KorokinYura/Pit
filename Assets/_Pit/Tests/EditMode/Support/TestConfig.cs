@@ -60,6 +60,9 @@ namespace Pit.Tests.Support
                 WisdomCastSpeedPermille = 10,
                 WisdomCritChancePermille = 10,
                 WillpowerMaxManaPermille = 10,
+                DualWieldWeakerPercent = 20,
+                DualWieldAttackPercent = 125,
+                DualWieldSpeedPercent = 80,
             };
         }
 
@@ -120,7 +123,7 @@ namespace Pit.Tests.Support
 
         public CombatRules CreateCombatRules()
         {
-            return new CombatRules { MinDamage = 100, DefenseUnit = 100, DamageSpreadPercent = 0 };
+            return new CombatRules { MinDamage = 100, DefenseUnit = 100, DamageSpreadPercent = 0, DualWieldHitIntervalTicks = 3 };
         }
 
         /// <summary>The game's step; the shares are 0 (CreateStatRules), so nothing regenerates unless a test sets them.</summary>

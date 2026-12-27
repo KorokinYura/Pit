@@ -29,6 +29,12 @@ namespace Pit.Sim.Combat
         public int DamageSpreadPercent;
 
         /// <summary>
+        /// Ticks from the first blow of a basic attack with two weapons to the second, at an attack speed of 100, before the pair's own
+        /// slowing (StatRules.CalculatePairTicks).
+        /// </summary>
+        public int DualWieldHitIntervalTicks;
+
+        /// <summary>
         /// A hit of two parts, each its attack * its percent / 100 * DefenseUnit / its defense: the physical part (attack,
         /// damagePercent, defense) and the magic part (magicAttack, magicPercent, magicDefense). The sum is at least MinDamage
         /// and at most int.MaxValue; a skill without either percent deals 0. Attacks, defenses and the damage are in hundredths.
@@ -51,6 +57,15 @@ namespace Pit.Sim.Combat
             // long, but not times the unit too.
             long scaled = math.min((long)attack * percent, long.MaxValue / DefenseUnit) * DefenseUnit;
             return scaled / math.max(StatRules.MinDefense, defense);
+        }
+
+        /// <summary>
+        /// What a hit with only a part of its user's attack deals (HitOrigin.AttackShare, of StatRules.WholeAttack), rounded down
+        /// and never below MinDamage.
+        /// </summary>
+        public int TakeShare(int damage, int attackShare)
+        {
+            return attackShare == StatRules.WholeAttack ? damage : (int)math.max((long)damage * attackShare / StatRules.WholeAttack, MinDamage);
         }
 
         /// <summary>

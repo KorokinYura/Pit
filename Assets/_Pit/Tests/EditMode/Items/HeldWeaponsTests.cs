@@ -102,7 +102,7 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void TwoSwords_BothHeld_TheStrongerCounts()
+        public void TwoSwords_BothHeld_TheirPairCounts()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -111,7 +111,7 @@ namespace Pit.Tests.Items
             sim.Equip(hero, "iron_sword", OffHand);
             sim.Tick();
 
-            Assert.That((Held(sim, hero).MainHand.Attack, Held(sim, hero).OffHand.Attack, Final(sim, hero).Attack), Is.EqualTo((15, 18, 1800)));
+            Assert.That((Held(sim, hero).MainHand.Attack, Held(sim, hero).OffHand.Attack, Final(sim, hero).Attack), Is.EqualTo((15, 18, 2625)), "(18 + 20% of 15) × 125%");
         }
 
         /// <summary>Only a flat attack is the weapon's own: its percents raise everything its holder has, as another item's.</summary>
