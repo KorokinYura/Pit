@@ -31,6 +31,9 @@ namespace Pit.ContentAssets
         public int GoldMax;
         public LootTableAsset? LootTable;
         public float AggroRange;
+        [Tooltip("Its territory: how far from its home, in tiles between the centers, a target may stand for the enemy to go for it. Whoever leaves the circle is let go, and with nobody in it the enemy walks home. The enemy itself may leave it, on a way round water or after its taunter. At least AggroRange.")]
+        [Min(0f)]
+        public float LeashRange;
         [Tooltip("Aggressive goes for whoever comes into its AggroRange. Passive does so only once it was attacked (damage, a knockback or a debuff, landed or not), until it has nobody left to fight.")]
         public Temperament Temperament;
         [Tooltip("The clan: a name shared by enemies who help each other. When one of them is attacked, those near it go for its attacker, passive ones too. Empty: it neither calls nor helps, and its AssistRange stays 0.")]

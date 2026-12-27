@@ -13,6 +13,8 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class TestContent
     {
+        /// <summary>A LeashRange that covers every test map, so that no enemy of the tests gives up a target for where it stands.</summary>
+        public const float WholeMapLeash = 100f;
         private const float UnitRadius = 0.3f;
 
         public ContentDefinitions Create()
@@ -211,6 +213,7 @@ namespace Pit.Tests.Support
                 GoldMax = 3,
                 LootTable = "rat_loot",
                 AggroRange = 5f,
+                LeashRange = WholeMapLeash,
             });
             content.Enemies.Add(new EnemyDefinition
             {
@@ -224,6 +227,7 @@ namespace Pit.Tests.Support
                 GoldMax = 20,
                 LootTable = "rat_king_loot",
                 AggroRange = 6f,
+                LeashRange = WholeMapLeash,
             });
         }
 

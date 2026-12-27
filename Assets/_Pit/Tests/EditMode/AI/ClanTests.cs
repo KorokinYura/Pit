@@ -344,6 +344,7 @@ namespace Pit.Tests.AI
                 Skills = new List<string>(like.Skills),
                 LootTable = $"{key}_loot",
                 AggroRange = like.AggroRange,
+                LeashRange = like.LeashRange,
                 Temperament = like.Temperament,
                 Clan = clan,
                 AssistRange = assistRange,

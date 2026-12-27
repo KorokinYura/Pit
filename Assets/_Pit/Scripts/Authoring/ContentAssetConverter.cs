@@ -286,6 +286,7 @@ namespace Pit.Authoring
                 GoldMax = asset.GoldMax,
                 LootTable = asset.LootTable != null ? asset.LootTable.name : null,
                 AggroRange = asset.AggroRange,
+                LeashRange = asset.LeashRange,
                 Temperament = asset.Temperament,
                 Clan = asset.Clan ?? string.Empty,
                 AssistRange = asset.AssistRange,

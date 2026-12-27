@@ -9,8 +9,8 @@ namespace Pit.Sim.AI
         /// <summary>An idle enemy farther than this from its home walks back.</summary>
         public float ReturnHomeDistance;
         /// <summary>
-        /// An enemy goes for its attacker beyond its aggro range (LastAttacker) until this many ticks have passed since
-        /// the last attack, then it walks home; a passive one is angry for as long. At least 1.
+        /// An enemy goes for its attacker (LastAttacker) beyond its aggro range, inside its Territory, until this many ticks have
+        /// passed since the last attack, then it walks home; a passive one is angry for as long. At least 1.
         /// </summary>
         public int RetaliationTicks;
         /// <summary>

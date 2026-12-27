@@ -671,6 +671,31 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_LeashRange_InTheBlob()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).LeashRange = Rat(definitions).AggroRange;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            Assert.That(rat.LeashRange, Is.EqualTo(rat.AggroRange), "the least it may be");
+        }
+
+        /// <summary>The numbers are compared as they are, though one is from edge to edge and the other from center to center.</summary>
+        [Test]
+        public void Build_LeashRangeBelowAggroRange_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).LeashRange = Rat(d).AggroRange - 0.1f, "rat"),
+                (d => Rat(d).LeashRange = 0f, "rat"),
+                (d => Rat(d).LeashRange = float.NaN, "rat"),
+                (d => Rat(d).LeashRange = float.PositiveInfinity, "rat"),
+            });
+        }
+
+        [Test]
         public void Build_ClanAndAssistRange_InTheBlob()
         {
             var definitions = new TestContent().Create();

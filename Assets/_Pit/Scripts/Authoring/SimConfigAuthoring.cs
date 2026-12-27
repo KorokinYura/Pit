@@ -186,7 +186,7 @@ namespace Pit.Authoring
         [Min(0f)]
         public float ReturnHomeDistance = 0.2f;
         [Min(1)]
-        [Tooltip("An enemy that was attacked (damage, a knockback or a debuff, landed or not) goes for its attacker from any distance, while no character it can reach is in its aggro range, and walks home once nobody has attacked it for this many ticks. A call for help from its clan counts as an attack on it. For as long a passive enemy also goes for whoever is in its aggro range.")]
+        [Tooltip("An enemy that was attacked (damage, a knockback or a debuff, landed or not) goes for its attacker, one inside its territory (the enemy's LeashRange), while no character it can reach is in its aggro range, and walks home once nobody has attacked it for this many ticks. A call for help from its clan counts as an attack on it. For as long a passive enemy also goes for whoever is in its aggro range.")]
         public int RetaliationTicks = 50;
         [Min(1)]
         [Tooltip("An enemy, or a character on autobattle, remembers whom it goes after while its way there is longer than the straight line by more than this percent: round a grove, a fence or water. A lone tree should stay below it.")]

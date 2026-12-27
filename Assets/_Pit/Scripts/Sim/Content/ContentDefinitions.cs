@@ -343,6 +343,7 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public string? LootTable;
         public float AggroRange;
+        public float LeashRange;
         public Temperament Temperament;
         /// <summary>A name that enemies who help each other share; empty: none.</summary>
         public string Clan = string.Empty;

@@ -497,6 +497,7 @@ namespace Pit.Tests.Performance
                 GoldMax = rat.GoldMax,
                 LootTable = RatArcher,
                 AggroRange = ArcherAggroRange,
+                LeashRange = rat.LeashRange,
             });
             for (int l = 0; l < _locationCount; l++)
             {

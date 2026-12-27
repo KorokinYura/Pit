@@ -38,6 +38,7 @@ namespace Pit.Sim.Content
                 _units.RejectMissingDefense(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
+                RejectBadLeash(definition);
                 RejectUnknownTemperament(definition);
                 RejectBadClan(definition);
                 entry.Stats = definition.Stats;
@@ -48,6 +49,7 @@ namespace Pit.Sim.Content
                 entry.GoldMax = definition.GoldMax;
                 entry.LootTableId = _keys.ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
                 entry.AggroRange = definition.AggroRange;
+                entry.LeashRange = definition.LeashRange;
                 entry.Temperament = definition.Temperament;
                 entry.ClanId = string.IsNullOrEmpty(definition.Clan) ? default : new ContentId(definition.Clan);
                 entry.AssistRange = definition.AssistRange;
@@ -86,6 +88,18 @@ namespace Pit.Sim.Content
             if (definition.GoldMin < 0 || definition.GoldMax < definition.GoldMin || definition.GoldMax == int.MaxValue || definition.XpReward < 0 || !(definition.AggroRange >= 0f))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs 0 ≤ GoldMin ≤ GoldMax < {int.MaxValue}, XpReward ≥ 0 and AggroRange ≥ 0.");
+            }
+        }
+
+        /// <summary>
+        /// Compares the two numbers only. AggroRange is from edge to edge and LeashRange from center to center, so an enemy with both
+        /// alike still sees a little farther than its territory.
+        /// </summary>
+        private void RejectBadLeash(EnemyDefinition definition)
+        {
+            if (!(definition.LeashRange >= definition.AggroRange) || float.IsInfinity(definition.LeashRange))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs a finite LeashRange of at least its AggroRange ({definition.LeashRange}, {definition.AggroRange}).");
             }
         }
 

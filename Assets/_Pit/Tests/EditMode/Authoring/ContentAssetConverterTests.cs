@@ -421,6 +421,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_LeashRange()
+        {
+            var bandit = Create<EnemyAsset>("bandit");
+            bandit.LeashRange = 12f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { bandit });
+
+            Assert.That(content.Enemies.Single().LeashRange, Is.EqualTo(12f));
+        }
+
+        [Test]
         public void Convert_ClanAndAssistRange()
         {
             var bandit = Create<EnemyAsset>("bandit");
@@ -1139,6 +1150,7 @@ namespace Pit.Tests.Authoring
             rat.GoldMax = 3;
             rat.LootTable = loot;
             rat.AggroRange = 5f;
+            rat.LeashRange = 15f;
 
             var field = Create<LocationAsset>("field");
             field.Map = _maps.Create(new int2(20, 20), new int2(2, 3));

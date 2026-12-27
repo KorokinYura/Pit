@@ -71,6 +71,7 @@ namespace Pit.Tests.Presentation
                 BasicAttackSkill = "bite",
                 LootTable = "bandit_loot",
                 AggroRange = 5f,
+                LeashRange = TestContent.WholeMapLeash,
             });
             content.LootTables.Add(new LootTableDefinition { Key = "bandit_loot", Entries = new List<LootEntryDefinition> { new LootEntryDefinition { Item = "rat_tail", ChancePermille = 1000, Min = 1, Max = 1 } } });
             // Drawn with the shipped effect's tint.

@@ -72,6 +72,8 @@ namespace Pit.Tests.Performance
         private const double ViewSyncWorstCeilingMs = 15.0;
         // A loose bound on the big field's worst measured tick: the walkers' long searches land on one tick.
         private const double BigFieldWorstTickCeilingMs = 20.0;
+        // Well under the least that a tick of ZonesRoundObstacles.IsWave closed (measurements.md).
+        private const int FewestWaveCells = 20_000;
         // The game's cadence: rendered frames per second.
         private const int FramesPerSecond = 60;
         private const int LayersPerCharacter = 4;
@@ -965,6 +967,8 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             var characters = run.Stands.Characters;
             var enemies = run.Stands.Enemies;
+            Assert.That(waves.Select(tick => run.ZonesRound.IdleEnemies[tick]), Has.All.Zero, "precondition: every enemy on every side goes after somebody");
+            Assert.That(waves.Select(tick => ticks.Searches[tick].ClosedCells), Has.All.GreaterThan(FewestWaveCells), "precondition: the cells of all the ways");
             Assert.That(waves.Select(tick => characters[tick].ClosedCells), Has.All.GreaterThan(run.MaxSearchNodes / 2), "precondition: the order with no way searches in the tick everything falls on");
             Assert.That(waves.Select(tick => enemies[tick].Searches), Has.All.Positive, "precondition: so do the enemies for a stand");
             Assert.That(waves.Select(tick => ticks.Searches[tick].Searches), Has.All.GreaterThan(run.Walkers.Count + ZonesRoundObstacles.MeleeCount), "precondition: and the walkers and the zones for their ways");
@@ -4093,6 +4097,7 @@ namespace Pit.Tests.Performance
                 Memory.Look(_sim, isCounted);
                 Stands.Look(_sim, isCounted);
                 _groupsRound?.Look(Memory, isCounted);
+                _zonesRound?.Look(isCounted);
             }
 
             private void Step()

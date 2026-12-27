@@ -611,6 +611,8 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public ContentId LootTableId;
         public float AggroRange;
+        /// <summary>How far from its home a target's center may be for the enemy to go for it (EnemyDecisionSystem); at least AggroRange.</summary>
+        public float LeashRange;
         public Temperament Temperament;
         /// <summary>Those of one clan help each other (CallForHelpSystem); none: it neither calls nor helps.</summary>
         public ContentId ClanId;

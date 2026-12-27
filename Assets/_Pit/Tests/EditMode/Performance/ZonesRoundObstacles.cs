@@ -48,6 +48,7 @@ namespace Pit.Tests.Performance
         private readonly Side[] _sides;
         private readonly int2[] _hiddenCells;
         private readonly int2 _attackersCell;
+        private readonly List<int> _idleEnemies = new List<int>();
         private int _tick;
 
         /// <param name="groups">Four groups on autobattle, one after another, at the stream, the pond and twice at the wall.</param>
@@ -71,6 +72,15 @@ namespace Pit.Tests.Performance
                 new Side(ZoneEnemies(Bandit, new int2(188, 173), MeleeCount), Around(grid, new int2(188, 173), MeleeCount), groups.Skip(2 * GroupSize).Take(GroupSize).ToArray(), Around(grid, new int2(191, 173), GroupSize), false),
                 new Side(SpawnArchers(), Around(grid, new int2(188, 182), ArcherCount), groups.Skip(3 * GroupSize).ToArray(), Around(grid, new int2(191, 182), GroupSize), true),
             };
+            var reset = new UnitReset(sim);
+            foreach (var side in _sides)
+            {
+                for (int i = 0; i < side.Enemies.Length; i++)
+                {
+                    reset.Settle(side.Enemies[i], Middle(side.EnemyCells[i]));
+                }
+            }
+
             int bow = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
             // Those at the wall have none: their searches would spend the characters' cells of the tick before the order's turn.
             foreach (var shooter in _sides[1].Party.Append(attacker))
@@ -83,6 +93,9 @@ namespace Pit.Tests.Performance
                 sim.EntityManager.SetComponentData(member, new SearchRadius { Value = SearchDistance });
             }
         }
+
+        /// <summary>How many of the enemies on all sides went after nobody, in each counted tick.</summary>
+        public IReadOnlyList<int> IdleEnemies => _idleEnemies;
 
         /// <summary>Whether a counted tick is the one everything falls on, when the counting began with a round.</summary>
         public bool IsWave(int tick) => tick % RoundTicks == 0;
@@ -124,6 +137,15 @@ namespace Pit.Tests.Performance
             }
 
             _tick++;
+        }
+
+        /// <summary>Call it after every tick, first after one that isn't counted.</summary>
+        public void Look(bool isCounted)
+        {
+            if (isCounted)
+            {
+                _idleEnemies.Add(_sides.Sum(side => side.Enemies.Count(enemy => _sim.EntityManager.GetComponentData<EnemyTarget>(enemy).Value == Entity.Null)));
+            }
         }
 
         /// <summary>The cells nearest by the way walked to this one, itself the first.</summary>

@@ -20,13 +20,13 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Writes intents for living enemies. Target: its taunter (TauntRule), at any distance, when the enemy can get at it; with
-    /// none, for an enemy that is aggressive or angry (IsAngry), the nearest living player unit within AggroRange that it can either
-    /// walk to (connected on the nav grid) or hit from where it stands (one of its enemy-targeted skills covers it,
-    /// SkillReach: in range, and for a shot with a clear line); with none there, the unit that attacked it last (LastAttacker),
-    /// at any distance, for DecisionRules.RetaliationTicks after its last attack, while it is alive in the location, has not
-    /// fallen since and can be got at in the same way; with none of these, the one it goes round something after (ChaseMemory), for as
-    /// long as that way was and a share more, while it is still alive there, has not fallen since and can be got at, until its
-    /// basic attack reaches it. With a target the enemy uses the first enemy-targeted skill that
+    /// none, for an enemy that is aggressive or angry (IsAngry), the nearest living player unit within AggroRange that it can go for:
+    /// one that stands inside its Territory and that it can either walk to (connected on the nav grid) or hit from where it stands
+    /// itself (one of its enemy-targeted skills covers it, SkillReach: in range, and for a shot with a clear line); with none there, the
+    /// unit that attacked it last (LastAttacker), for DecisionRules.RetaliationTicks after its last attack, while it is alive in the
+    /// location, has not fallen since and can be gone for in the same way; with none of these, the one it goes round something after
+    /// (ChaseMemory), for as long as that way was and a share more, while it is still alive there, has not fallen since and can be gone
+    /// for, until its basic attack reaches it. With a target the enemy uses the first enemy-targeted skill that
     /// covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack covers it
     /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
     /// covers the target, for a shot in range with its line blocked on toward the target; when the way there leads round something, a
@@ -165,9 +165,10 @@ namespace Pit.Sim.AI
         private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, in NavGridView map, ref EnemyDecisionContext context)
         {
             var body = context.Body(enemy);
-            bool hasTarget = TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo);
+            var territory = new Territory(home, definition.LeashRange);
+            bool hasTarget = TryFindTarget(enemy, ref definition, territory, map, ref context, out var target, out bool canWalkTo);
             // Without a target of the ordinary rules it goes on after the one it remembers.
-            bool isRemembered = !hasTarget && TryFindRemembered(enemy, ref definition, body, map, ref context, out target, out canWalkTo);
+            bool isRemembered = !hasTarget && TryFindRemembered(enemy, ref definition, territory, body, map, ref context, out target, out canWalkTo);
             context.Targets[enemy] = new EnemyTarget { Value = target };
             if (!hasTarget && !isRemembered)
             {
@@ -250,12 +251,12 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The target the enemy remembers (ChaseMemory), when it can get at it (CanGetAt, asked last: it may cast a ray).
+        /// The target the enemy remembers (ChaseMemory), when it can go for it (CanGoFor, asked last: it may cast a ray).
         /// </summary>
-        private bool TryFindRemembered(Entity enemy, ref EnemyBlob definition, in UnitBody body, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
+        private bool TryFindRemembered(Entity enemy, ref EnemyBlob definition, in Territory territory, in UnitBody body, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
             if (context.Memory.TryRecall(enemy, body, out target)
-                && CanGetAt(enemy, ref definition, body, map.ToCell(body.Position), target, map, ref context, out canWalkTo))
+                && CanGoFor(enemy, ref definition, territory, body, map.ToCell(body.Position), target, map, ref context, out canWalkTo))
             {
                 return true;
             }
@@ -266,12 +267,12 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The enemy's taunter (TauntRule) when it can get at it (CanGetAt), else the nearest player unit within AggroRange that
-        /// it can get at, which a calm passive enemy doesn't look for (IsAngry), else its attacker (TryGetAttacker) when it can
-        /// get at that one.
+        /// The enemy's taunter (TauntRule) when it can get at it (CanGetAt), wherever that one stands, else the nearest player unit
+        /// within AggroRange that it can go for (CanGoFor), which a calm passive enemy doesn't look for (IsAngry), else its attacker
+        /// (TryGetAttacker) when it can go for that one.
         /// <paramref name="canWalkTo"/> tells whether it can walk to the target.
         /// </summary>
-        private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
+        private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in Territory territory, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
             var body = context.Body(enemy);
             var startCell = map.ToCell(body.Position);
@@ -287,7 +288,7 @@ namespace Pit.Sim.AI
                 for (int i = 0; i < context.Sensed.Length; i++)
                 {
                     target = context.Sensed[i].Unit;
-                    if (CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
+                    if (CanGoFor(enemy, ref definition, territory, body, startCell, target, map, ref context, out canWalkTo))
                     {
                         return true;
                     }
@@ -295,7 +296,7 @@ namespace Pit.Sim.AI
             }
 
             if (TryGetAttacker(enemy, ref context, out target)
-                && CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
+                && CanGoFor(enemy, ref definition, territory, body, startCell, target, map, ref context, out canWalkTo))
             {
                 return true;
             }
@@ -325,6 +326,17 @@ namespace Pit.Sim.AI
             attacker = last.Unit;
             return context.Rules.IsAttackRecent(last, context.Tick)
                 && context.Living.IsStillAliveInLocationOf(attacker, enemy, last.Tick, context.Fallen);
+        }
+
+        /// <summary>
+        /// The one question to a target that no taunt makes the enemy follow: it stands inside the enemy's territory, and the enemy can
+        /// get at it (CanGetAt).
+        /// </summary>
+        private bool CanGoFor(Entity enemy, ref EnemyBlob definition, in Territory territory, in UnitBody body, int2 startCell, Entity target, in NavGridView map, ref EnemyDecisionContext context, out bool canWalkTo)
+        {
+            canWalkTo = false;
+            return territory.Contains(context.Transforms[target].Position.xy)
+                && CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo);
         }
 
         /// <summary>
