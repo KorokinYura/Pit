@@ -13,7 +13,7 @@ The duke's outpost takes on sellswords. Find Sergeant Bruna by the fire.
 
 - **Done:** You're the sellsword? You're late. The last one came early, and we buried him, so I won't hold it against you.
 - **Done:** Count Vane gave his knights to the king and kept too few for himself. Now a robber knight sits in Greywatch and wants money for the count.
-- **Done:** The duke would rather take the castle back. I'm short of men. That's why I'm talking to you.
+- **Done:** The duke doesn't pay robbers. He's taking the castle back. I'm short of men. That's why I'm talking to you.
 
 ### `straw_man`: Straw man
 
@@ -54,7 +54,7 @@ The rats don't eat all they steal. They carry it down the burrow to something. K
 
 ### `something_to_hold`: Something to hold
 
-The sergeant writes that you have a fang the size of a knife. Have the forge make a proper weapon of it. The duke arms his own men, not his sellswords. Odo
+The sergeant writes that you have a fang the size of a knife. Have the forge make a proper weapon of it. You will need it. Odo
 
 ### `two_is_a_company`: Two is a company
 
@@ -83,7 +83,7 @@ Two crews went for the big oaks, and neither came back. The cutters say the wolv
 The carts from the mine came every week, then every other week. The last one came without a driver. I have written to the settlement and had no answer. Go and see. Odo
 
 - **Met (Wen):** Quiet. No, they won't come in here. They only go where the work is.
-- **Met (Wen):** The duke wanted more iron, so we dug deeper. We broke into a cave that was on no map. The first ones fell ill that week.
+- **Met (Wen):** The war needs iron, so we dug deeper. We broke into a cave that was on no map. The first ones fell ill that week.
 - **Met (Wen):** They died, and in the morning they came to work. Every week there were more of them on the shift, and fewer of us.
 - **Met (Wen):** The foreman still keeps the count. While he counts, they work.
 
@@ -109,7 +109,7 @@ Rask writes to his men on the road. The brutes carry the letters, with a thorn o
 
 ### `the_breach`: The breach
 
-Rask asks his men for masons, because the north wall was never mended, and for patience, because the duke will pay for the count. The duke will not. The wall is open now, and the duke's men go in with you. Find Sir Konrad Rask and end this. Odo
+Rask asks his men for masons, because the north wall was never mended, and for patience, because he still expects a ransom. He has run out of time. The wall is open now, and the duke's men go in with you. Find Sir Konrad Rask and end this. Odo
 
 - **Met (Bruna):** You're still alive. Good. I had a bet on it, and I won't say which way.
 - **Met (Bruna):** They call him the Shrike. You'll see why on the wall. Don't look up for long.
@@ -134,7 +134,7 @@ No description.
 
 The dogs of the empty farms have gone wild. Marta wants them gone, and doesn't want to watch.
 
-- **NPC:** They were good dogs. The soldiers ate the sheep, so there was nothing left to guard. Then there was nothing left to eat.
+- **NPC:** They were good dogs. When the war came, the neighbors took the sheep and left. The dogs had nothing to guard, and then nothing to eat.
 - **Done:** Did one of them have a white ear? No. Don't tell me.
 
 ### `tusks_for_the_fence`: Tusks for the fence
@@ -155,7 +155,7 @@ Spiders live in the trees Hask has to fell. Kill them before the trees come down
 
 The cutters sleep on the ground, and the nights are getting cold. Bring bear hides.
 
-- **NPC:** The duke promised coats. The duke has a coat.
+- **NPC:** Coats are on Odo's list. So is everything else.
 - **Done:** These will do. Thank you.
 
 ### `lights_out`: Lights out

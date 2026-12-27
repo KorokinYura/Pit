@@ -13,7 +13,7 @@
 
 - Dry and grim, as in Stoneshard, with a rare dark joke from the soldiers. **[Yura]**
 - People speak in short, plain sentences about their work. Nobody explains the world to the player, and nobody calls a mercenary a hero.
-- The duke is a powerful figure behind the scenes: he is spoken of and his orders are carried out, but he is never met. **[Yura]**
+- The duke is a powerful figure behind the scenes: he is spoken of and his orders are carried out, but he is never met. He is neutral, and no text makes a villain of him. **[Yura]**
 
 ## The people
 
@@ -110,6 +110,6 @@ Each comes on the board once its location's first main quest is done, the swamp'
 ## The dead in the mine
 
 - Goods from the settlement by the mine almost stopped coming, and the player finds only the risen dead there. **[Yura]**
-- The miners by accident broke into a cave, and the infection began there. **[Yura]** They had dug deeper because the duke wanted more iron. The sick died one after another and came back to work, so the carts grew fewer and then stopped: the dead still cut ore, and the foreman still keeps the count. That is why they drop ore.
+- The miners by accident broke into a cave, and the infection began there. **[Yura]** They had dug deeper because the war needed more iron. The sick died one after another and came back to work, so the carts grew fewer and then stopped: the dead still cut ore, and the foreman still keeps the count. That is why they drop ore.
 - The mine's water runs down to the swamp, so the drowned rise there, and a black moss grows on them. The swamp can be visited before or after the mine, so neither place's texts assume the other.
 - What is in the cave stays open in the demo. After it the cave becomes a dungeon of its own ([world](world-and-locations.md#generated-dungeons-yura-2026-12-08)).
