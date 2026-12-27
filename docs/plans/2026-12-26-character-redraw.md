@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** M1 and M2 are done, M3 is next: it starts when Yura has approved the samples.
+**Status:** M1 and M2 are done, M3 is in work, its samples are approved.
 
 **Goal:** Every person and beast in the game has the approved look, and a character stands, walks and strikes by the weapon it holds.
 
@@ -58,7 +58,9 @@ The approved samples and their draft scripts: the project files' `art/units/enem
 
 **Produces:** in `art/units/bandits.py`, on `figure` and `motions`: `bandit` (hood), `bandit_shaved`, `bandit_bandana` in the `one_handed` set and `bandit_archer` in the `bow` set, each flattened to one sheet with `idle`, `ready`, `walk`, `attack` and `die`.
 
-- [ ] Tests: the clips and hit frames are those of `motions`; from the archer's hit frame on no arrow is on the string; the kerchief's red shows on every bandit in every frame of `idle`.
+Their colors are muted a little (`MUTED`: the shares of color and light that stay), skin and weapon too, so that nobody takes them for the player's characters. **[Yura]**
+
+- [ ] Tests: the clips and hit frames are those of `motions`; a bandit is duller than the same parts unmuted; from the archer's hit frame on no arrow is on the string; the kerchief's red shows on every bandit in every frame of `idle`.
 - [ ] Look at every frame of every clip at three times its size: nothing floats or shows through.
 - [ ] Pictures for Yura: every clip of every enemy, a scene at the game's scale.
 
@@ -72,4 +74,4 @@ The approved samples and their draft scripts: the project files' `art/units/enem
 - [ ] Import `Art/Enemies/` at 64 pixels per unit, set the looks with `Frame`, and `Ready` for the bandits; `UnitsAtlas` packs `Art/Enemies/` in place of `Art/Units/`.
 - [ ] The wading sheets (`water.py`, `FEET`) still fit the new feet.
 - [ ] Remove `Art/Units/`, `beasts.py`, `bandit.py`, `bandit_archer.py` and what only they use of `body.py`, `bows.py`, `draw.py`, `gear.py`, `hair.py`, `local.py` and `rig.py`.
-- [ ] Update character-graphics.md (three looks of the bandit **[Yura]**, the beasts, 64 pixels per unit) and art-pipeline.md.
+- [ ] Update character-graphics.md (three looks of the bandit and their muted colors **[Yura]**, the beasts, 64 pixels per unit) and art-pipeline.md.
