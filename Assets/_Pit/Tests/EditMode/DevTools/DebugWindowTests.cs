@@ -482,13 +482,21 @@ namespace Pit.Tests.DevTools
             Assert.That(Requests<GiveGoldRequest>(), Has.Length.EqualTo(1), "a forgotten view tells nobody");
         }
 
-        /// <summary>So that a finding names the build it was seen in.</summary>
         [Test]
-        public void Title_NamesTheGamesVersion()
+        public void Version_InTheBottomRightCorner_UnderEverything()
         {
             _stage.Start();
+            var canvas = _stage.Ui.Canvas.transform;
+            string name = _stage.Config.VersionPrefab.name;
+            Assert.That(canvas.GetComponentsInChildren<TMP_Text>(true).Any(text => text.name.StartsWith(name)), Is.False, "the editor's version is no build's");
 
-            Assert.That(_stage.Open().Frame.Title.text, Is.EqualTo($"Debug {Application.version}"));
+            _stage.Container.Resolve<VersionLabel>().Show("0.1.23");
+
+            var label = canvas.GetChild(0).GetComponent<TMP_Text>();
+            Assert.That(label.text, Is.EqualTo("0.1.23"));
+            Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
+            Assert.That(label.raycastTarget, Is.False);
+            Assert.That((label.rectTransform.anchorMin, label.rectTransform.anchorMax, label.rectTransform.pivot), Is.EqualTo((Vector2.right, Vector2.right, Vector2.right)));
         }
 
         [Test]

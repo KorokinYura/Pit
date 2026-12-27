@@ -86,5 +86,5 @@ powershell -ExecutionPolicy Bypass -File tools/build-game.ps1
 ```
 
 The newest build, with the test tools, is always `Pit_Builds\Pit\Pit.exe` beside the project's folder; the few before it
-stay there under their versions. The version is in the Debug window's title. All builds share one save, in
+stay there under their versions. The game shows its version in the bottom right corner. All builds share one save, in
 `%USERPROFILE%\AppData\LocalLow\PitTeam\Pit`: copy it before starting an older build, which drops what it doesn't know.

@@ -2,13 +2,14 @@ using System;
 using Pit.Presentation.Input;
 using Pit.UI.GroupPanel;
 using Pit.UI.Windowing;
+using UnityEngine;
 using VContainer.Unity;
 
 namespace Pit.DevTools
 {
     /// <summary>
     /// The dev tools in the game: at the start they add the Debug window to the game's windows and show its wrench in the
-    /// group panel; every frame, before its ticks, they open or close the window on its key, advance Quick start and keep
+    /// group panel, and in a build the version in the corner; every frame, before its ticks, they open or close the window on its key, advance Quick start and keep
     /// the rejected commands, whether the window is open or not. UiLoop refreshes the window itself, as any other.
     /// </summary>
     public sealed class DebugTools : IStartable, ITickable, IDisposable
@@ -20,8 +21,9 @@ namespace Pit.DevTools
         private readonly DevToolsConfig _config;
         private readonly QuickStart _quickStart;
         private readonly RejectionLog _rejections;
+        private readonly VersionLabel _version;
 
-        public DebugTools(WindowStack windows, GroupPanelController panel, Controls controls, DebugWindowFactory factory, DevToolsConfig config, QuickStart quickStart, RejectionLog rejections)
+        public DebugTools(WindowStack windows, GroupPanelController panel, Controls controls, DebugWindowFactory factory, DevToolsConfig config, QuickStart quickStart, RejectionLog rejections, VersionLabel version)
         {
             _windows = windows;
             _panel = panel;
@@ -30,12 +32,18 @@ namespace Pit.DevTools
             _config = config;
             _quickStart = quickStart;
             _rejections = rejections;
+            _version = version;
         }
 
         public void Start()
         {
             _windows.Add(_factory, _config.DebugWindowPrefab);
             _panel.ShowTool(Toggle);
+            // In the editor the version has no build's number.
+            if (!Application.isEditor)
+            {
+                _version.Show(Application.version);
+            }
         }
 
         public void Tick()
