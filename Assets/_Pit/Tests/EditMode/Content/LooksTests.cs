@@ -578,7 +578,7 @@ namespace Pit.Tests.Content
         /// The bandit is as wide as a person's frame and hardly higher, so the bars of a fight are at about one height.
         /// </summary>
         [Test]
-        public void Bandit_AsBigAsAPersonsFrame()
+        public void Bandit_AsWideAsAPerson_HardlyHigher()
         {
             var bandit = ShippedLooks().Find(shipped => shipped.Name == "bandit").Look;
 
@@ -638,8 +638,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// A character's projectile leaves a bow in its strike, a shot (the bow's own attack, a skill tied to bows), and any other
-        /// weapon in a cast. An enemy's strikes.
+        /// A character's projectile leaves a bow in its strike, a shot (the bow's own attack, a skill tied to bows), Power shot in a
+        /// longer one, and any other weapon in a cast. An enemy's strikes.
         /// </summary>
         [Test]
         public void EverySkillThatFlies_NamesItsMotion()
@@ -653,7 +653,8 @@ namespace Pit.Tests.Content
             foreach (var skill in flying)
             {
                 bool isShot = ofBows.Contains(skill) || (skill.Weapons != WeaponType.None && (skill.Weapons & ~bows) == WeaponType.None);
-                var motion = ofEnemies.Contains(skill) || isShot ? SwingMotion.Strike : SwingMotion.Cast;
+                var shot = skill.name == "power_shot" ? SwingMotion.PowerShot : SwingMotion.Strike;
+                var motion = ofEnemies.Contains(skill) || isShot ? shot : SwingMotion.Cast;
                 Assert.That(skill.Motion, Is.EqualTo(motion), skill.name);
             }
         }
@@ -667,19 +668,79 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The shots and casts that no projectile gives away, and some skills that strike.</summary>
+        /// <summary>
+        /// The skills that don't simply strike. The shots and casts among them that no projectile gives away, too, and some that strike.
+        /// </summary>
+        [TestCase("cleave", SwingMotion.Sweep)]
+        [TestCase("blade_storm", SwingMotion.Spin)]
+        [TestCase("whirlwind", SwingMotion.Heavy)]
+        [TestCase("charge", SwingMotion.Heavy)]
+        [TestCase("double_strike", SwingMotion.Double)]
+        [TestCase("power_shot", SwingMotion.PowerShot)]
+        [TestCase("battle_cry", SwingMotion.Shout)]
+        [TestCase("taunt", SwingMotion.Shout)]
+        [TestCase("second_wind", SwingMotion.Shout)]
+        [TestCase("hunters_zeal", SwingMotion.Shout)]
         [TestCase("rain_of_arrows", SwingMotion.Strike)]
+        [TestCase("hobbling_shot", SwingMotion.Strike)]
         [TestCase("force_wave", SwingMotion.Cast)]
         [TestCase("heal", SwingMotion.Cast)]
         [TestCase("resurrection", SwingMotion.Cast)]
         [TestCase("slash", SwingMotion.Strike)]
         [TestCase("spark_strike", SwingMotion.Strike)]
-        [TestCase("hunters_zeal", SwingMotion.Strike)]
         [TestCase("bandit_shot", SwingMotion.Strike)]
         public void Skill_NamesItsMotion(string key, SwingMotion motion)
         {
             var skill = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(asset => asset.name == key);
             Assert.That(skill.Motion, Is.EqualTo(motion));
+        }
+
+        [Test]
+        public void EnemysSkill_Strikes()
+        {
+            var skills = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack)).Distinct().ToList();
+
+            Assert.That(skills, Is.Not.Empty);
+            Assert.That(skills.Select(skill => skill!.Motion), Is.All.EqualTo(SwingMotion.Strike));
+        }
+
+        /// <summary>
+        /// Whoever can use a skill has its motion: with each shipped weapon the skill allows, and with two of it, both bodies of that
+        /// set and all that can be worn over them have the clip, so nobody strikes in its place.
+        /// </summary>
+        [Test]
+        public void EverySkillsMotion_InEverySetThatCanUseIt()
+        {
+            var catalog = new ShippedContent().LoadCatalog();
+            var held = new HeldSet(new ContentAssetIndex(catalog));
+            var appearance = ShippedAppearance();
+            var weapons = catalog.Assets.OfType<ItemAsset>().Where(item => item.Weapon != WeaponType.None && item.Weapon != WeaponType.Shield).ToList();
+            var worn = appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles).Concat(appearance.Beards).Select(option => (Name: option.Key, Sets: option.Look))
+                .Concat(ShippedMainSlotItems().SelectMany(item => new[] { (item.name, item.Look.Worn), (item.name, item.Look.OffHand), (item.name, item.Look.Over) })).ToList();
+            var played = new HashSet<(SwingMotion, WeaponSet)>();
+            foreach (var skill in catalog.Assets.OfType<SkillAsset>().Where(skill => skill.Motion != SwingMotion.Strike))
+            {
+                foreach (var weapon in weapons.Where(weapon => skill.Weapons == WeaponType.None || (skill.Weapons & weapon.Weapon) != WeaponType.None))
+                {
+                    var main = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = new ContentId(weapon.name) };
+                    var off = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = main.ItemId };
+                    foreach (var set in new[] { held.Of(new[] { main }), held.Of(new[] { main, off }) })
+                    {
+                        played.Add((skill.Motion, set));
+                        foreach (var body in new[] { appearance.MaleBody, appearance.FemaleBody })
+                        {
+                            Assert.That(body.Of(set)!.SwingOf(skill.Motion), Is.Not.Null, $"{skill.name} with {weapon.name}: a body's {set}");
+                        }
+
+                        foreach (var (name, sets) in worn)
+                        {
+                            Assert.That(sets.Of(set) is { } clips && clips.SwingOf(skill.Motion) == null, Is.False, $"{skill.name} with {weapon.name}: {name}'s {set}");
+                        }
+                    }
+                }
+            }
+
+            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)), "precondition: sets of every kind were asked");
         }
 
         /// <summary>The sheet's sprites are these frames and no others, unfiltered, each with its pivot at the feet.</summary>

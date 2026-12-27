@@ -158,8 +158,11 @@ namespace Pit.Presentation.Units
         /// </summary>
         public float ReadyUntil { get; set; }
 
-        /// <summary>That swing goes on from a landed hit of the same use, whose hit frame it shows first.</summary>
-        public bool IsNextHit { get; set; }
+        /// <summary>Which hit of its use that swing lands, from 0: which of the clip's blows it draws.</summary>
+        public int HitIndex { get; set; }
+
+        /// <summary>The body's clip of <see cref="Motion"/> while <see cref="Clip"/> is a swing's, as found when its first frame was written.</summary>
+        public SwingClip? SwingClip { get; set; }
 
         /// <summary>
         /// The frame of <see cref="Clip"/> last written to the body and its shown gear layers; -1 when the next frame must be

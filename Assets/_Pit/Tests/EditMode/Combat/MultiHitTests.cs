@@ -51,6 +51,35 @@ namespace Pit.Tests.Combat
             Assert.That(Lost(sim, rat), Is.EqualTo(2 * Damage), "no third");
         }
 
+        /// <summary>Which hit of the use is next, for whoever draws it; every use counts anew.</summary>
+        [Test]
+        public void HitIndex_CountsTheUsesHits()
+        {
+            var content = TwinStrikes(hits: 3);
+            Skill(content, Twin).ImpactTicks = 1;
+            using var sim = NewSim(content);
+            var hero = Hero(sim);
+            var rat = Rats(sim, At(0f, 1.1f))[0];
+            var perUse = new List<int[]>();
+            for (int use = 0; use < 2; use++)
+            {
+                Use(sim, hero, Twin, rat);
+                var indices = new List<int>();
+                for (int i = 0; i < 3; i++)
+                {
+                    Assert.That(IsSwinging(sim, hero), Is.True, $"precondition: hit {i} is to come");
+                    indices.Add(sim.EntityManager.GetComponentData<Swing>(hero).HitIndex);
+                    sim.Tick(i == 0 ? 1 : Interval);
+                }
+
+                Assert.That(IsSwinging(sim, hero), Is.False, "precondition: over");
+                perUse.Add(indices.ToArray());
+                sim.Tick(10);
+            }
+
+            Assert.That(perUse, Is.EqualTo(new[] { new[] { 0, 1, 2 }, new[] { 0, 1, 2 } }));
+        }
+
         [Test]
         public void ManaAndCooldown_SpentOnce()
         {

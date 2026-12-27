@@ -106,6 +106,27 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>From one blow of the clip to the next: the frames between them alone share the time.</summary>
+        [Test]
+        public void AttackFrame_FromALaterFrame_SharesTheTimeFromThere()
+        {
+            // The blow before on frame 2, this one on frame 5, 0.3 s apart.
+            Assert.That(Between(-1f), Is.EqualTo(2), "before the start");
+            Assert.That((Between(0f), Between(0.09f), Between(0.11f), Between(0.21f), Between(0.29f)), Is.EqualTo((2, 2, 3, 4, 4)));
+            Assert.That((Between(0.3f), Between(0.45f)), Is.EqualTo((5, 6)));
+
+            int Between(float elapsed) => _player.AttackFrame(8, 5, 10f, elapsed, 0.3f, firstFrame: 2);
+        }
+
+        [Test]
+        public void NextHitFrame_FromALaterFrame_WindsUpFromThere()
+        {
+            // Held for 0.1 s, then frames 3 and 4 share 0.2 s.
+            Assert.That((Next(0f), Next(0.11f), Next(0.19f), Next(0.21f), Next(0.3f)), Is.EqualTo((5, 3, 3, 4, 5)));
+
+            int Next(float elapsed) => _player.NextHitFrame(8, 5, 10f, elapsed, 0.3f, 0.1f, firstFrame: 3);
+        }
+
         [Test]
         public void AttackFrame_NoTimeToImpact_StartsAtTheHitFrame()
         {

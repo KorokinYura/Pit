@@ -37,9 +37,10 @@ namespace Pit.Presentation.Units
         /// The frame of a swing's clip <paramref name="elapsed"/> seconds after its swing started, so that its
         /// <paramref name="hitFrame"/> shows exactly at the impact, <paramref name="secondsToImpact"/> after the start: the
         /// frames before the hit frame share that time evenly (a hit on frame 0 holds it until then), the rest play at
-        /// <paramref name="framesPerSecond"/>; -1 once the clip is over.
+        /// <paramref name="framesPerSecond"/>; -1 once the clip is over. A clip that goes on from an earlier blow starts on
+        /// <paramref name="firstFrame"/>: only the frames from there share the time.
         /// </summary>
-        public int AttackFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact)
+        public int AttackFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact, int firstFrame = 0)
         {
             if (frameCount <= 0)
             {
@@ -48,8 +49,8 @@ namespace Pit.Presentation.Units
 
             if (elapsed < secondsToImpact)
             {
-                int windUp = elapsed > 0f ? Mathf.FloorToInt(elapsed / secondsToImpact * hitFrame) : 0;
-                return Mathf.Min(windUp, Mathf.Max(hitFrame - 1, 0));
+                int windUp = elapsed > 0f ? Mathf.FloorToInt(elapsed / secondsToImpact * (hitFrame - firstFrame)) : 0;
+                return firstFrame + Mathf.Min(windUp, Mathf.Max(hitFrame - 1 - firstFrame, 0));
             }
 
             int frame = hitFrame + FramesSince(framesPerSecond, elapsed - secondsToImpact);
@@ -57,11 +58,11 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The frame of a swing's clip that goes on to a use's next hit, <paramref name="elapsed"/> seconds after the hit
-        /// before it: the hit frame for <paramref name="holdSeconds"/> (at most the whole time to the impact), then
-        /// <see cref="AttackFrame"/> from there, so the hit frame shows again exactly at the next impact.
+        /// The frame of a swing's clip that winds up again to the blow just drawn, for a use's next hit,
+        /// <paramref name="elapsed"/> seconds after the hit before it: the hit frame for <paramref name="holdSeconds"/> (at most the whole time to the impact), then
+        /// <see cref="AttackFrame"/> from <paramref name="firstFrame"/>, so the hit frame shows again exactly at the next impact.
         /// </summary>
-        public int NextHitFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact, float holdSeconds)
+        public int NextHitFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact, float holdSeconds, int firstFrame = 0)
         {
             if (elapsed >= secondsToImpact)
             {
@@ -71,7 +72,7 @@ namespace Pit.Presentation.Units
             // The start of a clip without time to its impact is its hit frame.
             return elapsed < holdSeconds
                 ? AttackFrame(frameCount, hitFrame, framesPerSecond, 0f, 0f)
-                : AttackFrame(frameCount, hitFrame, framesPerSecond, elapsed - holdSeconds, secondsToImpact - holdSeconds);
+                : AttackFrame(frameCount, hitFrame, framesPerSecond, elapsed - holdSeconds, secondsToImpact - holdSeconds, firstFrame);
         }
 
         private int FramesSince(float framesPerSecond, float elapsed)

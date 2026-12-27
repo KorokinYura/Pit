@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
@@ -90,7 +91,7 @@ namespace Pit.Tests.Presentation
         public void Move_BeforeTheImpact_NeitherTurnsNorSwitchesTheClip()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: faces the target");
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing));
 
@@ -105,7 +106,7 @@ namespace Pit.Tests.Presentation
         public void Move_AfterTheImpact_EndsTheAttack_WalksAndTurns()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: faces the target");
             _now += 0.45f;
             _animator.Animate(view, _now);
@@ -122,7 +123,7 @@ namespace Pit.Tests.Presentation
         public void Move_AfterTheImpact_BelowTheStartThreshold_KeepsTheAttack()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             _now += 0.35f;
             float between = (_rig.Config.MoveThreshold + _rig.Config.StopThreshold) / 2f;
 
@@ -137,10 +138,10 @@ namespace Pit.Tests.Presentation
         public void Swing_FromTheImpactBefore_HoldsTheHitFrame()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             _now += 0.4f;
 
-            _animator.Swing(view, startTick: 5, impactTick: 8, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 5, impactTick: 8, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 1);
 
             Assert.That(FrameAt(view, 0f), Is.EqualTo(HitFrame));
             Assert.That(FrameAt(view, 0.15f), Is.Zero, "winds up again");
@@ -152,12 +153,12 @@ namespace Pit.Tests.Presentation
         public void Swing_FromTheImpactBefore_PushedThere_HoldsTheHitFrame()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.right, secondsToImpact: 0.1f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.right, secondsToImpact: 0.1f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             _now += 0.01f;
             Move(view, new Vector2(0.4f, -0.2f));
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: pushed out of the clip");
 
-            _animator.Swing(view, startTick: 2, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 2, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 1);
 
             Assert.That(FrameAt(view, 0f), Is.EqualTo(HitFrame));
         }
@@ -167,10 +168,10 @@ namespace Pit.Tests.Presentation
         public void Swing_FromACancelledImpact_WindsUpAtOnce()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             _animator.Cancel(view, _now);
 
-            _animator.Swing(view, startTick: 5, impactTick: 8, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 5, impactTick: 8, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
 
             Assert.That(FrameAt(view, 0f), Is.Zero);
         }
@@ -180,10 +181,10 @@ namespace Pit.Tests.Presentation
         public void Swing_ATickAfterTheImpactBefore_WindsUpAtOnce()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             _now += 0.5f;
 
-            _animator.Swing(view, startTick: 6, impactTick: 10, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 6, impactTick: 10, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
 
             Assert.That(FrameAt(view, 0f), Is.Zero);
         }
@@ -193,7 +194,7 @@ namespace Pit.Tests.Presentation
         public void Freeze_AfterTheImpact_HoldsTheAttack_ThenPlaysItOut()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.right, secondsToImpact: 0.1f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.right, secondsToImpact: 0.1f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             _now += 0.1f;
 
             _animator.Freeze(view, true, _now);
@@ -213,7 +214,7 @@ namespace Pit.Tests.Presentation
         {
             // The golden ratio's step past one half: not the first frame.
             var view = CreateView(1);
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             var idle = view.Look!.Idle;
             int phased = (int)(view.Phase * idle.Frames.Length);
             Assert.That(phased, Is.GreaterThan(0), "precondition");
@@ -264,7 +265,7 @@ namespace Pit.Tests.Presentation
         public void Charge_AfterTheImpact_EndsTheAttack_KeepsTheFacingWithoutATarget()
         {
             var view = CreateView(0);
-            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.left, secondsToImpact: 0.1f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.left, secondsToImpact: 0.1f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 0);
             _now += 0.15f;
 
             _animator.Charge(view, Vector2.zero, _now);
@@ -401,7 +402,7 @@ namespace Pit.Tests.Presentation
             Swing(view, "fireball", 0.4f);
             _now += 0.4f;
 
-            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, now: _now, MotionOf("fireball"));
+            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, now: _now, MotionOf("fireball"), hitIndex: 1);
 
             Assert.That(FrameAt(view, _rig.Config.HitHoldSeconds * 0.5f), Is.EqualTo(CastHitFrame), "the cast before");
             Assert.That(FrameAt(view, _rig.Config.HitHoldSeconds + 0.01f), Is.EqualTo(0), "raised again");
@@ -620,17 +621,118 @@ namespace Pit.Tests.Presentation
             Assert.That(seen, Is.EqualTo(new[] { 0, 1, 2, 6 }));
         }
 
-        /// <summary>Its next hit of the same use holds and lands on the first blow's frame too.</summary>
+        /// <summary>The next hit of the same use goes on from the first blow to the second, then plays out.</summary>
         [Test]
-        public void TwoHitFrames_NextHit_ToTheFirstAgain()
+        public void TwoHitFrames_NextHit_OnToTheSecond()
         {
             var view = CreateView(CreateDualLook());
             Swing(view, "slash", 0.4f);
             _now += 0.4f;
 
-            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, now: _now, SwingMotion.Strike, hitIndex: 1);
 
-            Assert.That((FrameAt(view, 0f), FrameAt(view, 0.15f), FrameAt(view, 0.41f), FrameAt(view, 0.41f + 1f / 8f)), Is.EqualTo((2, 0, 2, 6)));
+            Assert.That((FrameAt(view, 0f), FrameAt(view, 0.21f), FrameAt(view, 0.41f), FrameAt(view, 0.41f + 1f / 8f), FrameAt(view, 0.41f + 2f / 8f)), Is.EqualTo((2, 3, 4, 5, 6)));
+        }
+
+        /// <summary>
+        /// The second blow of a use: the frames from the first blow's to its own share the time between the two evenly, however fast
+        /// they come, and its frame shows at its impact.
+        /// </summary>
+        [Test]
+        public void SecondBlow_ItsFrameAtItsImpact([Values(WeaponSet.OneHanded, WeaponSet.Dual, WeaponSet.TwoHanded)] WeaponSet set, [Values(0.1f, 0.2f, 0.3f, 0.7f)] float interval)
+        {
+            var look = ShippedBody(set);
+            var swing = look.SwingOf(SwingMotion.Double)!;
+            var (first, second) = (swing.HitFrames[0], swing.HitFrames[1]);
+            var view = CreateView(look);
+            Swing(view, "double_strike", 0.4f);
+            Assert.That(view.Motion, Is.EqualTo(SwingMotion.Double), "precondition");
+            Assert.That((FrameAt(view, 0.399f), FrameAt(view, 0.401f)), Is.EqualTo((first - 1, first)), "the first");
+            _now += 0.4f;
+
+            SwingAgain(view, "double_strike", interval, hitIndex: 1);
+
+            float share = interval / (second - first);
+            for (int frame = first; frame < second; frame++)
+            {
+                float start = share * (frame - first);
+                Assert.That((FrameAt(view, start + 0.1f * share), FrameAt(view, start + 0.9f * share)), Is.EqualTo((frame, frame)), $"frame {frame}");
+            }
+
+            Assert.That(FrameAt(view, interval + 0.001f), Is.EqualTo(second), "the second");
+            Assert.That(view.Body.sprite, Is.SameAs(swing.Clip.Frames[second]));
+            Assert.That(FrameAt(view, interval + 1.1f / swing.Clip.FramesPerSecond), Is.EqualTo(second + 1), "played out");
+        }
+
+        /// <summary>A view that never showed the first blow, seen a third of the way to the second.</summary>
+        [Test]
+        public void SecondBlow_FirstSeenOnItsWay()
+        {
+            var look = ShippedBody(WeaponSet.TwoHanded);
+            var hitFrames = look.SwingOf(SwingMotion.Double)!.HitFrames;
+            var view = CreateView(look);
+
+            _animator.Swing(view, startTick: 5, impactTick: 8, toTarget: Vector2.zero, secondsToImpact: 0.3f, elapsed: 0.1f, _now, MotionOf("double_strike"), hitIndex: 1);
+
+            Assert.That(FrameAt(view, 0f), Is.EqualTo(hitFrames[0] + 2), "seven frames in 0.3 s");
+            Assert.That(FrameAt(view, 0.201f), Is.EqualTo(hitFrames[1]));
+        }
+
+        /// <summary>An upgraded Blade storm: the clip has one blow, so each hit holds it, then winds up to it again.</summary>
+        [Test]
+        public void MoreHitsThanBlows_WindUpToTheLastAgain([Values(1, 2)] int hitIndex)
+        {
+            var look = ShippedBody(WeaponSet.OneHanded);
+            int hitFrame = look.SwingOf(SwingMotion.Spin)!.HitFrames.Single();
+            var view = CreateView(look);
+
+            SwingAgain(view, "blade_storm", 0.3f, hitIndex);
+
+            Assert.That(view.Motion, Is.EqualTo(SwingMotion.Spin), "precondition");
+            Assert.That(FrameAt(view, 0.9f * _rig.Config.HitHoldSeconds), Is.EqualTo(hitFrame), "held");
+            Assert.That(FrameAt(view, _rig.Config.HitHoldSeconds + 0.01f), Is.Zero, "from the start");
+            Assert.That((FrameAt(view, 0.299f), FrameAt(view, 0.301f)), Is.EqualTo((hitFrame - 1, hitFrame)));
+        }
+
+        /// <summary>A third hit on a clip of two blows winds up to the second alone: the first would be a blow that deals no damage.</summary>
+        [Test]
+        public void ThirdHitOfTwoBlows_FirstNotShownAgain()
+        {
+            var look = ShippedBody(WeaponSet.OneHanded);
+            var hitFrames = look.SwingOf(SwingMotion.Double)!.HitFrames;
+            var view = CreateView(look);
+
+            SwingAgain(view, "double_strike", 0.3f, hitIndex: 2);
+
+            var seen = new List<int>();
+            for (float seconds = 0.001f; seconds < 0.31f; seconds += 0.005f)
+            {
+                int frame = FrameAt(view, seconds);
+                if (seen.Count == 0 || seen[^1] != frame)
+                {
+                    seen.Add(frame);
+                }
+            }
+
+            Assert.That(seen, Is.EqualTo(new[] { hitFrames[1], hitFrames[0] + 1, hitFrames[0] + 2, hitFrames[1] }));
+        }
+
+        /// <summary>Another weapon taken between the two blows: the new set's second blow at the same impact, or its strike.</summary>
+        [Test]
+        public void SetChangedBetweenTheBlows_ItsBlowAtTheSameImpact([Values(WeaponSet.TwoHanded, WeaponSet.Bow)] WeaponSet set)
+        {
+            var view = CreateView(ShippedBody(WeaponSet.OneHanded));
+            SwingAgain(view, "double_strike", 0.3f, hitIndex: 1);
+            FrameAt(view, 0.1f);
+
+            var after = ShippedBody(set);
+            _factory.Apply(view, after, after.Tint);
+
+            var swing = after.SwingOf(set == WeaponSet.Bow ? SwingMotion.Strike : SwingMotion.Double)!;
+            int hitFrame = swing.HitFrames[^1];
+            Assert.That((FrameAt(view, 0.299f), FrameAt(view, 0.301f)), Is.EqualTo((hitFrame - 1, hitFrame)));
+            Assert.That(view.Motion, Is.EqualTo(swing.Motion));
+            Assert.That(view.Body.sprite, Is.SameAs(swing.Clip.Frames[hitFrame]));
         }
 
         /// <summary>
@@ -679,7 +781,7 @@ namespace Pit.Tests.Presentation
             var view = CreateView(look);
             var armor = _rig.CreateGearFor(look);
             Wear(view, (UnitLayer.Armor, armor));
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed, _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed, _now, SwingMotion.Strike, hitIndex: 0);
             float idleAt = 0.4f - elapsed + _rig.Config.ReadySeconds;
 
             AssertShows(view, 1f, UnitClip.Ready, look.Ready, armor.Ready);
@@ -756,12 +858,52 @@ namespace Pit.Tests.Presentation
             FrameAt(view, 3f);
             _now += 3f;
 
-            _animator.Swing(view, startTick: 31, impactTick: 35, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, _now, SwingMotion.Strike);
+            _animator.Swing(view, startTick: 31, impactTick: 35, toTarget: Vector2.zero, secondsToImpact: 0.4f, elapsed: 0f, _now, SwingMotion.Strike, hitIndex: 0);
 
             FrameAt(view, 0.4f + _rig.Config.ReadySeconds - 0.01f);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready));
             FrameAt(view, 0.4f + _rig.Config.ReadySeconds + 0.01f);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>A charge that ends without a blow interrupts the stance as a walk does.</summary>
+        [Test]
+        public void ChargeInTheStance_ComesBackToIt_UntilTheSameMoment()
+        {
+            var view = CreateView(CreateReadyLook());
+            float start = _now;
+            Swing(view, "slash", 0.4f);
+            FrameAt(view, 1f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+
+            _now = start + 2f;
+            _animator.Charge(view, Vector2.left, _now);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: it runs");
+
+            _now = start + 3f;
+            Move(view, Vector2.zero);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready), "back to the stance");
+
+            _now = start;
+            AssertReadyUntil(view, 0.4f + _rig.Config.ReadySeconds);
+        }
+
+        /// <summary>A use of two hits: the time counts from the second's impact, or from the cancel that broke the second off.</summary>
+        [Test]
+        public void SecondHit_StanceCountsFromIt([Values] bool isBrokenOff)
+        {
+            var view = CreateView(CreateReadyLook());
+            Swing(view, "slash", 0.4f);
+            _now += 0.4f;
+            SwingAgain(view, "slash", 1f, hitIndex: 1);
+            float from = 1f;
+            if (isBrokenOff)
+            {
+                from = 0.5f;
+                _animator.Cancel(view, _now + from);
+            }
+
+            AssertReadyUntil(view, from + _rig.Config.ReadySeconds);
         }
 
         /// <summary>Far from its impact, so that the two moments can't be taken for each other.</summary>
@@ -980,8 +1122,25 @@ namespace Pit.Tests.Presentation
         /// <summary>A swing of a shipped skill that starts now, in the motion its asset names.</summary>
         private void Swing(UnitView view, string skill, float secondsToImpact)
         {
-            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.zero, secondsToImpact, elapsed: 0f, _now, MotionOf(skill));
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.zero, secondsToImpact, elapsed: 0f, _now, MotionOf(skill), hitIndex: 0);
         }
+
+        /// <summary>A later hit of the use that <see cref="Swing"/> began, from the tick the hit before it landed in.</summary>
+        private void SwingAgain(UnitView view, string skill, float secondsToImpact, int hitIndex)
+        {
+            _animator.Swing(view, startTick: 5, impactTick: 9, toTarget: Vector2.zero, secondsToImpact, elapsed: 0f, _now, MotionOf(skill), hitIndex);
+        }
+
+        /// <summary>It stands ready until so many seconds from now, then idle.</summary>
+        private void AssertReadyUntil(UnitView view, float seconds)
+        {
+            FrameAt(view, seconds - 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Ready));
+            FrameAt(view, seconds + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        private BodyLook ShippedBody(WeaponSet set) => _rig.Assets.Appearance!.MaleBody.Of(set)!;
 
         private SwingMotion MotionOf(string skill) => _rig.Assets.Motion(new ContentId(skill));
 

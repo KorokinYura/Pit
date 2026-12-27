@@ -196,7 +196,7 @@ namespace Pit.Tests.Integration
         /// <summary>
         /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an
         /// effect's level, strength, damage of a hit, source (whom a taunted enemy attacks, M7) and landing tick, a stun, a push and a charge (M8),
-        /// a swing's level, and its direction, hits left, extra area and aim (M6).
+        /// a swing's level, and its direction, hits left, hit index, extra area and aim (M6).
         /// </summary>
         [Test]
         public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerHitSourceAndLanding_Stun_Push_Charge_SwingLevelDirectionHitsAreaAndAim()
@@ -243,6 +243,12 @@ namespace Pit.Tests.Integration
             {
                 var swing = entities.GetComponentData<Swing>(hero);
                 swing.HitsLeft = 1;
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "swing hit index", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.HitIndex = 1;
                 entities.SetComponentData(hero, swing);
             });
             AssertChangesHash(sim, "swing extra area", () =>

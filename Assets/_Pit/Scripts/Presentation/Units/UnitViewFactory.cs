@@ -104,7 +104,7 @@ namespace Pit.Presentation.Units
         /// <summary>
         /// Tints the body with <paramref name="tint"/> (the look's tint, times a character's skin tone) when it differs from
         /// the tint last written, and for a different look puts the health bar, centered,
-        /// <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the look's first idle frame, makes
+        /// <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the look's <see cref="BodyLook.MeasuredFrame"/>, makes
         /// the shadow <see cref="BodyLook.ShadowWidth"/> wide, puts a shown sign over the new look's head and has the next frame
         /// written in full. A view already styled for that look (a pooled one) keeps its bar and shadow.
         /// </summary>
@@ -336,7 +336,7 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// Puts a shown sign <see cref="PresentationConfig.MarkOffset"/> screen tiles above the shown health bar, else above
-        /// the top of the look's first idle frame; for whatever moves one of them.
+        /// the top of the look's <see cref="BodyLook.MeasuredFrame"/>; for whatever moves one of them.
         /// </summary>
         private void PlaceMark(UnitView view)
         {

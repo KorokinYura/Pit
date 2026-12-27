@@ -1,6 +1,6 @@
 # Stances and strikes
 
-How a character stands, walks and strikes with each kind of weapon. The figure is built, and so are the stances out of a fight and in it, the walks and the basic attacks of the one-handed, dual wield (one blow of its two), two-handed and bow sets, and the spells' cast; the rest is **planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
+How a character stands, walks and strikes with each kind of weapon. The figure and the one-handed, dual wield, two-handed and bow sets are built: stances, walks, basic attacks (of dual wield one blow of its two) and the skills' motions; the rest is **planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
 
 ## The figure
 
@@ -35,7 +35,8 @@ With empty hands, or one weapon in the off hand alone, a character moves as with
 - A skill's strike is not the basic attack's. **[Yura]**
 - **A wide sweep** (Cleave) passes in front of the body, on the viewer's side, so the weapon is always seen. It starts at the shoulder with the arm bent, and the arm opens along the way. **[Yura]**
 - **Double strike** with a two-handed weapon is a blow down, the weapon drawn back to the body, then a blow straight forward. **[Yura]** It is played as fast as the time between its two hits needs.
-- Crushing blow is a two-handed blow from overhead, Shield bash drives the shield forward, Power shot is drawn longer and lower than a plain shot, and a spell raises the staff or the wand high before it is sent.
-- Every other skill gets a motion when its class is drawn. Skills that look alike may share one.
+- Blade storm turns with the weapon held out, Shield bash drives the shield forward, and Power shot is drawn longer and lower than a plain shot.
+- Skills that look alike share a motion. Crushing blow and the blow that ends a Charge come down from overhead; Battle cry, Taunt, Second wind and Hunter's zeal are a shout, the weapon raised; every spell raises the staff or the wand high before it is sent; the other shots are the bow's plain one.
+- **[builder]** An enemy's skill, and one without a motion of its own, is played as the basic attack. Every other skill gets a motion when its class is drawn.
 
 The numbers of dual wield: [stats-and-damage.md](stats-and-damage.md#dual-wield).

@@ -397,6 +397,7 @@ namespace Pit.Tests.Support
             Add(swing.Level);
             AddPosition(swing.Direction);
             Add(swing.HitsLeft);
+            Add(swing.HitIndex);
             Add((ulong)math.asuint(swing.ExtraAreaRadius));
             var chased = entities.GetComponentData<ChasedTarget>(unit);
             Add(IdOf(sim, chased.Unit));

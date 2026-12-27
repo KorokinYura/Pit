@@ -16,62 +16,112 @@ MonoBehaviour:
   Description: Raises the physical attack of the nearby members of the group for a while.
   Icon: {fileID: 21300000, guid: c5777490ad9f7fe4a9a4ac4378ca0b2d, type: 3}
   Category: 30
+  Motion: 80
   Target: 30
   Range: 20
+  MinRange: 0
   CooldownTicks: 150
   ManaCost: 12
   DamagePercent: 0
+  MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 5
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  ProjectileSprite: {fileID: 0}
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Frames: []
+    FramesPerSecond: 8
+  ConeClips: []
+  IsAreaOnGround: 0
   Effect: {fileID: 11400000, guid: 53ded8b537edd324c8529bcb8f47c709, type: 2}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
+  ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
+  AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 0
+  Armors: 0
   Raises:
   - Level: 4
     GoldCost: 300
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 150
     ManaCost: 13
+    ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 125
     PassiveModifiers: []
   - Level: 6
     GoldCost: 600
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 150
     ManaCost: 14
+    ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 150
     PassiveModifiers: []
   - Level: 8
     GoldCost: 1200
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 150
     ManaCost: 15
+    ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 175
     PassiveModifiers: []
   - Level: 10
     GoldCost: 2400
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 150
     ManaCost: 16
+    ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 200
     PassiveModifiers: []

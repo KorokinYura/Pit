@@ -375,6 +375,30 @@ namespace Pit.Tests.Save
             Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
         }
 
+        /// <summary>A save between two hits of a use keeps the cooldown, not the swing: whoever is loaded starts anew.</summary>
+        [Test]
+        public void SaveBetweenHits_SecondHitLost_CooldownKept()
+        {
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.SendGroup(world.CreateGroup(hero), "field");
+                world.EntityManager.GetBuffer<SkillCooldown>(hero).Add(new SkillCooldown { SkillId = new ContentId("slash"), ReadyTick = world.CurrentTick + 40 });
+                world.EntityManager.SetComponentData(hero, new Swing { SkillId = new ContentId("slash"), StartTick = world.CurrentTick, ImpactTick = world.CurrentTick + 3, HitIndex = 1 });
+                world.EntityManager.SetComponentEnabled<Swing>(hero, true);
+            });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var loaded = sim.FindCharacter("a");
+            sim.Tick(2);
+            Assert.That(sim.EntityManager.HasComponent<Swing>(loaded), Is.True, "precondition: back in the field");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(loaded), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(loaded).HitIndex, Is.Zero);
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(loaded)).GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 40));
+        }
+
         /// <summary>
         /// Skill levels survive a save (Plan 06 M3): a starting skill's (battle_cry, a class skill) and a learned one's
         /// (strike); only levels above 1 are written.

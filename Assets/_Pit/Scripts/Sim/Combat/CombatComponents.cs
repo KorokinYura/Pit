@@ -68,6 +68,10 @@ namespace Pit.Sim.Combat
         /// <see cref="ImpactTick"/>; one that reaches nobody ends it.
         /// </summary>
         public int HitsLeft;
+        /// <summary>
+        /// Which hit of the use lands next, from 0. No rule reads it: it tells which of a clip's blows is drawn.
+        /// </summary>
+        public int HitIndex;
         /// <summary>Tiles the user's upgrades add to the skill's AreaRadius, fixed at the start (SkillUpgrades); 0 for none.</summary>
         public float ExtraAreaRadius;
     }

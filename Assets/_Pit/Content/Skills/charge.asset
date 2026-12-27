@@ -16,6 +16,7 @@ MonoBehaviour:
   Description: Storms straight through the fray at one enemy and knocks the senses out of it.
   Icon: {fileID: 21300000, guid: 7a84833640cf6f74a90f1e206cf0ab05, type: 3}
   Category: 10
+  Motion: 50
   Target: 10
   Range: 6
   MinRange: 2

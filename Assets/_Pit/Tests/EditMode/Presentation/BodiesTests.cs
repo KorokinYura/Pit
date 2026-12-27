@@ -458,7 +458,8 @@ namespace Pit.Tests.Presentation
             _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
             float struckAt = _now + 1f;
             DrawAt(struckAt);
-            Assert.That(UnitView(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition");
+            var struck = UnitView(_hero);
+            Assert.That(struck.Clip, Is.EqualTo(UnitClip.Swing), "precondition");
 
             Kill(_hero);
             _sim.Queue(new ReviveRequest { Character = _hero, Percent = 30 });
@@ -468,6 +469,7 @@ namespace Pit.Tests.Presentation
             StandUp(start);
 
             Assert.That(_now, Is.LessThan(struckAt + _rig.Config.ReadySeconds), "precondition: soon");
+            Assert.That(UnitView(_hero), Is.SameAs(struck), "precondition: in the pooled view that struck");
             Assert.That(UnitView(_hero).Clip, Is.EqualTo(UnitClip.Idle));
         }
 
