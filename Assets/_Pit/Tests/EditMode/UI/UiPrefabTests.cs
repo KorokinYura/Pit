@@ -1077,6 +1077,38 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// The tavern draws a character whole inside its backdrop whatever it holds, a shield too, and its feet on the floor. Only a
+        /// weapon in the off hand may be cut: it points away from the others, and there is no room for both.
+        /// </summary>
+        [Test]
+        public void TavernWindow_Drawing_WholeInsideTheBackdrop()
+        {
+            const float unitsPerWorldUnit = 128f;
+            var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab.GetComponent<TavernView>();
+            var drawing = (RectTransform)view.Portrait.transform;
+            var place = Place(drawing);
+            var backdrop = ((RectTransform)drawing.parent).rect.size;
+            float scale = drawing.localScale.x;
+            // Down from the backdrop's top, as the manifest counts.
+            var feet = new Vector2(place.x + (scale * place.width / 2f), place.y + (scale * place.height));
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var appearance = assets.OfType<AppearanceAsset>().Single();
+            var sprites = appearance.MaleBody.Sets.Concat(appearance.FemaleBody.Sets).SelectMany(entry => entry.Look.Idle.Frames)
+                .Concat(assets.OfType<ItemAsset>().SelectMany(item => item.Look.Worn.Sets.Concat(item.Look.Over.Sets)).SelectMany(entry => entry.Clips.Idle.Frames)).ToList();
+
+            Assert.That(sprites, Is.Not.Empty);
+            foreach (var sprite in sprites)
+            {
+                var low = feet + (scale * unitsPerWorldUnit * new Vector2(sprite.bounds.min.x, -sprite.bounds.max.y));
+                var high = feet + (scale * unitsPerWorldUnit * new Vector2(sprite.bounds.max.x, -sprite.bounds.min.y));
+                Assert.That(Mathf.Min(low.x, low.y), Is.GreaterThanOrEqualTo(0f), sprite.name);
+                Assert.That(high.x, Is.LessThanOrEqualTo(backdrop.x), sprite.name);
+            }
+
+            Assert.That(feet.x % 1f, Is.Zero, "the art's pixels on the canvas's");
+        }
+
+        /// <summary>
         /// Every part of the tavern window sits where the manifest's v17 tavern block puts it: the content's parts in the
         /// content rect (each page and the editor hold the content rect), the list's in the list, the drawing's on the wall;
         /// the editor's rows at Hire's rows (the view moves them up on Looks); Looks' parts, its hub list's and a row's.
