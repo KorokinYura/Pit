@@ -12,7 +12,7 @@ namespace Pit.ContentAssets
     public sealed class BodyLook
     {
         public SpriteClip Idle = new SpriteClip();
-        [Tooltip("How it stands between its strikes in a fight. Empty: it stands idle.")]
+        [Tooltip("How it stands in a fight: for PresentationConfig.ReadySeconds after its last swing's impact or cancel. Empty: it stands idle.")]
         public SpriteClip Ready = new SpriteClip();
         public SpriteClip Walk = new SpriteClip();
         public SpriteClip Die = new SpriteClip();

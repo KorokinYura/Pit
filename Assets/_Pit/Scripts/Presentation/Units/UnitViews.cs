@@ -480,7 +480,7 @@ namespace Pit.Presentation.Units
             var toTarget = swing.Direction.Equals(float2.zero) ? WayTo(swing.Target, position, axes) : axes.ToView(swing.Direction);
             float secondsToImpact = _clock.SecondsOf(swing.ImpactTick - swing.StartTick);
             float elapsed = _clock.SecondsOf(_clock.Tick - swing.StartTick);
-            _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now, _assets.Motion(swing.SkillId));
+            _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now, _assets.Motion(swing.SkillId), swing.HitIndex);
         }
 
         /// <summary>The screen move from a unit's newest position to its target's, a fallen character's body's; zero for a target that is gone.</summary>

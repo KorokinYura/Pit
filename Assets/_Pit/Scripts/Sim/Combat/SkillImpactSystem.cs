@@ -164,6 +164,7 @@ namespace Pit.Sim.Combat
             swing.StartTick = tick;
             swing.ImpactTick = tick + (uint)rules.CalculateHitInterval(skill.HitIntervalTicks, speed);
             swing.HitsLeft--;
+            swing.HitIndex++;
             return swing;
         }
 

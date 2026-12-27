@@ -16,8 +16,10 @@ MonoBehaviour:
   Description: Strikes one enemy twice in quick succession.
   Icon: {fileID: 21300000, guid: f8470e5405612cb43bb495393121dd05, type: 3}
   Category: 10
+  Motion: 60
   Target: 10
   Range: 0.5
+  MinRange: 0
   CooldownTicks: 60
   ManaCost: 8
   DamagePercent: 100
@@ -31,15 +33,28 @@ MonoBehaviour:
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
+  AreaClip:
+    Frames: []
+    FramesPerSecond: 8
+  ConeClips: []
+  IsAreaOnGround: 0
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
@@ -49,6 +64,7 @@ MonoBehaviour:
   - Level: 7
     GoldCost: 800
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 60
     ManaCost: 8
     ManaDrain: 0
@@ -56,12 +72,15 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
   - Level: 10
     GoldCost: 1600
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 60
     ManaCost: 8
     ManaDrain: 0
@@ -69,6 +88,8 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

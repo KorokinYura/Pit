@@ -16,8 +16,10 @@ MonoBehaviour:
   Description: A full spin with the weapon held out, best in the thick of a fight.
   Icon: {fileID: 21300000, guid: e060e64dbef5cff499aa9a8f6581ff07, type: 3}
   Category: 10
+  Motion: 40
   Target: 40
   Range: 1
+  MinRange: 0
   CooldownTicks: 80
   ManaCost: 12
   DamagePercent: 80
@@ -29,6 +31,7 @@ MonoBehaviour:
   ProjectileSpeed: 0
   ProjectileSprite: {fileID: 0}
   AreaRadius: 0
+  ConeAngle: 0
   MaxTargets: 0
   AreaClip:
     Frames:
@@ -40,15 +43,24 @@ MonoBehaviour:
     - {fileID: 1705657287006713039, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
     FramesPerSecond: 20
   ConeClips: []
+  IsAreaOnGround: 0
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
@@ -58,6 +70,7 @@ MonoBehaviour:
   - Level: 8
     GoldCost: 1000
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 80
     ManaCost: 12
     ManaDrain: 0
@@ -65,12 +78,15 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
   - Level: 11
     GoldCost: 2000
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 80
     ManaCost: 12
     ManaDrain: 0
@@ -78,6 +94,8 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

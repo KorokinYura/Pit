@@ -9,11 +9,11 @@ namespace Pit.Presentation.Units
     /// Writes the sprites only when the frame, the look or the gear changed (a turn only mirrors). Looping clips
     /// (idle, ready, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
     /// clips played once (a swing's, die) start at their first frame and a new tick's move neither turns them nor switches
-    /// them to walk or idle: a swing's plays out facing its target (then the view stands) unless the swing is cancelled or, after
+    /// them to walk or a standing clip: a swing's plays out facing its target (then the view stands) unless the swing is cancelled or, after
     /// its impact, the unit walks on; die holds its last frame, and is played backward by a body that gets up. A motion is played
     /// only while the body and every shown layer have its clip; otherwise the whole figure strikes.
-    /// Between its swings and for <see cref="PresentationConfig.ReadySeconds"/> after the last one a standing unit stands ready, by
-    /// the same rule; otherwise it stands idle.
+    /// For <see cref="PresentationConfig.ReadySeconds"/> after its last swing's impact or cancel a standing unit stands ready, by the
+    /// same rule; otherwise it stands idle.
     /// A charging unit runs with its walk clip sped up (<see cref="Charge"/>); a stunned or pushed one's clip stands still
     /// (<see cref="Freeze"/>).
     /// </summary>
@@ -91,13 +91,14 @@ namespace Pit.Presentation.Units
         /// A swing first seen on a new tick (<paramref name="startTick"/> differs from the last one played): the view
         /// turns toward its target (<paramref name="toTarget"/>, the screen move from the unit to the target; none keeps
         /// the facing) and plays the clip of the swing's <paramref name="motion"/> (the strike when the body or a shown layer lacks it)
-        /// from its start, <paramref name="elapsed"/> seconds ago, so that the hit frame shows <paramref name="secondsToImpact"/> after it. One that starts in the tick the last one played landed in is
-        /// the next hit of the same use (a new use starts a tick later at the earliest): the clip first holds the hit frame
-        /// of the blow that landed (<see cref="PresentationConfig.HitHoldSeconds"/>), then winds up again.
+        /// from its start, <paramref name="elapsed"/> seconds ago, so that the hit frame shows <paramref name="secondsToImpact"/> after it.
+        /// <paramref name="hitIndex"/> is which hit of its use it lands, from 0: the clip plays on from the blow before to the one of
+        /// that number. Once the clip has no more blows, it holds the last one's hit frame
+        /// (<see cref="PresentationConfig.HitHoldSeconds"/>), then winds up to it again.
         /// </summary>
-        public void Swing(UnitView view, uint startTick, uint impactTick, Vector2 toTarget, float secondsToImpact, float elapsed, float now, SwingMotion motion)
+        public void Swing(UnitView view, uint startTick, uint impactTick, Vector2 toTarget, float secondsToImpact, float elapsed, float now, SwingMotion motion, int hitIndex)
         {
-            view.IsNextHit = view.SwingStart.HasValue && startTick == view.SwingImpact;
+            view.HitIndex = hitIndex;
             view.SwingStart = startTick;
             view.SwingImpact = impactTick;
             view.SecondsToImpact = secondsToImpact;
@@ -196,9 +197,10 @@ namespace Pit.Presentation.Units
             // on, or stands idle, from the same moment.
             if (view.Frame < 0)
             {
-                if (view.Clip == UnitClip.Swing && !HasMotion(view, view.Motion))
+                if (view.Clip == UnitClip.Swing)
                 {
-                    view.Motion = SwingMotion.Strike;
+                    view.Motion = HasMotion(view, view.Motion) ? view.Motion : SwingMotion.Strike;
+                    view.SwingClip = view.Look!.SwingOf(view.Motion);
                 }
                 else if (view.Clip == UnitClip.Ready && !HasReady(view))
                 {
@@ -248,7 +250,7 @@ namespace Pit.Presentation.Units
             switch (view.Clip)
             {
                 case UnitClip.Swing:
-                    return SwingFrame(view, clip, look.SwingOf(view.Motion)!.HitFrames, elapsed);
+                    return SwingFrame(view, clip, view.SwingClip!.HitFrames, elapsed);
                 case UnitClip.Die:
                     int fallen = _player.OnceFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
                     if (view.StandsAt is not { } standsAt)
@@ -265,17 +267,21 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The frame of a swing's clip now; -1 once it is over. A clip with more hit frames than one goes from the first straight to
-        /// its last frame: a blow that deals no damage is never shown.
+        /// The frame of a swing's clip now; -1 once it is over. Each hit of a use is the clip's next blow, played from the one before
+        /// it; hits past the last blow wind up to it again from the frame after the blow before it. A blow with others behind it is
+        /// followed by the clip's last frame: one that deals no damage is never shown.
         /// </summary>
         private int SwingFrame(UnitView view, SpriteClip clip, int[] hitFrames, float elapsed)
         {
-            int hitFrame = hitFrames[0];
-            bool isCut = hitFrames.Length > 1;
+            int last = hitFrames.Length - 1;
+            int blow = Mathf.Min(view.HitIndex, last);
+            int hitFrame = hitFrames[blow];
+            int before = blow > 0 ? hitFrames[blow - 1] : -1;
+            bool isCut = blow < last;
             int frameCount = isCut ? hitFrame + 2 : clip.Frames.Length;
-            int frame = view.IsNextHit
-                ? _player.NextHitFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds)
-                : _player.AttackFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
+            int frame = view.HitIndex > last
+                ? _player.NextHitFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds, before + 1)
+                : _player.AttackFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, Mathf.Max(before, 0));
             return isCut && frame > hitFrame ? clip.Frames.Length - 1 : frame;
         }
 
@@ -420,7 +426,7 @@ namespace Pit.Presentation.Units
                 case UnitClip.Walk:
                     return look.Walk;
                 case UnitClip.Swing:
-                    return look.SwingOf(view.Motion)!.Clip;
+                    return view.SwingClip!.Clip;
                 case UnitClip.Die:
                     return look.Die;
                 default:

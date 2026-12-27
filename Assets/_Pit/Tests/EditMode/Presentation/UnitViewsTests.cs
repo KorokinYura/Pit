@@ -39,6 +39,8 @@ namespace Pit.Tests.Presentation
         private const float TickSeconds = 0.1f;
         // A skill of two hits, this many ticks apart.
         private const string Twin = "twin";
+        // The same with a motion of its own.
+        private const string DoubleStrike = "double_strike";
         private const int HitInterval = 3;
         private const int ChilledTicks = 20;
 
@@ -54,7 +56,11 @@ namespace Pit.Tests.Presentation
         public void CreateWorld()
         {
             var content = new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
-            content.Skills.Add(new SkillDefinition { Key = Twin, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
+            foreach (string key in new[] { Twin, DoubleStrike })
+            {
+                content.Skills.Add(new SkillDefinition { Key = key, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
+            }
+
             // Drawn with the shipped effect's tint.
             content.Effects.Add(new EffectDefinition { Key = ArcaneArcherContent.Chilled, IsDebuff = true, DurationTicks = ChilledTicks });
             _sim = new SimTestWorld(content);
@@ -1251,6 +1257,114 @@ namespace Pit.Tests.Presentation
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the second lands");
         }
 
+        /// <summary>The two blows of one use are the clip's two, each on its own frame in the tick it lands, at any attack speed.</summary>
+        [TestCase(0, HitInterval)]
+        [TestCase(50, 2)]
+        [TestCase(400, 1)]
+        public void DoubleStrike_EachBlowAtItsImpact(int attackSpeed, int interval)
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            _sim.AddModifier(_hero, StatType.AttackSpeed, attackSpeed);
+            var (frames, first, second) = DoubleStrikeOfHero();
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick();
+            DrawAt(start + TickSeconds);
+
+            _sim.Tick();
+            float landed = start + 2f * TickSeconds + 0.001f;
+            DrawAt(landed);
+            var swing = _sim.EntityManager.GetComponentData<Swing>(_hero);
+            Assert.That((swing.HitIndex, swing.ImpactTick - swing.StartTick), Is.EqualTo((1, (uint)interval)), "precondition: the second is to come");
+            Assert.That(ViewFor(_hero).Motion, Is.EqualTo(SwingMotion.Double));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[first]), "the first lands");
+
+            _frame.Sync(landed + (interval - 0.1f) * TickSeconds);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[second - 1]), "just before the second");
+            _sim.Tick(interval);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the second landed");
+            DrawAt(landed + interval * TickSeconds + 0.001f);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[second]), "the second lands");
+        }
+
+        /// <summary>Two ticks after the first blow, which no frame showed: a view just taken, and one that last saw the swing begin.</summary>
+        [Test]
+        public void DoubleStrike_FirstDrawnBetweenTheBlows_OnItsWayToTheSecond([Values] bool isNewView)
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            var (frames, first, second) = DoubleStrikeOfHero();
+            using var fresh = CreateViews(_rig.Assets);
+            var views = isNewView ? fresh : _frame.Units;
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            DrawAt(_now + 1f);
+
+            _sim.Tick(4);
+            _now += 4f * TickSeconds;
+            _frame.Observe(_now);
+            views.Sync(_now);
+
+            Assert.That(views.TryGetView(_hero, out var view), Is.True);
+            Assert.That(second - first, Is.EqualTo(HitInterval), "precondition: a frame for each tick between them");
+            _frame.Observe(_now);
+            views.Sync(_now + 0.05f);
+            Assert.That(view!.Body.sprite, Is.SameAs(frames[first + 2]));
+            views.Sync(_now + 0.101f);
+            Assert.That(view.Body.sprite, Is.SameAs(frames[second]));
+        }
+
+        /// <summary>The first blow killed: the second is struck all the same, into the air, the way the first went.</summary>
+        [Test]
+        public void DoubleStrike_FirstKills_SecondIntoTheAir()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            _sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
+            var (frames, _, second) = DoubleStrikeOfHero();
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick(2);
+            float landed = start + 2f * TickSeconds;
+            DrawAt(landed);
+            Assert.That(_sim.EntityManager.Exists(rat), Is.False, "precondition: it died of the first");
+
+            _sim.Tick(HitInterval);
+            DrawAt(landed + HitInterval * TickSeconds + 0.001f);
+
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[second]));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "as for the first");
+        }
+
+        /// <summary>The first blow reached nobody, which ends the use: its frame, the clip's last one, and the second is never seen.</summary>
+        [Test]
+        public void DoubleStrike_FirstReachesNobody_NoSecondBlow()
+        {
+            var rat = StandHeroBelowRat();
+            var (frames, first, second) = DoubleStrikeOfHero();
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick(2);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the rat is out of reach");
+            float landed = start + 2f * TickSeconds + 0.001f;
+            DrawAt(landed);
+            var seen = new List<Sprite>();
+            for (float seconds = 0f; ViewFor(_hero).Clip == UnitClip.Swing; seconds += 0.01f)
+            {
+                if (seen.Count == 0 || seen[^1] != BodyOf(_hero).sprite)
+                {
+                    seen.Add(BodyOf(_hero).sprite);
+                }
+
+                _frame.Sync(landed + seconds);
+            }
+
+            Assert.That(seen, Is.EqualTo(new[] { frames[first], frames[^1] }));
+        }
+
         /// <summary>A dead member has no place of its own: the one who raises it turns to its body.</summary>
         [Test]
         public void Raiser_TurnsToBody()
@@ -2064,6 +2178,13 @@ namespace Pit.Tests.Presentation
             uint tick = _sim.CurrentTick;
             _sim.EntityManager.SetComponentData(unit, new Swing { SkillId = new ContentId(skill), Target = target, StartTick = tick, ImpactTick = tick + impactTicks, HitsLeft = hitsLeft });
             _sim.EntityManager.SetComponentEnabled<Swing>(unit, true);
+        }
+
+        /// <summary>The frames of the hero's double strike and those its two blows land on, with one weapon in hand.</summary>
+        private (Sprite[] Frames, int First, int Second) DoubleStrikeOfHero()
+        {
+            var swing = _rig.ShippedBodyOf(_sim, _hero).SwingOf(SwingMotion.Double)!;
+            return (swing.Clip.Frames, swing.HitFrames[0], swing.HitFrames[1]);
         }
 
         /// <summary>A new tick in which the hero started a charge at the target, as SkillExecutionSystem starts one; not drawn yet.</summary>

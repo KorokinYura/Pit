@@ -228,7 +228,7 @@ def sprites():
                 "(the shade edge), tinted with SkinTone.Color (Image.color); at (3, 3) inside swatch"))
     out.append(("tavern_backdrop", tavern_backdrop_canvas(), None, "172x263, Simple: a tavern's inner wall (planks, "
                 "a shelf with mugs and a jug, a lantern at the top left, a barrel) behind the editor's drawing; its "
-                "floor starts at y 233 (tavern.portrait.feetY)"))
+                "floor starts at y 233"))
     return out
 
 

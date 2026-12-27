@@ -45,7 +45,7 @@ namespace Pit.Presentation
         public float FacingDeadZone;
         [Tooltip("A unit that moved farther than this (ground tiles) between two observed ticks jumps there instead of sliding.")]
         public float SnapDistance;
-        [Tooltip("In a use of several hits, how long a swing's clip shows its hit frame after a hit before it winds up for the next (seconds of scaled time), at most the whole time between the two.")]
+        [Tooltip("In a use of more hits than its clip has blows, how long the clip shows the last blow's hit frame before it winds up to it again (seconds of scaled time), at most the whole time between two hits. Between drawn blows it doesn't stop.")]
         [Min(0f)]
         public float HitHoldSeconds;
         [Tooltip("How long after its last swing's impact, or that swing's cancel, a standing unit stands ready instead of idle (seconds of scaled time). Longer than the wait between two shots of a bow.")]
@@ -454,7 +454,7 @@ namespace Pit.Presentation
         public HitEffectClips HitEffects = new HitEffectClips();
         [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, areas and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
-        [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
+        [Tooltip("Where on the one who is hit the star and the blood are: this share of the height its look is measured by (BodyLook.Frame), from its feet.")]
         [Range(0f, 1f)]
         public float HitHeightShare;
         [Tooltip("New blood, dust, damage over time's clips and the trails of charges and knockbacks are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]

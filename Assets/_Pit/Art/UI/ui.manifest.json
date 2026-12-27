@@ -4312,7 +4312,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "172x263, Simple: a tavern's inner wall (planks, a shelf with mugs and a jug, a lantern at the top left, a barrel) behind the editor's drawing; its floor starts at y 233 (tavern.portrait.feetY)"
+      "note": "172x263, Simple: a tavern's inner wall (planks, a shelf with mugs and a jug, a lantern at the top left, a barrel) behind the editor's drawing; its floor starts at y 233"
     },
     {
       "name": "checkbox",
