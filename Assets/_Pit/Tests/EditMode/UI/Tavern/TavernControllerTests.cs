@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -167,7 +168,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "3", "60", "2", "55" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "32", "37", "30", "25", "27", "29", "88", "32", "90", "10", "55" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item("short_bow"), Item("leather_armor") }));
             Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen");
             Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
@@ -194,7 +195,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Elemental mage, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "62", "2", "50", "4", "70" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "23", "28", "26", "38", "35", "30", "66", "4", "72", "20", "70" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(MageContent.WoodenStaff), Item(MageContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -231,7 +232,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Arcane archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "71", "2", "55", "2", "60" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "28", "35", "28", "35", "27", "27", "79", "28", "85", "14", "60" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(BowContent.ShortBow), Item(ArcherContent.LeatherArmor) }));
             Assert.That(view.Gold.text, Is.EqualTo(price));
             Assert.That(view.Hire.interactable, Is.True);
@@ -259,7 +260,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Healer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "76", "2", "55", "3", "65" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "22", "26", "28", "32", "36", "36", "80", "4", "77", "17", "65" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenWand), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -321,22 +322,23 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False);
         }
 
+        /// <summary>The card's numbers are those of the character it hires, in its starting gear.</summary>
         [Test]
-        public void ClassNumbers_LevelOneWithoutGear_StartsWearingOnePerLine()
+        public void ClassNumbers_AsTheHires_StartsWearingOnePerLine()
         {
             var view = Open();
-            var blob = Sim.GetSingleton<ContentDatabase>().Blob;
-            ref var warrior = ref blob.Value.Classes[blob.Value.FindClass(Warrior)];
-            var stats = warrior.BaseStats;
-            // 10 points of Vitality above neutral; the other base stats are neutral.
-            stats.MaxHp = stats.MaxHp * 130 / 100;
+            var hired = Sim.Hire("Mira", "warrior");
+            Sim.Tick();
+            var stats = default(ShownPoints).Stats(Sim.EntityManager.GetComponentData<FinalStats>(hired).Value);
+            var baseStats = Sim.EntityManager.GetComponentData<CharacterStats>(hired).Value;
+            Assert.That(Sim.EntityManager.GetComponentData<HeldWeapons>(hired).MainHand.IsWeapon, Is.True, "precondition: in its gear, whose items give no base stat");
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Warrior, level 1"));
+            var baseShown = new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower };
             var shown = new[] { StatType.MaxHp, StatType.Attack, StatType.Defense, StatType.MagicAttack, StatType.MagicDefense };
-            var names = Config.StatLines.Where(line => shown.Contains(line.Stat)).Select(line => line.Name);
+            var names = Config.StatLines.Where(line => baseShown.Contains(line.Stat) || shown.Contains(line.Stat)).Select(line => line.Name);
             Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(names), "the stats window's names, in its order");
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(shown.Select(stat => $"{stats.Get(stat)}")), "level 1, no gear");
-            Assert.That(view.StatValues[3].text, Is.EqualTo("0"), "a stat the class has none of");
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(baseShown.Select(stat => $"{baseStats.Get(stat)}").Concat(shown.Select(stat => $"{stats.Get(stat)}"))), "level 1, in its gear");
             Assert.That(view.WearLabel.text, Is.EqualTo("Starts wearing:"));
             Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("cloth_armor"), Item("leather_cap"), "" }));
 
@@ -841,6 +843,23 @@ namespace Pit.Tests.UI.Tavern
             var other = Enumerable.Range(8, 8).Select(seed => Seeded(view, (uint)seed)).ToList();
             Assert.That(same, Is.EqualTo(first), "a seed rolls the same name and look");
             Assert.That(other, Has.Some.Not.EqualTo(first), "other seeds roll others");
+        }
+
+        /// <summary>A new config under the open window, the content as it was.</summary>
+        [Test]
+        public void ClassNumbers_RulesChanged_ReadAgain()
+        {
+            var view = Open();
+            Frame();
+            string before = view.StatValues[6].text;
+            var rules = Sim.GetSingleton<StatRules>();
+            rules.NeutralBaseStat -= 10;
+            Sim.SetSingleton(rules);
+
+            Frame();
+
+            Assert.That(view.StatLabels[6].text, Is.EqualTo("Max health"), "precondition");
+            Assert.That(view.StatValues[6].text, Is.Not.EqualTo(before));
         }
 
         [Test]

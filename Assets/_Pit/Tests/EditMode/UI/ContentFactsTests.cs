@@ -68,6 +68,50 @@ namespace Pit.Tests.UI
             Assert.That(_facts.SetSteps(Id("no_such_set")), Is.Empty);
         }
 
+        /// <summary>
+        /// A base stat's tooltip: its description, then what a point does to each stat it multiplies, by the rules' numbers and
+        /// the stat lines' names. Rules that change after the first read are read again.
+        /// </summary>
+        [Test]
+        public void BaseStat_WhatAPointGives_FromTheRules()
+        {
+            var rules = _sim.GetSingleton<StatRules>();
+            rules.NeutralBaseStat = 20;
+            rules.StrengthAttackPermille = 45;
+            _sim.SetSingleton(rules);
+            _facts.Read();
+
+            Assert.That(_facts.BaseStat(StatType.Strength).Split('\n'), Is.EqualTo(new[]
+            {
+                DescriptionOf(StatType.Strength),
+                "Each point above 20 adds, each below takes away (of total):",
+                "Physical attack 4.5%",
+                "Basic crit power 1%",
+                "Physical crit power 1%",
+            }));
+            Assert.That(_facts.BaseStat(StatType.Vitality), Does.EndWith("\nMax health 3%"));
+            Assert.That(_facts.BaseStat(StatType.Attack), Is.Empty, "no base stat");
+        }
+
+        /// <summary>A share of 0 is no line, and a base stat without any says only what it is.</summary>
+        [Test]
+        public void BaseStat_SharesOfZero_LeftOut()
+        {
+            var rules = _sim.GetSingleton<StatRules>();
+            rules.StrengthCritPowerPermille = 0;
+            rules.VitalityMaxHpPermille = 0;
+            _sim.SetSingleton(rules);
+            _facts.Read();
+
+            Assert.That(_facts.BaseStat(StatType.Strength), Does.EndWith("(of total):\nPhysical attack 3%"));
+            Assert.That(_facts.BaseStat(StatType.Vitality), Is.EqualTo(DescriptionOf(StatType.Vitality)));
+        }
+
+        private string DescriptionOf(StatType stat)
+        {
+            return _config.StatLines.Single(line => line.Stat == stat).Description;
+        }
+
         [Test]
         public void Skill_Attack_DamagePercentRangeCooldown()
         {

@@ -78,6 +78,36 @@ MonoBehaviour:
   MessageWarningRows: 4
   MessageReasonRows: 3
   StatLines:
+  - Stat: 220
+    Name: Strength
+    Description: The force of its blows.
+    Format: 0
+    IsInTooltipsOnly: 0
+  - Stat: 230
+    Name: Dexterity
+    Description: How quick and deft it is.
+    Format: 0
+    IsInTooltipsOnly: 0
+  - Stat: 240
+    Name: Vitality
+    Description: How sturdy it is. Health regeneration grows with max health.
+    Format: 0
+    IsInTooltipsOnly: 0
+  - Stat: 250
+    Name: Intelligence
+    Description: The power of its magic. Heals that count magic attack grow with it.
+    Format: 0
+    IsInTooltipsOnly: 0
+  - Stat: 260
+    Name: Wisdom
+    Description: How quickly and keenly it casts.
+    Format: 0
+    IsInTooltipsOnly: 0
+  - Stat: 270
+    Name: Willpower
+    Description: How much mana it holds. Mana regeneration grows with max mana.
+    Format: 0
+    IsInTooltipsOnly: 0
   - Stat: 0
     Name: Max health
     Description: The most health it can have.
@@ -125,12 +155,12 @@ MonoBehaviour:
     IsInTooltipsOnly: 0
   - Stat: 40
     Name: Attack speed
-    Description: The speed of its basic attacks and physical skills.
+    Description: How often it uses its basic attack and how soon a physical skill lands; a skill's cooldown stays. Two weapons slow only the basic attack; the number here counts that.
     Format: 20
     IsInTooltipsOnly: 0
   - Stat: 120
     Name: Cast speed
-    Description: The speed of its magic skills.
+    Description: How soon a magic skill lands; a skill's cooldown stays.
     Format: 20
     IsInTooltipsOnly: 0
   - Stat: 50

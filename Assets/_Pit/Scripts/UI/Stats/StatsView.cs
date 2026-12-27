@@ -4,6 +4,7 @@ using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Stats;
+using Pit.Sim.Stats;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using TMPro;
@@ -14,7 +15,7 @@ namespace Pit.UI.Stats
 {
     /// <summary>
     /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config but those for
-    /// tooltips only (StatLine.IsInTooltipsOnly), the three
+    /// tooltips only (StatLine.IsInTooltipsOnly), the six base stats in two columns above the others, the three
     /// sliders and the two check boxes. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
@@ -30,10 +31,16 @@ namespace Pit.UI.Stats
         public TMP_Text Class = null!;
         public Image XpFill = null!;
         public TMP_Text Xp = null!;
+        [Tooltip("\"XP\", at the left inside the bar, so it isn't taken for the mana.")]
+        public TMP_Text XpName = null!;
+        public PixelText XpPixels = null!;
+        public PixelText XpNamePixels = null!;
         public Image HealthFill = null!;
         public TMP_Text Health = null!;
         [Tooltip("An inactive row; one is made from it per stat.")]
         public StatRowView Template = null!;
+        [Tooltip("The same for a base stat, in the two columns above the others.")]
+        public StatRowView BaseTemplate = null!;
         public TMP_Text HealName = null!;
         public PixelSlider Heal = null!;
         public TMP_Text ManaName = null!;
@@ -69,6 +76,10 @@ namespace Pit.UI.Stats
             Level.color = config.TitleColor;
             Class.color = config.TextColor;
             Xp.color = config.DigitColor;
+            XpName.color = config.DigitColor;
+            // On the experience's gold.
+            XpPixels.Ring(config.TextShadowColor);
+            XpNamePixels.Ring(config.TextShadowColor);
             Health.color = config.DigitColor;
             HealName.color = config.TextColor;
             ManaName.color = config.TextColor;
@@ -96,13 +107,15 @@ namespace Pit.UI.Stats
                     continue;
                 }
 
-                var row = Instantiate(Template, Template.transform.parent, false);
+                var template = default(BaseStatBlock).Holds(line.Stat) ? BaseTemplate : Template;
+                var row = Instantiate(template, template.transform.parent, false);
                 row.Attach(config, tooltip, line);
                 row.gameObject.SetActive(true);
                 _rows.Add(row);
             }
 
             Template.gameObject.SetActive(false);
+            BaseTemplate.gameObject.SetActive(false);
         }
 
         /// <summary>Nothing of the last opening: drawn whole at the next draw, the sliders let go.</summary>
@@ -134,6 +147,12 @@ namespace Pit.UI.Stats
         /// <summary>Draws what changed since the last draw; not the sliders and the check boxes.</summary>
         public void Draw(ObservableData<StatsSnapshot> data)
         {
+            foreach (var row in _rows)
+            {
+                // The rules' numbers, which can change while no stat does.
+                row.Describe(_facts.BaseStat(row.Stat));
+            }
+
             if (data.Version == _version)
             {
                 return;

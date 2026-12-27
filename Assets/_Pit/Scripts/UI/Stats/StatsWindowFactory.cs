@@ -4,6 +4,7 @@ using Pit.Presentation.Roster;
 using Pit.Presentation.Stats;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
+using Pit.Sim.Stats;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -23,8 +24,9 @@ namespace Pit.UI.Stats
         private readonly UiConfig _config;
         private readonly ContentFacts _facts;
         private readonly Tooltip _tooltip;
-        // One for every window, owned by the world and disposed with it.
+        // For every window, owned by the world and disposed with it.
         private readonly EntityQuery _rules;
+        private readonly EntityQuery _statRules;
 
         public StatsWindowFactory(World world, RosterReader roster, TickClock clock, HealThresholdEdits heal, ManaThresholdEdits mana, SearchRadiusEdits search, ICharacterCommandSender commands, UiConfig config, ContentFacts facts, Tooltip tooltip)
         {
@@ -39,6 +41,7 @@ namespace Pit.UI.Stats
             _facts = facts;
             _tooltip = tooltip;
             _rules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
+            _statRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
         }
 
         public WindowId Id => WindowId.Stats;
@@ -51,7 +54,7 @@ namespace Pit.UI.Stats
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<StatsView>();
-            return new StatsController(content, character, new StatsReader(_world, _roster, _rules, character), _clock, _heal, _mana, _search, _commands);
+            return new StatsController(content, character, new StatsReader(_world, _roster, _rules, _statRules, character), _clock, _heal, _mana, _search, _commands);
         }
     }
 }

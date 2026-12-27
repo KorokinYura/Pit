@@ -15,14 +15,17 @@ namespace Pit.Presentation.Stats
         private readonly EntityManager _entityManager;
         private readonly RosterReader _roster;
         private readonly EntityQuery _rules;
+        private readonly EntityQuery _statRules;
         private readonly Entity _character;
 
         /// <param name="rules">Of <see cref="DecisionRules"/>.</param>
-        public StatsReader(World world, RosterReader roster, EntityQuery rules, Entity character)
+        /// <param name="statRules">Of <see cref="StatRules"/>.</param>
+        public StatsReader(World world, RosterReader roster, EntityQuery rules, EntityQuery statRules, Entity character)
         {
             _entityManager = world.EntityManager;
             _roster = roster;
             _rules = rules;
+            _statRules = statRules;
             _character = character;
         }
 
@@ -33,12 +36,16 @@ namespace Pit.Presentation.Stats
         public void Read()
         {
             if (!_entityManager.HasComponent<FinalStats>(_character)
+                || !_entityManager.HasComponent<CharacterStats>(_character)
+                || !_entityManager.HasComponent<HeldWeapons>(_character)
+                || !_entityManager.HasBuffer<StatModifier>(_character)
                 || !_entityManager.HasComponent<HealThreshold>(_character)
                 || !_entityManager.HasComponent<ManaThreshold>(_character)
                 || !_entityManager.HasComponent<SearchRadius>(_character)
                 || !_entityManager.HasComponent<BasicAttackUse>(_character)
                 || !_entityManager.HasComponent<AutoAttack>(_character)
                 || !_rules.TryGetSingleton<DecisionRules>(out var rules)
+                || !_statRules.TryGetSingleton<StatRules>(out var statRules)
                 || !_roster.Snapshot.Value.TryFindCharacter(_character, out var character))
             {
                 return;
@@ -46,7 +53,7 @@ namespace Pit.Presentation.Stats
 
             var next = new StatsSnapshot(
                 character,
-                default(ShownPoints).Stats(_entityManager.GetComponentData<FinalStats>(_character).Value),
+                ReadStats(statRules),
                 _entityManager.GetComponentData<HealThreshold>(_character).Percent,
                 _entityManager.GetComponentData<ManaThreshold>(_character).Percent,
                 _entityManager.GetComponentData<SearchRadius>(_character).Value,
@@ -58,6 +65,14 @@ namespace Pit.Presentation.Stats
             {
                 Snapshot.Set(next);
             }
+        }
+
+        private ShownStats ReadStats(in StatRules rules)
+        {
+            var final = _entityManager.GetComponentData<FinalStats>(_character).Value;
+            final.AttackSpeed = rules.CalculateBasicAttackSpeed(final.AttackSpeed, _entityManager.GetComponentData<HeldWeapons>(_character));
+            var classStats = _entityManager.GetComponentData<CharacterStats>(_character).Value;
+            return new ShownStats(final, rules.CalculateCharacterStats(classStats, _entityManager.GetBuffer<StatModifier>(_character, true)));
         }
     }
 }

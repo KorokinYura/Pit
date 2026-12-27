@@ -35,7 +35,11 @@ namespace Pit.UI.Tavern
         private const string FreeHiresLeft = "Free hires left: ";
 
         // The stats the hire card shows, one per label and value, in the stats window's order.
-        private readonly StatType[] _shownStats = { StatType.MaxHp, StatType.Attack, StatType.Defense, StatType.MagicAttack, StatType.MagicDefense };
+        private readonly StatType[] _shownStats =
+        {
+            StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower,
+            StatType.MaxHp, StatType.Attack, StatType.Defense, StatType.MagicAttack, StatType.MagicDefense,
+        };
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -57,9 +61,9 @@ namespace Pit.UI.Tavern
         public float ClassPitch;
         [Tooltip("The headers' labels: 'Class', then '<class>, level 1'.")]
         public TMP_Text[] Headers = Array.Empty<TMP_Text>();
-        [Tooltip("Max health, the physical attack and defense, the magic ones, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
+        [Tooltip("The six base stats, max health, the physical attack and defense, the magic ones, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
         public TMP_Text[] StatLabels = Array.Empty<TMP_Text>();
-        [Tooltip("The chosen class's level 1 numbers without gear, right aligned, in the labels' order.")]
+        [Tooltip("The numbers a hire of the chosen class will have, right aligned, in the labels' order.")]
         public TMP_Text[] StatValues = Array.Empty<TMP_Text>();
         [Tooltip("'Starts wearing:'.")]
         public TMP_Text WearLabel = null!;

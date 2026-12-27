@@ -69,7 +69,7 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 - Proven to fit: 250 units with `MaxLayeredCharactersOnScreen` layered characters, Yura's limit [Yura]; it costs 0.6 to 1.7 ms per tick frame over the rat crowd, so draw cost needs work mainly if the limit grows (a ~120-character crowd drew about 520 to 700 more draw calls).
 - A layer is a `SpriteRenderer` of its own, so layered characters cost draw calls; vertices explain little of the extra cost.
 - The 50 arrows are a volley's peak, harsher than play; they add 50 draw calls and about 0.5 to 1.0 ms, within the noise.
-- The brawl hits each unit as often as a shipped sword's swing lands; at double that load it was over the ceiling at 640×480 (16.71 ms).
+- The brawl hits each unit as often as a single sword's swing lands; at double that load it was over the ceiling at 640×480 (16.71 ms).
 - The brawl has little room under `FrameCeilingMs` and two runs of one commit differ by up to 1.5 ms: judge a red average on two quiet runs, or against an older commit run in turn with the load logged, before blaming the code.
 - On a busy PC two runs a side can differ by half a millisecond or more in one direction every time: compare again, with the split by system, before looking for a cause in the code.
 
@@ -231,8 +231,8 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
 
 **What it means for later work:**
-- `BigField_ZonesRoundObstacles` is the case nearest `BigFieldWorstTickCeilingMs` (20): three runs passed it, so judge a red on a quiet PC.
-- That is not its bound: both decision systems may close about 12 400 cells in a tick, about 18.1 ms (estimate), and a skill by hand with no way to its target in that tick (also at a fence or a stump) adds up to 2.6 ms, which could pass 20; rare, and no test covers it.
+- `BigField_ZonesRoundObstacles` is the case nearest `BigFieldWorstTickCeilingMs` (20): three runs went over it, so judge a red on a quiet PC.
+- No run is its bound: both decision systems may close about 12 400 cells in a tick, about 18.1 ms (estimate), and a skill by hand with no way to its target in that tick (also at a fence or a stump) adds up to 2.6 ms, which could pass 20; rare, and no test covers it.
 - A path search costs about 0.33 µs per closed cell with the smoothing, one request closes at most `MaxSearchNodes` (8000); the worst ticks are searches landing on one tick. Estimate, not measured: a wedged group of 4 on partial paths costs about 10.6 ms in one tick of every `RepathIntervalTicks`; no stress case covers it.
 - 96 units searching a long way round in one tick make ticks of 32 to 36 ms, with or without the stand rule; so `StandCrowdTests` asserts only that stand searches keep to their share.
 - Repeating a path search only when needed (2026-12-24) took `BigField_Archers`' requests over 600 ticks from 3440 to 2769 and closed cells from 778 258 to 69 665.
@@ -268,7 +268,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `OneCrowdedLocation_200Units_TwoSwords_TickUnderCeiling` | `TickCeilingMs` 10 | 1.165 / 1.635 / 1.819 | 2026-12-27, Plan 10 | two `L2.bin` windows open |
 | `OneCrowdedLocation_200Units_AreaSkills_TickUnderCeiling` | `TickCeilingMs` 10 | 1.138 / 1.697 / 2.106 | 2026-12-24, - | |
 | `OneCrowdedLocation_200Units_ForceWaves` | `TickCeilingMs` 10 | 1.52 / 1.97 / 2.27 to 2.37 | 2026-12-24, - | medians as the plain crowded location |
-| `OneCrowdedLocation_200Units_Charges` | `TickCeilingMs` 10 | 1.151 / 1.738 / 1.914 | 2026-12-27, Plan 10 | two `L2.bin` windows open |
+| `OneCrowdedLocation_200Units_Charges` | `TickCeilingMs` 10 | 1.097 / 1.713 / 1.886 | 2026-12-27, Plan 10 | two `L2.bin` windows open |
 | `WalledLocation_OneGroupOf50Chargers_TickUnderCeiling` | `TickCeilingMs` 10 | 1.782 / 6.242 / 7.864; 1.834 / 6.369 / 9.279 | 2026-12-24, 3f1833a6 | alone; whole suite |
 | `Scaling_Printed` | printed | 3/6/12 locations, average: 0.754 / 1.118 / 1.543; 0.805 / 1.093 / 1.563 | 2026-12-22, 4f89a515 | game running |
 | `SyncViews_250_WithLayersAndAnimation_UnderCeiling` | `ViewSyncCeilingMs` 2, `ViewSyncWorstCeilingMs` 15 | 0.928 / 1.755 | 2026-12-24, - | 250 geared views |

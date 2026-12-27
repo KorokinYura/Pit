@@ -44,6 +44,7 @@ namespace Pit.UI.Common
         private readonly EntityQuery _effectRules;
         private readonly EntityQuery _combatRules;
         private readonly EntityQuery _regenRules;
+        private readonly EntityQuery _statRules;
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _basicAttacks = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
@@ -62,12 +63,14 @@ namespace Pit.UI.Common
         // Only the skills that need a type.
         private readonly Dictionary<ContentId, Needs> _needs = new Dictionary<ContentId, Needs>();
         private readonly Dictionary<StatType, StatLine> _stats = new Dictionary<StatType, StatLine>();
+        private readonly Dictionary<StatType, string> _baseStats = new Dictionary<StatType, string>();
         private readonly StringBuilder _text = new StringBuilder();
         // The content query's order version at the last build: a re-bake replaces the content entity.
         private int? _contentVersion;
         private int _ticksPerSecond;
         private int _regenIntervalTicks;
         private int _toggleWakePercent;
+        private StatRules _readStatRules;
         // How an effect's strength scales its values, as the simulation scales them; read with the content.
         private EffectRules _rules;
         // How far a skill reaches, as the simulation reaches; read with the content.
@@ -84,11 +87,12 @@ namespace Pit.UI.Common
             _effectRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EffectRules>());
             _combatRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CombatRules>());
             _regenRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RegenRules>());
+            _statRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
         }
 
         /// <summary>
         /// Rebuilds the texts when the content entity, the tick rate, the regeneration step or the toggles' waking share
-        /// changed since the last build; while the content is missing, as during a subscene's re-bake, it keeps what it has.
+        /// changed since the last build, the base stats' when the stat rules did; while the content is missing, as during a subscene's re-bake, it keeps what it has.
         /// </summary>
         public void Read()
         {
@@ -99,9 +103,16 @@ namespace Pit.UI.Common
                 || !_effectRules.TryGetSingleton<EffectRules>(out var rules)
                 || !_combatRules.TryGetSingleton<CombatRules>(out var combat)
                 || !_regenRules.TryGetSingleton<RegenRules>(out var regen)
+                || !_statRules.TryGetSingleton<StatRules>(out var statRules)
                 || !content.Blob.IsCreated)
             {
                 return;
+            }
+
+            if (_contentVersion == null || !statRules.Equals(_readStatRules))
+            {
+                _readStatRules = statRules;
+                BuildBaseStats(statRules);
             }
 
             if (version == _contentVersion
@@ -133,6 +144,12 @@ namespace Pit.UI.Common
 
         /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana", in <see cref="Markup"/>'s color.</summary>
         public string AsleepToggle { get; private set; } = "";
+
+        /// <summary>
+        /// What a base stat is and what every point of it does ("Physical attack 3%"), by StatRules, for the stats window's
+        /// tooltip; empty for any other stat and before the content is read.
+        /// </summary>
+        public string BaseStat(StatType stat) => _baseStats.TryGetValue(stat, out string text) ? text : string.Empty;
 
         /// <summary>
         /// What a skill gives on a level (1: as learning gives it), cut into 1…its maximum, each line in its kind's color
@@ -266,6 +283,38 @@ namespace Pit.UI.Common
         private string Find(Dictionary<ContentId, string> texts, ContentId id)
         {
             return texts.TryGetValue(id, out string text) ? text : string.Empty;
+        }
+
+        private void BuildBaseStats(in StatRules rules)
+        {
+            _baseStats.Clear();
+            foreach (var baseLine in _config.StatLines)
+            {
+                if (!default(BaseStatBlock).Holds(baseLine.Stat))
+                {
+                    continue;
+                }
+
+                _text.Clear().Append(baseLine.Description);
+                bool hasShare = false;
+                foreach (var line in _config.StatLines)
+                {
+                    if (!rules.TryFindBaseStat(line.Stat, out var baseStat, out int permille) || baseStat != baseLine.Stat || permille == 0)
+                    {
+                        continue;
+                    }
+
+                    if (!hasShare)
+                    {
+                        hasShare = true;
+                        default(NumberText).AppendWhole(NewLine().Append("Each point above "), rules.NeutralBaseStat).Append(" adds, each below takes away (of total):");
+                    }
+
+                    default(NumberText).AppendPermilleAsPercent(NewLine().Append(line.Name).Append(' '), permille);
+                }
+
+                _baseStats[baseLine.Stat] = _text.ToString();
+            }
         }
 
         private void Build(ref ContentBlob blob)

@@ -5,6 +5,7 @@ using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using UnityEngine;
 
 namespace Pit.UI.Common
@@ -230,6 +231,11 @@ namespace Pit.UI.Common
         {
             foreach (var stat in _config.StatLines)
             {
+                if (stat.Stat == StatType.AttackSpeed && asset.AttackSpeed > 0)
+                {
+                    AddWeaponSpeed(text, stat, asset.AttackSpeed);
+                }
+
                 AddModifiers(text, stat, asset, level);
             }
         }
@@ -241,6 +247,13 @@ namespace Pit.UI.Common
             {
                 AddLine(text, lines);
             }
+        }
+
+        /// <summary>"Attack speed 80%": a weapon's own, which its holder's is multiplied by; a shield has none.</summary>
+        private void AddWeaponSpeed(StringBuilder text, in StatLine stat, int percent)
+        {
+            stat.Append(AddLine(text, Markup.Stat).Append(stat.Name).Append(' '), percent, _facts.PerInterval);
+            text.Append(EndColor);
         }
 
         private void AddModifiers(StringBuilder text, in StatLine stat, ItemAsset asset, int level)

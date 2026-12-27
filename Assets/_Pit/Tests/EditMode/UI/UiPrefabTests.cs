@@ -1049,8 +1049,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The hire card's column, one line under another from its header to the window's line: each stat, "Starts wearing:"
-        /// and its items keep clear of the next, and the shipped classes' starting gear needs no "…".
+        /// The hire card's two columns, one line under another: the stats from their header to the window's line, and "Starts
+        /// wearing:" with its items from the look's last button to the price; the shipped classes' starting gear needs no "…".
         /// </summary>
         [Test]
         public void TavernWindow_HireCardLinesApart_ShippedGearFits()
@@ -1058,16 +1058,8 @@ namespace Pit.Tests.UI
             // A line's own rect is 2 above and 2 below its 12 px.
             const float over = 2f;
             var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab.GetComponent<TavernView>();
-            var lines = view.StatLabels.Append(view.WearLabel).Concat(view.WearLines).ToArray();
-            float bottom = Place((RectTransform)view.Headers[1].transform.parent).yMax;
-            foreach (var line in lines)
-            {
-                var place = Place(line.rectTransform);
-                Assert.That(place.yMin + over, Is.GreaterThanOrEqualTo(bottom), line.name);
-                bottom = place.yMax - over;
-            }
-
-            Assert.That(Place(view.Message.rectTransform).yMin, Is.GreaterThanOrEqualTo(bottom), "over the window's line");
+            AssertLinesApart((RectTransform)view.Headers[1].transform.parent, view.StatLabels, view.Message.rectTransform, over);
+            AssertLinesApart((RectTransform)view.RandomLook.transform, view.WearLines.Prepend(view.WearLabel), view.PriceLabel.rectTransform, over);
             for (int i = 0; i < view.StatLabels.Length; i++)
             {
                 Assert.That(Place(view.StatValues[i].rectTransform), Is.EqualTo(Place(view.StatLabels[i].rectTransform)), "a number beside its name");
@@ -1076,6 +1068,20 @@ namespace Pit.Tests.UI
             var classes = new ShippedContent().Create().Classes;
             Assert.That(classes, Is.Not.Empty);
             Assert.That(classes.Select(shipped => shipped.StartingGear.Count), Has.All.LessThanOrEqualTo(view.WearLines.Length));
+        }
+
+        /// <param name="over">How far a line's own rect goes past its text at each side.</param>
+        private void AssertLinesApart(RectTransform above, IEnumerable<TMP_Text> lines, RectTransform below, float over)
+        {
+            float bottom = Place(above).yMax;
+            foreach (var line in lines)
+            {
+                var place = Place(line.rectTransform);
+                Assert.That(place.yMin + over, Is.GreaterThanOrEqualTo(bottom), line.name);
+                bottom = place.yMax - over;
+            }
+
+            Assert.That(Place(below).yMin, Is.GreaterThanOrEqualTo(bottom), below.name);
         }
 
         /// <summary>
@@ -1157,8 +1163,7 @@ namespace Pit.Tests.UI
                 ["ClassHeader"] = Block(classes["header"]!),
                 ["ClassList"] = Block(classes["list"]!),
                 ["StatsHeader"] = Block(classes["statsHeader"]!),
-                // Exception: "Starts wearing:" is as wide as the stats' lines.
-                ["WearLabel"] = new Rect((float)wearing["x"]!, (float)wearing["y"]! - 2f, (float)stats["w"]!, (float)wearing["h"]! + 4f),
+                ["WearLabel"] = new Rect((float)wearing["x"]!, (float)wearing["y"]! - 2f, (float)wearing["w"]!, (float)wearing["h"]! + 4f),
                 ["NameLabel"] = new Rect(labelX, (float)rows["name"]!, labelW, lineH),
                 ["NameField"] = new Rect((float)nameField["x"]!, (float)rows["name"]!, (float)nameField["w"]!, (float)nameField["h"]!),
                 ["Die"] = new Rect((float)die["x"]!, (float)rows["name"]!, (float)die["w"]!, (float)die["h"]!),
@@ -1816,9 +1821,9 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<StatsView>() != null)
             {
-                // The frame and its title, a stat's number, as wide as its row, which has a tooltip, the sliders' tracks
+                // The frame and its title, a base stat's and a stat's number, as wide as its row, which has a tooltip, the sliders' tracks
                 // and the check boxes' labels, which are part of them.
-                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track", "Track", "BasicAttackName", "AutoAttackName" };
+                return new[] { "StatsWindow", "TitleBand", "Value", "Value", "Track", "Track", "Track", "BasicAttackName", "AutoAttackName" };
             }
 
             if (prefab.GetComponent<TopBarView>() != null)

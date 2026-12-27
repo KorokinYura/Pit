@@ -18,6 +18,7 @@ namespace Pit.UI.Stats
         public StatType Stat => _line.Stat;
 
         private StatLine _line;
+        private string _description = "";
         private int _value;
         private bool _isDrawn;
 
@@ -35,6 +36,16 @@ namespace Pit.UI.Stats
         public void Forget()
         {
             _isDrawn = false;
+        }
+
+        /// <summary>The tooltip's text in place of the stat line's own; nothing changes for an empty one.</summary>
+        public void Describe(string description)
+        {
+            if (description.Length > 0 && !ReferenceEquals(description, _description))
+            {
+                _description = description;
+                Tip.Say(_line.Name, description);
+            }
         }
 
         /// <param name="text">To write with.</param>

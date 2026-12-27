@@ -10,6 +10,21 @@ namespace Pit.Tests.Stats
     /// <summary>The one formula of a character's stats: level, base stats, hands and percents, rounded down once at the end.</summary>
     public sealed class CharacterStatRulesTests
     {
+        /// <summary>Whoever keeps texts or numbers made by the rules asks this for a change: no field may be left out.</summary>
+        [Test]
+        public void Rules_AnyFieldChanged_NotEqual()
+        {
+            var fields = typeof(StatRules).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            Assert.That(fields, Is.Not.Empty, "precondition");
+            Assert.That(default(StatRules).Equals(default), Is.True);
+            foreach (var field in fields)
+            {
+                object changed = default(StatRules);
+                field.SetValue(changed, 1);
+                Assert.That(default(StatRules).Equals((StatRules)changed), Is.False, field.Name);
+            }
+        }
+
         private static readonly HeldWeapons BareHands = default;
 
         /// <summary>TestConfig's percents: 3 a point for both attacks and health, half a one for move speed, 1 for the rest.</summary>
@@ -32,6 +47,40 @@ namespace Pit.Tests.Stats
 
             Assert.That(Calc(Hundreds(), With(baseStat, 40), BareHands, 1).Get(stat), Is.EqualTo(neutral + (neutral * 10 * permille / 1000)), "10 points above");
             Assert.That(Calc(Hundreds(), With(baseStat, 20), BareHands, 1).Get(stat), Is.EqualTo(neutral - (neutral * 10 * permille / 1000)), "10 points below");
+        }
+
+        /// <summary>What the tooltips say a base stat gives is what it gives.</summary>
+        [Test]
+        public void TryFindBaseStat_AsTheFormulaMultiplies()
+        {
+            var neutral = Calc(Hundreds(), Neutral(), BareHands, 1);
+            foreach (StatType stat in Enum.GetValues(typeof(StatType)))
+            {
+                if (default(BaseStatBlock).Holds(stat))
+                {
+                    Assert.That(Rules().TryFindBaseStat(stat, out _, out _), Is.False, $"{stat} itself");
+                    continue;
+                }
+
+                bool isFound = Rules().TryFindBaseStat(stat, out var found, out int permille);
+                foreach (var baseStat in BaseStats())
+                {
+                    int expected = isFound && baseStat == found ? neutral.Get(stat) * 10 * permille / 1000 : 0;
+                    Assert.That(Calc(Hundreds(), With(baseStat, 40), BareHands, 1).Get(stat) - neutral.Get(stat), Is.EqualTo(expected), $"{stat} by 10 points of {baseStat}");
+                }
+            }
+        }
+
+        /// <summary>Of two weapons the basic attack's own speed: the pair's percent of the final one, rounded down.</summary>
+        [Test]
+        public void BasicAttackSpeed_OfAPair_HasThePairsPercent()
+        {
+            var rules = Rules();
+            var pair = Pair(10, 100, 10, 100);
+
+            Assert.That((rules.CalculateBasicAttackSpeed(100, pair), rules.CalculateBasicAttackSpeed(97, pair)), Is.EqualTo((80, 77)));
+            Assert.That(rules.CalculateBasicAttackSpeed(97, OneSword(10, 1, 100)), Is.EqualTo(97), "one weapon");
+            Assert.That(rules.CalculateBasicAttackSpeed(97, BareHands), Is.EqualTo(97));
         }
 
         /// <summary>A stat missing from the table above would be a bonus nobody asked for.</summary>

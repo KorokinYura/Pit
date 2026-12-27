@@ -106,6 +106,31 @@ namespace Pit.Tests.UI
             AssertBody("Consumable", "About the Potion.", "Price 120");
         }
 
+        /// <summary>Every shipped weapon's card says both attacks and the speed; a shield's says none of them.</summary>
+        [Test]
+        public void ShippedWeapons_SayAttacksAndSpeed_ShieldsNone()
+        {
+            var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+            var text = new ItemText(assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets);
+            int shields = 0;
+            int weapons = 0;
+            foreach (var item in new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().Where(item => item.Weapon != WeaponType.None))
+            {
+                var body = new StringBuilder();
+                text.WriteBody(body, new ShownItem(new ContentId(item.name)));
+                var lines = Regex.Replace(body.ToString(), "<[^>]*>", "").Split('\n');
+                bool isWeapon = item.Weapon != WeaponType.Shield;
+                weapons += isWeapon ? 1 : 0;
+                shields += isWeapon ? 0 : 1;
+                Assert.That(lines.Contains($"Attack speed {item.AttackSpeed}%"), Is.EqualTo(isWeapon), item.name);
+                Assert.That(lines.Any(line => line.StartsWith("Attack speed")), Is.EqualTo(isWeapon), item.name);
+                Assert.That(lines.Any(line => line.StartsWith("Physical attack")), Is.EqualTo(isWeapon), item.name);
+                Assert.That(lines.Any(line => line.StartsWith("Magic attack")), Is.EqualTo(isWeapon), item.name);
+            }
+
+            Assert.That((weapons > 0, shields > 0), Is.EqualTo((true, true)), "precondition");
+        }
+
         /// <summary>
         /// Decision 18: in the shop the card's last lines say what a right click does there, without counts (the tooltip
         /// has them), the Shift+right click only for an item that stacks; never the inventory's equip or enhance hints. A

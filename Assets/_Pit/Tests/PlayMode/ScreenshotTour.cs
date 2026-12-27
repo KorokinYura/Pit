@@ -413,11 +413,23 @@ namespace Pit.Tests.PlayMode
             Leave(costly!);
         }
 
+        /// <summary>The stats window as it opens, with a base stat's tooltip, then with a weapon in each hand.</summary>
         [UnityTest]
         public IEnumerator Stats()
         {
             yield return StartInField();
-            yield return ShootOpenedByKey(Key.T, WindowId.Stats, Selected(), "05-stats");
+            var hero = Selected();
+            yield return ShootOpenedByKey(Key.T, WindowId.Stats, hero, "05-stats");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Stats.StatsView>();
+            var tip = view.Rows[0].Tip;
+            yield return Hover(tip);
+            Shoot("05b-stats-base-stat-tip");
+            Leave(tip);
+            HoldPair(hero);
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Shoot("05c-stats-pair");
         }
 
         [UnityTest]
@@ -2479,6 +2491,27 @@ namespace Pit.Tests.PlayMode
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             Arm(equipment, bows[^1]);
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previous);
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+        }
+
+        /// <summary>A setup shortcut, as <see cref="HoldBow"/>: the hero's own weapon in the other hand too.</summary>
+        private void HoldPair(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            Assert.That(entityManager.GetComponentData<HeldWeapons>(hero).MainHand.IsWeapon, "the hero starts with a weapon");
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            var layout = default(EquipmentLayout);
+            var weapon = equipment[layout.SlotOf(EquipmentSlotKind.MainHand)].ItemId;
+            equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = weapon };
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             _restore += () =>
             {

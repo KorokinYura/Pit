@@ -96,8 +96,8 @@ namespace Pit.Tests.UI.Tavern
                 AssertFits(value, "99,999");
             }
 
-            // A label left and its value right share one line: both fit side by side, for each of the five stats.
-            Assert.That(view.StatLabels, Has.Length.EqualTo(5));
+            // A label left and its value right share one line: both fit side by side, for each stat.
+            Assert.That(view.StatLabels, Has.Length.EqualTo(11));
             for (int i = 0; i < view.StatLabels.Length; i++)
             {
                 var label = view.StatLabels[i];

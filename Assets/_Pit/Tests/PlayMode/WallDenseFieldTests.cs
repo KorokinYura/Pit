@@ -115,7 +115,7 @@ namespace Pit.Tests.PlayMode
         // (it was 37 ms over the ~120-character crowd's 24.5 ms; measurements.md).
         private const double HumanoidTickFrameP99CeilingMs = 35.0;
 
-        // The brawl's units, half of them characters: each hits and is hit as often as a shipped sword's swing lands (every
+        // The brawl's units, half of them characters: each hits and is hit as often as a single sword's swing lands (every
         // ten ticks), a tenth of them in each tick, so in every frame some flash.
         private const int BrawlUnits = 50;
         private const int BrawlTicksBetweenHits = 10;

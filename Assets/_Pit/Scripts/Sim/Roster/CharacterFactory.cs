@@ -101,26 +101,23 @@ namespace Pit.Sim.Roster
             }
         }
 
-        /// <summary>Every layout slot, empty or with the starting gear (the builder checked that each item fits its slot).</summary>
+        /// <summary>Every layout slot, empty or with the starting gear (StartingGear).</summary>
         private void AddEquipment(Entity character, ref ClassBlob characterClass, bool wearsStartingGear)
         {
-            var layout = default(EquipmentLayout);
             var equipment = _commands.AddBuffer<EquipmentSlot>(character);
-            equipment.Resize(layout.Count, NativeArrayOptions.ClearMemory);
-            for (int slot = 0; slot < layout.Count; slot++)
+            equipment.ResizeUninitialized(default(EquipmentLayout).Count);
+            var gear = default(StartingGear);
+            if (wearsStartingGear)
             {
-                equipment[slot] = new EquipmentSlot { Kind = layout.KindAt(slot) };
+                gear.Wear(ref characterClass, equipment.AsNativeArray());
             }
-
-            int worn = wearsStartingGear ? characterClass.StartingGear.Length : 0;
-            for (int g = 0; g < worn; g++)
+            else
             {
-                var gear = characterClass.StartingGear[g];
-                equipment[gear.Slot] = new EquipmentSlot { Kind = layout.KindAt(gear.Slot), ItemId = gear.ItemId };
+                gear.Empty(equipment.AsNativeArray());
             }
 
             _commands.AddComponent<PermanentStatsChanged>(character);
-            _commands.SetComponentEnabled<PermanentStatsChanged>(character, worn > 0);
+            _commands.SetComponentEnabled<PermanentStatsChanged>(character, wearsStartingGear && characterClass.StartingGear.Length > 0);
         }
 
         private void AddSkillBar(Entity character, ref ClassBlob characterClass, int slotCount)

@@ -464,7 +464,7 @@ namespace Pit.Tests.Items
             var database = sim.GetSingleton<ContentDatabase>();
             ref var content = ref database.Blob.Value;
 
-            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content);
+            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true).AsNativeArray(), ref content);
 
             var found = new ContentId[sets.Length];
             for (int i = 0; i < sets.Length; i++)

@@ -40,6 +40,8 @@ namespace Pit.UI.Tavern
         private readonly List<Entity> _gone = new List<Entity>();
         private readonly List<RosterCharacter> _living = new List<RosterCharacter>();
         private BlobAssetReference<ContentBlob> _readContent;
+        // The classes' numbers are by these.
+        private StatRules _readRules;
         private uint _rosterVersion;
         private bool _isListed;
         private uint _seen;
@@ -77,18 +79,24 @@ namespace Pit.UI.Tavern
         /// <summary>Whether the content has been read: before it, no class is listed and nothing can be hired.</summary>
         public bool HasContent => _readContent.IsCreated;
 
-        /// <summary>The classes and the options when the content changed, the rules and the roster's count and gold when they did.</summary>
+        /// <summary>The classes and the options when the content changed, the classes when the stat rules did too, the rules and the roster's count and gold when they did.</summary>
         public void Read()
         {
             var snapshot = Snapshot.Value;
             bool isChanged = false;
-            if (_content.TryGetSingleton<ContentDatabase>(out var content) && content.Blob.IsCreated && content.Blob != _readContent
+            if (_content.TryGetSingleton<ContentDatabase>(out var content) && content.Blob.IsCreated
                 && _leveling.TryGetSingleton<LevelingRules>(out var leveling)
-                && _statRules.TryGetSingleton<StatRules>(out var statRules))
+                && _statRules.TryGetSingleton<StatRules>(out var statRules)
+                && (content.Blob != _readContent || !statRules.Equals(_readRules)))
             {
-                _readContent = content.Blob;
+                if (content.Blob != _readContent)
+                {
+                    _readContent = content.Blob;
+                    Options.Read(ref content.Blob.Value.Appearance);
+                }
+
+                _readRules = statRules;
                 ReadClasses(ref content.Blob.Value, leveling, statRules);
-                Options.Read(ref content.Blob.Value.Appearance);
                 isChanged = true;
             }
 
@@ -342,6 +350,7 @@ namespace Pit.UI.Tavern
             classes.Clear();
             var layout = default(EquipmentLayout);
             int helmet = layout.SlotOf(EquipmentSlotKind.Helmet);
+            var worn = new NativeArray<EquipmentSlot>(layout.Count, Allocator.Temp);
             foreach (var id in _assets.ClassIds)
             {
                 int index = content.FindClass(id);
@@ -351,26 +360,18 @@ namespace Pit.UI.Tavern
                 }
 
                 ref var entry = ref content.Classes[index];
-                var baseStats = leveling.CalculateBaseStats(entry.BaseStats, entry.GrowthPerLevel, 1);
-                var stats = default(ShownPoints).Stats(statRules.CalculateFinalStats(baseStats, entry.CharacterStats, 1));
+                var hire = new HireStats(ref entry, ref content, leveling, statRules);
+                var stats = new ShownStats(hire.Final, hire.BaseStats);
                 var wearing = new List<string>(entry.StartingGear.Length);
-                var equipment = new EquipmentSlot[layout.Count];
-                for (int slot = 0; slot < equipment.Length; slot++)
-                {
-                    equipment[slot] = new EquipmentSlot { Kind = layout.KindAt(slot) };
-                }
-
                 for (int g = 0; g < entry.StartingGear.Length; g++)
                 {
-                    var gear = entry.StartingGear[g];
-                    wearing.Add(_assets.ItemName(gear.ItemId));
-                    // A helmet or a hood hides the hair, and the hair is what the editor changes (decision 46).
-                    if (gear.Slot != helmet && gear.Slot >= 0 && gear.Slot < equipment.Length)
-                    {
-                        equipment[gear.Slot].ItemId = gear.ItemId;
-                    }
+                    wearing.Add(_assets.ItemName(entry.StartingGear[g].ItemId));
                 }
 
+                default(StartingGear).Wear(ref entry, worn);
+                var equipment = worn.ToArray();
+                // A helmet or a hood hides the hair, and the hair is what the editor changes (decision 46).
+                equipment[helmet].ItemId = default;
                 string name = _assets.ClassName(id);
                 classes.Add(new ClassFacts(id, name, _assets.ClassIcon(id), entry.IsStarter, name + LevelOne, stats, wearing, equipment));
             }

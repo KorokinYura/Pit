@@ -1,10 +1,12 @@
+using System;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Pit.Sim.Stats
 {
     /// <summary>Singleton with stat balance values and the final stat formula.</summary>
-    public struct StatRules : IComponentData
+    public struct StatRules : IComponentData, IEquatable<StatRules>
     {
         /// <summary>Lowest AttackSpeed, CastSpeed and MoveSpeed any amount of slowing can reach.</summary>
         public int MinSpeedPercent;
@@ -48,6 +50,39 @@ namespace Pit.Sim.Stats
         /// AttackSpeed leaves it out.
         /// </summary>
         public int DualWieldSpeedPercent;
+
+        public readonly bool Equals(StatRules other)
+        {
+            return MinSpeedPercent == other.MinSpeedPercent
+                && HpRegenPermille == other.HpRegenPermille
+                && ManaRegenPermille == other.ManaRegenPermille
+                && NeutralBaseStat == other.NeutralBaseStat
+                && LevelBonusPercent == other.LevelBonusPercent
+                && StrengthAttackPermille == other.StrengthAttackPermille
+                && StrengthCritPowerPermille == other.StrengthCritPowerPermille
+                && DexterityMoveSpeedPermille == other.DexterityMoveSpeedPermille
+                && DexterityAttackSpeedPermille == other.DexterityAttackSpeedPermille
+                && DexterityCritChancePermille == other.DexterityCritChancePermille
+                && VitalityMaxHpPermille == other.VitalityMaxHpPermille
+                && IntelligenceMagicAttackPermille == other.IntelligenceMagicAttackPermille
+                && IntelligenceCritPowerPermille == other.IntelligenceCritPowerPermille
+                && WisdomCastSpeedPermille == other.WisdomCastSpeedPermille
+                && WisdomCritChancePermille == other.WisdomCritChancePermille
+                && WillpowerMaxManaPermille == other.WillpowerMaxManaPermille
+                && DualWieldWeakerPercent == other.DualWieldWeakerPercent
+                && DualWieldAttackPercent == other.DualWieldAttackPercent
+                && DualWieldSpeedPercent == other.DualWieldSpeedPercent;
+        }
+
+        public override readonly bool Equals(object obj)
+        {
+            return obj is StatRules other && Equals(other);
+        }
+
+        public override readonly int GetHashCode()
+        {
+            return HashCode.Combine(NeutralBaseStat, LevelBonusPercent, StrengthAttackPermille, VitalityMaxHpPermille, DualWieldAttackPercent, DualWieldSpeedPercent);
+        }
 
         /// <summary>Crit chances are permille, so they never go above this.</summary>
         public const int MaxCritChance = 1000;
@@ -95,7 +130,7 @@ namespace Pit.Sim.Stats
         /// </summary>
         public StatBlock CalculateFinalStats(in StatBlock baseStats, DynamicBuffer<StatModifier> modifiers)
         {
-            SumModifiers(modifiers, out var flat, out var percent, out _, out _);
+            SumModifiers(modifiers.AsNativeArray(), out var flat, out var percent, out _, out _);
             return Combine(baseStats, flat, percent, NoBonus());
         }
 
@@ -115,6 +150,12 @@ namespace Pit.Sim.Stats
         /// <param name="classStats">The six base stats before modifiers.</param>
         public StatBlock CalculateFinalStats(in StatBlock baseStats, in BaseStatBlock classStats, in HeldWeapons weapons, int level, DynamicBuffer<StatModifier> modifiers)
         {
+            return CalculateFinalStats(baseStats, classStats, weapons, level, modifiers.AsNativeArray());
+        }
+
+        /// <summary>The same with modifiers no character has yet (a hire's, HireStats).</summary>
+        public StatBlock CalculateFinalStats(in StatBlock baseStats, in BaseStatBlock classStats, in HeldWeapons weapons, int level, NativeArray<StatModifier> modifiers)
+        {
             SumModifiers(modifiers, out var flat, out var percent, out var characterFlat, out var characterPercent);
             return CombineCharacter(baseStats, flat, percent, CombineCharacterStats(classStats, characterFlat, characterPercent), weapons, level);
         }
@@ -128,8 +169,49 @@ namespace Pit.Sim.Stats
         /// <summary>A character's six base stats after modifiers, each (class's + sum of flat) * (100 + sum of percent) / 100, never below 0.</summary>
         public BaseStatBlock CalculateCharacterStats(in BaseStatBlock classStats, DynamicBuffer<StatModifier> modifiers)
         {
+            return CalculateCharacterStats(classStats, modifiers.AsNativeArray());
+        }
+
+        /// <summary>The same with modifiers no character has yet (a hire's, HireStats).</summary>
+        public BaseStatBlock CalculateCharacterStats(in BaseStatBlock classStats, NativeArray<StatModifier> modifiers)
+        {
             SumModifiers(modifiers, out _, out _, out var flat, out var percent);
             return CombineCharacterStats(classStats, flat, percent);
+        }
+
+        /// <summary>
+        /// The attack speed that times a character's basic attack, in percent: the final AttackSpeed, of a pair of weapons
+        /// DualWieldSpeedPercent of it, rounded down. For the screen; the ticks of a swing come from <see cref="CalculatePairTicks"/>.
+        /// </summary>
+        public int CalculateBasicAttackSpeed(int attackSpeed, in HeldWeapons weapons)
+        {
+            return weapons.IsPair ? (int)((long)attackSpeed * DualWieldSpeedPercent / 100) : attackSpeed;
+        }
+
+        /// <summary>
+        /// The base stat that multiplies a stat (no stat has two), and what a point of it adds, in permille of the stat; false for a
+        /// stat that none multiplies.
+        /// </summary>
+        public bool TryFindBaseStat(StatType stat, out StatType baseStat, out int permille)
+        {
+            (baseStat, permille) = stat switch
+            {
+                StatType.Attack => (StatType.Strength, StrengthAttackPermille),
+                StatType.BasicCritPower => (StatType.Strength, StrengthCritPowerPermille),
+                StatType.PhysicalCritPower => (StatType.Strength, StrengthCritPowerPermille),
+                StatType.MoveSpeed => (StatType.Dexterity, DexterityMoveSpeedPermille),
+                StatType.AttackSpeed => (StatType.Dexterity, DexterityAttackSpeedPermille),
+                StatType.BasicCritChance => (StatType.Dexterity, DexterityCritChancePermille),
+                StatType.PhysicalCritChance => (StatType.Dexterity, DexterityCritChancePermille),
+                StatType.MaxHp => (StatType.Vitality, VitalityMaxHpPermille),
+                StatType.MagicAttack => (StatType.Intelligence, IntelligenceMagicAttackPermille),
+                StatType.MagicCritPower => (StatType.Intelligence, IntelligenceCritPowerPermille),
+                StatType.CastSpeed => (StatType.Wisdom, WisdomCastSpeedPermille),
+                StatType.MagicCritChance => (StatType.Wisdom, WisdomCritChancePermille),
+                StatType.MaxMana => (StatType.Willpower, WillpowerMaxManaPermille),
+                _ => (stat, 0),
+            };
+            return baseStat != stat;
         }
 
         /// <summary>
@@ -173,7 +255,7 @@ namespace Pit.Sim.Stats
             return hitIndex == 0 ? mainHandShare : WholeAttack - mainHandShare;
         }
 
-        private void SumModifiers(DynamicBuffer<StatModifier> modifiers, out StatBlock flat, out StatBlock percent, out BaseStatBlock characterFlat, out BaseStatBlock characterPercent)
+        private void SumModifiers(NativeArray<StatModifier> modifiers, out StatBlock flat, out StatBlock percent, out BaseStatBlock characterFlat, out BaseStatBlock characterPercent)
         {
             flat = default;
             percent = default;
@@ -272,23 +354,26 @@ namespace Pit.Sim.Stats
                 LevelPercent = 100 + (long)LevelBonusPercent * math.max(0, level - 1),
                 WeaponSpeedPercent = 100,
                 PairAttackPercent = 100,
-                Attack = BaseStatFactor(stats.Strength, StrengthAttackPermille),
-                CritPower = BaseStatFactor(stats.Strength, StrengthCritPowerPermille),
-                MoveSpeed = BaseStatFactor(stats.Dexterity, DexterityMoveSpeedPermille),
-                AttackSpeed = BaseStatFactor(stats.Dexterity, DexterityAttackSpeedPermille),
-                CritChance = BaseStatFactor(stats.Dexterity, DexterityCritChancePermille),
-                MaxHp = BaseStatFactor(stats.Vitality, VitalityMaxHpPermille),
-                MagicAttack = BaseStatFactor(stats.Intelligence, IntelligenceMagicAttackPermille),
-                MagicCritPower = BaseStatFactor(stats.Intelligence, IntelligenceCritPowerPermille),
-                CastSpeed = BaseStatFactor(stats.Wisdom, WisdomCastSpeedPermille),
-                MagicCritChance = BaseStatFactor(stats.Wisdom, WisdomCritChancePermille),
-                MaxMana = BaseStatFactor(stats.Willpower, WillpowerMaxManaPermille),
+                Attack = FactorOf(stats, StatType.Attack),
+                CritPower = FactorOf(stats, StatType.BasicCritPower),
+                MoveSpeed = FactorOf(stats, StatType.MoveSpeed),
+                AttackSpeed = FactorOf(stats, StatType.AttackSpeed),
+                CritChance = FactorOf(stats, StatType.BasicCritChance),
+                MaxHp = FactorOf(stats, StatType.MaxHp),
+                MagicAttack = FactorOf(stats, StatType.MagicAttack),
+                MagicCritPower = FactorOf(stats, StatType.MagicCritPower),
+                CastSpeed = FactorOf(stats, StatType.CastSpeed),
+                MagicCritChance = FactorOf(stats, StatType.MagicCritChance),
+                MaxMana = FactorOf(stats, StatType.MaxMana),
             };
         }
 
-        private long BaseStatFactor(int points, int permille)
+        /// <summary>What the base stats make of a stat, in permille.</summary>
+        private long FactorOf(in BaseStatBlock stats, StatType stat)
         {
-            return math.max(MinBaseStatPermille, 1000 + (long)permille * (points - NeutralBaseStat));
+            return TryFindBaseStat(stat, out var baseStat, out int permille)
+                ? math.max(MinBaseStatPermille, 1000 + (long)permille * (stats.Get(baseStat) - NeutralBaseStat))
+                : 1000;
         }
 
         private StatBlock Combine(in StatBlock baseStats, in StatBlock flat, in StatBlock percent, in Bonus bonus)
