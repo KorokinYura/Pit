@@ -254,16 +254,17 @@ def streaks(rng, frames, h, w):
     return np.stack([mix(level) * 0.6 + 0.2 + 0.2 * np.sin(2 * np.pi * (f / frames + mix(phase))) for f in range(frames)])
 
 
-def feet_sheets(seed, half, depth, below):
+def feet_sheets(seed, half, depth, below, clear=0):
     """The patch of water that hides the feet and the broken ring of foam where the body meets it (4 frames, a loop), pivot at the feet.
 
     The patch covers every pixel up to `half` to each side and `depth` rows up from the soles, which stand at the pivot. No body
     reaches past that, so there it breaks up into streaks, `below` rows nearer to the viewer too: the real water shows between
     them, and the patch has no outline of its own. A body wades as deep as its sheet is drawn.
+    clear: empty rows on top, which keep a sheet's canvas and with it its import.
     """
     frames, fringe = 4, 6
     reach = half + fringe
-    w, h, foot = 2 * reach + 1, below + depth + 3, below + 1
+    w, h, foot = 2 * reach + 1, below + 1 + depth + clear, below + 1
     patch, ring = (np.zeros((frames, h, w, 4), np.uint8) for _ in range(2))
     rng = np.random.default_rng(seed)
     ripple = streaks(rng, frames, h, w)
@@ -285,8 +286,9 @@ def feet_sheets(seed, half, depth, below):
     return patch, ring, (reach, foot)
 
 
-# Humans (their legs, boots and the cloak's hem at any step), a rat's paws, and the paws of a wolf and of the rat king.
-FEET = {"": (71, 14, 7, 3), "_small": (73, 13, 2, 3), "_wide": (79, 26, 4, 4)}
+# Humans (their legs, boots and the cloak's hem at any step), a rat's paws, and the paws of a wolf and of the rat king: the near ones
+# of a standing beast to their tops, while the far ones, higher on the screen, may look out behind them.
+FEET = {"": (71, 14, 7, 3, 2), "_small": (73, 13, 4, 3), "_wide": (79, 28, 8, 4)}
 
 
 def splash(seed, half, drops, power):

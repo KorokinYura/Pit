@@ -15,6 +15,7 @@ HIT_FRAMES = {"attack": [2]}
 TURN = -20                   # degrees the nose is turned to the viewer
 FRONT, HIND = "front", "hind"
 NEAR, FAR_SIDE = 1, -1       # along z; figure.py's are along x, with the opposite signs
+PAWS = {NEAR: "near paw", FAR_SIDE: "far paw"}      # Part.name
 LEGS = ((FRONT, FAR_SIDE), (HIND, FAR_SIDE), (HIND, NEAR), (FRONT, NEAR))
 # What is painted over the lit pixels: the letters of Beast.paint.
 GLOW = {"o": (236, 120, 84), "O": (255, 96, 48), "Y": (255, 214, 130), "A": (250, 196, 70)}   # eyes
@@ -241,12 +242,12 @@ def _rat_leg(beast, build, leg, side):
         shoulder, foot = beast.at(6.4, 5.4, side * 3.6), beast.foot(leg, side, 8.4, 1.2, side * 3.78)
         elbow = (shoulder + foot) / 2 + vec(-1.2, -.2, side * .4)
         beast.add(build.fur, capsule(shoulder, elbow, 2.4, 1.7), bias=shade)
-        beast.add("bare_skin", melt(.5, capsule(elbow, foot, 1.25, 1.0), capsule(foot, foot + vec(2.0, -.3, .2), 1.1, .8)), bias=shade - .04)
+        beast.add("bare_skin", melt(.5, capsule(elbow, foot, 1.25, 1.0), capsule(foot, foot + vec(2.0, -.3, .2), 1.1, .8)), bias=shade - .04, name=PAWS[side])
         return
     foot = beast.foot(leg, side, -3.4, 1.1, side * 5.06)
     haunch = beast.at(-5.6, 6.4, side * 3.96) + vec(.6 + beast.stance.feet.get((leg, side), (0, 0))[0] * .3, -1.4, side * .8)
     beast.add(build.fur, ellipsoid(haunch, (4.4, 4.6, 2.4)), bias=shade + .02, texture=fur_locks(.16, build.locks), is_lined=not beast.is_down)
-    beast.add("bare_skin", capsule(foot - vec(2.4, 0, 0), foot + vec(2.4, -.2, .2), 1.15, .9), bias=shade - .02)
+    beast.add("bare_skin", capsule(foot - vec(2.4, 0, 0), foot + vec(2.4, -.2, .2), 1.15, .9), bias=shade - .02, name=PAWS[side])
 
 
 def _rat_head(beast, build):
@@ -354,7 +355,7 @@ def _wolf_leg(beast, leg, side):
     beast.add("wolf_fur", chain(joints, radii), bias=shade - .02, texture=fur_locks(.12, .9), is_lined=side == NEAR)
     beast.add("wolf_belly", capsule(joints[2] * .75 + joints[1] * .25, foot, 1.75, 1.55), bias=shade - .06, is_lined=False)
     paw = melt(.5, ellipsoid(foot + vec(.8, -.3, 0), (2.3, 1.4, 1.9)), ellipsoid(foot, (1.6, 1.6, 1.6)))
-    beast.add("wolf_belly", paw, bias=shade - .08, is_lined=False)
+    beast.add("wolf_belly", paw, bias=shade - .08, is_lined=False, name=PAWS[side])
 
 
 def _wolf_back(beast):
