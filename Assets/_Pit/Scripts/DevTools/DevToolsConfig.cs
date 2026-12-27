@@ -1,6 +1,7 @@
 using Pit.ContentAssets;
 using Pit.Sim.Progression;
 using Pit.UI.Windowing;
+using TMPro;
 using UnityEngine;
 
 namespace Pit.DevTools
@@ -11,6 +12,8 @@ namespace Pit.DevTools
     {
         [Tooltip("The Debug window; only this config names it, so a release build ships without it.")]
         public WindowView DebugWindowPrefab = null!;
+        [Tooltip("The version's text in a build's bottom right corner, above Unity's \"Development Build\".")]
+        public TextMeshProUGUI VersionPrefab = null!;
         [Tooltip("The game's speeds to choose from: how many times faster than real time. The first is 1, the speed of a new session, and each is above the last; at most as many as the window has buttons.")]
         public int[] Speeds = { 1 };
         [Tooltip("How many of the newest rejected commands the window lists (at least 1); at most as many as it has rows.")]

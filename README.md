@@ -76,3 +76,15 @@ for its game hours with each of its seeds, on the shipped content and config, an
 kills, loot value and deaths per game hour, the end level and the tick cost as a Markdown table to
 `BalanceReports/balance-<date>.md`. It takes about 10–15 minutes (11 in the last measured run) and never runs with the normal suite. Edit the scenarios
 in the inspector to measure other setups.
+
+## Building the game
+
+With the project closed in the editor and `UNITY_EDITOR` set as above:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build-game.ps1
+```
+
+The newest build, with the test tools, is always `Pit_Builds\Pit\Pit.exe` beside the project's folder; the few before it
+stay there under their versions. The game shows its version in the bottom right corner. All builds share one save, in
+`%USERPROFILE%\AppData\LocalLow\PitTeam\Pit`: copy it before starting an older build, which drops what it doesn't know.

@@ -1,7 +1,9 @@
 {
   "name": "Pit.Build",
   "rootNamespace": "Pit.Build",
-  "references": [],
+  "references": [
+    "Pit.App"
+  ],
   "includePlatforms": [
     "Editor"
   ],
