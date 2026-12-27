@@ -140,7 +140,7 @@ None of this is built; the order: `docs/plans/roadmap.md`.
 
 ### Settlements and reputation **[Yura, 2026-12-08]**
 
-- Friendly camps and villages in locations (the NPCs above) are **settlements**. Doing a settlement's quests (contracts) raises the player's **reputation** with it, and higher reputation opens better goods in its trader and better contracts. **[Yura]** (Idea taken from Stoneshard.) **[Yura, 2026-12-20]** For now only the tutorial camp's NPCs give quests (see quests); settlements stay a later idea.
+- Friendly camps and villages in locations (the NPCs above) are **settlements**. Doing a settlement's quests (contracts) raises the player's **reputation** with it, and higher reputation opens better goods in its trader and better contracts. **[Yura]** (Idea taken from Stoneshard.) **[Yura]** Settlements stay a later idea; the demo's NPCs give quests without one.
 - **[builder]** A settlement is content: its NPCs, its trader (an NPC window like a shop, its goods listed by reputation level) and its contracts (repeatable quests given by its NPCs, claimed at them as other NPC quests). Reputation is a whole number per settlement, raised by a new quest reward, reputation with the quest's settlement (see quests), and saved with the player state. The tutorial's allied camp is a settlement, so its quests raise reputation with it. It is never lost, so the game stays calm. Levels and their thresholds are content of the settlement. The hub is not a settlement and has no reputation.
 
 ### Generated dungeons **[Yura, 2026-12-08]**

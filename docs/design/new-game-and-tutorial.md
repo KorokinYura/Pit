@@ -16,7 +16,7 @@
 
 ## The training
 
-A chain of quests from an NPC of the camp, who explains each step in a few lines and gives a reward. The order may change while it is tried. **[Yura]**
+A chain of quests. An NPC of the camp explains each step in a few lines and gives a reward. The order may change while it is tried. **[Yura]** In the outpost it is Sergeant Bruna; steps 7 and 8, in the village, are orders on the quest board ([the story](demo-story.md#who-gives-which-quest)). The texts: [demo-texts.md](demo-texts.md#the-training).
 
 | # | Quest | What it teaches |
 |---|---|---|
@@ -30,6 +30,7 @@ A chain of quests from an NPC of the camp, who explains each step in a few lines
 | 8 | Hire a second character, free, and go to the fields as a group | groups, sending, the group's orders |
 
 - **The king's fang.** The rat king drops the key part of a rank 0 weapon of the step below the top. One fang serves every class: each weapon type that has a rank 0 has a recipe of its own that takes it (the arcane archer's is the plain bow's). The quest makes sure of the first one, later ones drop rarely. **[Yura]**
+- A quest before the rat king gives health and mana potions for that fight **[Yura]**: step 5.
 - The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.
 - **Buttons appear step by step:** a window's button and key come with the quest that teaches it. After the training all are there. **[Yura]** A character that has no quest left in the training sees them all, so a save never locks a window.
 - The group reaches the rat burrow by a passage from the outpost and leaves it by one back ([world](world-and-locations.md#opening-locations)). Killing the king opens the village: from then on Recall and sending work.

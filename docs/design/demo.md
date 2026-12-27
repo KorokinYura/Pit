@@ -14,26 +14,26 @@
 
 ## The story
 
-- The player's character is a free mercenary. Bandits have taken a castle not far from the first locations, and the troops of the local duke gather for a siege. **[Yura]**
+- The player's character is a free mercenary. A robber knight and his bandits have taken a castle not far from the first locations, and the troops of the local duke gather for a siege. **[Yura]** Its details, the people, the names and the quest chain: [demo-story.md](demo-story.md).
 - The game starts in one of the duke's outposts. The village (the hub) is the duke's too. The tavern hires other mercenaries. **[Yura]**
 - Every location is tied to the preparations: the main chain sends the player there for something the siege needs, and the quests' texts say what. **[Yura]**
-- The story is told only in NPC lines and quest texts, without cutscenes. Its details, the names and the texts are worked out apart. **[Yura]**
-- After the castle comes one more, final quest. Yura describes it later. **[Yura]**
+- The story is told only in NPC lines and quest texts, without cutscenes. **[Yura]** The texts: [demo-texts.md](demo-texts.md).
+- After the castle comes one more quest, which can't be completed ([the last quest](demo-story.md#the-last-quest)). **[Yura]**
 
 ## Locations
 
-The list, the order and what ties each to the siege: **[Yura]**. Boss lairs are small locations of their own ([world](world-and-locations.md#boss-locations)). The names and the enemies are a first list.
+The list, the order and what ties each to the siege: **[Yura]**. The names and the enemies are a first list.
 
 | Location | Size | Enemies | Boss | What the siege needs there |
 |---|---|---|---|---|
 | Outpost | small | rats | none | the training |
 | Rat burrow | tiny | big rats | the rat king, in the open | the camp's stores kept from the rats |
-| Fields | large | boars, wild dogs | the great boar | food |
+| Fields | large | boars, wild dogs | none | food |
 | Old forest | medium | wolves, spiders, bears | the pack leader | timber for siege engines |
 | Abandoned mine | medium | zombie miners, bats | the foreman | iron |
-| Swamp | medium | drowned, toads | the swamp beast | nothing: an optional location |
-| Bandit road | large | bandits, archers, brutes | the ataman | the castle cut off from help |
-| Castle | medium | the garrison | the ringleader | the siege itself |
+| Swamp | medium | drowned, toads | none | nothing: an optional location |
+| Bandit road | large | bandits, archers, brutes | none | the castle cut off from help |
+| Castle | medium | the garrison | the ringleader, Sir Konrad Rask | the siege itself |
 
 - A location's size, its enemies' numbers and its zones are content. The fields get a new map, much smaller than the shipped `field`; the shipped one stays in the project for the speed tests and is not in the demo. **[Yura]**
 - The rat burrow is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
@@ -42,6 +42,7 @@ The list, the order and what ties each to the siege: **[Yura]**. Boss lairs are 
 
 ## Bosses
 
+- A location doesn't need a boss: one is rather an exception. **[Yura]** The demo has four, of which the pack leader and the foreman have lairs, small locations of their own ([world](world-and-locations.md#boss-locations)).
 - A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
 - The rat king is the exception, since one new character has to beat it: about 25 times a rat's health and a weak attack. Yura tests it himself. **[Yura]**
 - Every boss drops a part of its own, which recipes for better gear take.
