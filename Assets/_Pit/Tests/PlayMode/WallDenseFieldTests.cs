@@ -163,6 +163,14 @@ namespace Pit.Tests.PlayMode
             (EquipmentSlotKind.Cloak, "cloth_cloak"),
         };
 
+        // What half of a brawl's characters hold instead: two swords, frames of another weapon set. A bow or a great axe
+        // leaves the off hand's layer empty, so with one a character would draw less than the worst case.
+        private readonly (EquipmentSlotKind Slot, string Item)[] _twoSwords =
+        {
+            (EquipmentSlotKind.MainHand, "long_sword"),
+            (EquipmentSlotKind.OffHand, "iron_sword"),
+        };
+
         // The layers every humanoid character of the crowd draws.
         private readonly UnitLayer[] _humanoidLayers =
         {
@@ -277,9 +285,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The humanoid crowd with 50 of its units, spread among the others and half of them characters in full gear, hitting
-        /// each other at every swing: flashes, recoils, trails, stars, blood, dust and numbers all the time, under the crowd's
-        /// own ceilings. Prints the same crowd's frames before the first hit, with the time of each part beside the brawl's, and
+        /// The humanoid crowd, half of its characters with two swords instead of a sword and a shield, with 50 of its units, spread
+        /// among the others and half of them characters in full gear, hitting each other at every swing: flashes, recoils, trails,
+        /// stars, blood, dust and numbers all the time, under the crowd's own ceilings. Prints the same crowd's frames before the first hit, with the time of each part beside the brawl's, and
         /// the frame in which all 50 are hit at once (see <see cref="PrintFirstHits"/>). On the fullest screen without water: until
         /// 2026-12-24 it stood by the field's far pond, where <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/> is now. This screen
         /// is lighter (its fixed cell's comment), so its times don't compare with those of before, and a lower one is no gain.
@@ -432,9 +440,14 @@ namespace Pit.Tests.PlayMode
             var characters = _spawned.Where(unit => entityManager.HasComponent<Character>(unit)).ToList();
             if (crowd == Crowd.Humanoids)
             {
-                foreach (var character in characters)
+                // In pairs, since every second character is a brawler: both weapon sets fight.
+                for (int i = 0; i < characters.Count; i++)
                 {
-                    _game.Dress(entityManager, character, _gear);
+                    _game.Dress(entityManager, characters[i], _gear);
+                    if (isBrawl && i % 4 >= 2)
+                    {
+                        _game.Dress(entityManager, characters[i], _twoSwords);
+                    }
                 }
             }
 
@@ -537,7 +550,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; at least {fewestArrows} arrows in the air; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; at least {fewestArrows} arrows in the air; {Describe(crowd, characters.Count, fullyDrawn)}{(isBrawl ? ", about half of them with two swords" : string.Empty)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
             if (isAtBorder)
             {
