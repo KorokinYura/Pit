@@ -58,7 +58,10 @@ namespace Pit.Sim.Content
         /// <summary>Self-sufficient solo; only a starter class can be the first character.</summary>
         public bool IsStarter;
         public StatBlock BaseStats;
+        /// <summary>MaxHp and MaxMana only.</summary>
         public StatBlock GrowthPerLevel;
+        /// <summary>The six base stats, each at least 1.</summary>
+        public BaseStatBlock CharacterStats;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
         /// <summary>A new character's autobattle holds back its basic attack while its looped attack skills cool down.</summary>
@@ -361,6 +364,8 @@ namespace Pit.Sim.Content
         /// bow and only there.
         /// </summary>
         public string? BasicAttackSkill;
+        /// <summary>Percent; above 0 on every weapon, which needs a flat Attack and MagicAttack above 0 too, and 0 on a shield and anything else.</summary>
+        public int AttackSpeed;
         /// <summary>One type, required on a helmet, an armor, gloves or boots and only there.</summary>
         public ArmorType Armor;
         /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>

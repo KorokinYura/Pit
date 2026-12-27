@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using Unity.Entities;
 
 namespace Pit.Sim.Content
@@ -35,13 +36,14 @@ namespace Pit.Sim.Content
                 _units.RejectNegativeMana(definition.BaseStats, definition.Key);
                 _units.RejectNegativeMana(definition.GrowthPerLevel, definition.Key);
                 _units.RejectBaseRegeneration(definition.BaseStats, definition.Key);
-                _units.RejectBaseRegeneration(definition.GrowthPerLevel, definition.Key);
                 _units.RejectModifierOnlyStats(definition.BaseStats, definition.Key);
-                _units.RejectModifierOnlyStats(definition.GrowthPerLevel, definition.Key);
+                RejectBadGrowth(definition);
+                RejectBadBaseStats(definition);
                 _units.RejectMissingDefense(definition.BaseStats, definition.Key);
                 _units.RejectBadBody(definition.BaseStats, definition.BodyRadius, ContentBlobBuilder.MaxNarrowBodyRadius, definition.Key);
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;
+                entry.CharacterStats = definition.CharacterStats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
                 entry.HoldsBackBasicAttack = definition.HoldsBackBasicAttack;
@@ -50,6 +52,29 @@ namespace Pit.Sim.Content
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
                 BuildLearnable(ref builder, ref entry, definition, ids);
                 BuildStartingGear(ref builder, ref entry, definition, itemDefinitions, ids);
+            }
+        }
+
+        /// <summary>Only health and mana grow by the class: LevelingRules reads nothing else.</summary>
+        private void RejectBadGrowth(ClassDefinition definition)
+        {
+            var growth = definition.GrowthPerLevel;
+            var grown = new StatBlock { MaxHp = growth.MaxHp, MaxMana = growth.MaxMana };
+            if (!growth.Equals(grown))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' has a GrowthPerLevel of a stat other than MaxHp and MaxMana; attacks and defenses grow by the config's LevelBonusPercent, and nothing else grows.");
+            }
+        }
+
+        /// <summary>One left at 0 counts as far below neutral, so it is a class nobody filled in.</summary>
+        private void RejectBadBaseStats(ClassDefinition definition)
+        {
+            foreach (var stat in new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower })
+            {
+                if (definition.CharacterStats.Get(stat) < 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' needs a {stat} of at least 1, not {definition.CharacterStats.Get(stat)}.");
+                }
             }
         }
 

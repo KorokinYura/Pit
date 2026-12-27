@@ -104,7 +104,8 @@ namespace Pit.Tests.Integration
             Assert.That(StatsOf(sim, archer).ManaRegen, Is.Zero, "precondition: no mana comes back");
             sim.SpawnEnemy("rat", Arena, new float2(4.5f, 1.5f));
 
-            var swings = sim.SkillsSwung(archer, 50);
+            // Its bow shoots once in 60 ticks: a cooldown of 30 at half the speed.
+            var swings = sim.SkillsSwung(archer, 80);
 
             Assert.That(swings, Has.Count.GreaterThan(1), "it goes on with its bow");
             Assert.That(swings[0], Is.EqualTo(Id(firstSkill)));
@@ -172,7 +173,7 @@ namespace Pit.Tests.Integration
             Assert.That(ResultOf(sim, archer), Is.EqualTo(SkillUseResult.NoClearLine), "precondition: the tree is in the way");
 
             sim.OrderSkill(archer, ArcherContent.RainOfArrows, target);
-            sim.Tick(12);
+            sim.Tick(20);
 
             Assert.That(HealthOf(sim, target), Is.LessThan(PointReads.Hundredths(RatHealth)));
             Assert.That(HealthOf(sim, beside), Is.LessThan(PointReads.Hundredths(RatHealth)));
@@ -311,7 +312,7 @@ namespace Pit.Tests.Integration
 
             var held = sim.EntityManager.GetBuffer<ActiveEffect>(king).AsNativeArray().ToArray().Single();
             Assert.That((held.EffectId, held.Source), Is.EqualTo((Id(ArcherContent.Bleeding), archer)));
-            Assert.That(held.HitDamage, Is.EqualTo(840), "40% of 21: 12 and 2 a level, and the Short bow's 3");
+            Assert.That(held.HitDamage, Is.EqualTo(1310), "40% of the Short bow's 30 × 1.03 of the level × 1.06 of Strength");
         }
 
         /// <summary>

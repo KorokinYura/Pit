@@ -54,14 +54,14 @@ namespace Pit.Tests.Skills
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             // Level 2 base MaxHp is 110; +10 percent.
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(121));
             Assert.That(sim.Gold, Is.EqualTo(0));
 
             var group = sim.CreateGroup(hero);
             sim.SendGroup(group, "arena");
             sim.Recall(group);
 
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(121));
         }
 
         [Test]

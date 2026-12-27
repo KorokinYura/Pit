@@ -695,7 +695,7 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The big field of <see cref="BigField_FourGroups_TickUnderCeiling"/> with every character's skill bar full of looped
-        /// slots (M2 Task 2): whirlwind, whose requirement the unarmed warriors don't meet, then battle_cry, second_wind,
+        /// slots (M2 Task 2): fireball, whose staff the warriors lack, then battle_cry, second_wind,
         /// rage_potion (none drops in the field, so none is held) and heal_potion (bandits may drop it, so a fighter may pick
         /// some up), over and over, so most decisions ask SkillUsability of every slot. The shipped costs and regeneration
         /// shares make mana move in it (M4 Task 3): the fighters spend and regain some while it is measured, and every
@@ -2346,7 +2346,7 @@ namespace Pit.Tests.Performance
             const int measuredTicks = 40;
             // Drawn beyond the least, for units that leave the picture while it runs.
             const int spareUnits = 10;
-            const int lethal = 100_000_000;
+            const int lethal = 10_000_000;
             // The first target every other time; -1 is nobody.
             int[] round = { 0, 1, 0, 2, -1 };
             string[] enemies = { "bandit", "wolf", "rat" };
@@ -3438,8 +3438,8 @@ namespace Pit.Tests.Performance
             private const int SturdyMaxHp = 100_000;
             private const int GroupSize = 4;
             private const float ArrivalDistance = 1f;
-            /// <summary>Tied to swords and axes; the warriors are unarmed.</summary>
-            private const string UnmetSkill = "whirlwind";
+            /// <summary>Tied to staffs; the warriors hold swords, or bows.</summary>
+            private const string UnmetSkill = "fireball";
             /// <summary>The looped skill the fighters spend their mana on; every warrior starts with it, at level 1.</summary>
             private const string CostlySkill = "battle_cry";
             private const int ManaHundredths = 100;

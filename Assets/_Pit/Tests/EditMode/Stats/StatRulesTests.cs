@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
@@ -7,8 +10,11 @@ namespace Pit.Tests.Stats
 {
     public sealed class StatRulesTests
     {
+        /// <summary>Every stat but the base stats, which have a block of their own.</summary>
+        private static IEnumerable<StatType> BlockStats => Enum.GetValues(typeof(StatType)).Cast<StatType>().Where(stat => !default(BaseStatBlock).Holds(stat));
+
         [Test]
-        public void Blocks_DifferInAnyStat([Values] StatType stat)
+        public void Blocks_DifferInAnyStat([ValueSource(nameof(BlockStats))] StatType stat)
         {
             var block = default(StatBlock);
             block.Set(stat, 1);
@@ -212,12 +218,21 @@ namespace Pit.Tests.Stats
             Assert.That(Calc(baseStats, (StatType.Resistance, -30, 0)).Resistance, Is.Zero);
         }
 
-        /// <summary>A stat left out of any part of the block would be lost on its way or unseen by a comparison.</summary>
+        /// <summary>A stat left out of any part of its block would be lost on its way or unseen by a comparison.</summary>
         [Test]
-        public void StatBlock_EveryStat_SetGetAndEquals()
+        public void EveryStat_SetGetAndEquals_InItsBlock()
         {
             foreach (StatType stat in System.Enum.GetValues(typeof(StatType)))
             {
+                if (default(BaseStatBlock).Holds(stat))
+                {
+                    var six = default(BaseStatBlock);
+                    six.Set(stat, 7);
+                    Assert.That((six.Get(stat), six.Equals(default)), Is.EqualTo((7, false)), stat.ToString());
+                    Assert.That(() => default(StatBlock).Get(stat), Throws.TypeOf<System.ArgumentOutOfRangeException>(), "only modifiers name it");
+                    continue;
+                }
+
                 var block = default(StatBlock);
                 block.Set(stat, 7);
 

@@ -49,6 +49,9 @@ namespace Pit.Sim.Progression
             var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var baseStats = SystemAPI.GetComponentLookup<BaseStats>(true);
+            var classStats = SystemAPI.GetComponentLookup<CharacterStats>(true);
+            var weapons = SystemAPI.GetComponentLookup<HeldWeapons>(true);
+            var sheets = SystemAPI.GetComponentLookup<Character>(true);
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>();
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
@@ -67,7 +70,7 @@ namespace Pit.Sim.Progression
                 units.RemoveUnitComponents(character);
                 var characterModifiers = modifiers[character];
                 new StatModifierEditor(characterModifiers).RemoveEffectModifiers();
-                finalStats[character] = new FinalStats { Value = rules.CalculateFinalStats(baseStats[character].Value, characterModifiers) };
+                finalStats[character] = new FinalStats { Value = rules.CalculateFinalStats(baseStats[character].Value, classStats[character].Value, weapons[character], sheets[character].Level, characterModifiers) };
 
                 if (groupEntries.HasBuffer(groupMembers[character].Group))
                 {

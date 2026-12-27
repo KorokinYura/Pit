@@ -169,7 +169,7 @@ namespace Pit.Tests.UI
             bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId("iron_sword"), place: ItemPlace.Inventory));
 
             Assert.That(drawn, Is.EqualTo((shown.Name.text, shown.Name.color, shown.Description.text)));
-            Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 6"), "its stats only, the total without +");
+            Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 20\nMagic attack 7"), "its stats only, the total without +");
         }
 
         /// <summary>

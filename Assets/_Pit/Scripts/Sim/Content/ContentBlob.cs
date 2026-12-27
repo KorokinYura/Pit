@@ -106,7 +106,10 @@ namespace Pit.Sim.Content
         public FixedString64Bytes Key;
         public bool IsStarter;
         public StatBlock BaseStats;
+        /// <summary>Of MaxHp and MaxMana only; both attacks and both defenses grow by StatRules.LevelBonusPercent.</summary>
         public StatBlock GrowthPerLevel;
+        /// <summary>The six base stats; no level changes them.</summary>
+        public BaseStatBlock CharacterStats;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
         /// <summary>What a new character's BasicAttackUse starts with.</summary>
@@ -625,6 +628,8 @@ namespace Pit.Sim.Content
         /// on anything else.
         /// </summary>
         public ContentId BasicAttackSkillId;
+        /// <summary>Percent, 100 = as the holder's own; above 0 on every weapon (its base of both attacks is in <see cref="Modifiers"/>), 0 on a shield and anything else.</summary>
+        public int AttackSpeed;
         /// <summary>One type on a helmet, an armor, gloves or boots; None on anything else.</summary>
         public ArmorType Armor;
         public int Rank;

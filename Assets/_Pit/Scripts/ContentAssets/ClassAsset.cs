@@ -14,7 +14,7 @@ namespace Pit.ContentAssets
         public Sprite? Icon;
         [Tooltip("Self-sufficient solo; only a starter class can be picked for the first character.")]
         public bool IsStarter;
-        [Tooltip("MaxHp, Defense, MagicDefense, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double). MaxMana can't be negative. HpRegen and ManaRegen stay 0: a regeneration comes from the config's share of the maximum. ShotRange, DamageDealt and ShotMagic stay 0: they come from modifiers. Resistance is percent; with the growth and the modifiers it counts as 0 to 100.")]
+        [Tooltip("MaxHp, Defense, MagicDefense, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double). MaxMana can't be negative. HpRegen and ManaRegen stay 0: a regeneration comes from the config's share of the maximum. ShotRange, DamageDealt and ShotMagic stay 0: they come from modifiers. Resistance is percent; with the modifiers it counts as 0 to 100. Attack and MagicAttack are the bare hands': a weapon's take their place.")]
         public StatBlock BaseStats = new StatBlock
         {
             AttackSpeed = 100,
@@ -28,8 +28,10 @@ namespace Pit.ContentAssets
             MagicCritChance = 50,
             MagicCritPower = 200,
         };
-        [Tooltip("Added to the base stats for every level above 1. HpRegen, ManaRegen, ShotRange, DamageDealt and ShotMagic stay 0, as in the base stats.")]
+        [Tooltip("Added to the base stats for every level above 1: MaxHp and MaxMana only. Both attacks and both defenses grow by SimConfigAuthoring.LevelBonusPercent, and nothing else grows.")]
         public StatBlock GrowthPerLevel;
+        [Tooltip("The six base stats, each at least 1; no level changes them. Each point above or below SimConfigAuthoring.NeutralBaseStat adds to, or takes from, the stats it multiplies.")]
+        public BaseStatBlock CharacterStats = new BaseStatBlock { Strength = 30, Dexterity = 30, Vitality = 30, Intelligence = 30, Wisdom = 30, Willpower = 30 };
         [Tooltip("Above 0 and below 0.5, so the body fits a one-cell corridor.")]
         public float BodyRadius = 0.3f;
         [Tooltip("How it is drawn; read by presentation only, and only for a unit without an appearance (a character draws its appearance's body). A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]

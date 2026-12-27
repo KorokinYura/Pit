@@ -328,7 +328,9 @@ namespace Pit.Tests.AI
         [Test]
         public void BanditArcher_OutsideAggro_AnswersShot()
         {
-            using var sim = new SimTestWorld(ShippedOnTestMaps());
+            var content = ShippedOnTestMaps();
+            content.Enemies.Find(definition => definition.Key == BanditArcher).Stats.MaxHp = Sturdy;
+            using var sim = new SimTestWorld(content);
             var hero = sim.HireAfterStarter("shooter", ArcherContent.Archer);
             sim.Gold = 500;
             sim.SetLevel(hero, 3);

@@ -53,5 +53,16 @@ namespace Pit.Sim.Stats
         /// the skill's own MagicDamagePercent (SkillHits.Request). Comes from modifiers only (UnitContentChecks).
         /// </summary>
         ShotMagic = 210,
+        /// <summary>
+        /// The first of the six base stats of a character (<see cref="BaseStatBlock"/>): only modifiers name them, a
+        /// <see cref="StatBlock"/> holds none, and nothing changes one on an enemy, which has none
+        /// (EffectContentBuilder.RejectBaseStatsOnEnemies). What each multiplies: StatRules.
+        /// </summary>
+        Strength = 220,
+        Dexterity = 230,
+        Vitality = 240,
+        Intelligence = 250,
+        Wisdom = 260,
+        Willpower = 270,
     }
 }

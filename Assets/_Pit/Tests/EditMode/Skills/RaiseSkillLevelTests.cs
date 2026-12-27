@@ -208,12 +208,12 @@ namespace Pit.Tests.Skills
             sim.Gold = 500;
             sim.Learn(hero, "toughness");
             // Level 3 base MaxHp is 120; +10 percent.
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(132), "precondition");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(132), "precondition");
 
             sim.Raise(hero, "toughness");
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(138), "+15 percent");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(138), "+15 percent");
             Assert.That(sim.Gold, Is.EqualTo(0));
         }
 

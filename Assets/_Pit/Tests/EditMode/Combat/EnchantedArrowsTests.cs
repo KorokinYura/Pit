@@ -14,8 +14,8 @@ namespace Pit.Tests.Combat
 {
     /// <summary>
     /// The arcane archer's Enchanted arrows (Plan 07 M1 Task 4) and its stat, ShotMagic, on the shipped content. In the arena
-    /// the archer stands at the entry (1.5, 1.5) with a Short bow: 14 physical and 14 magic attack, so its bow's own shot deals
-    /// 35 (250%) and Enchanted arrows adds 8 (60% of 14). It crits only where a test says so, the rats have 100 000 health, no
+    /// the archer stands at the entry (1.5, 1.5) with a Short bow, its base stats neutral: 30 physical and 12 magic attack, so its
+    /// bow's own shot deals 75 (250%) and Enchanted arrows adds 7.2 (60% of 12). It crits only where a test says so, the rats have 100 000 health, no
     /// defense and stand still, 10 ticks make a second and no mana comes back.
     /// </summary>
     public sealed class EnchantedArrowsTests
@@ -23,10 +23,10 @@ namespace Pit.Tests.Combat
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
         private const int Second = 10;
-        /// <summary>In hundredths of a point, as the other damages here: 250% of 14 attack.</summary>
-        private const int PlainShot = 3500;
-        /// <summary>60% of 14 magic attack on top.</summary>
-        private const int EnchantedShot = PlainShot + 840;
+        /// <summary>In hundredths of a point, as the other damages here: 250% of the Short bow's 30 attack.</summary>
+        private const int PlainShot = 7500;
+        /// <summary>60% of its 12 magic attack on top.</summary>
+        private const int EnchantedShot = PlainShot + 720;
         private const string EnchantedArrows = ArcaneArcherContent.EnchantedArrows;
         private const string RustySword = "rusty_sword";
         private const string Slash = "slash";
@@ -36,7 +36,7 @@ namespace Pit.Tests.Combat
         {
             using var sim = NewSim(Content());
             var archer = SendArcher(sim);
-            Assert.That(StatsOf(sim, archer).MagicAttack, Is.EqualTo(14), "precondition");
+            Assert.That(StatsOf(sim, archer).MagicAttack, Is.EqualTo(12), "precondition");
 
             sim.SwitchToggle(archer, EnchantedArrows, true);
 
@@ -58,10 +58,10 @@ namespace Pit.Tests.Combat
         }
 
         /// <summary>Each part meets its own defense, which leaves the other part alone.</summary>
-        [TestCase(100, 200, PlainShot + 420)]
-        [TestCase(100, 1000, PlainShot + 84)]
-        [TestCase(200, 100, 1750 + 840)]
-        [TestCase(1000, 100, 350 + 840)]
+        [TestCase(100, 200, PlainShot + 360)]
+        [TestCase(100, 1000, PlainShot + 72)]
+        [TestCase(200, 100, 3750 + 720)]
+        [TestCase(1000, 100, 750 + 720)]
         public void MagicDefense_LowersOnlyItsPart(int defense, int magicDefense, int damage)
         {
             var content = Content();
@@ -93,7 +93,7 @@ namespace Pit.Tests.Combat
             Assert.That(DamageOf(sim, archer, BowContent.Shot), Is.EqualTo(damage));
         }
 
-        /// <summary>A skill that flies has its own magic percent and nothing on top: 200% of 14 and 150% of 14, on or off.</summary>
+        /// <summary>A skill that flies has its own magic percent and nothing on top: 200% of 30 and 150% of 12, on or off.</summary>
         [Test]
         public void SkillShots_Unchanged([Values] bool isOn)
         {
@@ -103,7 +103,7 @@ namespace Pit.Tests.Combat
             sim.SwitchToggle(archer, EnchantedArrows, isOn);
 
             Assert.That(StatsOf(sim, archer).ShotMagic, Is.EqualTo(isOn ? 60 : 0), "precondition");
-            Assert.That(DamageOf(sim, archer, ArcherContent.ArcaneArrow), Is.EqualTo(2800 + 2100));
+            Assert.That(DamageOf(sim, archer, ArcherContent.ArcaneArrow), Is.EqualTo(6000 + 1800));
         }
 
         [Test]
@@ -180,7 +180,7 @@ namespace Pit.Tests.Combat
             Assert.That(DamageOf(sim, archer, BowContent.Shot), Is.EqualTo(PlainShot));
         }
 
-        /// <summary>The effect at 130%: 78% of 14 magic attack.</summary>
+        /// <summary>The effect at 130%: 78% of 12 magic attack.</summary>
         [Test]
         public void Level3_Stronger()
         {
@@ -191,7 +191,7 @@ namespace Pit.Tests.Combat
             sim.SwitchToggle(archer, EnchantedArrows, true);
 
             Assert.That(StatsOf(sim, archer).ShotMagic, Is.EqualTo(78));
-            Assert.That(DamageOf(sim, archer, BowContent.Shot), Is.EqualTo(PlainShot + 1092));
+            Assert.That(DamageOf(sim, archer, BowContent.Shot), Is.EqualTo(PlainShot + 936));
         }
 
         private int MainHand => default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);

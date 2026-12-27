@@ -191,10 +191,9 @@ namespace Pit.Tests.Roster
 
             sim.Rejoin(group);
 
-            var finalStats = sim.EntityManager.StatsInPoints(heroes[0]);
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[0]), Is.True, "rejoined");
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
-            Assert.That(finalStats.MaxHp, Is.EqualTo(121));
+            Assert.That(sim.EntityManager.MaxHealthOf(heroes[0]), Is.EqualTo(121));
             Assert.That(sim.EntityManager.HealthOf(heroes[0]), Is.EqualTo(110));
         }
 

@@ -36,7 +36,7 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A regeneration is a share of the maximum (the config's) plus modifiers, so one on a class, its growth or an enemy
+        /// A regeneration is a share of the maximum (the config's) plus modifiers, so one on a class or an enemy
         /// would be read by nothing.
         /// </summary>
         public void RejectBaseRegeneration(in StatBlock stats, string key)

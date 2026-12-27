@@ -472,6 +472,25 @@ namespace Pit.Tests.Authoring
             Assert.That((content.Items[1].Weapon, content.Items[1].Armor), Is.EqualTo((WeaponType.None, ArmorType.Light)));
         }
 
+        /// <summary>A class asset nobody filled in has neutral base stats, which the bake takes.</summary>
+        [Test]
+        public void Convert_BaseStatsAndWeaponSpeed()
+        {
+            var fresh = Create<ClassAsset>("fresh");
+            var strong = Create<ClassAsset>("strong");
+            strong.CharacterStats.Strength = 36;
+            var axe = Create<ItemAsset>("axe");
+            axe.AttackSpeed = 80;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { fresh, strong, axe });
+
+            var expected = new TestContent().NeutralStats();
+            Assert.That(content.Classes.Find(definition => definition.Key == "fresh").CharacterStats, Is.EqualTo(expected));
+            expected.Strength = 36;
+            Assert.That(content.Classes.Find(definition => definition.Key == "strong").CharacterStats, Is.EqualTo(expected));
+            Assert.That(content.Items[0].AttackSpeed, Is.EqualTo(80));
+        }
+
         [Test]
         public void Convert_SkillRequirements()
         {
@@ -881,7 +900,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].Stats.BasicCritPower, Is.EqualTo(200));
                 ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
-                Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(3));
+                Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(15));
                 Assert.That(sword.Price, Is.EqualTo(300));
                 Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(4));
             }
@@ -1014,8 +1033,9 @@ namespace Pit.Tests.Authoring
 
             Assert.That(classes, Is.GreaterThan(0));
             ref var warrior = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))];
-            Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
-            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("leather_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
+            Assert.That(warrior.StartingGear.Length, Is.EqualTo(2));
+            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("rusty_sword"), layout.SlotOf(EquipmentSlotKind.MainHand))));
+            Assert.That((warrior.StartingGear[1].ItemId, warrior.StartingGear[1].Slot), Is.EqualTo((new ContentId("leather_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
         }
 
         /// <summary>

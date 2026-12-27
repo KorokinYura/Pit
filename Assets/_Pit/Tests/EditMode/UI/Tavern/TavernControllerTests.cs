@@ -52,6 +52,7 @@ namespace Pit.Tests.UI.Tavern
         public void SetUp()
         {
             var (catalog, content) = new TavernContent().Create(_copies);
+            content.Classes.Find(definition => definition.Key == TavernContent.Warrior).CharacterStats.Vitality = 40;
             _stage = null!;
             try
             {
@@ -166,7 +167,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "12", "60", "8", "55" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "3", "60", "2", "55" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item("short_bow"), Item("leather_armor") }));
             Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen");
             Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
@@ -193,7 +194,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Elemental mage, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "70", "8", "50", "16", "70" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "62", "2", "50", "4", "70" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(MageContent.WoodenStaff), Item(MageContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -230,7 +231,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Arcane archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "75", "11", "55", "14", "60" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "71", "2", "55", "2", "60" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(BowContent.ShortBow), Item(ArcherContent.LeatherArmor) }));
             Assert.That(view.Gold.text, Is.EqualTo(price));
             Assert.That(view.Hire.interactable, Is.True);
@@ -258,7 +259,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Healer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "8", "55", "16", "65" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "76", "2", "55", "3", "65" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenWand), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -325,9 +326,10 @@ namespace Pit.Tests.UI.Tavern
         {
             var view = Open();
             var blob = Sim.GetSingleton<ContentDatabase>().Blob;
-            var leveling = Sim.GetSingleton<LevelingRules>();
             ref var warrior = ref blob.Value.Classes[blob.Value.FindClass(Warrior)];
-            var stats = leveling.CalculateBaseStats(warrior.BaseStats, warrior.GrowthPerLevel, 1);
+            var stats = warrior.BaseStats;
+            // 10 points of Vitality above neutral; the other base stats are neutral.
+            stats.MaxHp = stats.MaxHp * 130 / 100;
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Warrior, level 1"));
             var shown = new[] { StatType.MaxHp, StatType.Attack, StatType.Defense, StatType.MagicAttack, StatType.MagicDefense };
@@ -936,6 +938,7 @@ namespace Pit.Tests.UI.Tavern
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>()),
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>()),
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>()),
+                Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>()),
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<Appearance>(), ComponentType.ReadOnly<EquipmentSlot>()));
             view.Forget();
             var window = new TavernController(view, reader, names, _stage.Clock, Sent, _stage.CharacterOrders, _stage.Rejections, _stage.Watched, Config, Windows, seed);

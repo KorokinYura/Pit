@@ -113,7 +113,7 @@ namespace Pit.Tests.Effects
         public void BothAttacks_EachByItsOwnPercent()
         {
             var content = Bleeds();
-            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MagicAttack = 40;
+            content.Items.Find(item => item.Key == BleedingContent.LightBow).Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Flat = 15 }, new StatModifier { Stat = StatType.MagicAttack, Flat = 40 } };
             content.Effects.Find(effect => effect.Key == Bleeding).HitMagicAttackPercent = 50;
             using var sim = NewSim(content);
             var archer = Archers(sim, BleedingContent.LightBow).Single();

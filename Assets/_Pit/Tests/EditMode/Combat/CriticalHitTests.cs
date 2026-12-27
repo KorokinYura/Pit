@@ -132,17 +132,6 @@ namespace Pit.Tests.Combat
             Assert.That(first, Has.Member(10).And.Member(20), "the seed gives both normal hits and crits");
         }
 
-        [Test]
-        public void LevelGrowth_IncludesCritStats()
-        {
-            var baseStats = new StatBlock { BasicCritChance = 50, MagicCritPower = 200 };
-            var growth = new StatBlock { BasicCritChance = 5, PhysicalCritChance = 2, MagicCritPower = 10 };
-
-            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
-
-            Assert.That((stats.BasicCritChance, stats.PhysicalCritChance, stats.MagicCritPower), Is.EqualTo((60, 4, 220)));
-        }
-
         private List<int> DamageSeries(uint seed)
         {
             using var sim = NewSim(WarriorCrits(basic: (500, 200)), seed);

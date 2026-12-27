@@ -54,7 +54,7 @@ namespace Pit.Tests.UI
             var lines = _stage.Ui.Config.StatLines;
             Assert.That(view.Rows.Select(row => row.Name.text), Is.EqualTo(lines.Where(line => !line.IsInTooltipsOnly).Select(line => line.Name)), "in the table's order");
             Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo("120"));
-            Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("16"));
+            Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("12"), "12 and 1% a level");
             Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo("100%"));
             Assert.That(ValueOf(view, StatType.BasicCritChance), Is.EqualTo("5.5%"));
             Assert.That(ValueOf(view, StatType.BasicCritPower), Is.EqualTo("200%"));

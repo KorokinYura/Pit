@@ -501,7 +501,7 @@ namespace Pit.Tests.UI
             Select(_stage.Hero);
             _stage.Hover(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True);
-            Assert.That(default(DrawnText).Of(_stage.Parts.Tooltip.Description), Is.EqualTo("Physical attack 6"), "the short tooltip");
+            Assert.That(default(DrawnText).Of(_stage.Parts.Tooltip.Description), Is.EqualTo("Physical attack 20\nMagic attack 7"), "the short tooltip");
 
             Click(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False);

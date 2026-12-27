@@ -1182,7 +1182,7 @@ namespace Pit.Tests.PlayMode
             var decisions = rulesQuery.GetSingleton<DecisionRules>();
             var stats = rulesQuery.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
             var statRules = rulesQuery.GetSingleton<StatRules>();
-            int maxHealth = statRules.CalculateFinalStats(stats).MaxHp;
+            var finalStats = statRules.CalculateFinalStats(stats, characterClass.CharacterStats, 1);
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             var characterCollider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
             var before = new HashSet<Entity>(_game.Living(location.Index));
@@ -1208,8 +1208,8 @@ namespace Pit.Tests.PlayMode
                         made++;
                         ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
                         using var commands = new EntityCommandBuffer(Allocator.Temp);
-                        var character = new CharacterFactory(commands, content, statRules).Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
-                        new UnitFactory(commands).AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, maxHealth, stats.MaxMana);
+                        var character = new CharacterFactory(commands, content, statRules).Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, 1, stats, look, config, decisions);
+                        new UnitFactory(commands).AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, finalStats.MaxHp, finalStats.MaxMana);
                         commands.Playback(entityManager);
                     }
                     else

@@ -72,41 +72,11 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
-        public void BaseStats_CastSpeedGrowsPerLevel()
-        {
-            var baseStats = new StatBlock { MaxHp = 100, CastSpeed = 100 };
-            var growth = new StatBlock { CastSpeed = 5 };
-
-            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
-
-            Assert.That(stats.CastSpeed, Is.EqualTo(110), "100 + 5 * 2 levels");
-        }
-
-        [Test]
         public void BaseStats_MaxManaGrowsPerLevel()
         {
             var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(new StatBlock { MaxMana = 100 }, new StatBlock { MaxMana = 5 }, 3);
 
             Assert.That(stats.MaxMana, Is.EqualTo(110), "100 + 5 * 2 levels");
-        }
-
-        [Test]
-        public void BaseStats_MagicStatsGrowPerLevel()
-        {
-            var baseStats = new StatBlock { MaxHp = 100, MagicAttack = 10, MagicDefense = 1 };
-            var growth = new StatBlock { MagicAttack = 3, MagicDefense = 2 };
-
-            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
-
-            Assert.That((stats.MagicAttack, stats.MagicDefense), Is.EqualTo((16, 5)), "10 + 3 * 2 levels, 1 + 2 * 2 levels");
-        }
-
-        [Test]
-        public void BaseStats_ResistanceGrowsPerLevel()
-        {
-            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(new StatBlock { Resistance = 10 }, new StatBlock { Resistance = 2 }, 3);
-
-            Assert.That(stats.Resistance, Is.EqualTo(14), "10 + 2 * 2 levels");
         }
 
         [Test]
@@ -126,7 +96,7 @@ namespace Pit.Tests.Progression
             Assert.That(sim.EntityManager.GetComponentData<BaseStats>(hero).Value.MaxHp, Is.EqualTo(120));
 
             sim.Tick();
-            Assert.That(sim.EntityManager.StatsInPoints(hero).MaxHp, Is.EqualTo(120));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(120));
         }
 
         [Test]

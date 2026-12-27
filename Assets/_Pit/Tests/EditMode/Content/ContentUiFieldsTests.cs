@@ -110,7 +110,7 @@ namespace Pit.Tests.Content
             var lines = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).StatLines;
             var tooltipOnlyPercents = new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic };
 
-            Assert.That(lines.Select(line => line.Stat), Is.EquivalentTo(Enum.GetValues(typeof(StatType))));
+            Assert.That(lines.Select(line => line.Stat), Is.EquivalentTo(Enum.GetValues(typeof(StatType)).Cast<StatType>().Where(stat => !default(BaseStatBlock).Holds(stat))), "the base stats get theirs with their window");
             foreach (var line in lines)
             {
                 Assert.That(line.Name, Is.Not.Empty, line.Stat.ToString());

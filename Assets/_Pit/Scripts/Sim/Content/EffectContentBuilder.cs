@@ -156,6 +156,38 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
+        /// No effect that can land on an enemy changes a base stat, which enemies don't have: neither a skill used on enemies,
+        /// unless only enemies have it (theirs lands on characters), nor an enemy's skill used on its own side. Runs after the
+        /// effects are resolved, so every effect key is known.
+        /// </summary>
+        public void RejectBaseStatsOnEnemies(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
+                int changed = effect == null ? -1 : effect.Modifiers.FindIndex(modifier => default(BaseStatBlock).Holds(modifier.Stat));
+                if (changed < 0)
+                {
+                    continue;
+                }
+
+                bool isEnemys = definitions.Enemies.Exists(enemy => enemy.BasicAttackSkill == skill.Key || enemy.Skills.Contains(skill.Key));
+                bool landsOnEnemies = skill.IsUsedOnEnemies ? !isEnemys || IsCharacters(skill.Key, definitions) : isEnemys;
+                if (landsOnEnemies)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' puts its effect '{effect!.Key}' on enemies, and it changes {effect.Modifiers[changed].Stat}: an enemy has no base stats.");
+                }
+            }
+        }
+
+        /// <summary>Whether a class or an item gives the skill to a character.</summary>
+        private bool IsCharacters(string skillKey, ContentDefinitions definitions)
+        {
+            return definitions.Classes.Exists(characterClass => characterClass.BasicAttackSkill == skillKey || characterClass.Skills.Contains(skillKey) || characterClass.Learnable.Exists(learnable => learnable.Skill == skillKey))
+                || definitions.Items.Exists(item => item.BasicAttackSkill == skillKey || item.UseSkill == skillKey);
+        }
+
+        /// <summary>
         /// Only a character's skill used on enemies taunts (EffectDefinition.IsTaunt): a character has no AI to turn, so a
         /// taunt on one would change nothing but its other modifiers. Runs after the effects are resolved, so every effect key
         /// is known.

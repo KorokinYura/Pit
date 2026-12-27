@@ -24,9 +24,9 @@ namespace Pit.Tests.Content
             ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("iron_sword"))];
             Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
             Assert.That(sword.Rank, Is.EqualTo(1));
-            Assert.That(sword.Modifiers.Length, Is.EqualTo(1));
+            Assert.That(sword.Modifiers.Length, Is.EqualTo(2));
             Assert.That(sword.Modifiers[0].Stat, Is.EqualTo(StatType.Attack));
-            Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(6));
+            Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(18));
             Assert.That(sword.Modifiers[0].SourceItemId, Is.EqualTo(new ContentId("iron_sword")));
             Assert.That(sword.Modifiers[0].SourceEffectId.IsNone, Is.True);
         }
@@ -178,7 +178,7 @@ namespace Pit.Tests.Content
             {
                 var definitions = new TestContent().Create();
                 // A two-handed weapon of the starting rank (the test content's great_axe ranks above it).
-                definitions.Items.Add(new ItemDefinition { Key = "club", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Weapon = WeaponType.TwoHandedSword, Price = 100 });
+                definitions.Items.Add(new ItemDefinition { Key = "club", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Weapon = WeaponType.TwoHandedSword, AttackSpeed = 100, Price = 100, Modifiers = { new StatModifier { Stat = StatType.Attack, Flat = 1 }, new StatModifier { Stat = StatType.MagicAttack, Flat = 1 } } });
                 Class(definitions, "warrior").StartingGear.AddRange(gear);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior").And.Message.Contains("no free slot"), string.Join(", ", gear));
             }
@@ -390,9 +390,9 @@ namespace Pit.Tests.Content
             Assert.That(content.Items[content.FindItem(new ContentId("heal_potion"))].EffectPriority, Is.EqualTo(1));
         }
 
-        /// <summary>The shipped items' types (Yura, 2026-12-20, M2 answer 1), and the warrior starts in the light leather_armor (answer 2).</summary>
+        /// <summary>The shipped items' types (Yura, 2026-12-20, M2 answer 1), and the warrior starts with the Rusty sword in the light leather_armor (answer 2).</summary>
         [Test]
-        public void ShippedGear_HasItsTypes_WarriorStartsInLeatherArmor()
+        public void ShippedGear_HasItsTypes_WarriorStartsWithSwordInLeatherArmor()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
@@ -447,8 +447,72 @@ namespace Pit.Tests.Content
 
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
             var layout = default(EquipmentLayout);
-            Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
-            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((leather.Id, layout.SlotOf(EquipmentSlotKind.Armor))));
+            Assert.That(warrior.StartingGear.ToArray().Select(gear => (gear.ItemId, gear.Slot)), Is.EqualTo(new[]
+            {
+                (new ContentId("rusty_sword"), layout.SlotOf(EquipmentSlotKind.MainHand)),
+                (leather.Id, layout.SlotOf(EquipmentSlotKind.Armor)),
+            }));
+        }
+
+        /// <summary>
+        /// Every weapon's own numbers (placeholders): a two-handed one has 150% of the attack and 80% of the speed of a one-handed
+        /// one of its step, a bow 200% and 50%; a staff and a wand have the magic attack of a sword of their rank and little
+        /// attack, and the magic bow the most magic attack of what isn't theirs.
+        /// </summary>
+        [Test]
+        public void ShippedWeapons_AttackMagicAttackAndSpeed()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var expected = new (string Key, int Attack, int MagicAttack, int Speed, int AttackPerLevel, int MagicPerLevel)[]
+            {
+                ("rusty_sword", 15, 5, 100, 0, 0), ("iron_sword", 20, 7, 100, 1, 0), ("long_sword", 23, 8, 100, 2, 0),
+                ("great_axe", 30, 10, 80, 3, 0), ("short_bow", 30, 12, 50, 0, 0), ("rune_bow", 40, 24, 50, 3, 1),
+                ("wooden_staff", 5, 16, 100, 0, 0), ("wooden_wand", 5, 16, 100, 0, 0),
+            };
+            foreach (var (key, attack, magicAttack, speed, attackPerLevel, magicPerLevel) in expected)
+            {
+                ref var item = ref content.Items[ItemIndex(ref content, key)];
+                Assert.That((FlatOf(ref item, StatType.Attack), FlatOf(ref item, StatType.MagicAttack), item.AttackSpeed), Is.EqualTo((attack, magicAttack, speed)), key);
+                var perLevel = item.EnhancementModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat));
+                var levels = new[] { (StatType.Attack, attackPerLevel), (StatType.MagicAttack, magicPerLevel) }.Where(level => level.Item2 > 0);
+                Assert.That(perLevel, Is.EquivalentTo(levels), key);
+            }
+
+            int weapons = 0;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                weapons += content.Items[i].AttackSpeed > 0 ? 1 : 0;
+            }
+
+            Assert.That(weapons, Is.EqualTo(expected.Length), "every weapon is listed here");
+        }
+
+        /// <summary>The six base stats (placeholders): every class has 180 points and leads in what its design says.</summary>
+        [Test]
+        public void ShippedClasses_BaseStats()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var expected = new (string Key, BaseStatBlock Stats)[]
+            {
+                ("warrior", Six(36, 29, 36, 24, 25, 30)),
+                ("archer", Six(32, 37, 30, 25, 27, 29)),
+                ("arcane_archer", Six(28, 35, 28, 35, 27, 27)),
+                ("elemental_mage", Six(23, 28, 26, 38, 35, 30)),
+                ("healer", Six(22, 26, 28, 32, 36, 36)),
+            };
+            Assert.That(content.Classes.Length, Is.EqualTo(expected.Length));
+            foreach (var (key, stats) in expected)
+            {
+                Assert.That(content.Classes[content.FindClass(new ContentId(key))].CharacterStats, Is.EqualTo(stats), key);
+                Assert.That(stats.Strength + stats.Dexterity + stats.Vitality + stats.Intelligence + stats.Wisdom + stats.Willpower, Is.EqualTo(180), key);
+            }
+        }
+
+        private BaseStatBlock Six(int strength, int dexterity, int vitality, int intelligence, int wisdom, int willpower)
+        {
+            return new BaseStatBlock { Strength = strength, Dexterity = dexterity, Vitality = vitality, Intelligence = intelligence, Wisdom = wisdom, Willpower = willpower };
         }
 
         /// <summary>
@@ -591,8 +655,7 @@ namespace Pit.Tests.Content
             Assert.That((magic.Weapon, magic.Equipment, magic.Rank), Is.EqualTo((WeaponType.MagicBow, EquipmentType.TwoHandedWeapon, 1)));
             Assert.That((physical.BasicAttackSkillId, magic.BasicAttackSkillId), Is.EqualTo((shot.Id, shot.Id)));
             Assert.That(FlatOf(ref physical, StatType.Attack), Is.GreaterThan(0).And.LessThan(FlatOf(ref magic, StatType.Attack)));
-            Assert.That(FlatOf(ref physical, StatType.MagicAttack), Is.Zero);
-            Assert.That(FlatOf(ref magic, StatType.MagicAttack), Is.GreaterThan(FlatOf(ref magic, StatType.Attack)), "its strength is its skills'");
+            Assert.That(FlatOf(ref magic, StatType.MagicAttack), Is.GreaterThan(FlatOf(ref physical, StatType.MagicAttack) * 3 / 2), "its strength is its skills'");
             Assert.That(magic.Price, Is.GreaterThan(physical.Price));
             Assert.That((physical.MaxEnhancementLevel, magic.MaxEnhancementLevel), Is.EqualTo((0, sword.MaxEnhancementLevel)));
             Assert.That(magic.EnhancementModifiers.ToArray().Select(modifier => modifier.Stat), Is.EquivalentTo(new[] { StatType.Attack, StatType.MagicAttack }));
@@ -1135,9 +1198,9 @@ namespace Pit.Tests.Content
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
             Assert.That(archer.IsStarter, Is.True);
             var stats = warrior.BaseStats;
-            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (80, 12, 8, 60, 55, 100);
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (80, 3, 2, 60, 55, 100);
             Assert.That(archer.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
-            Assert.That(archer.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 8, Attack = 2, MagicAttack = 1, Defense = 1, MaxMana = 5 }));
+            Assert.That(archer.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 8, MaxMana = 5 }));
             Assert.That(archer.BodyRadius, Is.EqualTo(warrior.BodyRadius));
             Assert.That(archer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(archer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("short_bow"), new ContentId("leather_armor") }));
@@ -1230,9 +1293,9 @@ namespace Pit.Tests.Content
             ref var archer = ref content.Classes[content.FindClass(new ContentId("archer"))];
             Assert.That((arcane.IsStarter, arcane.HoldsBackBasicAttack, arcane.AutoAttacks), Is.EqualTo((false, false, true)));
             var stats = archer.BaseStats;
-            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (75, 11, 14, 55, 60, 110);
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (75, 2, 2, 55, 60, 110);
             Assert.That(arcane.BaseStats, Is.EqualTo(stats), "the rest is the archer's");
-            Assert.That(arcane.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 7, Attack = 1, MagicAttack = 2, Defense = 1, MaxMana = 5 }));
+            Assert.That(arcane.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 7, MaxMana = 5 }));
             Assert.That(arcane.BodyRadius, Is.EqualTo(archer.BodyRadius));
             Assert.That(arcane.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(arcane.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("short_bow"), new ContentId("leather_armor") }));
@@ -1314,9 +1377,9 @@ namespace Pit.Tests.Content
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
             Assert.That((mage.IsStarter, mage.HoldsBackBasicAttack, mage.AutoAttacks, warrior.AutoAttacks), Is.EqualTo((false, true, false, true)));
             var stats = warrior.BaseStats;
-            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 8, 16, 50, 70, 120);
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 2, 3, 50, 70, 120);
             Assert.That(mage.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
-            Assert.That(mage.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 7, Attack = 1, MagicAttack = 2, Defense = 1, MagicDefense = 1, MaxMana = 6 }));
+            Assert.That(mage.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 7, MaxMana = 6 }));
             Assert.That(mage.BodyRadius, Is.EqualTo(warrior.BodyRadius));
             Assert.That(mage.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(mage.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_staff"), new ContentId("cloth_armor") }));
@@ -1352,7 +1415,6 @@ namespace Pit.Tests.Content
             ref var staff = ref content.Items[ItemIndex(ref content, "wooden_staff")];
             Assert.That((staff.Weapon, staff.Equipment, staff.Rank, staff.Price), Is.EqualTo((WeaponType.OneHandedStaff, EquipmentType.OneHandedWeapon, 0, 300)));
             Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
-            Assert.That(staff.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicAttack, 4, 0) }));
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
         }
 
@@ -1432,7 +1494,6 @@ namespace Pit.Tests.Content
             ref var wand = ref content.Items[ItemIndex(ref content, "wooden_wand")];
             Assert.That((wand.Weapon, wand.Equipment, wand.Rank, wand.Price), Is.EqualTo((WeaponType.Wand, EquipmentType.OneHandedWeapon, 0, 300)));
             Assert.That(wand.BasicAttackSkillId.IsNone, Is.True, "a wand doesn't shoot");
-            Assert.That(wand.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicAttack, 4, 0) }));
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(wand.Id), Is.True, "the general store sells it");
         }
 
@@ -1554,12 +1615,12 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// A shipped ring or necklace, priced as copper_ring and sold by the general store: a warrior's stats without it and
-        /// with it on, under the tests' stat rules (no regeneration of its own).
+        /// A shipped ring or necklace, priced as copper_ring and sold by the general store: a warrior's stats (its base stats neutral) without it
+        /// and with it on, under the tests' stat rules (no regeneration of its own).
         /// </summary>
         private (StatBlock Before, StatBlock Worn) WearShipped(string key, EquipmentType type, int slot)
         {
-            var definitions = new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
+            var definitions = new ShippedContent().CreateNeutral();
             var item = definitions.Items.Find(definition => definition.Key == key);
             Assert.That(item, Is.Not.Null, $"{key} ships");
             Assert.That((item.Kind, item.Equipment, item.Price, item.Rank), Is.EqualTo((ItemKind.Equipment, type, 800, 0)));

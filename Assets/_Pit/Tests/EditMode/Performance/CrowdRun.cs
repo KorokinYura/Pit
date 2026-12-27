@@ -14,6 +14,7 @@ using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
@@ -283,6 +284,7 @@ namespace Pit.Tests.Performance
                 content.Classes.Find(definition => definition.Key == "tank").BaseStats = stats;
             }
 
+            KeepTankStrength(content);
             using var sim = new SimTestWorld(content);
             var spawnStopwatch = Stopwatch.StartNew();
             sim.Tick();
@@ -476,6 +478,30 @@ namespace Pit.Tests.Performance
                 for (int zone = 0; zone < zones.Count; zone += 2)
                 {
                     zones[zone].Enemy = RatArcher;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The held weapon gets at least the tank's own attacks, whose place it takes, so an armed crowd kills no slower than a
+        /// bare-handed one.
+        /// </summary>
+        private void KeepTankStrength(ContentDefinitions content)
+        {
+            if (_arms.Weapon.Length == 0)
+            {
+                return;
+            }
+
+            var tank = content.Classes.Find(definition => definition.Key == "tank").BaseStats;
+            var modifiers = content.Items.Find(item => item.Key == _arms.Weapon).Modifiers;
+            for (int i = 0; i < modifiers.Count; i++)
+            {
+                var modifier = modifiers[i];
+                if (modifier.Stat == StatType.Attack || modifier.Stat == StatType.MagicAttack)
+                {
+                    modifier.Flat = math.max(modifier.Flat, modifier.Stat == StatType.Attack ? tank.Attack : tank.MagicAttack);
+                    modifiers[i] = modifier;
                 }
             }
         }

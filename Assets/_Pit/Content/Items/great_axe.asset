@@ -23,16 +23,20 @@ MonoBehaviour:
   Equipment: 20
   Weapon: 8
   BasicAttack: {fileID: 0}
+  AttackSpeed: 80
   Armor: 0
   Rank: 1
   Modifiers:
   - Stat: 10
+    Flat: 30
+    Percent: 0
+  - Stat: 130
     Flat: 10
     Percent: 0
   MaxEnhancementLevel: 10
   EnhancementModifiers:
   - Stat: 10
-    Flat: 2
+    Flat: 3
     Percent: 0
   Look:
     Worn:

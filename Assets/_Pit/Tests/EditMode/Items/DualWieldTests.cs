@@ -121,7 +121,7 @@ namespace Pit.Tests.Items
 
             AssertSlot(sim, sim.EquipmentOf(hero), MainHand, "rusty_sword");
             AssertSlot(sim, sim.EquipmentOf(hero), OffHand, "rusty_sword");
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15), "one of the two");
         }
 
         [Test]
@@ -189,7 +189,7 @@ namespace Pit.Tests.Items
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             AssertSlot(sim, sim.EquipmentOf(hero), OffHand, "iron_sword");
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(21));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18), "the stronger of the two");
         }
 
         /// <summary>Two right clicks of one-handed weapons in one tick, in the requests' content order (the bag's slot 0 first): without the passive the second swaps the main hand.</summary>

@@ -25,8 +25,8 @@ namespace Pit.Tests.Integration
     {
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
-        // The heal of a new healer, in hundredths: 150% of its magic attack, 16 and 4 of the wand.
-        private const int HealedHealth = 3000;
+        // The heal of a new healer, in hundredths: 150% of its magic attack, the wand's 16.
+        private const int HealedHealth = 2400;
         // From the start of a resurrection's cast through the tick the member stands in, by the skill and the test config.
         private const int UntilStands = 20 + 1 + 10;
 

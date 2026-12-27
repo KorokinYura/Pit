@@ -12,7 +12,8 @@ namespace Pit.Sim.Items
     /// <summary>
     /// Rebuilds the permanent stat modifiers of characters whose PermanentStatsChanged is enabled: drops the old ones,
     /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing) and its
-    /// enhancement modifiers times the instance's level, then the reached steps of every worn armor set (SetPieces),
+    /// enhancement modifiers times the instance's level, a weapon's flat attacks to HeldWeapons instead (they are its holder's
+    /// base, no bonus to it), then the reached steps of every worn armor set (SetPieces),
     /// then the passive modifiers of every known skill in learning order, at the level it is known at, whose
     /// requirements the equipment meets (SkillRequirements: a passive bound to heavy armor gives nothing in a robe),
     /// marks the stats dirty and disables the flag. Effect modifiers are left alone. Only entities with equipment and a
@@ -48,9 +49,11 @@ namespace Pit.Sim.Items
             [ReadOnly]
             public ComponentLookup<Enhancement> Enhancements;
 
-            private void Execute(DynamicBuffer<StatModifier> modifiers, in DynamicBuffer<EquipmentSlot> equipment, in DynamicBuffer<KnownSkill> knownSkills, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
+            private void Execute(DynamicBuffer<StatModifier> modifiers, ref HeldWeapons weapons, in DynamicBuffer<EquipmentSlot> equipment, in DynamicBuffer<KnownSkill> knownSkills, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
             {
                 new StatModifierEditor(modifiers).RemovePermanentModifiers();
+                var layout = default(EquipmentLayout);
+                weapons = default;
                 for (int slot = 0; slot < equipment.Length; slot++)
                 {
                     int itemIndex = equipment[slot].IsEmpty ? -1 : Content.Value.FindItem(equipment[slot].ItemId);
@@ -60,16 +63,26 @@ namespace Pit.Sim.Items
                     }
 
                     ref var item = ref Content.Value.Items[itemIndex];
+                    var weapon = new HeldWeapon { AttackSpeed = item.AttackSpeed };
                     for (int m = 0; m < item.Modifiers.Length; m++)
                     {
-                        modifiers.Add(item.Modifiers[m]);
+                        AddItemModifier(modifiers, ref weapon, item.Modifiers[m]);
                     }
 
                     // A fresh item has no instance, so level 0.
                     int level = Enhancements.TryGetComponent(equipment[slot].Instance, out var enhancement) ? enhancement.Level : 0;
                     for (int m = 0; level > 0 && m < item.EnhancementModifiers.Length; m++)
                     {
-                        modifiers.Add(default(EnhancementGain).CalculateEnhancedModifier(item.EnhancementModifiers[m], level));
+                        AddItemModifier(modifiers, ref weapon, default(EnhancementGain).CalculateEnhancedModifier(item.EnhancementModifiers[m], level));
+                    }
+
+                    if (layout.KindAt(slot) == EquipmentSlotKind.MainHand)
+                    {
+                        weapons.MainHand = weapon;
+                    }
+                    else if (layout.KindAt(slot) == EquipmentSlotKind.OffHand)
+                    {
+                        weapons.OffHand = weapon;
                     }
                 }
 
@@ -101,6 +114,25 @@ namespace Pit.Sim.Items
 
                 dirty.ValueRW = true;
                 changed.ValueRW = false;
+            }
+
+            private void AddItemModifier(DynamicBuffer<StatModifier> modifiers, ref HeldWeapon weapon, StatModifier modifier)
+            {
+                if (weapon.IsWeapon && modifier.Stat == StatType.Attack)
+                {
+                    weapon.Attack += modifier.Flat;
+                    modifier.Flat = 0;
+                }
+                else if (weapon.IsWeapon && modifier.Stat == StatType.MagicAttack)
+                {
+                    weapon.MagicAttack += modifier.Flat;
+                    modifier.Flat = 0;
+                }
+
+                if (modifier.Flat != 0 || modifier.Percent != 0)
+                {
+                    modifiers.Add(modifier);
+                }
             }
         }
     }

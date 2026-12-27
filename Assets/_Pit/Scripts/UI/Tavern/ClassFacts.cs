@@ -37,7 +37,7 @@ namespace Pit.UI.Tavern
         /// <summary>"&lt;class&gt;, level 1".</summary>
         public string StatsTitle { get; }
 
-        /// <summary>At level 1, without gear.</summary>
+        /// <summary>As a new hire's final stats without gear, in whole points.</summary>
         public StatBlock Stats { get; }
 
         /// <summary>The starting items' names, in the class's order.</summary>

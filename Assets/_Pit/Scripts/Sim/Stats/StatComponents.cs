@@ -8,6 +8,12 @@ namespace Pit.Sim.Stats
         public StatBlock Value;
     }
 
+    /// <summary>A character's six base stats before modifiers: its class's. Only characters have it.</summary>
+    public struct CharacterStats : IComponentData
+    {
+        public BaseStatBlock Value;
+    }
+
     /// <summary>
     /// Stats after modifiers; what every rules system reads. MaxHp, both attacks and both defenses are in hundredths of a point
     /// (StatRules.Point), the others as StatType says.

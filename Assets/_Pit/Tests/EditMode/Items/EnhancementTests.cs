@@ -70,7 +70,7 @@ namespace Pit.Tests.Items
             sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
 
             Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(2));
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 6 + 2));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18 + 2));
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True, "both scrolls used");
         }
 
@@ -501,7 +501,7 @@ namespace Pit.Tests.Items
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(1));
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 6 + 1));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18 + 1));
         }
 
         [Test]

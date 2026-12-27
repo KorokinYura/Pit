@@ -291,6 +291,12 @@ namespace Pit.Tests.Support
                 Add(projectile.Level);
                 foreach (StatType stat in Enum.GetValues(typeof(StatType)))
                 {
+                    // Only modifiers name a base stat; the block holds none.
+                    if (default(BaseStatBlock).Holds(stat))
+                    {
+                        continue;
+                    }
+
                     Add(projectile.SourceStats.Get(stat));
                 }
 

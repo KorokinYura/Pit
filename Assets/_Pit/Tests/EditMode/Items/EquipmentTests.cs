@@ -252,11 +252,12 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "rusty_sword", 0);
+            sim.Equip(hero, "copper_ring", 6);
             sim.Tick();
             sim.EntityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             sim.Tick();
-            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(hero).Length, Is.EqualTo(1));
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
+            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(hero).Length, Is.EqualTo(1), "the ring's; the sword's attacks are held");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(1650), "15 and 10%, in hundredths");
         }
 
         [Test]
@@ -329,7 +330,7 @@ namespace Pit.Tests.Items
             sim.Tick();
 
             // Level 2 base MaxHp is 110; the cloth armor adds 5; toughness nothing.
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(115));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(115));
             Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
         }
 
@@ -339,20 +340,20 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld(HeavyToughness());
             var hero = LearnedToughness(sim);
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "precondition: no armor, no toughness");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(110), "precondition: no armor, no toughness");
 
             sim.Put(sim.InventoryOf(hero), 0, HeavyArmor, 1);
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), 3);
             sim.Tick();
 
             Assert.That(sim.SeenItem(sim.EquipmentOf(hero), 3), Is.EqualTo(new ContentId(HeavyArmor)), "precondition: worn");
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121), "110 + 10 percent");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(121), "110 + 10 percent");
             Assert.That(ToughnessModifiers(sim, hero), Is.EqualTo(1));
 
             sim.MoveItem(sim.EquipmentOf(hero), 3, sim.InventoryOf(hero), 0);
             sim.Tick();
 
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "taken off");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(110), "taken off");
             Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
         }
 
@@ -425,7 +426,7 @@ namespace Pit.Tests.Items
             Assert.That(sim.EntityManager.GetComponentData<Enhancement>(instance).Level, Is.EqualTo(1));
             Assert.That(SetModifiers(sim, hero, IronSet), Is.EqualTo(new[] { (StatType.Attack, 2) }), "both pieces counted");
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 2));
-            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(100 + 5), "the helmet's enhancement level adds too");
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(100 + 5), "the helmet's enhancement level adds too");
         }
 
         /// <summary>Taking a piece off rebuilds the stats: a step no longer reached is gone.</summary>

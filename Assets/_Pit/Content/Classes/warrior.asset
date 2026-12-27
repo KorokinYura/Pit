@@ -17,7 +17,7 @@ MonoBehaviour:
   IsStarter: 1
   BaseStats:
     MaxHp: 100
-    Attack: 12
+    Attack: 3
     Defense: 65
     DebuffResist: 0
     AttackSpeed: 100
@@ -29,7 +29,7 @@ MonoBehaviour:
     MagicCritChance: 50
     MagicCritPower: 200
     CastSpeed: 100
-    MagicAttack: 0
+    MagicAttack: 2
     MagicDefense: 50
     MaxMana: 100
     HpRegen: 0
@@ -40,8 +40,8 @@ MonoBehaviour:
     ShotMagic: 0
   GrowthPerLevel:
     MaxHp: 10
-    Attack: 2
-    Defense: 1
+    Attack: 0
+    Defense: 0
     DebuffResist: 0
     AttackSpeed: 0
     MoveSpeed: 0
@@ -61,6 +61,13 @@ MonoBehaviour:
     DamageDealt: 0
     Resistance: 0
     ShotMagic: 0
+  CharacterStats:
+    Strength: 36
+    Dexterity: 29
+    Vitality: 36
+    Intelligence: 24
+    Wisdom: 25
+    Willpower: 30
   BodyRadius: 0.3
   Look:
     Idle:
@@ -243,4 +250,5 @@ MonoBehaviour:
     GoldCost: 800
     Book: {fileID: 0}
   StartingGear:
+  - {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
   - {fileID: 11400000, guid: 11fd53e655da435d83ef7d2d3d54aac7, type: 2}

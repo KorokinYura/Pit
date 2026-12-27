@@ -6,6 +6,7 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -31,6 +32,7 @@ namespace Pit.UI.Tavern
         private readonly EntityQuery _content;
         private readonly EntityQuery _economy;
         private readonly EntityQuery _leveling;
+        private readonly EntityQuery _statRules;
         private readonly EntityManager _entityManager;
         private readonly EntityQuery _characters;
         private readonly List<HubCharacter> _hub = new List<HubCharacter>();
@@ -46,8 +48,9 @@ namespace Pit.UI.Tavern
         /// <param name="content">Of ContentDatabase.</param>
         /// <param name="economy">Of <see cref="EconomyRules"/>.</param>
         /// <param name="leveling">Of <see cref="LevelingRules"/>.</param>
+        /// <param name="statRules">Of <see cref="StatRules"/>.</param>
         /// <param name="characters">Of Character, Appearance and EquipmentSlot, read-only.</param>
-        public TavernReader(World world, RosterReader roster, ContentAssetIndex assets, EntityQuery content, EntityQuery economy, EntityQuery leveling, EntityQuery characters)
+        public TavernReader(World world, RosterReader roster, ContentAssetIndex assets, EntityQuery content, EntityQuery economy, EntityQuery leveling, EntityQuery statRules, EntityQuery characters)
         {
             _entityManager = world.EntityManager;
             _characters = characters;
@@ -56,6 +59,7 @@ namespace Pit.UI.Tavern
             _content = content;
             _economy = economy;
             _leveling = leveling;
+            _statRules = statRules;
         }
 
         /// <summary>Its version changes only with what is in it.</summary>
@@ -79,10 +83,11 @@ namespace Pit.UI.Tavern
             var snapshot = Snapshot.Value;
             bool isChanged = false;
             if (_content.TryGetSingleton<ContentDatabase>(out var content) && content.Blob.IsCreated && content.Blob != _readContent
-                && _leveling.TryGetSingleton<LevelingRules>(out var leveling))
+                && _leveling.TryGetSingleton<LevelingRules>(out var leveling)
+                && _statRules.TryGetSingleton<StatRules>(out var statRules))
             {
                 _readContent = content.Blob;
-                ReadClasses(ref content.Blob.Value, leveling);
+                ReadClasses(ref content.Blob.Value, leveling, statRules);
                 Options.Read(ref content.Blob.Value.Appearance);
                 isChanged = true;
             }
@@ -331,7 +336,7 @@ namespace Pit.UI.Tavern
             return isChanged;
         }
 
-        private void ReadClasses(ref ContentBlob content, in LevelingRules leveling)
+        private void ReadClasses(ref ContentBlob content, in LevelingRules leveling, in StatRules statRules)
         {
             var classes = Snapshot.Value.ClassList;
             classes.Clear();
@@ -346,7 +351,8 @@ namespace Pit.UI.Tavern
                 }
 
                 ref var entry = ref content.Classes[index];
-                var stats = leveling.CalculateBaseStats(entry.BaseStats, entry.GrowthPerLevel, 1);
+                var baseStats = leveling.CalculateBaseStats(entry.BaseStats, entry.GrowthPerLevel, 1);
+                var stats = default(ShownPoints).Stats(statRules.CalculateFinalStats(baseStats, entry.CharacterStats, 1));
                 var wearing = new List<string>(entry.StartingGear.Length);
                 var equipment = new EquipmentSlot[layout.Count];
                 for (int slot = 0; slot < equipment.Length; slot++)

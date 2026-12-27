@@ -18,8 +18,8 @@ namespace Pit.Tests.Integration
     /// <summary>
     /// The arcane archer (Plan 07 M1 Task 3) from the hire to the field, on the shipped content. In the arena it stands at the
     /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still. It never crits here, so
-    /// a hit's damage is exact, and the rats' defenses of 100 let the attack through whole: at level 1 it has 11 physical and 14 magic attack, the Short bow adds 3 physical, the Rune bow
-    /// 4 and 8.
+    /// a hit's damage is exact, and the rats' defenses of 100 let the attack through whole: its base stats are neutral
+    /// there, so it has its weapon's own attacks: 30 physical and 12 magic with the Short bow, 40 and 24 with the Rune bow.
     /// </summary>
     public sealed class ArcaneArcherTests
     {
@@ -64,12 +64,12 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>200% of 14 physical and 150% of 14 magic attack: each part meets its own defense, which leaves the other part alone; in hundredths.</summary>
-        [TestCase(100, 100, 2800 + 2100)]
-        [TestCase(200, 100, 1400 + 2100)]
-        [TestCase(100, 200, 2800 + 1050)]
-        [TestCase(1000, 100, 280 + 2100)]
-        [TestCase(100, 1000, 2800 + 210)]
+        /// <summary>200% of 30 physical and 150% of 12 magic attack: each part meets its own defense, which leaves the other part alone; in hundredths.</summary>
+        [TestCase(100, 100, 6000 + 1800)]
+        [TestCase(200, 100, 3000 + 1800)]
+        [TestCase(100, 200, 6000 + 900)]
+        [TestCase(1000, 100, 600 + 1800)]
+        [TestCase(100, 1000, 6000 + 180)]
         public void ArcaneArrow_BothAttacks_BothDefenses(int defense, int magicDefense, int damage)
         {
             var content = Content();
@@ -83,8 +83,8 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>The magic bow opens nothing new: the same arrows, stronger through both its attacks.</summary>
-        [TestCase(ArcherContent.ArcaneArrow, 2800 + 2100, 3000 + 3300)]
-        [TestCase(ArcaneArcherContent.FrostArrow, 1400 + 1400, 1500 + 2200)]
+        [TestCase(ArcherContent.ArcaneArrow, 6000 + 1800, 8000 + 3600)]
+        [TestCase(ArcaneArcherContent.FrostArrow, 3000 + 1200, 4000 + 2400)]
         public void RuneBow_MakesArrowsStronger(string arrow, int withShortBow, int withRuneBow)
         {
             Assert.That(DamageWith(BowContent.ShortBow, arrow), Is.EqualTo(withShortBow));
@@ -142,9 +142,9 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>10% more of the whole magic attack, the bow's too, with a bow of either kind in hand and with nothing else.</summary>
-        [TestCase(BowContent.ShortBow, 1400, 1540)]
-        [TestCase(BowContent.RuneBow, 2200, 2420)]
-        [TestCase(RustySword, 1400, 1400)]
+        [TestCase(BowContent.ShortBow, 1200, 1320)]
+        [TestCase(BowContent.RuneBow, 2400, 2640)]
+        [TestCase(RustySword, 500, 500)]
         public void ArcaneString_OnlyWithBow(string weapon, int without, int with)
         {
             using var sim = NewSim(decisions: false);
@@ -215,7 +215,7 @@ namespace Pit.Tests.Integration
             var loaded = sim.FindCharacter("archer");
             Assert.That(sim.EntityManager.GetComponentData<Character>(loaded).ClassId, Is.EqualTo(Id(ArcaneArcherContent.ArcaneArcher)));
             Assert.That((sim.KnownLevel(loaded, ArcherContent.ArcaneArrow), sim.KnownLevel(loaded, ArcaneArcherContent.FrostArrow)), Is.EqualTo((2, 1)));
-            Assert.That(StatsOf(sim, loaded), Is.EqualTo(StatsOf(original, hired)), "its passives work after the load");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(loaded).Value, Is.EqualTo(original.EntityManager.GetComponentData<FinalStats>(hired).Value), "its passives work after the load");
         }
 
         /// <summary>Its bow in the bag, neither arrow can be used and neither holds anything up: it walks to the target and strikes.</summary>

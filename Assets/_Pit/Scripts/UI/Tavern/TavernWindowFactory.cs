@@ -10,6 +10,7 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -39,6 +40,7 @@ namespace Pit.UI.Tavern
         private readonly EntityQuery _content;
         private readonly EntityQuery _economy;
         private readonly EntityQuery _leveling;
+        private readonly EntityQuery _statRules;
         private readonly EntityQuery _characters;
 
         public TavernWindowFactory(World world, RosterReader roster, TickClock clock, ISimCommandSender sender, ICharacterCommandSender characterSender, Rejections rejections, ContentAssetIndex assets, WatchedLocation watched, UiConfig config, PresentationConfig look, UnitStyler styler, Tooltip tooltip)
@@ -60,6 +62,7 @@ namespace Pit.UI.Tavern
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _economy = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
             _leveling = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>());
+            _statRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
             _characters = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<Appearance>(), ComponentType.ReadOnly<EquipmentSlot>());
         }
 
@@ -73,7 +76,7 @@ namespace Pit.UI.Tavern
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
-            var reader = new TavernReader(_world, _roster, _assets, _content, _economy, _leveling, _characters);
+            var reader = new TavernReader(_world, _roster, _assets, _content, _economy, _leveling, _statRules, _characters);
             return new TavernController(view.GetComponent<TavernView>(), reader, _names, _clock, _sender, _characterSender, _rejections, _watched, _config, windows, (uint)Environment.TickCount);
         }
     }

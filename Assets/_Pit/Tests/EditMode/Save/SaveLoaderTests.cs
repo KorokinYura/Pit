@@ -64,7 +64,55 @@ namespace Pit.Tests.Save
             using var sim = LoadedWorld(json, out _);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.StatsInPoints(sim.FindCharacter("a")).Attack, Is.EqualTo(12 + 6 + 2));
+            Assert.That(sim.EntityManager.StatsInPoints(sim.FindCharacter("a")).Attack, Is.EqualTo(18 + 2));
+        }
+
+        /// <summary>Before its first tick a loaded character shows its own level's stats with bare hands, the level's percent of both attacks and both defenses too.</summary>
+        [Test]
+        public void Load_BeforeTheFirstTick_StatsOfItsLevel()
+        {
+            string json = _serializer.Serialize(SaveOf(world => world.SetLevel(world.Hire("a", "warrior"), 11)));
+
+            using var sim = LoadedWorld(json, out _);
+
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(sim.FindCharacter("a")).Value;
+            Assert.That((stats.Attack, stats.Defense, stats.MaxHp), Is.EqualTo((1320, 33000, 20000)), "12 and 300 × 1.1, 100 + 10 × 10");
+        }
+
+        /// <summary>
+        /// A save holds no stats, so one from before the base stats loads with them counted the new way: the level, the class's
+        /// base stats and the weapon in its hand.
+        /// </summary>
+        [Test]
+        public void Load_HeldWeaponsAndFinalStats_CountedAnew()
+        {
+            var content = new TestContent().Create();
+            var warrior = content.Classes.Find(definition => definition.Key == "warrior");
+            (warrior.CharacterStats.Strength, warrior.CharacterStats.Vitality) = (40, 40);
+            string json;
+            StatBlock before;
+            using (var original = new SimTestWorld(content))
+            {
+                var hero = original.Hire("a", "warrior");
+                original.SetLevel(hero, 11);
+                original.Put(original.EquipmentOf(hero), 0, "iron_sword", 1, instance: _states.CreateInstance(original, "iron_sword", 2));
+                original.Equip(hero, "wooden_shield", 1);
+                original.Tick();
+                before = original.EntityManager.GetComponentData<FinalStats>(hero).Value;
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            Assert.That((json.Contains("Strength"), json.Contains("Held")), Is.EqualTo((false, false)), "nothing of them is saved");
+            using var sim = new SimTestWorld(content);
+            sim.Tick();
+            _loader.Load(sim.World, _serializer.Deserialize(json));
+            sim.Tick();
+
+            var loaded = sim.FindCharacter("a");
+            var held = sim.EntityManager.GetComponentData<HeldWeapons>(loaded);
+            Assert.That((held.MainHand.Attack, held.MainHand.AttackSpeed, held.OffHand.IsWeapon), Is.EqualTo((20, 100, false)));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(loaded).Value, Is.EqualTo(before));
+            Assert.That((before.Attack, before.MaxHp), Is.EqualTo((2860, 26000)), "20 × 1.1 × 1.3, 200 × 1.3");
         }
 
         /// <summary>Starting gear dresses new hires only; a saved character keeps exactly its saved equipment (Yura, 2026-12-08).</summary>
@@ -586,7 +634,7 @@ namespace Pit.Tests.Save
                 world.Gold = 500;
                 world.Learn(hero, "toughness");
                 world.Raise(hero, "toughness");
-                Assert.That(world.EntityManager.StatsInPoints(hero).MaxHp, Is.EqualTo(138), "precondition: raised, +15%");
+                Assert.That(world.EntityManager.MaxHealthOf(hero), Is.EqualTo(138), "precondition: raised, +15%");
             }, content);
 
             using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
@@ -595,7 +643,7 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings, Is.Empty);
             var hero = sim.FindCharacter("a");
             Assert.That(sim.KnownLevel(hero, "toughness"), Is.EqualTo(2));
-            Assert.That(sim.EntityManager.StatsInPoints(hero).MaxHp, Is.EqualTo(138));
+            Assert.That(sim.EntityManager.MaxHealthOf(hero), Is.EqualTo(138));
         }
 
         /// <summary>A learned skill gone from content is one repair, even with a saved level: the level is not warned about again.</summary>

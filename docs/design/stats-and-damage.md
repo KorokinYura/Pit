@@ -1,13 +1,13 @@
 # Stats and damage
 
-Where a unit's stats come from and what a hit deals. **Planned** ([the plan](../plans/2026-12-26-damage-and-stats.md)): weapons, defense and base stats work about as in Lineage 2. **[Yura]** Built: what a hit deals, and the fractions. Until the rest is, attack is the class's own plus gear.
+Where a unit's stats come from and what a hit deals. **Planned** ([the plan](../plans/2026-12-26-damage-and-stats.md)): weapons, defense and base stats work about as in Lineage 2. **[Yura]** Built: all but a pair of weapons (Dual wield below): until then two weapons count as the stronger one alone, with the higher magic attack of the two.
 
 What the marks mean: [README.md](README.md). Numbers live in the content assets and in the config (`SimConfigAuthoring`).
 
 ## The six base stats
 
 - A character has Strength, Dexterity, Vitality, Intelligence, Wisdom and Willpower. The class sets them; they don't grow with the level, and the player gives out no points. Items, armor sets and passives change them. **[Yura]** Effects may too.
-- Each multiplies other stats. **[Yura]** Every point above `NeutralBaseStat` adds that stat's percent, every point below takes it off (a percent for each pair, config). A bonus never takes more than 90%.
+- Each multiplies other stats. **[Yura]** Every point above `NeutralBaseStat` adds that stat's percent, every point below takes it off (for each pair, config, in tenths of a percent). A bonus never takes more than 90%.
 
 | Base stat | What it multiplies **[Yura]** |
 |---|---|

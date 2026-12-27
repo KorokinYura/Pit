@@ -162,6 +162,35 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()), "0 is valid: no regeneration");
         }
 
+        [TestCase(nameof(SimConfigAuthoring.NeutralBaseStat), 0)]
+        [TestCase(nameof(SimConfigAuthoring.LevelBonusPercent), -1)]
+        [TestCase(nameof(SimConfigAuthoring.StrengthAttackPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.StrengthCritPowerPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DexterityMoveSpeedPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DexterityAttackSpeedPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.DexterityCritChancePermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.VitalityMaxHpPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.IntelligenceMagicAttackPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.IntelligenceCritPowerPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.WisdomCastSpeedPermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.WisdomCritChancePermille), -1)]
+        [TestCase(nameof(SimConfigAuthoring.WillpowerMaxManaPermille), -1)]
+        public void CreateStatRules_BaseStatNumberBelowItsLeast_Throws(string field, int value)
+        {
+            typeof(SimConfigAuthoring).GetField(field).SetValue(_authoring, value);
+
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains(field));
+        }
+
+        /// <summary>The scene names every number of the base stats itself, so it says the same as a fresh config.</summary>
+        [Test]
+        public void ShippedConfig_BaseStats()
+        {
+            using var subscene = new SimulationSubscene();
+
+            Assert.That(subscene.Find<SimConfigAuthoring>().CreateStatRules(), Is.EqualTo(_authoring.CreateStatRules()));
+        }
+
         [Test]
         public void CreateRegenRules_IntervalBelowOne_Throws()
         {

@@ -11,7 +11,7 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Records, into a command buffer, a level 1 character in the pool, not fallen and not on its way back (Rejoining),
+    /// Records, into a command buffer, a character in the pool, not fallen and not on its way back (Rejoining),
     /// with the given look (the caller rolls or loads it; the factory only adds it): stats from the given base stats, auto
     /// control, empty inventory and equipment, the default heal and mana thresholds and search distance, its class's basic attack
     /// and auto-attack settings, no skill cooldowns, the class skills except the basic attack as known skills, none of
@@ -26,7 +26,7 @@ namespace Pit.Sim.Roster
 
         /// <param name="commands">Records the characters.</param>
         /// <param name="content">The content the classes given to the methods come from.</param>
-        /// <param name="rules">Give a character its final stats before RecalculateStatsSystem first counts its modifiers.</param>
+        /// <param name="rules">Give a character its final stats, those of its level with bare hands, before RecalculateStatsSystem first counts it.</param>
         public CharacterFactory(EntityCommandBuffer commands, BlobAssetReference<ContentBlob> content, in StatRules rules)
         {
             _commands = commands;
@@ -40,24 +40,28 @@ namespace Pit.Sim.Roster
         /// </summary>
         public Entity CreateNew(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in Appearance appearance, in SimConfig config, in DecisionRules decisions)
         {
-            return Build(persistentId, name, ref characterClass, baseStats, appearance, config, decisions, true);
+            return Build(persistentId, name, ref characterClass, 1, baseStats, appearance, config, decisions, true);
         }
 
         /// <summary>A character with empty equipment, for a caller that restores its own (a loaded save).</summary>
-        public Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in Appearance appearance, in SimConfig config, in DecisionRules decisions)
+        /// <param name="baseStats">Those of <paramref name="level"/>.</param>
+        public Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, int level, in StatBlock baseStats, in Appearance appearance, in SimConfig config, in DecisionRules decisions)
         {
-            return Build(persistentId, name, ref characterClass, baseStats, appearance, config, decisions, false);
+            return Build(persistentId, name, ref characterClass, level, baseStats, appearance, config, decisions, false);
         }
 
-        private Entity Build(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in Appearance appearance, in SimConfig config, in DecisionRules decisions, bool wearsStartingGear)
+        private Entity Build(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, int level, in StatBlock baseStats, in Appearance appearance, in SimConfig config, in DecisionRules decisions, bool wearsStartingGear)
         {
             var character = _commands.CreateEntity();
             _commands.AddComponent(character, new PersistentId { Value = persistentId });
             _commands.AddComponent(character, new CharacterName { Value = name });
-            _commands.AddComponent(character, new Character { ClassId = characterClass.Id, Level = 1, Xp = 0 });
+            _commands.AddComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = 0 });
             _commands.AddComponent(character, appearance);
             _commands.AddComponent(character, new BaseStats { Value = baseStats });
-            _commands.AddComponent(character, new FinalStats { Value = _rules.CalculateFinalStats(baseStats) });
+            _commands.AddComponent(character, new CharacterStats { Value = characterClass.CharacterStats });
+            // Bare hands until ApplyPermanentStatsSystem first reads the equipment.
+            _commands.AddComponent<HeldWeapons>(character);
+            _commands.AddComponent(character, new FinalStats { Value = _rules.CalculateFinalStats(baseStats, characterClass.CharacterStats, level) });
             _commands.AddBuffer<StatModifier>(character);
             _commands.AddComponent<StatsDirty>(character);
             _commands.AddComponent(character, new Control { Mode = ControlMode.Auto });

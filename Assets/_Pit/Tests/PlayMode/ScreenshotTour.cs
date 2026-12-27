@@ -2801,6 +2801,7 @@ namespace Pit.Tests.PlayMode
             ref var chosen = ref content.Classes[index];
             var character = entityManager.GetComponentData<Character>(hero);
             var baseStats = entityManager.GetComponentData<BaseStats>(hero);
+            var characterStats = entityManager.GetComponentData<CharacterStats>(hero);
             var mana = entityManager.GetComponentData<Mana>(hero);
             var known = entityManager.GetBuffer<KnownSkill>(hero);
             var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
@@ -2817,6 +2818,7 @@ namespace Pit.Tests.PlayMode
 
                 entityManager.SetComponentData(hero, character);
                 entityManager.SetComponentData(hero, baseStats);
+                entityManager.SetComponentData(hero, characterStats);
                 entityManager.GetBuffer<KnownSkill>(hero).CopyFrom(previousKnown);
                 entityManager.GetBuffer<SkillBarSlot>(hero).CopyFrom(previousBar);
                 entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previousGear);
@@ -2830,6 +2832,7 @@ namespace Pit.Tests.PlayMode
             var stats = levelingQuery.GetSingleton<LevelingRules>().CalculateBaseStats(chosen.BaseStats, chosen.GrowthPerLevel, character.Level);
             entityManager.SetComponentData(hero, new Character { ClassId = chosen.Id, Level = character.Level, Xp = character.Xp });
             entityManager.SetComponentData(hero, new BaseStats { Value = stats });
+            entityManager.SetComponentData(hero, new CharacterStats { Value = chosen.CharacterStats });
             var skills = new List<ContentId>();
             for (int i = 0; i < chosen.SkillIds.Length; i++)
             {

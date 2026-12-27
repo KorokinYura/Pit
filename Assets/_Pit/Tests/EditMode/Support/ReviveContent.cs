@@ -1,4 +1,5 @@
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 
 namespace Pit.Tests.Support
 {
@@ -25,7 +26,7 @@ namespace Pit.Tests.Support
         /// <summary>Adds the skill, the wand and the scroll to any content, for the test to give to whoever raises.</summary>
         public ContentDefinitions Add(ContentDefinitions content, int percent = Percent)
         {
-            content.Items.Add(new ItemDefinition { Key = Wand, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.OneHandedWeapon, Weapon = WeaponType.Wand, Price = 300 });
+            content.Items.Add(new ItemDefinition { Key = Wand, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.OneHandedWeapon, Weapon = WeaponType.Wand, AttackSpeed = 100, Price = 300, Modifiers = { new StatModifier { Stat = StatType.Attack, Flat = 12 }, new StatModifier { Stat = StatType.MagicAttack, Flat = 1 } } });
             content.Skills.Add(new SkillDefinition
             {
                 Key = Resurrection,

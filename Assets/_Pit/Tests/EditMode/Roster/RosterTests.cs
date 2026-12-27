@@ -353,9 +353,8 @@ namespace Pit.Tests.Roster
         {
             var warrior = new TestContent().Create().Classes.Find(c => c.Key == "warrior");
             var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(warrior.BaseStats, warrior.GrowthPerLevel, 3);
-            Assert.That(stats.MaxHp, Is.EqualTo(120));
-            Assert.That(stats.Attack, Is.EqualTo(16));
-            Assert.That(stats.Defense, Is.EqualTo(302));
+            Assert.That((stats.MaxHp, stats.MaxMana), Is.EqualTo((120, 110)));
+            Assert.That((stats.Attack, stats.Defense), Is.EqualTo((12, 300)), "StatRules raises them by the level");
         }
 
         [Test]

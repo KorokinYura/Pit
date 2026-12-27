@@ -13,9 +13,9 @@ namespace Pit.Tests.Support
     {
         public const string Bleeding = "bleeding";
         public const int BleedingTicks = 60;
-        /// <summary>+3 attack: a warrior has 15 with it.</summary>
+        /// <summary>15 attack, as a warrior's sword.</summary>
         public const string LightBow = BowContent.ShortBow;
-        /// <summary>+13 attack: a warrior has 25 with it.</summary>
+        /// <summary>25 attack.</summary>
         public const string HeavyBow = "heavy_bow";
 
         /// <summary>Adds them to any content.</summary>
@@ -37,7 +37,8 @@ namespace Pit.Tests.Support
                 Weapon = WeaponType.PhysicalBow,
                 Price = 300,
                 BasicAttackSkill = BowContent.Shot,
-                Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Flat = 13 } },
+                AttackSpeed = 100,
+                Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Flat = 25 }, new StatModifier { Stat = StatType.MagicAttack, Flat = 1 } },
             });
             return content;
         }
