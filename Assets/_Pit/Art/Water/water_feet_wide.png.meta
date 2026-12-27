@@ -129,10 +129,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 65
-        height: 11
+        width: 69
+        height: 13
       alignment: 9
-      pivot: {x: 0.4923077, y: 0.45454547}
+      pivot: {x: 0.49275362, y: 0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -149,12 +149,12 @@ TextureImporter:
       name: water_feet_wide_1
       rect:
         serializedVersion: 2
-        x: 65
+        x: 69
         y: 0
-        width: 65
-        height: 11
+        width: 69
+        height: 13
       alignment: 9
-      pivot: {x: 0.4923077, y: 0.45454547}
+      pivot: {x: 0.49275362, y: 0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -171,12 +171,12 @@ TextureImporter:
       name: water_feet_wide_2
       rect:
         serializedVersion: 2
-        x: 130
+        x: 138
         y: 0
-        width: 65
-        height: 11
+        width: 69
+        height: 13
       alignment: 9
-      pivot: {x: 0.4923077, y: 0.45454547}
+      pivot: {x: 0.49275362, y: 0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -193,12 +193,12 @@ TextureImporter:
       name: water_feet_wide_3
       rect:
         serializedVersion: 2
-        x: 195
+        x: 207
         y: 0
-        width: 65
-        height: 11
+        width: 69
+        height: 13
       alignment: 9
-      pivot: {x: 0.4923077, y: 0.45454547}
+      pivot: {x: 0.49275362, y: 0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

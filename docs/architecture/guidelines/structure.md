@@ -31,11 +31,11 @@ Assets/_Pit/
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests; Waters/: how each water looks) and ContentCatalog.asset listing them all but those only presentation reads (content.md)
   Balance/          BalanceScenarios.asset: the balance report's scenarios (a test-only asset type from Pit.Tests.EditMode)
   Art/Placeholders/ generated placeholder sprites (a blending ground tile's 16 blend sprites are `<name>_blend_00` … `_15`); Tiles/ their `MapTile`s, one asset per tile, named `<name>_tile` (ground, walls, decor and the zones `zone_01_tile` … `zone_16_tile`)
-                    Units/ the one placeholder body sheet left: `generic` (the fallback look), sliced into frames `<name>_<clip>_<front|back>_<i>` (back rows unused since the new look); the redrawn enemies live in `Art/Units/`: the beasts (rat, rat king, wolf) sliced side-on by `beasts.manifest.json`, the bandit by `bandit.manifest.json`, as wide as a person's frame
-                    UnitsAtlas.spriteatlasv2: the Sprite Atlas V2 packing Units/, Art/Units/, Art/People/ and Art/Projectiles/ (included in builds; the project's sprite packer mode is `SpriteAtlasV2`)
+                    Units/ the one placeholder body sheet left: `generic` (the fallback look), sliced into frames `<name>_<clip>_<front|back>_<i>` (back rows unused since the new look)
+                    UnitsAtlas.spriteatlasv2: the Sprite Atlas V2 packing Units/, Art/Enemies/, Art/People/ and Art/Projectiles/ (included in builds; the project's sprite packer mode is `SpriteAtlasV2`)
                     HealthBarAtlas.spriteatlasv2: packs the health bar's frame and fill, so the bars are drawn merged (included in builds)
   Art/People/       the characters and villagers: bodies, hair, beards, gear and clothes, a sheet each, cut by `people.manifest.json` (`docs/architecture/art-pipeline.md`)
-  Art/Units/        the enemies; the beasts `rat`, `rat_king`, `wolf`, side-on, frames `<sheet>_<clip>_<i>`, listed in `beasts.manifest.json`; the bandit `bandit`, one fixed look on the humanoid frame, frames `<sheet>_<clip>_<i>`, listed in `bandit.manifest.json`; the bandit archer `bandit_archer`, the same way, listed in `bandit_archer.manifest.json`
+  Art/Enemies/      the enemies, a sheet for each look: `rat`, `rat_king`, `wolf`, `bandit`, `bandit_shaved`, `bandit_bandana`, `bandit_archer`, cut by `enemies.manifest.json`, whose clips number the sheet's sprites
   Art/UI/           the UI kit (frames, slots, buttons, bars, loop animations), listed in `ui.manifest.json`; `Fonts/`: the pixel font, its static bitmap font asset and `LICENSE.md`; `UiAtlas.spriteatlasv2` packs `Art/UI/` and `Art/Icons/` (included in builds)
   Art/Icons/        item and skill icons, 32×32, listed in the same manifest
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring

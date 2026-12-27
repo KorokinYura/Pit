@@ -169,11 +169,13 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>A corner of land that points down the screen: both ends of the patch's top row would lie in the water, its middle on the land. Of a
-        /// rat with a patch of a person's size, which comes higher over its place than a person's own.</summary>
+        /// rat whose patch comes a person's height over its place, not over its soles, higher than a person's own.</summary>
         [Test]
         public void UnderACornerOfLand_OnlyTheMiddleOnIt_Dry()
         {
             DrawFord(_rig, hasBridge: false, hasCorner: true);
+            float height = _rig.Config.Wade.Height + SolesOf(_rat);
+            _rig.Config.Wade = new WadeClips { Patch = _rig.CreateClip(4, sunk: 1f - height), Ring = _rig.CreateClip(4) };
             _rig.Config.SmallWade = _rig.Config.Wade;
             Rebuild();
             StandAt(_rat, _inFord);
@@ -288,7 +290,7 @@ namespace Pit.Tests.Presentation
         {
             StandAt(_rat, _inFord);
             AssertPlays(ViewOf(_rat).Wade!, _rig.Config.SmallWade);
-            Assert.That(ViewOf(_rat).Wade!.Root.transform.localPosition, Is.EqualTo(Vector3.zero), "its sheet is cut at its soles");
+            Assert.That(ViewOf(_rat).Wade!.Root.transform.localPosition, Is.EqualTo(new Vector3(0f, -SolesOf(_rat), 0f)), "at its soles");
 
             for (int i = 0; i < 4; i++)
             {
@@ -598,7 +600,7 @@ namespace Pit.Tests.Presentation
             _rig.Config.WideWadeFrom = 10f;
             Draw(0f);
             AssertPlays(ViewOf(_rat).Wade!, _rig.Config.SmallWade);
-            Assert.That(ViewOf(_rat).Wade!.Root.transform.localPosition, Is.EqualTo(Vector3.zero), "its sheet is cut at its soles");
+            Assert.That(ViewOf(_rat).Wade!.Root.transform.localPosition, Is.EqualTo(new Vector3(0f, -SolesOf(_rat), 0f)), "at its soles");
         }
 
         /// <summary>A map without shallows: whoever waded on the one before is dry, and nothing is looked at after that.</summary>
@@ -777,8 +779,10 @@ namespace Pit.Tests.Presentation
         private bool IsDrawnOverFeet(float2 feet, float x, Entity? unit = null)
         {
             var axes = _frame.Projection.Axes();
-            return _rig.Waters.IsDrawnAt(axes.ToLocal(axes.PlaceOf(feet) + new Vector3(x, _rig.Config.Wade.Height - _standers.BodyOf(ViewOf(unit ?? _hero).Look!).Soles, 0f)));
+            return _rig.Waters.IsDrawnAt(axes.ToLocal(axes.PlaceOf(feet) + new Vector3(x, _rig.Config.Wade.Height - SolesOf(unit ?? _hero), 0f)));
         }
+
+        private float SolesOf(Entity unit) => _standers.BodyOf(ViewOf(unit).Look!).Soles;
 
         /// <summary>The config's clips are read when the steps are made.</summary>
         private void Rebuild()

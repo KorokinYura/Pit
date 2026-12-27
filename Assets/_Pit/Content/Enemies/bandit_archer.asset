@@ -40,50 +40,55 @@ MonoBehaviour:
   Look:
     Idle:
       Frames:
-      - {fileID: -1582364803, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: -26630096, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: 1075827501, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: -1836010550, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 800773130, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 1663759722, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: -1562365868, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 1663759722, guid: 597f02959c4ff95419c40294df244b66, type: 3}
       FramesPerSecond: 4
     Ready:
-      Frames: []
-      FramesPerSecond: 8
+      Frames:
+      - {fileID: -1938294127, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 245175993, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 1246542409, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 245175993, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      FramesPerSecond: 4
     Walk:
       Frames:
-      - {fileID: 1439115109, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: 201928153, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: -1803840662, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: 989755527, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: 443490907, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: 708660124, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -1301602413, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: -1824496291, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 11356232, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: -762874572, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 2035408573, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 1560335550, guid: 597f02959c4ff95419c40294df244b66, type: 3}
       FramesPerSecond: 10
     Die:
       Frames:
-      - {fileID: 256137106, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: -353924009, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: -249017028, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-      - {fileID: -1436256751, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 1857012242, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: 1943860357, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: -1338556136, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+      - {fileID: -962293879, guid: 597f02959c4ff95419c40294df244b66, type: 3}
       FramesPerSecond: 8
     Swings:
     - Motion: 0
       Clip:
         Frames:
-        - {fileID: -376510294, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-        - {fileID: -1480049904, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-        - {fileID: 1055337539, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-        - {fileID: -1936214846, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
-        - {fileID: -1780767424, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+        - {fileID: 939692105, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+        - {fileID: -1465391041, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+        - {fileID: 806194252, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+        - {fileID: -780908131, guid: 597f02959c4ff95419c40294df244b66, type: 3}
+        - {fileID: -1641624107, guid: 597f02959c4ff95419c40294df244b66, type: 3}
         FramesPerSecond: 10
       HitFrames: 02000000i
     Frame:
       serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
+      x: -0.3203125
+      y: -0.078125
+      width: 0.640625
+      height: 0.921875
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
     Trail: 0
+  OtherLooks: []
   BasicAttack: {fileID: 11400000, guid: b291c1cd797f25c4e916b6e842c70724, type: 2}
   Skills: []
   XpReward: 100

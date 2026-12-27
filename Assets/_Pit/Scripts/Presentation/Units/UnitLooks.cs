@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
@@ -8,7 +9,7 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// The look a unit is drawn with: a character's appearance body (its class's look without an appearance) tinted with
-    /// its skin tone, or an enemy's look, from the content assets, with
+    /// its skin tone, or one of an enemy's looks, from the content assets, with
     /// <see cref="PresentationConfig.FallbackLook"/> for content without an asset and in place of each incomplete clip
     /// (a strike whose hit frames are wrong is one of them); a broken clip of another motion is left out. Each look is checked once
     /// and remembered; a substitution is logged once per look. Each look's pick bounds are read once too.
@@ -17,7 +18,8 @@ namespace Pit.Presentation.Units
     {
         private readonly ContentAssetIndex _assets;
         private readonly Dictionary<ContentId, BodyLook> _classes = new Dictionary<ContentId, BodyLook>();
-        private readonly Dictionary<ContentId, BodyLook> _enemies = new Dictionary<ContentId, BodyLook>();
+        // In the order of EnemyAsset.AllLooks.
+        private readonly Dictionary<ContentId, BodyLook[]> _enemies = new Dictionary<ContentId, BodyLook[]>();
         private readonly Dictionary<ContentId, Color> _skins = new Dictionary<ContentId, Color>();
         // The appearance's bodies by the set asked for, checked on first use.
         private readonly Dictionary<(BodyType Body, WeaponSet Held), DrawnBody> _bodies = new Dictionary<(BodyType, WeaponSet), DrawnBody>();
@@ -104,15 +106,25 @@ namespace Pit.Presentation.Units
             return look.Tint * SkinOf(appearance.Value.Skin);
         }
 
-        public BodyLook ForEnemy(ContentId id)
+        /// <summary>
+        /// An enemy's look: one of <see cref="EnemyAsset.AllLooks"/>, by turns of the entity's
+        /// index, so that enemies made together differ and one keeps its look however often it is asked for.
+        /// </summary>
+        public BodyLook ForEnemy(ContentId id, int entityIndex)
         {
-            if (!_enemies.TryGetValue(id, out var look))
+            if (!_enemies.TryGetValue(id, out var looks))
             {
-                look = _assets.TryGetEnemy(id, out var asset) ? Complete(asset.Look, $"Enemy '{asset.name}'") : Missing("enemy", id);
-                _enemies.Add(id, look);
+                looks = _assets.TryGetEnemy(id, out var asset) ? CompleteAll(asset) : new[] { Missing("enemy", id) };
+                _enemies.Add(id, looks);
             }
 
-            return look;
+            return looks[entityIndex % looks.Length];
+        }
+
+        private BodyLook[] CompleteAll(EnemyAsset asset)
+        {
+            string owner = $"Enemy '{asset.name}'";
+            return asset.AllLooks.Select((look, i) => Complete(look, i == 0 ? owner : $"{owner} {nameof(EnemyAsset.OtherLooks)} {i - 1}")).ToArray();
         }
 
         /// <summary>

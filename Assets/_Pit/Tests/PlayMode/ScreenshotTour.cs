@@ -1599,7 +1599,7 @@ namespace Pit.Tests.PlayMode
             ZoomIn();
             yield return Play(SettleSeconds * 3f);
 
-            var look = _game.Container.Resolve<UnitLooks>().ForEnemy(_game.World.EntityManager.GetComponentData<EnemyUnit>(shooter).DefinitionId);
+            var look = _game.Container.Resolve<UnitLooks>().ForEnemy(_game.World.EntityManager.GetComponentData<EnemyUnit>(shooter).DefinitionId, shooter.Index);
             var strike = look.SwingOf(SwingMotion.Strike)!;
             var drawn = strike.Clip.Frames[strike.HitFrames[0] - 1];
             var views = _game.Container.Resolve<UnitViews>();
@@ -3342,7 +3342,7 @@ namespace Pit.Tests.PlayMode
             var looks = _game.Container.Resolve<UnitLooks>();
             for (int i = 0; i < enemies.Length; i++)
             {
-                if (looks.ForEnemy(enemies[i].Id).Trail != SwingTrail.None)
+                if (looks.ForEnemy(enemies[i].Id, 0).Trail != SwingTrail.None)
                 {
                     return i;
                 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
@@ -48,12 +49,6 @@ namespace Pit.Tests.Presentation
             Assert.That(bounds.y, Is.EqualTo(-0.1f).Within(1e-5f));
             Assert.That(bounds.width, Is.EqualTo(1f).Within(1e-5f));
             Assert.That(bounds.height, Is.EqualTo(1f).Within(1e-5f));
-
-            var king = rig.Looks.ForEnemy(new ContentId("rat_king"));
-            var sprite = king.Idle.Frames[0].bounds;
-            var kingBounds = rig.Looks.PickBoundsOf(king);
-            Assert.That(kingBounds.min, Is.EqualTo((Vector2)sprite.min), "the shipped rat king's first idle frame");
-            Assert.That(kingBounds.size, Is.EqualTo((Vector2)sprite.size));
         }
 
         /// <summary>A look that says its frame is measured by it, however its sprites are cut.</summary>
@@ -167,6 +162,80 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>An enemy with several looks has each as often as the others, neighbors by index different ones and the same index always the same.</summary>
+        [Test]
+        public void ForEnemy_OtherLooks_TakeTurnsByTheIndex()
+        {
+            using var rig = new PresentationRig();
+            var enemy = CreateEnemy(rig, 2);
+            var plain = CreateEnemy(rig, 0);
+            plain.name = "plain";
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.AddRange(new[] { enemy, plain });
+            try
+            {
+                var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
+                var all = new[] { enemy.Look, enemy.OtherLooks[0], enemy.OtherLooks[1] };
+
+                var drawn = Enumerable.Range(7, 9).Select(index => looks.ForEnemy(new ContentId("many"), index)).ToList();
+
+                for (int i = 0; i + all.Length <= drawn.Count; i++)
+                {
+                    Assert.That(drawn.GetRange(i, all.Length), Is.EquivalentTo(all), $"three neighbors from {7 + i}");
+                }
+
+                Assert.That(Enumerable.Range(7, 9).Select(index => looks.ForEnemy(new ContentId("many"), index)), Is.EqualTo(drawn), "asked again");
+                Assert.That(Enumerable.Range(7, 3).Select(index => looks.ForEnemy(new ContentId("plain"), index)), Is.All.SameAs(plain.Look), "one look alone");
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemy);
+                Object.DestroyImmediate(plain);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        /// <summary>Another look's incomplete clip comes from the fallback as the first look's does, logged once; the other looks stay their own.</summary>
+        [Test]
+        public void ForEnemy_IncompleteOtherLook_ClipFromFallback_LoggedOnce()
+        {
+            using var rig = new PresentationRig();
+            var enemy = CreateEnemy(rig, 2);
+            enemy.OtherLooks[1].Die = new SpriteClip();
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.Add(enemy);
+            try
+            {
+                var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
+                LogAssert.Expect(LogType.Warning, new Regex("many.*OtherLooks 1.*Die"));
+
+                var drawn = Enumerable.Range(0, 6).Select(index => looks.ForEnemy(new ContentId("many"), index)).ToList();
+
+                var completed = drawn.Distinct().Single(look => look.Idle == enemy.OtherLooks[1].Idle);
+                Assert.That(completed.Die, Is.SameAs(rig.Config.FallbackLook.Die), "the fallback's die");
+                Assert.That(drawn, Has.Exactly(2).SameAs(completed).And.Exactly(2).SameAs(enemy.Look).And.Exactly(2).SameAs(enemy.OtherLooks[0]));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemy);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        [Test]
+        public void ForEnemy_NoAsset_FallbackForEveryIndex_LoggedOnce()
+        {
+            using var rig = new PresentationRig();
+            LogAssert.Expect(LogType.Warning, new Regex("No enemy asset"));
+
+            var drawn = Enumerable.Range(0, 3).Select(index => rig.Looks.ForEnemy(new ContentId("no_such_enemy"), index)).ToList();
+
+            Assert.That(drawn, Is.All.SameAs(rig.Looks.Fallback));
+            LogAssert.NoUnexpectedReceived();
+        }
+
         /// <summary>
         /// A motion's clip with a missing frame, whose hit frames don't rise or lie outside it, or that is there twice, is left out, so
         /// the class strikes; the rest of the look stays its own. One that is missing is no mistake.
@@ -272,6 +341,20 @@ namespace Pit.Tests.Presentation
             _ = new UnitLooks(rig.Assets, rig.Config);
 
             LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>The enemy "many" with so many other looks, each complete and its own.</summary>
+        private EnemyAsset CreateEnemy(PresentationRig rig, int others)
+        {
+            var created = ScriptableObject.CreateInstance<EnemyAsset>();
+            created.name = "many";
+            created.Look = rig.CreateLookLike(rig.Config.FallbackLook);
+            for (int i = 0; i < others; i++)
+            {
+                created.OtherLooks.Add(rig.CreateLookLike(rig.Config.FallbackLook));
+            }
+
+            return created;
         }
 
         /// <summary>A class that strikes and has these motions, each of five frames.</summary>

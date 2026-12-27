@@ -110,13 +110,13 @@ namespace Pit.Tests.Presentation
             var king = _sim.SpawnEnemy("rat_king", "field", new float2(8.5f, 8.5f));
             _sim.Tick();
             Draw();
-            var sprite = _rig.Looks.ForEnemy(new ContentId("rat_king")).Idle.Frames[0].bounds;
+            var frame = _rig.Looks.ForEnemy(new ContentId("rat_king"), king.Index).Frame;
             var feet = FeetInView(king);
             var bounds = FindVisible(king).PickBounds;
-            Assert.That(bounds.xMin, Is.EqualTo(feet.x + sprite.min.x).Within(1e-4f));
-            Assert.That(bounds.yMin, Is.EqualTo(feet.y + sprite.min.y).Within(1e-4f));
-            Assert.That(bounds.size.x, Is.EqualTo(sprite.size.x).Within(1e-4f));
-            Assert.That(bounds.size.y, Is.EqualTo(sprite.size.y).Within(1e-4f));
+            Assert.That(bounds.xMin, Is.EqualTo(feet.x + frame.xMin).Within(1e-4f));
+            Assert.That(bounds.yMin, Is.EqualTo(feet.y + frame.yMin).Within(1e-4f));
+            Assert.That(bounds.size.x, Is.EqualTo(frame.width).Within(1e-4f));
+            Assert.That(bounds.size.y, Is.EqualTo(frame.height).Within(1e-4f));
             // At three quarters of its drawn height: outside the old footprint-wide circle on the feet.
             var point = new Vector3(bounds.center.x, bounds.yMin + 0.75f * bounds.height, 0f);
             float radius = 0.5f * FootprintWidth(king);

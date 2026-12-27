@@ -27,7 +27,7 @@ namespace Pit.Tests.Presentation
     public sealed class HitReactionsTests
     {
         // One pixel of a unit sheet.
-        private const float Pixel = 1f / 128f;
+        private const float Pixel = 1f / 64f;
         private const float Step = 0.01f;
 
         private readonly float2 _heroPlace = new float2(6.5f, 6.5f);

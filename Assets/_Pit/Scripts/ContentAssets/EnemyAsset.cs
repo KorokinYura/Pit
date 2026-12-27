@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Pit.Sim.Stats;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ namespace Pit.ContentAssets
         public float BodyRadius = 0.3f;
         [Tooltip("How it is drawn; read by presentation only. A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
         public BodyLook Look = new BodyLook();
+        [Tooltip("More looks of the same enemy, empty for most: each one that appears is drawn with one of Look and these, evenly. Its stats, loot and name are the same. An incomplete clip is replaced as in Look.")]
+        public List<BodyLook> OtherLooks = new List<BodyLook>();
         public SkillAsset? BasicAttack;
         public List<SkillAsset> Skills = new List<SkillAsset>();
         [Min(0)]
@@ -29,5 +32,8 @@ namespace Pit.ContentAssets
         public float AggroRange;
         [Tooltip("A boss's: no stun lands on it and nothing pushes it. Poison, taunts and other debuffs still land, by its DebuffResist and Resistance.")]
         public bool IsControlImmune;
+
+        /// <summary><see cref="Look"/>, then the <see cref="OtherLooks"/> in their order.</summary>
+        public IEnumerable<BodyLook> AllLooks => OtherLooks.Prepend(Look);
     }
 }

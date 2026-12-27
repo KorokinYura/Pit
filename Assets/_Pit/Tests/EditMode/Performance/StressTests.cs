@@ -2941,7 +2941,7 @@ namespace Pit.Tests.Performance
         /// <summary>Puts into <paramref name="over"/> the props over a rat standing at <paramref name="place"/>.</summary>
         private void FindPropsOverRat(PresentationFrame frame, PresentationRig rig, float2 place, List<int> over)
         {
-            var body = rig.Looks.PickBoundsOf(rig.Looks.ForEnemy(new ContentId("rat")));
+            var body = rig.Looks.PickBoundsOf(rig.Looks.ForEnemy(new ContentId("rat"), 0));
             UnityEngine.Vector2 feet = frame.Projection.ToView(place);
             over.Clear();
             frame.Props.FindCovering(new UnityEngine.Rect(feet + body.position, body.size), feet, over);

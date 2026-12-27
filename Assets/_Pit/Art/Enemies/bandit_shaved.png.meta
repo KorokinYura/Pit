@@ -1,64 +1,70 @@
 fileFormatVersion: 2
-guid: 0cc25c98fea242c458daadc17ef7ab8b
+guid: dbc014ee45d941241851f0cdf80f47ae
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7444046612802208997
-    second: wolf_0
+      213: 1229011917749940080
+    second: bandit_shaved_0
   - first:
-      213: -6836296053957781073
-    second: wolf_1
+      213: 4933277085998507451
+    second: bandit_shaved_1
   - first:
-      213: 8955941877185701628
-    second: wolf_2
+      213: 2311472460109397811
+    second: bandit_shaved_2
   - first:
-      213: 8725252868083873810
-    second: wolf_3
+      213: -1126297758211301422
+    second: bandit_shaved_3
   - first:
-      213: -130435296094828817
-    second: wolf_4
+      213: 4438978669652226865
+    second: bandit_shaved_4
   - first:
-      213: 341809711022862023
-    second: wolf_5
+      213: 4606296892811424427
+    second: bandit_shaved_5
   - first:
-      213: -6867248659564942541
-    second: wolf_6
+      213: 7704544007001237448
+    second: bandit_shaved_6
   - first:
-      213: 3803076867598882718
-    second: wolf_7
+      213: 1570247253447377748
+    second: bandit_shaved_7
   - first:
-      213: 1914954141795869858
-    second: wolf_8
+      213: 6048153609148432269
+    second: bandit_shaved_8
   - first:
-      213: 4215041585107827238
-    second: wolf_9
+      213: -8111451083576293726
+    second: bandit_shaved_9
   - first:
-      213: -6896256503865849178
-    second: wolf_10
+      213: 2496860685403041062
+    second: bandit_shaved_10
   - first:
-      213: -2078714079113573684
-    second: wolf_11
+      213: 4909764561092467047
+    second: bandit_shaved_11
   - first:
-      213: 7776552957502355661
-    second: wolf_12
+      213: -1528120168352689121
+    second: bandit_shaved_12
   - first:
-      213: 6313525587761937531
-    second: wolf_13
+      213: -2884078069315653591
+    second: bandit_shaved_13
   - first:
-      213: -488504495203071587
-    second: wolf_14
+      213: 3725092668489278210
+    second: bandit_shaved_14
   - first:
-      213: -6516300716939948511
-    second: wolf_15
+      213: 6723457952484290455
+    second: bandit_shaved_15
   - first:
-      213: -3376001349240545897
-    second: wolf_16
+      213: -2886190516623065194
+    second: bandit_shaved_16
   - first:
-      213: 1374034999203688758
-    second: wolf_17
+      213: -3648148309681148471
+    second: bandit_shaved_17
   - first:
-      213: -6609160197918323945
-    second: wolf_18
+      213: -1168590350022990389
+    second: bandit_shaved_18
+  - first:
+      213: -4099071586360372762
+    second: bandit_shaved_19
+  - first:
+      213: 2893372363293071238
+    second: bandit_shaved_20
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -105,7 +111,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 128
+  spritePixelsToUnits: 64
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -169,419 +175,463 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: wolf_idle_0
+      name: bandit_shaved_idle_0
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 47
+        width: 48
+        height: 51
+      alignment: 9
+      pivot: {x: 0.29166666, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3469a01ef033a12468bd80b60c5e302a
+      internalID: -950027466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_idle_1
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 47
+        width: 48
+        height: 51
+      alignment: 9
+      pivot: {x: 0.29166666, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76d07b97c5d42714dbdf894494d1b540
+      internalID: -1990755193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_idle_2
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 48
+        width: 48
+        height: 50
+      alignment: 9
+      pivot: {x: 0.29166666, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc986a9d636115840b984a85a2968e6f
+      internalID: 2058357376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_ready_0
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 48
+        width: 44
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3181818, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f001b9b96aa8cd45b846aa116519e53
+      internalID: 1142237671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_ready_1
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 48
+        width: 44
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3181818, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bbc0fe7f74b92a4da0396005f73af5d
+      internalID: 712808510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_ready_2
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 49
+        width: 44
+        height: 49
+      alignment: 9
+      pivot: {x: 0.3181818, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be88d79249bbf464bbca6a508cbd1900
+      internalID: 1441028988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_walk_0
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 48
+        width: 44
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3181818, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0bce8dc9efd59b45ac440f57bea65c5
+      internalID: 576429752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_walk_1
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 48
+        width: 47
+        height: 50
+      alignment: 9
+      pivot: {x: 0.31914893, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ff03c88c0b1e004fa80ea4e0cf4d3f4
+      internalID: 1902595378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_walk_2
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 46
+        width: 47
+        height: 52
+      alignment: 9
+      pivot: {x: 0.31914893, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c877ba7ae3ba2c94fbf4ec3e2117784d
+      internalID: 1636069075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_walk_3
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 47
+        width: 44
+        height: 51
+      alignment: 9
+      pivot: {x: 0.3181818, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f74739853a210e24e8a581c987bb45f1
+      internalID: 1811391102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_walk_4
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 49
+        width: 41
+        height: 49
+      alignment: 9
+      pivot: {x: 0.34146342, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a73b901493c7dc944b8a4bbc131f706e
+      internalID: -1565757490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_walk_5
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 48
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.34146342, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c974ee40ff327234cb3ad5e3725619ba
+      internalID: 802514152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_attack_0
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 44
+        width: 40
+        height: 54
+      alignment: 9
+      pivot: {x: 0.4, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1ac2ba07fa62bd4996a47d965f9e43d
+      internalID: -1518820520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_shaved_attack_1
       rect:
         serializedVersion: 2
         x: 0
-        y: 284
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        y: 40
+        width: 34
+        height: 58
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05172414}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 06520a42fed6430409ab6c23cdb8f874
-      internalID: 516895723
+      spriteID: 98fa85f9931343f469b4c54bdd67b094
+      internalID: -2021446625
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_idle_1
+      name: bandit_shaved_attack_2
       rect:
         serializedVersion: 2
-        x: 108
-        y: 284
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 273
+        y: 48
+        width: 60
+        height: 50
+      alignment: 9
+      pivot: {x: 0.2, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d510097488ce05340b3594be2e50884e
-      internalID: -1880085493
+      spriteID: de57a08bb5992dc458b8a5c1bb274b3e
+      internalID: -1807825064
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_idle_2
+      name: bandit_shaved_attack_3
       rect:
         serializedVersion: 2
-        x: 216
-        y: 284
-        width: 106
-        height: 66
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 335
+        y: 48
+        width: 54
+        height: 50
+      alignment: 9
+      pivot: {x: 0.22222222, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c38bb820a72ec7f4d943758b6e390de8
-      internalID: 1995913569
+      spriteID: a6f8e084f614c6d41bff979fb89bfd79
+      internalID: 1224015155
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_idle_3
+      name: bandit_shaved_attack_4
       rect:
         serializedVersion: 2
-        x: 324
-        y: 284
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 391
+        y: 48
+        width: 51
+        height: 50
+      alignment: 9
+      pivot: {x: 0.27450982, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a4766679433b1a24da2ace014314c146
-      internalID: -600230653
+      spriteID: 533667ab2c8962b4c8bf8d5d4b0b16e3
+      internalID: -540572757
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_walk_0
+      name: bandit_shaved_die_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 190
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 813
+        y: 50
+        width: 49
+        height: 48
+      alignment: 9
+      pivot: {x: 0.3265306, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fa9d2bb8a90f1c74c80a6bd0c353434c
-      internalID: 1249440041
+      spriteID: 2cb2f92413a46d94680091b2fb475aa9
+      internalID: 18148074
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_walk_1
+      name: bandit_shaved_die_1
       rect:
         serializedVersion: 2
-        x: 108
-        y: 190
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 864
+        y: 53
+        width: 59
+        height: 45
+      alignment: 9
+      pivot: {x: 0.33898306, y: 0.022222223}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a1e1cfa04096a004b8759281ddb73a5d
-      internalID: -499732852
+      spriteID: d241c812629131c4e802b1e15e858df7
+      internalID: 64562988
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_walk_2
-      rect:
-        serializedVersion: 2
-        x: 216
-        y: 190
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 35085b3bd8939d34b8e23840a0914358
-      internalID: -1533406545
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_3
-      rect:
-        serializedVersion: 2
-        x: 324
-        y: 190
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d9f98c99d88e3ac42bec6d310679002e
-      internalID: 795805374
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_4
-      rect:
-        serializedVersion: 2
-        x: 432
-        y: 190
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 19f9605b948bcdc4d9e6308fd5520134
-      internalID: 443096472
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_5
-      rect:
-        serializedVersion: 2
-        x: 540
-        y: 190
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: eb7942f35086a9e4a9a347f1f658b854
-      internalID: 1149774422
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_0
+      name: bandit_shaved_die_2
       rect:
         serializedVersion: 2
         x: 0
-        y: 96
-        width: 106
-        height: 66
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        y: 0
+        width: 58
+        height: 38
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.13157895}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e6f0236bc659ceb42860f24e0b57d287
-      internalID: 1177532096
+      spriteID: d0b69a907b7b7a047b613c93577b22e3
+      internalID: 1712448008
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_attack_1
+      name: bandit_shaved_die_3
       rect:
         serializedVersion: 2
-        x: 108
-        y: 96
-        width: 106
-        height: 70
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 925
+        y: 59
+        width: 57
+        height: 39
+      alignment: 9
+      pivot: {x: 0.4385965, y: 0.15384616}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 893a8747812647446bb3e1a9f78aece4
-      internalID: -2078091295
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_2
-      rect:
-        serializedVersion: 2
-        x: 216
-        y: 96
-        width: 106
-        height: 66
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9a69ddc2cf8c03244add81bc7a572630
-      internalID: -575129574
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_3
-      rect:
-        serializedVersion: 2
-        x: 324
-        y: 96
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0b58876e934001e438cb75a5165d99e8
-      internalID: 237740767
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_4
-      rect:
-        serializedVersion: 2
-        x: 432
-        y: 96
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d38094caf0f3d8343a3d3a58c7d6b54c
-      internalID: -603993627
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 2
-        width: 106
-        height: 68
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ade034dc23a696147b1b3eb0ae250957
-      internalID: 2065606465
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_1
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 2
-        width: 106
-        height: 62
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c27162a9d6e432a40a416f1fde03ed94
-      internalID: 552907892
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_2
-      rect:
-        serializedVersion: 2
-        x: 216
-        y: 2
-        width: 106
-        height: 44
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 14b8a6bf2e28a714098473d19363358a
-      internalID: -1766281874
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_3
-      rect:
-        serializedVersion: 2
-        x: 324
-        y: 2
-        width: 106
-        height: 46
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fae77862bbe79ad4488fc3b6f8750825
-      internalID: 1660745411
+      spriteID: a91914494b0a0434c9e1b498a4ccb27d
+      internalID: -2032416960
       vertices: []
       indices: 
       edges: []
@@ -590,7 +640,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 14bd1c8a5d7e47546bab3c7a9d62b750
+    spriteID: fe8b5b24968cff6439158b1c508dc69c
     internalID: 0
     vertices: []
     indices: 
@@ -600,25 +650,27 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      wolf_attack_0: 1177532096
-      wolf_attack_1: -2078091295
-      wolf_attack_2: -575129574
-      wolf_attack_3: 237740767
-      wolf_attack_4: -603993627
-      wolf_die_0: 2065606465
-      wolf_die_1: 552907892
-      wolf_die_2: -1766281874
-      wolf_die_3: 1660745411
-      wolf_idle_0: 516895723
-      wolf_idle_1: -1880085493
-      wolf_idle_2: 1995913569
-      wolf_idle_3: -600230653
-      wolf_walk_0: 1249440041
-      wolf_walk_1: -499732852
-      wolf_walk_2: -1533406545
-      wolf_walk_3: 795805374
-      wolf_walk_4: 443096472
-      wolf_walk_5: 1149774422
+      bandit_shaved_attack_0: -1518820520
+      bandit_shaved_attack_1: -2021446625
+      bandit_shaved_attack_2: -1807825064
+      bandit_shaved_attack_3: 1224015155
+      bandit_shaved_attack_4: -540572757
+      bandit_shaved_die_0: 18148074
+      bandit_shaved_die_1: 64562988
+      bandit_shaved_die_2: 1712448008
+      bandit_shaved_die_3: -2032416960
+      bandit_shaved_idle_0: -950027466
+      bandit_shaved_idle_1: -1990755193
+      bandit_shaved_idle_2: 2058357376
+      bandit_shaved_ready_0: 1142237671
+      bandit_shaved_ready_1: 712808510
+      bandit_shaved_ready_2: 1441028988
+      bandit_shaved_walk_0: 576429752
+      bandit_shaved_walk_1: 1902595378
+      bandit_shaved_walk_2: 1636069075
+      bandit_shaved_walk_3: 1811391102
+      bandit_shaved_walk_4: -1565757490
+      bandit_shaved_walk_5: 802514152
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -93,14 +93,16 @@ namespace Pit.Tests.Content
         /// Every shipped body, facing either way, idle, in every step of its walk and, a person's, in every frame of a swing: all of it that is
         /// lower than the water comes is under its patch, whose streaks also reach below its soles; and the water leaves two thirds of
         /// it dry. Only in a swing do the tips of the widest stances, one to three pixels, come out at the patch's sides,
-        /// and a pixel of the cloth cloak's hem in two steps of its walk.
+        /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside an enemy's patch, but for the
+        /// wolf's, a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
+        /// there would (the far paws, which stand higher on the screen, are checked part by part in art/tests/test_water.py).
         /// </summary>
         [Test]
         public void ShippedLooks_FeetUnderTheirPatch()
         {
             var config = new ShippedPresentation().LoadConfig();
             var standers = new Standers(null!, null!, config);
-            foreach (var (name, look, steady, walking, swinging) in Bodies())
+            foreach (var (name, mayHang, look, steady, walking, swinging) in Bodies())
             {
                 var (halfWidth, isTall, soles) = standers.BodyOf(look);
                 int lowest = -Mathf.RoundToInt(soles * config.ArtPixelsPerUnit);
@@ -112,6 +114,8 @@ namespace Pit.Tests.Content
                     Assert.That((patch.Max(pixel => pixel.y) + 1, patch.Any(pixel => pixel.y < 0)), Is.EqualTo((depth, true)), $"{name}: as deep in every frame, and past the soles");
                 }
 
+                // Under the patch in each of its frames, whichever way the body faces.
+                var wet = patches[0].Where(pixel => patches.All(patch => patch.Contains(pixel) && patch.Contains(new Vector2Int(-1 - pixel.x, pixel.y)))).ToHashSet();
                 // What the body hides in a frame is a clear pixel.
                 foreach (var sprite in steady.Concat(walking).Concat(swinging).Distinct().Where(sprite => PixelsOf(sprite).Count > 0))
                 {
@@ -121,8 +125,7 @@ namespace Pit.Tests.Content
                     Assert.That(body.Min(pixel => pixel.y), Is.GreaterThanOrEqualTo(lowest), $"{sprite.name}: nothing under the soles");
                     foreach (var pixel in body.Select(pixel => pixel - new Vector2Int(0, lowest)).Where(pixel => pixel.y < depth && !(isSwing && IsTip(pixel)) && !(isWalk && IsHem(sprite, pixel))))
                     {
-                        var mirrored = new Vector2Int(-1 - pixel.x, pixel.y);
-                        Assert.That(patches.All(patch => patch.Contains(pixel) && patch.Contains(mirrored)), Is.True, $"{sprite.name} at {pixel} is dry");
+                        Assert.That(wet.Contains(pixel) || (mayHang && IsHangingBeside(body, pixel)), Is.True, $"{sprite.name} at {pixel} is dry");
                     }
                 }
 
@@ -130,6 +133,13 @@ namespace Pit.Tests.Content
 
                 // How far aside of its middle a person's patch covers both ways, and three pixels more.
                 bool IsTip(Vector2Int pixel) => soles > 0f && Mathf.Max(pixel.x, -1 - pixel.x) is >= 14 and <= 16;
+
+                // Farther aside than the patch in its row, with nothing of the body under it at the soles.
+                bool IsHangingBeside(HashSet<Vector2Int> body, Vector2Int pixel)
+                {
+                    int reach = wet.Where(covered => covered.y == pixel.y).Max(covered => covered.x);
+                    return Mathf.Max(pixel.x, -1 - pixel.x) > reach && !body.Contains(new Vector2Int(pixel.x, lowest)) && !body.Contains(new Vector2Int(pixel.x, lowest + 1));
+                }
 
                 // Blown back, at the water's edge.
                 bool IsHem(Sprite sprite, Vector2Int pixel) => sprite.name.StartsWith("cloth_cloak_") && pixel == new Vector2Int(-15, depth - 1);
@@ -162,13 +172,16 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>The bodies, the enemies' without their strikes, which leap out of the patch, humans with the boots, the cloak and the clothes on their legs too; what a hand holds may hang into the water.</summary>
-        private List<(string Name, BodyLook Look, List<Sprite> Steady, List<Sprite> Walking, List<Sprite> Swinging)> Bodies()
+        private List<(string Name, bool MayHang, BodyLook Look, List<Sprite> Steady, List<Sprite> Walking, List<Sprite> Swinging)> Bodies()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
-            var bodies = new List<(string, BodyLook, List<Sprite>, List<Sprite>, List<Sprite>)>();
+            var bodies = new List<(string, bool, BodyLook, List<Sprite>, List<Sprite>, List<Sprite>)>();
             foreach (var enemy in assets.OfType<EnemyAsset>())
             {
-                bodies.Add((enemy.name, enemy.Look, FramesOf(enemy.Look.Idle), FramesOf(enemy.Look.Walk), new List<Sprite>()));
+                foreach (var look in enemy.AllLooks)
+                {
+                    bodies.Add((enemy.name, enemy.name != "wolf", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
+                }
             }
 
             var gear = assets.OfType<ItemAsset>().Where(item => item.Equipment is EquipmentType.Boots or EquipmentType.Cloak).Select(item => item.Look.Worn).Where(worn => !worn.IsEmpty).ToList();
@@ -182,7 +195,7 @@ namespace Pit.Tests.Content
                     var look = body.Look;
                     var steady = FramesOf(look.Idle, look.Ready).Concat(worn.SelectMany(clips => FramesOf(clips.Idle, clips.Ready))).ToList();
                     var walking = FramesOf(look.Walk).Concat(worn.SelectMany(clips => FramesOf(clips.Walk))).ToList();
-                    bodies.Add(($"{name} {body.Set}", look, steady, walking, SwingsOf(look.Swings).Concat(worn.SelectMany(clips => SwingsOf(clips.Swings))).ToList()));
+                    bodies.Add(($"{name} {body.Set}", false, look, steady, walking, SwingsOf(look.Swings).Concat(worn.SelectMany(clips => SwingsOf(clips.Swings))).ToList()));
                 }
             }
 
