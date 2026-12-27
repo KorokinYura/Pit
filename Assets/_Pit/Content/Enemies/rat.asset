@@ -15,7 +15,7 @@ MonoBehaviour:
   DisplayName: Rat
   Stats:
     MaxHp: 30
-    Attack: 6
+    Attack: 2
     Defense: 60
     DebuffResist: 0
     AttackSpeed: 100

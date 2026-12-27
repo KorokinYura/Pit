@@ -104,7 +104,7 @@ namespace Pit.Tests.Integration
             Assert.That(StatsOf(sim, archer).ManaRegen, Is.Zero, "precondition: no mana comes back");
             sim.SpawnEnemy("rat", Arena, new float2(4.5f, 1.5f));
 
-            // Its bow shoots once in 60 ticks: a cooldown of 30 at half the speed.
+            // Its bow shoots once in 20 ticks: a cooldown of 10 at half the speed.
             var swings = sim.SkillsSwung(archer, 80);
 
             Assert.That(swings, Has.Count.GreaterThan(1), "it goes on with its bow");
@@ -312,7 +312,7 @@ namespace Pit.Tests.Integration
 
             var held = sim.EntityManager.GetBuffer<ActiveEffect>(king).AsNativeArray().ToArray().Single();
             Assert.That((held.EffectId, held.Source), Is.EqualTo((Id(ArcherContent.Bleeding), archer)));
-            Assert.That(held.HitDamage, Is.EqualTo(1310), "40% of the Short bow's 30 × 1.03 of the level × 1.06 of Strength");
+            Assert.That(held.HitDamage, Is.EqualTo(524), "16% of the Short bow's 30 × 1.03 of the level × 1.06 of Strength");
         }
 
         /// <summary>

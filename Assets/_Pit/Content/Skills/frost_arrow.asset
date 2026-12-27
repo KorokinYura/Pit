@@ -19,9 +19,10 @@ MonoBehaviour:
   Motion: 0
   Target: 10
   Range: 6
+  MinRange: 0
   CooldownTicks: 100
   ManaCost: 10
-  DamagePercent: 100
+  DamagePercent: 40
   MagicDamagePercent: 100
   Kind: 10
   ImpactTicks: 4
@@ -30,22 +31,30 @@ MonoBehaviour:
   ProjectileSpeed: 18
   ProjectileSprite: {fileID: 21300000, guid: d1a1a2859fa3d00458ae053813901055, type: 3}
   AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
   AreaClip:
     Frames: []
     FramesPerSecond: 20
-  IsAreaOnGround: 0
   ConeClips: []
-  ConeAngle: 0
-  MaxTargets: 0
+  IsAreaOnGround: 0
   Effect: {fileID: 11400000, guid: 7a14c6e09b2d4f58a6e3d1705c8bf294, type: 2}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
@@ -55,26 +64,32 @@ MonoBehaviour:
   - Level: 4
     GoldCost: 400
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 100
     ManaCost: 10
     ManaDrain: 0
-    DamagePercent: 110
+    DamagePercent: 44
     MagicDamagePercent: 110
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
   - Level: 7
     GoldCost: 1000
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 100
     ManaCost: 10
     ManaDrain: 0
-    DamagePercent: 120
+    DamagePercent: 48
     MagicDamagePercent: 120
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

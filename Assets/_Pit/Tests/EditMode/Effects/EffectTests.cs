@@ -284,9 +284,9 @@ namespace Pit.Tests.Effects
             Assert.That(rules.ScaleByPower(3, 125), Is.EqualTo(3));
         }
 
-        /// <summary>The rat king's poison as it ships: its bite's effect takes from its 16 attack what it always did.</summary>
+        /// <summary>The rat king's poison as it ships: two hits, each half of its attack, whatever the target's defense.</summary>
         [Test]
-        public void RatKingPoison_SameDamageAsBefore()
+        public void RatKingPoison_TwoHitsOfHalfItsAttack()
         {
             var content = new ShippedContent().Create();
             int attack = content.Enemies.Find(enemy => enemy.Key == "rat_king").Stats.Attack;
@@ -296,7 +296,7 @@ namespace Pit.Tests.Effects
 
             var hits = HitsWithin(sim, target, 70);
 
-            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { 8, 8 }));
+            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { attack / 2, attack / 2 }));
         }
 
         /// <summary>

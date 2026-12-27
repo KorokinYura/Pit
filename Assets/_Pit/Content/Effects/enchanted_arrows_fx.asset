@@ -15,13 +15,23 @@ MonoBehaviour:
   DisplayName: Enchanted arrows
   Description: The bow's own shots carry a share of the magic attack too.
   Icon: {fileID: 21300000, guid: 7c328264681c5c84696fee432894a2c1, type: 3}
+  TickClip:
+    Frames: []
+    FramesPerSecond: 8
+  Mark: {fileID: 0}
+  MarkClip:
+    Frames: []
+    FramesPerSecond: 8
+  HolderTint: {r: 1, g: 1, b: 1, a: 1}
   IsDebuff: 0
   DurationTicks: 0
   Modifiers:
   - Stat: 210
-    Flat: 60
+    Flat: 50
     Percent: 0
   HitAttackPercent: 0
   HitMagicAttackPercent: 0
   HitIntervalTicks: 10
   ExclusiveGroup: 
+  IsTaunt: 0
+  IsStun: 0

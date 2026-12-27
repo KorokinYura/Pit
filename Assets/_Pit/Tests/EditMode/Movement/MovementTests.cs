@@ -590,7 +590,7 @@ namespace Pit.Tests.Movement
         /// <summary>
         /// The slowest and the fastest class the game has, ordered together down a way as long as the shipped field's from its
         /// entry to the bandits' camp: both arrive, and the slow one falls behind by no more than their speeds' difference makes
-        /// of the way. That is more than RegroupDistance.
+        /// of the way.
         /// </summary>
         [Test]
         public void LongWalk_MostDifferentDexterity_GapIsTheSpeedsDifference()
@@ -610,8 +610,8 @@ namespace Pit.Tests.Movement
         }
 
         /// <summary>
-        /// The same way led by hand, the slow one on autobattle: it sets off after its leader only once it is RegroupDistance
-        /// behind, never catches up while the leader walks, and is back with it soon after the leader stops.
+        /// The same way led by hand, the slow one on autobattle: it falls behind by no more than RegroupDistance and what
+        /// their speeds' difference makes of the way, and is back with its leader soon after the leader stops.
         /// </summary>
         [Test]
         public void LongWalk_LedByHand_SlowFollowerComesBackToItsLeader()

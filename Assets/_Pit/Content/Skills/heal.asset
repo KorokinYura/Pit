@@ -19,6 +19,7 @@ MonoBehaviour:
   Motion: 20
   Target: 20
   Range: 5
+  MinRange: 0
   CooldownTicks: 30
   ManaCost: 15
   DamagePercent: 0
@@ -36,11 +37,14 @@ MonoBehaviour:
     Frames: []
     FramesPerSecond: 8
   ConeClips: []
+  IsAreaOnGround: 0
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
-  HealMagicPercent: 150
+  HealMagicPercent: 165
   ManaPercent: 0
   RevivePercent: 0
   IsPassive: 0
@@ -60,6 +64,7 @@ MonoBehaviour:
   - Level: 4
     GoldCost: 400
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 30
     ManaCost: 15
     ManaDrain: 0
@@ -67,7 +72,7 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
-    HealMagicPercent: 180
+    HealMagicPercent: 200
     ManaPercent: 0
     RevivePercent: 0
     EffectPowerPercent: 100
@@ -75,6 +80,7 @@ MonoBehaviour:
   - Level: 7
     GoldCost: 1000
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 30
     ManaCost: 15
     ManaDrain: 0
@@ -82,7 +88,7 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
-    HealMagicPercent: 210
+    HealMagicPercent: 230
     ManaPercent: 0
     RevivePercent: 0
     EffectPowerPercent: 100

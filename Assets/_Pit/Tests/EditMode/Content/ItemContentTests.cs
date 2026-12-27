@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
@@ -488,6 +489,53 @@ namespace Pit.Tests.Content
             Assert.That(weapons, Is.EqualTo(expected.Length), "every weapon is listed here");
         }
 
+        /// <summary>
+        /// A weapon's type gives its speed. In one step a two-handed weapon hits harder and slower than a one-handed one, and a bow
+        /// hardest and slowest (Yura, 2026-12-26). The rule is about a step, but nothing marks
+        /// the steps inside a rank, so this compares the whole rank: a later step that breaks it may still be right.
+        /// </summary>
+        [Test]
+        public void ShippedWeapons_SpeedOfTheirType_HarderIsSlower()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var speeds = new Dictionary<WeaponType, int>
+            {
+                [WeaponType.OneHandedSword] = 100,
+                [WeaponType.OneHandedStaff] = 100,
+                [WeaponType.Wand] = 100,
+                [WeaponType.TwoHandedAxe] = 80,
+                [WeaponType.PhysicalBow] = 50,
+                [WeaponType.MagicBow] = 50,
+            };
+            var weapons = new List<(int Rank, int Weight, int Attack, int Speed, string Key)>();
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                if (item.AttackSpeed == 0)
+                {
+                    continue;
+                }
+
+                string key = item.Key.ToString();
+                Assert.That(speeds.ContainsKey(item.Weapon), Is.True, $"{key}: a speed for its type");
+                Assert.That(item.AttackSpeed, Is.EqualTo(speeds[item.Weapon]), key);
+                bool isBow = (item.Weapon & (WeaponType.PhysicalBow | WeaponType.MagicBow)) != 0;
+                int weight = isBow ? 2 : item.Equipment == EquipmentType.TwoHandedWeapon ? 1 : 0;
+                weapons.Add((item.Rank, weight, FlatOf(ref item, StatType.Attack), item.AttackSpeed, key));
+            }
+
+            var pairs = weapons.SelectMany(_ => weapons, (lighter, heavier) => (Lighter: lighter, Heavier: heavier))
+                .Where(pair => pair.Lighter.Rank == pair.Heavier.Rank && pair.Lighter.Weight < pair.Heavier.Weight)
+                .ToArray();
+            Assert.That(pairs.Select(pair => (pair.Lighter.Weight, pair.Heavier.Weight)).Distinct(), Is.EquivalentTo(new[] { (0, 1), (0, 2), (1, 2) }), "precondition: all three meet in some rank");
+            foreach (var (lighter, heavier) in pairs)
+            {
+                Assert.That(heavier.Attack, Is.GreaterThan(lighter.Attack), $"{heavier.Key} hits harder than {lighter.Key}");
+                Assert.That(heavier.Speed, Is.LessThan(lighter.Speed), $"{heavier.Key} is slower than {lighter.Key}");
+            }
+        }
+
         /// <summary>The six base stats (placeholders): every class has 180 points and leads in what its design says.</summary>
         [Test]
         public void ShippedClasses_BaseStats()
@@ -644,9 +692,8 @@ namespace Pit.Tests.Content
             Assert.That((shot.EffectId.IsNone, shot.AtLevel(1).MagicDamagePercent), Is.EqualTo((true, 0)), "a plain physical arrow");
             ref var banditShot = ref content.Skills[content.FindSkill(new ContentId("bandit_shot"))];
             Assert.That((shot.ProjectileSpeed, banditShot.ProjectileSpeed), Is.EqualTo((18f, 18f)), "an enemy's arrow is as fast");
-            Assert.That(shot.AtLevel(1).DamagePercent, Is.GreaterThan(slash.AtLevel(1).DamagePercent));
-            Assert.That(shot.AtLevel(1).CooldownTicks, Is.GreaterThan(slash.AtLevel(1).CooldownTicks));
-            Assert.That(shot.ImpactTicks, Is.InRange(1, shot.AtLevel(1).CooldownTicks), "the bow is drawn first");
+            Assert.That((shot.AtLevel(1).DamagePercent, shot.AtLevel(1).CooldownTicks), Is.EqualTo((100, slash.AtLevel(1).CooldownTicks)), "rare and strong through the bow's own numbers");
+            Assert.That(shot.ImpactTicks, Is.EqualTo(2), "the bow is drawn first, twice as long at half the speed");
 
             ref var physical = ref content.Items[ItemIndex(ref content, "short_bow")];
             ref var magic = ref content.Items[ItemIndex(ref content, "rune_bow")];
@@ -964,7 +1011,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The archer's Serrated arrow (Plan 07 M1, the numbers placeholders): a physical shot that leaves its target bleeding for
-        /// 40% of physical attack a second, six times; a level raises the damage of both, nothing else.
+        /// 16% of physical attack a second, six times; a level raises the damage of both, nothing else.
         /// </summary>
         [Test]
         public void SerratedArrow_ShippedValues()
@@ -974,12 +1021,12 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("serrated_arrow"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "serrated_arrow ships");
             ref var arrow = ref content.Skills[index];
-            Assert.That((arrow.Target, arrow.AtLevel(1).Range, arrow.ProjectileSpeed, arrow.ImpactTicks, arrow.HitCount, arrow.AreaRadius), Is.EqualTo((SkillTarget.Enemy, 6f, 18f, 4, 1, 0f)));
+            Assert.That((arrow.Target, arrow.AtLevel(1).Range, arrow.ProjectileSpeed, arrow.ImpactTicks, arrow.HitCount, arrow.AreaRadius), Is.EqualTo((SkillTarget.Enemy, 6f, 18f, 2, 1, 0f)));
             Assert.That((arrow.Kind, arrow.Weapons, arrow.EffectId, arrow.EffectChancePermille, arrow.MaxLevel), Is.EqualTo((SkillKind.Physical, WeaponType.PhysicalBow, new ContentId("bleeding"), 1000, 3)));
             for (int level = 1; level <= 3; level++)
             {
                 ref var values = ref arrow.AtLevel(level);
-                Assert.That((values.DamagePercent, values.MagicDamagePercent, values.EffectPowerPercent), Is.EqualTo((135 + 15 * level, 0, 90 + 10 * level)), $"level {level}");
+                Assert.That((values.DamagePercent, values.MagicDamagePercent, values.EffectPowerPercent), Is.EqualTo((54 + 6 * level, 0, 90 + 10 * level)), $"level {level}");
                 Assert.That((values.ManaCost, values.CooldownTicks), Is.EqualTo((12, 100)), $"level {level}");
             }
 
@@ -990,7 +1037,7 @@ namespace Pit.Tests.Content
             Assert.That(NeedsOf(archer.Learnable[learnable].Needs), Is.EqualTo((4, 600, true)));
 
             ref var bleeding = ref content.Effects[content.FindEffect(arrow.EffectId)];
-            Assert.That((bleeding.IsDebuff, bleeding.HitAttackPercent, bleeding.HitMagicAttackPercent, bleeding.HitIntervalTicks, bleeding.DurationTicks), Is.EqualTo((true, 40, 0, 10, 60)));
+            Assert.That((bleeding.IsDebuff, bleeding.HitAttackPercent, bleeding.HitMagicAttackPercent, bleeding.HitIntervalTicks, bleeding.DurationTicks), Is.EqualTo((true, 16, 0, 10, 60)));
             Assert.That((bleeding.Modifiers.Length, bleeding.IsTaunt, bleeding.IsStun), Is.EqualTo((0, false, false)));
         }
 
@@ -1216,15 +1263,15 @@ namespace Pit.Tests.Content
             };
             Assert.That(archer.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(learned));
 
-            var shots = new (string Key, WeaponType Weapon, SkillKind Kind, (int Physical, int Magic)[] Percents)[]
+            var shots = new (string Key, WeaponType Weapon, SkillKind Kind, int ImpactTicks, (int Physical, int Magic)[] Percents)[]
             {
-                ("power_shot", WeaponType.PhysicalBow, SkillKind.Physical, new[] { (400, 0), (440, 0), (480, 0) }),
-                ("arcane_arrow", WeaponType.PhysicalBow | WeaponType.MagicBow, SkillKind.Magic, new[] { (200, 150), (220, 165), (240, 180) }),
+                ("power_shot", WeaponType.PhysicalBow, SkillKind.Physical, 2, new[] { (160, 0), (176, 0), (192, 0) }),
+                ("arcane_arrow", WeaponType.PhysicalBow | WeaponType.MagicBow, SkillKind.Magic, 4, new[] { (80, 150), (88, 165), (96, 180) }),
             };
-            foreach (var (key, weapon, kind, percents) in shots)
+            foreach (var (key, weapon, kind, impactTicks, percents) in shots)
             {
                 ref var shot = ref content.Skills[content.FindSkill(new ContentId(key))];
-                Assert.That((shot.IsShot, shot.Target, shot.AtLevel(1).Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, 6f, 18f, 4)), key);
+                Assert.That((shot.IsShot, shot.Target, shot.AtLevel(1).Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, 6f, 18f, impactTicks)), key);
                 Assert.That((shot.Kind, shot.Weapons, shot.Armors, shot.EffectId.IsNone, shot.MaxLevel), Is.EqualTo((kind, weapon, ArmorType.None, true, 3)), key);
                 for (int level = 1; level <= 3; level++)
                 {
@@ -1254,9 +1301,9 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
 
             ref var hobbling = ref content.Skills[content.FindSkill(new ContentId("hobbling_shot"))];
-            Assert.That((hobbling.Target, hobbling.Kind, hobbling.AtLevel(1).Range, hobbling.ProjectileSpeed, hobbling.ImpactTicks, hobbling.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 18f, 4, 0f)));
+            Assert.That((hobbling.Target, hobbling.Kind, hobbling.AtLevel(1).Range, hobbling.ProjectileSpeed, hobbling.ImpactTicks, hobbling.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 18f, 2, 0f)));
             Assert.That((hobbling.Weapons, hobbling.EffectId, hobbling.EffectChancePermille), Is.EqualTo((WeaponType.PhysicalBow, new ContentId("hobbled"), 1000)));
-            AssertLevels(ref hobbling, new[] { 100, 115, 130 }, new[] { 100, 100, 100 }, 10, 100);
+            AssertLevels(ref hobbling, new[] { 40, 46, 52 }, new[] { 100, 100, 100 }, 10, 100);
             Assert.That((NeedsOf(hobbling.AtLevel(2).Needs), NeedsOf(hobbling.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
             AssertEffect(ref content, "hobbled", true, 40, (StatType.MoveSpeed, 0, -40));
 
@@ -1267,9 +1314,9 @@ namespace Pit.Tests.Content
             AssertEffect(ref content, "hunters_zeal_fx", false, 100, (StatType.AttackSpeed, 0, 30));
 
             ref var rain = ref content.Skills[content.FindSkill(new ContentId("rain_of_arrows"))];
-            Assert.That((rain.Target, rain.Kind, rain.AtLevel(1).Range, rain.AreaRadius, rain.IsShot, rain.ImpactTicks), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 1.5f, false, 8)));
+            Assert.That((rain.Target, rain.Kind, rain.AtLevel(1).Range, rain.AreaRadius, rain.IsShot, rain.ImpactTicks), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 1.5f, false, 4)));
             Assert.That((rain.Weapons, rain.EffectId.IsNone, rain.MaxTargets), Is.EqualTo((WeaponType.PhysicalBow, true, 0)));
-            AssertLevels(ref rain, new[] { 150, 165, 180 }, new[] { 100, 100, 100 }, 15, 120);
+            AssertLevels(ref rain, new[] { 60, 66, 72 }, new[] { 100, 100, 100 }, 15, 120);
             Assert.That((NeedsOf(rain.AtLevel(2).Needs), NeedsOf(rain.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
 
             ref var step = ref content.Skills[content.FindSkill(new ContentId("light_step"))];
@@ -1327,14 +1374,14 @@ namespace Pit.Tests.Content
             ref var frost = ref content.Skills[content.FindSkill(new ContentId("frost_arrow"))];
             Assert.That((frost.Target, frost.Kind, frost.AtLevel(1).Range, frost.ProjectileSpeed, frost.ImpactTicks, frost.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 6f, 18f, 4, 0f)));
             Assert.That((frost.Weapons, frost.EffectId, frost.EffectChancePermille), Is.EqualTo((bows, new ContentId("chilled"), 1000)));
-            AssertLevels(ref frost, new[] { 100, 110, 120 }, new[] { 100, 100, 100 }, 10, 100, new[] { 100, 110, 120 });
+            AssertLevels(ref frost, new[] { 40, 44, 48 }, new[] { 100, 100, 100 }, 10, 100, new[] { 100, 110, 120 });
             Assert.That((NeedsOf(frost.AtLevel(2).Needs), NeedsOf(frost.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
             AssertEffect(ref content, "chilled", true, 40, (StatType.MoveSpeed, 0, -30), (StatType.AttackSpeed, 0, -30));
 
             ref var burst = ref content.Skills[content.FindSkill(new ContentId("bursting_arrow"))];
             Assert.That((burst.Target, burst.Kind, burst.AtLevel(1).Range, burst.ProjectileSpeed, burst.ImpactTicks, burst.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 6f, 18f, 4, 1.5f)));
             Assert.That((burst.Weapons, burst.EffectId.IsNone, burst.MaxTargets), Is.EqualTo((bows, true, 0)));
-            AssertLevels(ref burst, new[] { 100, 110, 120 }, new[] { 100, 100, 100 }, 15, 100, new[] { 150, 165, 180 });
+            AssertLevels(ref burst, new[] { 40, 44, 48 }, new[] { 100, 100, 100 }, 15, 100, new[] { 150, 165, 180 });
             Assert.That((NeedsOf(burst.AtLevel(2).Needs), NeedsOf(burst.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
 
             ref var enchanted = ref content.Skills[content.FindSkill(new ContentId("enchanted_arrows"))];
@@ -1343,7 +1390,7 @@ namespace Pit.Tests.Content
             Assert.That((enchanted.AtLevel(1).EffectPowerPercent, enchanted.AtLevel(2).EffectPowerPercent, enchanted.AtLevel(3).EffectPowerPercent), Is.EqualTo((100, 115, 130)));
             Assert.That((NeedsOf(enchanted.AtLevel(2).Needs), NeedsOf(enchanted.AtLevel(3).Needs)), Is.EqualTo(((6, 400, true), (9, 1000, true))));
             Assert.That(enchanted.EffectId, Is.EqualTo(new ContentId("enchanted_arrows_fx")));
-            AssertEffect(ref content, "enchanted_arrows_fx", false, 0, (StatType.ShotMagic, 60, 0));
+            AssertEffect(ref content, "enchanted_arrows_fx", false, 0, (StatType.ShotMagic, 50, 0));
 
             foreach (var (key, weapons, armors, modifier) in new[] { ("arcane_string", bows, ArmorType.None, (StatType.MagicAttack, 0, 10)), ("clear_mind", WeaponType.None, ArmorType.Light, (StatType.MaxMana, 0, 20)) })
             {
@@ -1479,10 +1526,11 @@ namespace Pit.Tests.Content
             ref var bolt = ref content.Skills[content.FindSkill(new ContentId("holy_bolt"))];
             Assert.That((bolt.Target, bolt.AtLevel(1).Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 3, 3, true)));
             Assert.That((bolt.ProjectileSpeed, bolt.AreaRadius, bolt.HitCount), Is.EqualTo((10f, 0f, 1)));
+            var healPercents = new[] { 165, 200, 230 };
             for (int level = 1; level <= 3; level++)
             {
                 ref var healing = ref heal.AtLevel(level);
-                Assert.That((healing.HealMagicPercent, healing.HealPercent, healing.HealAmount), Is.EqualTo((120 + 30 * level, 0, 0)), $"heal level {level}");
+                Assert.That((healing.HealMagicPercent, healing.HealPercent, healing.HealAmount), Is.EqualTo((healPercents[level - 1], 0, 0)), $"heal level {level}");
                 Assert.That((healing.ManaCost, healing.CooldownTicks), Is.EqualTo((15, 30)), $"heal level {level}");
                 ref var shot = ref bolt.AtLevel(level);
                 Assert.That((shot.MagicDamagePercent, shot.DamagePercent, shot.ManaCost, shot.CooldownTicks), Is.EqualTo((60 + 10 * level, 0, 0, 15)), $"holy_bolt level {level}");
@@ -1509,7 +1557,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var expected = new (string Key, string Class, string Upgraded, int Hits, float Area, (StatType, int, int)[] Bonus, int Level, int Gold)[]
             {
-                ("second_spin", "warrior", "blade_storm", 1, 0f, new[] { (StatType.Attack, 2, 0) }, 8, 1500),
+                ("second_spin", "warrior", "blade_storm", 1, 0f, new[] { (StatType.Attack, 1, 0) }, 8, 1500),
                 ("bursting_shot", "archer", "power_shot", 0, 1f, new[] { (StatType.BasicCritChance, 20, 0), (StatType.PhysicalCritChance, 20, 0), (StatType.MagicCritChance, 20, 0) }, 6, 1000),
             };
             foreach (var (key, classKey, upgraded, hits, area, bonus, level, gold) in expected)

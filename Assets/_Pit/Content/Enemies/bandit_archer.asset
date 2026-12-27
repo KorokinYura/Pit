@@ -15,7 +15,7 @@ MonoBehaviour:
   DisplayName: Bandit archer
   Stats:
     MaxHp: 100
-    Attack: 13
+    Attack: 9
     Defense: 120
     DebuffResist: 0
     AttackSpeed: 100

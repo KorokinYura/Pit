@@ -15,7 +15,7 @@ MonoBehaviour:
   DisplayName: Rat king
   Stats:
     MaxHp: 120
-    Attack: 16
+    Attack: 10
     Defense: 120
     DebuffResist: 43
     AttackSpeed: 100
@@ -27,7 +27,7 @@ MonoBehaviour:
     MagicCritChance: 0
     MagicCritPower: 200
     CastSpeed: 100
-    MagicAttack: 16
+    MagicAttack: 10
     MagicDefense: 120
     MaxMana: 0
     HpRegen: 0

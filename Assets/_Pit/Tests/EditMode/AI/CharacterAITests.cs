@@ -570,8 +570,8 @@ namespace Pit.Tests.AI
             var swings = sim.SkillsSwung(archer, 85);
 
             Assert.That(swings.Take(2), Is.EqualTo(new[] { Id(ArcherContent.PowerShot), Id(ArcherContent.HobblingShot) }));
-            Assert.That(swings.Skip(2).TakeWhile(skill => skill == Id(BowContent.Shot)).Count(), Is.InRange(2, 3), "8 seconds of a shot every 3");
-            Assert.That(swings.Last(), Is.EqualTo(Id(ArcherContent.PowerShot)), "ready again");
+            Assert.That(swings.Skip(2).TakeWhile(skill => skill == Id(BowContent.Shot)).Count(), Is.InRange(3, 4), "8 seconds of a shot every 2");
+            Assert.That(swings.Skip(2).First(skill => skill != Id(BowContent.Shot)), Is.EqualTo(Id(ArcherContent.PowerShot)), "ready again");
             Assert.That(math.distance(sim.LocalPosition(archer), place), Is.LessThan(0.01f), "it stands");
             Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(TargetHealth)));
         }

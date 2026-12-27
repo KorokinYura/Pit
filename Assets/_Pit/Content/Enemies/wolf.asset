@@ -15,7 +15,7 @@ MonoBehaviour:
   DisplayName: Wolf
   Stats:
     MaxHp: 70
-    Attack: 10
+    Attack: 5
     Defense: 80
     DebuffResist: 0
     AttackSpeed: 100

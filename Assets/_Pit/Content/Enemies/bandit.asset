@@ -15,7 +15,7 @@ MonoBehaviour:
   DisplayName: Bandit
   Stats:
     MaxHp: 140
-    Attack: 15
+    Attack: 9
     Defense: 150
     DebuffResist: 0
     AttackSpeed: 100

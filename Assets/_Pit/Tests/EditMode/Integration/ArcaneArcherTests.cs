@@ -64,12 +64,12 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>200% of 30 physical and 150% of 12 magic attack: each part meets its own defense, which leaves the other part alone; in hundredths.</summary>
-        [TestCase(100, 100, 6000 + 1800)]
-        [TestCase(200, 100, 3000 + 1800)]
-        [TestCase(100, 200, 6000 + 900)]
-        [TestCase(1000, 100, 600 + 1800)]
-        [TestCase(100, 1000, 6000 + 180)]
+        /// <summary>80% of 30 physical and 150% of 12 magic attack: each part meets its own defense, which leaves the other part alone; in hundredths.</summary>
+        [TestCase(100, 100, 2400 + 1800)]
+        [TestCase(200, 100, 1200 + 1800)]
+        [TestCase(100, 200, 2400 + 900)]
+        [TestCase(1000, 100, 240 + 1800)]
+        [TestCase(100, 1000, 2400 + 180)]
         public void ArcaneArrow_BothAttacks_BothDefenses(int defense, int magicDefense, int damage)
         {
             var content = Content();
@@ -83,8 +83,8 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>The magic bow opens nothing new: the same arrows, stronger through both its attacks.</summary>
-        [TestCase(ArcherContent.ArcaneArrow, 6000 + 1800, 8000 + 3600)]
-        [TestCase(ArcaneArcherContent.FrostArrow, 3000 + 1200, 4000 + 2400)]
+        [TestCase(ArcherContent.ArcaneArrow, 2400 + 1800, 3200 + 3600)]
+        [TestCase(ArcaneArcherContent.FrostArrow, 1200 + 1200, 1600 + 2400)]
         public void RuneBow_MakesArrowsStronger(string arrow, int withShortBow, int withRuneBow)
         {
             Assert.That(DamageWith(BowContent.ShortBow, arrow), Is.EqualTo(withShortBow));

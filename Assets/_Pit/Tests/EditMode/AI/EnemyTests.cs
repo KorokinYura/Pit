@@ -288,7 +288,7 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The shipped bandit archer against the shipped bandit: less health, defense and attack, rarer and harder hits and less
+        /// The shipped bandit archer against the shipped bandit: less health and defense, rarer and harder hits and less
         /// damage over time, whatever the target's defense (Yura, 2026-12-22: the numbers are balanced later); the same
         /// experience and gold. Its arrow leaves after a draw that is over before it may shoot again.
         /// </summary>
@@ -305,7 +305,6 @@ namespace Pit.Tests.AI
             ref var slash = ref content.Skills[content.FindSkill(bandit.BasicAttackSkillId)];
 
             Assert.That(archer.Stats.MaxHp, Is.LessThan(bandit.Stats.MaxHp), "less health");
-            Assert.That(archer.Stats.Attack, Is.LessThan(bandit.Stats.Attack));
             Assert.That(archer.Stats.Defense, Is.LessThan(bandit.Stats.Defense));
             Assert.That((archer.XpReward, archer.GoldMin, archer.GoldMax), Is.EqualTo((bandit.XpReward, bandit.GoldMin, bandit.GoldMax)));
 

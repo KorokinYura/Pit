@@ -25,8 +25,8 @@ namespace Pit.Tests.Integration
     {
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
-        // The heal of a new healer, in hundredths: 150% of its magic attack, the wand's 16.
-        private const int HealedHealth = 2400;
+        // The heal of a new healer, in hundredths: 165% of its magic attack, the wand's 16.
+        private const int HealedHealth = 2640;
         // From the start of a resurrection's cast through the tick the member stands in, by the skill and the test config.
         private const int UntilStands = 20 + 1 + 10;
 
@@ -162,7 +162,7 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>
-        /// A healer, a warrior and a warrior with one looped scroll against a rat that bites for a point, all on autobattle: both warriors
+        /// A healer, a warrior and a warrior with one looped scroll against a rat, all on autobattle: both warriors
         /// come in wounded, and the first dies twice, the second time while the healer's resurrection cools down. The state
         /// hash after 30 seconds; also checks that the most wounded was healed first and that both ways to raise were used.
         /// </summary>
@@ -171,7 +171,6 @@ namespace Pit.Tests.Integration
             const string Scroll = "resurrection_scroll";
             const int LastSlot = 9;
             var content = new ShippedContent().CreateOnTestMaps(RatHealth);
-            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.Attack = 1;
             using var sim = new SimTestWorld(content, seed);
             var healer = HireHealer(sim);
             var warrior = sim.FindCharacter("starter");
