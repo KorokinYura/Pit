@@ -287,6 +287,8 @@ namespace Pit.Authoring
                 LootTable = asset.LootTable != null ? asset.LootTable.name : null,
                 AggroRange = asset.AggroRange,
                 Temperament = asset.Temperament,
+                Clan = asset.Clan ?? string.Empty,
+                AssistRange = asset.AssistRange,
                 IsControlImmune = asset.IsControlImmune,
             };
         }

@@ -39,6 +39,7 @@ namespace Pit.Sim.Content
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
                 RejectUnknownTemperament(definition);
+                RejectBadClan(definition);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
@@ -48,6 +49,8 @@ namespace Pit.Sim.Content
                 entry.LootTableId = _keys.ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
                 entry.AggroRange = definition.AggroRange;
                 entry.Temperament = definition.Temperament;
+                entry.ClanId = string.IsNullOrEmpty(definition.Clan) ? default : new ContentId(definition.Clan);
+                entry.AssistRange = definition.AssistRange;
                 entry.IsControlImmune = definition.IsControlImmune;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
@@ -91,6 +94,16 @@ namespace Pit.Sim.Content
             if (!Enum.IsDefined(typeof(Temperament), definition.Temperament))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' has no known temperament ({definition.Temperament}).");
+            }
+        }
+
+        /// <summary>A clan without a range would help nobody, a range without a clan has nobody to help.</summary>
+        private void RejectBadClan(EnemyDefinition definition)
+        {
+            bool isInRange = string.IsNullOrEmpty(definition.Clan) ? definition.AssistRange == 0f : definition.AssistRange > 0f;
+            if (!isInRange || float.IsInfinity(definition.AssistRange))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs a finite AssistRange above 0 with a clan and 0 without one ('{definition.Clan}', {definition.AssistRange}).");
             }
         }
 

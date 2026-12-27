@@ -197,4 +197,6 @@ MonoBehaviour:
   LootTable: {fileID: 11400000, guid: 0320235fb3134d1449f089d7902422fd, type: 2}
   AggroRange: 6
   Temperament: 0
+  Clan: bandits
+  AssistRange: 5
   IsControlImmune: 0

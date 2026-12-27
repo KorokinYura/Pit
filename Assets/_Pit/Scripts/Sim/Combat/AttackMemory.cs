@@ -5,8 +5,8 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Remembers who attacked an enemy last (LastAttacker): whoever damaged it (ApplyDamageSystem), and whoever pushed it
-    /// (ApplyPushSystem) or tried a debuff on it but for a taunt (ApplyEffectSystem), whether or not that did anything. Made in
-    /// OnUpdate from up-to-date lookups.
+    /// (ApplyPushSystem) or tried a debuff on it but for a taunt (ApplyEffectSystem), whether or not that did anything; after them whoever attacked one
+    /// of its clan near it (CallForHelpSystem). Made in OnUpdate from up-to-date lookups.
     /// </summary>
     public struct AttackMemory
     {

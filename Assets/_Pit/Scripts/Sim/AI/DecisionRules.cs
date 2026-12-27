@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Unity.Entities;
 
 namespace Pit.Sim.AI
@@ -69,6 +70,15 @@ namespace Pit.Sim.AI
         /// not walk to that one again for this many ticks (DroppedTarget); at least 1.
         /// </summary>
         public int UnreachableRetryTicks;
+
+        /// <summary>
+        /// Whether the attack an enemy remembers still counts: less than RetaliationTicks ago, whether or not its attacker still
+        /// lives. One nobody has attacked yet has no attacker of tick 0.
+        /// </summary>
+        public bool IsAttackRecent(in LastAttacker last, uint tick)
+        {
+            return last.Unit != Entity.Null && tick - last.Tick < (uint)RetaliationTicks;
+        }
 
         /// <summary>
         /// Whether a member this far from its leader (edge distance) is with its group: one on its way back to its group

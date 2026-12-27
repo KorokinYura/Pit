@@ -344,6 +344,9 @@ namespace Pit.Sim.Content
         public string? LootTable;
         public float AggroRange;
         public Temperament Temperament;
+        /// <summary>A name that enemies who help each other share; empty: none.</summary>
+        public string Clan = string.Empty;
+        public float AssistRange;
         /// <summary>No stun lands on it and nothing pushes it; other debuffs land.</summary>
         public bool IsControlImmune;
     }

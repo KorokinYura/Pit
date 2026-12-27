@@ -594,6 +594,29 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// The same crowd with all its rats in one clan: every blow calls whoever stands near, so the whole location comes. Printed
+        /// once more system by system, with what the calls themselves take (<see cref="CallForHelpSystem"/>).
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_OneClan_TickUnderCeiling()
+        {
+            var run = DenseAreaCrowd(areRatsOneClan: true);
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location of one clan with area skills", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            var bySystem = DenseAreaCrowd(areRatsOneClan: true);
+            var splits = new List<Dictionary<string, double>>();
+            Print("by system (jobs completed after each system, so slower than a plain tick)", bySystem, bySystem.Measure(splits));
+            double[] calls = splits.Select(split => split.Single(entry => entry.Key.Split('.').Last() == nameof(CallForHelpSystem)).Value).ToArray();
+            TestContext.WriteLine($"[Stress]   average ms per tick: {Split(Sum(splits), MeasuredTicks)}; {nameof(CallForHelpSystem)} {calls.Average():F4}, at most {calls.Max():F4}");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestDenseHitsBeyondOne), "enemies hit by the areas beyond one each");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
         /// The same crowded location with staffs, every tank looping the force wave: the crowd around each is thrown back again
         /// and again, into the others, and walks up anew.
         /// </summary>
@@ -3209,9 +3232,11 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
-        private CrowdRun DenseAreaCrowd()
+        private CrowdRun DenseAreaCrowd(bool areRatsOneClan = false)
         {
-            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: Swords());
+            var arms = Swords();
+            arms.AreRatsOneClan = areRatsOneClan;
+            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: arms);
         }
 
         /// <summary>The walled crowd of many tanks that die and can raise each other.</summary>
@@ -3541,6 +3566,7 @@ namespace Pit.Tests.Performance
 
                     if (zonesRoundObstacles)
                     {
+                        new ShippedContent().RemoveClans(content);
                         room = new ClosedRoom(content.Locations.Find(location => location.Key == FieldKey), _roomCell).Middle;
                     }
 

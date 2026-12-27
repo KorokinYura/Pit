@@ -612,6 +612,10 @@ namespace Pit.Sim.Content
         public ContentId LootTableId;
         public float AggroRange;
         public Temperament Temperament;
+        /// <summary>Those of one clan help each other (CallForHelpSystem); none: it neither calls nor helps.</summary>
+        public ContentId ClanId;
+        /// <summary>How near an attacked one of its clan has to be for it to come (edge distance); above 0 only with a clan.</summary>
+        public float AssistRange;
         /// <summary>No stun lands on it (ApplyEffectSystem) and nothing pushes it (ApplyPushSystem); other debuffs land.</summary>
         public bool IsControlImmune;
 

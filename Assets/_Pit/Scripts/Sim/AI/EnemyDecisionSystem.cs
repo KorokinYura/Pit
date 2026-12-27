@@ -307,29 +307,23 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// A passive enemy fights as an aggressive one while it had a target in the last tick (its EnemyTarget, not yet written in
-        /// this one) or was attacked lately, whether or not that attacker still lives.
+        /// this one) or was attacked lately, itself or one of its clan near it, whether or not that attacker still lives.
         /// </summary>
         private bool IsAngry(Entity enemy, ref EnemyDecisionContext context)
         {
-            return context.Targets[enemy].Value != Entity.Null || WasAttackedLately(context.LastAttackers[enemy], ref context);
-        }
-
-        /// <summary>Less than RetaliationTicks ago. An enemy nobody has attacked yet has no attacker of tick 0.</summary>
-        private bool WasAttackedLately(in LastAttacker last, ref EnemyDecisionContext context)
-        {
-            return last.Unit != Entity.Null && context.Tick - last.Tick < (uint)context.Rules.RetaliationTicks;
+            return context.Targets[enemy].Value != Entity.Null || context.Rules.IsAttackRecent(context.LastAttackers[enemy], context.Tick);
         }
 
         /// <summary>
-        /// The unit that attacked the enemy lately (WasAttackedLately), while it is alive in the enemy's location and has
-        /// not fallen since that attack (one a Rejoin raised is forgotten). Most enemies without a target were not attacked
-        /// lately, so the tick is asked first.
+        /// The unit that attacked the enemy, or one of its clan near it, lately (DecisionRules.IsAttackRecent), while it is alive in
+        /// the enemy's location and has not fallen since that attack (one a Rejoin raised is forgotten). Most enemies without a
+        /// target were not attacked lately, so the tick is asked first.
         /// </summary>
         private bool TryGetAttacker(Entity enemy, ref EnemyDecisionContext context, out Entity attacker)
         {
             var last = context.LastAttackers[enemy];
             attacker = last.Unit;
-            return WasAttackedLately(last, ref context)
+            return context.Rules.IsAttackRecent(last, context.Tick)
                 && context.Living.IsStillAliveInLocationOf(attacker, enemy, last.Tick, context.Fallen);
         }
 

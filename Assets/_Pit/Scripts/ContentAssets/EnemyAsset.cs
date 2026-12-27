@@ -33,6 +33,11 @@ namespace Pit.ContentAssets
         public float AggroRange;
         [Tooltip("Aggressive goes for whoever comes into its AggroRange. Passive does so only once it was attacked (damage, a knockback or a debuff, landed or not), until it has nobody left to fight.")]
         public Temperament Temperament;
+        [Tooltip("The clan: a name shared by enemies who help each other. When one of them is attacked, those near it go for its attacker, passive ones too. Empty: it neither calls nor helps, and its AssistRange stays 0.")]
+        public string Clan = "";
+        [Tooltip("How near an attacked one of its clan has to be for this enemy to come, in tiles from edge to edge, walls or not. Above 0 with a clan.")]
+        [Min(0f)]
+        public float AssistRange;
         [Tooltip("A boss's: no stun lands on it and nothing pushes it. Poison, taunts and other debuffs still land, by its DebuffResist and Resistance.")]
         public bool IsControlImmune;
 

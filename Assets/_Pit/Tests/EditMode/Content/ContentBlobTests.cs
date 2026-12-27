@@ -671,6 +671,49 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_ClanAndAssistRange_InTheBlob()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).Clan = "pack";
+            Rat(definitions).AssistRange = 4f;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            Assert.That((rat.ClanId, rat.AssistRange), Is.EqualTo((new ContentId("pack"), 4f)));
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+            Assert.That((king.ClanId.IsNone, king.AssistRange), Is.EqualTo((true, 0f)), "by default");
+        }
+
+        /// <summary>One without the other would do nothing.</summary>
+        [Test]
+        public void Build_ClanWithoutAssistRangeOrTheReverse_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).Clan = "pack", "rat"),
+                (d => Rat(d).AssistRange = 4f, "rat"),
+                (d => (Rat(d).Clan, Rat(d).AssistRange) = ("pack", -1f), "rat"),
+                (d => (Rat(d).Clan, Rat(d).AssistRange) = ("pack", float.NaN), "rat"),
+                (d => (Rat(d).Clan, Rat(d).AssistRange) = ("pack", float.PositiveInfinity), "rat"),
+                (d => Rat(d).AssistRange = float.NaN, "rat"),
+            });
+        }
+
+        /// <summary>Wolves help wolves, the bandits and their archers each other; the rats and their king are alone.</summary>
+        [Test]
+        public void ShippedEnemies_Clans()
+        {
+            using var blob = BuildShipped();
+
+            var expected = new[] { ("rat", string.Empty), ("rat_king", string.Empty), ("wolf", "wolves"), ("bandit", "bandits"), ("bandit_archer", "bandits") };
+            foreach (var (key, clan) in expected)
+            {
+                Assert.That(ClanOf(ref blob.Value, key), Is.EqualTo(clan.Length == 0 ? default : new ContentId(clan)), key);
+            }
+        }
+
+        [Test]
         public void Build_StunningBuff_Throws()
         {
             var definitions = new TestContent().Create();
@@ -3060,6 +3103,11 @@ namespace Pit.Tests.Content
         private Temperament TemperamentOf(ref ContentBlob content, string enemy)
         {
             return content.Enemies[content.FindEnemy(new ContentId(enemy))].Temperament;
+        }
+
+        private ContentId ClanOf(ref ContentBlob content, string enemy)
+        {
+            return content.Enemies[content.FindEnemy(new ContentId(enemy))].ClanId;
         }
 
         private EnemyDefinition Rat(ContentDefinitions definitions)

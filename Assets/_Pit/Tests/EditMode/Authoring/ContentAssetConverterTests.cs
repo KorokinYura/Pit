@@ -421,6 +421,19 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_ClanAndAssistRange()
+        {
+            var bandit = Create<EnemyAsset>("bandit");
+            var rat = Create<EnemyAsset>("rat");
+            bandit.Clan = "bandits";
+            bandit.AssistRange = 5f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { bandit, rat });
+
+            Assert.That(content.Enemies.Select(enemy => (enemy.Clan, enemy.AssistRange)), Is.EqualTo(new[] { ("bandits", 5f), (string.Empty, 0f) }));
+        }
+
+        [Test]
         public void Convert_EffectReferenceBecomesKey()
         {
             var poison = Create<EffectAsset>("poison");

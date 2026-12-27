@@ -44,6 +44,8 @@ namespace Pit.Tests.Performance
         public bool IsHoldingPlace;
         /// <summary>0: the crowd content's.</summary>
         public int RatMaxHp;
+        /// <summary>Every rat is of one clan and helps from as far as the shipped ones do (<see cref="CrowdRun.ClanAssistRange"/>).</summary>
+        public bool AreRatsOneClan;
 
         /// <summary>
         /// Every tank picks a target of its own, every second zone's rat shoots the bow's shot too, the shots are made longer
