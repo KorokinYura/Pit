@@ -1,0 +1,4343 @@
+fileFormatVersion: 2
+guid: 70e6b3a63afd1514581e75ebd1079e5d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7036969336593275558
+    second: hair_long_0
+  - first:
+      213: -310093872492500617
+    second: hair_long_1
+  - first:
+      213: 2123829611667077593
+    second: hair_long_2
+  - first:
+      213: 7859883387081617165
+    second: hair_long_3
+  - first:
+      213: -7445687836830191180
+    second: hair_long_4
+  - first:
+      213: 1535092719792023257
+    second: hair_long_5
+  - first:
+      213: 4125363526481832394
+    second: hair_long_6
+  - first:
+      213: -6748321137167040312
+    second: hair_long_7
+  - first:
+      213: -4657401786744922088
+    second: hair_long_8
+  - first:
+      213: 549169571591070424
+    second: hair_long_9
+  - first:
+      213: -8652847373702110933
+    second: hair_long_10
+  - first:
+      213: 1626272647355558547
+    second: hair_long_11
+  - first:
+      213: -3273791925810538520
+    second: hair_long_12
+  - first:
+      213: 6385448216024708333
+    second: hair_long_13
+  - first:
+      213: 6473409382607895902
+    second: hair_long_14
+  - first:
+      213: -2806441660896983863
+    second: hair_long_15
+  - first:
+      213: -2781748352952676541
+    second: hair_long_16
+  - first:
+      213: 4954330512397805012
+    second: hair_long_17
+  - first:
+      213: -1241907738235242203
+    second: hair_long_18
+  - first:
+      213: -5378461987583950000
+    second: hair_long_19
+  - first:
+      213: 8252106155644466180
+    second: hair_long_20
+  - first:
+      213: 1967240983586144795
+    second: hair_long_21
+  - first:
+      213: 6383948882324497464
+    second: hair_long_22
+  - first:
+      213: 2224233347992778421
+    second: hair_long_23
+  - first:
+      213: 415242570771566733
+    second: hair_long_24
+  - first:
+      213: 8307925155016118361
+    second: hair_long_25
+  - first:
+      213: 7558585961888371701
+    second: hair_long_26
+  - first:
+      213: 6542204629094665504
+    second: hair_long_27
+  - first:
+      213: -4227099927561915606
+    second: hair_long_28
+  - first:
+      213: 3649195766437445927
+    second: hair_long_29
+  - first:
+      213: -2251509878972983710
+    second: hair_long_30
+  - first:
+      213: -7127095987187947393
+    second: hair_long_31
+  - first:
+      213: 3534465763617073969
+    second: hair_long_32
+  - first:
+      213: 3504381522866873572
+    second: hair_long_33
+  - first:
+      213: -6513705192322998178
+    second: hair_long_34
+  - first:
+      213: 7652995919286860130
+    second: hair_long_35
+  - first:
+      213: 3387075248367074523
+    second: hair_long_36
+  - first:
+      213: 3427892080474058731
+    second: hair_long_37
+  - first:
+      213: -52617753131940274
+    second: hair_long_38
+  - first:
+      213: 1881660870635080507
+    second: hair_long_39
+  - first:
+      213: 1772903049726090186
+    second: hair_long_40
+  - first:
+      213: 8662618076909422301
+    second: hair_long_41
+  - first:
+      213: -2287970749142091297
+    second: hair_long_42
+  - first:
+      213: -2481828553332529462
+    second: hair_long_43
+  - first:
+      213: -2756092288446002257
+    second: hair_long_44
+  - first:
+      213: 4335681978260667317
+    second: hair_long_45
+  - first:
+      213: -3450203874227441722
+    second: hair_long_46
+  - first:
+      213: 142925592574785534
+    second: hair_long_47
+  - first:
+      213: -5911460644442154143
+    second: hair_long_48
+  - first:
+      213: -2852323536214447077
+    second: hair_long_49
+  - first:
+      213: 4692605166596394345
+    second: hair_long_50
+  - first:
+      213: 8466999413063703910
+    second: hair_long_51
+  - first:
+      213: -4542531571574494478
+    second: hair_long_52
+  - first:
+      213: 4814624874003701156
+    second: hair_long_53
+  - first:
+      213: 5955229202221672714
+    second: hair_long_54
+  - first:
+      213: -1050078782011081040
+    second: hair_long_55
+  - first:
+      213: 7523888988559633041
+    second: hair_long_56
+  - first:
+      213: 6216368748124119870
+    second: hair_long_57
+  - first:
+      213: -4667359740730067165
+    second: hair_long_58
+  - first:
+      213: -3670478354655033114
+    second: hair_long_59
+  - first:
+      213: -1873717155922828509
+    second: hair_long_60
+  - first:
+      213: 3018122148554210826
+    second: hair_long_61
+  - first:
+      213: 7550628064055088347
+    second: hair_long_62
+  - first:
+      213: 5433173702724323809
+    second: hair_long_63
+  - first:
+      213: 2773304999363520393
+    second: hair_long_64
+  - first:
+      213: -2445259082650749949
+    second: hair_long_65
+  - first:
+      213: -3291721049534774102
+    second: hair_long_66
+  - first:
+      213: -7497163148350463019
+    second: hair_long_67
+  - first:
+      213: -3480707411094261400
+    second: hair_long_68
+  - first:
+      213: -7754219474880667210
+    second: hair_long_69
+  - first:
+      213: 2854561627973032581
+    second: hair_long_70
+  - first:
+      213: -6247463365351112745
+    second: hair_long_71
+  - first:
+      213: 2079467819779328281
+    second: hair_long_72
+  - first:
+      213: -1464346334112638706
+    second: hair_long_73
+  - first:
+      213: 247603859632850516
+    second: hair_long_74
+  - first:
+      213: 7706249274444925586
+    second: hair_long_75
+  - first:
+      213: 6924637231586067497
+    second: hair_long_76
+  - first:
+      213: -193734514676902236
+    second: hair_long_77
+  - first:
+      213: -6233434800295973427
+    second: hair_long_78
+  - first:
+      213: -3729373873710705097
+    second: hair_long_79
+  - first:
+      213: 3435215365368416602
+    second: hair_long_80
+  - first:
+      213: -1162504047568393274
+    second: hair_long_81
+  - first:
+      213: 2452986504737004667
+    second: hair_long_82
+  - first:
+      213: -6764278249700029504
+    second: hair_long_83
+  - first:
+      213: -5743063372476986061
+    second: hair_long_84
+  - first:
+      213: 8806945770286112419
+    second: hair_long_85
+  - first:
+      213: -5986195902709584034
+    second: hair_long_86
+  - first:
+      213: 8552692991482903570
+    second: hair_long_87
+  - first:
+      213: -5330409894229396831
+    second: hair_long_88
+  - first:
+      213: -1067555467458871556
+    second: hair_long_89
+  - first:
+      213: -3788466743242985914
+    second: hair_long_90
+  - first:
+      213: -3245243645747947336
+    second: hair_long_91
+  - first:
+      213: 5902136423509819107
+    second: hair_long_92
+  - first:
+      213: -3815770954867135448
+    second: hair_long_93
+  - first:
+      213: -5030291972229965295
+    second: hair_long_94
+  - first:
+      213: -1746804568710026886
+    second: hair_long_95
+  - first:
+      213: 7117318156443084356
+    second: hair_long_96
+  - first:
+      213: -8890388629489055758
+    second: hair_long_97
+  - first:
+      213: -5482053141683004442
+    second: hair_long_98
+  - first:
+      213: -5060455768335462664
+    second: hair_long_99
+  - first:
+      213: -3737280729265546324
+    second: hair_long_100
+  - first:
+      213: 5985725895535343071
+    second: hair_long_101
+  - first:
+      213: -1275153726124191860
+    second: hair_long_102
+  - first:
+      213: -3658075783009022630
+    second: hair_long_103
+  - first:
+      213: 5083092557558050037
+    second: hair_long_104
+  - first:
+      213: -6428831705164689178
+    second: hair_long_105
+  - first:
+      213: 848497718662537125
+    second: hair_long_106
+  - first:
+      213: 1516628394034335522
+    second: hair_long_107
+  - first:
+      213: -7595514415336115919
+    second: hair_long_108
+  - first:
+      213: -6893459563365228454
+    second: hair_long_109
+  - first:
+      213: 3919668328866574759
+    second: hair_long_110
+  - first:
+      213: 3029404076276135826
+    second: hair_long_111
+  - first:
+      213: -5633856466516029775
+    second: hair_long_112
+  - first:
+      213: -5817624779746936764
+    second: hair_long_113
+  - first:
+      213: 5210692795775475335
+    second: hair_long_114
+  - first:
+      213: 28321946405332011
+    second: hair_long_115
+  - first:
+      213: -3407699808631032778
+    second: hair_long_116
+  - first:
+      213: 1594437915417264371
+    second: hair_long_117
+  - first:
+      213: -8746704652642075102
+    second: hair_long_118
+  - first:
+      213: -4503242014756737404
+    second: hair_long_119
+  - first:
+      213: -5846338782232865500
+    second: hair_long_120
+  - first:
+      213: -6113776613456870183
+    second: hair_long_121
+  - first:
+      213: -1772740337495694358
+    second: hair_long_122
+  - first:
+      213: 670586004090829071
+    second: hair_long_123
+  - first:
+      213: 4944306971348934629
+    second: hair_long_124
+  - first:
+      213: -6164054230380183158
+    second: hair_long_125
+  - first:
+      213: -7811349142860498344
+    second: hair_long_126
+  - first:
+      213: -1133327695751210476
+    second: hair_long_127
+  - first:
+      213: 1041139005885930519
+    second: hair_long_128
+  - first:
+      213: 4822127643731932472
+    second: hair_long_129
+  - first:
+      213: 5347841356699063516
+    second: hair_long_130
+  - first:
+      213: 1125309457440317591
+    second: hair_long_131
+  - first:
+      213: -3903211029945664029
+    second: hair_long_132
+  - first:
+      213: 435064265161965140
+    second: hair_long_133
+  - first:
+      213: -3124217763366179269
+    second: hair_long_134
+  - first:
+      213: 213459367261320810
+    second: hair_long_135
+  - first:
+      213: -4058898843902680680
+    second: hair_long_136
+  - first:
+      213: -4052628143389046484
+    second: hair_long_137
+  - first:
+      213: -840064537247083804
+    second: hair_long_138
+  - first:
+      213: -4651691851226282701
+    second: hair_long_139
+  - first:
+      213: 2676087248964292512
+    second: hair_long_140
+  - first:
+      213: 2709097992096416248
+    second: hair_long_141
+  - first:
+      213: 5002410824373036207
+    second: hair_long_142
+  - first:
+      213: -4042435026864463507
+    second: hair_long_143
+  - first:
+      213: -639314415708296604
+    second: hair_long_144
+  - first:
+      213: -8672209377610265014
+    second: hair_long_145
+  - first:
+      213: -3015558051531901439
+    second: hair_long_146
+  - first:
+      213: -3460670760288799935
+    second: hair_long_147
+  - first:
+      213: 5019725466948157732
+    second: hair_long_148
+  - first:
+      213: -5565278761987208187
+    second: hair_long_149
+  - first:
+      213: -765792024650650458
+    second: hair_long_150
+  - first:
+      213: 6838233561273686740
+    second: hair_long_151
+  - first:
+      213: -3947058860402032386
+    second: hair_long_152
+  - first:
+      213: 2057613756398416267
+    second: hair_long_153
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hair_long_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 284b8d614e3e757439b70dda49ed2f9a
+      internalID: 674777957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7345dc79db2e444bb26c623ac111c2d
+      internalID: 757019445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53e6cb1f9f813dc43bee5c8e254c9a40
+      internalID: -2044519411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e683870520fafc419ffdf22b0361211
+      internalID: -641737481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5bbf16be6446e045b4a95a71e6d2576
+      internalID: -2087852732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69aa62deae8b2984e82dbd1fa9d4ff8d
+      internalID: 1990658808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb097cd8cef5bf943b6e184d6a163429
+      internalID: 739868486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80babf24e0cab3f4fa6077933871920d
+      internalID: -405349234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 329ced25be1c8b74aa2053fcef898e33
+      internalID: 1814946016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 620b93933491acc4086501327c47976a
+      internalID: -1788093326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 30
+        height: 32
+      alignment: 9
+      pivot: {x: 0.7, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4662b89ab4e0474b8c7a064658a42ed
+      internalID: 85600439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 4
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.9, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13af691d3ded3514c9d964f99adf6548
+      internalID: 150621675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 4
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.87096775, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2129ea4fd99e2946a0a14f121a01ff4
+      internalID: 1540471564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f35e6e647325e3249a6608ac6a6d13c6
+      internalID: 939116639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3910dcd41acd814286515deb99ffe68
+      internalID: 1713591207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f674592733748904f9da965e1b5a7588
+      internalID: 1724714546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc102b3ba248c074aa4b652b87f7c535
+      internalID: 1663462859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dea023f63d956a4b8e57d9997803933
+      internalID: -1707285708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38f6f55ff29f5ba458e1dce08e044cf7
+      internalID: -1832139679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c12dd6bf7c951364f98ae62cf61e765c
+      internalID: 449140895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79add92e60590904fb7852630ae94c81
+      internalID: -1595166370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1011d9063be1cb4884840b5b3437698
+      internalID: 1377840931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dce3595838fad9c47be847d7e1fa9b37
+      internalID: -338153649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3be151d3097e1c4491e30dcd15b845c
+      internalID: 359790227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31e0dd908a1621041befec13df350b3c
+      internalID: -519617785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5fbbb3ed2b5be84fa03f175190cd055
+      internalID: 34860113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d40e11f70cca7d545b7697f48ddca8a9
+      internalID: -1882062856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e632be47fab6cd146987ec25f9b5b6e1
+      internalID: -981862072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39e67587e65bb1a41ad3a4e94ec4d0d3
+      internalID: 679217520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6db8c617bd126c0409ba6c0e9acc93af
+      internalID: -281228748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99b7bc70b15302148b8e3f50e88fe619
+      internalID: -2017586712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25137faa073db3641b1150468035d43c
+      internalID: 2072836687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 2
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.56666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1c2d266994756b4db6529e5288be959
+      internalID: 1923962555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 70
+        width: 27
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51b0ade72e9ed7f45a7431762c63322f
+      internalID: -275258232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 141
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d724e4c2dfd8ff543ac3fdb58635d26a
+      internalID: -1293000989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eedc2f3b6a2a6ce44b127039bba22035
+      internalID: 1148843215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 2
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.6333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03d0b018ee1ef2245af7047f737e1113
+      internalID: 955546608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 1
+        width: 27
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.5483871}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 168427de31ce1534f8d6f09d2ee5ea1d
+      internalID: -1151518793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 079f1f0b648625c48889efbba275a57d
+      internalID: 337928020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c649ab5c19a8ac4fbbbc6de11ca8e6f
+      internalID: -922973051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 34
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 015527de48644a94982567282b6c0555
+      internalID: 1364708955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 34
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.64, y: -0.57575756}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6599ef7fa09121d43ac50ec16fb30f93
+      internalID: -1262961459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b626a3ad5632f3048ade439b15a024b4
+      internalID: 311017715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 957baae86f6db01498166938932de618
+      internalID: -1315461633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df10d2871dcc1614187087cdfa921bf7
+      internalID: 1078434682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbcfbe2e23e983b4289f612902131213
+      internalID: -1733568413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebcdcc9c4d9160e428076f45f9e103d0
+      internalID: -1153160137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2514590797b27054a88352d525a16e0e
+      internalID: 1417355211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fc1b709214b2d448a37f6f6664a4dbf
+      internalID: -1085241595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8050b9d5ba49c04dab8c7f50f991add
+      internalID: -721014104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baae101b2bbc22c4a8a1b3eead976bb4
+      internalID: 1803457549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 739a9b6efcd18c440a37af4e7c8cca2f
+      internalID: -649774141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.57575756}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eeea5cf199ae6645a361f3c219f2507
+      internalID: 982136882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffcf89d3c37af3c46a7f5fa185acc547
+      internalID: -1197033415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e24fd6ad8d9784247bb98c198873d97f
+      internalID: 444331653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 770aed207a559b84c8940266208d35bd
+      internalID: -1211908878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c08110a6983654e4e8810fd6a325eca6
+      internalID: -391107799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07bcf9d1d38f1cc4eae69ab2a1168aa0
+      internalID: -370668607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6a54848d9a843f4caa730d6fc6ad623
+      internalID: -1349222654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f752c584f2d7034ba59ebfa30993723
+      internalID: -2005294788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4e89d08601c3404eb169887d0eb06c4
+      internalID: -481696335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a62a3b10eaee6a4f94a84569dba3d8a
+      internalID: 460499850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e0200536cd20e045859ef0ff49e440f
+      internalID: -1818704096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 745351e54bf431847ac72e69ef75466b
+      internalID: 760897802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46d006ff0285b7b40a78736969b46ea1
+      internalID: 475680418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 0
+        width: 26
+        height: 32
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9742057ed3280e499876bbc70f0741b
+      internalID: 256568518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 1
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdb7b763298c9834bbf959f1a5bf27b9
+      internalID: 403005092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 70
+        width: 27
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb14392b501dbaf45a6551d4266a4457
+      internalID: -605123598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 141
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 593f66bdcc1a2614db3e1a85ab76c580
+      internalID: 1645309838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccdc3b59e52d13c45ae1600a9d4b4ef7
+      internalID: -566145814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 2
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.6333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92a3588b74e8a45418bcaa6f1eb73e3b
+      internalID: -755850674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 27
+        height: 32
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82ebf33bec2d8ba4fabd2d8db868546e
+      internalID: -386097882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0f5866c37fa7b147a7ddc418f2d2e2a
+      internalID: -982731575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dacf587a25377dc41bb3de54d53e77c1
+      internalID: -199175477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 569ac8baad98eae49bdbfe234912596f
+      internalID: -155477542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66c62221dad3954479f6804eb60c4926
+      internalID: 2146461083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8c31f93f85c1d241ad585f91d8c5d2b
+      internalID: 962335653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dccdc5d5ffbcc64e848819d5a65cb84
+      internalID: 989182177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cadcfe534d6d5c74dbbd332659a50588
+      internalID: 280713828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95c2699e8c908e24c9cbc2d744a9e316
+      internalID: -1368319179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3b35f9c247ab8540b000ea15bb47692
+      internalID: -291439557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4aeeed60e373cb4fae5bdca532aad14
+      internalID: -669072056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.57575756}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14e194639e3fb484993050d7df75f96b
+      internalID: 1319484820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89c1fdea31b8cbb41a90fac52b8ea035
+      internalID: 1556938884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dd27ef3e6bfe62408662ab17fa9089d
+      internalID: -1696699059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 709c38489ed097a45898b8ed1f9a0b1e
+      internalID: 1430058162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e318a7c7f0b9d2c4fa1816795e5e7a83
+      internalID: -193626089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e0e02947985fa64b8fef1ee37ce5f6d
+      internalID: -1975428414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7944b2e88c8442645a5611cc9711ad7a
+      internalID: 1655294787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0174445b5ec6d4e4b972e2e0f1302084
+      internalID: -1061117251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36b42c6daf09d8049a584ef763ec8460
+      internalID: -1185376378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfcfceb5b0ab8a9419083e96eec73033
+      internalID: -625837601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5000966184b504c408ead398c1448e35
+      internalID: -1507224083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40bcf36c03af1b14cb9bdc8e989cee87
+      internalID: -1492178079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2257eafec33b9b4782b3725e078fcad
+      internalID: 1865031672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c800e7fc8fc04748b700825a35eca80
+      internalID: 1702933735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cab6aa145ffe14e42a582d4ed8f68170
+      internalID: -1584856154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bd3b2eff4619214fbfc211d07d6ff3d
+      internalID: 882274794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b75e35970926f144b7f21bc9a726944
+      internalID: 510593121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8ffdf4cca28e324e9b2e0aec49ab62b
+      internalID: 2084723418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39dd456a0d58ac4439996b8e38d040b3
+      internalID: -2068639157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d63258682ae009a47b272de49e2b5ac9
+      internalID: -1355098543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 085e996299a2c0943822e90861f81a15
+      internalID: 860076696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1623db3655df7594da15269e9b1ea65b
+      internalID: -199648568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0383116e9d1a97a43ac7fe9e3698b26f
+      internalID: 2134589021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9973db75526261b4b9189c6883e92385
+      internalID: -2116516985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd32f267fb58ff045b73709886920b08
+      internalID: -959852494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fd4e4294a75f3340afbc1e03e1bada2
+      internalID: -1966725281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cff3ffe0d89235040af7817108e23f3a
+      internalID: -516041079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f7621bd9c4e3d042b8a376765a0b5a4
+      internalID: -388515554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5855f6d0da2108044b9b9ad465b650a4
+      internalID: 2079373822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 1
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fcbb32b01ba0c446bbd185b1164e295
+      internalID: 1585014744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 141
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf6bd98775d6d7844aa1ed18cb3e27dd
+      internalID: -1515088576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a16bf5433b47bf479f99c9a9fd9f594
+      internalID: 1851040970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 2
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.6333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9176d1c6396b6f24e9affd61a6647021
+      internalID: -608801366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 0
+        width: 27
+        height: 32
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcb50a2203b9d314cb57c738caf75d42
+      internalID: 432697007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a91eb12f8802c0d42bf06e4940636451
+      internalID: -51477340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 195d7158cf91d7f4ab6feff49a0cf729
+      internalID: 472519554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abb7d8f3a4836c24aae9083bfb4abecb
+      internalID: -1488431243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 69
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ab5d0af122b7cc4eac9efac1872f3e2
+      internalID: -1959305284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74c96107ef2565846a7db83749e325ca
+      internalID: -592575537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fab1b0a038f5eb448dc187635d38f80
+      internalID: 60143725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41bc8b3223a2443478c6cd20634fae61
+      internalID: -1140329645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 449adcb9360c6de41873e4ffef243c7c
+      internalID: -1849137700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 633a8254ee351324e9ad6b0e82c75347
+      internalID: -128403682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 69
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bfb8b188757b744d917ab15b0ea1508
+      internalID: 208737782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ce13c5eb9bc2c34fa0ffb75a0cbca79
+      internalID: 1445638797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7e06c45f5550d840bd2037477713fc5
+      internalID: 921140972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39056d4be3978484ca84f3011ad826af
+      internalID: -453513628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b8e22d847cd7c54885a765897b8d4c8
+      internalID: -1831585699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 0
+        width: 26
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5df4760d26343045862724cd71294b2
+      internalID: 965304131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dd1cfed005f0c44ab79ea11c5ebdc45
+      internalID: 475713635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0943e97ad664b4e8712b303937aa4c
+      internalID: 584122523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cea5ef03c917565428708ccd9bb2928e
+      internalID: -488068285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c260de3cbde290a43a2fa4996c0acdc9
+      internalID: 929647486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c7727789a88c744ba45c5c65e697af9
+      internalID: -1503192632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99c3c550edfc7da49b3ff56112e0aaae
+      internalID: 1421382543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b295cf61bd5ced43a8c07705f828bee
+      internalID: -254771869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 200d587dbde3f264d96825f02c5c8016
+      internalID: 148851026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fce64d2a6a04b594f917bccd07707c9a
+      internalID: 1153885462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2325db6d51551dc4997aa40f635f671c
+      internalID: -1531621452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87b0e3509315b974ba808fb9c019b8e0
+      internalID: -1070053438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eb3633a663fd2143b35f7758b52b0a9
+      internalID: -1799446503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b3a4141f6499e340bf452c609b8d291
+      internalID: 358381913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 0
+        width: 26
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70251f085614c154c83fb94283a76570
+      internalID: -1059967206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 846335b0b55ef594c9f307155422bdac
+      internalID: -572709622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0561e4edd7b317468c1fc797658f29b
+      internalID: -2118770713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edec773a6d145394284c236e29edcd21
+      internalID: 297905464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 804413e94484c884ba6eb6f407ad9c40
+      internalID: 1961113179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56797efeae6c0a7449804d571f466182
+      internalID: 1814834286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 2
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.56666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04a4e0ca72e347140a4601f8e419bf9f
+      internalID: -477828463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 2
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.56666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a5810f346fdf79449f5814d0e6a3f3c
+      internalID: 1469824202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c947cbce56e9a154691652e7a5d45fd9
+      internalID: 1909782365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20b48462462c1da4a8d44bc14b86640d
+      internalID: 1479170888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 289a0e62c62325f4788a031ddf2b1813
+      internalID: 537734616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7b0363df985bc6448742ee055a0d639
+      internalID: -1765381384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 0
+        width: 26
+        height: 32
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a0314c6d1f00b34c86825f5a49a86b0
+      internalID: -2060656308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 34
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c047759c628e6a844a3b485ac2b4f4e8
+      internalID: 1594333170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c56ad7c178805094eb1ccedb1e7447f9
+      internalID: -1237806404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 0
+        width: 26
+        height: 32
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aa0b5d53326e964ea1a2d85ad785324
+      internalID: 1542346516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5427c549d438df0479b711e6ce3e005b
+      internalID: 1021673379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7845f7ec3989b004bb4ac3a28477f6e6
+      internalID: 1825101247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 105
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6353a0bd7a8de234e9e4eb0b3d9471ce
+      internalID: 1338978508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 12c370f4ef3221c439597e003c22c673
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hair_long_bow_attack_0: 358381913
+      hair_long_bow_attack_1: -1059967206
+      hair_long_bow_attack_2: -572709622
+      hair_long_bow_attack_3: -2118770713
+      hair_long_bow_attack_4: 297905464
+      hair_long_bow_power_shot_0: 1961113179
+      hair_long_bow_power_shot_1: 1814834286
+      hair_long_bow_power_shot_2: -477828463
+      hair_long_bow_power_shot_3: 1469824202
+      hair_long_bow_power_shot_4: 1909782365
+      hair_long_bow_power_shot_5: 1479170888
+      hair_long_bow_ready_0: 1021673379
+      hair_long_bow_ready_1: 1825101247
+      hair_long_bow_ready_2: 1338978508
+      hair_long_dual_attack_0: -2005294788
+      hair_long_dual_attack_1: -481696335
+      hair_long_dual_attack_2: 460499850
+      hair_long_dual_attack_3: -1818704096
+      hair_long_dual_attack_4: 760897802
+      hair_long_dual_attack_5: 475680418
+      hair_long_dual_attack_6: 256568518
+      hair_long_dual_double_1: 537734616
+      hair_long_dual_double_2: -1765381384
+      hair_long_dual_double_3: -2060656308
+      hair_long_dual_double_4: 1594333170
+      hair_long_dual_double_6: -1237806404
+      hair_long_dual_double_7: 1542346516
+      hair_long_dual_heavy_0: -199175477
+      hair_long_dual_heavy_1: -155477542
+      hair_long_dual_heavy_2: 2146461083
+      hair_long_dual_heavy_3: 962335653
+      hair_long_dual_heavy_4: 989182177
+      hair_long_dual_heavy_5: 280713828
+      hair_long_dual_idle_1: 444331653
+      hair_long_dual_ready_1: -1211908878
+      hair_long_dual_ready_2: -391107799
+      hair_long_dual_shout_0: -1368319179
+      hair_long_dual_shout_1: -291439557
+      hair_long_dual_shout_2: -669072056
+      hair_long_dual_shout_3: 1319484820
+      hair_long_dual_shout_4: 1556938884
+      hair_long_dual_spin_0: 403005092
+      hair_long_dual_spin_1: -605123598
+      hair_long_dual_spin_2: 1645309838
+      hair_long_dual_spin_3: -566145814
+      hair_long_dual_spin_4: -755850674
+      hair_long_dual_spin_5: -386097882
+      hair_long_dual_spin_6: -982731575
+      hair_long_dual_walk_1: -370668607
+      hair_long_dual_walk_4: -1349222654
+      hair_long_one_handed_attack_0: 939116639
+      hair_long_one_handed_attack_1: 1713591207
+      hair_long_one_handed_attack_2: 1724714546
+      hair_long_one_handed_attack_3: 1663462859
+      hair_long_one_handed_attack_4: -1707285708
+      hair_long_one_handed_cast_0: -1832139679
+      hair_long_one_handed_cast_1: 449140895
+      hair_long_one_handed_cast_2: -1595166370
+      hair_long_one_handed_cast_3: 1377840931
+      hair_long_one_handed_cast_4: -338153649
+      hair_long_one_handed_cast_5: 359790227
+      hair_long_one_handed_die_0: -1788093326
+      hair_long_one_handed_die_1: 85600439
+      hair_long_one_handed_die_2: 150621675
+      hair_long_one_handed_die_3: 1540471564
+      hair_long_one_handed_double_4: -1733568413
+      hair_long_one_handed_double_5: -1153160137
+      hair_long_one_handed_double_6: 1417355211
+      hair_long_one_handed_double_7: -1085241595
+      hair_long_one_handed_heavy_0: -922973051
+      hair_long_one_handed_heavy_1: 1364708955
+      hair_long_one_handed_heavy_2: -1262961459
+      hair_long_one_handed_heavy_3: 311017715
+      hair_long_one_handed_heavy_4: -1315461633
+      hair_long_one_handed_heavy_5: 1078434682
+      hair_long_one_handed_idle_0: 674777957
+      hair_long_one_handed_idle_1: 757019445
+      hair_long_one_handed_idle_2: -2044519411
+      hair_long_one_handed_ready_0: -641737481
+      hair_long_one_handed_ready_1: -2087852732
+      hair_long_one_handed_ready_2: 1990658808
+      hair_long_one_handed_shout_0: -721014104
+      hair_long_one_handed_shout_1: 1803457549
+      hair_long_one_handed_shout_2: -649774141
+      hair_long_one_handed_shout_3: 982136882
+      hair_long_one_handed_shout_4: -1197033415
+      hair_long_one_handed_spin_0: 1923962555
+      hair_long_one_handed_spin_1: -275258232
+      hair_long_one_handed_spin_2: -1293000989
+      hair_long_one_handed_spin_3: 1148843215
+      hair_long_one_handed_spin_4: 955546608
+      hair_long_one_handed_spin_5: -1151518793
+      hair_long_one_handed_spin_6: 337928020
+      hair_long_one_handed_sweep_0: -519617785
+      hair_long_one_handed_sweep_1: 34860113
+      hair_long_one_handed_sweep_2: -1882062856
+      hair_long_one_handed_sweep_3: -981862072
+      hair_long_one_handed_sweep_4: 679217520
+      hair_long_one_handed_sweep_5: -281228748
+      hair_long_one_handed_sweep_6: -2017586712
+      hair_long_one_handed_sweep_7: 2072836687
+      hair_long_one_handed_walk_0: 739868486
+      hair_long_one_handed_walk_1: -405349234
+      hair_long_one_handed_walk_4: 1814946016
+      hair_long_two_handed_attack_0: -625837601
+      hair_long_two_handed_attack_1: -1507224083
+      hair_long_two_handed_attack_2: -1492178079
+      hair_long_two_handed_attack_3: 1865031672
+      hair_long_two_handed_attack_4: 1702933735
+      hair_long_two_handed_cast_0: -1584856154
+      hair_long_two_handed_cast_1: 882274794
+      hair_long_two_handed_cast_2: 510593121
+      hair_long_two_handed_cast_3: 2084723418
+      hair_long_two_handed_cast_4: -2068639157
+      hair_long_two_handed_cast_5: -1355098543
+      hair_long_two_handed_cast_6: 860076696
+      hair_long_two_handed_double_0: -128403682
+      hair_long_two_handed_double_1: 208737782
+      hair_long_two_handed_double_10: 929647486
+      hair_long_two_handed_double_11: -1503192632
+      hair_long_two_handed_double_12: 1421382543
+      hair_long_two_handed_double_13: -254771869
+      hair_long_two_handed_double_2: 1445638797
+      hair_long_two_handed_double_3: 921140972
+      hair_long_two_handed_double_4: -453513628
+      hair_long_two_handed_double_5: -1831585699
+      hair_long_two_handed_double_6: 965304131
+      hair_long_two_handed_double_7: 475713635
+      hair_long_two_handed_double_8: 584122523
+      hair_long_two_handed_double_9: -488068285
+      hair_long_two_handed_heavy_0: 472519554
+      hair_long_two_handed_heavy_1: -1488431243
+      hair_long_two_handed_heavy_2: -1959305284
+      hair_long_two_handed_heavy_3: -592575537
+      hair_long_two_handed_heavy_4: 60143725
+      hair_long_two_handed_heavy_5: -1140329645
+      hair_long_two_handed_heavy_6: -1849137700
+      hair_long_two_handed_idle_0: -1696699059
+      hair_long_two_handed_idle_1: 1430058162
+      hair_long_two_handed_idle_2: -193626089
+      hair_long_two_handed_ready_2: -1975428414
+      hair_long_two_handed_shout_0: 148851026
+      hair_long_two_handed_shout_1: 1153885462
+      hair_long_two_handed_shout_2: -1531621452
+      hair_long_two_handed_shout_3: -1070053438
+      hair_long_two_handed_shout_4: -1799446503
+      hair_long_two_handed_spin_0: 1585014744
+      hair_long_two_handed_spin_2: -1515088576
+      hair_long_two_handed_spin_3: 1851040970
+      hair_long_two_handed_spin_4: -608801366
+      hair_long_two_handed_spin_5: 432697007
+      hair_long_two_handed_spin_6: -51477340
+      hair_long_two_handed_sweep_0: -199648568
+      hair_long_two_handed_sweep_1: 2134589021
+      hair_long_two_handed_sweep_2: -2116516985
+      hair_long_two_handed_sweep_3: -959852494
+      hair_long_two_handed_sweep_4: -1966725281
+      hair_long_two_handed_sweep_5: -516041079
+      hair_long_two_handed_sweep_6: -388515554
+      hair_long_two_handed_sweep_7: 2079373822
+      hair_long_two_handed_walk_0: 1655294787
+      hair_long_two_handed_walk_1: -1061117251
+      hair_long_two_handed_walk_4: -1185376378
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -842,13 +842,13 @@ namespace Pit.Tests.UI.Tavern
         }
 
         [Test]
-        public void Drawing_ClassStartingGear_NoHelmetSlot_ScaleTwo_NeverDimmed()
+        public void Drawing_ClassStartingGear_NoHelmetSlot_ManifestsScale_NeverDimmed()
         {
             var view = Open();
             Frame();
             var portrait = view.Portrait;
 
-            Assert.That(portrait.transform.localScale, Is.EqualTo(new Vector3(2f, 2f, 1f)), "the manifest's portrait scale");
+            Assert.That(portrait.transform.localScale, Is.EqualTo(new Vector3(1.5f, 1.5f, 1f)), "the manifest's portrait scale");
             Assert.That(portrait.Layers[(int)UnitLayer.MainHand].enabled, Is.True, "the class's sword");
             Assert.That(portrait.Layers[(int)UnitLayer.Armor].enabled, Is.True, "and armor");
             Assert.That(portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.False, "the leather cap left off");

@@ -16,14 +16,18 @@ MonoBehaviour:
   Description: One wide swing, best when a crowd comes from one side.
   Icon: {fileID: 21300000, guid: a16b9544227c296438b25bb738a6262f, type: 3}
   Category: 10
+  Motion: 30
   Target: 50
   Range: 2
+  MinRange: 0
   CooldownTicks: 60
   ManaCost: 10
   DamagePercent: 100
   MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 5
+  HitCount: 1
+  HitIntervalTicks: 0
   ProjectileSpeed: 0
   ProjectileSprite: {fileID: 0}
   AreaRadius: 0
@@ -105,15 +109,24 @@ MonoBehaviour:
     - {fileID: 6743930570998039921, guid: 682c28253d4919a459accdfa17e9bdd1, type: 3}
     - {fileID: -1264583532717999609, guid: 682c28253d4919a459accdfa17e9bdd1, type: 3}
     FramesPerSecond: 20
+  IsAreaOnGround: 0
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
@@ -123,6 +136,7 @@ MonoBehaviour:
   - Level: 6
     GoldCost: 700
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 60
     ManaCost: 10
     ManaDrain: 0
@@ -130,12 +144,15 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
   - Level: 9
     GoldCost: 1400
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 60
     ManaCost: 10
     ManaDrain: 0
@@ -143,6 +160,8 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

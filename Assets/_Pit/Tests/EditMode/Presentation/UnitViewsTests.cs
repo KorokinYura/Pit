@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
@@ -38,6 +39,8 @@ namespace Pit.Tests.Presentation
         private const float TickSeconds = 0.1f;
         // A skill of two hits, this many ticks apart.
         private const string Twin = "twin";
+        // The same with a motion of its own.
+        private const string DoubleStrike = "double_strike";
         private const int HitInterval = 3;
         private const int ChilledTicks = 20;
 
@@ -53,7 +56,11 @@ namespace Pit.Tests.Presentation
         public void CreateWorld()
         {
             var content = new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
-            content.Skills.Add(new SkillDefinition { Key = Twin, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
+            foreach (string key in new[] { Twin, DoubleStrike })
+            {
+                content.Skills.Add(new SkillDefinition { Key = key, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
+            }
+
             // Drawn with the shipped effect's tint.
             content.Effects.Add(new EffectDefinition { Key = ArcaneArcherContent.Chilled, IsDebuff = true, DurationTicks = ChilledTicks });
             _sim = new SimTestWorld(content);
@@ -260,6 +267,20 @@ namespace Pit.Tests.Presentation
             Assert.That(fill.sortingOrder, Is.GreaterThan(frame.sortingOrder));
             Assert.That(Vector2.Distance(fill.bounds.min - frame.bounds.min, new Vector2(pixel, pixel)), Is.LessThan(1e-4f));
             Assert.That(Vector2.Distance(frame.bounds.max - fill.bounds.max, new Vector2(pixel, pixel)), Is.LessThan(1e-4f));
+        }
+
+        /// <summary>The bar of a look that says its frame hangs over it, however its sprites are cut.</summary>
+        [Test]
+        public void HealthBar_OverTheLooksFrame()
+        {
+            var look = _rig.ShippedBodyOf(_sim, _hero);
+            Assert.That(look.Frame.yMax, Is.Not.EqualTo(look.Idle.Frames[0].bounds.max.y).Within(0.01f), "precondition: it is not the sprite's top");
+            Wound(_hero);
+
+            DrawAtAlpha(1f);
+
+            var bar = ViewOf(_hero).transform.Find("HealthBar/Frame").GetComponent<SpriteRenderer>();
+            Assert.That(bar.bounds.min.y - ViewOf(_hero).transform.position.y, Is.EqualTo(look.Frame.yMax + _rig.Config.HealthBarOffset).Within(1e-4f));
         }
 
         [Test]
@@ -901,23 +922,23 @@ namespace Pit.Tests.Presentation
             Assert.That(pooled.Body.color, Is.EqualTo(ShippedEnemy("rat").Look.Tint));
         }
 
-        /// <summary>The swing's skill says the motion: the same hero shoots with one and strikes with another.</summary>
+        /// <summary>The swing's skill says the motion: the same hero casts with one and strikes with another.</summary>
         [Test]
         public void Swing_MotionOfItsSkill()
         {
             var rat = StandHeroBelowRat();
-            StartSwing(_hero, rat, impactTicks: 4, skill: "bow_shot");
+            StartSwing(_hero, rat, impactTicks: 4, skill: "fireball");
             DrawAtAlpha(0f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Shoot));
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)));
 
             _sim.EntityManager.SetComponentEnabled<Swing>(_hero, false);
             _sim.Tick();
             DrawAtAlpha(0f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "a cancelled shot ends as a strike does");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "a cancelled cast ends as a strike does");
 
             StartSwing(_hero, rat, impactTicks: 4);
             DrawAtAlpha(0f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)));
         }
 
         [Test]
@@ -953,9 +974,8 @@ namespace Pit.Tests.Presentation
             // A missing frame.
             broken.Look.Walk = _rig.CreateClip(4);
             broken.Look.Walk.Frames[2] = null!;
-            // The hit frame outside the attack clip.
-            broken.Look.Attack = _rig.CreateClip(4);
-            broken.Look.AttackHitFrame = 4;
+            // The hit frame outside the strike's clip.
+            broken.Look.Swings.Add(_rig.CreateSwing(SwingMotion.Strike, 4, 4));
             // No frames at all.
             broken.Look.Die = new SpriteClip();
             broken.Look.Tint = Color.cyan;
@@ -983,14 +1003,13 @@ namespace Pit.Tests.Presentation
                 Assert.That(again, Is.SameAs(look));
                 Assert.That(look.Idle, Is.SameAs(idle));
                 Assert.That(look.Walk, Is.SameAs(fallback.Walk));
-                Assert.That(look.Attack, Is.SameAs(fallback.Attack));
-                Assert.That(look.AttackHitFrame, Is.EqualTo(fallback.AttackHitFrame));
+                Assert.That(look.Swings, Is.EqualTo(new[] { fallback.SwingOf(SwingMotion.Strike) }));
                 Assert.That(look.Die, Is.SameAs(fallback.Die));
                 Assert.That(look.Tint, Is.EqualTo(Color.cyan));
                 Assert.That(look.ShadowWidth, Is.EqualTo(0.7f), "its own shadow");
                 Assert.That(look.Trail, Is.EqualTo(SwingTrail.Blade), "its own trail");
                 Assert.That(warnings, Has.Count.EqualTo(1), "logged once per look");
-                Assert.That(warnings[0], Does.Contain("warrior").And.Contain("Walk").And.Contain("Attack").And.Contain("Die").And.Not.Contain("Idle"));
+                Assert.That(warnings[0], Does.Contain("warrior").And.Contain("Walk").And.Contain("Strike").And.Contain("Die").And.Not.Contain("Idle"));
 
                 using var views = CreateViews(new ContentAssetIndex(catalog));
                 _sim.Teleport(_hero, new float2(4.5f, 4.5f));
@@ -1091,27 +1110,88 @@ namespace Pit.Tests.Presentation
 
             var view = ViewFor(_hero);
             var look = _rig.ShippedBodyOf(_sim, _hero);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            var strike = look.SwingOf(SwingMotion.Strike)!;
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing));
             // Local +y goes left and up the screen.
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "faces the target");
             Assert.That(ViewOf(_hero).transform.Find("Sorted/Layers").localScale.x, Is.EqualTo(-1f));
             Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "starts from its first frame");
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[0]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(strike.Clip.Frames[0]));
 
             // The hit frame shows when the impact's tick is first drawn, 4 ticks after the start's.
-            int hitFrame = look.AttackHitFrame;
+            int hitFrame = strike.HitFrames[0];
             Assert.That(hitFrame, Is.GreaterThan(0), "precondition: frames before the hit");
             _frame.Sync(start + 4 * TickSeconds - 0.01f);
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[hitFrame - 1]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(strike.Clip.Frames[hitFrame - 1]));
             // A hair after: at a hundred seconds in, float time can't land on the impact exactly.
             _frame.Sync(start + 4 * TickSeconds + 0.001f);
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[hitFrame]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(strike.Clip.Frames[hitFrame]));
 
             // After the clip, back to standing, still facing the target.
             _frame.Sync(start + 10f);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
             Assert.That(view.Facing, Is.EqualTo(Facing.Left));
             Assert.That(look.Idle.Frames, Has.Member(BodyOf(_hero).sprite));
+        }
+
+        /// <summary>The shipped character stands ready in all it wears; a beast, which has no stance, idle.</summary>
+        [Test]
+        public void AfterItsBlow_CharacterStandsReady_EnemyIdle()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 2);
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(rat, new Swing { SkillId = new ContentId("slash"), Target = _hero, StartTick = tick, ImpactTick = tick + 2 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(rat, true);
+            float start = _now + 1f;
+            DrawAt(start);
+            Assert.That((ViewFor(_hero).Clip, ViewFor(rat).Clip), Is.EqualTo((UnitClip.Swing, UnitClip.Swing)), "precondition");
+
+            float impact = start + 2f * TickSeconds;
+            _frame.Sync(impact + 2f);
+
+            var view = ViewFor(_hero);
+            Assert.That((view.Clip, ViewFor(rat).Clip), Is.EqualTo((UnitClip.Ready, UnitClip.Idle)));
+            Assert.That(view.Body.sprite, Is.SameAs(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[view.Frame]));
+            int worn = 0;
+            for (int layer = 0; layer < view.LayerClips.Length; layer++)
+            {
+                if (view.LayerClips[layer] is { } gear)
+                {
+                    Assert.That(view.Renderers[layer].sprite, Is.SameAs(gear.Ready.Frames[view.Frame]), $"{(UnitLayer)layer}");
+                    worn++;
+                }
+            }
+
+            Assert.That(worn, Is.GreaterThan(0), "precondition: it wears something");
+            _frame.Sync(impact + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>A skill that lands in the tick it starts, as a potion, a scroll and a stance do, plays no clip: the stance ends when it would have.</summary>
+        [Test]
+        public void SwingWithoutAClip_LeavesTheStanceAlone()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            StartSwing(_hero, rat, impactTicks: 2);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick(2);
+            float impact = start + 2f * TickSeconds;
+            DrawAt(impact + 2f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "precondition");
+
+            int ratHp = _sim.EntityManager.GetComponentData<Health>(rat).Current;
+            _sim.OrderSkill(_hero, "slash", rat);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(ratHp), "precondition: the slash landed");
+            DrawAt(impact + 2.1f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready), "not ended");
+
+            _sim.Tick();
+            DrawAt(impact + _rig.Config.ReadySeconds + 0.01f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "nor begun anew");
         }
 
         [Test]
@@ -1127,7 +1207,7 @@ namespace Pit.Tests.Presentation
             DrawAt(start + TickSeconds);
 
             var view = ViewFor(_hero);
-            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "the swing's clip keeps its time");
 
             // A long frame ended the clip; a new tick with the same swing still on doesn't play it again.
@@ -1147,8 +1227,9 @@ namespace Pit.Tests.Presentation
             var rat = StandHeroBelowRat();
             _sim.Teleport(rat, new float2(6.5f, 5.3f));
             StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: Twin);
-            var attack = _rig.ShippedBodyOf(_sim, _hero).Attack.Frames;
-            var hit = attack[_rig.ShippedBodyOf(_sim, _hero).AttackHitFrame];
+            var strike = _rig.ShippedBodyOf(_sim, _hero).SwingOf(SwingMotion.Strike)!;
+            var attack = strike.Clip.Frames;
+            var hit = attack[strike.HitFrames[0]];
             float start = _now + 1f;
             DrawAt(start);
             _sim.Tick();
@@ -1159,7 +1240,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.True, "precondition: the second hit is to come");
             float landed = start + 2 * TickSeconds;
             DrawAt(landed);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the first lands");
             DrawAt(landed + 0.9f * _rig.Config.HitHoldSeconds);
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "held");
@@ -1174,6 +1255,190 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the second landed");
             DrawAt(landed + (HitInterval + 0.1f) * TickSeconds);
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the second lands");
+        }
+
+        /// <summary>The two blows of one use are the clip's two, each on its own frame in the tick it lands, at any attack speed.</summary>
+        [TestCase(0, HitInterval)]
+        [TestCase(50, 2)]
+        [TestCase(400, 1)]
+        public void DoubleStrike_EachBlowAtItsImpact(int attackSpeed, int interval)
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            _sim.AddModifier(_hero, StatType.AttackSpeed, attackSpeed);
+            var (frames, first, second) = DoubleStrikeOfHero();
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick();
+            DrawAt(start + TickSeconds);
+
+            _sim.Tick();
+            float landed = start + 2f * TickSeconds + 0.001f;
+            DrawAt(landed);
+            var swing = _sim.EntityManager.GetComponentData<Swing>(_hero);
+            Assert.That((swing.HitIndex, swing.ImpactTick - swing.StartTick), Is.EqualTo((1, (uint)interval)), "precondition: the second is to come");
+            Assert.That(ViewFor(_hero).Motion, Is.EqualTo(SwingMotion.Double));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[first]), "the first lands");
+
+            _frame.Sync(landed + (interval - 0.1f) * TickSeconds);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[second - 1]), "just before the second");
+            _sim.Tick(interval);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the second landed");
+            DrawAt(landed + interval * TickSeconds + 0.001f);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[second]), "the second lands");
+        }
+
+        /// <summary>Two ticks after the first blow, which no frame showed: a view just taken, and one that last saw the swing begin.</summary>
+        [Test]
+        public void DoubleStrike_FirstDrawnBetweenTheBlows_OnItsWayToTheSecond([Values] bool isNewView)
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            var (frames, first, second) = DoubleStrikeOfHero();
+            using var fresh = CreateViews(_rig.Assets);
+            var views = isNewView ? fresh : _frame.Units;
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            DrawAt(_now + 1f);
+
+            _sim.Tick(4);
+            _now += 4f * TickSeconds;
+            _frame.Observe(_now);
+            views.Sync(_now);
+
+            Assert.That(views.TryGetView(_hero, out var view), Is.True);
+            Assert.That(second - first, Is.EqualTo(HitInterval), "precondition: a frame for each tick between them");
+            _frame.Observe(_now);
+            views.Sync(_now + 0.05f);
+            Assert.That(view!.Body.sprite, Is.SameAs(frames[first + 2]));
+            views.Sync(_now + 0.101f);
+            Assert.That(view.Body.sprite, Is.SameAs(frames[second]));
+        }
+
+        /// <summary>The first blow killed: the second is struck all the same, into the air, the way the first went.</summary>
+        [Test]
+        public void DoubleStrike_FirstKills_SecondIntoTheAir()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            _sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
+            var (frames, _, second) = DoubleStrikeOfHero();
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick(2);
+            float landed = start + 2f * TickSeconds;
+            DrawAt(landed);
+            Assert.That(_sim.EntityManager.Exists(rat), Is.False, "precondition: it died of the first");
+
+            _sim.Tick(HitInterval);
+            DrawAt(landed + HitInterval * TickSeconds + 0.001f);
+
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[second]));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "as for the first");
+        }
+
+        /// <summary>The first blow reached nobody, which ends the use: its frame, the clip's last one, and the second is never seen.</summary>
+        [Test]
+        public void DoubleStrike_FirstReachesNobody_NoSecondBlow()
+        {
+            var rat = StandHeroBelowRat();
+            var (frames, first, second) = DoubleStrikeOfHero();
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick(2);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the rat is out of reach");
+            float landed = start + 2f * TickSeconds + 0.001f;
+            DrawAt(landed);
+            var seen = new List<Sprite>();
+            for (float seconds = 0f; ViewFor(_hero).Clip == UnitClip.Swing; seconds += 0.01f)
+            {
+                Assert.That(seconds, Is.LessThan(3f), "the clip ends");
+                if (seen.Count == 0 || seen[^1] != BodyOf(_hero).sprite)
+                {
+                    seen.Add(BodyOf(_hero).sprite);
+                }
+
+                _frame.Sync(landed + seconds);
+            }
+
+            Assert.That(seen, Is.EqualTo(new[] { frames[first], frames[^1] }));
+        }
+
+        /// <summary>
+        /// Broken off in the tick of its first blow, whose second is already in the swing: the first was struck, so its frame is held.
+        /// </summary>
+        [Test]
+        public void DoubleStrike_BrokenOffInTheFirstImpactTick_HoldsTheBlow([Values] bool isPush)
+        {
+            var (frames, first, _) = DoubleStrikeOfHero();
+            float start = StartDoubleStrike();
+            _sim.Tick();
+            DrawAt(start + TickSeconds);
+
+            BreakOff(isPush);
+            var swing = _sim.EntityManager.GetComponentData<Swing>(_hero);
+            Assert.That((swing.HitIndex, swing.StartTick), Is.EqualTo((1, _sim.CurrentTick)), "precondition: the first landed in this tick");
+            DrawAt(start + 2f * TickSeconds + 0.001f);
+
+            AssertHeld(frames[first]);
+        }
+
+        /// <summary>The blow to come is lost, the first or the second: its raised arm isn't what is held.</summary>
+        [Test]
+        public void DoubleStrike_BrokenOffBeforeABlow_StandsFrozen([Values] bool isPush, [Values] bool isFirstLanded)
+        {
+            float drawn = StartDoubleStrike();
+            if (isFirstLanded)
+            {
+                drawn = DrawFirstBlow(drawn);
+            }
+
+            BreakOff(isPush);
+            AssertBeforeImpact();
+            DrawAt(drawn + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
+        }
+
+        [Test]
+        public void DoubleStrike_BrokenOffAfterTheLastBlow_HoldsIt([Values] bool isPush)
+        {
+            var (frames, _, second) = DoubleStrikeOfHero();
+            float landed = DrawBothBlows();
+
+            BreakOff(isPush);
+            // Still within the hit frame.
+            DrawAt(landed + 0.02f);
+
+            AssertHeld(frames[second]);
+        }
+
+        /// <summary>A move order, which cancels a use before its first blow and between the two; after the last one only the clip is left to end.</summary>
+        [Test]
+        public void DoubleStrike_OrderedAway_WalksOff([Values(0, 1, 2)] int blowsLanded)
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            float drawn = blowsLanded == 2 ? DrawBothBlows() : StartDoubleStrike();
+            if (blowsLanded == 1)
+            {
+                drawn = DrawFirstBlow(drawn);
+            }
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
+            _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
+            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(0.25f, 0f));
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: no swing is left");
+            if (blowsLanded < 2)
+            {
+                AssertBeforeImpact();
+            }
+
+            DrawAt(drawn + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
         }
 
         /// <summary>A dead member has no place of its own: the one who raises it turns to its body.</summary>
@@ -1195,7 +1460,7 @@ namespace Pit.Tests.Presentation
             StartSwing(_hero, member, impactTicks: 4);
             DrawAt(_now + 1f);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left));
         }
 
@@ -1212,7 +1477,7 @@ namespace Pit.Tests.Presentation
 
             DrawAt(_now + 1f);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right));
         }
 
@@ -1224,7 +1489,7 @@ namespace Pit.Tests.Presentation
             StartSwing(_hero, rat, impactTicks: 4);
             float start = _now + 1f;
             DrawAt(start);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
 
             // A manual move order cancels the swing before its impact (ManualCommandSystem), and the hero walks off.
             _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
@@ -1272,24 +1537,24 @@ namespace Pit.Tests.Presentation
                 Assert.That(BodyOf(_hero).sprite, Is.SameAs(held), "on from where it stopped");
             }
 
-            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
         }
 
-        /// <summary>The cancelled swing's clip doesn't stay raised: the unit stands in the idle's first frame.</summary>
+        /// <summary>The cancelled swing's clip doesn't stay raised: the unit stands in the fight stance's first frame.</summary>
         [Test]
         public void StunInAttackClip_StandsFrozen()
         {
             var rat = StandHeroBelowRat();
             StartSwing(_hero, rat, impactTicks: 4);
             DrawAt(_now + 1f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
 
             _sim.LandEffect(_hero, StunContent.Stunned);
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the stun cancelled the swing");
             DrawAt(_now + TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
-            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
         }
 
         /// <summary>A stun a tick before the blow, first drawn when the blow would long have landed: the raised arm isn't what is held.</summary>
@@ -1307,8 +1572,8 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.CurrentTick, Is.GreaterThan(impactTick), "precondition: no frame saw the ticks between");
             DrawAt(_now + 2f * TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
-            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
         }
 
         /// <summary>A blow that landed in the tick of the stun was struck: its frame is held, not the idle's.</summary>
@@ -1326,8 +1591,8 @@ namespace Pit.Tests.Presentation
 
             DrawAt(start + 2f * TickSeconds + 0.001f);
 
-            var attack = _rig.ShippedBodyOf(_sim, _hero);
-            AssertHeld(attack.Attack.Frames[attack.AttackHitFrame]);
+            var strike = _rig.ShippedBodyOf(_sim, _hero).SwingOf(SwingMotion.Strike)!;
+            AssertHeld(strike.Clip.Frames[strike.HitFrames[0]]);
         }
 
         /// <summary>A view released while its unit was stunned (a death in a tick no frame saw) neither stars nor stands still for the unit that takes it.</summary>
@@ -1438,7 +1703,7 @@ namespace Pit.Tests.Presentation
             DrawAt(_now + TickSeconds);
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right));
             var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
-            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
         }
 
         /// <summary>Whichever ends first, the other one still holds it, on the same frame.</summary>
@@ -1484,13 +1749,7 @@ namespace Pit.Tests.Presentation
             }
 
             var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
-            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
-
-            bool IsOn<T>()
-                where T : unmanaged, IComponentData, IEnableableComponent
-            {
-                return _sim.EntityManager.IsComponentEnabled<T>(_hero);
-            }
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames.Distinct()), "it moves again");
         }
 
         /// <summary>A frame that sees the push, then one several ticks later: what the unit began meanwhile isn't held back.</summary>
@@ -1516,7 +1775,7 @@ namespace Pit.Tests.Presentation
 
             DrawAt(_now + 2f * TickSeconds);
 
-            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).FrozenAt), Is.EqualTo((isCharge ? UnitClip.Walk : UnitClip.Attack, (float?)null)));
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).FrozenAt), Is.EqualTo((isCharge ? UnitClip.Walk : UnitClip.Swing, (float?)null)));
         }
 
         /// <summary>As a stun does: the lost swing's arm doesn't stay raised.</summary>
@@ -1526,15 +1785,15 @@ namespace Pit.Tests.Presentation
             var rat = StandHeroBelowRat();
             StartSwing(_hero, rat, impactTicks: 4);
             DrawAt(_now + 1f);
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
 
             _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, -1f), Distance = 2f });
             _sim.Tick();
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the push broke the swing");
             DrawAt(_now + TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
-            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Ready.Frames[0]);
         }
 
         /// <summary>A view released while its unit was pushed (a death in a tick no frame saw) doesn't stand still for the unit that takes it.</summary>
@@ -1578,7 +1837,7 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             DrawAt(start + TickSeconds);
 
-            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing));
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "keeps facing its target");
         }
 
@@ -1989,6 +2248,70 @@ namespace Pit.Tests.Presentation
             uint tick = _sim.CurrentTick;
             _sim.EntityManager.SetComponentData(unit, new Swing { SkillId = new ContentId(skill), Target = target, StartTick = tick, ImpactTick = tick + impactTicks, HitsLeft = hitsLeft });
             _sim.EntityManager.SetComponentEnabled<Swing>(unit, true);
+        }
+
+        /// <summary>The frames of the hero's double strike and those its two blows land on, with one weapon in hand.</summary>
+        private (Sprite[] Frames, int First, int Second) DoubleStrikeOfHero()
+        {
+            var swing = _rig.ShippedBodyOf(_sim, _hero).SwingOf(SwingMotion.Double)!;
+            return (swing.Clip.Frames, swing.HitFrames[0], swing.HitFrames[1]);
+        }
+
+        /// <summary>The hero starts a double strike at a rat in its reach, the first blow two ticks away; drawn at the time returned.</summary>
+        private float StartDoubleStrike()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: DoubleStrike);
+            DrawAt(_now + 1f);
+            return _now;
+        }
+
+        /// <summary>The first blow of a double strike drawn at <paramref name="start"/> lands and is drawn, at the time returned.</summary>
+        private float DrawFirstBlow(float start)
+        {
+            _sim.Tick(2);
+            DrawAt(start + 2f * TickSeconds + 0.001f);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(DoubleStrikeOfHero().Frames[DoubleStrikeOfHero().First]), "precondition: the first lands");
+            return _now;
+        }
+
+        /// <summary>A double strike from its start to its second blow, both drawn as they land; the second at the time returned.</summary>
+        private float DrawBothBlows()
+        {
+            float landed = DrawFirstBlow(StartDoubleStrike());
+            _sim.Tick(HitInterval);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the second landed");
+            DrawAt(landed + HitInterval * TickSeconds + 0.001f);
+            return _now;
+        }
+
+        /// <summary>A tick in which a push or a stun lands on the hero.</summary>
+        private void BreakOff(bool isPush)
+        {
+            if (isPush)
+            {
+                _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, -1f), Distance = 2f });
+                _sim.Tick();
+            }
+            else
+            {
+                _sim.LandEffect(_hero, StunContent.Stunned);
+            }
+
+            Assert.That((IsOn<Swing>(), IsOn<Push>(), IsOn<Stunned>()), Is.EqualTo((false, isPush, !isPush)), "precondition: what holds the hero");
+        }
+
+        private bool IsOn<T>()
+            where T : unmanaged, IComponentData, IEnableableComponent
+        {
+            return _sim.EntityManager.IsComponentEnabled<T>(_hero);
+        }
+
+        /// <summary>The hero's last swing was gone before its blow.</summary>
+        private void AssertBeforeImpact()
+        {
+            Assert.That(_sim.CurrentTick, Is.LessThan(_sim.EntityManager.GetComponentData<Swing>(_hero).ImpactTick), "precondition: before its impact");
         }
 
         /// <summary>A new tick in which the hero started a charge at the target, as SkillExecutionSystem starts one; not drawn yet.</summary>

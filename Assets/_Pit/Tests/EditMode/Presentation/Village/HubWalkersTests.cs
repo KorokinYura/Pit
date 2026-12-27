@@ -50,6 +50,7 @@ namespace Pit.Tests.Presentation.Village
             Assert.That(villagers, Is.GreaterThan(0), "precondition: the shipped hub lists villagers");
             Assert.That(_stage.Walkers.Walkers.Count, Is.EqualTo(characters.Length + villagers));
             Assert.That(_stage.Walkers.Walkers.Count(walker => walker.IsVillager), Is.EqualTo(villagers));
+            Assert.That(_stage.Walkers.Walkers.Select(walker => walker.View.Clip), Is.All.EqualTo(UnitClip.Idle));
             foreach (var character in characters)
             {
                 Assert.That(_stage.WalkerOf(character).View.Root.activeSelf, Is.True, $"{character} is drawn");

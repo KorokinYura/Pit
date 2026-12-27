@@ -11,6 +11,6 @@ namespace Pit.ContentAssets
         [Tooltip("The name the character editor shows; empty shows the key, with a warning.")]
         public string DisplayName = string.Empty;
         [Tooltip("Drawn over the body on its own layer, in its own colors (no tint). Each clip has the bodies' frame count; its frame rate is not used (it plays the body's frames).")]
-        public GearClips Look = new GearClips();
+        public GearSets Look = new GearSets();
     }
 }

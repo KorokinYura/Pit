@@ -1,0 +1,2791 @@
+fileFormatVersion: 2
+guid: 411a2988e05c97f498258ec943271d9e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4135081584851605765
+    second: long_sword_offhand_0
+  - first:
+      213: 2687920693758348783
+    second: long_sword_offhand_1
+  - first:
+      213: -2210484472310531116
+    second: long_sword_offhand_2
+  - first:
+      213: -7564439698272116616
+    second: long_sword_offhand_3
+  - first:
+      213: 5981831949679980149
+    second: long_sword_offhand_4
+  - first:
+      213: 8408481217098674246
+    second: long_sword_offhand_5
+  - first:
+      213: -5697791002769802882
+    second: long_sword_offhand_6
+  - first:
+      213: 4015352439962440038
+    second: long_sword_offhand_7
+  - first:
+      213: -6529093015253540254
+    second: long_sword_offhand_8
+  - first:
+      213: -6337794380516581871
+    second: long_sword_offhand_9
+  - first:
+      213: 6828159688804799643
+    second: long_sword_offhand_10
+  - first:
+      213: 4235723955991882473
+    second: long_sword_offhand_11
+  - first:
+      213: 5343729575047390390
+    second: long_sword_offhand_12
+  - first:
+      213: -667252626648000794
+    second: long_sword_offhand_13
+  - first:
+      213: 2168284451242309817
+    second: long_sword_offhand_14
+  - first:
+      213: 8628417155427021086
+    second: long_sword_offhand_15
+  - first:
+      213: -274458138784070484
+    second: long_sword_offhand_16
+  - first:
+      213: 6587369081968861545
+    second: long_sword_offhand_17
+  - first:
+      213: 7427947526956682889
+    second: long_sword_offhand_18
+  - first:
+      213: -9046012573394895135
+    second: long_sword_offhand_19
+  - first:
+      213: 6461970228987671630
+    second: long_sword_offhand_20
+  - first:
+      213: -4327057845797301241
+    second: long_sword_offhand_21
+  - first:
+      213: 709686693793950601
+    second: long_sword_offhand_22
+  - first:
+      213: 2424283440598548366
+    second: long_sword_offhand_23
+  - first:
+      213: -7684093568874576613
+    second: long_sword_offhand_24
+  - first:
+      213: 2721465557989836738
+    second: long_sword_offhand_25
+  - first:
+      213: 4168568399251901586
+    second: long_sword_offhand_26
+  - first:
+      213: 1781795182944668595
+    second: long_sword_offhand_27
+  - first:
+      213: 6766211729720199816
+    second: long_sword_offhand_28
+  - first:
+      213: 6379780755565158123
+    second: long_sword_offhand_29
+  - first:
+      213: -8058860167616960979
+    second: long_sword_offhand_30
+  - first:
+      213: -4455244634790739988
+    second: long_sword_offhand_31
+  - first:
+      213: 7367051124182186877
+    second: long_sword_offhand_32
+  - first:
+      213: -3485724809213700823
+    second: long_sword_offhand_33
+  - first:
+      213: -1441740391822624721
+    second: long_sword_offhand_34
+  - first:
+      213: 5486309587976986666
+    second: long_sword_offhand_35
+  - first:
+      213: 4011621872294884161
+    second: long_sword_offhand_36
+  - first:
+      213: 798762991995150006
+    second: long_sword_offhand_37
+  - first:
+      213: -6528703378054951890
+    second: long_sword_offhand_38
+  - first:
+      213: -2979648996530788084
+    second: long_sword_offhand_39
+  - first:
+      213: -7848617645819195337
+    second: long_sword_offhand_40
+  - first:
+      213: -2967371415461787764
+    second: long_sword_offhand_41
+  - first:
+      213: -1600330006224275415
+    second: long_sword_offhand_42
+  - first:
+      213: -2193886764841753571
+    second: long_sword_offhand_43
+  - first:
+      213: -8684674857179868246
+    second: long_sword_offhand_44
+  - first:
+      213: -5003045684770572589
+    second: long_sword_offhand_45
+  - first:
+      213: 1417148698553906577
+    second: long_sword_offhand_46
+  - first:
+      213: 8250306515073258038
+    second: long_sword_offhand_47
+  - first:
+      213: -1070479551100827169
+    second: long_sword_offhand_48
+  - first:
+      213: -1155328317353685100
+    second: long_sword_offhand_49
+  - first:
+      213: -4433543861567141594
+    second: long_sword_offhand_50
+  - first:
+      213: 136558844591942109
+    second: long_sword_offhand_51
+  - first:
+      213: -7791927121458098270
+    second: long_sword_offhand_52
+  - first:
+      213: -7336583215639040312
+    second: long_sword_offhand_53
+  - first:
+      213: 8062142404274400237
+    second: long_sword_offhand_54
+  - first:
+      213: -5971285262216468788
+    second: long_sword_offhand_55
+  - first:
+      213: -248120950677555697
+    second: long_sword_offhand_56
+  - first:
+      213: 9211175162186775460
+    second: long_sword_offhand_57
+  - first:
+      213: -4820072757683862586
+    second: long_sword_offhand_58
+  - first:
+      213: -2856172211935455868
+    second: long_sword_offhand_59
+  - first:
+      213: 2121739626436529149
+    second: long_sword_offhand_60
+  - first:
+      213: 3820402100852403179
+    second: long_sword_offhand_61
+  - first:
+      213: 4576163593793309311
+    second: long_sword_offhand_62
+  - first:
+      213: 4786919827437053339
+    second: long_sword_offhand_63
+  - first:
+      213: 2454542773706986901
+    second: long_sword_offhand_64
+  - first:
+      213: -2033196694291488437
+    second: long_sword_offhand_65
+  - first:
+      213: -3976560904651894377
+    second: long_sword_offhand_66
+  - first:
+      213: -989573103929294477
+    second: long_sword_offhand_67
+  - first:
+      213: -9144852758901310186
+    second: long_sword_offhand_68
+  - first:
+      213: -8502037570246336111
+    second: long_sword_offhand_69
+  - first:
+      213: -5906491104416481635
+    second: long_sword_offhand_70
+  - first:
+      213: 4346647066810665563
+    second: long_sword_offhand_71
+  - first:
+      213: 6897095086340696625
+    second: long_sword_offhand_72
+  - first:
+      213: 1150654702049069624
+    second: long_sword_offhand_73
+  - first:
+      213: -7120791023673565113
+    second: long_sword_offhand_74
+  - first:
+      213: -1818547958674414497
+    second: long_sword_offhand_75
+  - first:
+      213: -3866653153635819074
+    second: long_sword_offhand_76
+  - first:
+      213: -4697218919796134943
+    second: long_sword_offhand_77
+  - first:
+      213: 4457791351426106163
+    second: long_sword_offhand_78
+  - first:
+      213: 7979805819479561579
+    second: long_sword_offhand_79
+  - first:
+      213: -9020680687584254787
+    second: long_sword_offhand_80
+  - first:
+      213: -4860179531159420737
+    second: long_sword_offhand_81
+  - first:
+      213: -3543838598569130915
+    second: long_sword_offhand_82
+  - first:
+      213: 2890547336648141575
+    second: long_sword_offhand_83
+  - first:
+      213: -2345420551503337467
+    second: long_sword_offhand_84
+  - first:
+      213: -7579719180576623357
+    second: long_sword_offhand_85
+  - first:
+      213: -1822909057987087553
+    second: long_sword_offhand_86
+  - first:
+      213: -9068351820648031798
+    second: long_sword_offhand_87
+  - first:
+      213: 8124303754804555081
+    second: long_sword_offhand_88
+  - first:
+      213: 7528700982065371265
+    second: long_sword_offhand_89
+  - first:
+      213: 7128412577164816734
+    second: long_sword_offhand_90
+  - first:
+      213: 6187636811198904390
+    second: long_sword_offhand_91
+  - first:
+      213: 8527471089372121940
+    second: long_sword_offhand_92
+  - first:
+      213: -6294249043102166261
+    second: long_sword_offhand_93
+  - first:
+      213: -1554783647597336720
+    second: long_sword_offhand_94
+  - first:
+      213: -3503751950137228424
+    second: long_sword_offhand_95
+  - first:
+      213: -411131318908640184
+    second: long_sword_offhand_96
+  - first:
+      213: -1771317939263358231
+    second: long_sword_offhand_97
+  - first:
+      213: -2004062563765182779
+    second: long_sword_offhand_98
+  - first:
+      213: -5988467803913373181
+    second: long_sword_offhand_99
+  - first:
+      213: 1739792226080579539
+    second: long_sword_offhand_100
+  - first:
+      213: -6318375294480972681
+    second: long_sword_offhand_101
+  - first:
+      213: 8778717589478196419
+    second: long_sword_offhand_102
+  - first:
+      213: -4956125988240027439
+    second: long_sword_offhand_103
+  - first:
+      213: 554289950521193034
+    second: long_sword_offhand_104
+  - first:
+      213: 4570933473458107523
+    second: long_sword_offhand_105
+  - first:
+      213: 7158472419280687621
+    second: long_sword_offhand_106
+  - first:
+      213: 2021954733773289546
+    second: long_sword_offhand_107
+  - first:
+      213: 3907722426968095717
+    second: long_sword_offhand_108
+  - first:
+      213: -3324968785144766847
+    second: long_sword_offhand_109
+  - first:
+      213: 6644413439714044540
+    second: long_sword_offhand_110
+  - first:
+      213: -3916094898859814403
+    second: long_sword_offhand_111
+  - first:
+      213: -263174727694922229
+    second: long_sword_offhand_112
+  - first:
+      213: -2978407217639267334
+    second: long_sword_offhand_113
+  - first:
+      213: -6085177216867534922
+    second: long_sword_offhand_114
+  - first:
+      213: 5511696708448867038
+    second: long_sword_offhand_115
+  - first:
+      213: -4881604013499265446
+    second: long_sword_offhand_116
+  - first:
+      213: 4195187805967201598
+    second: long_sword_offhand_117
+  - first:
+      213: 5356125817396390814
+    second: long_sword_offhand_118
+  - first:
+      213: 1118238972282546842
+    second: long_sword_offhand_119
+  - first:
+      213: 8097512848267582900
+    second: long_sword_offhand_120
+  - first:
+      213: 6916621895440987644
+    second: long_sword_offhand_121
+  - first:
+      213: 15165262136327067
+    second: long_sword_offhand_122
+  - first:
+      213: 1423679757067429949
+    second: long_sword_offhand_123
+  - first:
+      213: 6973235478696923102
+    second: long_sword_offhand_124
+  - first:
+      213: -8294219761529773571
+    second: long_sword_offhand_125
+  - first:
+      213: 3136291188020348174
+    second: long_sword_offhand_126
+  - first:
+      213: -4705716828081628445
+    second: long_sword_offhand_127
+  - first:
+      213: 4528758691198914929
+    second: long_sword_offhand_128
+  - first:
+      213: 178206229636182858
+    second: long_sword_offhand_129
+  - first:
+      213: 5818093115236928846
+    second: long_sword_offhand_130
+  - first:
+      213: -4795069456365516308
+    second: long_sword_offhand_131
+  - first:
+      213: 5038404039495658416
+    second: long_sword_offhand_132
+  - first:
+      213: 3880983104253750147
+    second: long_sword_offhand_133
+  - first:
+      213: -6034744473957629689
+    second: long_sword_offhand_134
+  - first:
+      213: -3284316380532400671
+    second: long_sword_offhand_135
+  - first:
+      213: 8209546536479494073
+    second: long_sword_offhand_136
+  - first:
+      213: 7236410356311961915
+    second: long_sword_offhand_137
+  - first:
+      213: 8342631076584093756
+    second: long_sword_offhand_138
+  - first:
+      213: 2162730614355863404
+    second: long_sword_offhand_139
+  - first:
+      213: -8658092316756636102
+    second: long_sword_offhand_140
+  - first:
+      213: -8961398779705197524
+    second: long_sword_offhand_141
+  - first:
+      213: -7712658115623241193
+    second: long_sword_offhand_142
+  - first:
+      213: 3795283364967598979
+    second: long_sword_offhand_143
+  - first:
+      213: -7570985974221762837
+    second: long_sword_offhand_144
+  - first:
+      213: -4149988679493446545
+    second: long_sword_offhand_145
+  - first:
+      213: -1704615527060469609
+    second: long_sword_offhand_146
+  - first:
+      213: -5181973263546002905
+    second: long_sword_offhand_147
+  - first:
+      213: 3952617580574843164
+    second: long_sword_offhand_148
+  - first:
+      213: -4478195839513076350
+    second: long_sword_offhand_149
+  - first:
+      213: -4509444038506609948
+    second: long_sword_offhand_150
+  - first:
+      213: -5176595136336930010
+    second: long_sword_offhand_151
+  - first:
+      213: -1386820770713136898
+    second: long_sword_offhand_152
+  - first:
+      213: 2636073758627289212
+    second: long_sword_offhand_153
+  - first:
+      213: -398403306747442367
+    second: long_sword_offhand_154
+  - first:
+      213: -6217736260092126332
+    second: long_sword_offhand_155
+  - first:
+      213: -174421792341969191
+    second: long_sword_offhand_156
+  - first:
+      213: -2799256574959468136
+    second: long_sword_offhand_157
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e972ebddbf04b8c47a96d649908327b0
+      internalID: 767188719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17fcaba3df3c3ce4c84d8d6493b53e61
+      internalID: -577821467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e84c9592d9db364993f9bceac8ccffd
+      internalID: -869224863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2960b0a2e920edc4aa94f41d331525a6
+      internalID: 336329029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67b98bc80bdd04d4c8f0f7571b04c90f
+      internalID: -691511165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10a5f9a40505182499a4aaf43440c512
+      internalID: 1721448675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de1730f1f99951a4dbe4069d95b51ce5
+      internalID: 793292446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.15, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9393e6f017dd7f44ab7957d440516b2d
+      internalID: 1399356322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.15, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 803213791515b934095cc649e7e58b77
+      internalID: 81795215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 47
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.05, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 959e62ff0da9afe4c83857545ea18a8d
+      internalID: 1851745372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ee2aada80d6c074db6d244f9f1b2b33
+      internalID: -1525030891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 43
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0.51724136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acc00c1547f9b944fbcc1082be606c4b
+      internalID: 1466204262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 18
+        width: 25
+        height: 21
+      alignment: 9
+      pivot: {x: -0.12, y: 0.8095238}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4109f49fd074eb4ca6eb6f9336cfae8
+      internalID: 108649561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 21
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: -0.15384616, y: 0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 126cbd0406f58e946b58182afbeecbee
+      internalID: -1714118804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.15, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4acf34d9169ff147a6026ea6fea6a2c
+      internalID: -73373741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82e099284aa9ec845a21fade34cb8dec
+      internalID: 894209158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5b4a75c07136c243ab93f20de871584
+      internalID: -862492882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7164a35770b4f614faba712d49638dbf
+      internalID: -1709572381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.05, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f10fc27ba6fc1a34aabe630a537e9aef
+      internalID: -1506611338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 593481abe7d78894c8dc86eec434ee23
+      internalID: -1808464337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 15
+        width: 19
+        height: 24
+      alignment: 9
+      pivot: {x: 0.47368422, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87a579ed4fd86e9428962785ee0e8bfd
+      internalID: 1040063112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 15
+        width: 19
+        height: 24
+      alignment: 9
+      pivot: {x: 0.47368422, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 599f8eceb4d001b48accb0068ae31564
+      internalID: 792339290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 16
+        width: 19
+        height: 23
+      alignment: 9
+      pivot: {x: 0.47368422, y: -0.5652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96ebea399810b244a83fb17793eabbff
+      internalID: -415955753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.05, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b51ba8814c58f3489cedfdff423a8ec
+      internalID: 960793710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f6481dc37950c44d9be0bf6af0519ea
+      internalID: -166956190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.3, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c31292155075b3429fbb3fd337a7876
+      internalID: -62530150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 47
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.45, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e784fd537700aa43951e662f0a5d97a
+      internalID: -127893372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 16
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 1.45, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 060411aec7f621f41ac0c76d7cd8d165
+      internalID: 2003488430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 47
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.3, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a218c1408e2a0a4e81fb2fca48cfd80
+      internalID: 6145158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 15
+        width: 19
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2105263, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e176f618f47a9140beb70039448fe5b
+      internalID: 1732794980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.95, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fde7a1be4237da54884bd9638027c2ce
+      internalID: 813014063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.95, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26fe1c4f4592e13429841da63c5a21cf
+      internalID: -956342089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f89df0c2dc935c34bbaeaef768821155
+      internalID: -603360593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 45
+        width: 20
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3, y: -0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2faf71b3ea1dc1d42b7bab435caca5fc
+      internalID: 772733483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 18
+        width: 13
+        height: 21
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 980d656d6fa74b14e86828cfd9655425
+      internalID: 317532040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 18
+        width: 16
+        height: 21
+      alignment: 9
+      pivot: {x: -0.4375, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbdd6a66fd805ad42a58981e19b1f2f5
+      internalID: 1885632000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 24
+        width: 10
+        height: 15
+      alignment: 9
+      pivot: {x: -0.6, y: -1.5333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a328d4a40d3cdb43a2dac6820d5cb33
+      internalID: 338133641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 42
+        width: 11
+        height: 30
+      alignment: 9
+      pivot: {x: 1.6363636, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61970a392b5428d4bac8d8f005bd0c77
+      internalID: 1113125115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 46
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91c503fad69073f40a830416fbe23a65
+      internalID: 1250341815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33c1c0a7bd8904645852916058fb57a1
+      internalID: 2078540032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 47
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.15, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f8c02cdf11513d4db2426155a37ada2
+      internalID: -1552214092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e15d7f379a60f7246a18c3d784df092e
+      internalID: -1576789431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.25, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 894ce5edb9dd57c4998c799eca8b1fa8
+      internalID: 519547114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.95, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 926570aa3ff3abe4f8d744711cdaa301
+      internalID: -888178836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.9, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09768606c497de8418431e0061174bf3
+      internalID: -260125537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.05, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9474f57015670be4dab958069bb48048
+      internalID: 1590212444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.05, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23263e0c7b267b1439225732a9573231
+      internalID: 716504344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9095623049436a4d97dbf966dabdf7a
+      internalID: 1672760285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 1002
+        y: 48
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9058efeda11f02b498c88853730c0f6c
+      internalID: 793777685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a6d04fae877d04409b02fb893fa72b2
+      internalID: 388253367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 15
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.15, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ae6078da9c87e74c9e7213813077815
+      internalID: -1096273965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 15
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd5dac717ecd68b41bdf539aa80e6eb2
+      internalID: 1553940716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 15
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ee12893ef761ad47bca9cc1fd60d677
+      internalID: -81365729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 22
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1428572, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e99065e256884345bdcf91f81d99b2d
+      internalID: -1266992409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 22
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1428572, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd447292cc9135f4797c34c2e24e1a55
+      internalID: 166983552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 23
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: 1.1428572, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0cac0494a76aa646a46e42e73e50c0c
+      internalID: -365473557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.125, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cf5d96135b54354c8c9ed8f418624fb
+      internalID: -663007695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.125, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b4e36c327b05da46adc64e75a931587
+      internalID: 1071785367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.125, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4cfefbcb6642024a86b7ecfe70f99a2
+      internalID: 1518425267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.125, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25d5670d3e33d154cb2290e0ebfb017f
+      internalID: -1820385717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de3829399d75fa44cbfbfd066eb70a07
+      internalID: -457477286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94a3fd374bdda2446b2ca4af841d4fc4
+      internalID: 122096823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 22
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1724138, y: 0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db3d381424746ae4893b866a336dec76
+      internalID: 921399912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 19
+        width: 25
+        height: 20
+      alignment: 9
+      pivot: {x: 1.2, y: -0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50a0cb20ec2480247b65ccd01a0a05a3
+      internalID: -532952379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 16
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1363636, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53c2f7b5f0710b14a8ab1a7000659197
+      internalID: -190886980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 45
+        width: 15
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: -0.7037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 628af170cc534aa4a889c06141c3b553
+      internalID: -183600796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 42
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: 1.2307693, y: -0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc947d42cd996eb43a705ee13c95b2e4
+      internalID: 160656647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 26
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: -0.4375, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 164dd39d253655a4d8e496ddf5467d1f
+      internalID: -1488835463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 22
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.4642857, y: 0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29068face8610b34cb847d2f2cdee744
+      internalID: -1445745974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 46
+        width: 14
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 202cebc8ce040f446845edd26b51f25e
+      internalID: -1568428242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 24
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: 0.03846154, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdd79f4329b438b448ff8c7201282cd8
+      internalID: -652476839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 0
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: -0.65217394, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f1463402c902984383170cf067ca5d1
+      internalID: 487179497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 12
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e08f36388790e384ead42657be345887
+      internalID: 404936467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 25
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: 1.7083334, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137d9ec4ab4b94548a24548b8311c4d9
+      internalID: 415844015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 22
+        width: 7
+        height: 17
+      alignment: 9
+      pivot: {x: 1.5714285, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b53822e06f3f3d46907412c672b12d5
+      internalID: 417832972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 25
+        width: 29
+        height: 14
+      alignment: 9
+      pivot: {x: -0.10344828, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3143a7df162257f4388e31f861ba20e9
+      internalID: -1555633297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 1
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: -0.23333333, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 910eea1a8e17abb4fb6e3086264f4c25
+      internalID: 1669791900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 43
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: 1.6923077, y: -0.55172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 321f63a6bf286cd4cadd04917c59b8c0
+      internalID: -1516642457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 43
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: 1.6153846, y: -0.9310345}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1caf54c61de1ba44964025715107722
+      internalID: -245250278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 41
+        width: 10
+        height: 31
+      alignment: 9
+      pivot: {x: 2.1, y: -0.87096775}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 243f22ead83576142ab4824f38701cfe
+      internalID: -1486768074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: -0.32258064, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acbd292234a88354daccb89f9a0998b9
+      internalID: -1426195447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 20
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.37037036, y: 0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ac8c9ce67f8e59439ab66de64d274a6
+      internalID: 1878499283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 45
+        width: 15
+        height: 27
+      alignment: 9
+      pivot: {x: 0.93333334, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6cae646f8ff34c44bbc64497e890464
+      internalID: 677730266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.125, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33970872bf379e149a885632f264632f
+      internalID: 1864271358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 19
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 1.173913, y: -0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2332df050cc567149b5500e26b89fda1
+      internalID: 1723816201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 19
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 1.2173913, y: -0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28534fb2bfa0b7348ac30d41c6a8a196
+      internalID: -466130451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 18
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2083334, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e5d201fa8452594b85484970807834d
+      internalID: -570691713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 46
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 1.4444444, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1f0676c5f95e1b48a024a7cacf1eb80
+      internalID: -1161879608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 16
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1818181, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60c91d066adc2e04e880ed10a52d52fd
+      internalID: 1400006100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 23
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: 1.0714285, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f791e1d5d56864f42b8b84407bd71b10
+      internalID: -203809117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 44
+        width: 17
+        height: 28
+      alignment: 9
+      pivot: {x: 0.9411765, y: 0.4642857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea49ffa9840fe1f479b02cdea4994e03
+      internalID: -1397281641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 17
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.47826087, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 735d940b475ec434d83bb75f09a4228f
+      internalID: -2070161994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 24
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: -0.51724136, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa5a53324734e38429c467e3cf71c90d
+      internalID: -145808352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 44
+        width: 17
+        height: 28
+      alignment: 9
+      pivot: {x: -0.7058824, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29e68348ef834ff41b998f48a50980bf
+      internalID: 1472613995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 46
+        width: 14
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3478ff4753233db4881a7c641cafe73b
+      internalID: 1853686395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5104944cf60c5d140939c578ffbe7e7d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      long_sword_offhand_dual_attack_0: -532952379
+      long_sword_offhand_dual_attack_1: -190886980
+      long_sword_offhand_dual_attack_2: -183600796
+      long_sword_offhand_dual_attack_3: 160656647
+      long_sword_offhand_dual_attack_4: -1488835463
+      long_sword_offhand_dual_attack_5: -1445745974
+      long_sword_offhand_dual_attack_6: -1568428242
+      long_sword_offhand_dual_die_0: 921399912
+      long_sword_offhand_dual_double_0: -1161879608
+      long_sword_offhand_dual_double_1: 1400006100
+      long_sword_offhand_dual_double_2: -203809117
+      long_sword_offhand_dual_double_3: -1397281641
+      long_sword_offhand_dual_double_4: -2070161994
+      long_sword_offhand_dual_double_5: -145808352
+      long_sword_offhand_dual_double_6: 1472613995
+      long_sword_offhand_dual_double_7: 1853686395
+      long_sword_offhand_dual_heavy_0: -1516642457
+      long_sword_offhand_dual_heavy_1: -245250278
+      long_sword_offhand_dual_heavy_2: -1486768074
+      long_sword_offhand_dual_heavy_3: -1426195447
+      long_sword_offhand_dual_heavy_4: 1878499283
+      long_sword_offhand_dual_heavy_5: 677730266
+      long_sword_offhand_dual_idle_0: -1266992409
+      long_sword_offhand_dual_idle_1: 166983552
+      long_sword_offhand_dual_idle_2: -365473557
+      long_sword_offhand_dual_ready_0: -663007695
+      long_sword_offhand_dual_ready_1: 1071785367
+      long_sword_offhand_dual_ready_2: 1518425267
+      long_sword_offhand_dual_shout_0: 1864271358
+      long_sword_offhand_dual_shout_1: 1723816201
+      long_sword_offhand_dual_shout_2: -466130451
+      long_sword_offhand_dual_shout_3: -570691713
+      long_sword_offhand_dual_spin_0: -652476839
+      long_sword_offhand_dual_spin_1: 487179497
+      long_sword_offhand_dual_spin_2: 404936467
+      long_sword_offhand_dual_spin_3: 415844015
+      long_sword_offhand_dual_spin_4: 417832972
+      long_sword_offhand_dual_spin_5: -1555633297
+      long_sword_offhand_dual_spin_6: 1669791900
+      long_sword_offhand_dual_walk_0: -1820385717
+      long_sword_offhand_dual_walk_1: -457477286
+      long_sword_offhand_dual_walk_4: 122096823
+      long_sword_offhand_one_handed_attack_0: -73373741
+      long_sword_offhand_one_handed_attack_1: 894209158
+      long_sword_offhand_one_handed_attack_2: -862492882
+      long_sword_offhand_one_handed_attack_3: -1709572381
+      long_sword_offhand_one_handed_attack_4: -1506611338
+      long_sword_offhand_one_handed_cast_0: -1808464337
+      long_sword_offhand_one_handed_cast_1: 1040063112
+      long_sword_offhand_one_handed_cast_2: 792339290
+      long_sword_offhand_one_handed_cast_3: -415955753
+      long_sword_offhand_one_handed_cast_4: 960793710
+      long_sword_offhand_one_handed_cast_5: -166956190
+      long_sword_offhand_one_handed_die_0: -1525030891
+      long_sword_offhand_one_handed_die_1: 1466204262
+      long_sword_offhand_one_handed_die_2: 108649561
+      long_sword_offhand_one_handed_die_3: -1714118804
+      long_sword_offhand_one_handed_double_4: 716504344
+      long_sword_offhand_one_handed_double_6: 1672760285
+      long_sword_offhand_one_handed_double_7: 793777685
+      long_sword_offhand_one_handed_heavy_0: -1552214092
+      long_sword_offhand_one_handed_heavy_1: -1576789431
+      long_sword_offhand_one_handed_heavy_2: 519547114
+      long_sword_offhand_one_handed_heavy_3: -888178836
+      long_sword_offhand_one_handed_heavy_4: -260125537
+      long_sword_offhand_one_handed_heavy_5: 1590212444
+      long_sword_offhand_one_handed_idle_0: 767188719
+      long_sword_offhand_one_handed_idle_1: -577821467
+      long_sword_offhand_one_handed_idle_2: -869224863
+      long_sword_offhand_one_handed_ready_0: 336329029
+      long_sword_offhand_one_handed_ready_1: -691511165
+      long_sword_offhand_one_handed_ready_2: 1721448675
+      long_sword_offhand_one_handed_shout_0: 388253367
+      long_sword_offhand_one_handed_shout_1: -1096273965
+      long_sword_offhand_one_handed_shout_2: 1553940716
+      long_sword_offhand_one_handed_shout_3: -81365729
+      long_sword_offhand_one_handed_spin_0: 772733483
+      long_sword_offhand_one_handed_spin_1: 317532040
+      long_sword_offhand_one_handed_spin_2: 1885632000
+      long_sword_offhand_one_handed_spin_3: 338133641
+      long_sword_offhand_one_handed_spin_4: 1113125115
+      long_sword_offhand_one_handed_spin_5: 1250341815
+      long_sword_offhand_one_handed_spin_6: 2078540032
+      long_sword_offhand_one_handed_sweep_0: -62530150
+      long_sword_offhand_one_handed_sweep_1: -127893372
+      long_sword_offhand_one_handed_sweep_2: 2003488430
+      long_sword_offhand_one_handed_sweep_3: 6145158
+      long_sword_offhand_one_handed_sweep_4: 1732794980
+      long_sword_offhand_one_handed_sweep_5: 813014063
+      long_sword_offhand_one_handed_sweep_6: -956342089
+      long_sword_offhand_one_handed_sweep_7: -603360593
+      long_sword_offhand_one_handed_walk_0: 793292446
+      long_sword_offhand_one_handed_walk_1: 1399356322
+      long_sword_offhand_one_handed_walk_2: 81795215
+      long_sword_offhand_one_handed_walk_4: 1851745372
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

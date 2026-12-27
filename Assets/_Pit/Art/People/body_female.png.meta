@@ -1,0 +1,4961 @@
+fileFormatVersion: 2
+guid: 0161eabd39103614ab71075bd02934ad
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4886310709249746951
+    second: body_female_0
+  - first:
+      213: 5341926745041584280
+    second: body_female_1
+  - first:
+      213: 8778944836345634049
+    second: body_female_2
+  - first:
+      213: -1859773934885656486
+    second: body_female_3
+  - first:
+      213: -8400862069673007354
+    second: body_female_4
+  - first:
+      213: 7227033635411321463
+    second: body_female_5
+  - first:
+      213: 6730329103512177638
+    second: body_female_6
+  - first:
+      213: 5429440311097868153
+    second: body_female_7
+  - first:
+      213: 8141588540000552542
+    second: body_female_8
+  - first:
+      213: 4500135401997802460
+    second: body_female_9
+  - first:
+      213: -1605929629278799382
+    second: body_female_10
+  - first:
+      213: 5822556739720702450
+    second: body_female_11
+  - first:
+      213: -5068341893500441789
+    second: body_female_12
+  - first:
+      213: 6343755936756637984
+    second: body_female_13
+  - first:
+      213: -4444883296613237108
+    second: body_female_14
+  - first:
+      213: 4521983634812769710
+    second: body_female_15
+  - first:
+      213: -2137841559331573157
+    second: body_female_16
+  - first:
+      213: 2503434773492848954
+    second: body_female_17
+  - first:
+      213: 5013375910682552080
+    second: body_female_18
+  - first:
+      213: -623767166113447292
+    second: body_female_19
+  - first:
+      213: -562291034221222947
+    second: body_female_20
+  - first:
+      213: 5474617840763339025
+    second: body_female_21
+  - first:
+      213: 5955139230859285859
+    second: body_female_22
+  - first:
+      213: 5608116447937079118
+    second: body_female_23
+  - first:
+      213: -5770978630268278635
+    second: body_female_24
+  - first:
+      213: 456909100236739711
+    second: body_female_25
+  - first:
+      213: 7662119473703079587
+    second: body_female_26
+  - first:
+      213: -203486549795503613
+    second: body_female_27
+  - first:
+      213: 8453882866392755692
+    second: body_female_28
+  - first:
+      213: 2372325647404175803
+    second: body_female_29
+  - first:
+      213: 8863623356251053664
+    second: body_female_30
+  - first:
+      213: 3444863102507958191
+    second: body_female_31
+  - first:
+      213: 2131006499087755504
+    second: body_female_32
+  - first:
+      213: 6766759538174965797
+    second: body_female_33
+  - first:
+      213: -7009761441825454390
+    second: body_female_34
+  - first:
+      213: -2583601462876424751
+    second: body_female_35
+  - first:
+      213: 1371016936576433455
+    second: body_female_36
+  - first:
+      213: 2553320533376453730
+    second: body_female_37
+  - first:
+      213: -4133478218228531603
+    second: body_female_38
+  - first:
+      213: -2009668123508107030
+    second: body_female_39
+  - first:
+      213: 5828818763861962699
+    second: body_female_40
+  - first:
+      213: 1540347114504639961
+    second: body_female_41
+  - first:
+      213: -6272657515521073119
+    second: body_female_42
+  - first:
+      213: 283981995798141203
+    second: body_female_43
+  - first:
+      213: 1076273342306239079
+    second: body_female_44
+  - first:
+      213: 876075944402459420
+    second: body_female_45
+  - first:
+      213: -1371803595725225442
+    second: body_female_46
+  - first:
+      213: -1641073940417611942
+    second: body_female_47
+  - first:
+      213: -64487028070425217
+    second: body_female_48
+  - first:
+      213: 8724703925613676916
+    second: body_female_49
+  - first:
+      213: -45989248335486356
+    second: body_female_50
+  - first:
+      213: 6886722536947014010
+    second: body_female_51
+  - first:
+      213: 4312170970941179179
+    second: body_female_52
+  - first:
+      213: -8507881922585079937
+    second: body_female_53
+  - first:
+      213: -620654255468560614
+    second: body_female_54
+  - first:
+      213: 2339366471392312544
+    second: body_female_55
+  - first:
+      213: -1193334504965578201
+    second: body_female_56
+  - first:
+      213: 6153654160869164081
+    second: body_female_57
+  - first:
+      213: -7695417977567220104
+    second: body_female_58
+  - first:
+      213: 2309386591095689080
+    second: body_female_59
+  - first:
+      213: 538114456186269187
+    second: body_female_60
+  - first:
+      213: -5451037984317037495
+    second: body_female_61
+  - first:
+      213: -6141619026174247209
+    second: body_female_62
+  - first:
+      213: 5883879122342784203
+    second: body_female_63
+  - first:
+      213: 6234840563185468135
+    second: body_female_64
+  - first:
+      213: -4659744977613543299
+    second: body_female_65
+  - first:
+      213: -4014260247476890024
+    second: body_female_66
+  - first:
+      213: -1183253749456206858
+    second: body_female_67
+  - first:
+      213: 603322969820990663
+    second: body_female_68
+  - first:
+      213: -4315838042851595021
+    second: body_female_69
+  - first:
+      213: 8341008231204407978
+    second: body_female_70
+  - first:
+      213: 962539323054161990
+    second: body_female_71
+  - first:
+      213: -4704080086616446680
+    second: body_female_72
+  - first:
+      213: -4965247723223813602
+    second: body_female_73
+  - first:
+      213: -4900030907986867245
+    second: body_female_74
+  - first:
+      213: 3892985871123218561
+    second: body_female_75
+  - first:
+      213: -4009989610002336837
+    second: body_female_76
+  - first:
+      213: 725871365226591823
+    second: body_female_77
+  - first:
+      213: -932511548847596276
+    second: body_female_78
+  - first:
+      213: -7392111994351733115
+    second: body_female_79
+  - first:
+      213: -504507269198723829
+    second: body_female_80
+  - first:
+      213: 6307661926656542041
+    second: body_female_81
+  - first:
+      213: 8403373476037600710
+    second: body_female_82
+  - first:
+      213: 7006527439399668495
+    second: body_female_83
+  - first:
+      213: -5798640336999176284
+    second: body_female_84
+  - first:
+      213: 8692030088567596839
+    second: body_female_85
+  - first:
+      213: 7691409636954498270
+    second: body_female_86
+  - first:
+      213: -1152609880561666232
+    second: body_female_87
+  - first:
+      213: 798972951630371791
+    second: body_female_88
+  - first:
+      213: -3275505142582356119
+    second: body_female_89
+  - first:
+      213: 5516850702686118250
+    second: body_female_90
+  - first:
+      213: -8342066461033585052
+    second: body_female_91
+  - first:
+      213: -952940296950207868
+    second: body_female_92
+  - first:
+      213: -7364032712971225562
+    second: body_female_93
+  - first:
+      213: 9203573247779170633
+    second: body_female_94
+  - first:
+      213: 965283755446620424
+    second: body_female_95
+  - first:
+      213: -6121022089824528476
+    second: body_female_96
+  - first:
+      213: 215345406301847999
+    second: body_female_97
+  - first:
+      213: 2568299243318693579
+    second: body_female_98
+  - first:
+      213: 8056075818328275038
+    second: body_female_99
+  - first:
+      213: 9031290065634355853
+    second: body_female_100
+  - first:
+      213: -943929863895363454
+    second: body_female_101
+  - first:
+      213: 7990043200307530948
+    second: body_female_102
+  - first:
+      213: -7399868288392709563
+    second: body_female_103
+  - first:
+      213: 8738262429609469582
+    second: body_female_104
+  - first:
+      213: 6651335480646522894
+    second: body_female_105
+  - first:
+      213: 609709619186412912
+    second: body_female_106
+  - first:
+      213: -8707490974651917411
+    second: body_female_107
+  - first:
+      213: -5210708514616663827
+    second: body_female_108
+  - first:
+      213: 6761119633185714673
+    second: body_female_109
+  - first:
+      213: 323657399595900163
+    second: body_female_110
+  - first:
+      213: 6322418370510130200
+    second: body_female_111
+  - first:
+      213: 7129003335336731051
+    second: body_female_112
+  - first:
+      213: -2810305109871979183
+    second: body_female_113
+  - first:
+      213: 6523209809208558056
+    second: body_female_114
+  - first:
+      213: 1981429530190048871
+    second: body_female_115
+  - first:
+      213: -8055489405152039085
+    second: body_female_116
+  - first:
+      213: -3667318947584563764
+    second: body_female_117
+  - first:
+      213: -136783138808635416
+    second: body_female_118
+  - first:
+      213: -4037586208124153230
+    second: body_female_119
+  - first:
+      213: 4839975923863490797
+    second: body_female_120
+  - first:
+      213: -8853967404706903652
+    second: body_female_121
+  - first:
+      213: -6249312637636675557
+    second: body_female_122
+  - first:
+      213: -1464254335568951670
+    second: body_female_123
+  - first:
+      213: -4267328118376052024
+    second: body_female_124
+  - first:
+      213: 8478247785465153641
+    second: body_female_125
+  - first:
+      213: 8741000105602544957
+    second: body_female_126
+  - first:
+      213: -6655965578569418556
+    second: body_female_127
+  - first:
+      213: -5495876304193406357
+    second: body_female_128
+  - first:
+      213: 139129517662887787
+    second: body_female_129
+  - first:
+      213: -2841618182526320141
+    second: body_female_130
+  - first:
+      213: -3356029791633428957
+    second: body_female_131
+  - first:
+      213: -7196736432120452254
+    second: body_female_132
+  - first:
+      213: -2582047837309575443
+    second: body_female_133
+  - first:
+      213: -2344894602290458684
+    second: body_female_134
+  - first:
+      213: 172594261008544353
+    second: body_female_135
+  - first:
+      213: 237455012170884393
+    second: body_female_136
+  - first:
+      213: 999506244004363536
+    second: body_female_137
+  - first:
+      213: 5986790087451856869
+    second: body_female_138
+  - first:
+      213: 4520074957592442343
+    second: body_female_139
+  - first:
+      213: 5586212238760066805
+    second: body_female_140
+  - first:
+      213: -152482791722347667
+    second: body_female_141
+  - first:
+      213: 1590866965910487902
+    second: body_female_142
+  - first:
+      213: 9138682624135275487
+    second: body_female_143
+  - first:
+      213: 7345735902853853003
+    second: body_female_144
+  - first:
+      213: 9086227601196980631
+    second: body_female_145
+  - first:
+      213: 3194125955026502444
+    second: body_female_146
+  - first:
+      213: 3064252884996262532
+    second: body_female_147
+  - first:
+      213: -2638858479655163618
+    second: body_female_148
+  - first:
+      213: -6123360335690354257
+    second: body_female_149
+  - first:
+      213: -2292544982270168834
+    second: body_female_150
+  - first:
+      213: 7381752426582221285
+    second: body_female_151
+  - first:
+      213: 4867827268719316909
+    second: body_female_152
+  - first:
+      213: -5768028638961878702
+    second: body_female_153
+  - first:
+      213: -2146744066211364794
+    second: body_female_154
+  - first:
+      213: 7182316928351445542
+    second: body_female_155
+  - first:
+      213: -3247973351937093686
+    second: body_female_156
+  - first:
+      213: 8983339392841500880
+    second: body_female_157
+  - first:
+      213: -7209414812890937337
+    second: body_female_158
+  - first:
+      213: 846414869239910795
+    second: body_female_159
+  - first:
+      213: 2993893971915218848
+    second: body_female_160
+  - first:
+      213: -5234004526292283742
+    second: body_female_161
+  - first:
+      213: 3100042353159194506
+    second: body_female_162
+  - first:
+      213: 3212732838824894747
+    second: body_female_163
+  - first:
+      213: 7789873354983182138
+    second: body_female_164
+  - first:
+      213: 3102416558442791812
+    second: body_female_165
+  - first:
+      213: 7037276566097718761
+    second: body_female_166
+  - first:
+      213: -3107516057095992363
+    second: body_female_167
+  - first:
+      213: 5686374381154562186
+    second: body_female_168
+  - first:
+      213: -5737973714868200601
+    second: body_female_169
+  - first:
+      213: -3072847382667488740
+    second: body_female_170
+  - first:
+      213: -1395101493440237801
+    second: body_female_171
+  - first:
+      213: 475632825478005511
+    second: body_female_172
+  - first:
+      213: 3335781132259345176
+    second: body_female_173
+  - first:
+      213: -8918792391169299149
+    second: body_female_174
+  - first:
+      213: 380207533204994452
+    second: body_female_175
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: body_female_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 310
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aea9420f2b315854bae97909fbc42173
+      internalID: 1479221824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 310
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 889e7b5e95819f444914b157e5f01209
+      internalID: 1334710795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23fcd916a65a74f4e9176796abbad040
+      internalID: 848136540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e82b7a33597573142928d1923b471b46
+      internalID: 1538438754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d67d3657ffc12344ca72728840f9e4ea
+      internalID: -1273003858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 49
+        width: 32
+        height: 49
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96bcac76e22fea34a897ce73c783af0c
+      internalID: 806638029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ec603fffd5d17045ab4fe61d35aaeeb
+      internalID: -1572130593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bbfc73628d910f41a01705cf514cf97
+      internalID: 600990102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 309
+        width: 33
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e43dd63dfd88f049b9d3ba2a3416aeb
+      internalID: -1125820020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 310
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c587af68e73cbb4089873d1228e6451
+      internalID: 665000135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 49
+        width: 29
+        height: 49
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e87fcb7a41fae64f955809f2d2cb719
+      internalID: 1105566155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 152
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7fd646f453698c44a6645e32d75a10b
+      internalID: 1872151681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 50
+        width: 30
+        height: 48
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1edc41d1811da1945aae407a6d002aa9
+      internalID: -1855581294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 3
+        width: 43
+        height: 44
+      alignment: 9
+      pivot: {x: 0.41860464, y: 0.022727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce04a3d4fb9584545bd00db12de06bce
+      internalID: -2005564424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 16
+        width: 51
+        height: 31
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.16129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0d93cbd7f8e7df4aa48cb4e7adb2a97
+      internalID: 471272760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 16
+        width: 51
+        height: 31
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5092205f69096bb478f02cef5c5830c4
+      internalID: -1624640071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e463001ea78ba9d4bb416c14169e6a26
+      internalID: 1990002842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.46875, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a2564aa669e34499267a61f5868016
+      internalID: -1001612288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 257
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.29268292, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1136855c7407574fb5fa30b0ba37bfe
+      internalID: 166605209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 204
+        width: 39
+        height: 50
+      alignment: 9
+      pivot: {x: 0.30769232, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05fe7123eb2a4164faf210f996d0f98c
+      internalID: 1891417548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0e69a18f20e3e641a36be653c0e67ac
+      internalID: -199919235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 49
+        width: 27
+        height: 49
+      alignment: 9
+      pivot: {x: 0.37037036, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b847f4044e9be1429697bc294273813
+      internalID: 1463535535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d2de86b57ab56b4d9fe6b2d57ec2c22
+      internalID: -831593963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 256
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea6ab06e51f86f54790e632e01fb985e
+      internalID: 1824227616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 310
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5097d08b604f24549ab7fde2de8bf559
+      internalID: 34209895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 257
+        width: 40
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6febacec6b669f4687271a2593bb472
+      internalID: -1441542965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8522a95ad58694942a95359ddb657f19
+      internalID: -940630310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 152
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.51724136, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bbd12b2ce6f7f04f836843cd7fbdbd2
+      internalID: 1270601500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 152
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.56666666, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 130e035e68a9aed4dad3383ef49f2c5f
+      internalID: 1581453477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 256
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.6, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ef70d77b8f14e3419b4d653054d5c36
+      internalID: 1624247879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 152
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae25b485a20dea142b825957207f1bff
+      internalID: -157974576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 204
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6840722c4df5fc469f67cb580d281a8
+      internalID: -443625818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 257
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.31707317, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfcc3bc512b761b4ebbed8a7e92b420b
+      internalID: -758876346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 257
+        width: 43
+        height: 50
+      alignment: 9
+      pivot: {x: 0.30232558, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d83428d5615d8af4f96680f2f0716bbc
+      internalID: 1577311155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 393fbf2bebc720e45a35e95d1200a0de
+      internalID: -1999758479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 50
+        width: 36
+        height: 48
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09f391c846afe2245b29aa9491f374fb
+      internalID: -1201888444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 152
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.27586207, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c29879004ef72fc4c93bd8255c3f62c1
+      internalID: 2099629521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 152
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 967589bfa623bdd4cadbfdf4850cc12d
+      internalID: -1102879541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 204
+        width: 36
+        height: 50
+      alignment: 9
+      pivot: {x: 0.6944444, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8a6089938672cf4e989c46352fb729a
+      internalID: -1762365742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 256
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a474b2fadcb4ec4a98bf52fc42e49f5
+      internalID: 1464348092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 101
+        width: 38
+        height: 49
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e12b6fe4323b4c84fa4a726ca9b60a75
+      internalID: 155119980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 310
+        width: 40
+        height: 51
+      alignment: 9
+      pivot: {x: 0.325, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1aac2a0b84026b24dbb3f70693a6fcfb
+      internalID: -81658667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 49
+        width: 33
+        height: 49
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 035aebf11c2e3cb4c9b85a465425e1ea
+      internalID: -925013336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 310
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1424cb125e218a45897dfef6579c789
+      internalID: -422878476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 309
+        width: 31
+        height: 52
+      alignment: 9
+      pivot: {x: 0.516129, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83014d38ee54a1c4eb1dc5811bc37689
+      internalID: 759051185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 101
+        width: 42
+        height: 49
+      alignment: 9
+      pivot: {x: 0.30952382, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22eb6cb782ddc904b8b32e9c4c0b04c2
+      internalID: -162620887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 51
+        width: 42
+        height: 47
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dad6f375b9e4d7e41ad9d19700a5557d
+      internalID: -1479775217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8936ca2a2ab4a3c46857a77ebf6dee16
+      internalID: -1346816449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 152
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f8c5024674693e41bffcf69dba1ab8d
+      internalID: 1258808563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 257
+        width: 42
+        height: 50
+      alignment: 9
+      pivot: {x: 0.30952382, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30e5a318d554cf7488a19fa9f6e0317f
+      internalID: 1093471133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 204
+        width: 37
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d03cc4bfdf7d12f45acf95fac88dc0c1
+      internalID: -419957023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03ea6ec54eb9b1d41a3e5bcc3cb5ee1b
+      internalID: -511881310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 49
+        width: 32
+        height: 49
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 260d1408b418cd449a9dc41d66ad616d
+      internalID: 1550030754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ccea2bbaf685184a93d6df42f522e5f
+      internalID: 1018116096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 310
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32ada81e32b9fa64c82663f5b77f2da4
+      internalID: 1339239619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 309
+        width: 33
+        height: 52
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 331312fa85d8cf74890c7f6ad669b7d1
+      internalID: -1357802830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 204
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38235295, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f107cee2f10ba1048a1b89ecee0db5b3
+      internalID: 925407050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 310
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0f38cc9855d3ee4db9107d361d28c23
+      internalID: 1072175688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 310
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 186366b3d1636924d849ea31bfc79824
+      internalID: 1081606338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d837f9eaafe904241bb6a60f5d678c10
+      internalID: -287996005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd1b55857a4e77408deea6757fe9251
+      internalID: -608474019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de6da9deaae592444a22c0d11bb0fa28
+      internalID: -1981470538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 49
+        width: 31
+        height: 49
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6810f1c4b185b1b49a3ca8617b10864e
+      internalID: -1608935377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0d96cbacf80bb24aa4f2650746a3dad
+      internalID: 1558109816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f1c0568a4d6e71459fab01576d11017
+      internalID: -1911470986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 309
+        width: 33
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7006fb32ce1ca5458a2ec06e0ae64ff
+      internalID: 1644539670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 310
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15fed66825047ca4c8f0b7ce3dbbb107
+      internalID: -1052407792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 49
+        width: 29
+        height: 49
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdb5c1bb3f2338a46aa3017672ce583a
+      internalID: -520846762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 152
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 625095d46f8539f4e894aa0eacafb532
+      internalID: -499514892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 50
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0.46875, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b54f43740a1cc34bbb6e1c79af8b6fc
+      internalID: 1858683439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd28d9b5f10d39948ad2b19fcd2c4b96
+      internalID: 1529596399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 257
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.29268292, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6c8ee1fccde5b348bcd56d2db3d9aeb
+      internalID: -1266614485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 257
+        width: 40
+        height: 50
+      alignment: 9
+      pivot: {x: 0.375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6d49fccf83bb5e4aa138b33be2a6a24
+      internalID: -1325820472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 310
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 092b6044e0941244ebc7ed75010979c0
+      internalID: 660353800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 310
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.27272728, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb4cb2544bcb82c488a50e26f734da89
+      internalID: 459748680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 310
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.29032257, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abd7c4d1e13e163489b7cec141937add
+      internalID: -2047688064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 256
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53fdeebde469a7045a91da1bc2deb5fc
+      internalID: 1909207666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 50
+        width: 35
+        height: 48
+      alignment: 9
+      pivot: {x: 0.37142858, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db1b3962157930347b2c7929b70e6c34
+      internalID: -588330392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 256
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.26666668, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c446132aea1392442b4731856441f40f
+      internalID: 1961235038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 152
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.51724136, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50ab7ae2769aeea4388aaf5701019a43
+      internalID: 593937561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 204
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.7058824, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54b6391fdf775c1489d10501cf01e3c6
+      internalID: 1729936568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 256
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5416667, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87b061b65ce7567439834c45c0a00bf5
+      internalID: 884345902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 101
+        width: 37
+        height: 49
+      alignment: 9
+      pivot: {x: 0.35135135, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8a0f607a0a7f6b4e8e48bbf6624a78e
+      internalID: -1959391544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 310
+        width: 39
+        height: 51
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c419de6b3ac7d1a4195e63215e39f70c
+      internalID: -355296993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 101
+        width: 37
+        height: 49
+      alignment: 9
+      pivot: {x: 0.4864865, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb421e72a519cdc49b79f59c59d5aec6
+      internalID: -1740969938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 310
+        width: 35
+        height: 51
+      alignment: 9
+      pivot: {x: 0.51428574, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ff894009acadfb4899dbc154ab506df
+      internalID: 485571613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 310
+        width: 36
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5277778, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 509f3b3766232294590a4f29bc33bc92
+      internalID: -702840483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 204
+        width: 40
+        height: 50
+      alignment: 9
+      pivot: {x: 0.275, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f1227df6177e444898485171025099d
+      internalID: 2042063814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 101
+        width: 39
+        height: 49
+      alignment: 9
+      pivot: {x: 0.30769232, y: 0.08163265}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4682647958f3b384a9a5f24f4a8bb767
+      internalID: -1024936769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 100
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3448276, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1672ab20c8261d4095e7ff76319d813
+      internalID: 1328363463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 49
+        width: 31
+        height: 49
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b71000f7f1f405f42966606ae4c9b255
+      internalID: -879408572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d78e721c30c573f4788e5af56b04d053
+      internalID: -1189448025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 310
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 637def59a14ea6c49bdcb9a0c984b692
+      internalID: -914825195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 309
+        width: 32
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3670ada3e6c21a24593d6bb153d4e1aa
+      internalID: 2014052085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7fe821c9acff5a41a895691eba121e9
+      internalID: -802302579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 256
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4934f6e117a3770469be3f348fdcc54d
+      internalID: -1470282685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 256
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d5e733a1ba6a4a4eb6a47b9122c2d9f
+      internalID: 466459054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efcc3fa8154207243ad91373e96c8f95
+      internalID: -129936170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 100
+        width: 22
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b93113c6b0c23c47bc533e38379568b
+      internalID: -321357951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 100
+        width: 22
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 481c2a52fca2bf24b990102c3abac99e
+      internalID: -996751241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 49
+        width: 22
+        height: 49
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55db418e3296c1043ab2ec04347d49ca
+      internalID: 1490913046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ade3c80784fa543459fd61105fc34d36
+      internalID: -847076562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa0b91b5da1df9549a0cbc31fa21ec06
+      internalID: 1392507213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 309
+        width: 24
+        height: 52
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed52a7ec6143f1246a2b76ce7866b7c8
+      internalID: 2093425593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 256
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1647e4fcd419b34dbfb473ab0f4d047
+      internalID: 726441389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 49
+        width: 24
+        height: 49
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0003ceb9fa83ee3439586701fbd8c57f
+      internalID: 165180303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8351c2db154e4154f859dd39cc76711d
+      internalID: -2110390658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 50
+        width: 27
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e80103354bb44b4eafb1e8a64bcec9e
+      internalID: -1054929298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 100
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37423f72d0e573345836b57856eb1987
+      internalID: 1832271310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71fa08ef5dfb0d24782d84d732b64712
+      internalID: -1821547058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 204
+        width: 36
+        height: 50
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0d3e9ff1254f32458f46ccb8d8754c5
+      internalID: 1898653483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 204
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5b584187b7d96b4fb5432ffb50fefbc
+      internalID: 1242542877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 100
+        width: 26
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f51438b3fc09254eb5a1b4e95da5c61
+      internalID: -1072512329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 49
+        width: 26
+        height: 49
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55182560b8216ee4e96a7f66cad0a159
+      internalID: 1814705200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 256
+        width: 26
+        height: 51
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e25c2e60d7f72784cb233610690e51bc
+      internalID: 1328427233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 256
+        width: 26
+        height: 51
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29105411f86405b48bdea356f3d35b68
+      internalID: -1631632518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 256
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6eeda974287967445a9b0c56b8e28660
+      internalID: -2081476658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 204
+        width: 36
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15c868d9d7d560e4d86625a73972cb1d
+      internalID: -304012518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 204
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2af3f3688955af243a772d527b62ec93
+      internalID: 1568239858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 100
+        width: 26
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cb84d5223897a84bb28901eb5573f4c
+      internalID: -1765048947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e86cc3a1ba244247b7c4f5d3101cb88
+      internalID: 280392519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 100
+        width: 23
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5652174, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 422f3c8bbab978844a7be4659bcc9a6e
+      internalID: -764149934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 358c9249b5af7a544a8351a20d81bb80
+      internalID: 2027942824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 100
+        width: 27
+        height: 50
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bab2ee0545d27eb45b7ac166f0da3a9f
+      internalID: -572654963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 152
+        width: 32
+        height: 50
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cae54bd82623264bb972cad05fa9db0
+      internalID: -1007333238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 204
+        width: 37
+        height: 50
+      alignment: 9
+      pivot: {x: 0.35135135, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f51bcd8da989dcf46adc83d8b584bc88
+      internalID: -1392996564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 310
+        width: 35
+        height: 51
+      alignment: 9
+      pivot: {x: 0.34285715, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64d1680ae462a3f4e9eaf19d671dc137
+      internalID: 35710640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f36affe01e48d8c4f95675909eb61356
+      internalID: 1488006232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 50
+        width: 27
+        height: 48
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b702a14d0dd1d7b488ff7f8e391ce028
+      internalID: 1288979644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 152
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.26666668, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1568e6f8163807146a0bddefbf768804
+      internalID: 731860377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 100
+        width: 25
+        height: 50
+      alignment: 9
+      pivot: {x: 0.48, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72e3427a69646394fa315f946c245c8b
+      internalID: -181467096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.6969697, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db17472cc16c97d459fb19617ad905bf
+      internalID: -1949266973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 256
+        width: 22
+        height: 51
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be716804c3395864fae46af2bb39fab5
+      internalID: 1265222787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 49
+        width: 30
+        height: 49
+      alignment: 9
+      pivot: {x: 0.4, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9068381dc66b36458c2ef5f7ad2b10b
+      internalID: -143383804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 310
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef5fbbb649d2ec246b19cd48079f7fda
+      internalID: 982432572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 49
+        width: 23
+        height: 49
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5131d59663674b742934a4aae85b7c19
+      internalID: 440658779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 256
+        width: 24
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26a150d8213294a458734a891948ded7
+      internalID: -600376840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 309
+        width: 25
+        height: 52
+      alignment: 9
+      pivot: {x: 0.56, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a86fdfdc63f41e4b971a744940512ff
+      internalID: -406558802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 101
+        width: 38
+        height: 49
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c01af21a79b3e8d449568b9f4e3a3b0f
+      internalID: 610055099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 39
+        height: 47
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0510e520a8073d642971ca66cb003e3d
+      internalID: 1962612732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 0
+        width: 38
+        height: 47
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdad75c44b89352489f237e07f57beee
+      internalID: -89370960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 100
+        width: 26
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfddd9133735de84986c94a027568898
+      internalID: -1183154432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 100
+        width: 28
+        height: 50
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f46829318497364298f9c8e24a5fe27
+      internalID: -2087501064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 256
+        width: 26
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58d915c22529500418f4830dde9b28f5
+      internalID: 2049971091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3548387, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69a85dc8f410e6d44a984c4a8bb61e40
+      internalID: 174619485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 49
+        width: 36
+        height: 49
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03f85dc97af8d89438a14e8beb5b4e2f
+      internalID: -1676839562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 50
+        width: 36
+        height: 48
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87e0b55cc409edb459523ba44d3a7520
+      internalID: -1836221239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 49
+        width: 28
+        height: 49
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ae841aadb3d69943a6bb029d4b08d87
+      internalID: -338455326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 100
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f5f09dde36dff940bad834626d3ae1f
+      internalID: -1485776907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 100
+        width: 27
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 646d4d43c8540c340bda0dc21b476b18
+      internalID: 894304787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 100
+        width: 27
+        height: 50
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8257052967f6c2a439e01b8c4036d122
+      internalID: 1951352821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 034b1ed075a1e4d44ab9a8ffbc4ae4ad
+      internalID: -1818100712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 101
+        width: 41
+        height: 49
+      alignment: 9
+      pivot: {x: 0.31707317, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d6f6af7045a65e43a9ff559383a1df0
+      internalID: 738539452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 101
+        width: 40
+        height: 49
+      alignment: 9
+      pivot: {x: 0.325, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3740fbbf332ad246a092a8d469e78c4
+      internalID: 2069604067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aee9474d4f8bba842918ad66f5bf854d
+      internalID: 1091064643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 100
+        width: 23
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c023c6ac30b4a62409f242ca9dbc2219
+      internalID: -933809794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 49
+        width: 22
+        height: 49
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f2fb103e861cd048a6557a5d7603944
+      internalID: -117476824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 100
+        width: 27
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1457fc8fc00510d41ae6649d1cbab1f6
+      internalID: -967496643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 256
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20cb891e21e4d764682c1904b9a024bd
+      internalID: -2061772147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 309
+        width: 28
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99c199f5d5a55204599e6bc6d7e4705c
+      internalID: 1697063732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 100
+        width: 27
+        height: 50
+      alignment: 9
+      pivot: {x: 0.37037036, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baec6154a74f9484aa6a75023bd11076
+      internalID: -1361379572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0d852117cc0aab4c8f93ca12673fd3c
+      internalID: -1011114549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 256
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48c6f65f24b58234cb8a97b450c22d98
+      internalID: -1846938401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 152
+        width: 31
+        height: 50
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd4e485b955df814e99a0b4b2bef18d3
+      internalID: 46543454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 50
+        width: 30
+        height: 48
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b207191bea3a81469443f77c9147025
+      internalID: 1860076066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 152
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4c63d93cf9e71341bee7bfb47e02697
+      internalID: 599012703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 204
+        width: 38
+        height: 50
+      alignment: 9
+      pivot: {x: 0.31578946, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3778df63f946c3f4190b1515e936aa05
+      internalID: -1207730565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 257
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36585367, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b16a045a6fc71164793d4e45d23f95f2
+      internalID: -1289736393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 204
+        width: 38
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9205d00ccd22d8d45a6a5cffbd58a787
+      internalID: 2034273931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 152
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50a67c5d0ffbea44faa017d80b319348
+      internalID: 26727834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 49
+        width: 32
+        height: 49
+      alignment: 9
+      pivot: {x: 0.34375, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f694c92e2c7e2e14b977f3a143187a6e
+      internalID: -1781076278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 0
+        width: 38
+        height: 47
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59c190542bfe80545a7b10c966942e72
+      internalID: 72876956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 0
+        width: 39
+        height: 47
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caec115b781c3eb41aa82918dd51929e
+      internalID: -148338789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 51
+        width: 40
+        height: 47
+      alignment: 9
+      pivot: {x: 0.375, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b412f196df2bd2b4d8fbd2fb212a55f0
+      internalID: 2007291721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 50
+        width: 44
+        height: 48
+      alignment: 9
+      pivot: {x: 0.4318182, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fae8afa19e004e4395c6193bc2c3280
+      internalID: 634688343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 49
+        width: 37
+        height: 49
+      alignment: 9
+      pivot: {x: 0.3783784, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0418bb69500734c4d80082cc8fe22f8d
+      internalID: 509667044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 100
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0.55172414, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1648198ec687b8e47953b15b2f60dcc6
+      internalID: 1516161184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 204
+        width: 35
+        height: 50
+      alignment: 9
+      pivot: {x: 0.37142858, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee693153a939a084b929ed57ded88af3
+      internalID: -107859530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 257
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.31707317, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf05447f6d4b20142a18e91d0aff6725
+      internalID: -197077589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 310
+        width: 39
+        height: 51
+      alignment: 9
+      pivot: {x: 0.30769232, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e710aacfef9ebe4185cd8982a6e5e1f
+      internalID: -487857495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 256
+        width: 29
+        height: 51
+      alignment: 9
+      pivot: {x: 0.3448276, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af52994ecac42bb42bdeb7a34f1690b2
+      internalID: 1881280080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 309
+        width: 34
+        height: 52
+      alignment: 9
+      pivot: {x: 0.2647059, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06df1da109f33d848936fac495ab00cb
+      internalID: -1145087919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 256
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.3, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dba0a2ae7f85024458cf6e053e07be05
+      internalID: -1751291116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 256
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8708463d5d0f92949a92f32d2f3a18e7
+      internalID: -1660591438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 204
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3030303, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b1bbeef4d739f2439e5c4290b383528
+      internalID: 906147386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3030303, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebb9ffcaba733a04780d47ef7fdb0a0f
+      internalID: 729759265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 49
+        width: 33
+        height: 49
+      alignment: 9
+      pivot: {x: 0.3030303, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 826fd712336566940998f95888d61ffe
+      internalID: -193070293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7025b54a6aeb88143a596e260d836a57
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      body_female_bow_attack_0: 599012703
+      body_female_bow_attack_1: -1207730565
+      body_female_bow_attack_2: -1289736393
+      body_female_bow_attack_3: 2034273931
+      body_female_bow_attack_4: 26727834
+      body_female_bow_die_0: 1860076066
+      body_female_bow_idle_0: -1011114549
+      body_female_bow_idle_1: -1846938401
+      body_female_bow_idle_2: 46543454
+      body_female_bow_power_shot_0: -1781076278
+      body_female_bow_power_shot_1: 72876956
+      body_female_bow_power_shot_2: -148338789
+      body_female_bow_power_shot_3: 2007291721
+      body_female_bow_power_shot_4: 634688343
+      body_female_bow_power_shot_5: 509667044
+      body_female_bow_ready_0: 906147386
+      body_female_bow_ready_1: 729759265
+      body_female_bow_ready_2: -193070293
+      body_female_dual_attack_0: 1529596399
+      body_female_dual_attack_1: -1266614485
+      body_female_dual_attack_2: -1325820472
+      body_female_dual_attack_3: 660353800
+      body_female_dual_attack_4: 459748680
+      body_female_dual_attack_5: -2047688064
+      body_female_dual_attack_6: 1909207666
+      body_female_dual_die_0: 1858683439
+      body_female_dual_double_0: 1516161184
+      body_female_dual_double_1: -107859530
+      body_female_dual_double_2: -197077589
+      body_female_dual_double_3: -487857495
+      body_female_dual_double_4: 1881280080
+      body_female_dual_double_5: -1145087919
+      body_female_dual_double_6: -1751291116
+      body_female_dual_double_7: -1660591438
+      body_female_dual_heavy_0: -1740969938
+      body_female_dual_heavy_1: 485571613
+      body_female_dual_heavy_2: -702840483
+      body_female_dual_heavy_3: 2042063814
+      body_female_dual_heavy_4: -1024936769
+      body_female_dual_heavy_5: 1328363463
+      body_female_dual_idle_0: 1072175688
+      body_female_dual_idle_1: 1081606338
+      body_female_dual_idle_2: -287996005
+      body_female_dual_ready_0: -608474019
+      body_female_dual_ready_1: -1981470538
+      body_female_dual_ready_2: -1608935377
+      body_female_dual_shout_0: -879408572
+      body_female_dual_shout_1: -1189448025
+      body_female_dual_shout_2: -914825195
+      body_female_dual_shout_3: 2014052085
+      body_female_dual_shout_4: -802302579
+      body_female_dual_spin_0: -588330392
+      body_female_dual_spin_1: 1961235038
+      body_female_dual_spin_2: 593937561
+      body_female_dual_spin_3: 1729936568
+      body_female_dual_spin_4: 884345902
+      body_female_dual_spin_5: -1959391544
+      body_female_dual_spin_6: -355296993
+      body_female_dual_walk_0: 1558109816
+      body_female_dual_walk_1: -1911470986
+      body_female_dual_walk_2: 1644539670
+      body_female_dual_walk_3: -1052407792
+      body_female_dual_walk_4: -520846762
+      body_female_dual_walk_5: -499514892
+      body_female_one_handed_attack_0: 1990002842
+      body_female_one_handed_attack_1: -1001612288
+      body_female_one_handed_attack_2: 166605209
+      body_female_one_handed_attack_3: 1891417548
+      body_female_one_handed_attack_4: -199919235
+      body_female_one_handed_cast_0: 1463535535
+      body_female_one_handed_cast_1: -831593963
+      body_female_one_handed_cast_2: 1824227616
+      body_female_one_handed_cast_3: 34209895
+      body_female_one_handed_cast_4: -1441542965
+      body_female_one_handed_cast_5: -940630310
+      body_female_one_handed_die_0: -1855581294
+      body_female_one_handed_die_1: -2005564424
+      body_female_one_handed_die_2: 471272760
+      body_female_one_handed_die_3: -1624640071
+      body_female_one_handed_double_4: 1258808563
+      body_female_one_handed_double_5: 1093471133
+      body_female_one_handed_double_6: -419957023
+      body_female_one_handed_double_7: -511881310
+      body_female_one_handed_heavy_0: -925013336
+      body_female_one_handed_heavy_1: -422878476
+      body_female_one_handed_heavy_2: 759051185
+      body_female_one_handed_heavy_3: -162620887
+      body_female_one_handed_heavy_4: -1479775217
+      body_female_one_handed_heavy_5: -1346816449
+      body_female_one_handed_idle_0: 1479221824
+      body_female_one_handed_idle_1: 1334710795
+      body_female_one_handed_idle_2: 848136540
+      body_female_one_handed_ready_0: 1538438754
+      body_female_one_handed_ready_1: -1273003858
+      body_female_one_handed_ready_2: 806638029
+      body_female_one_handed_shout_0: 1550030754
+      body_female_one_handed_shout_1: 1018116096
+      body_female_one_handed_shout_2: 1339239619
+      body_female_one_handed_shout_3: -1357802830
+      body_female_one_handed_shout_4: 925407050
+      body_female_one_handed_spin_0: -1201888444
+      body_female_one_handed_spin_1: 2099629521
+      body_female_one_handed_spin_2: -1102879541
+      body_female_one_handed_spin_3: -1762365742
+      body_female_one_handed_spin_4: 1464348092
+      body_female_one_handed_spin_5: 155119980
+      body_female_one_handed_spin_6: -81658667
+      body_female_one_handed_sweep_0: 1270601500
+      body_female_one_handed_sweep_1: 1581453477
+      body_female_one_handed_sweep_2: 1624247879
+      body_female_one_handed_sweep_3: -157974576
+      body_female_one_handed_sweep_4: -443625818
+      body_female_one_handed_sweep_5: -758876346
+      body_female_one_handed_sweep_6: 1577311155
+      body_female_one_handed_sweep_7: -1999758479
+      body_female_one_handed_walk_0: -1572130593
+      body_female_one_handed_walk_1: 600990102
+      body_female_one_handed_walk_2: -1125820020
+      body_female_one_handed_walk_3: 665000135
+      body_female_one_handed_walk_4: 1105566155
+      body_female_one_handed_walk_5: 1872151681
+      body_female_two_handed_attack_0: 1832271310
+      body_female_two_handed_attack_1: -1821547058
+      body_female_two_handed_attack_2: 1898653483
+      body_female_two_handed_attack_3: 1242542877
+      body_female_two_handed_attack_4: -1072512329
+      body_female_two_handed_cast_0: 1814705200
+      body_female_two_handed_cast_1: 1328427233
+      body_female_two_handed_cast_2: -1631632518
+      body_female_two_handed_cast_3: -2081476658
+      body_female_two_handed_cast_4: -304012518
+      body_female_two_handed_cast_5: 1568239858
+      body_female_two_handed_cast_6: -1765048947
+      body_female_two_handed_die_0: -1054929298
+      body_female_two_handed_double_0: -2087501064
+      body_female_two_handed_double_1: 2049971091
+      body_female_two_handed_double_10: 738539452
+      body_female_two_handed_double_11: 2069604067
+      body_female_two_handed_double_12: 1091064643
+      body_female_two_handed_double_13: -933809794
+      body_female_two_handed_double_2: 174619485
+      body_female_two_handed_double_3: -1676839562
+      body_female_two_handed_double_4: -1836221239
+      body_female_two_handed_double_5: -338455326
+      body_female_two_handed_double_6: -1485776907
+      body_female_two_handed_double_7: 894304787
+      body_female_two_handed_double_8: 1951352821
+      body_female_two_handed_double_9: -1818100712
+      body_female_two_handed_heavy_0: 440658779
+      body_female_two_handed_heavy_1: -600376840
+      body_female_two_handed_heavy_2: -406558802
+      body_female_two_handed_heavy_3: 610055099
+      body_female_two_handed_heavy_4: 1962612732
+      body_female_two_handed_heavy_5: -89370960
+      body_female_two_handed_heavy_6: -1183154432
+      body_female_two_handed_idle_0: -1470282685
+      body_female_two_handed_idle_1: 466459054
+      body_female_two_handed_idle_2: -129936170
+      body_female_two_handed_ready_0: -321357951
+      body_female_two_handed_ready_1: -996751241
+      body_female_two_handed_ready_2: 1490913046
+      body_female_two_handed_shout_0: -117476824
+      body_female_two_handed_shout_1: -967496643
+      body_female_two_handed_shout_2: -2061772147
+      body_female_two_handed_shout_3: 1697063732
+      body_female_two_handed_shout_4: -1361379572
+      body_female_two_handed_spin_0: 1288979644
+      body_female_two_handed_spin_1: 731860377
+      body_female_two_handed_spin_2: -181467096
+      body_female_two_handed_spin_3: -1949266973
+      body_female_two_handed_spin_4: 1265222787
+      body_female_two_handed_spin_5: -143383804
+      body_female_two_handed_spin_6: 982432572
+      body_female_two_handed_sweep_0: 280392519
+      body_female_two_handed_sweep_1: -764149934
+      body_female_two_handed_sweep_2: 2027942824
+      body_female_two_handed_sweep_3: -572654963
+      body_female_two_handed_sweep_4: -1007333238
+      body_female_two_handed_sweep_5: -1392996564
+      body_female_two_handed_sweep_6: 35710640
+      body_female_two_handed_sweep_7: 1488006232
+      body_female_two_handed_walk_0: -847076562
+      body_female_two_handed_walk_1: 1392507213
+      body_female_two_handed_walk_2: 2093425593
+      body_female_two_handed_walk_3: 726441389
+      body_female_two_handed_walk_4: 165180303
+      body_female_two_handed_walk_5: -2110390658
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

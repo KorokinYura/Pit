@@ -1,0 +1,2607 @@
+fileFormatVersion: 2
+guid: e93cb64ca3a717e4d8d41161553e0649
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7525172804116771214
+    second: rusty_sword_0
+  - first:
+      213: 2282405091351723822
+    second: rusty_sword_1
+  - first:
+      213: 3392749988899402664
+    second: rusty_sword_2
+  - first:
+      213: -1579729240784557363
+    second: rusty_sword_3
+  - first:
+      213: 3291014648867684909
+    second: rusty_sword_4
+  - first:
+      213: -1981257141926008006
+    second: rusty_sword_5
+  - first:
+      213: 317397739052452435
+    second: rusty_sword_6
+  - first:
+      213: -1254416138922831416
+    second: rusty_sword_7
+  - first:
+      213: -8835240511637777330
+    second: rusty_sword_8
+  - first:
+      213: 7506985530051897622
+    second: rusty_sword_9
+  - first:
+      213: -3680863452984443680
+    second: rusty_sword_10
+  - first:
+      213: 8643111395475827720
+    second: rusty_sword_11
+  - first:
+      213: -7942883427802394107
+    second: rusty_sword_12
+  - first:
+      213: -1456375843762021770
+    second: rusty_sword_13
+  - first:
+      213: -6561267069892917375
+    second: rusty_sword_14
+  - first:
+      213: 4236706918128852686
+    second: rusty_sword_15
+  - first:
+      213: 8538064498646935736
+    second: rusty_sword_16
+  - first:
+      213: -7909538161659677885
+    second: rusty_sword_17
+  - first:
+      213: 311784462555755711
+    second: rusty_sword_18
+  - first:
+      213: -8668681585406358114
+    second: rusty_sword_19
+  - first:
+      213: -5655949776835904320
+    second: rusty_sword_20
+  - first:
+      213: -3779110926186674824
+    second: rusty_sword_21
+  - first:
+      213: -6734578674121361526
+    second: rusty_sword_22
+  - first:
+      213: 4033135917805385748
+    second: rusty_sword_23
+  - first:
+      213: -742241027064157215
+    second: rusty_sword_24
+  - first:
+      213: 379875224320580333
+    second: rusty_sword_25
+  - first:
+      213: -2834264724939166512
+    second: rusty_sword_26
+  - first:
+      213: 3152194034968479921
+    second: rusty_sword_27
+  - first:
+      213: -6494233674851191343
+    second: rusty_sword_28
+  - first:
+      213: -7706680572173449202
+    second: rusty_sword_29
+  - first:
+      213: 4151645969087512003
+    second: rusty_sword_30
+  - first:
+      213: -4630847639476827187
+    second: rusty_sword_31
+  - first:
+      213: 3227419692964825326
+    second: rusty_sword_32
+  - first:
+      213: 5612599150947469282
+    second: rusty_sword_33
+  - first:
+      213: -8963954521457239627
+    second: rusty_sword_34
+  - first:
+      213: -8750519829744838008
+    second: rusty_sword_35
+  - first:
+      213: -6827195113337715419
+    second: rusty_sword_36
+  - first:
+      213: 1165732360228760790
+    second: rusty_sword_37
+  - first:
+      213: 2507103053444230480
+    second: rusty_sword_38
+  - first:
+      213: 6533372352397819615
+    second: rusty_sword_39
+  - first:
+      213: 2894469270746431198
+    second: rusty_sword_40
+  - first:
+      213: 1899267142227376414
+    second: rusty_sword_41
+  - first:
+      213: -8763212389938406532
+    second: rusty_sword_42
+  - first:
+      213: -6903465042578994221
+    second: rusty_sword_43
+  - first:
+      213: 2736730894465564672
+    second: rusty_sword_44
+  - first:
+      213: -2818727578269876255
+    second: rusty_sword_45
+  - first:
+      213: -3233450776279859973
+    second: rusty_sword_46
+  - first:
+      213: 8402378031899382927
+    second: rusty_sword_47
+  - first:
+      213: -3442461105860040305
+    second: rusty_sword_48
+  - first:
+      213: 1778729455830942280
+    second: rusty_sword_49
+  - first:
+      213: 4045595564526220304
+    second: rusty_sword_50
+  - first:
+      213: -1399315846174527221
+    second: rusty_sword_51
+  - first:
+      213: 201447101854186269
+    second: rusty_sword_52
+  - first:
+      213: 7327651467985514203
+    second: rusty_sword_53
+  - first:
+      213: 7492823331692016961
+    second: rusty_sword_54
+  - first:
+      213: -3390929952586594281
+    second: rusty_sword_55
+  - first:
+      213: -8517093293521578750
+    second: rusty_sword_56
+  - first:
+      213: 436523383252343745
+    second: rusty_sword_57
+  - first:
+      213: -2477023072359600290
+    second: rusty_sword_58
+  - first:
+      213: -8277199116648111880
+    second: rusty_sword_59
+  - first:
+      213: 4643829955100933069
+    second: rusty_sword_60
+  - first:
+      213: 2483943823352497269
+    second: rusty_sword_61
+  - first:
+      213: -6075433595676957910
+    second: rusty_sword_62
+  - first:
+      213: -1166316653002609094
+    second: rusty_sword_63
+  - first:
+      213: -1663505513140937483
+    second: rusty_sword_64
+  - first:
+      213: -5942737421285317099
+    second: rusty_sword_65
+  - first:
+      213: 7687183947994906471
+    second: rusty_sword_66
+  - first:
+      213: -5372364074805121981
+    second: rusty_sword_67
+  - first:
+      213: 446436061555711597
+    second: rusty_sword_68
+  - first:
+      213: -2271433892336972483
+    second: rusty_sword_69
+  - first:
+      213: 5970720985417124693
+    second: rusty_sword_70
+  - first:
+      213: 8660007254718752953
+    second: rusty_sword_71
+  - first:
+      213: -456345233266339293
+    second: rusty_sword_72
+  - first:
+      213: -4203291987993558745
+    second: rusty_sword_73
+  - first:
+      213: 1416198401647480468
+    second: rusty_sword_74
+  - first:
+      213: -2973650285926112839
+    second: rusty_sword_75
+  - first:
+      213: 6626695094375827282
+    second: rusty_sword_76
+  - first:
+      213: -7567730968985673478
+    second: rusty_sword_77
+  - first:
+      213: -9071686728936024576
+    second: rusty_sword_78
+  - first:
+      213: 6691112184789434244
+    second: rusty_sword_79
+  - first:
+      213: -273944743105904438
+    second: rusty_sword_80
+  - first:
+      213: -3954215758986041291
+    second: rusty_sword_81
+  - first:
+      213: 3386031595265641139
+    second: rusty_sword_82
+  - first:
+      213: -3992856594261808553
+    second: rusty_sword_83
+  - first:
+      213: -4449450992534533071
+    second: rusty_sword_84
+  - first:
+      213: 8524655531799958315
+    second: rusty_sword_85
+  - first:
+      213: 1027004226993862160
+    second: rusty_sword_86
+  - first:
+      213: 9215562872924457468
+    second: rusty_sword_87
+  - first:
+      213: -8149671415759142200
+    second: rusty_sword_88
+  - first:
+      213: 5177964213190252786
+    second: rusty_sword_89
+  - first:
+      213: 6352326585544928615
+    second: rusty_sword_90
+  - first:
+      213: -1427756143714147244
+    second: rusty_sword_91
+  - first:
+      213: 3626164915226078265
+    second: rusty_sword_92
+  - first:
+      213: 7721717337285236379
+    second: rusty_sword_93
+  - first:
+      213: 1487463663203353261
+    second: rusty_sword_94
+  - first:
+      213: -8241854387950897595
+    second: rusty_sword_95
+  - first:
+      213: -5495567045315150619
+    second: rusty_sword_96
+  - first:
+      213: -5862470242040981103
+    second: rusty_sword_97
+  - first:
+      213: -1249973631265063373
+    second: rusty_sword_98
+  - first:
+      213: 2697268734109767235
+    second: rusty_sword_99
+  - first:
+      213: 5189265696628900191
+    second: rusty_sword_100
+  - first:
+      213: -3885563008954766712
+    second: rusty_sword_101
+  - first:
+      213: -6933244070869884845
+    second: rusty_sword_102
+  - first:
+      213: 3263892629850478597
+    second: rusty_sword_103
+  - first:
+      213: 5368153575651636872
+    second: rusty_sword_104
+  - first:
+      213: 3061216721740523485
+    second: rusty_sword_105
+  - first:
+      213: -6328503574643986697
+    second: rusty_sword_106
+  - first:
+      213: -4809087782384020171
+    second: rusty_sword_107
+  - first:
+      213: 2542309320742043338
+    second: rusty_sword_108
+  - first:
+      213: -1634811398328182316
+    second: rusty_sword_109
+  - first:
+      213: -3758474184644976972
+    second: rusty_sword_110
+  - first:
+      213: -5978922699583811535
+    second: rusty_sword_111
+  - first:
+      213: -5553311666661346072
+    second: rusty_sword_112
+  - first:
+      213: 5855953976232373452
+    second: rusty_sword_113
+  - first:
+      213: -5792235138778509071
+    second: rusty_sword_114
+  - first:
+      213: -4738295177905851298
+    second: rusty_sword_115
+  - first:
+      213: 212689650303260448
+    second: rusty_sword_116
+  - first:
+      213: -7284004911160505702
+    second: rusty_sword_117
+  - first:
+      213: 8906262927264774168
+    second: rusty_sword_118
+  - first:
+      213: 2235871862590260623
+    second: rusty_sword_119
+  - first:
+      213: 5634884708381955469
+    second: rusty_sword_120
+  - first:
+      213: 2494026494152801766
+    second: rusty_sword_121
+  - first:
+      213: -4340092112635869762
+    second: rusty_sword_122
+  - first:
+      213: -8000497724667737341
+    second: rusty_sword_123
+  - first:
+      213: -682461844022258322
+    second: rusty_sword_124
+  - first:
+      213: 6538140293505824400
+    second: rusty_sword_125
+  - first:
+      213: 5438912243557644305
+    second: rusty_sword_126
+  - first:
+      213: 4300132757997626142
+    second: rusty_sword_127
+  - first:
+      213: -8623784329248207248
+    second: rusty_sword_128
+  - first:
+      213: -8631185769368786509
+    second: rusty_sword_129
+  - first:
+      213: 2012368584433474038
+    second: rusty_sword_130
+  - first:
+      213: -5465776659417431800
+    second: rusty_sword_131
+  - first:
+      213: -8598802911810675973
+    second: rusty_sword_132
+  - first:
+      213: -1458364195969116641
+    second: rusty_sword_133
+  - first:
+      213: 9148940508457660258
+    second: rusty_sword_134
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 833
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a04f91dcae6fd7e4db3d0a67b8f502db
+      internalID: -1844107398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43f882f86798c334cb1d3553655b8aff
+      internalID: -914848440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87ddf495372d00945984676eb2759f9f
+      internalID: 715282457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 20
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: -0.625, y: -0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf278bc2c831c874aa35d0372ba559e6
+      internalID: -1556974256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 20
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: -0.625, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f93cae54743b81048ab65dff6963bcf7
+      internalID: -258478358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 20
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: -0.625, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef6e6f935e53b0d4fb0e7d862e4503b3
+      internalID: 1811374042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 20
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: -0.625, y: -0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2a48ea407ef4794c9a62a0e6bd07360
+      internalID: -111239556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 21
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: -0.64705884, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bf150738376c8e4e9b466c7f20b8861
+      internalID: -1624916618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 19
+        width: 15
+        height: 20
+      alignment: 9
+      pivot: {x: -0.6, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 307f48508ac297f44a04bd50372e1658
+      internalID: 68619848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 19
+        width: 15
+        height: 20
+      alignment: 9
+      pivot: {x: -0.6, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1586e76af5ba3a7418cb26739c9eddb6
+      internalID: 132192982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 26
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfa159ffd878a6f42ae0e5193d867bca
+      internalID: -1613869477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: -0.47826087, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a6df964137d1e64b8d4b92220dbae82
+      internalID: 14299642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 1
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: -0.3043478, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68f90f8c83575ff4fa559007f8fd1052
+      internalID: -472857966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.27272728, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b910978f06e114c488060024cba92921
+      internalID: 1920784835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 17
+        width: 10
+        height: 22
+      alignment: 9
+      pivot: {x: -1.1, y: -1.1363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9530d8e6e6f49c41b46e2aab2ec31ab
+      internalID: 1562094059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 11
+        height: 24
+      alignment: 9
+      pivot: {x: -0.6363636, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb463eeb59801f64abd0324a5b5a978c
+      internalID: 781458253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 3
+        width: 23
+        height: 10
+      alignment: 9
+      pivot: {x: -0.9130435, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28b14322e88be604c80af3c1451f27e4
+      internalID: 925148348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 25
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: -0.8095238, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 415776957918a0a478538a3dd3dd77b6
+      internalID: -1851735155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.5, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 725b0e6f92b01b54f906bc3f99b3bc49
+      internalID: 1667152424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 17
+        width: 11
+        height: 22
+      alignment: 9
+      pivot: {x: -0.72727275, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d11d200093655b4ab582b9262578283
+      internalID: 1308347529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 16
+        width: 12
+        height: 23
+      alignment: 9
+      pivot: {x: -0.75, y: -1.0434783}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7e444c2e7635aa4e9011271026f8bb5
+      internalID: -531357062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 16
+        width: 11
+        height: 23
+      alignment: 9
+      pivot: {x: -0.8181818, y: -1.2608696}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 907308a88b80acb43bc8e7a014331164
+      internalID: -388083117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 17
+        width: 11
+        height: 22
+      alignment: 9
+      pivot: {x: -0.72727275, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1aceb2b835cf6b549990eece983b3e68
+      internalID: 346750074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 1
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: -0.8636364, y: -1.5833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e39e03a110372941af1a57fec1902d6
+      internalID: 2057420322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 22
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: -0.6315789, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33c498cb215cd364e9702a4c0f2ac0f7
+      internalID: -1648539741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 3
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 0.25, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7460ea66c31ea8f4b8ebf22e4762718f
+      internalID: -2077924028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5b89b5c618deb54cb9fa52df3ba35b9
+      internalID: -1260184503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6956522, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54c3fbabee174af439a5737f9666f07f
+      internalID: -1153730023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 23
+        width: 18
+        height: 16
+      alignment: 9
+      pivot: {x: 0.16666667, y: -0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4516329e75005c4f833952f00853c62
+      internalID: 187238055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 0
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: -0.7222222, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0cbeac6c11d54a4b807bfb807e8bbe2
+      internalID: -2069890945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 2
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.75, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 597eaf8c35e9b7c4b8c9008a07e7368f
+      internalID: 2076681325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 3
+        width: 23
+        height: 10
+      alignment: 9
+      pivot: {x: -0.9130435, y: -1.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9f0ce9ac87f7f045a04be4f7a051871
+      internalID: 506730332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 23
+        width: 19
+        height: 16
+      alignment: 9
+      pivot: {x: -0.57894737, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed2fcc27aa3887c4c9e07c0c7e11627b
+      internalID: 739707143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 2
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: -0.61904764, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee1b49b720f836b4c83dc97ae568ef47
+      internalID: -1656970314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 2
+        width: 17
+        height: 11
+      alignment: 9
+      pivot: {x: -0.8235294, y: -1.7272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e14239ef16a16364d9605cc742a32971
+      internalID: 2043708234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 1
+        width: 11
+        height: 12
+      alignment: 9
+      pivot: {x: 2, y: -1.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c426f588d58d3c540ade98b7f548ce8d
+      internalID: 1273099798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 2
+        width: 16
+        height: 11
+      alignment: 9
+      pivot: {x: 2.375, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ebda9414afd6c349ad86c44f325fe84
+      internalID: 1072125852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 2
+        width: 7
+        height: 11
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea751cf1fb28ea747aaf8221fbc5eb46
+      internalID: -2141365643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 2
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.625, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd1e52bc40ee1374ebefd1666f9afb71
+      internalID: 1410988813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 2
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.7083333, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc13f087cf550d24b94099b6dc70da8c
+      internalID: 1483877711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 16
+        width: 11
+        height: 23
+      alignment: 9
+      pivot: {x: -1, y: -0.73913044}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ed73866af599604aa9d5ebaed4488b4
+      internalID: -1049236280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 17
+        width: 13
+        height: 22
+      alignment: 9
+      pivot: {x: -0.30769232, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73707969035ecf446a4b6e5b24976f69
+      internalID: 2028428423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 21
+        width: 19
+        height: 18
+      alignment: 9
+      pivot: {x: 0.10526316, y: -1.8888888}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac8a282dc7dc5a54ea5d82258e53af24
+      internalID: 1199985152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 3
+        width: 24
+        height: 10
+      alignment: 9
+      pivot: {x: -0.8333333, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a97f3b96ed5c03b48acf0e451bc3e4a9
+      internalID: -1631324651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 1
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7826087, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb0954d942cea8c4fa6ef66a97ecdcd9
+      internalID: -1750196915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: -0.52380955, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cebae0bf716e4be42914412073aedc57
+      internalID: -1923829394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 18
+        width: 13
+        height: 21
+      alignment: 9
+      pivot: {x: -0.6923077, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de0c6de730a5d6d4dbd1b3a6b0300b26
+      internalID: -2013677256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: -0.8695652, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74c64eff4e3843d4198d9e38a1ca625f
+      internalID: 133306976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 17
+        width: 13
+        height: 22
+      alignment: 9
+      pivot: {x: -1.3846154, y: -0.95454544}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ddeb87427134ce4ea953c52e44edc89
+      internalID: -627244636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 22
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: -0.6111111, y: -0.64705884}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d03dd249ae20f3149b2aa0889480c4b2
+      internalID: -801919729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 20
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: -0.625, y: -0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 355d9dee97ae8264d88e9b5e8693777f
+      internalID: -1297360297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 16
+        width: 10
+        height: 23
+      alignment: 9
+      pivot: {x: -1.2, y: -0.95652175}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d10d6901c36812a44b7d7300cba01a80
+      internalID: 447528077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 15
+        width: 11
+        height: 24
+      alignment: 9
+      pivot: {x: -0.90909094, y: -1.2083334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84d0c862c9b7e4344b3d4cd2825376d6
+      internalID: -1182664200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 15
+        width: 11
+        height: 24
+      alignment: 9
+      pivot: {x: -0.8181818, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 462b90520ed9c764a99c0b8cb49e15ee
+      internalID: 1439105453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 16
+        width: 11
+        height: 23
+      alignment: 9
+      pivot: {x: -1.0909091, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3631617d1dce8b4ca83d7d04b191c9a
+      internalID: -294136948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 1
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a08f6240ecc58364fbc95db9b41cb834
+      internalID: 1702322380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 26
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5cc3113e8623b74babb8df19e5b6108
+      internalID: -372639991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 1
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c6733e4f53c62c4bbfdee7552c74020
+      internalID: -1409324164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 21
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1362acc3e98767f41966a4147dcc7fca
+      internalID: -1496191287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 22
+        width: 17
+        height: 17
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b71937b877f8edf479d125fb69d3cf2e
+      internalID: -1630167387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 21
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 037e842ef08ec8f45b2050cd47570aa3
+      internalID: 2104433402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 21
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d475e3a4877892e4c88d3b2373ddb4d1
+      internalID: 184456746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 22
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: -0.57894737, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65fed041ef6a5404aaacdf996ec63347
+      internalID: -1899624732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 20
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a62200262df684945b6af60d90548437
+      internalID: -1804148984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 1
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: -0.3181818, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fe0d12a472b7964c81986caac7157db
+      internalID: 1458173615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 16
+        width: 10
+        height: 23
+      alignment: 9
+      pivot: {x: -0.9, y: -1.1304348}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a01c047dc5f57c4b82bcedac0e96f3d
+      internalID: -1585505414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: -0.82608694, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17e46a4051e17bc4c9b1631a80f00995
+      internalID: 1962925196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.6818182, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77f5bb54699a8e84bb12f406f9d63a8d
+      internalID: 721218757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdbaeb1d16e2f164d9122125f282add3
+      internalID: -407962992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 25
+        width: 22
+        height: 14
+      alignment: 9
+      pivot: {x: -0.22727273, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a48479f51684964409cb2a6b3dfe466a
+      internalID: -497830088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 25
+        width: 16
+        height: 14
+      alignment: 9
+      pivot: {x: -0.625, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58e5419d7c492e04c9c19e37a4e9c23a
+      internalID: 442247264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 22
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: -0.5, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa0a188bf20e5bd4fb92df305e257b7c
+      internalID: -781687710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 2
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: -0.5714286, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4e7bea95befae84f9c80a2f0de5d5e3
+      internalID: -528017464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 25
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: -0.7647059, y: -1.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0a25777c19536443b22443d82b752c6
+      internalID: -1775459521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 0
+        width: 11
+        height: 13
+      alignment: 9
+      pivot: {x: 1.9090909, y: -1.7692307}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcdda8d660fb64944b86fd1c3a710dc2
+      internalID: -2104327470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 2
+        width: 17
+        height: 11
+      alignment: 9
+      pivot: {x: 2.1764705, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f87879f7a33b0140b3a956f3de528a0
+      internalID: -945954363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 2
+        width: 7
+        height: 11
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 856fd1e0eb7782d4eb210f2a9153bbd0
+      internalID: -2050277399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: -0.6086956, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed51602140ce557429a82efa26cb8e11
+      internalID: -1045576886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 2
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: -0.6956522, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9876516329b828346a5faf6ce6bd45fa
+      internalID: -1718235881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 17
+        width: 11
+        height: 22
+      alignment: 9
+      pivot: {x: -1, y: -0.95454544}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4899a0d035cd9694c8c7890b28c4492a
+      internalID: -1733788087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 16
+        width: 11
+        height: 23
+      alignment: 9
+      pivot: {x: -0.72727275, y: -1.3043479}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9d5c81b3d8df5f4f8b69f0df2fac237
+      internalID: -1103054539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 16
+        width: 12
+        height: 23
+      alignment: 9
+      pivot: {x: -0.41666666, y: -1.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7fa0e224fc3f0d4ca45870e199d71a8
+      internalID: 1591808939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 3
+        width: 24
+        height: 10
+      alignment: 9
+      pivot: {x: -0.7916667, y: -1.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9b3d83f0f5435f499a352494e512221
+      internalID: -1148011499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 1
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: -0.7083333, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d94bcdd2b0d169d45bf16c3194317b46
+      internalID: 1747295930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 23
+        width: 20
+        height: 16
+      alignment: 9
+      pivot: {x: -0.5, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b59c44cc6784cb43a58b0903d89460e
+      internalID: -1321574347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 22
+        width: 17
+        height: 17
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22f983408f64d1540bb18722fbf30512
+      internalID: 1169001821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 19
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: -1.0588236, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49fdc346b4e12774b9c5432f7ab71ba0
+      internalID: 481474847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 16
+        width: 12
+        height: 23
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.65217394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5a232da9aed15347830c65db1ed92f0
+      internalID: 1115626352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 17
+        width: 12
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4a4a0d260ee10f41ac8054d18e92339
+      internalID: -601939487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 19
+        width: 14
+        height: 20
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbd607aa721edb243a4a46981baef1a7
+      internalID: 1690893130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e3f77c705b5be384eb60f4527597b4bd
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      rusty_sword_dual_attack_0: -1585505414
+      rusty_sword_dual_attack_1: 1962925196
+      rusty_sword_dual_attack_2: 721218757
+      rusty_sword_dual_attack_3: -407962992
+      rusty_sword_dual_attack_4: -497830088
+      rusty_sword_dual_attack_5: 442247264
+      rusty_sword_dual_attack_6: -781687710
+      rusty_sword_dual_die_0: 1458173615
+      rusty_sword_dual_double_3: 481474847
+      rusty_sword_dual_double_4: 1115626352
+      rusty_sword_dual_double_5: -601939487
+      rusty_sword_dual_double_6: 1690893130
+      rusty_sword_dual_heavy_0: -1733788087
+      rusty_sword_dual_heavy_1: -1103054539
+      rusty_sword_dual_heavy_2: 1591808939
+      rusty_sword_dual_heavy_3: -1148011499
+      rusty_sword_dual_heavy_4: 1747295930
+      rusty_sword_dual_heavy_5: -1321574347
+      rusty_sword_dual_idle_0: 1702322380
+      rusty_sword_dual_idle_1: -372639991
+      rusty_sword_dual_idle_2: -1409324164
+      rusty_sword_dual_ready_0: -1496191287
+      rusty_sword_dual_ready_1: -1630167387
+      rusty_sword_dual_ready_2: 2104433402
+      rusty_sword_dual_shout_0: 1169001821
+      rusty_sword_dual_spin_0: -528017464
+      rusty_sword_dual_spin_1: -1775459521
+      rusty_sword_dual_spin_2: -2104327470
+      rusty_sword_dual_spin_3: -945954363
+      rusty_sword_dual_spin_4: -2050277399
+      rusty_sword_dual_spin_5: -1045576886
+      rusty_sword_dual_spin_6: -1718235881
+      rusty_sword_dual_walk_0: 184456746
+      rusty_sword_dual_walk_1: -1899624732
+      rusty_sword_dual_walk_4: -1804148984
+      rusty_sword_one_handed_attack_0: 1562094059
+      rusty_sword_one_handed_attack_1: 781458253
+      rusty_sword_one_handed_attack_2: 925148348
+      rusty_sword_one_handed_attack_3: -1851735155
+      rusty_sword_one_handed_attack_4: 1667152424
+      rusty_sword_one_handed_cast_0: 1308347529
+      rusty_sword_one_handed_cast_1: -531357062
+      rusty_sword_one_handed_cast_2: -388083117
+      rusty_sword_one_handed_cast_3: 346750074
+      rusty_sword_one_handed_cast_4: 2057420322
+      rusty_sword_one_handed_cast_5: -1648539741
+      rusty_sword_one_handed_die_0: -1613869477
+      rusty_sword_one_handed_die_1: 14299642
+      rusty_sword_one_handed_die_2: -472857966
+      rusty_sword_one_handed_die_3: 1920784835
+      rusty_sword_one_handed_double_4: -2013677256
+      rusty_sword_one_handed_double_5: 133306976
+      rusty_sword_one_handed_double_6: -627244636
+      rusty_sword_one_handed_double_7: -801919729
+      rusty_sword_one_handed_heavy_0: -1049236280
+      rusty_sword_one_handed_heavy_1: 2028428423
+      rusty_sword_one_handed_heavy_2: 1199985152
+      rusty_sword_one_handed_heavy_3: -1631324651
+      rusty_sword_one_handed_heavy_4: -1750196915
+      rusty_sword_one_handed_heavy_5: -1923829394
+      rusty_sword_one_handed_idle_0: -1844107398
+      rusty_sword_one_handed_idle_1: -914848440
+      rusty_sword_one_handed_idle_2: 715282457
+      rusty_sword_one_handed_ready_0: -1556974256
+      rusty_sword_one_handed_ready_1: -258478358
+      rusty_sword_one_handed_ready_2: 1811374042
+      rusty_sword_one_handed_shout_0: -1297360297
+      rusty_sword_one_handed_shout_1: 447528077
+      rusty_sword_one_handed_shout_2: -1182664200
+      rusty_sword_one_handed_shout_3: 1439105453
+      rusty_sword_one_handed_shout_4: -294136948
+      rusty_sword_one_handed_spin_0: -1656970314
+      rusty_sword_one_handed_spin_1: 2043708234
+      rusty_sword_one_handed_spin_2: 1273099798
+      rusty_sword_one_handed_spin_3: 1072125852
+      rusty_sword_one_handed_spin_4: -2141365643
+      rusty_sword_one_handed_spin_5: 1410988813
+      rusty_sword_one_handed_spin_6: 1483877711
+      rusty_sword_one_handed_sweep_0: -2077924028
+      rusty_sword_one_handed_sweep_1: -1260184503
+      rusty_sword_one_handed_sweep_2: -1153730023
+      rusty_sword_one_handed_sweep_3: 187238055
+      rusty_sword_one_handed_sweep_4: -2069890945
+      rusty_sword_one_handed_sweep_5: 2076681325
+      rusty_sword_one_handed_sweep_6: 506730332
+      rusty_sword_one_handed_sweep_7: 739707143
+      rusty_sword_one_handed_walk_0: -111239556
+      rusty_sword_one_handed_walk_1: -1624916618
+      rusty_sword_one_handed_walk_4: 68619848
+      rusty_sword_one_handed_walk_5: 132192982
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

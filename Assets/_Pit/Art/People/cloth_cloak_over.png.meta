@@ -1,0 +1,4754 @@
+fileFormatVersion: 2
+guid: a804a4a7f3923a948b050ddeeeb5c0ed
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2346270315832056517
+    second: cloth_cloak_over_0
+  - first:
+      213: -3655506145165432452
+    second: cloth_cloak_over_1
+  - first:
+      213: -4544341848842245546
+    second: cloth_cloak_over_2
+  - first:
+      213: -6874864476771793430
+    second: cloth_cloak_over_3
+  - first:
+      213: 6322487063693010288
+    second: cloth_cloak_over_4
+  - first:
+      213: 8333495560730043650
+    second: cloth_cloak_over_5
+  - first:
+      213: -6515776621485569954
+    second: cloth_cloak_over_6
+  - first:
+      213: -3393645595230575338
+    second: cloth_cloak_over_7
+  - first:
+      213: 885139715412530026
+    second: cloth_cloak_over_8
+  - first:
+      213: 1734977202604081336
+    second: cloth_cloak_over_9
+  - first:
+      213: 3789801001400396681
+    second: cloth_cloak_over_10
+  - first:
+      213: -9112216115856364347
+    second: cloth_cloak_over_11
+  - first:
+      213: 4214417984590914487
+    second: cloth_cloak_over_12
+  - first:
+      213: -480713822293768607
+    second: cloth_cloak_over_13
+  - first:
+      213: -5229455869926422021
+    second: cloth_cloak_over_14
+  - first:
+      213: 8961335083131173437
+    second: cloth_cloak_over_15
+  - first:
+      213: -3013915565371619322
+    second: cloth_cloak_over_16
+  - first:
+      213: 3011648499905158021
+    second: cloth_cloak_over_17
+  - first:
+      213: -8315239798607752652
+    second: cloth_cloak_over_18
+  - first:
+      213: 4078867901448117638
+    second: cloth_cloak_over_19
+  - first:
+      213: 4097925140219511792
+    second: cloth_cloak_over_20
+  - first:
+      213: 2784178881422765113
+    second: cloth_cloak_over_21
+  - first:
+      213: 4054184350467163476
+    second: cloth_cloak_over_22
+  - first:
+      213: -1304351223564277225
+    second: cloth_cloak_over_23
+  - first:
+      213: -5590448448941534741
+    second: cloth_cloak_over_24
+  - first:
+      213: -5993369481050872087
+    second: cloth_cloak_over_25
+  - first:
+      213: 2327829590419677470
+    second: cloth_cloak_over_26
+  - first:
+      213: 9145661452063377811
+    second: cloth_cloak_over_27
+  - first:
+      213: -951644042939444803
+    second: cloth_cloak_over_28
+  - first:
+      213: 7954428872760830675
+    second: cloth_cloak_over_29
+  - first:
+      213: 3789199517824555094
+    second: cloth_cloak_over_30
+  - first:
+      213: 8673990650989812221
+    second: cloth_cloak_over_31
+  - first:
+      213: 1719313342449273158
+    second: cloth_cloak_over_32
+  - first:
+      213: 8551842933250690054
+    second: cloth_cloak_over_33
+  - first:
+      213: -1909784533291119281
+    second: cloth_cloak_over_34
+  - first:
+      213: 7030576045058273320
+    second: cloth_cloak_over_35
+  - first:
+      213: 8557134586961506093
+    second: cloth_cloak_over_36
+  - first:
+      213: 703988155679815593
+    second: cloth_cloak_over_37
+  - first:
+      213: 4887517096690141598
+    second: cloth_cloak_over_38
+  - first:
+      213: -5242118665490181771
+    second: cloth_cloak_over_39
+  - first:
+      213: -7039073935115908336
+    second: cloth_cloak_over_40
+  - first:
+      213: -1281289485576943322
+    second: cloth_cloak_over_41
+  - first:
+      213: 2300358530712441981
+    second: cloth_cloak_over_42
+  - first:
+      213: -3376411940993786279
+    second: cloth_cloak_over_43
+  - first:
+      213: -8183107928772400110
+    second: cloth_cloak_over_44
+  - first:
+      213: -557928659198857072
+    second: cloth_cloak_over_45
+  - first:
+      213: 3128300772062101826
+    second: cloth_cloak_over_46
+  - first:
+      213: 4698519185540328134
+    second: cloth_cloak_over_47
+  - first:
+      213: 1613541586853601374
+    second: cloth_cloak_over_48
+  - first:
+      213: 6527339278190727065
+    second: cloth_cloak_over_49
+  - first:
+      213: -239263908737713485
+    second: cloth_cloak_over_50
+  - first:
+      213: -325100823323468188
+    second: cloth_cloak_over_51
+  - first:
+      213: 1069066019610124613
+    second: cloth_cloak_over_52
+  - first:
+      213: 3307252995076766914
+    second: cloth_cloak_over_53
+  - first:
+      213: 2714729103582250718
+    second: cloth_cloak_over_54
+  - first:
+      213: -5520635078657129219
+    second: cloth_cloak_over_55
+  - first:
+      213: 181381487976346414
+    second: cloth_cloak_over_56
+  - first:
+      213: 1577476764632825884
+    second: cloth_cloak_over_57
+  - first:
+      213: -1001981245279389493
+    second: cloth_cloak_over_58
+  - first:
+      213: 6339777054189489967
+    second: cloth_cloak_over_59
+  - first:
+      213: -7890939904857868617
+    second: cloth_cloak_over_60
+  - first:
+      213: 1512682785902472991
+    second: cloth_cloak_over_61
+  - first:
+      213: 7651815492193812959
+    second: cloth_cloak_over_62
+  - first:
+      213: 2951747360678250236
+    second: cloth_cloak_over_63
+  - first:
+      213: -6335593584255151481
+    second: cloth_cloak_over_64
+  - first:
+      213: -3824375469864990774
+    second: cloth_cloak_over_65
+  - first:
+      213: -1634353070987015442
+    second: cloth_cloak_over_66
+  - first:
+      213: -9205142667199718931
+    second: cloth_cloak_over_67
+  - first:
+      213: -5227190299202519696
+    second: cloth_cloak_over_68
+  - first:
+      213: -1742588095442689805
+    second: cloth_cloak_over_69
+  - first:
+      213: -4879640989794511778
+    second: cloth_cloak_over_70
+  - first:
+      213: -6169196677490734742
+    second: cloth_cloak_over_71
+  - first:
+      213: -8533781958914716103
+    second: cloth_cloak_over_72
+  - first:
+      213: -2708980813964271782
+    second: cloth_cloak_over_73
+  - first:
+      213: 756999563371145460
+    second: cloth_cloak_over_74
+  - first:
+      213: -7813122189312723863
+    second: cloth_cloak_over_75
+  - first:
+      213: 260906872864167339
+    second: cloth_cloak_over_76
+  - first:
+      213: 7001388904386214253
+    second: cloth_cloak_over_77
+  - first:
+      213: -6502061606679618731
+    second: cloth_cloak_over_78
+  - first:
+      213: -1505575698617553344
+    second: cloth_cloak_over_79
+  - first:
+      213: 6785814392096157027
+    second: cloth_cloak_over_80
+  - first:
+      213: 5878074645288610615
+    second: cloth_cloak_over_81
+  - first:
+      213: 4899909468502724991
+    second: cloth_cloak_over_82
+  - first:
+      213: 932874552702310272
+    second: cloth_cloak_over_83
+  - first:
+      213: -3906183174831377905
+    second: cloth_cloak_over_84
+  - first:
+      213: -8275215229015587065
+    second: cloth_cloak_over_85
+  - first:
+      213: -8818590718882404169
+    second: cloth_cloak_over_86
+  - first:
+      213: -5366838864898218237
+    second: cloth_cloak_over_87
+  - first:
+      213: 1447582328577957888
+    second: cloth_cloak_over_88
+  - first:
+      213: 8863893763269304354
+    second: cloth_cloak_over_89
+  - first:
+      213: -8208070314729836675
+    second: cloth_cloak_over_90
+  - first:
+      213: -6974516931435478786
+    second: cloth_cloak_over_91
+  - first:
+      213: 8626860800003632915
+    second: cloth_cloak_over_92
+  - first:
+      213: 4410319422036219724
+    second: cloth_cloak_over_93
+  - first:
+      213: 59453280913015640
+    second: cloth_cloak_over_94
+  - first:
+      213: -3328152304767272853
+    second: cloth_cloak_over_95
+  - first:
+      213: 3564713500262895333
+    second: cloth_cloak_over_96
+  - first:
+      213: 7424564152805353988
+    second: cloth_cloak_over_97
+  - first:
+      213: 482335790802068999
+    second: cloth_cloak_over_98
+  - first:
+      213: -1364619984812228919
+    second: cloth_cloak_over_99
+  - first:
+      213: -5494566249970193954
+    second: cloth_cloak_over_100
+  - first:
+      213: 3535912296514428279
+    second: cloth_cloak_over_101
+  - first:
+      213: 4015322959269238013
+    second: cloth_cloak_over_102
+  - first:
+      213: 5235130314060920733
+    second: cloth_cloak_over_103
+  - first:
+      213: 5394047925180627460
+    second: cloth_cloak_over_104
+  - first:
+      213: -3541274981475816540
+    second: cloth_cloak_over_105
+  - first:
+      213: 2635305423751523325
+    second: cloth_cloak_over_106
+  - first:
+      213: -3997401791506960625
+    second: cloth_cloak_over_107
+  - first:
+      213: -390284583640981315
+    second: cloth_cloak_over_108
+  - first:
+      213: 7208159572978115378
+    second: cloth_cloak_over_109
+  - first:
+      213: 1329306173408605434
+    second: cloth_cloak_over_110
+  - first:
+      213: 3362208304015552144
+    second: cloth_cloak_over_111
+  - first:
+      213: -3882840586800438811
+    second: cloth_cloak_over_112
+  - first:
+      213: -2653599225997254927
+    second: cloth_cloak_over_113
+  - first:
+      213: -3687714529706550631
+    second: cloth_cloak_over_114
+  - first:
+      213: -7348275258406816212
+    second: cloth_cloak_over_115
+  - first:
+      213: 294462527714559381
+    second: cloth_cloak_over_116
+  - first:
+      213: 3013725641477915867
+    second: cloth_cloak_over_117
+  - first:
+      213: -4688560222033009803
+    second: cloth_cloak_over_118
+  - first:
+      213: -372562477582116548
+    second: cloth_cloak_over_119
+  - first:
+      213: -6163121108500406125
+    second: cloth_cloak_over_120
+  - first:
+      213: -3546424780332601459
+    second: cloth_cloak_over_121
+  - first:
+      213: -3454193236815620326
+    second: cloth_cloak_over_122
+  - first:
+      213: -190548132897784636
+    second: cloth_cloak_over_123
+  - first:
+      213: -4993419144264822002
+    second: cloth_cloak_over_124
+  - first:
+      213: 2656770880669282624
+    second: cloth_cloak_over_125
+  - first:
+      213: 8384049685000745646
+    second: cloth_cloak_over_126
+  - first:
+      213: -6564620651238445681
+    second: cloth_cloak_over_127
+  - first:
+      213: 1578230828261229721
+    second: cloth_cloak_over_128
+  - first:
+      213: -3364058611418672615
+    second: cloth_cloak_over_129
+  - first:
+      213: -4009667947411498540
+    second: cloth_cloak_over_130
+  - first:
+      213: -7220014318769899402
+    second: cloth_cloak_over_131
+  - first:
+      213: 1087928123519545985
+    second: cloth_cloak_over_132
+  - first:
+      213: 8638300694898820493
+    second: cloth_cloak_over_133
+  - first:
+      213: -5971345835864662648
+    second: cloth_cloak_over_134
+  - first:
+      213: -6789295632409571579
+    second: cloth_cloak_over_135
+  - first:
+      213: -8188890767663958247
+    second: cloth_cloak_over_136
+  - first:
+      213: 2206941317122312160
+    second: cloth_cloak_over_137
+  - first:
+      213: -6884505465909259310
+    second: cloth_cloak_over_138
+  - first:
+      213: 2697306612632955466
+    second: cloth_cloak_over_139
+  - first:
+      213: -4606513524144210944
+    second: cloth_cloak_over_140
+  - first:
+      213: 8125851649832839482
+    second: cloth_cloak_over_141
+  - first:
+      213: -6350874266100796025
+    second: cloth_cloak_over_142
+  - first:
+      213: -6654005941131275000
+    second: cloth_cloak_over_143
+  - first:
+      213: -2455184674327692761
+    second: cloth_cloak_over_144
+  - first:
+      213: -6455381250102463658
+    second: cloth_cloak_over_145
+  - first:
+      213: -4022370693506900287
+    second: cloth_cloak_over_146
+  - first:
+      213: -1647282013586897291
+    second: cloth_cloak_over_147
+  - first:
+      213: 2189299292206718816
+    second: cloth_cloak_over_148
+  - first:
+      213: 5171472855425765055
+    second: cloth_cloak_over_149
+  - first:
+      213: 7415410685783459291
+    second: cloth_cloak_over_150
+  - first:
+      213: -2269659145073440155
+    second: cloth_cloak_over_151
+  - first:
+      213: 7162450449813289935
+    second: cloth_cloak_over_152
+  - first:
+      213: -5541215380373608274
+    second: cloth_cloak_over_153
+  - first:
+      213: 1210927208563629135
+    second: cloth_cloak_over_154
+  - first:
+      213: 8635116810575387090
+    second: cloth_cloak_over_155
+  - first:
+      213: -8983056149309762549
+    second: cloth_cloak_over_156
+  - first:
+      213: -5028349054465492163
+    second: cloth_cloak_over_157
+  - first:
+      213: -4236899410699896190
+    second: cloth_cloak_over_158
+  - first:
+      213: -2681315542003462125
+    second: cloth_cloak_over_159
+  - first:
+      213: -8385779178260960084
+    second: cloth_cloak_over_160
+  - first:
+      213: -4078377260838001247
+    second: cloth_cloak_over_161
+  - first:
+      213: 2944619158443405259
+    second: cloth_cloak_over_162
+  - first:
+      213: 6852988351857814722
+    second: cloth_cloak_over_163
+  - first:
+      213: -9120115939369696854
+    second: cloth_cloak_over_164
+  - first:
+      213: -1573211767918755828
+    second: cloth_cloak_over_165
+  - first:
+      213: 8756326652889690054
+    second: cloth_cloak_over_166
+  - first:
+      213: 316642784531292133
+    second: cloth_cloak_over_167
+  - first:
+      213: -9019760481470730472
+    second: cloth_cloak_over_168
+  - first:
+      213: 3412405592562325883
+    second: cloth_cloak_over_169
+  - first:
+      213: -8228063693380925660
+    second: cloth_cloak_over_170
+  - first:
+      213: 8103825445216770783
+    second: cloth_cloak_over_171
+  - first:
+      213: -3806660355174405205
+    second: cloth_cloak_over_172
+  - first:
+      213: 7895012629460313597
+    second: cloth_cloak_over_173
+  - first:
+      213: 6462436393838541675
+    second: cloth_cloak_over_174
+  - first:
+      213: -4877255481730264434
+    second: cloth_cloak_over_175
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4dc6088a4acb6941a3ed211fa96a06a
+      internalID: -1957647514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94e3271798fee7d47b440033440bb0ec
+      internalID: 1882455611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 885feb8c43d10944d8a3cf79c6052321
+      internalID: 1069545153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0566a82febf36d49b6fd359432e2af6
+      internalID: 57908401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 232f253fa4ecd6343b025df06ab1ae47
+      internalID: -1538624527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6165f4f40a9bfe4ba2feb10338ec6ae
+      internalID: 733231230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18b01e7b33433da469a32a22ed8c800b
+      internalID: 304644398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5f0df0f0e7d7994eb2b385b2e9dc158
+      internalID: 2034145030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a68a32e99e5cfa4cb55af11bf56efc7
+      internalID: 119511241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 1
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ab6552421650ff47869217a01f7d498
+      internalID: -1002880050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 66
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: 0.42105263, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed9c6228d66c0a84280f86c9213bef56
+      internalID: -1698856485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 61
+        width: 11
+        height: 26
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 334f984b0107a2348abbf77d1944f09b
+      internalID: 600223942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 61
+        width: 10
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e13fe7a89946a2a438d92ba1f198a587
+      internalID: -1804904881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a18c839def51ac4e9281088f3d9f28a
+      internalID: -1656041691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1413e0613b1e2648a40902adb5abe22
+      internalID: -1920176101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec140e174a9665042995a5d1d01bc1be
+      internalID: -1242613547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb1a352f6aeada84b8d6bdb4c4e15f79
+      internalID: 559998403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1e3f688807b68b4cb40f85f8bbdbe10
+      internalID: -710090285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2eb346ab151c2b7479046354208d3437
+      internalID: -2117356326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e536004e99348934c909416d42e874df
+      internalID: -1869908697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 904953fbe34832a42bcded0ea2a41384
+      internalID: -2022627597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 1
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0.56, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02a799d42b2c9a04390a2323980f27e1
+      internalID: -1652100308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9496e92e40309684492501b3e1d8c1a5
+      internalID: 1001563595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4740753c55e4b83428c3b9ce2afb40f5
+      internalID: 1281480145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.59090906, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 054146773c423ba4eb4d178df0d27143
+      internalID: 1093040762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 1
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3765d06a0e528347bf3ca69d13867ab
+      internalID: -1306359150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 1
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.71428573, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b96aa99bd8f71654a95746d44ca243ae
+      internalID: -903082060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 0
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d13df60079cc3f1488144efff3e75ba1
+      internalID: -1186564935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86915d75a94659e4d9849999abcfdb00
+      internalID: -359269135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27b20ed0dddf5de40a5378e40a066488
+      internalID: 121715119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4074074, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1269a2462aa289d4b9a80823403c9b79
+      internalID: 1226892668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 74
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35ce29d39d871b84db36f30946a85135
+      internalID: 330093003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 2
+        width: 23
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd05617033055474886265697d168965
+      internalID: -1075281451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 42
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6ec798feba13ef458d830536e4c4e74
+      internalID: 215300851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 57
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85a60055e12192241a3f8d1862fd491c
+      internalID: 1676181989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 57
+        width: 24
+        height: 30
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 802f1fc610939354fa8f00690e9bd72b
+      internalID: -1932660782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b21e89ceaf972c49b93f6f8a33e8f7e
+      internalID: 2143335576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37d9d38a97d9c5f43bbeb82d823c59ce
+      internalID: -610125303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fa688f4e41a4864a878f1419f6ff34b
+      internalID: 73393526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2900e23a3ad13c84186f086bb0e9707e
+      internalID: 176186031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2de99590658d2754aa248e0b82a11ce5
+      internalID: -1045607674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a78762bea00330d46bc0511601eed7a3
+      internalID: -1670936698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d251efb0e63970041af813c567128acc
+      internalID: -2052487452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26fe4e7c31758394bbc3e0ae1cd815d1
+      internalID: 23128791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffb9c5c715e45a44d8b6290bac037a91
+      internalID: -445420415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f07140159e19f5e44ad84c459992c01f
+      internalID: 1645480407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4074074, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b985225e5ebd604b9610b2eb7ac81c1
+      internalID: 1756778361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 247ab9a946f9f14419d8ca344b0ce79c
+      internalID: -1304417665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 74
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64a5c989e4a3e504a84fbe33ef77601a
+      internalID: 87339068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3c704a5cd27f7745a2baac674663bb2
+      internalID: 1716526736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 218b91c775642444eb7fe11dc9bd16ec
+      internalID: -631081881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 729d00f83ff45854c892e1ab80bbdfd2
+      internalID: -379686116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77f1e67df32b4a24a9dc4b4190eec237
+      internalID: 1575390639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa7a877091059ea42a08dfbc7f157c0e
+      internalID: -1375292505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1ef353c24e72894f82c5b125f2caefb
+      internalID: 811063206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 203b08b1a5efe1d43af87fc45db2655a
+      internalID: -1033055278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86bfb953802c57c44ae4d76d340d45c6
+      internalID: 905038039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7d973c91b5b86c4e8462f170cb4a3d3
+      internalID: 1962110488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4b438f68847bf9408c1367ba8d26b7c
+      internalID: 1261745737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 038957e632e341c47b0e251ed8f92f03
+      internalID: 1251337101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b4ca116022f8a349940e7c85b05bf23
+      internalID: 112399297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2867a3fc775f224459e535f34840aa65
+      internalID: -225238296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eb8898f7e8162c4fbd7bb3330d258ca
+      internalID: 1771868314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 1
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7129a0eb9497fad49b5dfb30320ecb14
+      internalID: -710330044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e920a25b67ad85f418842f9fb5456231
+      internalID: 676519334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fe18ba14b7afe948a479d2bd2905c83
+      internalID: -1839561995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.39130434, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 118497796dcdee049865abb2476a0d29
+      internalID: -857686470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 42
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c6c37ee3aa5b294588e3d113db4db62
+      internalID: 1529359342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 593ed261e070f67428de6e5fa055be62
+      internalID: -501973545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b7ff48425fc87c40adfbf4ee32568d5
+      internalID: 525714463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 74
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aecbea4b78945fc45827f7cb480395ca
+      internalID: 1450205264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 2
+        width: 23
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5ccd6d4fccce1745844ffe53bda3604
+      internalID: -145010881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 42
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08137312d5cb75d48b411d7a18597def
+      internalID: 2007805708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 57
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d8592839c43bd342a2186930c253606
+      internalID: 1212333203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 57
+        width: 23
+        height: 30
+      alignment: 9
+      pivot: {x: 0.39130434, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b790bfc5110dcd74eab1801cb9b7caef
+      internalID: -1250097533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 728e0cea68c29bf4a9f7133ca680ba6a
+      internalID: -308815603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf5d77f85e02fcd4b8f63cc137f745dd
+      internalID: -339676939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9732f97e19a1e44b9a819a86674f262
+      internalID: 1851747233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a79787930819d7d4399c4deea114ec0d
+      internalID: -1911953825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 1
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3ac3d76a7de1dd4f9bf2f1fb0a6a623
+      internalID: -1550579763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5edcd519c56f91447b74279378dbb52e
+      internalID: -438619375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 42
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5eebb29d63826e49b85ffcf918a28ad
+      internalID: -1815269568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 73
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c991309957b66148afc2f76529d885f
+      internalID: 153889986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8a7a6d2dd1748440bd1f6a491f7bb9c
+      internalID: 1835257034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bc577a95b595e64d918d2b447925a4b
+      internalID: 1212792628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae02e8f62e83cef47bcf15981e304fea
+      internalID: 192879146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbcdc124355602c4aa5beb51885da8a9
+      internalID: 802219053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b8e12e95ad99204991e73b714c44acf
+      internalID: 2063463480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0592fce40e310234fbe995773e818a36
+      internalID: -1536445152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d62f36da40b4df4b869e580c580dd99
+      internalID: -1055335748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d338a06043e1084f878e7efd4e30ee4
+      internalID: 1465435460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 741
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98aa5c8fca9806e42ac124d321978e2f
+      internalID: -1211533719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50e685fab08a0014d9bc2c48ef2813ff
+      internalID: 214926381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a54fdefef48bca44a8a477bbe579eb30
+      internalID: 1178847561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdd93551c6e0fb14f9f7b39c35826fad
+      internalID: -968453649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83984ba2283562348b9577f26a070983
+      internalID: -2017860732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dec6bf256f2d1f04081e8ae172f0bba1
+      internalID: -525150864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac67d3cadcb138443973490880d1bb19
+      internalID: 1723715352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 1
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6be344ac56139c24684a187a551b060f
+      internalID: 756888080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f19159eda3374d49a5913082ba0b964
+      internalID: 1477660706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ea38aa1cf185824198edc97c3e54db2
+      internalID: 223605438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18bde0b1ac3ecca4e94a12bc875ef8a3
+      internalID: 1386743481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 268f4b6478313f446a0b1120064bf942
+      internalID: 1174088083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f814a259a77baaa4cb3a622224bd94d1
+      internalID: -2055375545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fe54a36c65243c468c14d0af2560b05
+      internalID: -439602603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae3a7ad47b14eac4d92e383f345bdcfd
+      internalID: 844834719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 0
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 592814941abb7724a9be054302cfad88
+      internalID: -1610480318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 1
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 110600b551b1daf4f9374a89f523bfea
+      internalID: -175371756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f913cbce832ebb47b493b967b033b00
+      internalID: 1084034243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f49b3d4602b86d74898cd169ccb25aaa
+      internalID: 309711007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 42
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f58a388cfebd40e449320f34be79396d
+      internalID: -1366265133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e98707612f8584946a22723c1f12ca42
+      internalID: -1245765589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 1
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5a6bf952b569c041966d62d99b7e258
+      internalID: 101248353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 2
+        width: 26
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1454453c0b5b3da44ad69b8647885285
+      internalID: -331463251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09ef77aa41bbf1d44a93e169f40e9c8f
+      internalID: 894705887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5c29496b2593af4a90f46f9d10fa74c
+      internalID: -497475760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf225f87d2bd21b49bec54d27132be59
+      internalID: 983289939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa5e777b5f0873643b137322d4719cb2
+      internalID: -498692732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 42
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86c02e60984492347bf67eda8d3a2bbf
+      internalID: 948311402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 2
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 0.65, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b9290ea58f71df4baefddcfa2a0455e
+      internalID: -361873047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 42
+        width: 20
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5a173ecaee3108478de18684a7c585b
+      internalID: -131673772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 57
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a8d03b59a95cb7459484644633ee5fb
+      internalID: -132757329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 57
+        width: 24
+        height: 30
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b322ee512694194eb3771b958f6ac55
+      internalID: 106662983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baa0c87bee549614891c41688d5180f2
+      internalID: -1133559927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.59090906, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93785d3f8d14fbc479f4614194837c91
+      internalID: 1974092927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 293856e18e02db84ab55eb7b9895bc08
+      internalID: -127133399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc6e570eba06f3e43a81bedd70b46f84
+      internalID: -1577435102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 2
+        width: 26
+        height: 10
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d1170d859d35bb498b09c2ed1ff5051
+      internalID: -1114391356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 2
+        width: 27
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ceb317aaa2fb9f4db329fd4140370c6
+      internalID: 1648876037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bb45ffe46a10f645a8109ef3b43bf2e
+      internalID: -993322307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.39130434, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4eee65ab6db78745b558f73526dcad7
+      internalID: -2017732792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 42
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95484370b410ee64c9219965132cbcc1
+      internalID: 1092537171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a34f243f3b2994f4ca735e4dbfa1a6b6
+      internalID: -1169990506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 362c502dc37318d4e860046ad0d2b0d4
+      internalID: 1858505520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b8d47f64dab9a04f903d4688ea1f9b8
+      internalID: -132602771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 42
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3341f1e9765adb42aa60566076519e7
+      internalID: 386202128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15d3c4850c9925b4f82bd453f3a9c7e2
+      internalID: 641244417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 42
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 060ae61b8f161f8419e95aaa62eb2b37
+      internalID: -91066317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 74
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4366300275bc7e34fa75fdd1499f8a29
+      internalID: 838588812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a29ce2148726b1b498ee41dc36e4f3cb
+      internalID: 1720867004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 42
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.56, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8a51721bdd73054aa5ad81831124a9d
+      internalID: 94086521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e565bbcdd51109d4bb90e44c4f038282
+      internalID: -97319840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 0
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e525b5b666f8bb4f95e9ddbd7a1791d
+      internalID: 383564214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.375, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04f74c27511830848b7ef0f15af99e5d
+      internalID: 1628899440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 42
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.39130434, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b63afc152ae927c4ab82cfb14d558525
+      internalID: 1658571235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42f44287886dbf64cb68c31d57374083
+      internalID: 1937655717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 74
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d903133fd3aaa0b4482cd43057071c7d
+      internalID: -1058484155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a019101ba4ab9c44ac496f0d4678d10
+      internalID: -396095133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.59090906, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dbb3d809fa0b2b48b22d78749b3b543
+      internalID: -563788891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05ada54054f54f44aa20486167445f7b
+      internalID: 1874771145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 401247b62741cd445bc45de313964c9f
+      internalID: -125050034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 42
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 868bb73214f737d47b0c43934f1c2fe4
+      internalID: 2039121070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfdd69c5901827746a99f847dbd0ca14
+      internalID: 1680995971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6d1b913dfefafd4cad233cfd471eb3a
+      internalID: 2006274661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa245f0756e26b140814061e19ff16e8
+      internalID: 1482381390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 1
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 511b94f7f3be92f45a6156e45abde6cd
+      internalID: -1246596878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 499d9dd706bae7247b03f4bd49a898e0
+      internalID: 717076179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 929aba2bfd85cc640b7748659751ec11
+      internalID: -947502925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8da5a240ccb3b864d96bb8b2953f7432
+      internalID: -1216696772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 42
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba284f5e81c7871418551fa61566f8e8
+      internalID: -864586733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 74
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aee248aa9d2ab234a898241ed6a24b81
+      internalID: -57176676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 613bb20b55539fb4e8e419627bd504d9
+      internalID: 1663053050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecd712713cc8d8f42b49b3c6e9b6897f
+      internalID: 1415055161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 28
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a6cc2092d247634ebc435f2c90baf84
+      internalID: -870051021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 1
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f43f5b560ece46d4f8e8a7fc13858d4a
+      internalID: 1158824025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 1
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0.56, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3a4f56a2dd099f4697b982cb2b6252b
+      internalID: -547893484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 42
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cbaf4c5f09b2fd43be0c8c7fcf14764
+      internalID: -761914384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 1
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a08b9c4a0b8cf4c4597543ea93068ab9
+      internalID: -312866006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 14
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e858badb4eeb4f14988d8a4c8dada95f
+      internalID: 63578271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 14
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6362b7c9875720409e5bd0133fce69c
+      internalID: 233833109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0505b5699a67d914689390a2a8928bc5
+      internalID: -1078933747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 42
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5d71b26b6ca0a046a844bac1972eb49
+      internalID: 607760119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9b287b2fc983d046be63878bc302016
+      internalID: 289686344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 0
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 319b364aba42f1a4581302dd3158a725
+      internalID: -1975233274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 74
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e4c4eaa2762ca048b7f66a2b2a5afc5
+      internalID: 2014550959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 42
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1433730f33d7a924b869b1ba18ce9889
+      internalID: 306944648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 14
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a0415591a9090440bdbeb786c9231c4
+      internalID: 143312508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 42
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2b1ea05689441e4fa3ed55a9c94f21d
+      internalID: -1477808651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 787c4d212641da249b39e6dd2038ffa6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cloth_cloak_over_bow_attack_0: 717076179
+      cloth_cloak_over_bow_attack_1: -947502925
+      cloth_cloak_over_bow_attack_2: -1216696772
+      cloth_cloak_over_bow_attack_3: -864586733
+      cloth_cloak_over_bow_attack_4: -57176676
+      cloth_cloak_over_bow_die_0: -1246596878
+      cloth_cloak_over_bow_idle_0: 1680995971
+      cloth_cloak_over_bow_idle_1: 2006274661
+      cloth_cloak_over_bow_idle_2: 1482381390
+      cloth_cloak_over_bow_power_shot_0: 1663053050
+      cloth_cloak_over_bow_power_shot_1: 1415055161
+      cloth_cloak_over_bow_power_shot_2: -870051021
+      cloth_cloak_over_bow_power_shot_3: 1158824025
+      cloth_cloak_over_bow_power_shot_4: -547893484
+      cloth_cloak_over_bow_power_shot_5: -761914384
+      cloth_cloak_over_bow_ready_0: 306944648
+      cloth_cloak_over_bow_ready_1: 143312508
+      cloth_cloak_over_bow_ready_2: -1477808651
+      cloth_cloak_over_dual_attack_0: 676519334
+      cloth_cloak_over_dual_attack_1: -1839561995
+      cloth_cloak_over_dual_attack_2: -857686470
+      cloth_cloak_over_dual_attack_3: 1529359342
+      cloth_cloak_over_dual_attack_4: -501973545
+      cloth_cloak_over_dual_attack_5: 525714463
+      cloth_cloak_over_dual_attack_6: 1450205264
+      cloth_cloak_over_dual_die_0: -710330044
+      cloth_cloak_over_dual_double_0: -312866006
+      cloth_cloak_over_dual_double_1: 63578271
+      cloth_cloak_over_dual_double_2: 233833109
+      cloth_cloak_over_dual_double_3: -1078933747
+      cloth_cloak_over_dual_double_4: 607760119
+      cloth_cloak_over_dual_double_5: 289686344
+      cloth_cloak_over_dual_double_6: -1975233274
+      cloth_cloak_over_dual_double_7: 2014550959
+      cloth_cloak_over_dual_heavy_0: -1911953825
+      cloth_cloak_over_dual_heavy_1: -1550579763
+      cloth_cloak_over_dual_heavy_2: -438619375
+      cloth_cloak_over_dual_heavy_3: -1815269568
+      cloth_cloak_over_dual_heavy_4: 153889986
+      cloth_cloak_over_dual_heavy_5: 1835257034
+      cloth_cloak_over_dual_idle_0: 811063206
+      cloth_cloak_over_dual_idle_1: -1033055278
+      cloth_cloak_over_dual_idle_2: 905038039
+      cloth_cloak_over_dual_ready_0: 1962110488
+      cloth_cloak_over_dual_ready_1: 1261745737
+      cloth_cloak_over_dual_ready_2: 1251337101
+      cloth_cloak_over_dual_shout_0: 1212792628
+      cloth_cloak_over_dual_shout_1: 192879146
+      cloth_cloak_over_dual_shout_2: 802219053
+      cloth_cloak_over_dual_shout_3: 2063463480
+      cloth_cloak_over_dual_shout_4: -1536445152
+      cloth_cloak_over_dual_spin_0: -145010881
+      cloth_cloak_over_dual_spin_1: 2007805708
+      cloth_cloak_over_dual_spin_2: 1212333203
+      cloth_cloak_over_dual_spin_3: -1250097533
+      cloth_cloak_over_dual_spin_4: -308815603
+      cloth_cloak_over_dual_spin_5: -339676939
+      cloth_cloak_over_dual_spin_6: 1851747233
+      cloth_cloak_over_dual_walk_0: 112399297
+      cloth_cloak_over_dual_walk_1: -225238296
+      cloth_cloak_over_dual_walk_4: 1771868314
+      cloth_cloak_over_one_handed_attack_0: -1656041691
+      cloth_cloak_over_one_handed_attack_1: -1920176101
+      cloth_cloak_over_one_handed_attack_2: -1242613547
+      cloth_cloak_over_one_handed_attack_3: 559998403
+      cloth_cloak_over_one_handed_attack_4: -710090285
+      cloth_cloak_over_one_handed_cast_0: -2117356326
+      cloth_cloak_over_one_handed_cast_1: -1869908697
+      cloth_cloak_over_one_handed_cast_2: -2022627597
+      cloth_cloak_over_one_handed_cast_3: -1652100308
+      cloth_cloak_over_one_handed_cast_4: 1001563595
+      cloth_cloak_over_one_handed_cast_5: 1281480145
+      cloth_cloak_over_one_handed_die_0: -1002880050
+      cloth_cloak_over_one_handed_die_1: -1698856485
+      cloth_cloak_over_one_handed_die_2: 600223942
+      cloth_cloak_over_one_handed_die_3: -1804904881
+      cloth_cloak_over_one_handed_double_4: 1645480407
+      cloth_cloak_over_one_handed_double_5: 1756778361
+      cloth_cloak_over_one_handed_double_6: -1304417665
+      cloth_cloak_over_one_handed_double_7: 87339068
+      cloth_cloak_over_one_handed_heavy_0: 176186031
+      cloth_cloak_over_one_handed_heavy_1: -1045607674
+      cloth_cloak_over_one_handed_heavy_2: -1670936698
+      cloth_cloak_over_one_handed_heavy_3: -2052487452
+      cloth_cloak_over_one_handed_heavy_4: 23128791
+      cloth_cloak_over_one_handed_heavy_5: -445420415
+      cloth_cloak_over_one_handed_idle_0: -1957647514
+      cloth_cloak_over_one_handed_idle_1: 1882455611
+      cloth_cloak_over_one_handed_idle_2: 1069545153
+      cloth_cloak_over_one_handed_ready_0: 57908401
+      cloth_cloak_over_one_handed_ready_1: -1538624527
+      cloth_cloak_over_one_handed_ready_2: 733231230
+      cloth_cloak_over_one_handed_shout_0: 1716526736
+      cloth_cloak_over_one_handed_shout_1: -631081881
+      cloth_cloak_over_one_handed_shout_2: -379686116
+      cloth_cloak_over_one_handed_shout_3: 1575390639
+      cloth_cloak_over_one_handed_shout_4: -1375292505
+      cloth_cloak_over_one_handed_spin_0: -1075281451
+      cloth_cloak_over_one_handed_spin_1: 215300851
+      cloth_cloak_over_one_handed_spin_2: 1676181989
+      cloth_cloak_over_one_handed_spin_3: -1932660782
+      cloth_cloak_over_one_handed_spin_4: 2143335576
+      cloth_cloak_over_one_handed_spin_5: -610125303
+      cloth_cloak_over_one_handed_spin_6: 73393526
+      cloth_cloak_over_one_handed_sweep_0: 1093040762
+      cloth_cloak_over_one_handed_sweep_1: -1306359150
+      cloth_cloak_over_one_handed_sweep_2: -903082060
+      cloth_cloak_over_one_handed_sweep_3: -1186564935
+      cloth_cloak_over_one_handed_sweep_4: -359269135
+      cloth_cloak_over_one_handed_sweep_5: 121715119
+      cloth_cloak_over_one_handed_sweep_6: 1226892668
+      cloth_cloak_over_one_handed_sweep_7: 330093003
+      cloth_cloak_over_one_handed_walk_0: 304644398
+      cloth_cloak_over_one_handed_walk_1: 2034145030
+      cloth_cloak_over_one_handed_walk_4: 119511241
+      cloth_cloak_over_two_handed_attack_0: 1477660706
+      cloth_cloak_over_two_handed_attack_1: 223605438
+      cloth_cloak_over_two_handed_attack_2: 1386743481
+      cloth_cloak_over_two_handed_attack_3: 1174088083
+      cloth_cloak_over_two_handed_attack_4: -2055375545
+      cloth_cloak_over_two_handed_cast_0: -439602603
+      cloth_cloak_over_two_handed_cast_1: 844834719
+      cloth_cloak_over_two_handed_cast_2: -1610480318
+      cloth_cloak_over_two_handed_cast_3: -175371756
+      cloth_cloak_over_two_handed_cast_4: 1084034243
+      cloth_cloak_over_two_handed_cast_5: 309711007
+      cloth_cloak_over_two_handed_cast_6: -1366265133
+      cloth_cloak_over_two_handed_die_0: 756888080
+      cloth_cloak_over_two_handed_double_0: 1858505520
+      cloth_cloak_over_two_handed_double_1: -132602771
+      cloth_cloak_over_two_handed_double_10: 1628899440
+      cloth_cloak_over_two_handed_double_11: 1658571235
+      cloth_cloak_over_two_handed_double_12: 1937655717
+      cloth_cloak_over_two_handed_double_13: -1058484155
+      cloth_cloak_over_two_handed_double_2: 386202128
+      cloth_cloak_over_two_handed_double_3: 641244417
+      cloth_cloak_over_two_handed_double_4: -91066317
+      cloth_cloak_over_two_handed_double_5: 838588812
+      cloth_cloak_over_two_handed_double_6: 1720867004
+      cloth_cloak_over_two_handed_double_7: 94086521
+      cloth_cloak_over_two_handed_double_8: -97319840
+      cloth_cloak_over_two_handed_double_9: 383564214
+      cloth_cloak_over_two_handed_heavy_0: -1577435102
+      cloth_cloak_over_two_handed_heavy_1: -1114391356
+      cloth_cloak_over_two_handed_heavy_2: 1648876037
+      cloth_cloak_over_two_handed_heavy_3: -993322307
+      cloth_cloak_over_two_handed_heavy_4: -2017732792
+      cloth_cloak_over_two_handed_heavy_5: 1092537171
+      cloth_cloak_over_two_handed_heavy_6: -1169990506
+      cloth_cloak_over_two_handed_idle_0: -1055335748
+      cloth_cloak_over_two_handed_idle_1: 1465435460
+      cloth_cloak_over_two_handed_idle_2: -1211533719
+      cloth_cloak_over_two_handed_ready_0: 214926381
+      cloth_cloak_over_two_handed_ready_1: 1178847561
+      cloth_cloak_over_two_handed_ready_2: -968453649
+      cloth_cloak_over_two_handed_shout_0: -396095133
+      cloth_cloak_over_two_handed_shout_1: -563788891
+      cloth_cloak_over_two_handed_shout_2: 1874771145
+      cloth_cloak_over_two_handed_shout_3: -125050034
+      cloth_cloak_over_two_handed_shout_4: 2039121070
+      cloth_cloak_over_two_handed_spin_0: -361873047
+      cloth_cloak_over_two_handed_spin_1: -131673772
+      cloth_cloak_over_two_handed_spin_2: -132757329
+      cloth_cloak_over_two_handed_spin_3: 106662983
+      cloth_cloak_over_two_handed_spin_4: -1133559927
+      cloth_cloak_over_two_handed_spin_5: 1974092927
+      cloth_cloak_over_two_handed_spin_6: -127133399
+      cloth_cloak_over_two_handed_sweep_0: -1245765589
+      cloth_cloak_over_two_handed_sweep_1: 101248353
+      cloth_cloak_over_two_handed_sweep_2: -331463251
+      cloth_cloak_over_two_handed_sweep_3: 894705887
+      cloth_cloak_over_two_handed_sweep_4: -497475760
+      cloth_cloak_over_two_handed_sweep_5: 983289939
+      cloth_cloak_over_two_handed_sweep_6: -498692732
+      cloth_cloak_over_two_handed_sweep_7: 948311402
+      cloth_cloak_over_two_handed_walk_0: -2017860732
+      cloth_cloak_over_two_handed_walk_1: -525150864
+      cloth_cloak_over_two_handed_walk_4: 1723715352
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

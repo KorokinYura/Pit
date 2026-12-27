@@ -1,0 +1,2807 @@
+fileFormatVersion: 2
+guid: 318993f4a6135d547bed6e683a6b4866
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3802113538892948546
+    second: wooden_staff_0
+  - first:
+      213: 8134907682550229877
+    second: wooden_staff_1
+  - first:
+      213: 7101131692073075849
+    second: wooden_staff_2
+  - first:
+      213: 5819611455863564193
+    second: wooden_staff_3
+  - first:
+      213: 8334768767054901983
+    second: wooden_staff_4
+  - first:
+      213: -2999592942391595137
+    second: wooden_staff_5
+  - first:
+      213: 9035135199603601730
+    second: wooden_staff_6
+  - first:
+      213: 7351926488363201673
+    second: wooden_staff_7
+  - first:
+      213: -4091660017023984150
+    second: wooden_staff_8
+  - first:
+      213: -4530760033398349994
+    second: wooden_staff_9
+  - first:
+      213: 4499660564090562287
+    second: wooden_staff_10
+  - first:
+      213: 3086957781647945303
+    second: wooden_staff_11
+  - first:
+      213: -2173611497264036298
+    second: wooden_staff_12
+  - first:
+      213: -1749109511687229879
+    second: wooden_staff_13
+  - first:
+      213: -3258561011878122652
+    second: wooden_staff_14
+  - first:
+      213: -3647368993227951873
+    second: wooden_staff_15
+  - first:
+      213: 2313384889160266128
+    second: wooden_staff_16
+  - first:
+      213: -2054034978603253704
+    second: wooden_staff_17
+  - first:
+      213: 8483143552547754185
+    second: wooden_staff_18
+  - first:
+      213: 3059332890035410389
+    second: wooden_staff_19
+  - first:
+      213: 4277610742308537068
+    second: wooden_staff_20
+  - first:
+      213: 531771056212016600
+    second: wooden_staff_21
+  - first:
+      213: 8016812437423499618
+    second: wooden_staff_22
+  - first:
+      213: 3573804104892097740
+    second: wooden_staff_23
+  - first:
+      213: -6097966517891132668
+    second: wooden_staff_24
+  - first:
+      213: -7350179878595443774
+    second: wooden_staff_25
+  - first:
+      213: -2861666522220619391
+    second: wooden_staff_26
+  - first:
+      213: -1041785868436329905
+    second: wooden_staff_27
+  - first:
+      213: 744719840672976283
+    second: wooden_staff_28
+  - first:
+      213: 6557505034033161836
+    second: wooden_staff_29
+  - first:
+      213: -1077873159027780855
+    second: wooden_staff_30
+  - first:
+      213: -7280586698619185707
+    second: wooden_staff_31
+  - first:
+      213: -7206765409527596445
+    second: wooden_staff_32
+  - first:
+      213: 5584600433994490998
+    second: wooden_staff_33
+  - first:
+      213: -3887098158926994487
+    second: wooden_staff_34
+  - first:
+      213: 3363904680556169714
+    second: wooden_staff_35
+  - first:
+      213: -2819597974556017721
+    second: wooden_staff_36
+  - first:
+      213: 6717279137743098067
+    second: wooden_staff_37
+  - first:
+      213: -4079793439182021610
+    second: wooden_staff_38
+  - first:
+      213: 9026918116034735315
+    second: wooden_staff_39
+  - first:
+      213: -5072653743386150822
+    second: wooden_staff_40
+  - first:
+      213: -8689640212939828803
+    second: wooden_staff_41
+  - first:
+      213: -6046642066835028479
+    second: wooden_staff_42
+  - first:
+      213: -8772702397303732504
+    second: wooden_staff_43
+  - first:
+      213: -7999852223156863676
+    second: wooden_staff_44
+  - first:
+      213: 3606719835151013174
+    second: wooden_staff_45
+  - first:
+      213: 7050021741935676790
+    second: wooden_staff_46
+  - first:
+      213: -4316572480860376230
+    second: wooden_staff_47
+  - first:
+      213: -2382491940084656847
+    second: wooden_staff_48
+  - first:
+      213: 7615301981742091263
+    second: wooden_staff_49
+  - first:
+      213: 8605018949612391716
+    second: wooden_staff_50
+  - first:
+      213: -4794053918855799181
+    second: wooden_staff_51
+  - first:
+      213: -2556967955985315892
+    second: wooden_staff_52
+  - first:
+      213: -6641410966190011449
+    second: wooden_staff_53
+  - first:
+      213: 8643527930467564940
+    second: wooden_staff_54
+  - first:
+      213: -4171667876786591232
+    second: wooden_staff_55
+  - first:
+      213: 4212206413345663790
+    second: wooden_staff_56
+  - first:
+      213: 8709605322740924178
+    second: wooden_staff_57
+  - first:
+      213: 6729983655598060716
+    second: wooden_staff_58
+  - first:
+      213: 5391912000012888373
+    second: wooden_staff_59
+  - first:
+      213: -1382787953073605850
+    second: wooden_staff_60
+  - first:
+      213: 2703412149296807892
+    second: wooden_staff_61
+  - first:
+      213: 2303062674635919053
+    second: wooden_staff_62
+  - first:
+      213: 3436716135854788558
+    second: wooden_staff_63
+  - first:
+      213: -7156421206111203589
+    second: wooden_staff_64
+  - first:
+      213: 738187903066165070
+    second: wooden_staff_65
+  - first:
+      213: -8774929166933034027
+    second: wooden_staff_66
+  - first:
+      213: 4357415714678161070
+    second: wooden_staff_67
+  - first:
+      213: -8821015753585396132
+    second: wooden_staff_68
+  - first:
+      213: 863065326670342802
+    second: wooden_staff_69
+  - first:
+      213: -335296543955803246
+    second: wooden_staff_70
+  - first:
+      213: 2060978583487207112
+    second: wooden_staff_71
+  - first:
+      213: 2594895923502229510
+    second: wooden_staff_72
+  - first:
+      213: 7800406487901126130
+    second: wooden_staff_73
+  - first:
+      213: -4303853978178966730
+    second: wooden_staff_74
+  - first:
+      213: -8603111437988479469
+    second: wooden_staff_75
+  - first:
+      213: -7823149435697005321
+    second: wooden_staff_76
+  - first:
+      213: -8192570632844420512
+    second: wooden_staff_77
+  - first:
+      213: 9163807834703312119
+    second: wooden_staff_78
+  - first:
+      213: -7931170115091617145
+    second: wooden_staff_79
+  - first:
+      213: -3771834263458017755
+    second: wooden_staff_80
+  - first:
+      213: -377671161583915911
+    second: wooden_staff_81
+  - first:
+      213: 7505498923534306326
+    second: wooden_staff_82
+  - first:
+      213: -2183778789264133439
+    second: wooden_staff_83
+  - first:
+      213: -3506490604256141226
+    second: wooden_staff_84
+  - first:
+      213: -8217658998751367522
+    second: wooden_staff_85
+  - first:
+      213: 1359749694031415841
+    second: wooden_staff_86
+  - first:
+      213: 1348342753381517405
+    second: wooden_staff_87
+  - first:
+      213: 2870383400465512201
+    second: wooden_staff_88
+  - first:
+      213: 1475267149136853349
+    second: wooden_staff_89
+  - first:
+      213: 4193246763775849485
+    second: wooden_staff_90
+  - first:
+      213: -4126992456938578776
+    second: wooden_staff_91
+  - first:
+      213: -4896741323064489488
+    second: wooden_staff_92
+  - first:
+      213: 6517238451613021953
+    second: wooden_staff_93
+  - first:
+      213: 1611851567238182601
+    second: wooden_staff_94
+  - first:
+      213: 903172281596137547
+    second: wooden_staff_95
+  - first:
+      213: -7803201051017244803
+    second: wooden_staff_96
+  - first:
+      213: 915647865973357069
+    second: wooden_staff_97
+  - first:
+      213: 704791275348476600
+    second: wooden_staff_98
+  - first:
+      213: 8126137164479734166
+    second: wooden_staff_99
+  - first:
+      213: -4770554419593794456
+    second: wooden_staff_100
+  - first:
+      213: -559128030060896351
+    second: wooden_staff_101
+  - first:
+      213: 6958320128401328581
+    second: wooden_staff_102
+  - first:
+      213: 2407306413131499735
+    second: wooden_staff_103
+  - first:
+      213: -5162399128807155968
+    second: wooden_staff_104
+  - first:
+      213: 4323036604370597528
+    second: wooden_staff_105
+  - first:
+      213: 5105529832373469994
+    second: wooden_staff_106
+  - first:
+      213: -4175905366591392123
+    second: wooden_staff_107
+  - first:
+      213: -7327385702249837293
+    second: wooden_staff_108
+  - first:
+      213: 5039155803886425391
+    second: wooden_staff_109
+  - first:
+      213: 5697170090114747548
+    second: wooden_staff_110
+  - first:
+      213: -187192451329872944
+    second: wooden_staff_111
+  - first:
+      213: 185384555037692496
+    second: wooden_staff_112
+  - first:
+      213: -7192166736556744366
+    second: wooden_staff_113
+  - first:
+      213: 890173620465681014
+    second: wooden_staff_114
+  - first:
+      213: 6338039373341749935
+    second: wooden_staff_115
+  - first:
+      213: -3839647247459719612
+    second: wooden_staff_116
+  - first:
+      213: -1331788738521036826
+    second: wooden_staff_117
+  - first:
+      213: 7595224884836038658
+    second: wooden_staff_118
+  - first:
+      213: 4596383396933021625
+    second: wooden_staff_119
+  - first:
+      213: 4885522988981279370
+    second: wooden_staff_120
+  - first:
+      213: 7714384147620171087
+    second: wooden_staff_121
+  - first:
+      213: -7778300699506045771
+    second: wooden_staff_122
+  - first:
+      213: -6044331164194346523
+    second: wooden_staff_123
+  - first:
+      213: -7616855926912867030
+    second: wooden_staff_124
+  - first:
+      213: 4007179990891721482
+    second: wooden_staff_125
+  - first:
+      213: 2008514315697665571
+    second: wooden_staff_126
+  - first:
+      213: 120198254357312422
+    second: wooden_staff_127
+  - first:
+      213: -1087703850177558192
+    second: wooden_staff_128
+  - first:
+      213: 2805666580395633767
+    second: wooden_staff_129
+  - first:
+      213: 4197675409265209625
+    second: wooden_staff_130
+  - first:
+      213: -6020948785836858463
+    second: wooden_staff_131
+  - first:
+      213: 6527851230303695677
+    second: wooden_staff_132
+  - first:
+      213: 5119325723925996556
+    second: wooden_staff_133
+  - first:
+      213: 4130768104658108873
+    second: wooden_staff_134
+  - first:
+      213: -6685752699505528060
+    second: wooden_staff_135
+  - first:
+      213: -8229191806730818049
+    second: wooden_staff_136
+  - first:
+      213: 4150266075003877890
+    second: wooden_staff_137
+  - first:
+      213: 4707845254217770213
+    second: wooden_staff_138
+  - first:
+      213: -6787994871818280006
+    second: wooden_staff_139
+  - first:
+      213: 2546355120186719253
+    second: wooden_staff_140
+  - first:
+      213: 2456308686256932094
+    second: wooden_staff_141
+  - first:
+      213: -2877842962634309695
+    second: wooden_staff_142
+  - first:
+      213: 1107272212694864595
+    second: wooden_staff_143
+  - first:
+      213: -7590122003170093984
+    second: wooden_staff_144
+  - first:
+      213: -7849553530369295
+    second: wooden_staff_145
+  - first:
+      213: -2981148124413276890
+    second: wooden_staff_146
+  - first:
+      213: 5586417001275085847
+    second: wooden_staff_147
+  - first:
+      213: -9116107465445951039
+    second: wooden_staff_148
+  - first:
+      213: -5607142232450620602
+    second: wooden_staff_149
+  - first:
+      213: -3369286834546279241
+    second: wooden_staff_150
+  - first:
+      213: -5998803132514844092
+    second: wooden_staff_151
+  - first:
+      213: 7519431983874069644
+    second: wooden_staff_152
+  - first:
+      213: -9144057792600463391
+    second: wooden_staff_153
+  - first:
+      213: -1975550459602202274
+    second: wooden_staff_154
+  - first:
+      213: -3721213106407730450
+    second: wooden_staff_155
+  - first:
+      213: 4772968495516176518
+    second: wooden_staff_156
+  - first:
+      213: 2322721907518069321
+    second: wooden_staff_157
+  - first:
+      213: -928165067880428056
+    second: wooden_staff_158
+  - first:
+      213: 5880130814216341238
+    second: wooden_staff_159
+  - first:
+      213: 6832479008545144877
+    second: wooden_staff_160
+  - first:
+      213: 8849707271664241228
+    second: wooden_staff_161
+  - first:
+      213: 1177944070044235574
+    second: wooden_staff_162
+  - first:
+      213: 6137397194609369352
+    second: wooden_staff_163
+  - first:
+      213: -1391949499603970569
+    second: wooden_staff_164
+  - first:
+      213: 318837461329664144
+    second: wooden_staff_165
+  - first:
+      213: 4024777946375091379
+    second: wooden_staff_166
+  - first:
+      213: 1134614766914042436
+    second: wooden_staff_167
+  - first:
+      213: 4864611031312987419
+    second: wooden_staff_168
+  - first:
+      213: -6315425805671047676
+    second: wooden_staff_169
+  - first:
+      213: 4266696564395748994
+    second: wooden_staff_170
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 19
+        width: 28
+        height: 19
+      alignment: 9
+      pivot: {x: -0.21428572, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 940f965144ff3a64f8e2ca9b7d891716
+      internalID: 1878502365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 19
+        width: 28
+        height: 19
+      alignment: 9
+      pivot: {x: -0.21428572, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 065092e872c559241b90f788f3631941
+      internalID: -888613091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 18
+        width: 28
+        height: 20
+      alignment: 9
+      pivot: {x: -0.21428572, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2aa26e648bbfc4740b16e2b6a121c40c
+      internalID: 1069108536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 47
+        width: 22
+        height: 29
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb55fcedd1bb6ee41952d32897c7a04e
+      internalID: -358621457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 48
+        width: 22
+        height: 28
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1279df1d195314144b1c6549a163fe1b
+      internalID: 1016970178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 48
+        width: 22
+        height: 28
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6069ab3b91088914ba8f9de8c3c543d5
+      internalID: 835507324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 48
+        width: 22
+        height: 28
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fe9b9fe8ffdb904fa089212d83105ae
+      internalID: 1284622048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 48
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01a1eaa460bcc9e4b91ed2b1fe8cb190
+      internalID: -4720402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 48
+        width: 22
+        height: 28
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d173654745b748340a175ecc7c2111b5
+      internalID: 2034367634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 48
+        width: 20
+        height: 28
+      alignment: 9
+      pivot: {x: -0.4, y: -0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74871a75df2be884ea35fa1c418d14e8
+      internalID: -306919660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 48
+        width: 20
+        height: 28
+      alignment: 9
+      pivot: {x: -0.4, y: -0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebaf4201b01c832428543980d79ea274
+      internalID: -1522509902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 19
+        width: 28
+        height: 19
+      alignment: 9
+      pivot: {x: -0.17857143, y: 0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2af0d88f5435cd409d01b4604452f13
+      internalID: 2127925217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 23
+        width: 35
+        height: 15
+      alignment: 9
+      pivot: {x: -0.114285715, y: -0.93333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a9c4815f59d49c4e93451c2bf49fd88
+      internalID: 1891432060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 21
+        width: 34
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaf92af656f8ceb4c8113f3db180ec50
+      internalID: 451442372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 20
+        width: 34
+        height: 18
+      alignment: 9
+      pivot: {x: 0.029411765, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5260d3a4654231c4797bf94092b75814
+      internalID: -1297154299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 42
+        width: 12
+        height: 34
+      alignment: 9
+      pivot: {x: -0.9166667, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5a35df995ec5a344bf4f746896d2eaa
+      internalID: 1062525667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 41
+        width: 16
+        height: 35
+      alignment: 9
+      pivot: {x: -0.25, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8407f02988f19264c9e9e699360d30a4
+      internalID: -743567249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 4
+        width: 37
+        height: 9
+      alignment: 9
+      pivot: {x: -0.2972973, y: -1.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72187abf92ddf07409f4c5901f3f6f67
+      internalID: 1326059395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 53
+        width: 32
+        height: 23
+      alignment: 9
+      pivot: {x: -0.34375, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba509197ae8f43647a74c29468f026b5
+      internalID: -709359256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 20
+        width: 31
+        height: 18
+      alignment: 9
+      pivot: {x: -0.22580644, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99dd2fb9c8398e44aa27eea101d8f6ec
+      internalID: -1506210045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 43
+        width: 12
+        height: 33
+      alignment: 9
+      pivot: {x: -0.75, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a88555f7f52c1e74d8a022ca4e563f4a
+      internalID: 239591616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 41
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -1, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6c1d843e7978df4fa1206a4e4725967
+      internalID: 1191767962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 41
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -0.8, y: -0.62857145}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5fa6f87de3a56847bc154090557758e
+      internalID: -583599091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 11
+        height: 36
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 681fb2de116af2f43aee54cfbea53cf0
+      internalID: -1774721957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 20
+        width: 35
+        height: 18
+      alignment: 9
+      pivot: {x: -0.31428573, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3edffd5a9630604b81cae5152464de1
+      internalID: 1385874201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 50
+        width: 27
+        height: 26
+      alignment: 9
+      pivot: {x: -0.2962963, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81ad67224da5a274f815a3fa4c5f50d2
+      internalID: 485415059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 1
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: 0.32258064, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cd744d4b77f3b944ab9d494d534f06f
+      internalID: -4026711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 25
+        width: 36
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5277778, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e3889dcf81c8cf42a3d307f829c0e49
+      internalID: 842580202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 2
+        width: 36
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9edee7c6d6b0f848affde293b185ec8
+      internalID: -657030532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 51
+        width: 27
+        height: 25
+      alignment: 9
+      pivot: {x: 0.25925925, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36177c66088a2a14db4acbb16880a67a
+      internalID: 486435496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 27
+        height: 23
+      alignment: 9
+      pivot: {x: -0.2962963, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f1d9fccd467d1a47a47470c258f948b
+      internalID: -1055770077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 1
+        width: 35
+        height: 12
+      alignment: 9
+      pivot: {x: -0.31428573, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f2f48af5ebe79046a1696f8e1dfdc26
+      internalID: -226781662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 24
+        width: 36
+        height: 14
+      alignment: 9
+      pivot: {x: -0.3611111, y: -1.0714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96de460bd3fcfab4fb8e374d8ba644d3
+      internalID: -1705229005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 15
+        width: 27
+        height: 23
+      alignment: 9
+      pivot: {x: -0.2962963, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97b0e403e29d53e4b8bb6e464c842bcc
+      internalID: 2059649008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 3
+        width: 31
+        height: 10
+      alignment: 9
+      pivot: {x: -0.22580644, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e656a862326de843823f93e3677278b
+      internalID: -928624482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 23
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: -0.20689656, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3686644bb291bcd43a2ae3dcbd4a9e84
+      internalID: -733571896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 2
+        width: 12
+        height: 11
+      alignment: 9
+      pivot: {x: 2, y: -2.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98752335863086a4aac286a397d74a5d
+      internalID: 1872918990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 3
+        width: 19
+        height: 10
+      alignment: 9
+      pivot: {x: 2.2105262, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35e19cbcae0bb2543b4ddeaedcffa508
+      internalID: 1526978511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 24
+        width: 10
+        height: 14
+      alignment: 9
+      pivot: {x: 0, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8db5c5fb54bd3fc43950a79bcd0b4727
+      internalID: 20296926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 3
+        width: 35
+        height: 10
+      alignment: 9
+      pivot: {x: -0.22857143, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bbee03db8ba3bb488d8c5c9b74b4556
+      internalID: 784847621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 3
+        width: 36
+        height: 10
+      alignment: 9
+      pivot: {x: -0.25, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc368842c0f21be44a13d281e90b6a1e
+      internalID: -61014854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 42
+        width: 14
+        height: 34
+      alignment: 9
+      pivot: {x: -0.78571427, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b3fe8b188e606a4cab1c4b3bb48ba02
+      internalID: -201418508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 42
+        width: 18
+        height: 34
+      alignment: 9
+      pivot: {x: -0.055555556, y: -0.7352941}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fce27345c529634bb0ef9f7cf5d1b7c
+      internalID: -591295723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 49
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.2413793, y: -1.074074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7d7ce21b1e099141806e5b6777e0a1c
+      internalID: -198807486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 4
+        width: 36
+        height: 9
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.2222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6690152e01e1644f9ea2ffc46f3f946
+      internalID: 446242659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 20
+        width: 34
+        height: 18
+      alignment: 9
+      pivot: {x: -0.32352942, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c44b8a017ea1476488bdea85d90d6d80
+      internalID: -86420330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 19
+        width: 29
+        height: 19
+      alignment: 9
+      pivot: {x: -0.27586207, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f228053905b2f0b42945f47bcf1a4527
+      internalID: -2035372995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 45
+        width: 19
+        height: 31
+      alignment: 9
+      pivot: {x: -0.36842105, y: 0.2580645}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f13d9f90ca28a054396b3604172bf4b6
+      internalID: -469313199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 23
+        width: 35
+        height: 15
+      alignment: 9
+      pivot: {x: -0.34285715, y: -1.0666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67c929e6a7954d844a4458309ea5b6ce
+      internalID: -92094151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 44
+        width: 21
+        height: 32
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.46875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ff26523009e7c54cb406a765940a411
+      internalID: 1287782654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 52
+        width: 25
+        height: 24
+      alignment: 9
+      pivot: {x: -0.32, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b8b98b0373cbdf43961df93de9719ff
+      internalID: 880324292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 49
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c42fdd3b84bf9cf4c8c48d5f23a830ea
+      internalID: -603449510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 42
+        width: 13
+        height: 34
+      alignment: 9
+      pivot: {x: -0.9230769, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2aa3d769f52e794f847c7a1605e2a0e
+      internalID: -804301029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 41
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -1.1, y: -0.62857145}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0db5a83c1f5079d458844640dbf6529a
+      internalID: -110326155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 40
+        width: 10
+        height: 36
+      alignment: 9
+      pivot: {x: -1, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e59742d9c8c1da44c9d6c42c52811367
+      internalID: -451825949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 41
+        width: 13
+        height: 35
+      alignment: 9
+      pivot: {x: -0.9230769, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43de5a608060705448d854a61c467783
+      internalID: -670367207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 20
+        width: 29
+        height: 18
+      alignment: 9
+      pivot: {x: -0.20689656, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75cb5bd038adf304eb64e678aa95b9e7
+      internalID: 977672660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 20
+        width: 29
+        height: 18
+      alignment: 9
+      pivot: {x: -0.20689656, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b20850ece2d8a84094c28b955cb8f0b
+      internalID: 1904672269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 19
+        width: 29
+        height: 19
+      alignment: 9
+      pivot: {x: -0.20689656, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5256416bc295974099d293cdd8130d8
+      internalID: 357357112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 50
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2406e140d0dc13d42b5bc923757289b1
+      internalID: -1682010798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 50
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f28c639ab9b30914cb5624919993481c
+      internalID: 1827881933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 50
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: -0.28, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bb2e3787502b154689e55ef0bac67b9
+      internalID: 1388181176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 50
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: -0.28, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4513db4e3d198804ea57e6f6e0188338
+      internalID: 452968015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 50
+        width: 28
+        height: 26
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d7fba2ebbad40d4a994f9e26e46ff5a
+      internalID: 461875966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 50
+        width: 28
+        height: 26
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d87762ce15abbbc4e9ad5bd7dd532936
+      internalID: 739003283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 50
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b940798e7b924174799bd8460ff391fe
+      internalID: 1802442659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 893
+        y: 51
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0c5c4f25737bb649a067d315b9b747e
+      internalID: -65327217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 51
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fec2575eb02ad7c4393165f6f3e723b8
+      internalID: 336314080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 20
+        width: 29
+        height: 18
+      alignment: 9
+      pivot: {x: -0.1724138, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad95af9b9ed6354489ac9e65429c2a94
+      internalID: -822291745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 41
+        width: 13
+        height: 35
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.54285717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43d233f70351dbb42a60afe2a9835277
+      internalID: 1281600884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 3
+        width: 36
+        height: 10
+      alignment: 9
+      pivot: {x: -0.30555555, y: -1.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cde06277b22a564aaacec85551843e2
+      internalID: 1474137208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 17
+        width: 33
+        height: 21
+      alignment: 9
+      pivot: {x: -0.27272728, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac392b0a7b90c2b4097b0206583ed809
+      internalID: -1200987416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 20
+        width: 29
+        height: 18
+      alignment: 9
+      pivot: {x: -0.20689656, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8c051f3a08eb5d468d5eb7993050d70
+      internalID: 385591681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 20
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: -0.1923077, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f91956e09a610d44a422c0d6a5a7826
+      internalID: -1561204564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 16
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.3043478, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 776a208f5c38fe34fa84d807c235b592
+      internalID: -1091062743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 15
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd31e8ae9036a7b4ab599b03d99d8c62
+      internalID: 1827901698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 3
+        width: 31
+        height: 10
+      alignment: 9
+      pivot: {x: -0.19354838, y: -1.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b014054da6e07c4ea95d80ad15ee1f8
+      internalID: -39083978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 19
+        width: 26
+        height: 19
+      alignment: 9
+      pivot: {x: -0.26923078, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae76fd86c94c3bb4797bd97abe2b96c8
+      internalID: -372972970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 13
+        height: 13
+      alignment: 9
+      pivot: {x: 1.8461539, y: -2.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90e6c04093a19c24cbf14be4e0bdbf4f
+      internalID: 1354193518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 2
+        width: 33
+        height: 11
+      alignment: 9
+      pivot: {x: 1.2424242, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caef24a841389394cac9699c7215a4aa
+      internalID: 11305971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 3
+        width: 11
+        height: 10
+      alignment: 9
+      pivot: {x: 0.09090909, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5d7d171ca01fb2498d430ef038fe06a
+      internalID: -59704237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 1
+        width: 34
+        height: 12
+      alignment: 9
+      pivot: {x: -0.23529412, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcf5078fac534e243bfe9195968fc1e4
+      internalID: -1499144153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 25
+        width: 36
+        height: 13
+      alignment: 9
+      pivot: {x: -0.22222222, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 110fc29a40992c74783a6b46ccc1f97e
+      internalID: -519250090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 41
+        width: 14
+        height: 35
+      alignment: 9
+      pivot: {x: -0.71428573, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 349f920e1e6f90340b13aaf40dcbd8a5
+      internalID: 1307293494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 41
+        width: 14
+        height: 35
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.6571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5825a11f4d19e76448d5a4e979a0b7d5
+      internalID: -247275898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 41
+        width: 19
+        height: 35
+      alignment: 9
+      pivot: {x: -0.05263158, y: -0.6857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 852e545fb8238334195f08134fe0bc15
+      internalID: 1256156026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 24
+        width: 35
+        height: 14
+      alignment: 9
+      pivot: {x: -0.34285715, y: -1.0714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7190e6bd3be42a4baa81d5e34d092a6
+      internalID: -1768198435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 20
+        width: 35
+        height: 18
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cb698286d96dc64c97c7033a649fae6
+      internalID: -1489847938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 17
+        width: 26
+        height: 21
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa71095a3e0c33e47aa2e26fd8e41b8c
+      internalID: 1618127094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 51
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: -0.28, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2e8ca8088abc0b4b875cbd8fe6c6c30
+      internalID: 661575675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 46
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: -0.5, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 752d288a5f451cf4397dafcb1dadf5ea
+      internalID: 808381248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 49
+        width: 14
+        height: 27
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a2afe257445ce8459366f0ea784fab2
+      internalID: 117479078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 47
+        width: 16
+        height: 29
+      alignment: 9
+      pivot: {x: -0.375, y: -0.37931034}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d83f8a445bd699e4199e392500c650ea
+      internalID: -215268775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 50
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.42307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eabfbd40ece488046aa49d451026176d
+      internalID: 783680519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7db58aeb5618d3d4cb3b73698b036de8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      wooden_staff_dual_attack_0: 1281600884
+      wooden_staff_dual_attack_1: 1474137208
+      wooden_staff_dual_attack_2: -1200987416
+      wooden_staff_dual_attack_3: 385591681
+      wooden_staff_dual_attack_4: -1561204564
+      wooden_staff_dual_attack_5: -1091062743
+      wooden_staff_dual_attack_6: 1827901698
+      wooden_staff_dual_die_0: -822291745
+      wooden_staff_dual_double_3: 808381248
+      wooden_staff_dual_double_4: 117479078
+      wooden_staff_dual_double_5: -215268775
+      wooden_staff_dual_double_6: 783680519
+      wooden_staff_dual_heavy_0: 1307293494
+      wooden_staff_dual_heavy_1: -247275898
+      wooden_staff_dual_heavy_2: 1256156026
+      wooden_staff_dual_heavy_3: -1768198435
+      wooden_staff_dual_heavy_4: -1489847938
+      wooden_staff_dual_heavy_5: 1618127094
+      wooden_staff_dual_idle_0: 977672660
+      wooden_staff_dual_idle_1: 1904672269
+      wooden_staff_dual_idle_2: 357357112
+      wooden_staff_dual_ready_0: -1682010798
+      wooden_staff_dual_ready_1: 1827881933
+      wooden_staff_dual_ready_2: 1388181176
+      wooden_staff_dual_shout_0: 661575675
+      wooden_staff_dual_spin_0: -39083978
+      wooden_staff_dual_spin_1: -372972970
+      wooden_staff_dual_spin_2: 1354193518
+      wooden_staff_dual_spin_3: 11305971
+      wooden_staff_dual_spin_4: -59704237
+      wooden_staff_dual_spin_5: -1499144153
+      wooden_staff_dual_spin_6: -519250090
+      wooden_staff_dual_walk_0: 452968015
+      wooden_staff_dual_walk_1: 461875966
+      wooden_staff_dual_walk_2: 739003283
+      wooden_staff_dual_walk_3: 1802442659
+      wooden_staff_dual_walk_4: -65327217
+      wooden_staff_dual_walk_5: 336314080
+      wooden_staff_one_handed_attack_0: 1062525667
+      wooden_staff_one_handed_attack_1: -743567249
+      wooden_staff_one_handed_attack_2: 1326059395
+      wooden_staff_one_handed_attack_3: -709359256
+      wooden_staff_one_handed_attack_4: -1506210045
+      wooden_staff_one_handed_cast_0: 239591616
+      wooden_staff_one_handed_cast_1: 1191767962
+      wooden_staff_one_handed_cast_2: -583599091
+      wooden_staff_one_handed_cast_3: -1774721957
+      wooden_staff_one_handed_cast_4: 1385874201
+      wooden_staff_one_handed_cast_5: 485415059
+      wooden_staff_one_handed_die_0: 2127925217
+      wooden_staff_one_handed_die_1: 1891432060
+      wooden_staff_one_handed_die_2: 451442372
+      wooden_staff_one_handed_die_3: -1297154299
+      wooden_staff_one_handed_double_4: -469313199
+      wooden_staff_one_handed_double_5: -92094151
+      wooden_staff_one_handed_double_6: 1287782654
+      wooden_staff_one_handed_double_7: 880324292
+      wooden_staff_one_handed_heavy_0: -201418508
+      wooden_staff_one_handed_heavy_1: -591295723
+      wooden_staff_one_handed_heavy_2: -198807486
+      wooden_staff_one_handed_heavy_3: 446242659
+      wooden_staff_one_handed_heavy_4: -86420330
+      wooden_staff_one_handed_heavy_5: -2035372995
+      wooden_staff_one_handed_idle_0: 1878502365
+      wooden_staff_one_handed_idle_1: -888613091
+      wooden_staff_one_handed_idle_2: 1069108536
+      wooden_staff_one_handed_ready_0: -358621457
+      wooden_staff_one_handed_ready_1: 1016970178
+      wooden_staff_one_handed_ready_2: 835507324
+      wooden_staff_one_handed_shout_0: -603449510
+      wooden_staff_one_handed_shout_1: -804301029
+      wooden_staff_one_handed_shout_2: -110326155
+      wooden_staff_one_handed_shout_3: -451825949
+      wooden_staff_one_handed_shout_4: -670367207
+      wooden_staff_one_handed_spin_0: -928624482
+      wooden_staff_one_handed_spin_1: -733571896
+      wooden_staff_one_handed_spin_2: 1872918990
+      wooden_staff_one_handed_spin_3: 1526978511
+      wooden_staff_one_handed_spin_4: 20296926
+      wooden_staff_one_handed_spin_5: 784847621
+      wooden_staff_one_handed_spin_6: -61014854
+      wooden_staff_one_handed_sweep_0: -4026711
+      wooden_staff_one_handed_sweep_1: 842580202
+      wooden_staff_one_handed_sweep_2: -657030532
+      wooden_staff_one_handed_sweep_3: 486435496
+      wooden_staff_one_handed_sweep_4: -1055770077
+      wooden_staff_one_handed_sweep_5: -226781662
+      wooden_staff_one_handed_sweep_6: -1705229005
+      wooden_staff_one_handed_sweep_7: 2059649008
+      wooden_staff_one_handed_walk_0: 1284622048
+      wooden_staff_one_handed_walk_1: -4720402
+      wooden_staff_one_handed_walk_3: 2034367634
+      wooden_staff_one_handed_walk_4: -306919660
+      wooden_staff_one_handed_walk_5: -1522509902
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -433,7 +433,7 @@ namespace Pit.Authoring
         /// <summary>
         /// Each of the hub's villagers is put together from the appearance asset: a hairstyle of its body's list (decision
         /// 58), no beard or a known one (a male body only), a known skin tone, and an outfit of pieces on drawn slots (one
-        /// each) whose worn clips (a cloak's over clips too) are complete and fit its body's clip lengths. Names the
+        /// each) whose idle and walk, worn as with a one-handed weapon (a cloak's over clips too), are complete and fit its body's clip lengths. Names the
         /// location, the villager asset and what is wrong.
         /// </summary>
         private void CheckLooks(LocationAsset location, AppearanceAsset? appearance)
@@ -470,7 +470,9 @@ namespace Pit.Authoring
                     throw new ArgumentException($"{name} has skin '{villager.Skin}', not a skin tone of '{appearance.name}'.", nameof(location));
                 }
 
-                CheckOutfit(name, villager, villager.Body == BodyType.Female ? appearance.FemaleBody : appearance.MaleBody, location);
+                var bodies = villager.Body == BodyType.Female ? appearance.FemaleBody : appearance.MaleBody;
+                var body = bodies.Of(WeaponSet.OneHanded) ?? throw new ArgumentException($"{name} stands as {WeaponSet.OneHanded}, but '{appearance.name}' has no such look of the {villager.Body} body.", nameof(location));
+                CheckOutfit(name, villager, body, location);
             }
         }
 
@@ -495,16 +497,21 @@ namespace Pit.Authoring
                     throw new ArgumentException($"{name} wears a second piece on {piece.Slot}.", nameof(location));
                 }
 
-                var misfits = piece.Look.Worn.Misfits(body);
-                if (misfits.Count > 0)
+                CheckPiece($"{name}'s {piece.Slot} piece has worn", piece.Look.Worn, body, location);
+                if (piece.Slot == EquipmentSlotKind.Cloak)
                 {
-                    throw new ArgumentException($"{name}'s {piece.Slot} piece has worn clips that don't fit its body: {string.Join(", ", misfits)}.", nameof(location));
+                    CheckPiece($"{name}'s cloak has over", piece.Look.Over, body, location);
                 }
+            }
+        }
 
-                if (piece.Slot == EquipmentSlotKind.Cloak && piece.Look.Over.Misfits(body).Count > 0)
-                {
-                    throw new ArgumentException($"{name}'s cloak has over clips that don't fit its body: {string.Join(", ", piece.Look.Over.Misfits(body))}.", nameof(location));
-                }
+        private void CheckPiece(string owner, GearSets sets, BodyLook body, LocationAsset location)
+        {
+            // A piece without the set has none of the clips.
+            var misfits = (sets.Of(WeaponSet.OneHanded) ?? new GearClips()).VillagerMisfits(body);
+            if (misfits.Count > 0)
+            {
+                throw new ArgumentException($"{owner} clips that don't fit its body: {string.Join(", ", misfits)}.", nameof(location));
             }
         }
 

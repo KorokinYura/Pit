@@ -4,10 +4,11 @@ namespace Pit.Presentation.Units
     public enum UnitClip
     {
         Idle,
+        /// <summary>The fight stance.</summary>
+        Ready,
         Walk,
-        Attack,
+        /// <summary>The clip of a motion, <see cref="UnitView.Motion"/>.</summary>
+        Swing,
         Die,
-        Shoot,
-        Cast,
     }
 }

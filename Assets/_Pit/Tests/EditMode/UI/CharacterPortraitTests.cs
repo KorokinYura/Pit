@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -18,6 +19,8 @@ namespace Pit.Tests.UI
     /// <summary>A hired warrior with the shipped looks: a dark-skinned woman with long hair, a sword, a shield and a cloak.</summary>
     public sealed class CharacterPortraitTests
     {
+        // A pixel of the sheets people were first drawn on, 128 to a unit, was one canvas unit.
+        private const float UnitsPerWorldUnit = 128f;
         private readonly EquipmentLayout _layout = default;
         private readonly ContentId _warrior = new ContentId("warrior");
         private SimTestWorld _sim = null!;
@@ -37,7 +40,7 @@ namespace Pit.Tests.UI
             _rig = new PresentationRig();
             _ui = new UiStage();
             _factory = _rig.CreateUnitViewFactory();
-            _styler = new UnitStyler(_rig.Assets, _factory, _rig.Looks, _rig.Layers);
+            _styler = new UnitStyler(_rig.Assets, _factory, _rig.Looks, _rig.Layers, new HeldSet(_rig.Assets));
             _portrait = CreatePortrait();
             _look = new PortraitLook(_styler, _rig.Config, _ui.Config, _portrait);
             _isDead = false;
@@ -71,8 +74,12 @@ namespace Pit.Tests.UI
             AssertAsWorldView();
         }
 
+        /// <summary>
+        /// As many canvas units to a world unit whatever the sheet's pixels per unit are, so a character is as big as when its sheets
+        /// had 128 of them, and each of its pixels a whole number of units.
+        /// </summary>
         [Test]
-        public void Portrait_LayersAtSheetPixelSize_WholeUnits()
+        public void Portrait_LayersAtOneScale_WholeUnits()
         {
             Show();
 
@@ -80,12 +87,14 @@ namespace Pit.Tests.UI
             foreach (var image in _portrait.Layers.ToArray().Where(layer => layer.enabled))
             {
                 var rect = image.rectTransform;
-                Assert.That(rect.sizeDelta, Is.EqualTo(image.sprite.rect.size), image.name);
-                Assert.That(rect.pivot * rect.sizeDelta, Is.EqualTo(image.sprite.pivot), image.name);
+                float unitsPerPixel = UnitsPerWorldUnit / image.sprite.pixelsPerUnit;
+                Assert.That(unitsPerPixel, Is.EqualTo(Mathf.Round(unitsPerPixel)), image.name);
+                Assert.That(rect.sizeDelta, Is.EqualTo(image.sprite.rect.size * unitsPerPixel), image.name);
+                Assert.That(Vector2.Distance(rect.pivot * rect.sizeDelta, image.sprite.pivot * unitsPerPixel), Is.LessThan(1e-2f), image.name);
                 Assert.That(rect.anchoredPosition, Is.EqualTo(Vector2.zero), $"{image.name}: its pivot at the feet");
                 Assert.That(rect.localScale, Is.EqualTo(Vector3.one), image.name);
                 var corner = (Vector2)_portrait.transform.InverseTransformPoint(rect.TransformPoint(rect.rect.min)) - frame.min;
-                Assert.That(corner, Is.EqualTo(new Vector2(Mathf.Round(corner.x), Mathf.Round(corner.y))), image.name);
+                Assert.That(Vector2.Distance(corner, new Vector2(Mathf.Round(corner.x), Mathf.Round(corner.y))), Is.LessThan(1e-2f), image.name);
                 Assert.That(image.raycastTarget, Is.False, image.name);
             }
         }
@@ -95,13 +104,31 @@ namespace Pit.Tests.UI
         {
             var sprite = _rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0];
             _portrait = CreatePortrait();
-            _portrait.Template.rectTransform.sizeDelta = sprite.rect.size;
+            _portrait.Template.rectTransform.sizeDelta = sprite.rect.size * UnitsPerWorldUnit / sprite.pixelsPerUnit;
             _look = new PortraitLook(_styler, _rig.Config, _ui.Config, _portrait);
 
             Show();
 
             var rect = Layer(UnitLayer.Body).rectTransform;
-            Assert.That(rect.pivot * rect.sizeDelta, Is.EqualTo(sprite.pivot));
+            Assert.That(Vector2.Distance(rect.pivot * rect.sizeDelta, sprite.pivot * UnitsPerWorldUnit / sprite.pixelsPerUnit), Is.LessThan(1e-2f));
+        }
+
+        /// <summary>Another weapon in the hands: the idle of its set, the gear's too.</summary>
+        [Test]
+        public void WeaponChanged_TheNewSetsIdle()
+        {
+            Show();
+            Assert.That(Layer(UnitLayer.Body).sprite, Is.SameAs(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]), "precondition");
+
+            Equip("great_axe", EquipmentSlotKind.MainHand);
+            var equipment = _sim.EntityManager.GetBuffer<EquipmentSlot>(_hero);
+            equipment[_layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+            Show();
+
+            Assert.That(Layer(UnitLayer.Body).sprite, Is.SameAs(_rig.ShippedBodyOf(_sim, _hero, WeaponSet.TwoHanded).Idle.Frames[0]));
+            Assert.That(_rig.Assets.TryGetItem(new ContentId("cloth_cloak"), out var cloak), Is.True);
+            Assert.That(Layer(UnitLayer.Cloak).sprite, Is.SameAs(cloak!.Look.Worn.Of(WeaponSet.TwoHanded)!.Idle.Frames[0]));
+            AssertAsWorldView();
         }
 
         [Test]

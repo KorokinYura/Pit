@@ -174,7 +174,7 @@ namespace Pit.Tests.Presentation
         public void Cast_NoTrail()
         {
             StartSwing(_forceWave);
-            Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Cast), "precondition: it casts");
+            Assert.That((ViewOf(_hero).Clip, ViewOf(_hero).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Cast)), "precondition: it casts");
             Hit(_rat, _hero);
 
             Assert.That(Shown(_clips.Trail), Is.Empty);
@@ -184,6 +184,32 @@ namespace Pit.Tests.Presentation
             StartSwing(_slash);
             Hit(_rat, _hero);
             Single(_clips.Trail);
+        }
+
+        /// <summary>A cry strikes nothing with the weapon it raises.</summary>
+        [Test]
+        public void Shout_NoTrail()
+        {
+            StartSwing(_taunt);
+            Assert.That((ViewOf(_hero).Clip, ViewOf(_hero).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Shout)), "precondition: it shouts");
+
+            Hit(_rat, _hero);
+
+            Assert.That(Shown(_clips.Trail), Is.Empty);
+            Single(_clips.Impact);
+        }
+
+        /// <summary>A figure without the motion strikes in its place, and that is a blow of its weapon.</summary>
+        [Test]
+        public void StrikeInPlaceOfACastOrAShout_Trail([Values] bool isCast)
+        {
+            var bandit = Spawn("bandit", _heroPlace - new float2(2f, 0f));
+            StartSwing(isCast ? _forceWave : _taunt, bandit, _hero);
+            Assert.That((ViewOf(bandit).Clip, ViewOf(bandit).Motion), Is.EqualTo((UnitClip.Swing, SwingMotion.Strike)), "precondition: it strikes");
+
+            Hit(_hero, bandit);
+
+            AssertAt(Single(_clips.Trail), FeetOf(bandit));
         }
 
         [Test]
@@ -1120,16 +1146,18 @@ namespace Pit.Tests.Presentation
             _effects.Sync(_now);
         }
 
-        /// <summary>A new tick, drawn, in which the hero started a swing of a skill that lands in the next one.</summary>
-        private void StartSwing(ContentId skill)
+        /// <summary>A new tick, drawn, in which the hero started a swing of a skill at the rat that lands in the next one.</summary>
+        private void StartSwing(ContentId skill) => StartSwing(skill, _hero, _rat);
+
+        private void StartSwing(ContentId skill, Entity user, Entity target)
         {
             _sim.Tick();
             uint tick = _sim.CurrentTick;
-            _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = skill, Target = _rat, StartTick = tick, ImpactTick = tick + 1 });
-            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            _sim.EntityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, StartTick = tick, ImpactTick = tick + 1 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(user, true);
             Draw(Step);
             // Ended by hand, so that the simulation adds no hit of its own.
-            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, false);
+            _sim.EntityManager.SetComponentEnabled<Swing>(user, false);
         }
 
         /// <summary>After a tick: the unit views see a direct write only when it is newer than their last walk.</summary>
@@ -1177,7 +1205,7 @@ namespace Pit.Tests.Presentation
 
         private float HitHeightOf(BodyLook look)
         {
-            return look.Idle.Frames[0].bounds.max.y * _rig.Config.HitHeightShare;
+            return look.MeasuredFrame.yMax * _rig.Config.HitHeightShare;
         }
 
         /// <summary>The renderers of the effects drawn now: right under the view root, where units and texts have none.</summary>

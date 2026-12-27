@@ -1,0 +1,366 @@
+fileFormatVersion: 2
+guid: ac5d0d7927623b04680e01c92b62289e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6820656438904145415
+    second: villager_tunic_short_0
+  - first:
+      213: 2562535370573502195
+    second: villager_tunic_short_1
+  - first:
+      213: 5237148432125488006
+    second: villager_tunic_short_2
+  - first:
+      213: -5154020382808985952
+    second: villager_tunic_short_3
+  - first:
+      213: 4210231166684786628
+    second: villager_tunic_short_4
+  - first:
+      213: 8649025688920945101
+    second: villager_tunic_short_5
+  - first:
+      213: 6659996303961473330
+    second: villager_tunic_short_6
+  - first:
+      213: -3346237161878057976
+    second: villager_tunic_short_7
+  - first:
+      213: -813827034261131794
+    second: villager_tunic_short_8
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 29
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9457f53dc285444cb10a9f79f1d0458
+      internalID: -1742279270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 0
+        width: 29
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdbd7d82345a4db44a4ac1ce1815264c
+      internalID: -1905043483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 1
+        width: 29
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fc52aad457c11f4f869aa8e6d8aa4f1
+      internalID: 898472073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 0
+        width: 29
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84b11241b54c123469eb4ab867de9115
+      internalID: -780880453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 30
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e5f13a0c14b10a4fa4737f87d3b75aa
+      internalID: 1825809976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 1
+        width: 30
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84366a5111fd93c44b90a2d75cb91f3b
+      internalID: -552766376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 0
+        width: 29
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e12daec4e0cd5d6449f00c9aaec73190
+      internalID: -1644639834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 1
+        width: 29
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96569fc3cc247a14b9ac7b477bcc51d5
+      internalID: -849806735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_tunic_short_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 1
+        width: 29
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 413f049781a18a0489b777475e2b1273
+      internalID: -941321087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 884ff74a9f0480244b34bc3162f0c275
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      villager_tunic_short_one_handed_idle_0: -1742279270
+      villager_tunic_short_one_handed_idle_1: -1905043483
+      villager_tunic_short_one_handed_idle_2: 898472073
+      villager_tunic_short_one_handed_walk_0: -780880453
+      villager_tunic_short_one_handed_walk_1: 1825809976
+      villager_tunic_short_one_handed_walk_2: -552766376
+      villager_tunic_short_one_handed_walk_3: -1644639834
+      villager_tunic_short_one_handed_walk_4: -849806735
+      villager_tunic_short_one_handed_walk_5: -941321087
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

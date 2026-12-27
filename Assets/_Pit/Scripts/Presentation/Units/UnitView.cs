@@ -119,6 +119,9 @@ namespace Pit.Presentation.Units
         /// <summary>The clip it plays.</summary>
         public UnitClip Clip { get; set; }
 
+        /// <summary>The motion of its swing's clip: Strike when the whole figure lacks the one asked for. Valid only while <see cref="Clip"/> is Swing.</summary>
+        public SwingMotion Motion { get; set; }
+
         /// <summary>Where in a looping clip the view runs relative to others (0..1 of a loop), so units don't animate in step.</summary>
         public float Phase { get; set; }
 
@@ -149,8 +152,17 @@ namespace Pit.Presentation.Units
         /// <summary>Seconds from that swing's start to its impact, when the clip shows its hit frame.</summary>
         public float SecondsToImpact { get; set; }
 
-        /// <summary>That swing goes on from a landed hit of the same use, whose hit frame it shows first.</summary>
-        public bool IsNextHit { get; set; }
+        /// <summary>
+        /// Until when it stands ready, in the presentation's (scaled) seconds: <see cref="PresentationConfig.ReadySeconds"/> after the
+        /// impact of that swing, or after its cancel; 0 when it played none since it was taken.
+        /// </summary>
+        public float ReadyUntil { get; set; }
+
+        /// <summary>Which hit of its use that swing lands, from 0: which of the clip's blows it draws.</summary>
+        public int HitIndex { get; set; }
+
+        /// <summary>The body's clip of <see cref="Motion"/> while <see cref="Clip"/> is a swing's, as found when its first frame was written.</summary>
+        public SwingClip? SwingClip { get; set; }
 
         /// <summary>
         /// The frame of <see cref="Clip"/> last written to the body and its shown gear layers; -1 when the next frame must be

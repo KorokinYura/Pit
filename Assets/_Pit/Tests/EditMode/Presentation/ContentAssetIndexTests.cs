@@ -369,7 +369,7 @@ namespace Pit.Tests.Presentation
         public void MotionAndHolderTint_ById_StrikeAndWhiteForUnknown()
         {
             var shot = Create<SkillAsset>("shot");
-            shot.Motion = SwingMotion.Shoot;
+            shot.Motion = SwingMotion.PowerShot;
             var frost = Create<EffectAsset>("frost");
             frost.HolderTint = Color.cyan;
             var catalog = Create<ContentCatalog>("catalog");
@@ -379,7 +379,7 @@ namespace Pit.Tests.Presentation
             catalog.Assets.Add(Create<EffectAsset>("rage"));
             var index = new ContentAssetIndex(catalog);
 
-            Assert.That(index.Motion(new ContentId("shot")), Is.EqualTo(SwingMotion.Shoot));
+            Assert.That(index.Motion(new ContentId("shot")), Is.EqualTo(SwingMotion.PowerShot));
             Assert.That(index.Motion(new ContentId("blow")), Is.EqualTo(SwingMotion.Strike), "the default");
             Assert.That(index.Motion(new ContentId("no_such_skill")), Is.EqualTo(SwingMotion.Strike));
             Assert.That(index.HolderTint(new ContentId("frost")), Is.EqualTo(Color.cyan));

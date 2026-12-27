@@ -1,12 +1,12 @@
 # Stances and strikes
 
-How a character stands, walks and strikes with each kind of weapon. **Planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
+How a character stands, walks and strikes with each kind of weapon. The figure and the one-handed, dual wield, two-handed and bow sets are built: stances, walks, basic attacks (of dual wield one blow of its two) and the skills' motions; the rest is **planned** ([the plan](../plans/2026-12-26-character-redraw.md)). Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
 
 ## The figure
 
 - Characters are redrawn so that they look less flat, and half-turned: the body and the face look a little to the side the unit faces, not straight at the viewer. **[Yura]**
 - The weapon is in the leading hand, the one on the side the unit looks to; facing left is the mirror image. **[Yura]**
-- The leading hand is the far one, so the shield or the second weapon is nearer to the viewer. When built, this replaces the main hand on the near side, drawn over everything (character graphics, Equipment drawn on a character).
+- The leading hand is the far one, so the shield or the second weapon is nearer to the viewer.
 - Big head, short legs, about today's height. The brightest tones are held near those of the map tiles; units stay a little brighter than the map, so that a fight can be read.
 
 ## Motions by weapon
@@ -15,7 +15,8 @@ How a character stands, walks and strikes with each kind of weapon. **Planned** 
 - A two-handed weapon is held in both hands. Out of a fight the two-handed sword is held in front of the body. **[Yura]**
 - Dual wield makes two blows in a row, one with each hand. **[Yura]**
 - A strike goes to the side the unit looks to and does not cross the whole body. **[Yura]**
-- There is also a fight stance: the character stands in it between its strikes and for a moment after the last one.
+- There is also a fight stance: a standing character is in it for `ReadySeconds` (`PresentationConfig`) after the impact of its last swing (a blow, a shot, a spell, a heal or a shout), or after that swing was cancelled. A walk interrupts it and doesn't start the time anew; a potion, a scroll or a toggle neither starts nor ends it.
+- A character that just appeared or got up stands as out of a fight.
 
 | Set | Held by | Out of a fight | Basic attack |
 |---|---|---|---|
@@ -33,7 +34,10 @@ With empty hands, or one weapon in the off hand alone, a character moves as with
 
 - A skill's strike is not the basic attack's. **[Yura]**
 - **A wide sweep** (Cleave) passes in front of the body, on the viewer's side, so the weapon is always seen. It starts at the shoulder with the arm bent, and the arm opens along the way. **[Yura]**
-- Crushing blow is a two-handed blow from overhead, Shield bash drives the shield forward, Power shot is drawn longer and lower than a plain shot, and a spell raises the staff or the wand high before it is sent.
-- Every other skill gets a motion when its class is drawn. Skills that look alike may share one.
+- **Double strike** with a two-handed weapon is a blow down, the weapon drawn back to the body, then a blow straight forward. It is played as fast as the time between its two hits needs. **[Yura]** With two weapons it is a sweep of the main one, then a cut from below with the second; with one, a blow and a backhand.
+- Blade storm turns with the weapon held out, and Power shot is drawn longer and lower than a plain shot.
+- Skills that look alike share a motion. Whirlwind (later Crushing blow) and the blow that ends a Charge come down from overhead; Battle cry, Taunt, Second wind and Hunter's zeal are a shout, the weapon raised; every spell raises the staff or the wand high before it is sent; the other shots are the bow's plain one.
+- An enemy's skill is played as the basic attack, and so is a skill without a motion until its class is drawn.
+- **Planned:** Shield bash drives the shield forward.
 
 The numbers of dual wield: [stats-and-damage.md](stats-and-damage.md#dual-wield).

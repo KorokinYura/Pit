@@ -4,6 +4,7 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -189,7 +190,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Body_DrawsGear_OffHandHidden()
+        public void Body_DrawsGear_OffHandToo()
         {
             _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
@@ -199,13 +200,15 @@ namespace Pit.Tests.Presentation
             var view = BodyView(BodyOf(_hero));
             var mainHand = view.Renderers[(int)UnitLayer.MainHand];
             Assert.That(mainHand.enabled, Is.True);
-            Assert.That(Item("iron_sword").Look.Worn.Die.Frames, Has.Member(mainHand.sprite), "the sword lies with the body");
-            Assert.That(view.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "the shield is not drawn");
+            Assert.That(Item("iron_sword").Look.Worn.Of(WeaponSet.OneHanded)!.Die.Frames, Has.Member(mainHand.sprite), "the sword lies with the body");
+            var offHand = view.Renderers[(int)UnitLayer.OffHand];
+            Assert.That(offHand.enabled, Is.True);
+            Assert.That(Item("wooden_shield").Look.Worn.Of(WeaponSet.OneHanded)!.Die.Frames, Has.Member(offHand.sprite), "and the shield beside it");
         }
 
         /// <summary>
         /// The helmet switch while the game stands still: a falling body and a lying one are redrawn in the next frame, with
-        /// no bar, shadow or off hand brought back, and the die clip neither starts over nor moves.
+        /// no bar or shadow brought back, and the die clip neither starts over nor moves.
         /// </summary>
         [Test]
         public void HelmetsSwitched_RedrawnNextFrame()
@@ -445,6 +448,31 @@ namespace Pit.Tests.Presentation
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count), "drawn once");
         }
 
+        /// <summary>It got up from the fight it fell in, within the seconds its last blow kept it ready: it stands idle.</summary>
+        [Test]
+        public void RiseEndsSoonAfterABlow_StandsIdle()
+        {
+            _sim.Tick();
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = new ContentId("slash"), Target = _other, StartTick = tick, ImpactTick = tick + 1 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            float struckAt = _now + 1f;
+            DrawAt(struckAt);
+            var struck = UnitView(_hero);
+            Assert.That(struck.Clip, Is.EqualTo(UnitClip.Swing), "precondition");
+
+            Kill(_hero);
+            _sim.Queue(new ReviveRequest { Character = _hero, Percent = 30 });
+            _sim.Tick();
+            float start = _now + TickSeconds;
+            DrawAt(start);
+            StandUp(start);
+
+            Assert.That(_now, Is.LessThan(struckAt + _rig.Config.ReadySeconds), "precondition: soon");
+            Assert.That(UnitView(_hero), Is.SameAs(struck), "precondition: in the pooled view that struck");
+            Assert.That(UnitView(_hero).Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
         /// <summary>Its unit comes in at the entry, as any that rejoins.</summary>
         [Test]
         public void RejoinDuringRise_BodyGone()
@@ -500,13 +528,13 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Body.sprite, Is.SameAs(die.Frames[Mathf.FloorToInt(secondsLeft * die.FramesPerSecond)]));
         }
 
-        /// <summary>The frames overlap, since a lying body's is as high as a standing one's; the figures don't.</summary>
+        /// <summary>The one behind lies where a standing one in front would be picked: their frames overlap, the figures don't.</summary>
         [Test]
         public void TryPick_TwoBodiesSideBySide_TheOneUnderTheCursor()
         {
             var (front, back) = LayDown(new float2(6.5f, 6.5f), new float2(7.3f, 7.3f));
             var onBack = _rig.FigureMiddle(back);
-            Assert.That(FrameOf(front).Contains(onBack), Is.True, "precondition: the front one's frame is over it");
+            Assert.That(front.Look!.MeasuredFrame.Contains(onBack - (Vector2)front.Position), Is.True, "precondition: the front one's frame is over it");
 
             AssertPicked(onBack, _other);
             AssertPicked(_rig.FigureMiddle(front), _hero);
@@ -527,8 +555,9 @@ namespace Pit.Tests.Presentation
         {
             var (front, _) = LayDown(new float2(6.5f, 6.5f), new float2(12.5f, 12.5f));
             // Where the head of a standing one is.
-            var above = (Vector2)front.Position + new Vector2(0f, 90f / 128f);
-            Assert.That(FrameOf(front).Contains(above), Is.True, "precondition: in its frame");
+            var head = new Vector2(0f, 45f / 64f);
+            Assert.That(front.Look!.MeasuredFrame.Contains(head), Is.True, "precondition: a standing one is picked there");
+            var above = (Vector2)front.Position + head;
 
             Assert.That(_frame.Bodies.TryPick(above, out var picked), Is.False);
             Assert.That(picked, Is.EqualTo(Entity.Null));
@@ -663,13 +692,6 @@ namespace Pit.Tests.Presentation
             Assert.That(picked, Is.EqualTo(expected));
         }
 
-        /// <summary>The whole art frame of a body that faces right, in the view root's space.</summary>
-        private Rect FrameOf(UnitView view)
-        {
-            var sprite = view.Body.sprite;
-            return new Rect((Vector2)view.Position - sprite.pivot / sprite.pixelsPerUnit, sprite.rect.size / sprite.pixelsPerUnit);
-        }
-
         /// <summary>A point of the sprite's figure, in the sprite's space, whose mirror image is off it.</summary>
         private Vector2 OnOneSideOnly(Sprite sprite)
         {
@@ -782,7 +804,7 @@ namespace Pit.Tests.Presentation
             Assert.That(IsShown(view, UnitLayer.Helmet), Is.False, "no helmet");
             Assert.That(IsShown(view, UnitLayer.Hair), Is.True, "its hair");
             Assert.That(view.Renderers[(int)UnitLayer.Hair].sprite, Is.SameAs(view.LayerClips[(int)UnitLayer.Hair]!.Die.Frames[frame]), "lying with it");
-            Assert.That(IsShown(view, UnitLayer.OffHand), Is.False, "no off hand");
+            Assert.That(view.Renderers[(int)UnitLayer.OffHand].sprite, Is.SameAs(view.LayerClips[(int)UnitLayer.OffHand]!.Die.Frames[frame]), "its shield falls with it");
             Assert.That(view.Shadow.enabled, Is.False, "no shadow");
             Assert.That(view.HealthBar.gameObject.activeSelf, Is.False, "no health bar");
         }

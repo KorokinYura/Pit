@@ -35,6 +35,7 @@ MonoBehaviour:
     ShotRange: 0
     DamageDealt: 0
     Resistance: 0
+    ShotMagic: 0
   BodyRadius: 0.6
   Look:
     Idle:
@@ -44,6 +45,9 @@ MonoBehaviour:
       - {fileID: -1206767030, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
       - {fileID: -805673468, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
       FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
     Walk:
       Frames:
       - {fileID: -461680386, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
@@ -53,14 +57,6 @@ MonoBehaviour:
       - {fileID: -1068172212, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
       - {fileID: -196643257, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
       FramesPerSecond: 10
-    Attack:
-      Frames:
-      - {fileID: -1953206183, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
-      - {fileID: 1789650921, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
-      - {fileID: -849817363, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
-      - {fileID: 966473779, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
-      - {fileID: -739205224, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
-      FramesPerSecond: 10
     Die:
       Frames:
       - {fileID: 598365338, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
@@ -68,7 +64,23 @@ MonoBehaviour:
       - {fileID: -1197122388, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
       - {fileID: 712730912, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
       FramesPerSecond: 8
-    AttackHitFrame: 2
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: -1953206183, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
+        - {fileID: 1789650921, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
+        - {fileID: -849817363, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
+        - {fileID: 966473779, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
+        - {fileID: -739205224, guid: 308b031266b883446a19b56ea16a9a50, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 1.015625
     Trail: 0

@@ -107,9 +107,8 @@ namespace Pit.Tests.Support
             {
                 Idle = CreateClip(2),
                 Walk = CreateClip(4),
-                Attack = CreateClip(4),
-                AttackHitFrame = 2,
                 Die = CreateClip(3),
+                Swings = { CreateSwing(SwingMotion.Strike, 4, 2) },
                 Tint = new Color(0.8f, 0.8f, 0.8f),
             };
             Config.UnitLayer = "Units";
@@ -119,6 +118,7 @@ namespace Pit.Tests.Support
             Config.FacingDeadZone = 0.1f;
             Config.SnapDistance = 2f;
             Config.HitHoldSeconds = 0.1f;
+            Config.ReadySeconds = 4f;
             Config.ChargeClipSpeed = 2.5f;
             Config.CorpseSeconds = 1f;
             Config.CorpseFadeSeconds = 0.5f;
@@ -244,7 +244,7 @@ namespace Pit.Tests.Support
             Config.AimSegments = 32;
             Config.AimOrder = 1;
             Config.TargetOutlineColor = new Color(1f, 0.8f, 0.2f);
-            Config.TargetOutlineWidth = 1;
+            Config.TargetOutlineWidth = 1f;
             Config.RaiseNameOffset = 0.1f;
             Config.RaiseNameOrder = 4;
             Config.InCombatSeconds = 2f;
@@ -330,26 +330,51 @@ namespace Pit.Tests.Support
             SortedSpriteMaterial = new SortedSpriteMaterial(Config, Destroyer);
         }
 
-        /// <summary>
-        /// A look that shoots and casts: the fallback's clips and tint with a clip of its own for each, both of another length
-        /// and hit frame than its strike's.
-        /// </summary>
-        public BodyLook CreateShootingLook()
+        /// <summary>The fallback look's clips with a cast of its own.</summary>
+        public BodyLook CreateCastingLook()
         {
             var look = Config.FallbackLook;
             return new BodyLook
             {
                 Idle = look.Idle,
                 Walk = look.Walk,
-                Attack = look.Attack,
-                AttackHitFrame = look.AttackHitFrame,
                 Die = look.Die,
-                Shoot = CreateClip(5),
-                ShootHitFrame = 3,
-                Cast = CreateClip(6),
-                CastHitFrame = 4,
+                Swings = { look.Swings[0], CreateSwing(SwingMotion.Cast, 6, 4) },
                 Tint = look.Tint,
             };
+        }
+
+        /// <summary>Generated clips as long as the look's, a swing for each of its motions.</summary>
+        public BodyLook CreateLookLike(BodyLook look)
+        {
+            return new BodyLook
+            {
+                Idle = CreateClip(look.Idle.Frames.Length),
+                Ready = CreateClip(look.Ready.Frames.Length),
+                Walk = CreateClip(look.Walk.Frames.Length),
+                Die = CreateClip(look.Die.Frames.Length),
+                Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length, swing.HitFrames)),
+                Tint = look.Tint,
+                ShadowWidth = look.ShadowWidth,
+            };
+        }
+
+        /// <summary>Generated gear that fits the look, with a clip for each of its motions.</summary>
+        public GearClips CreateGearFor(BodyLook look)
+        {
+            return new GearClips
+            {
+                Idle = CreateClip(look.Idle.Frames.Length),
+                Ready = CreateClip(look.Ready.Frames.Length),
+                Walk = CreateClip(look.Walk.Frames.Length),
+                Die = CreateClip(look.Die.Frames.Length),
+                Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length)),
+            };
+        }
+
+        public SwingClip CreateSwing(SwingMotion motion, int frames, params int[] hitFrames)
+        {
+            return new SwingClip { Motion = motion, Clip = CreateClip(frames), HitFrames = hitFrames };
         }
 
         public PresentationScene Scene { get; }
@@ -424,7 +449,7 @@ namespace Pit.Tests.Support
             animator ??= Animator;
             assets ??= Assets;
             var factory = CreateUnitViewFactory(projection);
-            var styler = new UnitStyler(assets, factory, looks, layers);
+            var styler = new UnitStyler(assets, factory, looks, layers, new HeldSet(assets));
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, new SpriteFigures(), Destroyer);
             return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, new UnitMarks(assets, factory), assets, corpses, bodies, Config, settings, details, Destroyer);
@@ -437,14 +462,14 @@ namespace Pit.Tests.Support
         public HubWalkers CreateHubWalkers(SimTestWorld sim, WatchedLocation watched, MapView map, RosterReader roster, IsoProjection projection)
         {
             var factory = CreateUnitViewFactory(projection);
-            var styler = new UnitStyler(Assets, factory, Looks, Layers);
+            var styler = new UnitStyler(Assets, factory, Looks, Layers, new HeldSet(Assets));
             return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
         }
 
         /// <summary>Who is on its feet among these units and walkers; the caller syncs it once they are drawn.</summary>
         public Standers CreateStanders(UnitViews units, HubWalkers walkers)
         {
-            return new Standers(units, walkers, new SpriteFigures(), Config);
+            return new Standers(units, walkers, Config);
         }
 
         /// <summary>The steps in the water of <see cref="Waters"/>, the one place their constructor is called from in tests; the caller disposes them (before the rig).</summary>
@@ -471,12 +496,14 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>The shipped appearance's body a character is drawn with (complete, so drawn as it is).</summary>
-        public BodyLook ShippedBodyOf(SimTestWorld sim, Entity character)
+        public BodyLook ShippedBodyOf(SimTestWorld sim, Entity character, WeaponSet set = WeaponSet.OneHanded)
         {
             var appearance = Assets.Appearance;
             Assert.That(appearance, Is.Not.Null, "the shipped appearance");
             var look = sim.EntityManager.GetComponentData<Appearance>(character);
-            return look.Body == BodyType.Female ? appearance!.FemaleBody : appearance!.MaleBody;
+            var body = (look.Body == BodyType.Female ? appearance!.FemaleBody : appearance!.MaleBody).Of(set);
+            Assert.That(body, Is.Not.Null, $"the shipped body holds {set}");
+            return body!;
         }
 
         /// <summary>The body layer's color of a character drawn with the shipped content: its body's tint times its skin tone's color.</summary>

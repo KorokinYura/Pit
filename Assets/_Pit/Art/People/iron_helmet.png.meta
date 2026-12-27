@@ -1,0 +1,2411 @@
+fileFormatVersion: 2
+guid: 35abb3ea7b763c54c84409c82b129af6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 834506701229443260
+    second: iron_helmet_0
+  - first:
+      213: -4016432899714809207
+    second: iron_helmet_1
+  - first:
+      213: -3866222435661654054
+    second: iron_helmet_2
+  - first:
+      213: -2289613144758847728
+    second: iron_helmet_3
+  - first:
+      213: -1167721047728319607
+    second: iron_helmet_4
+  - first:
+      213: -350898864823749399
+    second: iron_helmet_5
+  - first:
+      213: -5380534352754887391
+    second: iron_helmet_6
+  - first:
+      213: 498260925158723976
+    second: iron_helmet_7
+  - first:
+      213: 78899825409391024
+    second: iron_helmet_8
+  - first:
+      213: 7930500292325302245
+    second: iron_helmet_9
+  - first:
+      213: 8351608780646929476
+    second: iron_helmet_10
+  - first:
+      213: -6512516468088600705
+    second: iron_helmet_11
+  - first:
+      213: 3043513907974706354
+    second: iron_helmet_12
+  - first:
+      213: 5654580348838308482
+    second: iron_helmet_13
+  - first:
+      213: -1852802970194447123
+    second: iron_helmet_14
+  - first:
+      213: -1833420479900079069
+    second: iron_helmet_15
+  - first:
+      213: 7565577491100909326
+    second: iron_helmet_16
+  - first:
+      213: -4165037754816755564
+    second: iron_helmet_17
+  - first:
+      213: -5358664628262155170
+    second: iron_helmet_18
+  - first:
+      213: 533841894277814556
+    second: iron_helmet_19
+  - first:
+      213: -9029278310726944181
+    second: iron_helmet_20
+  - first:
+      213: 990216447321216891
+    second: iron_helmet_21
+  - first:
+      213: 3580974950288034278
+    second: iron_helmet_22
+  - first:
+      213: -8169062449433203952
+    second: iron_helmet_23
+  - first:
+      213: 6918969021796331644
+    second: iron_helmet_24
+  - first:
+      213: 5494216304923871832
+    second: iron_helmet_25
+  - first:
+      213: -3617135893433712055
+    second: iron_helmet_26
+  - first:
+      213: -4355763122833616390
+    second: iron_helmet_27
+  - first:
+      213: 544229656379325022
+    second: iron_helmet_28
+  - first:
+      213: -111252446745890153
+    second: iron_helmet_29
+  - first:
+      213: -3146384487544293910
+    second: iron_helmet_30
+  - first:
+      213: -4226436003112788655
+    second: iron_helmet_31
+  - first:
+      213: 7208254857888788349
+    second: iron_helmet_32
+  - first:
+      213: -8921088310193560528
+    second: iron_helmet_33
+  - first:
+      213: -1487201461246366947
+    second: iron_helmet_34
+  - first:
+      213: 4225840646605522620
+    second: iron_helmet_35
+  - first:
+      213: -4857037260897876502
+    second: iron_helmet_36
+  - first:
+      213: 2858826859855013324
+    second: iron_helmet_37
+  - first:
+      213: 3051629723957393702
+    second: iron_helmet_38
+  - first:
+      213: -7225626164819190659
+    second: iron_helmet_39
+  - first:
+      213: -3787530184501244913
+    second: iron_helmet_40
+  - first:
+      213: 4784336168529859415
+    second: iron_helmet_41
+  - first:
+      213: -5061859869531145963
+    second: iron_helmet_42
+  - first:
+      213: -5222064137051944091
+    second: iron_helmet_43
+  - first:
+      213: -5193725439805701664
+    second: iron_helmet_44
+  - first:
+      213: 6973600003811317957
+    second: iron_helmet_45
+  - first:
+      213: -7480339308255758015
+    second: iron_helmet_46
+  - first:
+      213: 1232016196880463740
+    second: iron_helmet_47
+  - first:
+      213: -8720163551600736555
+    second: iron_helmet_48
+  - first:
+      213: -1424637415917086520
+    second: iron_helmet_49
+  - first:
+      213: 7440062617583652451
+    second: iron_helmet_50
+  - first:
+      213: 8183067570438994310
+    second: iron_helmet_51
+  - first:
+      213: 1711892077460609132
+    second: iron_helmet_52
+  - first:
+      213: -3838429935965265152
+    second: iron_helmet_53
+  - first:
+      213: 8814476732300600952
+    second: iron_helmet_54
+  - first:
+      213: 5636290515096505041
+    second: iron_helmet_55
+  - first:
+      213: 7706762430777261771
+    second: iron_helmet_56
+  - first:
+      213: -2414791900608315008
+    second: iron_helmet_57
+  - first:
+      213: 7509719395301450643
+    second: iron_helmet_58
+  - first:
+      213: -7237440478954798715
+    second: iron_helmet_59
+  - first:
+      213: 2692487843567731985
+    second: iron_helmet_60
+  - first:
+      213: 9192185079856800185
+    second: iron_helmet_61
+  - first:
+      213: 500067616938860133
+    second: iron_helmet_62
+  - first:
+      213: 4009211430519544061
+    second: iron_helmet_63
+  - first:
+      213: 8897976249812884111
+    second: iron_helmet_64
+  - first:
+      213: 977367279300153536
+    second: iron_helmet_65
+  - first:
+      213: -1684442443299117531
+    second: iron_helmet_66
+  - first:
+      213: 326230058474761013
+    second: iron_helmet_67
+  - first:
+      213: 909467898299781021
+    second: iron_helmet_68
+  - first:
+      213: -4857379446715221331
+    second: iron_helmet_69
+  - first:
+      213: 2521404332983393687
+    second: iron_helmet_70
+  - first:
+      213: 574288100636971536
+    second: iron_helmet_71
+  - first:
+      213: 4976411673785935866
+    second: iron_helmet_72
+  - first:
+      213: -9183377499442846912
+    second: iron_helmet_73
+  - first:
+      213: -4042075425233716060
+    second: iron_helmet_74
+  - first:
+      213: 3583208423563982005
+    second: iron_helmet_75
+  - first:
+      213: -264294241887717328
+    second: iron_helmet_76
+  - first:
+      213: 6830441768013658832
+    second: iron_helmet_77
+  - first:
+      213: 2172796976204510390
+    second: iron_helmet_78
+  - first:
+      213: -8532801187716429062
+    second: iron_helmet_79
+  - first:
+      213: -2073833025845624465
+    second: iron_helmet_80
+  - first:
+      213: -4045849596218205086
+    second: iron_helmet_81
+  - first:
+      213: -7458500094424648648
+    second: iron_helmet_82
+  - first:
+      213: 6695543129427184512
+    second: iron_helmet_83
+  - first:
+      213: -3894762797576562724
+    second: iron_helmet_84
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0741c99878866f94d84cb9f086ae3fdc
+      internalID: 273306470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aab9be201c92351479602f0818452bfe
+      internalID: -1581629871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f003271596fb0f847b380cc0fa67b656
+      internalID: 1878380478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef1814f6412bc10458a2853636cb36e6
+      internalID: 2105348704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5f8776945b3c304abf725e8756e9f17
+      internalID: -2147249465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8869384072ada0b469066ec652be0920
+      internalID: 717808948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 59
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 0.78571427, y: -0.7037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f52347360419314b926127f039b957d
+      internalID: 366914129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1
+        width: 27
+        height: 26
+      alignment: 9
+      pivot: {x: 1.037037, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7568a110d40423849b232a5fccb3221e
+      internalID: 1872929703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 1
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 1.0769231, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0081ac22944a37a43aacb9b4634905d2
+      internalID: 27559848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2ee33d8c68607f41bd3e56c7a87c535
+      internalID: 2119198317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 619745825597aec43a1120936d0c1c8d
+      internalID: -431637462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea87ea2a79bbe5c439ae5b1102c651b7
+      internalID: -148537882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc6dd031b14548044af8d6905c0b34e6
+      internalID: 2038256339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 459fa19a601b1534dbc03deb68787f7e
+      internalID: 825477565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1337f4174e0a3a04d8b294ad4355a2cd
+      internalID: 641993628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b091509aaa6d80548a321ce0026e4bed
+      internalID: -520389867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eee70ff0c8104a4fa6fa44dbc388d3e
+      internalID: 1487438235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f990b837defe568469f25f26e435462a
+      internalID: -1587855490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c52d008ece471274da24dac74e774678
+      internalID: 332087149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fb33801ff42c974e97c62f9b53c5c2e
+      internalID: -1304296938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b446aa960c7b6a14f8f1aebfe4c92e31
+      internalID: -1385192302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f3725c5c74e2674e9240f04fd77d408
+      internalID: -318124155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7fecf8a420f0b6408a8d18cf7a9c24f
+      internalID: 1957725434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3ef7443916eed24da49526e3f80b5b5
+      internalID: 177587497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 2
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 267da29c1d2e41343baedad4fc15bf38
+      internalID: 1437762211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 58
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5005924e3c348a445ba1d0521e3a2f3f
+      internalID: -1795036286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 58
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af2ab2a754d8df742a480cb2851e20c4
+      internalID: 997790797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afd0c960c36d57041b21c489c48efe89
+      internalID: 900584727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 58
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df5720f89a8dd6440b2982e967d571ff
+      internalID: 921141494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 1
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f45d78c41095b934b9ba68f42c7312c7
+      internalID: -1014002097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8d38ccb0a2a5bb4682b7c2bf8c191a9
+      internalID: -825189117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 022af1bb3f99aac49a2eafc768c13aad
+      internalID: 1301817856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a4e40d78dd87bd4b9772494940b244a
+      internalID: -160891035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9561f77ed1909c4cae4a8cab2d97f03
+      internalID: -757965398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5756e9abee4b96c4eaa0fd8aa4cc3032
+      internalID: -1306501933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f046d7af114ab8142b82f9d4a1a39b07
+      internalID: 10647458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4108ceb80901b5a4f8cb87067cec54d1
+      internalID: 259775432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 59
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a96e4314c97680478b6d7644cdcea57
+      internalID: 103202523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cb0c98d89c3e5e499bfa7973ec6fd17
+      internalID: -245248892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 394d3694540037449b32c2014c62870e
+      internalID: -1292339373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 007e67a38de3c714096a200268f90401
+      internalID: -1666373170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 774b2d91b0219b24f80a0d02e41ae358
+      internalID: -421223923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecc22700319cd9044bb94c9c0f7a312c
+      internalID: 935534177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c942401611e1dc145a0754629ea84abf
+      internalID: -838337755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5d13247ba60ec34ab73aee58f69f897
+      internalID: 592289941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 58
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86703bf16d17d254e8bb7722b67aaed8
+      internalID: -1987505021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c85df1272b108c941882858ff56810d9
+      internalID: 1019907252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8306253973904894988a18b5a78472a2
+      internalID: 1095148120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31ad799e50b5bf242b576ed0522cdd85
+      internalID: -1884527299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e211d6760da1c6c4db1123380cea3b44
+      internalID: -1461688169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8097078cb2206148b7252e5e37b2fb3
+      internalID: 381097387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af9959efee1eabf4a9cabd694c66f061
+      internalID: -255889286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53b866f5b1275f24594762f1f8dd6df5
+      internalID: -539612604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1a06225309e4de4e8ebd4b196bb8cf2
+      internalID: 2117123503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bc8b8db3dc3f034cb1666c30b83bf3a
+      internalID: -1364419967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7997e359110e8a46821a5d7e39bbb05
+      internalID: -794501419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e1d1ebbcb0f0534fb23d3711df3976f
+      internalID: -1473133423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01734baceb7be3c4da00d5bd25088b79
+      internalID: 1874293037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72f3a2c9f31370c4883109d3f1322392
+      internalID: 1747136979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd6804df61f92384ca49b7f50452a7eb
+      internalID: 326714309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2a597bd40db8d045893380ed3d65cbb
+      internalID: -690128831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 58
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a5f768157d88804b967651001fabf68
+      internalID: 209806436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c73b3bfc643122c418340ce660d87629
+      internalID: 776096161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a91dee6d109cba04595c734ada70ef08
+      internalID: 298420375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28b305c59afe3844d9d2e0eb168cfc9a
+      internalID: 199711075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 413815265b79c98429f3ae8e0be44afb
+      internalID: -1331360749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6975cce68d217214790a16ae55cadd5b
+      internalID: 676415376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0615925c9fb76b4f81bd6240985e07b
+      internalID: -336524152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca264ae7804dd9346995c2ab9b2ca0ff
+      internalID: -1386792781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48b3289d2e45c294983de9d474ccdd9f
+      internalID: -864268244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 031b2e965dda55a4ea42639997984e6e
+      internalID: 1731457786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e5da42e3b84e6242b84794328cb8370
+      internalID: 1959715277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84500dc133108534386d8a17852a03ab
+      internalID: 1652586100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71d46e04b264be1468f549b74d932cb6
+      internalID: -258421350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe3b90c99c03abf479e9ca6b3bf48832
+      internalID: 1742924098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a8382d9742d98f4bb3f62ed41d575af
+      internalID: 619056204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 599f865e77fc3d04a8fcef6a0ac9ef1b
+      internalID: -327033612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.9259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f62217d396392674c82c6c503cbd2100
+      internalID: 1324285493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88bed67e69c235e44ae11945f1a039f9
+      internalID: 355916997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8523c2b0a9509964aaf4d67bb455651c
+      internalID: -92502565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5194ff18aa9ce745bf7fe70194af467
+      internalID: -1293035562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f5af236b42aae040b08bd451f51f2a8
+      internalID: -158540804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd016cdb38a86be499240e1540ed0ecb
+      internalID: -165073482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f8361d5ab4f9434cbe078b008e0d3ab
+      internalID: -259642269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3d6a5f38019a094497e841384f270dc
+      internalID: 1328642429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 785efc1884221e24b8ce32a8e9c28aaf
+      internalID: -1633386670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c07adcc1e7c35254b9ea1a6b886492d4
+      internalID: 1248660325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 829616aa4467bad49a06aa3a9cfcf0a5
+      internalID: 1870298296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5b2a29ec0e527a049acac8a7cb2ff065
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      iron_helmet_bow_attack_1: -92502565
+      iron_helmet_bow_power_shot_1: -1293035562
+      iron_helmet_bow_power_shot_2: -158540804
+      iron_helmet_bow_power_shot_3: -165073482
+      iron_helmet_bow_power_shot_4: -259642269
+      iron_helmet_bow_ready_2: 1870298296
+      iron_helmet_dual_attack_2: -1666373170
+      iron_helmet_dual_attack_3: -421223923
+      iron_helmet_dual_attack_4: 935534177
+      iron_helmet_dual_attack_5: -838337755
+      iron_helmet_dual_attack_6: 592289941
+      iron_helmet_dual_double_3: 1328642429
+      iron_helmet_dual_double_4: -1633386670
+      iron_helmet_dual_double_6: 1248660325
+      iron_helmet_dual_heavy_0: 1019907252
+      iron_helmet_dual_heavy_1: 1095148120
+      iron_helmet_dual_heavy_2: -1884527299
+      iron_helmet_dual_heavy_3: -1461688169
+      iron_helmet_dual_heavy_4: 381097387
+      iron_helmet_dual_spin_2: -1987505021
+      iron_helmet_one_handed_attack_0: 2119198317
+      iron_helmet_one_handed_attack_1: -431637462
+      iron_helmet_one_handed_attack_2: -148537882
+      iron_helmet_one_handed_attack_4: 2038256339
+      iron_helmet_one_handed_cast_0: 825477565
+      iron_helmet_one_handed_cast_2: 641993628
+      iron_helmet_one_handed_cast_3: -520389867
+      iron_helmet_one_handed_cast_5: 1487438235
+      iron_helmet_one_handed_die_0: 717808948
+      iron_helmet_one_handed_die_1: 366914129
+      iron_helmet_one_handed_die_2: 1872929703
+      iron_helmet_one_handed_die_3: 27559848
+      iron_helmet_one_handed_double_6: 259775432
+      iron_helmet_one_handed_heavy_0: -825189117
+      iron_helmet_one_handed_heavy_1: 1301817856
+      iron_helmet_one_handed_heavy_2: -160891035
+      iron_helmet_one_handed_heavy_3: -757965398
+      iron_helmet_one_handed_heavy_4: -1306501933
+      iron_helmet_one_handed_heavy_5: 10647458
+      iron_helmet_one_handed_idle_0: 273306470
+      iron_helmet_one_handed_idle_1: -1581629871
+      iron_helmet_one_handed_idle_2: 1878380478
+      iron_helmet_one_handed_ready_1: 2105348704
+      iron_helmet_one_handed_ready_2: -2147249465
+      iron_helmet_one_handed_shout_1: 103202523
+      iron_helmet_one_handed_shout_2: -245248892
+      iron_helmet_one_handed_shout_3: -1292339373
+      iron_helmet_one_handed_spin_0: 1437762211
+      iron_helmet_one_handed_spin_1: -1795036286
+      iron_helmet_one_handed_spin_2: 997790797
+      iron_helmet_one_handed_spin_3: 900584727
+      iron_helmet_one_handed_spin_4: 921141494
+      iron_helmet_one_handed_spin_5: -1014002097
+      iron_helmet_one_handed_sweep_0: -1587855490
+      iron_helmet_one_handed_sweep_1: 332087149
+      iron_helmet_one_handed_sweep_3: -1304296938
+      iron_helmet_one_handed_sweep_4: -1385192302
+      iron_helmet_one_handed_sweep_5: -318124155
+      iron_helmet_one_handed_sweep_6: 1957725434
+      iron_helmet_one_handed_sweep_7: 177587497
+      iron_helmet_two_handed_attack_0: -255889286
+      iron_helmet_two_handed_attack_1: -539612604
+      iron_helmet_two_handed_attack_4: 2117123503
+      iron_helmet_two_handed_cast_1: -1364419967
+      iron_helmet_two_handed_cast_2: -794501419
+      iron_helmet_two_handed_cast_3: -1473133423
+      iron_helmet_two_handed_double_1: 676415376
+      iron_helmet_two_handed_double_10: 619056204
+      iron_helmet_two_handed_double_12: -327033612
+      iron_helmet_two_handed_double_2: -336524152
+      iron_helmet_two_handed_double_3: -1386792781
+      iron_helmet_two_handed_double_4: -864268244
+      iron_helmet_two_handed_double_5: 1731457786
+      iron_helmet_two_handed_double_6: 1959715277
+      iron_helmet_two_handed_double_7: 1652586100
+      iron_helmet_two_handed_double_8: -258421350
+      iron_helmet_two_handed_double_9: 1742924098
+      iron_helmet_two_handed_heavy_0: 776096161
+      iron_helmet_two_handed_heavy_1: 298420375
+      iron_helmet_two_handed_heavy_2: 199711075
+      iron_helmet_two_handed_heavy_6: -1331360749
+      iron_helmet_two_handed_shout_2: 1324285493
+      iron_helmet_two_handed_shout_3: 355916997
+      iron_helmet_two_handed_spin_2: 209806436
+      iron_helmet_two_handed_sweep_2: 1874293037
+      iron_helmet_two_handed_sweep_3: 1747136979
+      iron_helmet_two_handed_sweep_5: 326714309
+      iron_helmet_two_handed_sweep_6: -690128831
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

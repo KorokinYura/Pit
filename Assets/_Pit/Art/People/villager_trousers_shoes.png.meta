@@ -1,0 +1,366 @@
+fileFormatVersion: 2
+guid: 62c41a3a908abe44481537d826636dbf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2561793582721199010
+    second: villager_trousers_shoes_0
+  - first:
+      213: 4043074829522773967
+    second: villager_trousers_shoes_1
+  - first:
+      213: -215404723626757426
+    second: villager_trousers_shoes_2
+  - first:
+      213: 1362195929141805573
+    second: villager_trousers_shoes_3
+  - first:
+      213: 6874259276655686958
+    second: villager_trousers_shoes_4
+  - first:
+      213: -6147048702832469479
+    second: villager_trousers_shoes_5
+  - first:
+      213: 7994972154392339322
+    second: villager_trousers_shoes_6
+  - first:
+      213: -5128556202607530090
+    second: villager_trousers_shoes_7
+  - first:
+      213: -8929767356957644832
+    second: villager_trousers_shoes_8
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 1
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51e0cdcaff1851f4cbfeb01051893f17
+      internalID: 781118263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 1
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e6c12c2310cbb94494d767ba73bd5ca
+      internalID: 50336377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 2
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f836560d8779a2b4d84167f4b7e05055
+      internalID: 311141041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 2
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cc61288ccc7d1145893e8ed9c667f84
+      internalID: 2105885594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 2
+        width: 15
+        height: 20
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29025317b024b1a4fa29d112bcb499fe
+      internalID: 1646095121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 15
+        height: 22
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ca6c1d0d3efaed4b8501c91e8e8b6a3
+      internalID: 1166801372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 1
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f3a7e937fec2ac4fbf37047c35090fe
+      internalID: -11570480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 3
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f18548802bc81194b86d13df8f5d16c2
+      internalID: 1107020822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_trousers_shoes_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 2
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c90328902aa5d24798234f35bb530c0
+      internalID: 2082149243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 661d9f6fe933826479857e422e81a9a7
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      villager_trousers_shoes_one_handed_idle_0: 781118263
+      villager_trousers_shoes_one_handed_idle_1: 50336377
+      villager_trousers_shoes_one_handed_idle_2: 311141041
+      villager_trousers_shoes_one_handed_walk_0: 2105885594
+      villager_trousers_shoes_one_handed_walk_1: 1646095121
+      villager_trousers_shoes_one_handed_walk_2: 1166801372
+      villager_trousers_shoes_one_handed_walk_3: -11570480
+      villager_trousers_shoes_one_handed_walk_4: 1107020822
+      villager_trousers_shoes_one_handed_walk_5: 2082149243
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -29,7 +29,7 @@ namespace Pit.Presentation
         private const float MinClipSpeed = 0.1f;
 
         [Header("Units")]
-        [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, the hit frame outside the attack clip). Must itself be complete.")]
+        [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, a strike's hit frame outside its clip). Must itself be complete.")]
         public BodyLook FallbackLook = new BodyLook();
         [Tooltip("Sorting layer of unit bodies.")]
         public string UnitLayer = null!;
@@ -45,9 +45,12 @@ namespace Pit.Presentation
         public float FacingDeadZone;
         [Tooltip("A unit that moved farther than this (ground tiles) between two observed ticks jumps there instead of sliding.")]
         public float SnapDistance;
-        [Tooltip("In a use of several hits, how long a swing's clip shows its hit frame after a hit before it winds up for the next (seconds of scaled time), at most the whole time between the two.")]
+        [Tooltip("In a use of more hits than its clip has blows, how long the clip shows the last blow's hit frame before it winds up to it again (seconds of scaled time), at most the whole time between two hits. Between drawn blows it doesn't stop.")]
         [Min(0f)]
         public float HitHoldSeconds;
+        [Tooltip("How long after its last swing's impact, or that swing's cancel, a standing unit stands ready instead of idle (seconds of scaled time). Longer than the wait between two shots of a bow.")]
+        [Min(0f)]
+        public float ReadySeconds;
         [Tooltip("How many times faster than in a walk the walk clip of a charging unit plays.")]
         [Min(MinClipSpeed)]
         public float ChargeClipSpeed = 1f;
@@ -217,7 +220,7 @@ namespace Pit.Presentation
         [Tooltip("The same under a lower one, a body and loot: so much that the blades don't cover it.")]
         [Range(0f, 0.95f)]
         public float GrassFlat;
-        [Tooltip("Whoever is drawn at least this high (units, the pixels of the first idle frame) is seen over the grass and presses it to GrassPressed; for lower ones, bodies and loot it lies flat, and also as far toward the viewer as its blades are high. Between the beasts and the humans.")]
+        [Tooltip("Whoever is drawn at least this high (units, the top of its look's Frame) is seen over the grass and presses it to GrassPressed; for lower ones, bodies and loot it lies flat, and also as far toward the viewer as its blades are high. Between the beasts and the humans.")]
         [Min(0f)]
         public float GrassTallUnit;
         [Tooltip("How far tall grass is pressed around who is at least GrassTallUnit high.")]
@@ -367,9 +370,9 @@ namespace Pit.Presentation
         public Material GroundAreaMaterial = null!;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
-        [Tooltip("Width of that outline, in art pixels of the unit's sheet; rounded up to whole screen pixels, so it is never thinner than that.")]
-        [Min(1)]
-        public int TargetOutlineWidth = 1;
+        [Tooltip("Width of that outline, in the map's art pixels (ArtPixelsPerUnit), whatever the unit's sheet has; rounded up to whole screen pixels, so it is never thinner than one.")]
+        [Min(0.01f)]
+        public float TargetOutlineWidth = 1f;
         [Tooltip("How far above the outlined body's lying figure the plate with its name stands, in screen tiles; the name is drawn as the loot's names (LootLabelSize, LootLabelPadding, LootLabelPlateColor).")]
         public float RaiseNameOffset;
         [Tooltip("Order of that plate within the overlay layer, its name one above: over the loot's names (LootLabelOrder and the one after it) and below NumberOrder.")]
@@ -451,7 +454,7 @@ namespace Pit.Presentation
         public HitEffectClips HitEffects = new HitEffectClips();
         [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, areas and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
-        [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
+        [Tooltip("Where on the one who is hit the star and the blood are: this share of the height its look is measured by (BodyLook.Frame), from its feet.")]
         [Range(0f, 1f)]
         public float HitHeightShare;
         [Tooltip("New blood, dust, damage over time's clips and the trails of charges and knockbacks are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]

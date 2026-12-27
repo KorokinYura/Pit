@@ -350,14 +350,14 @@ namespace Pit.Tests.Support
         private TavernWindowFactory CreateTavernFactory()
         {
             var views = _rig!.CreateUnitViewFactory();
-            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
+            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers, new HeldSet(Assets));
             return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig.Config, styler, Tooltip);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()
         {
             var views = _rig!.CreateUnitViewFactory();
-            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
+            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers, new HeldSet(Assets));
             return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
         }
 

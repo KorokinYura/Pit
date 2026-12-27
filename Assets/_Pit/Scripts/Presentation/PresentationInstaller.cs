@@ -82,6 +82,7 @@ namespace Pit.Presentation
             builder.Register<UnitLooks>(Lifetime.Singleton);
             builder.Register<UnitLayers>(Lifetime.Singleton);
             builder.Register<UnitAnimator>(Lifetime.Singleton);
+            builder.Register<HeldSet>(Lifetime.Singleton);
             builder.Register<UnitStyler>(Lifetime.Singleton);
             builder.Register<Corpses>(Lifetime.Singleton);
             builder.Register<SpriteFigures>(Lifetime.Singleton);

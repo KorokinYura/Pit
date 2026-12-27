@@ -1,0 +1,3971 @@
+fileFormatVersion: 2
+guid: 25ab1b5855ba7cf46b0f52158562690c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8889143755152826268
+    second: hair_braids_0
+  - first:
+      213: 5889210395534191986
+    second: hair_braids_1
+  - first:
+      213: 4832192052115520335
+    second: hair_braids_2
+  - first:
+      213: 5389682821059271388
+    second: hair_braids_3
+  - first:
+      213: -1296014956798522858
+    second: hair_braids_4
+  - first:
+      213: 6332495492847016052
+    second: hair_braids_5
+  - first:
+      213: 970489707067304379
+    second: hair_braids_6
+  - first:
+      213: 5492251579875868355
+    second: hair_braids_7
+  - first:
+      213: 3464520565267451335
+    second: hair_braids_8
+  - first:
+      213: 2522380105476655923
+    second: hair_braids_9
+  - first:
+      213: -659348685725839474
+    second: hair_braids_10
+  - first:
+      213: 1807290380652205859
+    second: hair_braids_11
+  - first:
+      213: 5449643793115800438
+    second: hair_braids_12
+  - first:
+      213: 5632606330608317791
+    second: hair_braids_13
+  - first:
+      213: 7856271950737122435
+    second: hair_braids_14
+  - first:
+      213: 1218144928544403647
+    second: hair_braids_15
+  - first:
+      213: 1629564084675635932
+    second: hair_braids_16
+  - first:
+      213: 468849921297062218
+    second: hair_braids_17
+  - first:
+      213: -8338677033934810028
+    second: hair_braids_18
+  - first:
+      213: -7617846678034121841
+    second: hair_braids_19
+  - first:
+      213: -8193604409053940205
+    second: hair_braids_20
+  - first:
+      213: -1881579395901944265
+    second: hair_braids_21
+  - first:
+      213: -7962741395558277558
+    second: hair_braids_22
+  - first:
+      213: 1843176909494807798
+    second: hair_braids_23
+  - first:
+      213: -8964485078587466273
+    second: hair_braids_24
+  - first:
+      213: -6268706263032809739
+    second: hair_braids_25
+  - first:
+      213: -1428538787774311320
+    second: hair_braids_26
+  - first:
+      213: -995640724610671352
+    second: hair_braids_27
+  - first:
+      213: -2181814149850922749
+    second: hair_braids_28
+  - first:
+      213: -3926763691132818490
+    second: hair_braids_29
+  - first:
+      213: 5470323513391430402
+    second: hair_braids_30
+  - first:
+      213: -1190600473857251643
+    second: hair_braids_31
+  - first:
+      213: 5741364921672020950
+    second: hair_braids_32
+  - first:
+      213: 972560563075227706
+    second: hair_braids_33
+  - first:
+      213: 7039098687483989211
+    second: hair_braids_34
+  - first:
+      213: 6776884241352502572
+    second: hair_braids_35
+  - first:
+      213: 1360146145184022085
+    second: hair_braids_36
+  - first:
+      213: 694880337891766309
+    second: hair_braids_37
+  - first:
+      213: -2933873654486204711
+    second: hair_braids_38
+  - first:
+      213: -1410139423832660661
+    second: hair_braids_39
+  - first:
+      213: -7756148113421686287
+    second: hair_braids_40
+  - first:
+      213: -6093164392446078406
+    second: hair_braids_41
+  - first:
+      213: 503755457740202364
+    second: hair_braids_42
+  - first:
+      213: -6512661450766065278
+    second: hair_braids_43
+  - first:
+      213: 6076463040964986721
+    second: hair_braids_44
+  - first:
+      213: 2651863095856096844
+    second: hair_braids_45
+  - first:
+      213: 1305490962144104615
+    second: hair_braids_46
+  - first:
+      213: -6048666117985412638
+    second: hair_braids_47
+  - first:
+      213: 7400152307509805915
+    second: hair_braids_48
+  - first:
+      213: 3059125682642283578
+    second: hair_braids_49
+  - first:
+      213: -7550922936419881846
+    second: hair_braids_50
+  - first:
+      213: 2570398488921862763
+    second: hair_braids_51
+  - first:
+      213: 475839124280345881
+    second: hair_braids_52
+  - first:
+      213: -4856946334319579703
+    second: hair_braids_53
+  - first:
+      213: -6795756492284214900
+    second: hair_braids_54
+  - first:
+      213: -3979084748662866683
+    second: hair_braids_55
+  - first:
+      213: 8136895984810376232
+    second: hair_braids_56
+  - first:
+      213: -4369881270109031329
+    second: hair_braids_57
+  - first:
+      213: -5444942432881371995
+    second: hair_braids_58
+  - first:
+      213: 198014911405632345
+    second: hair_braids_59
+  - first:
+      213: -6010711439976597899
+    second: hair_braids_60
+  - first:
+      213: 7629557501107662795
+    second: hair_braids_61
+  - first:
+      213: -5584295949843890021
+    second: hair_braids_62
+  - first:
+      213: 2399121454431973065
+    second: hair_braids_63
+  - first:
+      213: 2377598323339069733
+    second: hair_braids_64
+  - first:
+      213: -1429980717272239832
+    second: hair_braids_65
+  - first:
+      213: 2116441025049760401
+    second: hair_braids_66
+  - first:
+      213: -6984990821782401484
+    second: hair_braids_67
+  - first:
+      213: 4545566606772951686
+    second: hair_braids_68
+  - first:
+      213: -5035616413414179162
+    second: hair_braids_69
+  - first:
+      213: -2873750433787901868
+    second: hair_braids_70
+  - first:
+      213: 6348072419613943265
+    second: hair_braids_71
+  - first:
+      213: 3101351379394411469
+    second: hair_braids_72
+  - first:
+      213: -9114807000674695801
+    second: hair_braids_73
+  - first:
+      213: -2733157593373449382
+    second: hair_braids_74
+  - first:
+      213: -2851581619715572267
+    second: hair_braids_75
+  - first:
+      213: 1469960625374287041
+    second: hair_braids_76
+  - first:
+      213: 8513092367057682275
+    second: hair_braids_77
+  - first:
+      213: 2165187393432063254
+    second: hair_braids_78
+  - first:
+      213: -7978624468141559319
+    second: hair_braids_79
+  - first:
+      213: -6921268980039194181
+    second: hair_braids_80
+  - first:
+      213: -3215812558862757233
+    second: hair_braids_81
+  - first:
+      213: -8039005223860673557
+    second: hair_braids_82
+  - first:
+      213: 7919134218223163687
+    second: hair_braids_83
+  - first:
+      213: 1764055769027825250
+    second: hair_braids_84
+  - first:
+      213: 8619263560620472650
+    second: hair_braids_85
+  - first:
+      213: 2772592223562744611
+    second: hair_braids_86
+  - first:
+      213: -1682840542475727643
+    second: hair_braids_87
+  - first:
+      213: 2113723036048848907
+    second: hair_braids_88
+  - first:
+      213: -7134523170572099515
+    second: hair_braids_89
+  - first:
+      213: 7764129200044824644
+    second: hair_braids_90
+  - first:
+      213: 112513627358332088
+    second: hair_braids_91
+  - first:
+      213: 7769254406126453528
+    second: hair_braids_92
+  - first:
+      213: -2914328308999694518
+    second: hair_braids_93
+  - first:
+      213: -5772489043882392643
+    second: hair_braids_94
+  - first:
+      213: 566463981429036045
+    second: hair_braids_95
+  - first:
+      213: -1819174001186015408
+    second: hair_braids_96
+  - first:
+      213: -4700975845027571563
+    second: hair_braids_97
+  - first:
+      213: 3351335885919215688
+    second: hair_braids_98
+  - first:
+      213: 5964817653636185513
+    second: hair_braids_99
+  - first:
+      213: -4583834436931047247
+    second: hair_braids_100
+  - first:
+      213: 4179216427276578657
+    second: hair_braids_101
+  - first:
+      213: -6555546371761503240
+    second: hair_braids_102
+  - first:
+      213: -5170993617018357809
+    second: hair_braids_103
+  - first:
+      213: -6083431112927367899
+    second: hair_braids_104
+  - first:
+      213: 9195608678864305572
+    second: hair_braids_105
+  - first:
+      213: -4128093310745200404
+    second: hair_braids_106
+  - first:
+      213: 7401404278570556558
+    second: hair_braids_107
+  - first:
+      213: -3341644473155883387
+    second: hair_braids_108
+  - first:
+      213: 666807183388830729
+    second: hair_braids_109
+  - first:
+      213: -3437340650395556275
+    second: hair_braids_110
+  - first:
+      213: -9162945064857768490
+    second: hair_braids_111
+  - first:
+      213: 8185906273838833376
+    second: hair_braids_112
+  - first:
+      213: 825248154277370790
+    second: hair_braids_113
+  - first:
+      213: 884470839748906475
+    second: hair_braids_114
+  - first:
+      213: 8471618234318000591
+    second: hair_braids_115
+  - first:
+      213: -5976022761455354508
+    second: hair_braids_116
+  - first:
+      213: 1250069593504041684
+    second: hair_braids_117
+  - first:
+      213: -7637943508902333135
+    second: hair_braids_118
+  - first:
+      213: -5136729286478713861
+    second: hair_braids_119
+  - first:
+      213: 7376231177817203752
+    second: hair_braids_120
+  - first:
+      213: 3830592688621129906
+    second: hair_braids_121
+  - first:
+      213: 5016522736850584106
+    second: hair_braids_122
+  - first:
+      213: 5796955047898040647
+    second: hair_braids_123
+  - first:
+      213: 6607848779428877015
+    second: hair_braids_124
+  - first:
+      213: -928480011456443696
+    second: hair_braids_125
+  - first:
+      213: 8396243904123770541
+    second: hair_braids_126
+  - first:
+      213: 5198217607278060710
+    second: hair_braids_127
+  - first:
+      213: 2861999892722942537
+    second: hair_braids_128
+  - first:
+      213: -6521648689739851258
+    second: hair_braids_129
+  - first:
+      213: -2742951879975087255
+    second: hair_braids_130
+  - first:
+      213: -1890250866215876802
+    second: hair_braids_131
+  - first:
+      213: -2239673752868991045
+    second: hair_braids_132
+  - first:
+      213: 339390132415418354
+    second: hair_braids_133
+  - first:
+      213: -5410467938403469059
+    second: hair_braids_134
+  - first:
+      213: -3656643497899241861
+    second: hair_braids_135
+  - first:
+      213: -2310345126646784839
+    second: hair_braids_136
+  - first:
+      213: 3023118800515233460
+    second: hair_braids_137
+  - first:
+      213: -5413523445180822776
+    second: hair_braids_138
+  - first:
+      213: -1967180277142845472
+    second: hair_braids_139
+  - first:
+      213: -7547114494515444559
+    second: hair_braids_140
+  - first:
+      213: -596045645437123379
+    second: hair_braids_141
+  - first:
+      213: -2408296815632257412
+    second: hair_braids_142
+  - first:
+      213: 9148319454573841397
+    second: hair_braids_143
+  - first:
+      213: 3247006268847536999
+    second: hair_braids_144
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hair_braids_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cfd31c094db46e4bbf165877738975b
+      internalID: -1877055999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c34ac65868efbcd48b632f9a83242156
+      internalID: 1983709514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a54e778243001f04488d28dce8c39198
+      internalID: -1421215124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fca5d055b5136514d993afdda3c79cda
+      internalID: -1753113061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5275e9b6abe8da4db6d483edef2b447
+      internalID: -1926829784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c980df88a555fe488c78828843cf494
+      internalID: -1371648591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f59cccb4bf5c28b468d43e30be826861
+      internalID: -651469475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 36
+        width: 34
+        height: 33
+      alignment: 9
+      pivot: {x: 0.61764705, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ceec7688b638f943a39d60b6df6642c
+      internalID: -953888446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 9
+        width: 33
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7878788, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78239e9b99232c3418489c9387e2adfe
+      internalID: -1692606361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 9
+        width: 33
+        height: 24
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41b059034ffd7e04e8665031a260cb3a
+      internalID: 1566381964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8d51d2703458584a9572f316aafd30d
+      internalID: -1936488241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fb8efc444d774a4abb940c494cc75cb
+      internalID: -1848405477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0c0bd19a17de834db479db575755547
+      internalID: -529799936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7d14e3c59bfd744898912a0e5dedc86
+      internalID: 507141031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55bf893053d140d4d9fb22375e943cb7
+      internalID: -745351920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c317db5fac0445547bbf426565c0a049
+      internalID: 1661782195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa0b6d435821a094b992cc7e7fdb13ed
+      internalID: -1737719145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d0bc22b19b54e4bbc09f473a2d55ba
+      internalID: -277242768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8130421730f7ed8488662ef799f42266
+      internalID: -69841774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fd4f8252819e4042a80364bca5c27db
+      internalID: 534443259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae84962da51fd784b9327a57670e11ae
+      internalID: 1547102481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40a454d312e40dc439bff022d2e4f4e4
+      internalID: 103471671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a75e2cb6c6e0f344a34d3fa733c319d
+      internalID: -1420104798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7acefe95bda18c147a90dec038b9a63e
+      internalID: -1876820648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d19b33cd07bc77a4788b35413045f213
+      internalID: -683644599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbd86013f8b15a54db3bdc765295079e
+      internalID: 1608060279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 549c269b66f07b948b8f6cb9bed92c99
+      internalID: -1990481076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c49156dcef44e243991d4640cfae393
+      internalID: -1043656730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d3fd2574a53ed74aa34d79b3d03e970
+      internalID: 1112421021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 35
+        width: 24
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2128ba62ff0a5c4e8d3a22dd31f849b
+      internalID: 1353217290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 0
+        width: 23
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4347826, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb0d03f321b10de42a88f40f350b72ff
+      internalID: -1876289648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 0
+        width: 24
+        height: 33
+      alignment: 9
+      pivot: {x: 0.45833334, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e25858eabcfc374fbba76e7384378f2
+      internalID: 1069489635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 4
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.56, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c99f13617b9784f47a7c6208bb9f8bd6
+      internalID: 398152163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 569de0976cb34d14b8ffe83104c1cfca
+      internalID: 2010061872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 35
+        width: 24
+        height: 34
+      alignment: 9
+      pivot: {x: 0.45833334, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 446ef7573135f6e43b1354245d06c018
+      internalID: 1298704061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a70c65654664e38469d2b2ce6fd80226
+      internalID: 1721583326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 033d53e36b13ccd47be7f17ef4e3e1e6
+      internalID: 825780650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f12db112109b8644eb7f6ddaf6965396
+      internalID: -377603541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da14dbe5e11553d4d8cbb2e7b5666130
+      internalID: -1959973259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.28, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67df0187d69b3fd41865a64bd735c109
+      internalID: 1094193795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.24, y: -0.3939394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b83f36212489d40438f783b7cf3c7037
+      internalID: -2062967906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38c7ded385b04a54987d0df8aee4d95d
+      internalID: 1749923544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 840b4148178f1f34f8b6aebd7a5272e5
+      internalID: 1356630565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f859c8b4506ecf46aef3ebd88a9eeca
+      internalID: -561966532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b40971941de19242ac0d234bfaec422
+      internalID: -2090585041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 139e1abba9216ee468a033d2ba2b3aa6
+      internalID: -1221880014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d684875d9bdb27a46a51fb0f76690fbf
+      internalID: -723657671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9071a8b9cb7aebb468d6cb861b8c3ecf
+      internalID: -1973247450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2bbc356de0231b479d10bdeb5487554
+      internalID: -911772193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b12efd02db8e3f47bb4411ac22290d5
+      internalID: 90121369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd89fefc7d5a0114b85037ce3b50e19c
+      internalID: -1482525708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f90a2ce255fe6bd44bf1d93ca5271ee1
+      internalID: -1800058584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8e4f9def5d3ed14295024e05c6ff99a
+      internalID: -881952545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7507bd8aa8170047b92c9887aa63403
+      internalID: -844501431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45e08c5a770a27240a1bd3a76658b379
+      internalID: -2127045459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.28, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03426e57a9ed6d746a763ab00c6cfe11
+      internalID: -325053260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5baab5f162b1ff547a30b139841a34b0
+      internalID: 293141588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5da7e858ad3e8374fb788c0f79a5ab51
+      internalID: -1317762585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 35
+        width: 24
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13e2dea9c27ce714d972d9e103407098
+      internalID: -1320447056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 0
+        width: 23
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4347826, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60c7ada50878aab42b1705871da8508f
+      internalID: -1129878235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 0
+        width: 24
+        height: 33
+      alignment: 9
+      pivot: {x: 0.45833334, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f607bbe6015f6aa4991358ee48aeb68c
+      internalID: 566183858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 4
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.56, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3f8200292d32664d8cf3afae7268625
+      internalID: -479714393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 593c57be7bab43141b94106c930170fe
+      internalID: 2032961002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 35
+        width: 24
+        height: 34
+      alignment: 9
+      pivot: {x: 0.45833334, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc05baf830f59e147b7bb98d2741726e
+      internalID: -846815581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2970b96899e097145800991a7d4dc019
+      internalID: 47060733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e74a376ec8785043a0a24ba8b6244ec
+      internalID: 892583980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5da62fefe39a58a408fc42ef05133c74
+      internalID: -1322186857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a92f9b8a86f8cd4da7ed3a7f2571acb
+      internalID: -1201983124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.28, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7293f43f89ffd6e439e337d131fc5c56
+      internalID: 245748375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.24, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 085adf705c67ea74994f72cdf030c233
+      internalID: -1306184521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dda3565c7529ed44b9f4f8e4696a8857
+      internalID: 1314885695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 107
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba252e8ab8094dd478ff076cbfeb3804
+      internalID: -215906356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef2ec309e21a72548831da295f3e6de5
+      internalID: 1033805013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93f9b41b95a4d7f4c8d56fcb4ac46531
+      internalID: -2029126364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c99056662521c6e448f37d5ad284ff5e
+      internalID: 79080855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cda0dcb666cf90a4a9eee0ec6aaa9553
+      internalID: 172171742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ed31c44e331ea647acd22e532c4f608
+      internalID: -247900120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbcbba491868a724c97d6201a36285d3
+      internalID: -39109724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 773cbe49830834348b0007e2633b8c8f
+      internalID: 1426875349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f165f0610ff9ad549a0553a7b8cf07d8
+      internalID: 76573277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d675f3f0f959a141ad0aa5d435659f2
+      internalID: 1423982652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cacd6a6cc19f3aa4ba13a38c9e370f5d
+      internalID: 867723878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bedbd854d77afa5479f1cae77830d28d
+      internalID: -1430323106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 013d26c5721cb6f42849980c6d0b93ce
+      internalID: -1307856477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e8dac79013d5db4fa2aab137fa8ec18
+      internalID: -466079960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bad15ad141012446aca813f3ed5a674
+      internalID: -8868799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 926b9371a187d5b46852273d8c3563e1
+      internalID: 941898185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 935636e09297a674498e20fdfa1dbc91
+      internalID: -258361081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe9b7909c7bdeb14e89cbcf74e64dbc7
+      internalID: 1654217437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3af8854daf916b64c94de1f8516df35d
+      internalID: -1943541292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0413e2e86d126c24f81c9d08b883149f
+      internalID: -1751988522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7edb0d6f37510c4cad97f98143f6c0e
+      internalID: 1531452500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad3a481bb55406c479a1860aa2bf80e9
+      internalID: -1080021744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb769d1d84652d04fba7937dd8b03a90
+      internalID: -1368809576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4876c6800ec015c409f82f5d6b9939d0
+      internalID: -568404110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4b34acfa6cd5a0458e6635ad1891211
+      internalID: -1077722316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.28, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e04f49b322ca894a840c475b00b6df8
+      internalID: 806187725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8968e446f80ef1344b3cf4dc13222599
+      internalID: 2138894914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bf8bf93cf1b46a429f75fc7a537ec77
+      internalID: -1035960219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 0
+        width: 24
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd5a7b2c31762034482f463c9bc43c4e
+      internalID: -431155369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 0
+        width: 23
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4347826, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abb473843c9bdc04db56087fad8dbbb1
+      internalID: 442688026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 4
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: 0.56, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f88fa929aca885e41992995b8d5986c1
+      internalID: -792386100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 2
+        width: 25
+        height: 31
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5483871}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce1265865853fa24db73cdafc99d4b1f
+      internalID: 1543791524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 35
+        width: 24
+        height: 34
+      alignment: 9
+      pivot: {x: 0.45833334, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60002149fb652524db38ab1a2da7f5a6
+      internalID: 2056074706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03a89531901445448a395bc3fdadaf30
+      internalID: 289949174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 634d52afcb7bbb944992f132dd04cfbd
+      internalID: -1641144597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5c73e43063402447b24f2f688947096
+      internalID: 1477272828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14600c90c1b4ded4687a23af7598a80f
+      internalID: -278139128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.28, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 187c8119ea86a21418cafc07fe1ff644
+      internalID: -216885663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.24, y: -0.3939394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c481e741080d72c4c9f5a1b2bb49e6a7
+      internalID: 1644541643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.24, y: -0.3939394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d103bfce3576d874e92e82bdd5d6e2a9
+      internalID: -1018766255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a71967ba5917a844b9b57ef8be644431
+      internalID: -746393589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2162857130a937419d6054ba5d30e72
+      internalID: -2057685004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e41680546f200824da9f9ced1ada5abc
+      internalID: -2041885720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f86f3a01b9585c34698a3a87ea130579
+      internalID: -1341215048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4301ef7450aa2047931f61cbf351f84
+      internalID: -1757561517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.28, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4000cf8a4b0a872478f60975fcc8e4c8
+      internalID: 1837475092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab8e7afcafccd7541ab906b5f483576e
+      internalID: 1775252090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61798e81752329e4ca5ba696a9f9392b
+      internalID: -149187105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50292b05d132d674a941987d71253d45
+      internalID: -368551127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a00f44c0829907042a6f61c065971c43
+      internalID: 1028021846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d579e5f1dff825e4babaf0829924d31a
+      internalID: -258741814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.24, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b38853b5153de14e8a3f37515040a10
+      internalID: -84225530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.24, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2230995809b82f646bfb11d0689d37c3
+      internalID: 1553998338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7065239cb74c4842b568c3a3b423b28
+      internalID: 1741127431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0917c9f3565e1b468c13d9b2e8919d6
+      internalID: -1669555258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 707d39657e55595478730f1d202f8994
+      internalID: 1199106957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d5b462f5e2f3ae489d4629d25de7539
+      internalID: 565911006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80e794c1adc6e7d45b4368425a14c6a5
+      internalID: 1688321942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff1bcc6a0f47e7741aa2c990d861d02b
+      internalID: -104628669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4de5ea74c4e9a9c4d841d59afd150ae2
+      internalID: 748030846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05c4de228e3f80b4ab1a0913f1d5849a
+      internalID: -1273055323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04aaa304e21bb8c448ebfc4b56ae1036
+      internalID: -2146623089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137c02a4c9031fa44a1152c22bda34e9
+      internalID: -1312393977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4581f2578964d0842a24ff0a48fbd0d7
+      internalID: -1932141390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 35
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3166bfefbbcacba479f4e61d4e44f321
+      internalID: -1544202709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.52, y: -0.3939394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 804b962fa44935c43a37600b53ef50e1
+      internalID: -1697276944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 35
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e847de40c7b998c4183523d3e8b48136
+      internalID: 625740393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 35
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dad501c34662ca5489d248a52d9b299e
+      internalID: -1757818033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 35
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: badf61de3e817854a9b488153df93113
+      internalID: 453708765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 35
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79a2abfb074dbb847bde7c9a7bf7c747
+      internalID: 1041183551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e996cd246428f04794a15a8d30162c2
+      internalID: 2065025132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d71b0e750e2dbb43bee9085f233e914
+      internalID: 1693132821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.28, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abcdba32f8e73ec4396969b234f52874
+      internalID: -1094798847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 36
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4954f3cadfd05834b985f43162248a59
+      internalID: -1519360000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd8f971e65679054499046a77e98b8bc
+      internalID: 2127631788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 933bf462fcd44f74eb37f34bae386e76
+      internalID: 1468937862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_braids_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 71
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e41a1751263dd345b1dd9fa40c44640
+      internalID: -1813943489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 09f6efa2316ec0d479385b2bd5380942
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hair_braids_bow_attack_0: 748030846
+      hair_braids_bow_attack_1: -1273055323
+      hair_braids_bow_attack_2: -2146623089
+      hair_braids_bow_attack_3: -1312393977
+      hair_braids_bow_attack_4: -1932141390
+      hair_braids_bow_power_shot_0: -1544202709
+      hair_braids_bow_power_shot_1: -1697276944
+      hair_braids_bow_power_shot_2: 625740393
+      hair_braids_bow_power_shot_3: -1757818033
+      hair_braids_bow_power_shot_4: 453708765
+      hair_braids_bow_power_shot_5: 1041183551
+      hair_braids_bow_ready_0: 2127631788
+      hair_braids_bow_ready_1: 1468937862
+      hair_braids_bow_ready_2: -1813943489
+      hair_braids_dual_attack_0: -1800058584
+      hair_braids_dual_attack_1: -881952545
+      hair_braids_dual_attack_2: -844501431
+      hair_braids_dual_attack_3: -2127045459
+      hair_braids_dual_attack_4: -325053260
+      hair_braids_dual_attack_5: 293141588
+      hair_braids_dual_attack_6: -1317762585
+      hair_braids_dual_double_3: 2065025132
+      hair_braids_dual_double_4: 1693132821
+      hair_braids_dual_double_5: -1094798847
+      hair_braids_dual_double_6: -1519360000
+      hair_braids_dual_heavy_0: 892583980
+      hair_braids_dual_heavy_1: -1322186857
+      hair_braids_dual_heavy_2: -1201983124
+      hair_braids_dual_heavy_3: 245748375
+      hair_braids_dual_heavy_4: -1306184521
+      hair_braids_dual_ready_0: 90121369
+      hair_braids_dual_ready_2: -1482525708
+      hair_braids_dual_shout_4: 1314885695
+      hair_braids_dual_spin_0: -1320447056
+      hair_braids_dual_spin_1: -1129878235
+      hair_braids_dual_spin_2: 566183858
+      hair_braids_dual_spin_3: -479714393
+      hair_braids_dual_spin_4: 2032961002
+      hair_braids_dual_spin_5: -846815581
+      hair_braids_dual_spin_6: 47060733
+      hair_braids_one_handed_attack_0: -1936488241
+      hair_braids_one_handed_attack_1: -1848405477
+      hair_braids_one_handed_attack_2: -529799936
+      hair_braids_one_handed_attack_3: 507141031
+      hair_braids_one_handed_attack_4: -745351920
+      hair_braids_one_handed_cast_0: 1661782195
+      hair_braids_one_handed_cast_1: -1737719145
+      hair_braids_one_handed_cast_2: -277242768
+      hair_braids_one_handed_cast_3: -69841774
+      hair_braids_one_handed_cast_4: 534443259
+      hair_braids_one_handed_cast_5: 1547102481
+      hair_braids_one_handed_die_0: -651469475
+      hair_braids_one_handed_die_1: -953888446
+      hair_braids_one_handed_die_2: -1692606361
+      hair_braids_one_handed_die_3: 1566381964
+      hair_braids_one_handed_double_4: 1356630565
+      hair_braids_one_handed_double_6: -561966532
+      hair_braids_one_handed_heavy_0: 825780650
+      hair_braids_one_handed_heavy_1: -377603541
+      hair_braids_one_handed_heavy_2: -1959973259
+      hair_braids_one_handed_heavy_3: 1094193795
+      hair_braids_one_handed_heavy_4: -2062967906
+      hair_braids_one_handed_heavy_5: 1749923544
+      hair_braids_one_handed_idle_0: -1877055999
+      hair_braids_one_handed_idle_2: 1983709514
+      hair_braids_one_handed_ready_0: -1421215124
+      hair_braids_one_handed_ready_2: -1753113061
+      hair_braids_one_handed_shout_0: -2090585041
+      hair_braids_one_handed_shout_1: -1221880014
+      hair_braids_one_handed_shout_2: -723657671
+      hair_braids_one_handed_shout_3: -1973247450
+      hair_braids_one_handed_shout_4: -911772193
+      hair_braids_one_handed_spin_0: 1353217290
+      hair_braids_one_handed_spin_1: -1876289648
+      hair_braids_one_handed_spin_2: 1069489635
+      hair_braids_one_handed_spin_3: 398152163
+      hair_braids_one_handed_spin_4: 2010061872
+      hair_braids_one_handed_spin_5: 1298704061
+      hair_braids_one_handed_spin_6: 1721583326
+      hair_braids_one_handed_sweep_0: 103471671
+      hair_braids_one_handed_sweep_1: -1420104798
+      hair_braids_one_handed_sweep_2: -1876820648
+      hair_braids_one_handed_sweep_3: -683644599
+      hair_braids_one_handed_sweep_4: 1608060279
+      hair_braids_one_handed_sweep_5: -1990481076
+      hair_braids_one_handed_sweep_6: -1043656730
+      hair_braids_one_handed_sweep_7: 1112421021
+      hair_braids_one_handed_walk_1: -1926829784
+      hair_braids_one_handed_walk_4: -1371648591
+      hair_braids_two_handed_attack_0: 76573277
+      hair_braids_two_handed_attack_1: 1423982652
+      hair_braids_two_handed_attack_2: 867723878
+      hair_braids_two_handed_attack_3: -1430323106
+      hair_braids_two_handed_attack_4: -1307856477
+      hair_braids_two_handed_cast_0: -466079960
+      hair_braids_two_handed_cast_1: -8868799
+      hair_braids_two_handed_cast_2: 941898185
+      hair_braids_two_handed_cast_3: -258361081
+      hair_braids_two_handed_cast_4: 1654217437
+      hair_braids_two_handed_cast_5: -1943541292
+      hair_braids_two_handed_cast_6: -1751988522
+      hair_braids_two_handed_die_0: 1426875349
+      hair_braids_two_handed_double_0: -2057685004
+      hair_braids_two_handed_double_1: -2041885720
+      hair_braids_two_handed_double_10: -84225530
+      hair_braids_two_handed_double_11: 1553998338
+      hair_braids_two_handed_double_12: 1741127431
+      hair_braids_two_handed_double_2: -1341215048
+      hair_braids_two_handed_double_3: -1757561517
+      hair_braids_two_handed_double_4: 1837475092
+      hair_braids_two_handed_double_5: 1775252090
+      hair_braids_two_handed_double_6: -149187105
+      hair_braids_two_handed_double_7: -368551127
+      hair_braids_two_handed_double_8: 1028021846
+      hair_braids_two_handed_double_9: -258741814
+      hair_braids_two_handed_heavy_0: -1641144597
+      hair_braids_two_handed_heavy_1: 1477272828
+      hair_braids_two_handed_heavy_2: -278139128
+      hair_braids_two_handed_heavy_3: -216885663
+      hair_braids_two_handed_heavy_4: 1644541643
+      hair_braids_two_handed_heavy_5: -1018766255
+      hair_braids_two_handed_heavy_6: -746393589
+      hair_braids_two_handed_idle_0: -215906356
+      hair_braids_two_handed_idle_1: 1033805013
+      hair_braids_two_handed_idle_2: -2029126364
+      hair_braids_two_handed_ready_0: 79080855
+      hair_braids_two_handed_ready_1: 172171742
+      hair_braids_two_handed_ready_2: -247900120
+      hair_braids_two_handed_shout_0: -1669555258
+      hair_braids_two_handed_shout_1: 1199106957
+      hair_braids_two_handed_shout_2: 565911006
+      hair_braids_two_handed_shout_3: 1688321942
+      hair_braids_two_handed_shout_4: -104628669
+      hair_braids_two_handed_spin_0: -431155369
+      hair_braids_two_handed_spin_1: 442688026
+      hair_braids_two_handed_spin_3: -792386100
+      hair_braids_two_handed_spin_4: 1543791524
+      hair_braids_two_handed_spin_5: 2056074706
+      hair_braids_two_handed_spin_6: 289949174
+      hair_braids_two_handed_sweep_0: 1531452500
+      hair_braids_two_handed_sweep_1: -1080021744
+      hair_braids_two_handed_sweep_2: -1368809576
+      hair_braids_two_handed_sweep_3: -568404110
+      hair_braids_two_handed_sweep_4: -1077722316
+      hair_braids_two_handed_sweep_5: 806187725
+      hair_braids_two_handed_sweep_6: 2138894914
+      hair_braids_two_handed_sweep_7: -1035960219
+      hair_braids_two_handed_walk_4: -39109724
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

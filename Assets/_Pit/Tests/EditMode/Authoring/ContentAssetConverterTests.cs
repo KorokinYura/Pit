@@ -122,10 +122,10 @@ namespace Pit.Tests.Authoring
             Assert.That(appearance, Is.Not.Null, "the catalog lists the appearance asset");
             var expected = new Dictionary<string, Color32>
             {
-                ["skin_light"] = new Color32(240, 196, 164, 255),
-                ["skin_fair"] = new Color32(226, 172, 134, 255),
-                ["skin_tan"] = new Color32(196, 140, 100, 255),
-                ["skin_dark"] = new Color32(140, 96, 70, 255),
+                ["skin_light"] = new Color32(232, 200, 170, 255),
+                ["skin_fair"] = new Color32(214, 180, 142, 255),
+                ["skin_tan"] = new Color32(188, 142, 104, 255),
+                ["skin_dark"] = new Color32(156, 114, 86, 255),
             };
             Assert.That(appearance!.SkinTones.Count, Is.EqualTo(expected.Count));
             foreach (var tone in appearance.SkinTones)

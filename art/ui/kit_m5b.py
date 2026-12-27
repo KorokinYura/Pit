@@ -228,7 +228,7 @@ def sprites():
                 "(the shade edge), tinted with SkinTone.Color (Image.color); at (3, 3) inside swatch"))
     out.append(("tavern_backdrop", tavern_backdrop_canvas(), None, "172x263, Simple: a tavern's inner wall (planks, "
                 "a shelf with mugs and a jug, a lantern at the top left, a barrel) behind the editor's drawing; its "
-                "floor starts at y 233 (tavern.portrait.feetY)"))
+                "floor starts at y 233"))
     return out
 
 
@@ -287,10 +287,10 @@ def tavern_block():
                      "rows": hub_rows,
                      "row": {"x": 2, "y": 2, "w": left["w"] - 16, "h": 42, "pitch": 44,
                              "sprites": ["row", "row_hover", "row_selected"],
-                             "head": {"x": 1, "y": 1, "w": 40, "h": 40, "crop": [22, 10, 62, 50],
+                             "head": {"x": 1, "y": 1, "w": 40, "h": 40, "crop": [22, 28, 62, 68],
                                       "note": "a CharacterPortrait in a 40x40 RectMask2D showing the frame's head: "
                                               "crop x0, y0, x1, y1 in the 82x116 frame, y counted from the frame's "
-                                              "TOP, scale 1, so the frame sits at (-22, -10) inside the mask; idle "
+                                              "TOP, scale 1, so the frame sits at (-22, -28) inside the mask; idle "
                                               "frame 0, as worn"},
                              "name": {"x": 46, "y": 8, "h": 12, "color": "text", "chosen": "title",
                                       "note": "cut with an ellipsis, whole in a FullNameTip (CharacterRowView's rule)"},
@@ -304,9 +304,11 @@ def tavern_block():
                           "and Apply off",
         },
         "portrait": {"x": mid["x"], "y": mid["y"], "w": mid["w"], "h": mid["h"], "sprite": "tavern_backdrop",
-                     "outline": True, "scale": 2, "frame": {"x": 4, "y": 7, "w": 164, "h": 232}, "feetY": 239,
-                     "note": "the 82x116 unit frame at scale 2, its bottom edge (the feet) at feetY, 6 px into the "
-                             "floor (y 233); the helmet slot left empty; never dimmed",
+                     "outline": True, "scale": 1.5, "frame": {"x": -1.5, "y": 56, "w": 123, "h": 174}, "feetY": 230,
+                     "note": "the 82x116 unit frame at scale 1.5, its bottom edge (the point between the feet) at "
+                             "feetY, 26 left of the middle, so that a long weapon fits before it; "
+                             "an off-hand weapon's tip is cut at the wall's left edge; the nearer sole 6 px "
+                             "into the floor (y 233); the helmet slot left empty; never dimmed",
                      "plate": {"x": 8, "y": mid["h"] - 20, "w": mid["w"] - 16, "h": 16, "sprite": "row",
                                "align": "center", "color": "title", "note": "the character's name, cut with an ellipsis"}},
         "editor": {

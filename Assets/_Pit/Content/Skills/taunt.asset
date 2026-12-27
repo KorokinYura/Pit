@@ -16,8 +16,10 @@ MonoBehaviour:
   Description: A bellow that turns the enemies around on the warrior.
   Icon: {fileID: 21300000, guid: b072a5afa4b0ca641b785d528cf3d171, type: 3}
   Category: 40
+  Motion: 80
   Target: 40
   Range: 4
+  MinRange: 0
   CooldownTicks: 150
   ManaCost: 10
   DamagePercent: 0
@@ -46,9 +48,13 @@ MonoBehaviour:
   IsAreaOnGround: 1
   Effect: {fileID: 11400000, guid: 623e661b37f2a7545928944e0e1a05f3, type: 2}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
@@ -66,6 +72,7 @@ MonoBehaviour:
   - Level: 6
     GoldCost: 700
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 130
     ManaCost: 10
     ManaDrain: 0
@@ -73,12 +80,15 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
   - Level: 9
     GoldCost: 1400
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 110
     ManaCost: 10
     ManaDrain: 0
@@ -86,6 +96,8 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

@@ -18,6 +18,9 @@ MonoBehaviour:
       - {fileID: 1213553452, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
       - {fileID: -2045799051, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
       FramesPerSecond: 3
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
     Walk:
       Frames:
       - {fileID: -709562255, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
@@ -25,20 +28,28 @@ MonoBehaviour:
       - {fileID: -502192779, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
       - {fileID: 2072848505, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
       FramesPerSecond: 8
-    Attack:
-      Frames:
-      - {fileID: 360354343, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
-      - {fileID: -839728400, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
-      - {fileID: -1529540334, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
-      - {fileID: -758579364, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
-      FramesPerSecond: 10
     Die:
       Frames:
       - {fileID: -1916093792, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
       - {fileID: 479729548, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
       - {fileID: 597644571, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
       FramesPerSecond: 8
-    AttackHitFrame: 2
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: 360354343, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+        - {fileID: -839728400, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+        - {fileID: -1529540334, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+        - {fileID: -758579364, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
     Trail: 0
@@ -49,6 +60,7 @@ MonoBehaviour:
   FacingDeadZone: 0.1
   SnapDistance: 2
   HitHoldSeconds: 0.1
+  ReadySeconds: 4
   ChargeClipSpeed: 2
   CorpseSeconds: 3
   CorpseFadeSeconds: 1
@@ -316,7 +328,7 @@ MonoBehaviour:
   AimOrder: 13
   GroundAreaMaterial: {fileID: 2100000, guid: 3f1456cb4a8a4faab97653dc1c5f7f2c, type: 2}
   TargetOutlineColor: {r: 1, g: 0.8392157, b: 0.2509804, a: 1}
-  TargetOutlineWidth: 1
+  TargetOutlineWidth: 0.5
   RaiseNameOffset: 0.35
   RaiseNameOrder: 4
   FieldFont: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}

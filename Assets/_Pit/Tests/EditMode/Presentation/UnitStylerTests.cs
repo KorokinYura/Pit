@@ -27,7 +27,7 @@ namespace Pit.Tests.Presentation
             _sim = new SimTestWorld(decisions: false);
             _rig = new PresentationRig();
             _factory = _rig.CreateUnitViewFactory();
-            _styler = new UnitStyler(_rig.Assets, _factory, _rig.Looks, _rig.Layers);
+            _styler = new UnitStyler(_rig.Assets, _factory, _rig.Looks, _rig.Layers, new HeldSet(_rig.Assets));
             _hero = _sim.Hire("hero", "warrior");
             _sim.EntityManager.SetComponentData(_hero, new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") });
             _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
@@ -100,17 +100,17 @@ namespace Pit.Tests.Presentation
 
                 _styler.StyleVillager(view, villager);
 
-                var appearance = _rig.Assets.Appearance!;
-                Assert.That(view.Look, Is.SameAs(appearance.MaleBody), "the male body");
+                var body = _rig.Assets.Appearance!.MaleBody.Of(WeaponSet.OneHanded);
+                Assert.That(view.Look, Is.SameAs(body), "the male body");
                 Assert.That(_rig.Assets.TryGetSkinTone(new ContentId("skin_tan"), out var skin), Is.True);
-                Assert.That(view.BodyTint, Is.EqualTo(appearance.MaleBody.Tint * skin!.Color), "tinted with its skin tone");
-                Assert.That(view.LayerClips[(int)UnitLayer.Armor], Is.SameAs(armor.Worn), "the outfit's piece on its slot's layer");
+                Assert.That(view.BodyTint, Is.EqualTo(body!.Tint * skin!.Color), "tinted with its skin tone");
+                Assert.That(view.LayerClips[(int)UnitLayer.Armor], Is.SameAs(armor.Worn.Of(WeaponSet.OneHanded)), "the outfit's piece on its slot's layer");
                 Assert.That(view.LayerTints[(int)UnitLayer.Armor], Is.EqualTo(tint), "in its own tint");
                 Assert.That(view.Renderers[(int)UnitLayer.Armor].enabled, Is.True);
                 Assert.That(_rig.Assets.TryGetHairstyle(new ContentId("hair_short"), out var hair), Is.True);
-                Assert.That(view.LayerClips[(int)UnitLayer.Hair], Is.SameAs(hair!.Look), "its hair");
+                Assert.That(view.LayerClips[(int)UnitLayer.Hair], Is.SameAs(hair!.Look.Of(WeaponSet.OneHanded)), "its hair");
                 Assert.That(_rig.Assets.TryGetBeard(new ContentId("beard_full"), out var beard), Is.True);
-                Assert.That(view.LayerClips[(int)UnitLayer.Beard], Is.SameAs(beard!.Look), "its beard");
+                Assert.That(view.LayerClips[(int)UnitLayer.Beard], Is.SameAs(beard!.Look.Of(WeaponSet.OneHanded)), "its beard");
                 Assert.That(view.LayerClips[(int)UnitLayer.MainHand], Is.Null, "nothing else");
                 Assert.That(view.Trail, Is.EqualTo(SwingTrail.None), "a villager swings nothing");
 
@@ -119,7 +119,7 @@ namespace Pit.Tests.Presentation
                 villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Helmet, Look = new GearLook { Worn = helmet.Worn } });
                 _styler.StyleVillager(view, villager);
 
-                Assert.That(view.LayerClips[(int)UnitLayer.Helmet], Is.SameAs(helmet.Worn));
+                Assert.That(view.LayerClips[(int)UnitLayer.Helmet], Is.SameAs(helmet.Worn.Of(WeaponSet.OneHanded)));
                 Assert.That(view.LayerClips[(int)UnitLayer.Hair], Is.Null, "the headwear hides the hair");
                 Assert.That(view.LayerClips[(int)UnitLayer.Beard], Is.Null, "no beard");
             }

@@ -20,8 +20,11 @@ import hair
 import rig
 from draw import Canvas, Material, W, H, SCALE, capsule, ellipse, polygon, dilate
 from local import Frame
-from units_art import APPEARANCE, FRAME_RATES, PAD, TOP, cutter, frame
 
+PAD = 2
+TOP = 8   # rows above the head cut from every frame, so what is placed above the frame's top sits over the head
+FRAME_RATES = {"idle": 4, "walk": 10, "attack": 10, "die": 8}
+SKIN_TONES = {"skin_fair": (226, 172, 134), "skin_tan": (196, 140, 100)}
 SKIN_TONE = "skin_tan"   # the sheet's baked skin tone: weathered, outdoors
 SHIRT = Material((176, 164, 140), (146, 134, 112), (116, 104, 86), (84, 74, 60), grain=0.14)
 VEST = Material((104, 90, 74), (80, 68, 56), (60, 50, 42), (40, 33, 28), grain=0.10)
@@ -32,6 +35,27 @@ NAIL = (196, 196, 188)
 CLUB = Material((150, 112, 72), (118, 86, 52), (88, 62, 38), (60, 42, 26), grain=0.16)
 
 Z_TROUSERS_F, Z_TROUSERS_N, Z_SHIRT, Z_VEST, Z_KERCHIEF = 20.2, 21.2, 31, 32, 36
+
+
+def cutter(pose):
+    """What hides a part at depth z: the parts of the body in front of it."""
+    parts = body.items(pose, "male")
+
+    def cut(z):
+        m = np.zeros((H, W), bool)
+        for pz, _, pm in parts:
+            if pz > z:
+                m |= pm
+        return m
+    return cut
+
+
+def bare_body(pose, skin_tone):
+    """The male body in the skin tone, before it is dressed."""
+    canvas = Canvas()
+    body.draw(canvas, pose, "male", 11)
+    canvas.rgba[..., :3] *= np.array(SKIN_TONES[skin_tone]) / 255
+    return canvas
 
 
 def trousers(pose, side):
@@ -171,11 +195,8 @@ def draw(pose, clip, i, seed=91):
         m = c.mask
         out[m] = c.rgba[m]
 
-    body_canvas = frame("body_male", clip, i, pose)
-    tone = np.array(APPEARANCE["skinTones"][SKIN_TONE]) / 255
-    m = body_canvas.mask
-    out[m] = body_canvas.rgba[m]
-    out[m, :3] *= tone   # as the game tints the body layer
+    skin = bare_body(pose, SKIN_TONE)
+    out[skin.mask] = skin.rgba[skin.mask]
     layer(lambda c: draw_trousers(c, pose, seed, cut))
     layer(lambda c: draw_boots(c, pose, seed + 10, cut))
     layer(lambda c: (draw_shirt(c, pose, seed + 20, cut), draw_vest(c, pose, seed + 30, cut)))

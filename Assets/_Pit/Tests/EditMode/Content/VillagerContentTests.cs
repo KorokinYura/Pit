@@ -17,7 +17,7 @@ namespace Pit.Tests.Content
     /// <summary>The villagers who walk in the shipped village, and the catalog conversion's checks of the hub's villagers and shop.</summary>
     public sealed class VillagerContentTests
     {
-        private const string ManifestPath = "Assets/_Pit/Art/Units/units.manifest.json";
+        private const string ManifestPath = "Assets/_Pit/Art/People/people.manifest.json";
 
         private readonly List<Object> _created = new List<Object>();
         private TestMaps _maps = null!;
@@ -116,6 +116,8 @@ namespace Pit.Tests.Content
                 ("on Ring", villager => villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Ring, Look = villager.Outfit[0].Look })),
                 ("second piece on Armor", villager => villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Armor, Look = villager.Outfit[0].Look })),
                 ("don't fit", villager => villager.Outfit[0].Look = new GearLook()),
+                ("don't fit its body: Walk.", villager => villager.Outfit[0].Look = LookOf(StandingAndWalking(steps: 1))),
+                ("don't fit its body: Idle.", villager => villager.Outfit[0].Look = LookOf(new GearClips { Walk = StandingAndWalking().Walk })),
             };
 
             foreach (var (wrong, breakIt) in cases)
@@ -131,6 +133,33 @@ namespace Pit.Tests.Content
             var whole = Location("hub", isHub: true);
             whole.Villagers.Add(Copy(smith));
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { whole }), Throws.ArgumentException.With.Message.Contains("no appearance asset"));
+        }
+
+        /// <summary>A villager holds nothing: an appearance whose bodies have no clips for that is refused, naming villager, set, asset and body.</summary>
+        [Test]
+        public void VillagersBody_WithoutOneHanded_Refused()
+        {
+            var appearance = Object.Instantiate(_appearance);
+            _created.Add(appearance);
+            appearance.name = "bare";
+            appearance.MaleBody.Sets.RemoveAll(entry => entry.Set == WeaponSet.OneHanded);
+            var hub = Location("hub", isHub: true);
+            hub.Villagers.Add(Copy(new ShippedHub().Asset().Villagers[0]));
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { hub, appearance }),
+                Throws.ArgumentException.With.Message.Contains("'broken'").And.Message.Contains("OneHanded").And.Message.Contains("'bare'").And.Message.Contains("Male body"));
+        }
+
+        /// <summary>A villager only stands and walks, so its pieces need no other clip.</summary>
+        [Test]
+        public void VillagersPiece_NeedsOnlyIdleAndWalk()
+        {
+            var villager = Copy(new ShippedHub().Asset().Villagers[0]);
+            villager.Outfit[0].Look = LookOf(StandingAndWalking());
+            var hub = Location("hub", isHub: true);
+            hub.Villagers.Add(villager);
+
+            Assert.That(() => Convert(hub), Throws.Nothing);
         }
 
         /// <summary>Decision 58: a villager whose hairstyle is the other body's is refused, naming the villager, the location and the hairstyle.</summary>
@@ -175,6 +204,16 @@ namespace Pit.Tests.Content
             Assert.That(() => Convert(hub, shop), Throws.Nothing);
         }
 
+        /// <summary>The male body's own frames as a piece: as long as its idle and its walk, or a walk of so many steps.</summary>
+        private GearClips StandingAndWalking(int? steps = null)
+        {
+            var body = _appearance.MaleBody.Of(WeaponSet.OneHanded)!;
+            var walk = new SpriteClip { Frames = body.Walk.Frames.Take(steps ?? body.Walk.Frames.Length).ToArray(), FramesPerSecond = body.Walk.FramesPerSecond };
+            return new GearClips { Idle = body.Idle, Walk = walk };
+        }
+
+        private GearLook LookOf(GearClips clips) => new GearLook { Worn = new GearSets { Sets = { new GearSet { Set = WeaponSet.OneHanded, Clips = clips } } } };
+
         private void Convert(LocationAsset location, params ScriptableObject[] others)
         {
             new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { location, _appearance }.Concat(others).ToList());
@@ -207,8 +246,8 @@ namespace Pit.Tests.Content
         /// <summary>The sheet (its PNG's name) the piece's first idle frame is cut from; not the texture, which is the units atlas in a run.</summary>
         private string SheetOf(GearLook look)
         {
-            var frames = look.Worn.Idle.Frames;
-            return frames.Length > 0 && frames[0] != null ? Path.GetFileNameWithoutExtension(UnityEditor.AssetDatabase.GetAssetPath(frames[0])) : "";
+            var frames = look.Worn.Of(WeaponSet.OneHanded)?.Idle.Frames;
+            return frames?.Length > 0 && frames[0] != null ? Path.GetFileNameWithoutExtension(UnityEditor.AssetDatabase.GetAssetPath(frames[0])) : "";
         }
 
         // The manifest's villagers block, as JsonUtility reads it.

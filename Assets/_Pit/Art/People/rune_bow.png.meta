@@ -1,0 +1,1031 @@
+fileFormatVersion: 2
+guid: 5b592eb8b85c16f4e8cdce7b15b52e57
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1079234334687404722
+    second: rune_bow_0
+  - first:
+      213: -6319200102140599663
+    second: rune_bow_1
+  - first:
+      213: 2428475000622020340
+    second: rune_bow_2
+  - first:
+      213: -403936397938763569
+    second: rune_bow_3
+  - first:
+      213: -8951289033411024332
+    second: rune_bow_4
+  - first:
+      213: 1866227588305944964
+    second: rune_bow_5
+  - first:
+      213: -1265300604111103120
+    second: rune_bow_6
+  - first:
+      213: 9026388272168520417
+    second: rune_bow_7
+  - first:
+      213: -7176232644503338214
+    second: rune_bow_8
+  - first:
+      213: -1698540582082675855
+    second: rune_bow_9
+  - first:
+      213: -7845375567349105012
+    second: rune_bow_10
+  - first:
+      213: 428624390686592240
+    second: rune_bow_11
+  - first:
+      213: 6838475697685869852
+    second: rune_bow_12
+  - first:
+      213: -8769491651676575719
+    second: rune_bow_13
+  - first:
+      213: -3324799450498044946
+    second: rune_bow_14
+  - first:
+      213: 8187913338901631996
+    second: rune_bow_15
+  - first:
+      213: 3134256161567411334
+    second: rune_bow_16
+  - first:
+      213: 104121413794488289
+    second: rune_bow_17
+  - first:
+      213: -2966345322238776210
+    second: rune_bow_18
+  - first:
+      213: 5150616915025917034
+    second: rune_bow_19
+  - first:
+      213: 5924621858864737788
+    second: rune_bow_20
+  - first:
+      213: 3014949316170459380
+    second: rune_bow_21
+  - first:
+      213: -9223235189459557628
+    second: rune_bow_22
+  - first:
+      213: -5199963498776833628
+    second: rune_bow_23
+  - first:
+      213: 5076318223082048335
+    second: rune_bow_24
+  - first:
+      213: -8944086807555888044
+    second: rune_bow_25
+  - first:
+      213: 6225666674689926619
+    second: rune_bow_26
+  - first:
+      213: -7777757068750575598
+    second: rune_bow_27
+  - first:
+      213: -5670994607789092728
+    second: rune_bow_28
+  - first:
+      213: -3676404905490731504
+    second: rune_bow_29
+  - first:
+      213: 7080676700911514804
+    second: rune_bow_30
+  - first:
+      213: -8217698633694064224
+    second: rune_bow_31
+  - first:
+      213: -1069646631307875075
+    second: rune_bow_32
+  - first:
+      213: 7329522740168221396
+    second: rune_bow_33
+  - first:
+      213: 7805452317535072494
+    second: rune_bow_34
+  - first:
+      213: -8047193867215550226
+    second: rune_bow_35
+  - first:
+      213: -5104361307759191766
+    second: rune_bow_36
+  - first:
+      213: 5950999267099189008
+    second: rune_bow_37
+  - first:
+      213: -7389522410319842501
+    second: rune_bow_38
+  - first:
+      213: -6762030433183477599
+    second: rune_bow_39
+  - first:
+      213: -1824989444187257927
+    second: rune_bow_40
+  - first:
+      213: -3423282863718441195
+    second: rune_bow_41
+  - first:
+      213: -8867365914974478602
+    second: rune_bow_42
+  - first:
+      213: 9122948598324767723
+    second: rune_bow_43
+  - first:
+      213: -7314561022290217740
+    second: rune_bow_44
+  - first:
+      213: 7760430371746591321
+    second: rune_bow_45
+  - first:
+      213: -3068704203886173627
+    second: rune_bow_46
+  - first:
+      213: -8084785273175737935
+    second: rune_bow_47
+  - first:
+      213: -5806854797857139171
+    second: rune_bow_48
+  - first:
+      213: 5285416287238131297
+    second: rune_bow_49
+  - first:
+      213: -7057230875497798463
+    second: rune_bow_50
+  - first:
+      213: 147329324978841735
+    second: rune_bow_51
+  - first:
+      213: 8459959388626156993
+    second: rune_bow_52
+  - first:
+      213: -5948380945578427970
+    second: rune_bow_53
+  - first:
+      213: 7318838549891763810
+    second: rune_bow_54
+  - first:
+      213: -872839415836703592
+    second: rune_bow_55
+  - first:
+      213: -8476208221496304477
+    second: rune_bow_56
+  - first:
+      213: 5877334447832041121
+    second: rune_bow_57
+  - first:
+      213: -7564254784013719377
+    second: rune_bow_58
+  - first:
+      213: -4398989218610593943
+    second: rune_bow_59
+  - first:
+      213: -7584318688664313382
+    second: rune_bow_60
+  - first:
+      213: -5967734085430730795
+    second: rune_bow_61
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: rune_bow_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c27786fd2c626a46be81345609d7ec0
+      internalID: 1052909855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff15269e55a26e44bb752f9e4127aa83
+      internalID: 766728389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21a309dff56851c4caec65bfe6bc86ea
+      internalID: -1598764393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fb5edd6f8c2c5c40903d6b772e08364
+      internalID: 1534716915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 46
+        width: 50
+        height: 39
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 161ec46b8f53f2147ae638621a82e6df
+      internalID: 814301599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccda65f175f155b4a86cc34c0b3a6f78
+      internalID: -961245967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_walk_0
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f53112fde9838348b77b82363f2660a
+      internalID: 1853378015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_walk_1
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a78558886b234934e9af374846d6cad6
+      internalID: 610670406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_walk_3
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85ca6407193d36543876ffd2efed07ff
+      internalID: 1225063456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_walk_4
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45e4913737d424e4d94f8e3f043fdbb9
+      internalID: -2062686562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_walk_5
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6394819be62daaf49b8e61938f475b6a
+      internalID: 1242251117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.17777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8e4d642c07ffde4a9ff16a4598dd7e0
+      internalID: -196055721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_die_1
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 4
+        width: 52
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44230768, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aff6f43935f4222408d3f63ee576f798
+      internalID: 2066195031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_die_2
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 1
+        width: 49
+        height: 37
+      alignment: 9
+      pivot: {x: 0.36734694, y: 0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4463fef479904cb4989a60f241737b9a
+      internalID: 897767458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_die_3
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 46
+        width: 47
+        height: 39
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.17948718}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64e833c4ae81d3c4eb5b74242b440c24
+      internalID: 1785600784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87f696e9b7c546248a2e60ff0e65b888
+      internalID: -1266161149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.35185185, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f1eb84031500874bbaf56bf5e88f7ee
+      internalID: -994523325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 48
+        height: 38
+      alignment: 9
+      pivot: {x: 0.39583334, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b719d8f08e1c07840be87cda4fec3457
+      internalID: 1934484971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 45
+        width: 48
+        height: 40
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 156e35fea8b060c4e8035962b520b40a
+      internalID: 1658589754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee6eca8ca94438c49b4c8999b7adcfa8
+      internalID: 6607258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 41
+        width: 48
+        height: 44
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b48a9bb901f8380419abca47fe913aac
+      internalID: -1703533259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84f3c616b23d0044690941bbe0a4fbd5
+      internalID: -216989581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbe44bc7cd5f13940a69eb7de8370db7
+      internalID: -1276959837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40b19a1843fe5b2419316ed120c1a7a1
+      internalID: -1786535457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 49
+        height: 38
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d795bcbdd9a81041a75de4d176f391c
+      internalID: -804642590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 44
+        width: 47
+        height: 41
+      alignment: 9
+      pivot: {x: 0.40425533, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f52002967e20a3458835dab22dc3532
+      internalID: -944953432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_shout_0
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.11627907}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a81b506281dfcf84caa05fd668f58043
+      internalID: 1892921952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_shout_1
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd55b2da2cb984044a667041d4608ba8
+      internalID: 662135698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_shout_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38f1d5c61f9e4464a87937a12ec456be
+      internalID: 2048607142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_shout_3
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6045be1a423872418c42cf4cfeacfe2
+      internalID: 1281305628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rune_bow_bow_shout_4
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61281a5e3bf215041b7ab53445800cc8
+      internalID: -474030900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0aa88ee0ab1ce9d4caf1191018d67a05
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      rune_bow_bow_attack_0: -1266161149
+      rune_bow_bow_attack_1: -994523325
+      rune_bow_bow_attack_2: 1934484971
+      rune_bow_bow_attack_3: 1658589754
+      rune_bow_bow_attack_4: 6607258
+      rune_bow_bow_die_0: -196055721
+      rune_bow_bow_die_1: 2066195031
+      rune_bow_bow_die_2: 897767458
+      rune_bow_bow_die_3: 1785600784
+      rune_bow_bow_idle_0: 1052909855
+      rune_bow_bow_idle_1: 766728389
+      rune_bow_bow_idle_2: -1598764393
+      rune_bow_bow_power_shot_0: -1703533259
+      rune_bow_bow_power_shot_1: -216989581
+      rune_bow_bow_power_shot_2: -1276959837
+      rune_bow_bow_power_shot_3: -1786535457
+      rune_bow_bow_power_shot_4: -804642590
+      rune_bow_bow_power_shot_5: -944953432
+      rune_bow_bow_ready_0: 1534716915
+      rune_bow_bow_ready_1: 814301599
+      rune_bow_bow_ready_2: -961245967
+      rune_bow_bow_shout_0: 1892921952
+      rune_bow_bow_shout_1: 662135698
+      rune_bow_bow_shout_2: 2048607142
+      rune_bow_bow_shout_3: 1281305628
+      rune_bow_bow_shout_4: -474030900
+      rune_bow_bow_walk_0: 1853378015
+      rune_bow_bow_walk_1: 610670406
+      rune_bow_bow_walk_3: 1225063456
+      rune_bow_bow_walk_4: -2062686562
+      rune_bow_bow_walk_5: 1242251117
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

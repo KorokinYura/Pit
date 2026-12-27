@@ -25,6 +25,9 @@ namespace Pit.Tests.UI.Tavern
     /// </summary>
     public sealed class TavernLooksTests
     {
+        // The canvas units a portrait draws a world unit with.
+        private const float UnitsPerWorldUnit = 128f;
+
         private readonly List<Object> _copies = new List<Object>();
         private GroupPanelStage _stage = null!;
 
@@ -570,6 +573,25 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(portrait.Layers[(int)UnitLayer.OffHand].enabled, Is.False, "the shield taken off");
             Assert.That(head.Layers[(int)UnitLayer.OffHand].enabled, Is.False, "on the row too");
+        }
+
+        /// <summary>A row shows a part of the portrait: the face, from the mouth up into the hair.</summary>
+        [Test]
+        public void Row_ShowsTheFace()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            var character = (RectTransform)Row(OpenLooks(), ada).Head.transform;
+            var shown = ((RectTransform)character.parent).rect;
+            // From the lower left of what is shown.
+            var feet = new Vector2(character.anchoredPosition.x + (character.rect.width / 2f), shown.height + character.anchoredPosition.y - character.rect.height);
+
+            foreach (string key in new[] { "beard_mustache", "hair_short" })
+            {
+                var option = _stage.Assets.Appearance!.Beards.Concat(_stage.Assets.Appearance.MaleHairstyles).Single(option => option.Key == key);
+                var sprite = option.Look.Of(WeaponSet.OneHanded)!.Idle.Frames[0];
+                var middle = feet + (((sprite.rect.size / 2f) - sprite.pivot) * (UnitsPerWorldUnit / sprite.pixelsPerUnit));
+                Assert.That(new Rect(0f, 0f, shown.width, shown.height).Contains(middle), Is.True, $"{key} at {middle}");
+            }
         }
 
         /// <summary>The rows' heads are drawn only when their character changes, and still follow the helmet switch at once.</summary>

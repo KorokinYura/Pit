@@ -5,6 +5,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
@@ -254,7 +255,8 @@ namespace Pit.Tests.Presentation
             Assert.That(config.MarkOffset, Is.GreaterThan(0f), "an effect's sign stands clear of the bar");
             Assert.That(config.MarkOrder, Is.GreaterThan(0), "and over the bars, in an order of its own");
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
-            Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a blow with another to come shows its hit frame");
+            Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a hit past its clip's last blow holds the hit frame before it winds up again");
+            Assert.That(config.ReadySeconds, Is.GreaterThan(SecondsBetweenShots()), "an archer stands ready between its shots");
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
             Assert.That(config.ProjectileHeight, Is.GreaterThan(0f), "an arrow flies above the ground");
@@ -269,6 +271,13 @@ namespace Pit.Tests.Presentation
             Assert.That(config.RoadGapOnMap, Is.GreaterThan(0));
             AssertSortingLayerExists(config.UnitLayer);
             AssertSortingLayerExists(config.OverlayLayer);
+        }
+
+        private float SecondsBetweenShots()
+        {
+            using var subscene = new SimulationSubscene();
+            var shot = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "bow_shot");
+            return (float)shot.CooldownTicks / subscene.Find<SimConfigAuthoring>().TicksPerSecond;
         }
 
         /// <summary>The shipped loot look is set and sane: drawn above every map's floor and its blends, its names dark-plated between the health bars and the damage numbers.</summary>
@@ -514,7 +523,7 @@ namespace Pit.Tests.Presentation
             var config = new ShippedPresentation().LoadConfig();
             var outline = config.TargetOutlineColor;
             Assert.That(Mathf.Min(outline.r, outline.g), Is.GreaterThan(0.7f).And.GreaterThan(outline.b * 2f), "yellow");
-            Assert.That(config.TargetOutlineWidth, Is.InRange(1, 2));
+            Assert.That(config.TargetOutlineWidth, Is.EqualTo(0.5f), "half an art pixel of the map, a whole one of the beasts' sheets");
             Assert.That(config.RaiseNameOffset, Is.GreaterThan(0f).And.LessThan(0.5f));
             Assert.That(config.RaiseNameOrder, Is.GreaterThan(config.LootLabelOrder + 1), "above the loot's plates and names");
             Assert.That(config.RaiseNameOrder + 1, Is.LessThan(config.NumberOrder), "plate and name below the damage numbers");

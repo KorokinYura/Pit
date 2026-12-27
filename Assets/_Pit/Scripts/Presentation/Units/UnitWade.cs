@@ -41,6 +41,9 @@ namespace Pit.Presentation.Units
         /// <summary>The clips it plays, for its unit's size; null before the first.</summary>
         public WadeClips? Clips { get; set; }
 
+        /// <summary>How far under its unit's point the two are drawn, as last written: at the lowest sole.</summary>
+        public float Soles { get; set; }
+
         /// <summary>The frame last written to both renderers; -1 when the next one must be written.</summary>
         public int Frame { get; set; } = -1;
 

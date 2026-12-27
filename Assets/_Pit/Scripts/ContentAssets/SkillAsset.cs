@@ -26,7 +26,7 @@ namespace Pit.ContentAssets
         public Sprite? Icon;
         [Tooltip("Its header in the skills window (active: Physical to Toggle; passive: Class, Weapon, Items). Presentation only: no rule reads it. None for a skill no window lists (an enemy's, a consumable's).")]
         public SkillCategory Category;
-        [Tooltip("How a character that uses it moves: strikes, shoots a bow or casts. A figure whose body or any worn piece has no such clip (an enemy's) strikes. Presentation only: no rule reads it.")]
+        [Tooltip("How a character that uses it moves. Strike is the attack of whatever it holds, a shot for a bow; a figure whose body or any worn piece has no clip of the motion (an enemy's) strikes too. Presentation only: no rule reads it.")]
         public SwingMotion Motion;
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;

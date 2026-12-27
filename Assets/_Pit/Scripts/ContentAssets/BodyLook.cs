@@ -1,29 +1,25 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pit.ContentAssets
 {
-    /// <summary>How a class or an enemy is drawn: its body's clips, the frame of each swing's clip the hit lands on, a tint, its shadow's width and its swing's trail.</summary>
+    /// <summary>
+    /// How a class, an enemy or a character's body with one kind of weapon in its hands is drawn: its clips, a swing for each motion
+    /// it has, the frame it is measured by, a tint, its shadow's width and its swing's trail.
+    /// </summary>
     [Serializable]
     public sealed class BodyLook
     {
         public SpriteClip Idle = new SpriteClip();
+        [Tooltip("How it stands in a fight: for PresentationConfig.ReadySeconds after its last swing's impact or cancel. Empty: it stands idle.")]
+        public SpriteClip Ready = new SpriteClip();
         public SpriteClip Walk = new SpriteClip();
-        public SpriteClip Attack = new SpriteClip();
         public SpriteClip Die = new SpriteClip();
-        [Tooltip("Played for a skill whose motion is Shoot. Empty: it strikes.")]
-        public SpriteClip Shoot = new SpriteClip();
-        [Tooltip("Played for a skill whose motion is Cast. Empty: it strikes.")]
-        public SpriteClip Cast = new SpriteClip();
-        [Tooltip("The frame of the attack clip (from 0) shown when the hit lands; inside the attack clip.")]
-        [Min(0)]
-        public int AttackHitFrame;
-        [Tooltip("The same of the shooting clip: the arrow leaves the string.")]
-        [Min(0)]
-        public int ShootHitFrame;
-        [Tooltip("The same of the casting clip: the spell leaves the hand. The frame before it holds through a long cast.")]
-        [Min(0)]
-        public int CastHitFrame;
+        [Tooltip("One clip for each motion it has. Strike is needed: it is played for a skill whose motion isn't here.")]
+        public List<SwingClip> Swings = new List<SwingClip>();
+        [Tooltip("What a click hits, and what the health bar, a sign over the head, the hit effects and tall grass measure the body by: world units from the feet. Empty: the first idle frame's bounds.")]
+        public Rect Frame;
         [Tooltip("Multiplies the body's colors; white draws the sprites as they are.")]
         public Color Tint = Color.white;
         [Tooltip("Width of the shadow under the standing unit, in world units (map art px / 64, so 1 is a map tile's width): about as wide as the drawn body, not its frame. Its height keeps the shadow sprite's proportions.")]
@@ -32,18 +28,33 @@ namespace Pit.ContentAssets
         [Tooltip("The trail an enemy's swing leaves when it lands; None for a beast. Not used for a character: its weapon has its own (GearLook.Trail).")]
         public SwingTrail Trail;
 
-        /// <summary>The attack clip is complete and <see cref="AttackHitFrame"/> is one of its frames.</summary>
-        public bool IsAttackComplete => IsSwingComplete(Attack, AttackHitFrame);
-
-        /// <summary>The same of the shooting clip and <see cref="ShootHitFrame"/>; false for a look that doesn't shoot.</summary>
-        public bool IsShootComplete => IsSwingComplete(Shoot, ShootHitFrame);
-
-        /// <summary>The same of the casting clip and <see cref="CastHitFrame"/>; false for a look that doesn't cast.</summary>
-        public bool IsCastComplete => IsSwingComplete(Cast, CastHitFrame);
-
-        private bool IsSwingComplete(SpriteClip? clip, int hitFrame)
+        /// <summary><see cref="Frame"/>, or the first idle frame's bounds when it is empty; for a look with an idle.</summary>
+        public Rect MeasuredFrame
         {
-            return clip != null && clip.IsComplete && hitFrame >= 0 && hitFrame < clip.Frames.Length;
+            get
+            {
+                if (Frame.width > 0f && Frame.height > 0f)
+                {
+                    return Frame;
+                }
+
+                var bounds = Idle.Frames[0].bounds;
+                return new Rect(bounds.min, bounds.size);
+            }
+        }
+
+        /// <summary>The swing of a motion; null when the look has none.</summary>
+        public SwingClip? SwingOf(SwingMotion motion)
+        {
+            foreach (var swing in Swings)
+            {
+                if (swing.Motion == motion)
+                {
+                    return swing;
+                }
+            }
+
+            return null;
         }
     }
 }
