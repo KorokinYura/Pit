@@ -69,7 +69,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - An attack is a hit, a push or a debuff attempt that reaches the enemy, landed or not, while its source is alive in the enemy's location. A taunt is none, but a passive enemy is still angry when it ends.
 - It calms down once it has no target and nobody attacked it for `RetaliationTicks`.
 - **Social:** an enemy with a `Clan` comes to help when a character attacks one of the same clan within its `AssistRange`, a passive one too. **[Yura]** The bandits and their archers are one clan.
-- Only an attack calls, a killing blow too, so a helper calls nobody until it is attacked itself. A call never takes it off an attacker of its own.
+- Only an attack calls, a killing blow too, so a helper calls nobody until it is attacked itself. To the one that comes, a call counts as an attack on itself, but it never takes it off an attacker it already has.
 - The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]**
 - Postponed: fleeing at low health. **[Yura]**
 

@@ -73,7 +73,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Whether the attack an enemy remembers still counts: less than RetaliationTicks ago, whether or not its attacker still
-        /// lives. One nobody has attacked yet has no attacker of tick 0.
+        /// lives. Entity.Null is asked first: the Tick of an enemy nobody has attacked is 0, which is recent in the first ticks.
         /// </summary>
         public bool IsAttackRecent(in LastAttacker last, uint tick)
         {

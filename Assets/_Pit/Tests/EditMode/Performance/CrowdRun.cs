@@ -159,6 +159,9 @@ namespace Pit.Tests.Performance
         /// <summary>What the tanks' force waves did in the measured ticks (all empty without them).</summary>
         public PushCounts Pushes { get; } = new PushCounts();
 
+        /// <summary>The rats the clan called in the measured ticks (all empty without one clan).</summary>
+        public ClanCallCounts ClanCalls { get; } = new ClanCallCounts();
+
         /// <summary>What the tanks' charges did in the measured ticks (all empty without them).</summary>
         public ChargeCounts Charges { get; } = new ChargeCounts();
 
@@ -450,6 +453,11 @@ namespace Pit.Tests.Performance
                 if (_arms.IsCharging)
                 {
                     Charges.Look(sim, isCounted: true);
+                }
+
+                if (_arms.AreRatsOneClan)
+                {
+                    ClanCalls.Look(sim);
                 }
 
                 if (split != null)

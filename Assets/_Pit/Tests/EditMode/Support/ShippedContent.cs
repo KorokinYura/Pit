@@ -54,15 +54,5 @@ namespace Pit.Tests.Support
                 enemy.Temperament = Temperament.Aggressive;
             }
         }
-
-        /// <summary>Has nobody call for help, for a test that sets its enemies on their attackers itself, each in its tick.</summary>
-        public void RemoveClans(ContentDefinitions content)
-        {
-            foreach (var enemy in content.Enemies)
-            {
-                enemy.Clan = string.Empty;
-                enemy.AssistRange = 0f;
-            }
-        }
     }
 }

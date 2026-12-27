@@ -114,6 +114,8 @@ namespace Pit.Tests.Performance
         private const int FewestHitsBeyondOne = 190;
         private const int FewestBurstHitsBeyondOne = 610;
         private const int FewestDenseHitsBeyondOne = 235;
+        // Of the crowd of one clan, about half of the 732 counted.
+        private const int FewestToldRats = 360;
         private const int FewestForceWaves = 116;
         private const int FewestPushes = 1440;
         // About half of what the first measurement counted (measurements.md, 2026-12-24).
@@ -594,8 +596,9 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// The same crowd with all its rats in one clan: every blow calls whoever stands near, so the whole location comes. Printed
-        /// once more system by system, with what the calls themselves take (<see cref="CallForHelpSystem"/>).
+        /// The same crowd with all its rats in one clan: every blow calls those near its target that have no other
+        /// attacker (<see cref="CrowdRun.ClanCalls"/>). Printed once more system by system, with what the calls themselves take
+        /// (<see cref="CallForHelpSystem"/>).
         /// </summary>
         [Test]
         public void OneCrowdedLocation_200Units_OneClan_TickUnderCeiling()
@@ -606,6 +609,7 @@ namespace Pit.Tests.Performance
 
             Print("1 crowded location of one clan with area skills", run, millisecondsPerTick);
             PrintAreaHits(run);
+            TestContext.WriteLine($"[Stress]   {run.ClanCalls.Describe()}");
             var bySystem = DenseAreaCrowd(areRatsOneClan: true);
             var splits = new List<Dictionary<string, double>>();
             Print("by system (jobs completed after each system, so slower than a plain tick)", bySystem, bySystem.Measure(splits));
@@ -613,6 +617,7 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   average ms per tick: {Split(Sum(splits), MeasuredTicks)}; {nameof(CallForHelpSystem)} {calls.Average():F4}, at most {calls.Max():F4}");
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestDenseHitsBeyondOne), "enemies hit by the areas beyond one each");
+            Assert.That(run.ClanCalls.Told.Sum(), Is.GreaterThan(FewestToldRats), "rats told of an attack on another");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -3566,7 +3571,6 @@ namespace Pit.Tests.Performance
 
                     if (zonesRoundObstacles)
                     {
-                        new ShippedContent().RemoveClans(content);
                         room = new ClosedRoom(content.Locations.Find(location => location.Key == FieldKey), _roomCell).Middle;
                     }
 
