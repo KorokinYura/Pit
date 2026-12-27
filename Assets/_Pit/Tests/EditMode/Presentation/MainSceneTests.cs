@@ -523,7 +523,7 @@ namespace Pit.Tests.Presentation
             var config = new ShippedPresentation().LoadConfig();
             var outline = config.TargetOutlineColor;
             Assert.That(Mathf.Min(outline.r, outline.g), Is.GreaterThan(0.7f).And.GreaterThan(outline.b * 2f), "yellow");
-            Assert.That(config.TargetOutlineWidth, Is.EqualTo(0.5f), "half an art pixel of the map, a whole one of the beasts' sheets");
+            Assert.That(config.TargetOutlineWidth, Is.EqualTo(0.5f), "half an art pixel of the map");
             Assert.That(config.RaiseNameOffset, Is.GreaterThan(0f).And.LessThan(0.5f));
             Assert.That(config.RaiseNameOrder, Is.GreaterThan(config.LootLabelOrder + 1), "above the loot's plates and names");
             Assert.That(config.RaiseNameOrder + 1, Is.LessThan(config.NumberOrder), "plate and name below the damage numbers");

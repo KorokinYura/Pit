@@ -93,8 +93,8 @@ namespace Pit.Tests.Content
         /// Every shipped body, facing either way, idle, in every step of its walk and, a person's, in every frame of a swing: all of it that is
         /// lower than the water comes is under its patch, whose streaks also reach below its soles; and the water leaves two thirds of
         /// it dry. Only in a swing do the tips of the widest stances, one to three pixels, come out at the patch's sides,
-        /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside an enemy's patch, but for the
-        /// wolf's, a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
+        /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside the patch of a rat, of the rat
+        /// king and of the bandits a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
         /// there would (the far paws, which stand higher on the screen, are checked part by part in art/tests/test_water.py).
         /// </summary>
         [Test]
@@ -180,7 +180,7 @@ namespace Pit.Tests.Content
             {
                 foreach (var look in enemy.AllLooks)
                 {
-                    bodies.Add((enemy.name, enemy.name != "wolf", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
+                    bodies.Add((enemy.name, enemy.name is "rat" or "rat_king" or "bandit" or "bandit_archer", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
                 }
             }
 
