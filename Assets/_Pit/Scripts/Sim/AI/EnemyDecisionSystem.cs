@@ -31,7 +31,8 @@ namespace Pit.Sim.AI
     /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
     /// covers the target, for a shot in range with its line blocked on toward the target; when the way there leads round something, a
     /// basic attack that needn't be used beside its target sends it to the nearest place that covers it instead (Stands); a swinging or
-    /// pushed enemy (BusyUnits) gets no ActionIntent until its swing has landed or the push is over. Without a target it walks back home.
+    /// pushed enemy (BusyUnits) gets no ActionIntent until its swing has landed or the push is over. Without a target it walks back home,
+    /// LedOut on its way when the target it had went outside the territory.
     /// Every enemy's EnemyTarget is set to its target, or Entity.Null without one, every tick. Enemies are processed
     /// per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
@@ -60,6 +61,7 @@ namespace Pit.Sim.AI
                 .WithAllRW<EnemyTarget, ChasedTarget>()
                 .WithAllRW<ChosenStand>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
+                .WithPresentRW<LedOut>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
                 .Build();
@@ -123,6 +125,7 @@ namespace Pit.Sim.AI
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Busy = _busy,
                 Targets = SystemAPI.GetComponentLookup<EnemyTarget>(),
+                LedOut = SystemAPI.GetComponentLookup<LedOut>(),
                 Memory = _memory,
                 Stands = _stands,
                 Sensed = new NativeList<SensedUnit>(16, Allocator.Temp),
@@ -169,22 +172,16 @@ namespace Pit.Sim.AI
             bool hasTarget = TryFindTarget(enemy, ref definition, territory, map, ref context, out var target, out bool canWalkTo);
             // Without a target of the ordinary rules it goes on after the one it remembers.
             bool isRemembered = !hasTarget && TryFindRemembered(enemy, ref definition, territory, body, map, ref context, out target, out canWalkTo);
-            context.Targets[enemy] = new EnemyTarget { Value = target };
             if (!hasTarget && !isRemembered)
             {
-                context.Memory.Forget(enemy);
-                context.Stands.Forget(enemy);
-                if (math.distance(body.Position, home) > context.Rules.ReturnHomeDistance)
-                {
-                    context.Move(enemy, home, 0f);
-                }
-                else
-                {
-                    // Close enough to home: drop whatever chase was still running.
-                    context.MoveIntents.SetComponentEnabled(enemy, false);
-                }
-
+                GoHome(enemy, home, territory, body, ref context);
                 return;
+            }
+
+            context.Targets[enemy] = new EnemyTarget { Value = target };
+            if (context.LedOut.IsComponentEnabled(enemy))
+            {
+                context.LedOut.SetComponentEnabled(enemy, false);
             }
 
             var targetBody = context.Body(target);
@@ -226,6 +223,47 @@ namespace Pit.Sim.AI
             {
                 context.Memory.Spend(enemy);
             }
+        }
+
+        /// <summary>
+        /// The enemy has no target. LedOut goes on only in the tick it lost the one it had (IsLedOut) and stays on, whatever becomes of that
+        /// one, until the enemy is home.
+        /// </summary>
+        private void GoHome(Entity enemy, float2 home, in Territory territory, in UnitBody body, ref EnemyDecisionContext context)
+        {
+            context.Memory.Forget(enemy);
+            context.Stands.Forget(enemy);
+            bool isAway = math.distance(body.Position, home) > context.Rules.ReturnHomeDistance;
+            bool wasLedOut = context.LedOut.IsComponentEnabled(enemy);
+            bool isLedOut = isAway && (wasLedOut || IsLedOut(enemy, territory, ref context));
+            if (isLedOut != wasLedOut)
+            {
+                context.LedOut[enemy] = default;
+                context.LedOut.SetComponentEnabled(enemy, isLedOut);
+            }
+
+            context.Targets[enemy] = default;
+            if (isAway)
+            {
+                context.Move(enemy, home, 0f);
+            }
+            else
+            {
+                // Close enough to home: drop whatever chase was still running.
+                context.MoveIntents.SetComponentEnabled(enemy, false);
+            }
+        }
+
+        /// <summary>
+        /// Whether the target the enemy had in the last tick (its EnemyTarget, not yet written in this one), a taunter or a remembered one
+        /// included, stands outside its territory and still lives the life it had then. Whoever else attacks the enemy never counts: a
+        /// character that came back after a fall or a Recall is still its LastAttacker.
+        /// </summary>
+        private bool IsLedOut(Entity enemy, in Territory territory, ref EnemyDecisionContext context)
+        {
+            var lastTarget = context.Targets[enemy].Value;
+            return context.Living.IsStillAliveInLocationOf(lastTarget, enemy, context.Tick - 1, context.Fallen)
+                   && !territory.Contains(context.Transforms[lastTarget].Position.xy);
         }
 
         /// <summary>
@@ -412,6 +450,7 @@ namespace Pit.Sim.AI
             public ComponentLookup<ActionIntent> ActionIntents;
             public BusyUnits Busy;
             public ComponentLookup<EnemyTarget> Targets;
+            public ComponentLookup<LedOut> LedOut;
             public ChaseMemory Memory;
             /// <summary>Where an enemy uses its basic attack from instead of going round something. The system takes it back at the end of its update.</summary>
             public Stands Stands;

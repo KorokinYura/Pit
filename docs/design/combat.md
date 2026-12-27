@@ -50,7 +50,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 - An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands, if its temperament and territory (below) let it. It uses its first ready skill on enemies that is in range, in the order of its content, then the basic attack.
 - With everything on cooldown it waits in basic attack range; otherwise it walks up (an archer until its line opens, see Autobattle, Using a skill from this side). Without a target it walks back to its home, the center of the cell it spawned on.
-- An enemy that was attacked goes for its attacker (see Bows, Enemies answer). One that goes round something keeps its target longer (see Autobattle).
 
 ### Taunt
 
@@ -75,11 +74,10 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ### Territory
 
-- **An enemy goes only for a target inside its territory**, the circle of `LeashRange` (per type) around its home. Where the target stands counts, not where the enemy is, so a way round water is never cut short. **[Yura]** With nobody left inside it walks home.
-- On its way home it answers whoever attacks it from inside the territory. **[Yura]**
+- **An enemy goes only for a target inside its territory**, the circle of `LeashRange` (per type) around its home. Where the target stands counts, not where the enemy is, so a way round water is never cut short. **[Yura]**
+- On its way home it answers whoever attacks it from inside the territory, and nobody who hits it from outside. **[Yura]**
 - A taunt is stronger: the taunted enemy follows its taunter anywhere, then goes home. **[Yura]**
-- No enemy heals by going home, a boss neither. **[Yura]**
-- The bake refuses a `LeashRange` below the `AggroRange`.
+- **An enemy led out heals on its way home**, a boss too: without a target because its last one went outside the territory, it regains `LedOutHealPercent` of its max health a second **[Yura]**, until it is home or has a target **[builder]**. A target that died, fell or left the location starts no healing. **[Yura]**
 
 ## Hit timing
 

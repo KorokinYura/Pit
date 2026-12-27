@@ -14,6 +14,11 @@ namespace Pit.Sim.AI
         /// </summary>
         public int RetaliationTicks;
         /// <summary>
+        /// The share of its maximum health, in percent, that an enemy led out of its Territory regains every second on its way home
+        /// (LedOut); 0 gives nothing back.
+        /// </summary>
+        public int LedOutHealPercent;
+        /// <summary>
         /// A unit remembers whom it goes after (ChasedTarget) while its way there is longer than the straight line by more than this
         /// percent; at least 1.
         /// </summary>
@@ -78,6 +83,17 @@ namespace Pit.Sim.AI
         public bool IsAttackRecent(in LastAttacker last, uint tick)
         {
             return last.Unit != Entity.Null && tick - last.Tick < (uint)RetaliationTicks;
+        }
+
+        /// <summary>
+        /// The health, in hundredths of a point, that an enemy led out regains in one tick; rounded up, so a small maximum gets something too.
+        /// <paramref name="ticksPerSecond"/> is SimConfig.TicksPerSecond.
+        /// </summary>
+        public int CalculateLedOutHeal(int maxHp, int ticksPerSecond)
+        {
+            // In long: a huge maximum times a percent is above int.MaxValue.
+            long hundredTicks = 100L * ticksPerSecond;
+            return (int)(((long)maxHp * LedOutHealPercent + hundredTicks - 1) / hundredTicks);
         }
 
         /// <summary>

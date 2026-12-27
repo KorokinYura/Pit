@@ -12,7 +12,8 @@ namespace Pit.Sim.Effects
         public int HalfChanceResist;
 
         /// <summary>
-        /// Whether what goes by the second happens on this tick, for everyone at once: the drains of toggles.
+        /// Whether what goes by the second happens on this tick, for everyone at once: the drains of toggles and the heal
+        /// numbers of an enemy led out (LedOut).
         /// <paramref name="ticksPerSecond"/> is SimConfig.TicksPerSecond.
         /// </summary>
         public bool IsSecondTick(uint tick, int ticksPerSecond)

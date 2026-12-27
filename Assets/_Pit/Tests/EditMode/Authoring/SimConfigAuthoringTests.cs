@@ -295,6 +295,25 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateDecisionRules().RetaliationTicks, Is.EqualTo(1), "1 is valid");
         }
 
+        [TestCase(0)]
+        [TestCase(37)]
+        [TestCase(100)]
+        public void CreateDecisionRules_CopiesLedOutHealPercent(int percent)
+        {
+            _authoring.LedOutHealPercent = percent;
+
+            Assert.That(_authoring.CreateDecisionRules().LedOutHealPercent, Is.EqualTo(percent));
+        }
+
+        [TestCase(-1)]
+        [TestCase(101)]
+        public void CreateDecisionRules_LedOutHealPercentOutOfRange_Throws(int percent)
+        {
+            _authoring.LedOutHealPercent = percent;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("LedOutHealPercent"));
+        }
+
         [Test]
         public void CreateDecisionRules_CopiesTheChaseShares()
         {
@@ -374,7 +393,8 @@ namespace Pit.Tests.Authoring
 
         /// <summary>
         /// The shipped config, as the game bakes it: the search distance starts at 12 (Yura) and goes down to 5, the bandit
-        /// archer's range (Yura), and an enemy that nobody hits for 5 seconds goes home (Yura).
+        /// archer's range (Yura), an enemy that nobody hits for 5 seconds goes home (Yura), and one led out regains a fifth of its
+        /// health a second (Yura).
         /// </summary>
         [Test]
         public void ShippedConfig_SearchRangeAndRetaliation()
@@ -387,6 +407,7 @@ namespace Pit.Tests.Authoring
             Assert.That(rules.AutoAttackRadius, Is.EqualTo(5f), "Yura's 5 cells");
             Assert.That((rules.FollowDistance, rules.FollowStopDistance), Is.EqualTo((2f, 1f)));
             Assert.That(rules.RetaliationTicks, Is.EqualTo(5 * shipped.TicksPerSecond), "5 seconds");
+            Assert.That(rules.LedOutHealPercent, Is.EqualTo(20));
         }
 
         [Test]
