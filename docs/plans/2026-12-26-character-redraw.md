@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** M1 and M2 are done, M3 is an outline.
+**Status:** M1 and M2 are done, M3 is next: it starts when Yura has approved the samples.
 
 **Goal:** Every person and beast in the game has the approved look, and a character stands, walks and strikes by the weapon it holds.
 
@@ -32,12 +32,44 @@
 ## Review Focus
 
 1. An enemy killed in any pose falls without a jump.
-2. The bandits on the people's sets: no hand, blade or strap shows through or floats, in every frame.
+2. The rat king is as wide as the canvas allows: a lunge must not be cut.
+3. The bandits on the people's sets: no hand, blade or strap shows through or floats, in every frame.
 
 ---
 
-## M3 — enemies (outline)
+## M3 — enemies
 
-1. The bandit and the bandit archer, on the people's sets.
-2. The rat, the rat king, the wolf.
-3. In the game; the old scripts removed, with what only they draw in `gear.py`, `hair.py`, `bows.py` and `rig.py`.
+The approved samples and their draft scripts: the project files' `art/units/enemies-v1/` (`creatures.py`, `bandits.py`). Sizes stay as `LooksTests` holds them, measured by a look's `Frame`, since a tail or a club may reach past it.
+
+### Task 1: the beasts
+
+**Reviewers:** architecture. **Read:** design character-graphics.md; architecture art-pipeline.md.
+
+**Files:** create `art/units/sheets.py` (trimming, packing and manifest entries, moved out of `people_art.py`), `art/units/creatures.py`, `art/units/enemies_art.py`, `art/tests/test_enemies_art.py`; a line in `build.py`'s `SETS`.
+
+**Produces:** `creatures.draw(name, clip, i) -> pixels` for `rat`, `rat_king`, `wolf`; `enemies_art.write(art_root)`, which writes `Enemies/<sheet>.png` and `Enemies/enemies.manifest.json`: `pixelsPerUnit` 64 and, for each sheet, `sprites` and `clips` as the people's, `hitFrames`, `frameRates` and `frame` (the box a click hits, from the feet, in pixels).
+
+- [ ] Tests: each beast has `idle` (4), `walk` (6), `attack` (5, hit frame 2) and `die` (4); no frame touches the canvas's edge; a frame read back from its sheet at its pivot equals its drawing; no eye is open in the last frame of `die`; the people's sheets stay the same to the byte.
+- [ ] Port the draft without its leftovers; the beast is turned a little to the viewer.
+
+### Task 2: the bandits
+
+**Reviewers:** architecture. **Read:** design character-graphics.md, weapon-motions.md; architecture art-pipeline.md.
+
+**Produces:** in `art/units/bandits.py`, on `figure` and `motions`: `bandit` (hood), `bandit_shaved`, `bandit_bandana` in the `one_handed` set and `bandit_archer` in the `bow` set, each flattened to one sheet with `idle`, `ready`, `walk`, `attack` and `die`.
+
+- [ ] Tests: the clips and hit frames are those of `motions`; from the archer's hit frame on no arrow is on the string; the kerchief's red shows on every bandit in every frame of `idle`.
+- [ ] Look at every frame of every clip at three times its size: nothing floats or shows through.
+- [ ] Pictures for Yura: every clip of every enemy, a scene at the game's scale.
+
+### Task 3: in the game
+
+**Reviewers:** architecture, design, performance. **Read:** design character-graphics.md, weapon-motions.md; guidelines content, views-and-maps, testing; architecture art-pipeline.md.
+
+**Produces:** `EnemyAsset.OtherLooks` (`List<BodyLook>`, empty for most); `UnitLooks.ForEnemy(ContentId id, int entityIndex)`: one of `Look` and `OtherLooks`, evenly by the index. The look decides nothing in the game: stats, loot and name are the enemy's.
+
+- [ ] Tests: neighboring entity indices get different looks, one entity keeps its look while it is drawn and as a corpse; an incomplete other look falls back as `Look` does; the sheets are cut as `enemies.manifest.json` says; every sprite is on the atlas's one page.
+- [ ] Import `Art/Enemies/` at 64 pixels per unit, set the looks with `Frame`, and `Ready` for the bandits; `UnitsAtlas` packs `Art/Enemies/` in place of `Art/Units/`.
+- [ ] The wading sheets (`water.py`, `FEET`) still fit the new feet.
+- [ ] Remove `Art/Units/`, `beasts.py`, `bandit.py`, `bandit_archer.py` and what only they use of `body.py`, `bows.py`, `draw.py`, `gear.py`, `hair.py`, `local.py` and `rig.py`.
+- [ ] Update character-graphics.md (three looks of the bandit **[Yura]**, the beasts, 64 pixels per unit) and art-pipeline.md.
