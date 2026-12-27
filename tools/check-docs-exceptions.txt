@@ -43,5 +43,5 @@ docs/design/interface-village-windows.md 33741 23
 docs/design/items-and-enhancement.md 29753 14
 docs/design/quests.md 25600 1
 docs/design/skills.md 56065 36
-docs/design/world-and-locations.md 50353 23
+docs/design/world-and-locations.md 50309 22
 docs/process.md 25600 3
