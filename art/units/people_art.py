@@ -150,7 +150,7 @@ def _sheet(name, drawn):
     return sheet, {"layer": SHEETS[name].layer, "sprites": sprites, "frames": clips}
 
 
-def _frame_rates(motion_set):
+def frame_rates(motion_set):
     return {clip: OWN_RATES.get((motion_set, clip), FRAME_RATES[clip]) for clip in motions.CLIPS[motion_set]}
 
 
@@ -159,7 +159,7 @@ def write(art_root):
     out.mkdir(parents=True, exist_ok=True)
     drawn = _drawn()
     manifest = {"pixelsPerUnit": sheets.PIXELS_PER_UNIT, "filter": "point", "sets": list(SETS), "clips": {name: motions.CLIPS[name] for name in SETS},
-                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {name: _frame_rates(name) for name in SETS},
+                "hitFrames": {name: motions.HIT_FRAMES[name] for name in SETS}, "frameRates": {name: frame_rates(name) for name in SETS},
                 "layerOrder": list(STACK),
                 "items": ITEMS, "appearance": APPEARANCE, "villagers": villagers.VILLAGERS, "sheets": {}}
     for name in SHEETS:

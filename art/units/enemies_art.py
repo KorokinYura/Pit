@@ -14,8 +14,13 @@ from typing import Callable
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
+import bandits
 import creatures
+import motions
+import people_art
 import sheets
+
+PERSON = (-20.5, -5, 41, 59)     # Sheet.frame of whoever stands on the people's skeleton: from the soles to over a helmet
 
 
 @dataclass(frozen=True)
@@ -32,11 +37,24 @@ def _beast(name, width, bottom, top):
 
     bottom, top: of the standing beast, whose near paws reach below its feet.
     """
-    return Sheet(partial(creatures.draw, name), creatures.CLIPS, creatures.HIT_FRAMES, {"idle": 4, "walk": 10, "attack": 10, "die": 8},
+    return Sheet(partial(creatures.draw, name), creatures.CLIPS, creatures.HIT_FRAMES, _of_clips(creatures.CLIPS, people_art.FRAME_RATES),
                  (-width // 2, bottom, width, top - bottom))
 
 
-SHEETS = {"rat": _beast("rat", 42, -3, 18), "rat_king": _beast("rat_king", 82, -5, 37), "wolf": _beast("wolf", 54, -3, 38)}
+def _bandit(name):
+    motion_set = bandits.LOOKS[name].motion_set
+    clips, hit_frames, rates = (_of_clips(bandits.CLIPS, by_clip) for by_clip in
+                                (motions.CLIPS[motion_set], motions.HIT_FRAMES[motion_set], people_art.frame_rates(motion_set)))
+    return Sheet(partial(bandits.draw, name), clips, hit_frames, rates, PERSON)
+
+
+def _of_clips(clips, by_clip):
+    """Only these clips' entries, in the clips' order."""
+    return {clip: by_clip[clip] for clip in clips if clip in by_clip}
+
+
+SHEETS = {"rat": _beast("rat", 42, -3, 18), "rat_king": _beast("rat_king", 82, -5, 37), "wolf": _beast("wolf", 54, -3, 38),
+          **{name: _bandit(name) for name in bandits.LOOKS}}
 
 
 def _draw(name, clip, i):

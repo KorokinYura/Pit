@@ -161,18 +161,23 @@ def iron_helmet(figure):
         Part("steel", figure.on_head(_neck_guard(-8.6)), "Helmet", bias=-.14)])
 
 
-def cloth_hood(figure):
+def bare_hood(figure):
+    """Without the cape on the shoulders."""
     opening = ellipsoid((-1.2, -2.6, 11), (8.4, 9.4, 9.6))
     outer = melt(2.4, ellipsoid((0, 1.8, -.8), (11.8, 11.6, 11.4)), ellipsoid((0, 8.6, -7), (5, 4.2, 5)), ellipsoid((0, -8.6, .6), (11.0, 5.4, 9.8)))
     hem = both(shell(ellipsoid((-1.2, -2.6, 11), (9.3, 10.3, 9.6)), .9), grow(outer, .9), lambda p: 1 - p[..., 2])
-    lean, bob = figure.pose.lean, figure.pose.bob
-    cape = lathe([(20.6 + bob, 11.0, 7.8, lean), (24 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], _cape_folds)
 
     def creases(p, x, y):
         q = figure.in_head(p)
         return -.12 * (np.sin(q[..., 1] * .75 - np.abs(q[..., 0]) * .5 + q[..., 2] * .35) > .72)
     return figure.settle([Part("hood", figure.on_head(cut(outer, opening)), "Helmet", bias=-.13, texture=creases),
-                          Part("hood", figure.on_head(hem), "Helmet", bias=.04), Part("hood", figure.on_body(cape), "Helmet", bias=-.02)])
+                          Part("hood", figure.on_head(hem), "Helmet", bias=.04)])
+
+
+def cloth_hood(figure):
+    lean, bob = figure.pose.lean, figure.pose.bob
+    cape = lathe([(20.6 + bob, 11.0, 7.8, lean), (24 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], _cape_folds)
+    return bare_hood(figure) + figure.settle([Part("hood", figure.on_body(cape), "Helmet", bias=-.02)])
 
 
 # ---------- armor ----------
@@ -185,13 +190,13 @@ def _folds(around, y):
 class Suit:
     """A garment's trunk, skirt, trousers, sleeves and belt; the pieces over them are added by each armor."""
 
-    def __init__(self, figure, ramp, hem=7.8, texture=None, sleeve=None, forearm=None, wrist=.12, legs="pants", neck=None):
+    def __init__(self, figure, ramp, hem=7.8, texture=None, sleeve=None, forearm=None, wrist=.12, legs="pants", neck=None, rags=None):
         """forearm: the ramp of a long sleeve, which ends at `wrist`, its bare share before the hand; legs: None when the trousers are
-        a layer of their own; neck: a shape cut out at the throat."""
+        a layer of their own; neck: a shape cut out at the throat; rags: a shape that the skirt is kept in."""
         self.figure, bob = figure, figure.pose.bob
         self.belt = 14.8 + bob * .7
         self.parts = []
-        self.add(ramp, self.skirt(hem), texture=texture)
+        self.add(ramp, self.skirt(hem) if rags is None else both(self.skirt(hem), rags), texture=texture)
         self.add(ramp, figure.trunk(.9, _folds) if neck is None else cut(figure.trunk(.9, _folds), neck), texture=texture)
         for side in SIDES:
             hip, knee, cuff = figure.hip[side], figure.knee[side], figure.shin(side)
