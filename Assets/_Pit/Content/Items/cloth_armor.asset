@@ -245,13 +245,14 @@ MonoBehaviour:
           - Motion: 60
             Clip:
               Frames:
-              - {fileID: -1333216026, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-              - {fileID: 190892776, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-              - {fileID: -1213280035, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-              - {fileID: -680361942, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-              - {fileID: 169778120, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-              - {fileID: 1279107708, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-              - {fileID: -2040843447, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: 1004967450, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: -1902947816, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: -1076294270, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: 1633005564, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: 34186707, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: 1545094469, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: -1253959547, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+              - {fileID: -2144680905, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
               FramesPerSecond: 12
             HitFrames: 
           - Motion: 80
@@ -396,10 +397,10 @@ MonoBehaviour:
             FramesPerSecond: 4
           Ready:
             Frames:
-            - {fileID: 1994901768, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-            - {fileID: -1079017843, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-            - {fileID: 826367361, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
-            - {fileID: -1079017843, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+            - {fileID: -778197307, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+            - {fileID: -1160610439, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+            - {fileID: -947528832, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
+            - {fileID: -1160610439, guid: a9896aa64970ca44c94d7d4f346b8686, type: 3}
             FramesPerSecond: 4
           Walk:
             Frames:

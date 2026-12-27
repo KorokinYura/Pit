@@ -589,8 +589,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 268
-        y: 33
+        x: 342
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -611,8 +611,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 290
-        y: 33
+        x: 364
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -633,8 +633,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 312
-        y: 33
+        x: 386
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -655,8 +655,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 334
-        y: 33
+        x: 408
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -677,8 +677,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 356
-        y: 33
+        x: 430
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -699,8 +699,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 378
-        y: 33
+        x: 452
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -721,8 +721,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 400
-        y: 33
+        x: 474
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -743,8 +743,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 422
-        y: 33
+        x: 496
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -765,8 +765,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 444
-        y: 33
+        x: 518
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -787,8 +787,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 180
-        y: 32
+        x: 254
+        y: 47
         width: 20
         height: 25
       alignment: 9
@@ -809,8 +809,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 466
-        y: 33
+        x: 540
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -832,7 +832,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 40
-        y: 28
+        y: 43
         width: 13
         height: 29
       alignment: 9
@@ -853,8 +853,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 152
-        y: 3
+        x: 267
+        y: 18
         width: 25
         height: 21
       alignment: 9
@@ -875,8 +875,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 526
-        y: 6
+        x: 641
+        y: 21
         width: 26
         height: 18
       alignment: 9
@@ -897,8 +897,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 488
-        y: 33
+        x: 562
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -919,8 +919,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 510
-        y: 33
+        x: 584
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -941,8 +941,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 532
-        y: 33
+        x: 606
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -963,8 +963,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 554
-        y: 33
+        x: 628
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -985,8 +985,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 576
-        y: 33
+        x: 650
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1007,8 +1007,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 598
-        y: 33
+        x: 672
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1029,8 +1029,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 22
-        y: 0
+        x: 88
+        y: 15
         width: 19
         height: 24
       alignment: 9
@@ -1051,8 +1051,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 43
-        y: 0
+        x: 109
+        y: 15
         width: 19
         height: 24
       alignment: 9
@@ -1073,8 +1073,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 131
-        y: 1
+        x: 221
+        y: 16
         width: 19
         height: 23
       alignment: 9
@@ -1095,8 +1095,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 620
-        y: 33
+        x: 694
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1117,8 +1117,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 642
-        y: 33
+        x: 716
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1139,8 +1139,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 664
-        y: 33
+        x: 738
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1161,8 +1161,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 202
-        y: 32
+        x: 276
+        y: 47
         width: 20
         height: 25
       alignment: 9
@@ -1183,8 +1183,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 109
-        y: 1
+        x: 199
+        y: 16
         width: 20
         height: 23
       alignment: 9
@@ -1205,8 +1205,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 224
-        y: 32
+        x: 298
+        y: 47
         width: 20
         height: 25
       alignment: 9
@@ -1227,8 +1227,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 64
-        y: 0
+        x: 130
+        y: 15
         width: 19
         height: 24
       alignment: 9
@@ -1249,8 +1249,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 686
-        y: 33
+        x: 760
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1271,8 +1271,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 708
-        y: 33
+        x: 782
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1293,8 +1293,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 730
-        y: 33
+        x: 804
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1315,8 +1315,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 85
-        y: 30
+        x: 123
+        y: 45
         width: 20
         height: 27
       alignment: 9
@@ -1337,8 +1337,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 405
-        y: 3
+        x: 520
+        y: 18
         width: 13
         height: 21
       alignment: 9
@@ -1359,8 +1359,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 387
-        y: 3
+        x: 502
+        y: 18
         width: 16
         height: 21
       alignment: 9
@@ -1381,8 +1381,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 742
-        y: 9
+        x: 918
+        y: 24
         width: 10
         height: 15
       alignment: 9
@@ -1404,7 +1404,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 27
-        y: 27
+        y: 42
         width: 11
         height: 30
       alignment: 9
@@ -1425,8 +1425,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 141
-        y: 31
+        x: 179
+        y: 46
         width: 21
         height: 26
       alignment: 9
@@ -1447,8 +1447,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 752
-        y: 33
+        x: 826
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1469,8 +1469,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 246
-        y: 32
+        x: 320
+        y: 47
         width: 20
         height: 25
       alignment: 9
@@ -1491,8 +1491,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 774
-        y: 33
+        x: 848
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1513,8 +1513,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 796
-        y: 33
+        x: 870
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1535,8 +1535,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 818
-        y: 33
+        x: 892
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1557,8 +1557,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 840
-        y: 33
+        x: 914
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1579,8 +1579,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 862
-        y: 33
+        x: 936
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1601,8 +1601,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 884
-        y: 33
+        x: 958
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1623,8 +1623,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 906
-        y: 33
+        x: 980
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1645,8 +1645,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 928
-        y: 33
+        x: 1002
+        y: 48
         width: 20
         height: 24
       alignment: 9
@@ -1667,8 +1667,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 950
-        y: 33
+        x: 0
+        y: 15
         width: 20
         height: 24
       alignment: 9
@@ -1689,8 +1689,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 972
-        y: 33
+        x: 22
+        y: 15
         width: 20
         height: 24
       alignment: 9
@@ -1711,8 +1711,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 994
-        y: 33
+        x: 44
+        y: 15
         width: 20
         height: 24
       alignment: 9
@@ -1733,8 +1733,8 @@ TextureImporter:
       name: long_sword_offhand_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 66
+        y: 15
         width: 20
         height: 24
       alignment: 9
@@ -1755,8 +1755,8 @@ TextureImporter:
       name: long_sword_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 585
-        y: 7
+        x: 700
+        y: 22
         width: 28
         height: 17
       alignment: 9
@@ -1777,8 +1777,8 @@ TextureImporter:
       name: long_sword_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 615
-        y: 7
+        x: 730
+        y: 22
         width: 28
         height: 17
       alignment: 9
@@ -1799,8 +1799,8 @@ TextureImporter:
       name: long_sword_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 684
-        y: 8
+        x: 799
+        y: 23
         width: 28
         height: 16
       alignment: 9
@@ -1821,8 +1821,8 @@ TextureImporter:
       name: long_sword_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 179
-        y: 3
+        x: 294
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -1843,8 +1843,8 @@ TextureImporter:
       name: long_sword_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 205
-        y: 3
+        x: 320
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -1865,8 +1865,8 @@ TextureImporter:
       name: long_sword_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 231
-        y: 3
+        x: 346
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -1887,8 +1887,8 @@ TextureImporter:
       name: long_sword_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 257
-        y: 3
+        x: 372
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -1909,8 +1909,8 @@ TextureImporter:
       name: long_sword_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 283
-        y: 3
+        x: 398
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -1931,8 +1931,8 @@ TextureImporter:
       name: long_sword_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 309
-        y: 3
+        x: 424
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -1953,8 +1953,8 @@ TextureImporter:
       name: long_sword_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 554
-        y: 7
+        x: 669
+        y: 22
         width: 29
         height: 17
       alignment: 9
@@ -1975,8 +1975,8 @@ TextureImporter:
       name: long_sword_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 420
-        y: 4
+        x: 535
+        y: 19
         width: 25
         height: 20
       alignment: 9
@@ -1997,8 +1997,8 @@ TextureImporter:
       name: long_sword_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 85
-        y: 1
+        x: 151
+        y: 16
         width: 22
         height: 23
       alignment: 9
@@ -2019,8 +2019,8 @@ TextureImporter:
       name: long_sword_offhand_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 107
-        y: 30
+        x: 145
+        y: 45
         width: 15
         height: 27
       alignment: 9
@@ -2042,7 +2042,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 12
-        y: 27
+        y: 42
         width: 13
         height: 30
       alignment: 9
@@ -2063,8 +2063,8 @@ TextureImporter:
       name: long_sword_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 811
-        y: 11
+        x: 987
+        y: 26
         width: 32
         height: 13
       alignment: 9
@@ -2085,8 +2085,8 @@ TextureImporter:
       name: long_sword_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 645
-        y: 7
+        x: 760
+        y: 22
         width: 28
         height: 17
       alignment: 9
@@ -2107,8 +2107,8 @@ TextureImporter:
       name: long_sword_offhand_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 164
-        y: 31
+        x: 222
+        y: 46
         width: 14
         height: 26
       alignment: 9
@@ -2129,8 +2129,8 @@ TextureImporter:
       name: long_sword_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 714
-        y: 9
+        x: 890
+        y: 24
         width: 26
         height: 15
       alignment: 9
@@ -2151,8 +2151,8 @@ TextureImporter:
       name: long_sword_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 878
-        y: 11
+        x: 33
+        y: 0
         width: 23
         height: 13
       alignment: 9
@@ -2173,8 +2173,8 @@ TextureImporter:
       name: long_sword_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 935
-        y: 23
+        x: 90
+        y: 12
         width: 1
         height: 1
       alignment: 9
@@ -2195,8 +2195,8 @@ TextureImporter:
       name: long_sword_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 785
-        y: 10
+        x: 961
+        y: 25
         width: 24
         height: 14
       alignment: 9
@@ -2217,8 +2217,8 @@ TextureImporter:
       name: long_sword_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 675
-        y: 7
+        x: 790
+        y: 22
         width: 7
         height: 17
       alignment: 9
@@ -2239,8 +2239,8 @@ TextureImporter:
       name: long_sword_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 754
-        y: 10
+        x: 930
+        y: 25
         width: 29
         height: 14
       alignment: 9
@@ -2261,8 +2261,8 @@ TextureImporter:
       name: long_sword_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 903
-        y: 12
+        x: 58
+        y: 1
         width: 30
         height: 12
       alignment: 9
@@ -2284,7 +2284,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 55
-        y: 28
+        y: 43
         width: 13
         height: 29
       alignment: 9
@@ -2306,7 +2306,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 70
-        y: 28
+        y: 43
         width: 13
         height: 29
       alignment: 9
@@ -2328,7 +2328,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 26
+        y: 41
         width: 10
         height: 31
       alignment: 9
@@ -2349,8 +2349,8 @@ TextureImporter:
       name: long_sword_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 845
-        y: 11
+        x: 0
+        y: 0
         width: 31
         height: 13
       alignment: 9
@@ -2371,8 +2371,8 @@ TextureImporter:
       name: long_sword_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 497
-        y: 5
+        x: 612
+        y: 20
         width: 27
         height: 19
       alignment: 9
@@ -2393,8 +2393,8 @@ TextureImporter:
       name: long_sword_offhand_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 124
-        y: 30
+        x: 162
+        y: 45
         width: 15
         height: 27
       alignment: 9
@@ -2415,8 +2415,8 @@ TextureImporter:
       name: long_sword_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 335
-        y: 3
+        x: 450
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -2437,8 +2437,8 @@ TextureImporter:
       name: long_sword_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 447
-        y: 4
+        x: 562
+        y: 19
         width: 23
         height: 20
       alignment: 9
@@ -2459,8 +2459,8 @@ TextureImporter:
       name: long_sword_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 472
-        y: 4
+        x: 587
+        y: 19
         width: 23
         height: 20
       alignment: 9
@@ -2481,8 +2481,8 @@ TextureImporter:
       name: long_sword_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 361
-        y: 3
+        x: 476
+        y: 18
         width: 24
         height: 21
       alignment: 9
@@ -2495,6 +2495,182 @@ TextureImporter:
       bones: []
       spriteID: 2e5d201fa8452594b85484970807834d
       internalID: -570691713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 46
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 1.4444444, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1f0676c5f95e1b48a024a7cacf1eb80
+      internalID: -1161879608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 16
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1818181, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60c91d066adc2e04e880ed10a52d52fd
+      internalID: 1400006100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 23
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: 1.0714285, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f791e1d5d56864f42b8b84407bd71b10
+      internalID: -203809117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 44
+        width: 17
+        height: 28
+      alignment: 9
+      pivot: {x: 0.9411765, y: 0.4642857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea49ffa9840fe1f479b02cdea4994e03
+      internalID: -1397281641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 17
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.47826087, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 735d940b475ec434d83bb75f09a4228f
+      internalID: -2070161994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 24
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: -0.51724136, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa5a53324734e38429c467e3cf71c90d
+      internalID: -145808352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 44
+        width: 17
+        height: 28
+      alignment: 9
+      pivot: {x: -0.7058824, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29e68348ef834ff41b998f48a50980bf
+      internalID: 1472613995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_offhand_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 46
+        width: 14
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3478ff4753233db4881a7c641cafe73b
+      internalID: 1853686395
       vertices: []
       indices: 
       edges: []
@@ -2521,6 +2697,14 @@ TextureImporter:
       long_sword_offhand_dual_attack_5: -1445745974
       long_sword_offhand_dual_attack_6: -1568428242
       long_sword_offhand_dual_die_0: 921399912
+      long_sword_offhand_dual_double_0: -1161879608
+      long_sword_offhand_dual_double_1: 1400006100
+      long_sword_offhand_dual_double_2: -203809117
+      long_sword_offhand_dual_double_3: -1397281641
+      long_sword_offhand_dual_double_4: -2070161994
+      long_sword_offhand_dual_double_5: -145808352
+      long_sword_offhand_dual_double_6: 1472613995
+      long_sword_offhand_dual_double_7: 1853686395
       long_sword_offhand_dual_heavy_0: -1516642457
       long_sword_offhand_dual_heavy_1: -245250278
       long_sword_offhand_dual_heavy_2: -1486768074

@@ -367,12 +367,12 @@ TextureImporter:
       name: rune_bow_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 500
-        y: 43
-        width: 43
-        height: 42
+        x: 592
+        y: 45
+        width: 50
+        height: 40
       alignment: 9
-      pivot: {x: 0.44186047, y: 0.071428575}
+      pivot: {x: 0.38, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -389,12 +389,12 @@ TextureImporter:
       name: rune_bow_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 226
-        y: 42
-        width: 43
-        height: 43
+        x: 798
+        y: 46
+        width: 50
+        height: 39
       alignment: 9
-      pivot: {x: 0.44186047, y: 0.093023255}
+      pivot: {x: 0.38, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -411,12 +411,12 @@ TextureImporter:
       name: rune_bow_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 545
-        y: 43
-        width: 43
-        height: 42
+        x: 644
+        y: 45
+        width: 50
+        height: 40
       alignment: 9
-      pivot: {x: 0.44186047, y: 0.0952381}
+      pivot: {x: 0.38, y: 0.025}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -433,7 +433,7 @@ TextureImporter:
       name: rune_bow_bow_walk_0
       rect:
         serializedVersion: 2
-        x: 271
+        x: 226
         y: 42
         width: 43
         height: 43
@@ -455,7 +455,7 @@ TextureImporter:
       name: rune_bow_bow_walk_1
       rect:
         serializedVersion: 2
-        x: 406
+        x: 361
         y: 43
         width: 45
         height: 42
@@ -477,7 +477,7 @@ TextureImporter:
       name: rune_bow_bow_walk_3
       rect:
         serializedVersion: 2
-        x: 316
+        x: 271
         y: 42
         width: 43
         height: 43
@@ -499,7 +499,7 @@ TextureImporter:
       name: rune_bow_bow_walk_4
       rect:
         serializedVersion: 2
-        x: 590
+        x: 455
         y: 43
         width: 42
         height: 42
@@ -521,7 +521,7 @@ TextureImporter:
       name: rune_bow_bow_walk_5
       rect:
         serializedVersion: 2
-        x: 634
+        x: 499
         y: 43
         width: 42
         height: 42
@@ -609,7 +609,7 @@ TextureImporter:
       name: rune_bow_bow_die_3
       rect:
         serializedVersion: 2
-        x: 829
+        x: 850
         y: 46
         width: 47
         height: 39
@@ -631,7 +631,7 @@ TextureImporter:
       name: rune_bow_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 727
+        x: 696
         y: 45
         width: 50
         height: 40
@@ -653,7 +653,7 @@ TextureImporter:
       name: rune_bow_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 878
+        x: 899
         y: 47
         width: 54
         height: 38
@@ -697,7 +697,7 @@ TextureImporter:
       name: rune_bow_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 779
+        x: 748
         y: 45
         width: 48
         height: 40
@@ -719,7 +719,7 @@ TextureImporter:
       name: rune_bow_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 453
+        x: 408
         y: 43
         width: 45
         height: 42
@@ -763,7 +763,7 @@ TextureImporter:
       name: rune_bow_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 934
+        x: 955
         y: 47
         width: 54
         height: 38
@@ -851,7 +851,7 @@ TextureImporter:
       name: rune_bow_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 678
+        x: 543
         y: 44
         width: 47
         height: 41
@@ -873,7 +873,7 @@ TextureImporter:
       name: rune_bow_bow_shout_0
       rect:
         serializedVersion: 2
-        x: 361
+        x: 316
         y: 42
         width: 43
         height: 43

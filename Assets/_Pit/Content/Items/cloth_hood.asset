@@ -242,13 +242,14 @@ MonoBehaviour:
           - Motion: 60
             Clip:
               Frames:
-              - {fileID: -1485039717, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-              - {fileID: 493232394, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-              - {fileID: 1022195008, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-              - {fileID: -578804688, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-              - {fileID: 588750966, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-              - {fileID: -388703570, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-              - {fileID: 1177379307, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -251398254, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 983961766, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -458600514, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -2086312385, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 2064211910, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 271982970, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -1859092400, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -2089045877, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
               FramesPerSecond: 12
             HitFrames: 
           - Motion: 80
@@ -393,10 +394,10 @@ MonoBehaviour:
             FramesPerSecond: 4
           Ready:
             Frames:
-            - {fileID: 1607894467, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-            - {fileID: 1199970802, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-            - {fileID: 1741067777, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
-            - {fileID: 1199970802, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -1323606434, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -716044591, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: 1586289744, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -716044591, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
             FramesPerSecond: 4
           Walk:
             Frames:

@@ -332,7 +332,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 105
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -354,7 +354,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 133
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -376,7 +376,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 161
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -398,7 +398,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 189
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -420,7 +420,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 26
+        y: 50
         width: 26
         height: 26
       alignment: 9
@@ -442,7 +442,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 28
-        y: 26
+        y: 50
         width: 23
         height: 26
       alignment: 9
@@ -464,7 +464,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 53
-        y: 26
+        y: 50
         width: 23
         height: 26
       alignment: 9
@@ -486,7 +486,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 217
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -508,7 +508,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 245
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -530,7 +530,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 273
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -552,7 +552,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 301
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -574,7 +574,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 329
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -596,7 +596,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 357
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -618,7 +618,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 385
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -640,7 +640,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 413
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -662,7 +662,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 441
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -684,7 +684,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 469
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -706,7 +706,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 497
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -728,7 +728,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 525
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -750,7 +750,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 553
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -771,8 +771,8 @@ TextureImporter:
       name: leather_cap_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 974
-        y: 2
+        x: 0
+        y: 0
         width: 26
         height: 22
       alignment: 9
@@ -793,8 +793,8 @@ TextureImporter:
       name: leather_cap_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 812
-        y: 0
+        x: 840
+        y: 24
         width: 25
         height: 24
       alignment: 9
@@ -815,8 +815,8 @@ TextureImporter:
       name: leather_cap_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 839
-        y: 0
+        x: 867
+        y: 24
         width: 25
         height: 24
       alignment: 9
@@ -837,8 +837,8 @@ TextureImporter:
       name: leather_cap_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 866
-        y: 0
+        x: 894
+        y: 24
         width: 25
         height: 24
       alignment: 9
@@ -860,7 +860,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 78
-        y: 27
+        y: 51
         width: 25
         height: 25
       alignment: 9
@@ -881,8 +881,8 @@ TextureImporter:
       name: leather_cap_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 947
-        y: 1
+        x: 975
+        y: 25
         width: 25
         height: 23
       alignment: 9
@@ -904,7 +904,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 581
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -926,7 +926,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 609
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -948,7 +948,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 637
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -970,7 +970,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 665
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -992,7 +992,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 693
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1014,7 +1014,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 721
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1036,7 +1036,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 749
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1058,7 +1058,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 777
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1080,7 +1080,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 805
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1102,7 +1102,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 833
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1124,7 +1124,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 861
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1146,7 +1146,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 889
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1168,7 +1168,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 917
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1190,7 +1190,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 945
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1211,8 +1211,8 @@ TextureImporter:
       name: leather_cap_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 893
-        y: 0
+        x: 921
+        y: 24
         width: 25
         height: 24
       alignment: 9
@@ -1234,7 +1234,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 973
-        y: 28
+        y: 52
         width: 26
         height: 24
       alignment: 9
@@ -1256,7 +1256,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1278,7 +1278,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 28
-        y: 0
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1300,7 +1300,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 56
-        y: 0
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1322,7 +1322,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 84
-        y: 0
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1343,8 +1343,8 @@ TextureImporter:
       name: leather_cap_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 112
-        y: 0
+        x: 168
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1365,8 +1365,8 @@ TextureImporter:
       name: leather_cap_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 140
-        y: 0
+        x: 196
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1387,8 +1387,8 @@ TextureImporter:
       name: leather_cap_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 168
-        y: 0
+        x: 224
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1409,8 +1409,8 @@ TextureImporter:
       name: leather_cap_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 196
-        y: 0
+        x: 252
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1431,8 +1431,8 @@ TextureImporter:
       name: leather_cap_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 224
-        y: 0
+        x: 280
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1453,8 +1453,8 @@ TextureImporter:
       name: leather_cap_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 252
-        y: 0
+        x: 308
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1475,8 +1475,8 @@ TextureImporter:
       name: leather_cap_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 280
-        y: 0
+        x: 336
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1497,8 +1497,8 @@ TextureImporter:
       name: leather_cap_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 920
-        y: 0
+        x: 948
+        y: 24
         width: 25
         height: 24
       alignment: 9
@@ -1519,8 +1519,8 @@ TextureImporter:
       name: leather_cap_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 308
-        y: 0
+        x: 364
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1541,8 +1541,8 @@ TextureImporter:
       name: leather_cap_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 336
-        y: 0
+        x: 392
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1563,8 +1563,8 @@ TextureImporter:
       name: leather_cap_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 364
-        y: 0
+        x: 420
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1585,8 +1585,8 @@ TextureImporter:
       name: leather_cap_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 392
-        y: 0
+        x: 448
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1607,8 +1607,8 @@ TextureImporter:
       name: leather_cap_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 420
-        y: 0
+        x: 476
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1629,8 +1629,8 @@ TextureImporter:
       name: leather_cap_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 448
-        y: 0
+        x: 504
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1651,8 +1651,8 @@ TextureImporter:
       name: leather_cap_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 476
-        y: 0
+        x: 532
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1673,8 +1673,8 @@ TextureImporter:
       name: leather_cap_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 504
-        y: 0
+        x: 560
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1695,8 +1695,8 @@ TextureImporter:
       name: leather_cap_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 532
-        y: 0
+        x: 588
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1714,33 +1714,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: leather_cap_two_handed_double_12
-      rect:
-        serializedVersion: 2
-        x: 560
-        y: 0
-        width: 26
-        height: 24
-      alignment: 9
-      pivot: {x: 0.3846154, y: -1.0833334}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 137b3b3fd2569da44b02c1d7de460d95
-      internalID: -1849395143
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: leather_cap_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 588
-        y: 0
+        x: 616
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1761,8 +1739,8 @@ TextureImporter:
       name: leather_cap_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 616
-        y: 0
+        x: 644
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1783,8 +1761,8 @@ TextureImporter:
       name: leather_cap_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 644
-        y: 0
+        x: 700
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1805,8 +1783,8 @@ TextureImporter:
       name: leather_cap_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 672
-        y: 0
+        x: 728
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1827,8 +1805,8 @@ TextureImporter:
       name: leather_cap_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 700
-        y: 0
+        x: 756
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1849,8 +1827,8 @@ TextureImporter:
       name: leather_cap_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 728
-        y: 0
+        x: 784
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1871,8 +1849,8 @@ TextureImporter:
       name: leather_cap_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 756
-        y: 0
+        x: 812
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1890,11 +1868,55 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: leather_cap_bow_power_shot_5
+      name: leather_cap_dual_double_3
       rect:
         serializedVersion: 2
-        x: 784
-        y: 0
+        x: 112
+        y: 24
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7a30769b83549f4bb73fff1bc8c1ff7
+      internalID: -177174677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 24
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b024fe35ad2ac2248b5261d10c794b32
+      internalID: 1369631893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_cap_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 24
         width: 26
         height: 24
       alignment: 9
@@ -1905,8 +1927,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ffbd3e4ae7af93b4d915857d8097b649
-      internalID: -216567508
+      spriteID: eb262bbc74b56eb48b2a75f324b93dea
+      internalID: -345050221
       vertices: []
       indices: 
       edges: []
@@ -1930,10 +1952,12 @@ TextureImporter:
       leather_cap_bow_power_shot_2: -1222259413
       leather_cap_bow_power_shot_3: -1534366008
       leather_cap_bow_power_shot_4: -1713619113
-      leather_cap_bow_power_shot_5: -216567508
+      leather_cap_bow_ready_2: -345050221
       leather_cap_dual_attack_3: -474428585
       leather_cap_dual_attack_4: 1206419640
       leather_cap_dual_attack_5: 3366699
+      leather_cap_dual_double_3: -177174677
+      leather_cap_dual_double_6: 1369631893
       leather_cap_dual_heavy_0: 1479038232
       leather_cap_dual_heavy_1: -1712210481
       leather_cap_dual_heavy_2: -1731580357
@@ -1984,7 +2008,6 @@ TextureImporter:
       leather_cap_two_handed_cast_3: -261221808
       leather_cap_two_handed_double_1: 2135928156
       leather_cap_two_handed_double_10: -1725396148
-      leather_cap_two_handed_double_12: -1849395143
       leather_cap_two_handed_double_3: -1046881406
       leather_cap_two_handed_double_4: -248089598
       leather_cap_two_handed_double_5: -724873028

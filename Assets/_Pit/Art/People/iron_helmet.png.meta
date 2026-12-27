@@ -524,7 +524,7 @@ TextureImporter:
       name: iron_helmet_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 252
+        x: 336
         y: 1
         width: 27
         height: 26
@@ -546,7 +546,7 @@ TextureImporter:
       name: iron_helmet_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 281
+        x: 365
         y: 1
         width: 26
         height: 26
@@ -898,7 +898,7 @@ TextureImporter:
       name: iron_helmet_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 337
+        x: 421
         y: 2
         width: 26
         height: 25
@@ -1008,7 +1008,7 @@ TextureImporter:
       name: iron_helmet_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 309
+        x: 393
         y: 1
         width: 26
         height: 26
@@ -1492,7 +1492,7 @@ TextureImporter:
       name: iron_helmet_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 336
+        x: 420
         y: 29
         width: 26
         height: 27
@@ -1514,7 +1514,7 @@ TextureImporter:
       name: iron_helmet_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 364
+        x: 448
         y: 29
         width: 26
         height: 27
@@ -1536,7 +1536,7 @@ TextureImporter:
       name: iron_helmet_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 392
+        x: 476
         y: 29
         width: 26
         height: 27
@@ -1558,7 +1558,7 @@ TextureImporter:
       name: iron_helmet_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 420
+        x: 504
         y: 29
         width: 26
         height: 27
@@ -1580,7 +1580,7 @@ TextureImporter:
       name: iron_helmet_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 448
+        x: 532
         y: 29
         width: 26
         height: 27
@@ -1602,7 +1602,7 @@ TextureImporter:
       name: iron_helmet_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 476
+        x: 560
         y: 29
         width: 26
         height: 27
@@ -1624,7 +1624,7 @@ TextureImporter:
       name: iron_helmet_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 504
+        x: 588
         y: 29
         width: 26
         height: 27
@@ -1646,7 +1646,7 @@ TextureImporter:
       name: iron_helmet_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 532
+        x: 616
         y: 29
         width: 26
         height: 27
@@ -1668,7 +1668,7 @@ TextureImporter:
       name: iron_helmet_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 560
+        x: 644
         y: 29
         width: 26
         height: 27
@@ -1690,7 +1690,7 @@ TextureImporter:
       name: iron_helmet_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 588
+        x: 672
         y: 29
         width: 26
         height: 27
@@ -1734,7 +1734,7 @@ TextureImporter:
       name: iron_helmet_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 616
+        x: 700
         y: 29
         width: 26
         height: 27
@@ -1756,7 +1756,7 @@ TextureImporter:
       name: iron_helmet_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 644
+        x: 728
         y: 29
         width: 26
         height: 27
@@ -1778,7 +1778,7 @@ TextureImporter:
       name: iron_helmet_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 672
+        x: 756
         y: 29
         width: 26
         height: 27
@@ -1800,7 +1800,7 @@ TextureImporter:
       name: iron_helmet_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 700
+        x: 784
         y: 29
         width: 26
         height: 27
@@ -1822,7 +1822,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 728
+        x: 812
         y: 29
         width: 26
         height: 27
@@ -1844,7 +1844,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 756
+        x: 840
         y: 29
         width: 26
         height: 27
@@ -1866,7 +1866,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 784
+        x: 868
         y: 29
         width: 26
         height: 27
@@ -1888,7 +1888,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 812
+        x: 896
         y: 29
         width: 26
         height: 27
@@ -1910,7 +1910,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 840
+        x: 924
         y: 29
         width: 26
         height: 27
@@ -1932,7 +1932,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 868
+        x: 952
         y: 29
         width: 26
         height: 27
@@ -1954,7 +1954,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 896
+        x: 980
         y: 29
         width: 26
         height: 27
@@ -1976,8 +1976,8 @@ TextureImporter:
       name: iron_helmet_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 924
-        y: 29
+        x: 0
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -1998,8 +1998,8 @@ TextureImporter:
       name: iron_helmet_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 952
-        y: 29
+        x: 28
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -2020,8 +2020,8 @@ TextureImporter:
       name: iron_helmet_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 980
-        y: 29
+        x: 56
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -2042,7 +2042,7 @@ TextureImporter:
       name: iron_helmet_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 0
+        x: 84
         y: 0
         width: 26
         height: 27
@@ -2064,7 +2064,7 @@ TextureImporter:
       name: iron_helmet_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 28
+        x: 112
         y: 0
         width: 26
         height: 27
@@ -2086,7 +2086,7 @@ TextureImporter:
       name: iron_helmet_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 56
+        x: 140
         y: 0
         width: 26
         height: 27
@@ -2108,7 +2108,7 @@ TextureImporter:
       name: iron_helmet_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 84
+        x: 196
         y: 0
         width: 26
         height: 27
@@ -2130,7 +2130,7 @@ TextureImporter:
       name: iron_helmet_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 112
+        x: 224
         y: 0
         width: 26
         height: 27
@@ -2152,7 +2152,7 @@ TextureImporter:
       name: iron_helmet_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 140
+        x: 252
         y: 0
         width: 26
         height: 27
@@ -2174,7 +2174,7 @@ TextureImporter:
       name: iron_helmet_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 168
+        x: 280
         y: 0
         width: 26
         height: 27
@@ -2196,7 +2196,7 @@ TextureImporter:
       name: iron_helmet_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 196
+        x: 308
         y: 0
         width: 26
         height: 27
@@ -2215,10 +2215,76 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: iron_helmet_bow_power_shot_5
+      name: iron_helmet_dual_double_3
       rect:
         serializedVersion: 2
-        x: 224
+        x: 336
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3d6a5f38019a094497e841384f270dc
+      internalID: 1328642429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 785efc1884221e24b8ce32a8e9c28aaf
+      internalID: -1633386670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c07adcc1e7c35254b9ea1a6b886492d4
+      internalID: 1248660325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 168
         y: 0
         width: 26
         height: 27
@@ -2230,8 +2296,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d88670b5973bd5d46b5f3c5f1433cd0c
-      internalID: 1592012719
+      spriteID: 829616aa4467bad49a06aa3a9cfcf0a5
+      internalID: 1870298296
       vertices: []
       indices: 
       edges: []
@@ -2255,12 +2321,15 @@ TextureImporter:
       iron_helmet_bow_power_shot_2: -158540804
       iron_helmet_bow_power_shot_3: -165073482
       iron_helmet_bow_power_shot_4: -259642269
-      iron_helmet_bow_power_shot_5: 1592012719
+      iron_helmet_bow_ready_2: 1870298296
       iron_helmet_dual_attack_2: -1666373170
       iron_helmet_dual_attack_3: -421223923
       iron_helmet_dual_attack_4: 935534177
       iron_helmet_dual_attack_5: -838337755
       iron_helmet_dual_attack_6: 592289941
+      iron_helmet_dual_double_3: 1328642429
+      iron_helmet_dual_double_4: -1633386670
+      iron_helmet_dual_double_6: 1248660325
       iron_helmet_dual_heavy_0: 1019907252
       iron_helmet_dual_heavy_1: 1095148120
       iron_helmet_dual_heavy_2: -1884527299

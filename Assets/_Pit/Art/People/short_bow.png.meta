@@ -367,12 +367,12 @@ TextureImporter:
       name: short_bow_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 583
-        y: 42
-        width: 43
-        height: 41
+        x: 637
+        y: 44
+        width: 50
+        height: 39
       alignment: 9
-      pivot: {x: 0.44186047, y: 0.048780486}
+      pivot: {x: 0.38, y: -0.025641026}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -389,12 +389,12 @@ TextureImporter:
       name: short_bow_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 271
-        y: 41
-        width: 43
-        height: 42
+        x: 793
+        y: 45
+        width: 50
+        height: 38
       alignment: 9
-      pivot: {x: 0.44186047, y: 0.071428575}
+      pivot: {x: 0.38, y: -0.02631579}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -411,12 +411,12 @@ TextureImporter:
       name: short_bow_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 628
-        y: 42
-        width: 43
-        height: 41
+        x: 689
+        y: 44
+        width: 50
+        height: 39
       alignment: 9
-      pivot: {x: 0.44186047, y: 0.07317073}
+      pivot: {x: 0.38, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -433,7 +433,7 @@ TextureImporter:
       name: short_bow_bow_walk_0
       rect:
         serializedVersion: 2
-        x: 316
+        x: 271
         y: 41
         width: 43
         height: 42
@@ -477,7 +477,7 @@ TextureImporter:
       name: short_bow_bow_walk_3
       rect:
         serializedVersion: 2
-        x: 361
+        x: 316
         y: 41
         width: 43
         height: 42
@@ -499,7 +499,7 @@ TextureImporter:
       name: short_bow_bow_walk_4
       rect:
         serializedVersion: 2
-        x: 451
+        x: 406
         y: 41
         width: 41
         height: 42
@@ -521,7 +521,7 @@ TextureImporter:
       name: short_bow_bow_walk_5
       rect:
         serializedVersion: 2
-        x: 494
+        x: 449
         y: 41
         width: 41
         height: 42
@@ -609,7 +609,7 @@ TextureImporter:
       name: short_bow_bow_die_3
       rect:
         serializedVersion: 2
-        x: 824
+        x: 845
         y: 45
         width: 47
         height: 38
@@ -631,7 +631,7 @@ TextureImporter:
       name: short_bow_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 772
+        x: 741
         y: 44
         width: 50
         height: 39
@@ -653,7 +653,7 @@ TextureImporter:
       name: short_bow_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 873
+        x: 894
         y: 47
         width: 54
         height: 36
@@ -697,7 +697,7 @@ TextureImporter:
       name: short_bow_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 673
+        x: 538
         y: 43
         width: 48
         height: 40
@@ -719,7 +719,7 @@ TextureImporter:
       name: short_bow_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 537
+        x: 492
         y: 42
         width: 44
         height: 41
@@ -763,7 +763,7 @@ TextureImporter:
       name: short_bow_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 929
+        x: 950
         y: 47
         width: 54
         height: 36
@@ -851,7 +851,7 @@ TextureImporter:
       name: short_bow_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 723
+        x: 588
         y: 43
         width: 47
         height: 40
@@ -873,7 +873,7 @@ TextureImporter:
       name: short_bow_bow_shout_0
       rect:
         serializedVersion: 2
-        x: 406
+        x: 361
         y: 41
         width: 43
         height: 42

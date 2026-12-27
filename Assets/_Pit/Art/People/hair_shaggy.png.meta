@@ -1003,7 +1003,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 613
+        x: 725
         y: 1
         width: 28
         height: 26
@@ -1113,7 +1113,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 673
+        x: 785
         y: 1
         width: 26
         height: 26
@@ -1179,7 +1179,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 532
+        x: 644
         y: 0
         width: 25
         height: 27
@@ -1201,7 +1201,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 559
+        x: 671
         y: 0
         width: 25
         height: 27
@@ -1619,7 +1619,7 @@ TextureImporter:
       name: hair_shaggy_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 701
+        x: 813
         y: 1
         width: 26
         height: 26
@@ -1773,7 +1773,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 616
+        x: 700
         y: 29
         width: 26
         height: 27
@@ -1795,7 +1795,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 644
+        x: 728
         y: 29
         width: 26
         height: 27
@@ -1817,7 +1817,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 672
+        x: 756
         y: 29
         width: 26
         height: 27
@@ -1839,7 +1839,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 700
+        x: 784
         y: 29
         width: 26
         height: 27
@@ -1861,7 +1861,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 728
+        x: 812
         y: 29
         width: 26
         height: 27
@@ -1883,7 +1883,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 756
+        x: 840
         y: 29
         width: 26
         height: 27
@@ -1905,7 +1905,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 784
+        x: 868
         y: 29
         width: 26
         height: 27
@@ -1927,7 +1927,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 812
+        x: 896
         y: 29
         width: 26
         height: 27
@@ -1949,7 +1949,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 840
+        x: 924
         y: 29
         width: 26
         height: 27
@@ -1971,7 +1971,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 868
+        x: 952
         y: 29
         width: 26
         height: 27
@@ -1993,7 +1993,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 643
+        x: 755
         y: 1
         width: 28
         height: 26
@@ -2037,7 +2037,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 896
+        x: 980
         y: 29
         width: 26
         height: 27
@@ -2059,8 +2059,8 @@ TextureImporter:
       name: hair_shaggy_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 924
-        y: 29
+        x: 0
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -2081,8 +2081,8 @@ TextureImporter:
       name: hair_shaggy_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 952
-        y: 29
+        x: 28
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -2103,8 +2103,8 @@ TextureImporter:
       name: hair_shaggy_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 980
-        y: 29
+        x: 56
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -2125,7 +2125,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 586
+        x: 698
         y: 0
         width: 25
         height: 27
@@ -2147,7 +2147,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 84
         y: 0
         width: 26
         height: 27
@@ -2169,7 +2169,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 28
+        x: 112
         y: 0
         width: 26
         height: 27
@@ -2191,7 +2191,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 56
+        x: 140
         y: 0
         width: 26
         height: 27
@@ -2213,7 +2213,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 84
+        x: 168
         y: 0
         width: 26
         height: 27
@@ -2235,7 +2235,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 112
+        x: 196
         y: 0
         width: 26
         height: 27
@@ -2257,7 +2257,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 140
+        x: 224
         y: 0
         width: 26
         height: 27
@@ -2279,7 +2279,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 168
+        x: 252
         y: 0
         width: 26
         height: 27
@@ -2301,7 +2301,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 196
+        x: 280
         y: 0
         width: 26
         height: 27
@@ -2323,7 +2323,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 224
+        x: 308
         y: 0
         width: 26
         height: 27
@@ -2345,7 +2345,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 252
+        x: 336
         y: 0
         width: 26
         height: 27
@@ -2367,7 +2367,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 280
+        x: 364
         y: 0
         width: 26
         height: 27
@@ -2389,7 +2389,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 308
+        x: 392
         y: 0
         width: 26
         height: 27
@@ -2411,7 +2411,7 @@ TextureImporter:
       name: hair_shaggy_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 336
+        x: 476
         y: 0
         width: 26
         height: 27
@@ -2433,7 +2433,7 @@ TextureImporter:
       name: hair_shaggy_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 364
+        x: 504
         y: 0
         width: 26
         height: 27
@@ -2455,7 +2455,7 @@ TextureImporter:
       name: hair_shaggy_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 392
+        x: 532
         y: 0
         width: 26
         height: 27
@@ -2477,7 +2477,7 @@ TextureImporter:
       name: hair_shaggy_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 420
+        x: 560
         y: 0
         width: 26
         height: 27
@@ -2499,7 +2499,7 @@ TextureImporter:
       name: hair_shaggy_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 448
+        x: 588
         y: 0
         width: 26
         height: 27
@@ -2521,7 +2521,7 @@ TextureImporter:
       name: hair_shaggy_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 476
+        x: 616
         y: 0
         width: 26
         height: 27
@@ -2540,10 +2540,98 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_shaggy_bow_power_shot_5
+      name: hair_shaggy_dual_double_3
       rect:
         serializedVersion: 2
-        x: 504
+        x: 616
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e5e0bda55f2a9845b81f506c4325944
+      internalID: -1371937262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58b9dd556a6adea438b066498c09c756
+      internalID: -773811312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 29
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9d55db9ba8d8034eba992fea43957ef
+      internalID: -531083676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 678f5ee3d59210f408f53ac904487de2
+      internalID: -2054442405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 448
         y: 0
         width: 26
         height: 27
@@ -2555,8 +2643,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9655e62c63b3f4942b3afc3873d935b7
-      internalID: 434166406
+      spriteID: 0650825f11b597444a64d95a0ae2f896
+      internalID: 979960165
       vertices: []
       indices: 
       edges: []
@@ -2581,13 +2669,17 @@ TextureImporter:
       hair_shaggy_bow_power_shot_2: 806888521
       hair_shaggy_bow_power_shot_3: -48382647
       hair_shaggy_bow_power_shot_4: 32921866
-      hair_shaggy_bow_power_shot_5: 434166406
+      hair_shaggy_bow_ready_1: -2054442405
+      hair_shaggy_bow_ready_2: 979960165
       hair_shaggy_dual_attack_0: -1086659102
       hair_shaggy_dual_attack_1: 1697794958
       hair_shaggy_dual_attack_3: 341036276
       hair_shaggy_dual_attack_4: 1265821222
       hair_shaggy_dual_attack_5: -1492226972
       hair_shaggy_dual_attack_6: -1885886873
+      hair_shaggy_dual_double_3: -1371937262
+      hair_shaggy_dual_double_4: -773811312
+      hair_shaggy_dual_double_6: -531083676
       hair_shaggy_dual_heavy_0: -297494697
       hair_shaggy_dual_heavy_1: 310224285
       hair_shaggy_dual_heavy_2: -1345235736

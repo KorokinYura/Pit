@@ -580,8 +580,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 448
-        y: 24
+        x: 494
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -602,8 +602,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 757
-        y: 25
+        x: 838
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -624,8 +624,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 466
-        y: 24
+        x: 512
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -646,8 +646,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 484
-        y: 24
+        x: 530
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -668,8 +668,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 775
-        y: 25
+        x: 856
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -690,8 +690,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 502
-        y: 24
+        x: 548
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -712,8 +712,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 793
-        y: 25
+        x: 874
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -734,8 +734,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 811
-        y: 25
+        x: 892
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -756,8 +756,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 829
-        y: 25
+        x: 910
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -778,8 +778,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 182
-        y: 24
+        x: 228
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -800,8 +800,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 34
-        y: 21
+        x: 66
+        y: 22
         width: 9
         height: 23
       alignment: 9
@@ -822,8 +822,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 955
-        y: 26
+        x: 18
+        y: 1
         width: 20
         height: 18
       alignment: 9
@@ -844,8 +844,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 243
-        y: 2
+        x: 327
+        y: 3
         width: 21
         height: 16
       alignment: 9
@@ -866,8 +866,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 520
-        y: 24
+        x: 566
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -888,8 +888,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 538
-        y: 24
+        x: 584
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -910,8 +910,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 201
-        y: 24
+        x: 247
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -932,8 +932,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 220
-        y: 24
+        x: 266
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -954,8 +954,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 556
-        y: 24
+        x: 602
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -976,8 +976,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 700
-        y: 25
+        x: 762
+        y: 26
         width: 17
         height: 19
       alignment: 9
@@ -998,8 +998,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 239
-        y: 24
+        x: 285
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1020,8 +1020,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 258
-        y: 24
+        x: 304
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1042,8 +1042,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 96
-        y: 23
+        x: 128
+        y: 24
         width: 18
         height: 21
       alignment: 9
@@ -1064,8 +1064,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 116
-        y: 23
+        x: 148
+        y: 24
         width: 18
         height: 21
       alignment: 9
@@ -1086,8 +1086,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 574
-        y: 24
+        x: 620
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -1108,8 +1108,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 277
-        y: 24
+        x: 323
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1130,8 +1130,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 719
-        y: 25
+        x: 781
+        y: 26
         width: 17
         height: 19
       alignment: 9
@@ -1152,8 +1152,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 847
-        y: 25
+        x: 928
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -1174,8 +1174,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 865
-        y: 25
+        x: 946
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -1196,8 +1196,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 883
-        y: 25
+        x: 964
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -1218,8 +1218,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 592
-        y: 24
+        x: 638
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -1240,8 +1240,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 610
-        y: 24
+        x: 656
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -1262,8 +1262,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 296
-        y: 24
+        x: 342
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1284,8 +1284,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 63
-        y: 22
+        x: 95
+        y: 23
         width: 17
         height: 22
       alignment: 9
@@ -1306,8 +1306,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 229
-        y: 1
+        x: 313
+        y: 2
         width: 12
         height: 17
       alignment: 9
@@ -1328,8 +1328,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 63
-        y: 0
+        x: 147
+        y: 1
         width: 13
         height: 18
       alignment: 9
@@ -1350,8 +1350,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 465
-        y: 9
+        x: 616
+        y: 10
         width: 7
         height: 9
       alignment: 9
@@ -1373,7 +1373,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 20
+        y: 21
         width: 11
         height: 24
       alignment: 9
@@ -1394,8 +1394,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 136
-        y: 23
+        x: 168
+        y: 24
         width: 17
         height: 21
       alignment: 9
@@ -1416,8 +1416,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 901
-        y: 25
+        x: 982
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -1438,8 +1438,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 738
-        y: 25
+        x: 800
+        y: 26
         width: 17
         height: 19
       alignment: 9
@@ -1460,8 +1460,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 628
-        y: 24
+        x: 674
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -1482,8 +1482,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 315
-        y: 24
+        x: 361
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1504,8 +1504,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 334
-        y: 24
+        x: 380
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1526,8 +1526,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 919
-        y: 25
+        x: 1000
+        y: 26
         width: 16
         height: 19
       alignment: 9
@@ -1548,8 +1548,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 646
-        y: 24
+        x: 692
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -1570,8 +1570,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 353
-        y: 24
+        x: 399
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1592,8 +1592,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 664
-        y: 24
+        x: 710
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -1614,8 +1614,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 682
-        y: 24
+        x: 728
+        y: 25
         width: 16
         height: 20
       alignment: 9
@@ -1636,8 +1636,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 372
-        y: 24
+        x: 418
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1658,8 +1658,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 937
-        y: 25
+        x: 0
+        y: 0
         width: 16
         height: 19
       alignment: 9
@@ -1680,8 +1680,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 391
-        y: 24
+        x: 437
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1702,8 +1702,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 410
-        y: 24
+        x: 456
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1724,8 +1724,8 @@ TextureImporter:
       name: wooden_wand_offhand_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 429
-        y: 24
+        x: 475
+        y: 25
         width: 17
         height: 20
       alignment: 9
@@ -1746,8 +1746,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 288
-        y: 3
+        x: 372
+        y: 4
         width: 23
         height: 15
       alignment: 9
@@ -1768,8 +1768,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 360
-        y: 4
+        x: 444
+        y: 5
         width: 23
         height: 14
       alignment: 9
@@ -1790,8 +1790,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 385
-        y: 4
+        x: 469
+        y: 5
         width: 23
         height: 14
       alignment: 9
@@ -1812,8 +1812,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 78
-        y: 1
+        x: 162
+        y: 2
         width: 20
         height: 17
       alignment: 9
@@ -1834,8 +1834,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 977
-        y: 26
+        x: 40
+        y: 1
         width: 20
         height: 18
       alignment: 9
@@ -1856,8 +1856,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 100
-        y: 1
+        x: 184
+        y: 2
         width: 20
         height: 17
       alignment: 9
@@ -1878,8 +1878,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 122
-        y: 1
+        x: 206
+        y: 2
         width: 20
         height: 17
       alignment: 9
@@ -1900,8 +1900,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 999
-        y: 26
+        x: 62
+        y: 1
         width: 20
         height: 18
       alignment: 9
@@ -1922,8 +1922,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 84
+        y: 1
         width: 20
         height: 18
       alignment: 9
@@ -1944,8 +1944,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 22
-        y: 0
+        x: 106
+        y: 1
         width: 20
         height: 18
       alignment: 9
@@ -1966,8 +1966,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 313
-        y: 3
+        x: 397
+        y: 4
         width: 22
         height: 15
       alignment: 9
@@ -1988,8 +1988,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 266
-        y: 2
+        x: 350
+        y: 3
         width: 20
         height: 16
       alignment: 9
@@ -2010,8 +2010,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 44
-        y: 0
+        x: 128
+        y: 1
         width: 17
         height: 18
       alignment: 9
@@ -2032,8 +2032,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 82
-        y: 22
+        x: 114
+        y: 23
         width: 12
         height: 22
       alignment: 9
@@ -2054,8 +2054,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 45
-        y: 21
+        x: 77
+        y: 22
         width: 7
         height: 23
       alignment: 9
@@ -2076,8 +2076,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 568
-        y: 12
+        x: 719
+        y: 13
         width: 23
         height: 6
       alignment: 9
@@ -2098,8 +2098,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 410
-        y: 5
+        x: 518
+        y: 6
         width: 21
         height: 13
       alignment: 9
@@ -2120,8 +2120,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 155
-        y: 23
+        x: 187
+        y: 24
         width: 12
         height: 21
       alignment: 9
@@ -2142,8 +2142,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 433
-        y: 7
+        x: 584
+        y: 8
         width: 21
         height: 11
       alignment: 9
@@ -2164,8 +2164,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 593
-        y: 12
+        x: 744
+        y: 13
         width: 18
         height: 6
       alignment: 9
@@ -2186,8 +2186,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 613
-        y: 17
+        x: 764
+        y: 18
         width: 1
         height: 1
       alignment: 9
@@ -2208,8 +2208,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 550
-        y: 11
+        x: 701
+        y: 12
         width: 16
         height: 7
       alignment: 9
@@ -2230,8 +2230,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 456
-        y: 8
+        x: 607
+        y: 9
         width: 7
         height: 10
       alignment: 9
@@ -2252,8 +2252,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 500
-        y: 10
+        x: 651
+        y: 11
         width: 23
         height: 8
       alignment: 9
@@ -2274,8 +2274,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 525
-        y: 10
+        x: 676
+        y: 11
         width: 23
         height: 8
       alignment: 9
@@ -2296,8 +2296,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 22
-        y: 21
+        x: 54
+        y: 22
         width: 10
         height: 23
       alignment: 9
@@ -2318,8 +2318,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 54
-        y: 21
+        x: 86
+        y: 22
         width: 7
         height: 23
       alignment: 9
@@ -2341,7 +2341,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 13
-        y: 20
+        y: 21
         width: 7
         height: 24
       alignment: 9
@@ -2362,8 +2362,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 474
-        y: 10
+        x: 625
+        y: 11
         width: 24
         height: 8
       alignment: 9
@@ -2384,8 +2384,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 337
-        y: 3
+        x: 421
+        y: 4
         width: 21
         height: 15
       alignment: 9
@@ -2406,8 +2406,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 169
-        y: 23
+        x: 215
+        y: 24
         width: 11
         height: 21
       alignment: 9
@@ -2428,8 +2428,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 144
-        y: 1
+        x: 228
+        y: 2
         width: 20
         height: 17
       alignment: 9
@@ -2450,8 +2450,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 166
-        y: 1
+        x: 250
+        y: 2
         width: 19
         height: 17
       alignment: 9
@@ -2472,8 +2472,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 187
-        y: 1
+        x: 271
+        y: 2
         width: 19
         height: 17
       alignment: 9
@@ -2494,8 +2494,8 @@ TextureImporter:
       name: wooden_wand_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 208
-        y: 1
+        x: 292
+        y: 2
         width: 19
         height: 17
       alignment: 9
@@ -2508,6 +2508,182 @@ TextureImporter:
       bones: []
       spriteID: 43a86ed06ab8d464ca67d49a05a6b2db
       internalID: 605579886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 25
+        width: 14
+        height: 20
+      alignment: 9
+      pivot: {x: 1.6428572, y: -0.55}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4162f3b20f8b8ff45864d87ee2239803
+      internalID: -959293501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 26
+        width: 17
+        height: 19
+      alignment: 9
+      pivot: {x: 1.2941177, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9019099bd2c11a04c97bc82ad67effda
+      internalID: -153764487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 5
+        width: 22
+        height: 14
+      alignment: 9
+      pivot: {x: 1.1363636, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c72805cbab518b64c9180aa49603a09f
+      internalID: -1179821293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 22
+        width: 14
+        height: 23
+      alignment: 9
+      pivot: {x: 1, y: 0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbe55ee36d8e78f4a89205b5b320e5b6
+      internalID: 789521230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 7
+        width: 15
+        height: 12
+      alignment: 9
+      pivot: {x: -1, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f99e37496dde9544a85eb9e4aad85a3
+      internalID: -618406647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 8
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: -0.625, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54df39cefd512574ca77487eff8ded36
+      internalID: 1675123741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 22
+        width: 14
+        height: 23
+      alignment: 9
+      pivot: {x: -0.9285714, y: -0.7826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f193b71b30f25643b67565efd56ab3c
+      internalID: -959203627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_wand_offhand_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 24
+        width: 12
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95e5aa66ba03f9440857be8f28ec3de0
+      internalID: -165874724
       vertices: []
       indices: 
       edges: []
@@ -2534,6 +2710,14 @@ TextureImporter:
       wooden_wand_offhand_dual_attack_5: 514176523
       wooden_wand_offhand_dual_attack_6: 56856668
       wooden_wand_offhand_dual_die_0: 533050460
+      wooden_wand_offhand_dual_double_0: -959293501
+      wooden_wand_offhand_dual_double_1: -153764487
+      wooden_wand_offhand_dual_double_2: -1179821293
+      wooden_wand_offhand_dual_double_3: 789521230
+      wooden_wand_offhand_dual_double_4: -618406647
+      wooden_wand_offhand_dual_double_5: 1675123741
+      wooden_wand_offhand_dual_double_6: -959203627
+      wooden_wand_offhand_dual_double_7: -165874724
       wooden_wand_offhand_dual_heavy_0: 1405456115
       wooden_wand_offhand_dual_heavy_1: -620321921
       wooden_wand_offhand_dual_heavy_2: 1700424208

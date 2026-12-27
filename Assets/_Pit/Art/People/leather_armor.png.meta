@@ -652,7 +652,7 @@ TextureImporter:
       name: leather_armor_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 32
+        x: 160
         y: 90
         width: 29
         height: 29
@@ -674,7 +674,7 @@ TextureImporter:
       name: leather_armor_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 63
+        x: 191
         y: 90
         width: 29
         height: 29
@@ -696,7 +696,7 @@ TextureImporter:
       name: leather_armor_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 549
+        x: 730
         y: 60
         width: 29
         height: 28
@@ -718,7 +718,7 @@ TextureImporter:
       name: leather_armor_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 580
+        x: 761
         y: 60
         width: 29
         height: 28
@@ -740,7 +740,7 @@ TextureImporter:
       name: leather_armor_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 611
+        x: 792
         y: 60
         width: 29
         height: 28
@@ -762,8 +762,8 @@ TextureImporter:
       name: leather_armor_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 758
-        y: 30
+        x: 32
+        y: 0
         width: 29
         height: 27
       alignment: 9
@@ -784,7 +784,7 @@ TextureImporter:
       name: leather_armor_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 642
+        x: 823
         y: 60
         width: 29
         height: 28
@@ -806,7 +806,7 @@ TextureImporter:
       name: leather_armor_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 357
+        x: 538
         y: 60
         width: 30
         height: 28
@@ -828,7 +828,7 @@ TextureImporter:
       name: leather_armor_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 580
+        x: 720
         y: 121
         width: 30
         height: 29
@@ -850,7 +850,7 @@ TextureImporter:
       name: leather_armor_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 94
+        x: 222
         y: 90
         width: 29
         height: 29
@@ -872,8 +872,8 @@ TextureImporter:
       name: leather_armor_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 789
-        y: 30
+        x: 63
+        y: 0
         width: 29
         height: 27
       alignment: 9
@@ -894,7 +894,7 @@ TextureImporter:
       name: leather_armor_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 673
+        x: 854
         y: 60
         width: 29
         height: 28
@@ -916,7 +916,7 @@ TextureImporter:
       name: leather_armor_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 534
+        x: 822
         y: 30
         width: 30
         height: 27
@@ -960,7 +960,7 @@ TextureImporter:
       name: leather_armor_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 612
+        x: 752
         y: 121
         width: 30
         height: 29
@@ -982,7 +982,7 @@ TextureImporter:
       name: leather_armor_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 628
+        x: 662
         y: 158
         width: 29
         height: 30
@@ -1004,8 +1004,8 @@ TextureImporter:
       name: leather_armor_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 910
-        y: 159
+        x: 0
+        y: 121
         width: 33
         height: 29
       alignment: 9
@@ -1048,7 +1048,7 @@ TextureImporter:
       name: leather_armor_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 210
+        x: 350
         y: 121
         width: 32
         height: 29
@@ -1070,7 +1070,7 @@ TextureImporter:
       name: leather_armor_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 244
+        x: 384
         y: 121
         width: 32
         height: 29
@@ -1092,7 +1092,7 @@ TextureImporter:
       name: leather_armor_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 448
+        x: 588
         y: 121
         width: 31
         height: 29
@@ -1114,7 +1114,7 @@ TextureImporter:
       name: leather_armor_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 60
+        x: 368
         y: 0
         width: 27
         height: 27
@@ -1136,7 +1136,7 @@ TextureImporter:
       name: leather_armor_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 644
+        x: 784
         y: 121
         width: 30
         height: 29
@@ -1202,8 +1202,8 @@ TextureImporter:
       name: leather_armor_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 945
-        y: 159
+        x: 35
+        y: 121
         width: 33
         height: 29
       alignment: 9
@@ -1224,7 +1224,7 @@ TextureImporter:
       name: leather_armor_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 389
+        x: 570
         y: 60
         width: 30
         height: 28
@@ -1246,8 +1246,8 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 980
-        y: 159
+        x: 70
+        y: 121
         width: 33
         height: 29
       alignment: 9
@@ -1268,7 +1268,7 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 530
+        x: 564
         y: 158
         width: 31
         height: 30
@@ -1290,7 +1290,7 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 481
+        x: 621
         y: 121
         width: 31
         height: 29
@@ -1312,7 +1312,7 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 563
+        x: 597
         y: 158
         width: 31
         height: 30
@@ -1334,7 +1334,7 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 105
         y: 121
         width: 33
         height: 29
@@ -1356,7 +1356,7 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 35
+        x: 140
         y: 121
         width: 33
         height: 29
@@ -1378,7 +1378,7 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 278
+        x: 418
         y: 121
         width: 32
         height: 29
@@ -1400,7 +1400,7 @@ TextureImporter:
       name: leather_armor_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 676
+        x: 816
         y: 121
         width: 30
         height: 29
@@ -1422,7 +1422,7 @@ TextureImporter:
       name: leather_armor_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 400
+        x: 688
         y: 30
         width: 32
         height: 27
@@ -1444,7 +1444,7 @@ TextureImporter:
       name: leather_armor_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 280
+        x: 588
         y: 0
         width: 22
         height: 27
@@ -1466,7 +1466,7 @@ TextureImporter:
       name: leather_armor_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 522
+        x: 650
         y: 90
         width: 27
         height: 29
@@ -1488,7 +1488,7 @@ TextureImporter:
       name: leather_armor_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 342
+        x: 470
         y: 90
         width: 28
         height: 29
@@ -1510,7 +1510,7 @@ TextureImporter:
       name: leather_armor_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 304
+        x: 612
         y: 0
         width: 22
         height: 27
@@ -1532,7 +1532,7 @@ TextureImporter:
       name: leather_armor_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 70
+        x: 175
         y: 121
         width: 33
         height: 29
@@ -1554,7 +1554,7 @@ TextureImporter:
       name: leather_armor_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 312
+        x: 452
         y: 121
         width: 32
         height: 29
@@ -1576,7 +1576,7 @@ TextureImporter:
       name: leather_armor_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 468
+        x: 756
         y: 30
         width: 31
         height: 27
@@ -1642,7 +1642,7 @@ TextureImporter:
       name: leather_armor_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 48
+        x: 229
         y: 60
         width: 34
         height: 28
@@ -1664,7 +1664,7 @@ TextureImporter:
       name: leather_armor_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 352
+        x: 660
         y: 1
         width: 34
         height: 26
@@ -1686,7 +1686,7 @@ TextureImporter:
       name: leather_armor_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 708
+        x: 848
         y: 121
         width: 30
         height: 29
@@ -1708,7 +1708,7 @@ TextureImporter:
       name: leather_armor_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 740
+        x: 880
         y: 121
         width: 30
         height: 29
@@ -1730,7 +1730,7 @@ TextureImporter:
       name: leather_armor_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 346
+        x: 486
         y: 121
         width: 32
         height: 29
@@ -1752,7 +1752,7 @@ TextureImporter:
       name: leather_armor_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 105
+        x: 210
         y: 121
         width: 33
         height: 29
@@ -1774,7 +1774,7 @@ TextureImporter:
       name: leather_armor_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 772
+        x: 912
         y: 121
         width: 30
         height: 29
@@ -1796,8 +1796,8 @@ TextureImporter:
       name: leather_armor_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 820
-        y: 30
+        x: 94
+        y: 0
         width: 29
         height: 27
       alignment: 9
@@ -1818,7 +1818,7 @@ TextureImporter:
       name: leather_armor_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 380
+        x: 520
         y: 121
         width: 32
         height: 29
@@ -1884,7 +1884,7 @@ TextureImporter:
       name: leather_armor_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 155
+        x: 336
         y: 60
         width: 32
         height: 28
@@ -1906,7 +1906,7 @@ TextureImporter:
       name: leather_armor_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 804
+        x: 944
         y: 121
         width: 30
         height: 29
@@ -1928,7 +1928,7 @@ TextureImporter:
       name: leather_armor_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 836
+        x: 976
         y: 121
         width: 30
         height: 29
@@ -1950,7 +1950,7 @@ TextureImporter:
       name: leather_armor_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 421
+        x: 602
         y: 60
         width: 30
         height: 28
@@ -1972,7 +1972,7 @@ TextureImporter:
       name: leather_armor_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 704
+        x: 885
         y: 60
         width: 29
         height: 28
@@ -1994,7 +1994,7 @@ TextureImporter:
       name: leather_armor_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 735
+        x: 916
         y: 60
         width: 29
         height: 28
@@ -2016,8 +2016,8 @@ TextureImporter:
       name: leather_armor_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 851
-        y: 30
+        x: 125
+        y: 0
         width: 29
         height: 27
       alignment: 9
@@ -2038,7 +2038,7 @@ TextureImporter:
       name: leather_armor_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 766
+        x: 947
         y: 60
         width: 29
         height: 28
@@ -2060,7 +2060,7 @@ TextureImporter:
       name: leather_armor_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 797
+        x: 978
         y: 60
         width: 29
         height: 28
@@ -2082,7 +2082,7 @@ TextureImporter:
       name: leather_armor_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 125
+        x: 253
         y: 90
         width: 29
         height: 29
@@ -2104,7 +2104,7 @@ TextureImporter:
       name: leather_armor_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 156
+        x: 284
         y: 90
         width: 29
         height: 29
@@ -2126,8 +2126,8 @@ TextureImporter:
       name: leather_armor_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 882
-        y: 30
+        x: 156
+        y: 0
         width: 29
         height: 27
       alignment: 9
@@ -2148,8 +2148,8 @@ TextureImporter:
       name: leather_armor_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 828
-        y: 60
+        x: 0
+        y: 29
         width: 29
         height: 28
       alignment: 9
@@ -2170,7 +2170,7 @@ TextureImporter:
       name: leather_armor_dual_die_0
       rect:
         serializedVersion: 2
-        x: 566
+        x: 854
         y: 30
         width: 30
         height: 27
@@ -2192,7 +2192,7 @@ TextureImporter:
       name: leather_armor_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 140
+        x: 245
         y: 121
         width: 33
         height: 29
@@ -2214,7 +2214,7 @@ TextureImporter:
       name: leather_armor_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 838
+        x: 901
         y: 159
         width: 34
         height: 29
@@ -2258,7 +2258,7 @@ TextureImporter:
       name: leather_armor_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 291
+        x: 472
         y: 60
         width: 31
         height: 28
@@ -2280,7 +2280,7 @@ TextureImporter:
       name: leather_armor_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 135
         y: 59
         width: 22
         height: 29
@@ -2302,7 +2302,7 @@ TextureImporter:
       name: leather_armor_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 24
+        x: 159
         y: 59
         width: 22
         height: 29
@@ -2324,8 +2324,8 @@ TextureImporter:
       name: leather_armor_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 977
-        y: 60
+        x: 209
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2346,7 +2346,7 @@ TextureImporter:
       name: leather_armor_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 598
+        x: 886
         y: 30
         width: 30
         height: 27
@@ -2368,7 +2368,7 @@ TextureImporter:
       name: leather_armor_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 269
+        x: 534
         y: 29
         width: 21
         height: 28
@@ -2390,7 +2390,7 @@ TextureImporter:
       name: leather_armor_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 551
+        x: 679
         y: 90
         width: 27
         height: 29
@@ -2412,7 +2412,7 @@ TextureImporter:
       name: leather_armor_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 808
+        x: 936
         y: 90
         width: 25
         height: 29
@@ -2434,7 +2434,7 @@ TextureImporter:
       name: leather_armor_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 255
+        x: 563
         y: 0
         width: 23
         height: 27
@@ -2456,7 +2456,7 @@ TextureImporter:
       name: leather_armor_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 324
+        x: 505
         y: 60
         width: 31
         height: 28
@@ -2478,8 +2478,8 @@ TextureImporter:
       name: leather_armor_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 868
-        y: 121
+        x: 0
+        y: 90
         width: 30
         height: 29
       alignment: 9
@@ -2500,7 +2500,7 @@ TextureImporter:
       name: leather_armor_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 874
+        x: 937
         y: 159
         width: 34
         height: 29
@@ -2566,7 +2566,7 @@ TextureImporter:
       name: leather_armor_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 453
+        x: 634
         y: 60
         width: 30
         height: 28
@@ -2588,7 +2588,7 @@ TextureImporter:
       name: leather_armor_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 630
+        x: 918
         y: 30
         width: 30
         height: 27
@@ -2610,7 +2610,7 @@ TextureImporter:
       name: leather_armor_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 580
+        x: 708
         y: 90
         width: 27
         height: 29
@@ -2632,8 +2632,8 @@ TextureImporter:
       name: leather_armor_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 913
-        y: 30
+        x: 187
+        y: 0
         width: 29
         height: 27
       alignment: 9
@@ -2654,7 +2654,7 @@ TextureImporter:
       name: leather_armor_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 414
+        x: 554
         y: 121
         width: 32
         height: 29
@@ -2720,7 +2720,7 @@ TextureImporter:
       name: leather_armor_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 189
+        x: 370
         y: 60
         width: 32
         height: 28
@@ -2742,7 +2742,7 @@ TextureImporter:
       name: leather_armor_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 835
+        x: 963
         y: 90
         width: 25
         height: 29
@@ -2764,7 +2764,7 @@ TextureImporter:
       name: leather_armor_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 862
+        x: 990
         y: 90
         width: 25
         height: 29
@@ -2786,7 +2786,7 @@ TextureImporter:
       name: leather_armor_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 56
+        x: 321
         y: 29
         width: 25
         height: 28
@@ -2808,7 +2808,7 @@ TextureImporter:
       name: leather_armor_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 191
+        x: 456
         y: 29
         width: 24
         height: 28
@@ -2830,7 +2830,7 @@ TextureImporter:
       name: leather_armor_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 217
+        x: 482
         y: 29
         width: 24
         height: 28
@@ -2852,7 +2852,7 @@ TextureImporter:
       name: leather_armor_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 203
+        x: 511
         y: 0
         width: 24
         height: 27
@@ -2874,7 +2874,7 @@ TextureImporter:
       name: leather_armor_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 83
+        x: 348
         y: 29
         width: 25
         height: 28
@@ -2896,7 +2896,7 @@ TextureImporter:
       name: leather_armor_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 110
+        x: 375
         y: 29
         width: 25
         height: 28
@@ -2918,8 +2918,8 @@ TextureImporter:
       name: leather_armor_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 889
-        y: 90
+        x: 0
+        y: 59
         width: 25
         height: 29
       alignment: 9
@@ -2940,8 +2940,8 @@ TextureImporter:
       name: leather_armor_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 916
-        y: 90
+        x: 27
+        y: 59
         width: 25
         height: 29
       alignment: 9
@@ -2962,7 +2962,7 @@ TextureImporter:
       name: leather_armor_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 89
+        x: 397
         y: 0
         width: 27
         height: 27
@@ -2984,8 +2984,8 @@ TextureImporter:
       name: leather_armor_two_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 919
-        y: 60
+        x: 151
+        y: 29
         width: 27
         height: 28
       alignment: 9
@@ -3006,8 +3006,8 @@ TextureImporter:
       name: leather_armor_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 944
-        y: 30
+        x: 218
+        y: 0
         width: 28
         height: 27
       alignment: 9
@@ -3028,7 +3028,7 @@ TextureImporter:
       name: leather_armor_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 372
+        x: 500
         y: 90
         width: 28
         height: 29
@@ -3050,8 +3050,8 @@ TextureImporter:
       name: leather_armor_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 943
-        y: 90
+        x: 54
+        y: 59
         width: 25
         height: 29
       alignment: 9
@@ -3072,8 +3072,8 @@ TextureImporter:
       name: leather_armor_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 900
-        y: 121
+        x: 32
+        y: 90
         width: 30
         height: 29
       alignment: 9
@@ -3094,7 +3094,7 @@ TextureImporter:
       name: leather_armor_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 596
+        x: 630
         y: 158
         width: 30
         height: 30
@@ -3116,7 +3116,7 @@ TextureImporter:
       name: leather_armor_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 265
         y: 29
         width: 26
         height: 28
@@ -3138,7 +3138,7 @@ TextureImporter:
       name: leather_armor_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 147
+        x: 455
         y: 0
         width: 26
         height: 27
@@ -3160,7 +3160,7 @@ TextureImporter:
       name: leather_armor_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 402
+        x: 530
         y: 90
         width: 28
         height: 29
@@ -3182,7 +3182,7 @@ TextureImporter:
       name: leather_armor_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 721
+        x: 755
         y: 158
         width: 28
         height: 30
@@ -3204,7 +3204,7 @@ TextureImporter:
       name: leather_armor_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 751
+        x: 785
         y: 158
         width: 28
         height: 30
@@ -3226,7 +3226,7 @@ TextureImporter:
       name: leather_armor_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 187
+        x: 315
         y: 90
         width: 29
         height: 29
@@ -3248,7 +3248,7 @@ TextureImporter:
       name: leather_armor_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 218
+        x: 346
         y: 90
         width: 29
         height: 29
@@ -3270,7 +3270,7 @@ TextureImporter:
       name: leather_armor_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 781
+        x: 844
         y: 158
         width: 27
         height: 30
@@ -3292,7 +3292,7 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 696
+        x: 824
         y: 90
         width: 26
         height: 29
@@ -3314,7 +3314,7 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 724
+        x: 852
         y: 90
         width: 26
         height: 29
@@ -3336,7 +3336,7 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 609
+        x: 737
         y: 90
         width: 27
         height: 29
@@ -3358,7 +3358,7 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 638
+        x: 766
         y: 90
         width: 27
         height: 29
@@ -3380,7 +3380,7 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 432
+        x: 560
         y: 90
         width: 28
         height: 29
@@ -3402,8 +3402,8 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 932
-        y: 121
+        x: 64
+        y: 90
         width: 30
         height: 29
       alignment: 9
@@ -3424,7 +3424,7 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 462
+        x: 590
         y: 90
         width: 28
         height: 29
@@ -3446,8 +3446,8 @@ TextureImporter:
       name: leather_armor_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 970
-        y: 90
+        x: 81
+        y: 59
         width: 25
         height: 29
       alignment: 9
@@ -3468,7 +3468,7 @@ TextureImporter:
       name: leather_armor_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 118
+        x: 426
         y: 0
         width: 27
         height: 27
@@ -3490,7 +3490,7 @@ TextureImporter:
       name: leather_armor_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 388
+        x: 696
         y: 1
         width: 21
         height: 26
@@ -3512,7 +3512,7 @@ TextureImporter:
       name: leather_armor_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 752
+        x: 880
         y: 90
         width: 26
         height: 29
@@ -3534,7 +3534,7 @@ TextureImporter:
       name: leather_armor_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 780
+        x: 908
         y: 90
         width: 26
         height: 29
@@ -3556,7 +3556,7 @@ TextureImporter:
       name: leather_armor_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 328
+        x: 636
         y: 0
         width: 22
         height: 27
@@ -3578,7 +3578,7 @@ TextureImporter:
       name: leather_armor_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 249
+        x: 377
         y: 90
         width: 29
         height: 29
@@ -3600,7 +3600,7 @@ TextureImporter:
       name: leather_armor_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 280
+        x: 408
         y: 90
         width: 29
         height: 29
@@ -3622,7 +3622,7 @@ TextureImporter:
       name: leather_armor_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 175
+        x: 483
         y: 0
         width: 26
         height: 27
@@ -3688,7 +3688,7 @@ TextureImporter:
       name: leather_armor_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 223
+        x: 404
         y: 60
         width: 32
         height: 28
@@ -3710,7 +3710,7 @@ TextureImporter:
       name: leather_armor_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 330
+        x: 618
         y: 30
         width: 33
         height: 27
@@ -3732,7 +3732,7 @@ TextureImporter:
       name: leather_armor_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 365
+        x: 653
         y: 30
         width: 33
         height: 27
@@ -3754,7 +3754,7 @@ TextureImporter:
       name: leather_armor_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 28
+        x: 293
         y: 29
         width: 26
         height: 28
@@ -3776,7 +3776,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 311
+        x: 439
         y: 90
         width: 29
         height: 29
@@ -3798,7 +3798,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 137
+        x: 402
         y: 29
         width: 25
         height: 28
@@ -3820,7 +3820,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 810
+        x: 873
         y: 158
         width: 26
         height: 30
@@ -3842,7 +3842,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 514
+        x: 654
         y: 121
         width: 31
         height: 29
@@ -3864,7 +3864,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 662
+        x: 950
         y: 30
         width: 30
         height: 27
@@ -3886,7 +3886,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 667
+        x: 795
         y: 90
         width: 27
         height: 29
@@ -3908,7 +3908,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 164
+        x: 429
         y: 29
         width: 25
         height: 28
@@ -3930,8 +3930,8 @@ TextureImporter:
       name: leather_armor_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 974
-        y: 30
+        x: 248
+        y: 0
         width: 28
         height: 27
       alignment: 9
@@ -3952,7 +3952,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 0
+        x: 278
         y: 0
         width: 28
         height: 27
@@ -3974,8 +3974,8 @@ TextureImporter:
       name: leather_armor_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 948
-        y: 60
+        x: 180
+        y: 29
         width: 27
         height: 28
       alignment: 9
@@ -3996,7 +3996,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 84
+        x: 265
         y: 60
         width: 34
         height: 28
@@ -4018,7 +4018,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 120
+        x: 301
         y: 60
         width: 33
         height: 28
@@ -4040,7 +4040,7 @@ TextureImporter:
       name: leather_armor_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 492
+        x: 620
         y: 90
         width: 28
         height: 29
@@ -4062,8 +4062,8 @@ TextureImporter:
       name: leather_armor_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 997
-        y: 90
+        x: 108
+        y: 59
         width: 25
         height: 29
       alignment: 9
@@ -4084,7 +4084,7 @@ TextureImporter:
       name: leather_armor_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 229
+        x: 537
         y: 0
         width: 24
         height: 27
@@ -4106,8 +4106,8 @@ TextureImporter:
       name: leather_armor_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 859
-        y: 60
+        x: 31
+        y: 29
         width: 28
         height: 28
       alignment: 9
@@ -4128,7 +4128,7 @@ TextureImporter:
       name: leather_armor_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 659
+        x: 693
         y: 158
         width: 29
         height: 30
@@ -4150,7 +4150,7 @@ TextureImporter:
       name: leather_armor_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 690
+        x: 724
         y: 158
         width: 29
         height: 30
@@ -4172,7 +4172,7 @@ TextureImporter:
       name: leather_armor_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 243
+        x: 508
         y: 29
         width: 24
         height: 28
@@ -4194,8 +4194,8 @@ TextureImporter:
       name: leather_armor_bow_idle_0
       rect:
         serializedVersion: 2
-        x: 964
-        y: 121
+        x: 96
+        y: 90
         width: 30
         height: 29
       alignment: 9
@@ -4216,7 +4216,7 @@ TextureImporter:
       name: leather_armor_bow_idle_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 128
         y: 90
         width: 30
         height: 29
@@ -4238,7 +4238,7 @@ TextureImporter:
       name: leather_armor_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 485
+        x: 666
         y: 60
         width: 30
         height: 28
@@ -4260,7 +4260,7 @@ TextureImporter:
       name: leather_armor_bow_die_0
       rect:
         serializedVersion: 2
-        x: 694
+        x: 982
         y: 30
         width: 30
         height: 27
@@ -4282,8 +4282,8 @@ TextureImporter:
       name: leather_armor_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 889
-        y: 60
+        x: 121
+        y: 29
         width: 28
         height: 28
       alignment: 9
@@ -4304,7 +4304,7 @@ TextureImporter:
       name: leather_armor_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 547
+        x: 687
         y: 121
         width: 31
         height: 29
@@ -4348,7 +4348,7 @@ TextureImporter:
       name: leather_armor_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 175
+        x: 315
         y: 121
         width: 33
         height: 29
@@ -4370,7 +4370,7 @@ TextureImporter:
       name: leather_armor_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 517
+        x: 698
         y: 60
         width: 30
         height: 28
@@ -4392,7 +4392,7 @@ TextureImporter:
       name: leather_armor_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 30
+        x: 338
         y: 0
         width: 28
         height: 27
@@ -4414,8 +4414,8 @@ TextureImporter:
       name: leather_armor_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 726
-        y: 30
+        x: 0
+        y: 0
         width: 30
         height: 27
       alignment: 9
@@ -4436,7 +4436,7 @@ TextureImporter:
       name: leather_armor_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 501
+        x: 789
         y: 30
         width: 31
         height: 27
@@ -4458,7 +4458,7 @@ TextureImporter:
       name: leather_armor_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 434
+        x: 722
         y: 30
         width: 32
         height: 27
@@ -4480,7 +4480,7 @@ TextureImporter:
       name: leather_armor_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 292
+        x: 580
         y: 30
         width: 36
         height: 27
@@ -4502,7 +4502,7 @@ TextureImporter:
       name: leather_armor_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 257
+        x: 438
         y: 60
         width: 32
         height: 28
@@ -4516,6 +4516,248 @@ TextureImporter:
       bones: []
       spriteID: 3f76f5a1e92110a4cbefaef4ea946efd
       internalID: 1340997083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 158
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5625, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b59324ed84785604789a0aed65788cc5
+      internalID: 400222762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 121
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f49a688c1c3a2324eae8d9c336d72a6e
+      internalID: 1758120711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 159
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.38235295, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be5949da3ff96104b96ab83408223a9d
+      internalID: -1171029237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 158
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.37037036, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1c60105e78ff2a4e87b24798fdf082d
+      internalID: 4478377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 59
+        width: 21
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3929003526e8c4841be2d904a10caaf8
+      internalID: -244180934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 59
+        width: 21
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 100eaa2870bec3b4c8014e23852313d0
+      internalID: -1042074002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 29
+        width: 21
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 789207a418f1ddb4b85746dfa6693bcb
+      internalID: 604246319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 29
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c5e866d12ec87c49b572db677fc563d
+      internalID: -283831314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 29
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddf85c6cb1d1e8b46bfd7e626fc41ba3
+      internalID: -912898582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 29
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 530b8242bfa282246b1de644eba66489
+      internalID: 662495450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leather_armor_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 0
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9bf6ec9f29308a4397bed3a907d52da
+      internalID: 1175154507
       vertices: []
       indices: 
       edges: []
@@ -4549,6 +4791,9 @@ TextureImporter:
       leather_armor_bow_power_shot_3: -1883872768
       leather_armor_bow_power_shot_4: -1626535367
       leather_armor_bow_power_shot_5: 1340997083
+      leather_armor_bow_ready_0: -912898582
+      leather_armor_bow_ready_1: 662495450
+      leather_armor_bow_ready_2: 1175154507
       leather_armor_dual_attack_0: -850703684
       leather_armor_dual_attack_1: 1169369194
       leather_armor_dual_attack_2: 109388304
@@ -4557,6 +4802,14 @@ TextureImporter:
       leather_armor_dual_attack_5: -39705723
       leather_armor_dual_attack_6: 2099641894
       leather_armor_dual_die_0: 1596667885
+      leather_armor_dual_double_0: 400222762
+      leather_armor_dual_double_1: 1758120711
+      leather_armor_dual_double_2: -1171029237
+      leather_armor_dual_double_3: 4478377
+      leather_armor_dual_double_4: -244180934
+      leather_armor_dual_double_5: -1042074002
+      leather_armor_dual_double_6: 604246319
+      leather_armor_dual_double_7: -283831314
       leather_armor_dual_heavy_0: 845694772
       leather_armor_dual_heavy_1: -1057082355
       leather_armor_dual_heavy_2: 237108489
