@@ -166,7 +166,7 @@ namespace Pit.Tests.AI
             var hero = HeldHero(sim);
             sim.SetKnownLevel(hero, SecondWind, 1);
             Loop(sim, hero, 0, SecondWind);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(hero, 10);
             sim.SetMana(hero, 20);
 
             Decide(sim, 3);
@@ -198,7 +198,7 @@ namespace Pit.Tests.AI
             sim.SetKnownLevel(hero, SecondWind, 1);
             Loop(sim, hero, 0, BattleCry);
             Loop(sim, hero, 1, SecondWind);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(hero, 10);
 
             Decide(sim, 1);
 

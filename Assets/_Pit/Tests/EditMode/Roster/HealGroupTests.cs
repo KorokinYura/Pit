@@ -237,7 +237,7 @@ namespace Pit.Tests.Roster
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)
         {
-            sim.EntityManager.SetComponentData(unit, new Health { Current = health });
+            sim.EntityManager.SetHealth(unit, health);
         }
 
         private float Distance(SimTestWorld sim, Entity one, Entity other)
@@ -247,7 +247,7 @@ namespace Pit.Tests.Roster
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
     }
 }

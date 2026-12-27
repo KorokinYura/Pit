@@ -942,9 +942,9 @@ namespace Pit.Tests.PlayMode
         private void RequestHit(EntityManager entityManager, int index)
         {
             var target = _brawlers[index];
-            entityManager.SetComponentData(target, new Health { Current = BrawlUnits });
+            entityManager.SetComponentData(target, new Health { Current = BrawlUnits * StatRules.Point });
             var source = _brawlers[(index + 1) % _brawlers.Count];
-            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = target, Source = source, Amount = 1, IsCritical = _brawlHits++ % BrawlCritEvery == 0 });
+            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = target, Source = source, Amount = StatRules.Point, IsCritical = _brawlHits++ % BrawlCritEvery == 0 });
         }
 
         private SimClock Clock(EntityManager entityManager)
@@ -1177,10 +1177,12 @@ namespace Pit.Tests.PlayMode
             ref var looks = ref content.Value.Appearance;
             using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
             using var libraryQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
-            using var rulesQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>(), ComponentType.ReadOnly<DecisionRules>(), ComponentType.ReadOnly<LevelingRules>());
+            using var rulesQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>(), ComponentType.ReadOnly<DecisionRules>(), ComponentType.ReadOnly<LevelingRules>(), ComponentType.ReadOnly<StatRules>());
             var config = rulesQuery.GetSingleton<SimConfig>();
             var decisions = rulesQuery.GetSingleton<DecisionRules>();
             var stats = rulesQuery.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
+            var statRules = rulesQuery.GetSingleton<StatRules>();
+            int maxHealth = statRules.CalculateFinalStats(stats).MaxHp;
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             var characterCollider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
             var before = new HashSet<Entity>(_game.Living(location.Index));
@@ -1206,8 +1208,8 @@ namespace Pit.Tests.PlayMode
                         made++;
                         ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
                         using var commands = new EntityCommandBuffer(Allocator.Temp);
-                        var character = new CharacterFactory(commands, content).Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
-                        new UnitFactory(commands).AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp, stats.MaxMana);
+                        var character = new CharacterFactory(commands, content, statRules).Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
+                        new UnitFactory(commands).AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, maxHealth, stats.MaxMana);
                         commands.Playback(entityManager);
                     }
                     else

@@ -58,7 +58,7 @@ namespace Pit.Tests.Combat
 
             TickToRegen(sim);
             Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 21, Fraction = 5 }));
-            Assert.That(sim.EntityManager.GetComponentData<HealthRegen>(hero).Fraction, Is.EqualTo(5));
+            Assert.That(sim.EntityManager.HealthInHundredths(hero), Is.EqualTo(1105));
 
             sim.Tick(19 * Interval);
             Assert.That((HealthOf(sim, hero), ManaOf(sim, hero)), Is.EqualTo((31, 41)), "20 steps of 1.05");
@@ -75,10 +75,11 @@ namespace Pit.Tests.Combat
             TickToRegen(sim);
 
             AssertFull();
-            Assert.That(Heals(sim)[0].Amount, Is.EqualTo(1));
+            Assert.That(Heals(sim)[0].Points(), Is.EqualTo(1));
 
             // Healed to full with a fraction left.
             Set(sim, hero, health: 100, mana: 100, fraction: 50);
+            sim.EntityManager.SetHealth(hero, 100);
             sim.Tick(Interval);
 
             AssertFull();
@@ -87,7 +88,6 @@ namespace Pit.Tests.Combat
             void AssertFull()
             {
                 Assert.That(HealthOf(sim, hero), Is.EqualTo(100));
-                Assert.That(sim.EntityManager.GetComponentData<HealthRegen>(hero).Fraction, Is.EqualTo(0));
                 Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 100 }));
             }
         }
@@ -115,7 +115,7 @@ namespace Pit.Tests.Combat
             Assert.That(hits, Is.GreaterThan(0), "precondition: they fight");
             Assert.That(ManaOf(sim, hero), Is.EqualTo(31));
             // The rat may take more than the step gives: its event says what came back.
-            Assert.That(Heals(sim).Select(heal => (heal.Target, heal.Amount, heal.IsRegeneration)), Is.EqualTo(new[] { (hero, 1, true) }));
+            Assert.That(Heals(sim).Select(heal => (heal.Target, heal.Points(), heal.IsRegeneration)), Is.EqualTo(new[] { (hero, 1, true) }));
         }
 
         /// <summary>A character marked dead keeps its unit until the tick's rewards: nothing comes back to it.</summary>
@@ -142,7 +142,7 @@ namespace Pit.Tests.Combat
             using var sim = Started();
             sim.HireInArena();
             var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(rat, 10);
 
             sim.Tick(2 * Interval);
 
@@ -160,7 +160,7 @@ namespace Pit.Tests.Combat
 
             var events = Heals(sim);
             Assert.That(events, Has.Length.EqualTo(1), "health only: mana has an event of its own");
-            Assert.That((events[0].Target, events[0].Amount, events[0].IsRegeneration), Is.EqualTo((hero, 1, true)));
+            Assert.That((events[0].Target, events[0].Points(), events[0].IsRegeneration), Is.EqualTo((hero, 1, true)));
             Assert.That(events[0].LocationIndex, Is.EqualTo(sim.EntityManager.GetSharedComponent<LocationId>(hero).Index));
             Assert.That(events[0].Position, Is.EqualTo(sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy));
 
@@ -169,7 +169,7 @@ namespace Pit.Tests.Combat
 
             events = Heals(sim);
             Assert.That(events, Has.Length.EqualTo(1));
-            Assert.That((events[0].Amount, events[0].IsRegeneration), Is.EqualTo((5, false)), "a heal is no regeneration");
+            Assert.That((events[0].Points(), events[0].IsRegeneration), Is.EqualTo((5, false)), "a heal is no regeneration");
         }
 
         /// <summary>Mana's own event, also with nothing to heal; none for a part of a point.</summary>
@@ -204,12 +204,29 @@ namespace Pit.Tests.Combat
             Set(sim, hero, health: 40, mana: 30);
 
             TickToRegen(sim);
-            Assert.That(HealthOf(sim, hero), Is.EqualTo(40));
+            Assert.That(sim.EntityManager.HealthInHundredths(hero), Is.EqualTo(4050));
             Assert.That(Heals(sim), Is.Empty);
 
             sim.Tick(Interval);
             Assert.That(HealthOf(sim, hero), Is.EqualTo(41));
             Assert.That(Heals(sim), Has.Length.EqualTo(1));
+        }
+
+        /// <summary>What a hit left counts too: a step adds its hundredths, and the event the whole points passed.</summary>
+        [Test]
+        public void Health_StepToTheHundredth()
+        {
+            using var sim = Started(permille: 15);
+            var hero = sim.HireInArena();
+            sim.EntityManager.SetComponentData(hero, new Health { Current = 4037 });
+
+            TickToRegen(sim);
+            Assert.That(sim.EntityManager.HealthInHundredths(hero), Is.EqualTo(4187));
+            Assert.That(Heals(sim).Single().Amount, Is.EqualTo(100), "from 40 to 41");
+
+            sim.Tick(Interval);
+            Assert.That(sim.EntityManager.HealthInHundredths(hero), Is.EqualTo(4337));
+            Assert.That(Heals(sim).Single().Amount, Is.EqualTo(200), "from 41 to 43");
         }
 
         /// <summary>Full health and mana, and more health than the maximum: a step writes nothing, so nothing downstream sees a change.</summary>
@@ -220,11 +237,11 @@ namespace Pit.Tests.Combat
             var hero = sim.HireInArena();
             Set(sim, hero, health: 1000, mana: 100);
             sim.Tick();
-            var before = (Version<Health>(sim, hero), Version<HealthRegen>(sim, hero), Version<Mana>(sim, hero));
+            var before = (Version<Health>(sim, hero), Version<Mana>(sim, hero));
 
             TickToRegen(sim);
 
-            Assert.That((Version<Health>(sim, hero), Version<HealthRegen>(sim, hero), Version<Mana>(sim, hero)), Is.EqualTo(before));
+            Assert.That((Version<Health>(sim, hero), Version<Mana>(sim, hero)), Is.EqualTo(before));
             Assert.That(HealthOf(sim, hero), Is.EqualTo(1000), "never cut");
         }
 
@@ -349,14 +366,13 @@ namespace Pit.Tests.Combat
 
         private void Set(SimTestWorld sim, Entity hero, int health, int mana, int fraction = 0)
         {
-            sim.EntityManager.SetComponentData(hero, new Health { Current = health });
-            sim.EntityManager.SetComponentData(hero, new HealthRegen { Fraction = fraction });
+            sim.EntityManager.SetComponentData(hero, new Health { Current = PointReads.Hundredths(health) + fraction });
             sim.EntityManager.SetComponentData(hero, new Mana { Current = mana, Fraction = fraction });
         }
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private int ManaOf(SimTestWorld sim, Entity unit)

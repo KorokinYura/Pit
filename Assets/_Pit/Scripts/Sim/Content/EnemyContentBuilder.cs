@@ -35,6 +35,7 @@ namespace Pit.Sim.Content
                 _units.RejectBaseRegeneration(definition.Stats, definition.Key);
                 _units.RejectModifierOnlyStats(definition.Stats, definition.Key);
                 _units.RejectBadEnemyResistance(definition.Stats, definition.Key);
+                _units.RejectMissingDefense(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
                 entry.Stats = definition.Stats;

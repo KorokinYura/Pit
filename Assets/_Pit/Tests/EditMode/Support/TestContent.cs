@@ -6,7 +6,10 @@ using Unity.Mathematics;
 
 namespace Pit.Tests.Support
 {
-    /// <summary>The fixed content set used by all simulation tests (see plan 01, Task 3).</summary>
+    /// <summary>
+    /// The fixed content set used by all simulation tests (see plan 01, Task 3). Its defenses keep hits in whole points: a hit on
+    /// a rat takes the attack as it is, the warrior's basic attack takes 10 from a rat king, and a rat's bite 2 from a warrior.
+    /// </summary>
     public sealed class TestContent
     {
         private const float UnitRadius = 0.3f;
@@ -121,7 +124,7 @@ namespace Pit.Tests.Support
             {
                 Key = "cleric",
                 BodyRadius = UnitRadius,
-                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 },
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 300, MagicDefense = 100, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 },
                 GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1, MaxMana = 5 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
@@ -134,7 +137,7 @@ namespace Pit.Tests.Support
 
         private StatBlock WarriorStats()
         {
-            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 };
+            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 300, MagicDefense = 100, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 };
         }
 
         private SkillDefinition Slash()
@@ -191,7 +194,7 @@ namespace Pit.Tests.Support
             {
                 Key = "rat",
                 BodyRadius = UnitRadius,
-                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "bite",
                 XpReward = 20,
                 GoldMin = 1,
@@ -203,7 +206,7 @@ namespace Pit.Tests.Support
             {
                 Key = "rat_king",
                 BodyRadius = UnitRadius,
-                Stats = new StatBlock { MaxHp = 120, Attack = 10, Defense = 2, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 120, Attack = 10, Defense = 120, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "bite",
                 Skills = new List<string> { "poison_bite" },
                 XpReward = 100,

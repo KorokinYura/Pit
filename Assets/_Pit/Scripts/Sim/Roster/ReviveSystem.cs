@@ -96,7 +96,7 @@ namespace Pit.Sim.Roster
                 int percent = bodies[body].RisePercent;
                 int locationIndex = state.EntityManager.GetSharedComponent<LocationId>(body).Index;
                 var stats = finalStats[character].Value;
-                int health = rules.CalculateRiseShare(stats.MaxHp, percent, atLeast: 1);
+                int health = rules.CalculateRiseShare(stats.MaxHp, percent, atLeast: StatRules.Point);
                 int mana = rules.CalculateRiseShare(stats.MaxMana, percent, atLeast: 0);
                 formation.PlaceOne(character, locations[registry.GetLocation(locationIndex)], transforms[body].Position.xy, health, mana);
                 fallenMembers.Raise(character);

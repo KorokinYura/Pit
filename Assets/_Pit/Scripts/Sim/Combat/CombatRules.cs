@@ -16,17 +16,22 @@ namespace Pit.Sim.Combat
         /// </summary>
         private const float ReachRounding = 0.0001f;
 
-        /// <summary>Lowest damage a hit deals when either of its damage percents (physical or magic) is above 0, however high the defenses.</summary>
+        /// <summary>
+        /// Lowest damage a hit deals when either of its damage percents (physical or magic) is above 0, however high the
+        /// defenses; in hundredths (StatRules.Point), as every amount of damage, heal and health here.
+        /// </summary>
         public int MinDamage;
+
+        /// <summary>The defense, in points, against which a hit deals its attack: half of it lets twice as much through.</summary>
+        public int DefenseUnit;
 
         /// <summary>How far a hit's damage varies, in percent either way (0 to 100); 0 means every hit deals its exact damage.</summary>
         public int DamageSpreadPercent;
 
         /// <summary>
-        /// A hit of two parts, each its attack * its percent / 100 minus its defense and never below 0: the physical part
-        /// (attack, damagePercent, defense) and the magic part (magicAttack, magicPercent, magicDefense). The sum is at least
-        /// MinDamage and at most int.MaxValue (computed wide, so large stats never overflow); a skill without either percent
-        /// deals 0.
+        /// A hit of two parts, each its attack * its percent / 100 * DefenseUnit / its defense: the physical part (attack,
+        /// damagePercent, defense) and the magic part (magicAttack, magicPercent, magicDefense). The sum is at least MinDamage
+        /// and at most int.MaxValue; a skill without either percent deals 0. Attacks, defenses and the damage are in hundredths.
         /// </summary>
         public int CalculateDamage(int attack, int damagePercent, int defense, int magicAttack, int magicPercent, int magicDefense)
         {
@@ -39,10 +44,13 @@ namespace Pit.Sim.Combat
             return (int)math.clamp(damage, MinDamage, int.MaxValue);
         }
 
-        /// <summary>One part of a hit: attack * percent / 100 - defense, never below 0 (so it takes nothing from the other part).</summary>
+        /// <summary>One part of a hit, rounded down once at the end; a defense below a point counts as one.</summary>
         private long PartOf(int attack, int percent, int defense)
         {
-            return math.max(0L, (long)attack * percent / 100 - defense);
+            // The percent's 100 and the defense's hundredths cancel out. The largest attack times the largest percent fits a
+            // long, but not times the unit too.
+            long scaled = math.min((long)attack * percent, long.MaxValue / DefenseUnit) * DefenseUnit;
+            return scaled / math.max(StatRules.MinDefense, defense);
         }
 
         /// <summary>
@@ -63,19 +71,19 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// healAmount + maxHp * healPercent / 100 + magicAttack * healMagicPercent / 100, at least 1 for a skill that heals; 0 for
-        /// one that doesn't. The max HP is the target's, the magic attack the user's.
+        /// healAmount + maxHp * healPercent / 100 + magicAttack * healMagicPercent / 100, at least a whole point for a skill that heals;
+        /// 0 for one that doesn't. All but the percents in hundredths. The max HP is the target's, the magic attack the user's.
         /// </summary>
         public int CalculateHeal(int maxHp, int healPercent, int healAmount, int magicAttack, int healMagicPercent)
         {
             bool heals = healPercent > 0 || healAmount > 0 || healMagicPercent > 0;
             long amount = healAmount + (long)maxHp * healPercent / 100 + (long)magicAttack * healMagicPercent / 100;
-            return heals ? (int)math.clamp(amount, 1L, int.MaxValue) : 0;
+            return heals ? (int)math.clamp(amount, StatRules.Point, int.MaxValue) : 0;
         }
 
         /// <summary>
         /// What a raised character stands up with (ReviveSystem): this percent of its max health or mana, never less than
-        /// <paramref name="atLeast"/> (1 for health, 0 for mana).
+        /// <paramref name="atLeast"/> (a point of health in its hundredths, 0 for mana).
         /// </summary>
         public int CalculateRiseShare(int maximum, int percent, int atLeast)
         {

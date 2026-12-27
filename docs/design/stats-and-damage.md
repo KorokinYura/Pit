@@ -1,6 +1,6 @@
 # Stats and damage
 
-Where a unit's stats come from and what a hit deals. **Planned** ([the plan](../plans/2026-12-26-damage-and-stats.md)): weapons, defense and base stats work about as in Lineage 2. **[Yura]** Until then attack is the class's own plus gear, and defense is subtracted from a hit.
+Where a unit's stats come from and what a hit deals. **Planned** ([the plan](../plans/2026-12-26-damage-and-stats.md)): weapons, defense and base stats work about as in Lineage 2. **[Yura]** Built: what a hit deals, and the fractions. Until the rest is, attack is the class's own plus gear.
 
 What the marks mean: [README.md](README.md). Numbers live in the content assets and in the config (`SimConfigAuthoring`).
 
@@ -26,7 +26,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## How a stat is counted
 
-- **One formula for all:** (base + all flat) × the level's bonus × the base stat's bonus × what the hands make of it × (100 + all percent) / 100, rounded down once at the end. A factor that doesn't concern the stat is 1; the hands' is the weapon's speed and a pair's attack percent.
+- **One formula for all:** (base + all flat) × the level's bonus × the base stat's bonus × what the hands make of it × (100 + all percent) / 100, rounded down once at the end. Neither the flat sum (`DamageDealt`'s apart) nor a percent factor goes below 0, so two debuffs never multiply into a gain. A factor that doesn't concern the stat is 1; the hands' is the weapon's speed and a pair's attack percent.
 - **The level's bonus** is `LevelBonusPercent` for each level above 1, on both attacks and both defenses. Health and mana grow by the class's growth per level instead. So the level gives little damage and the weapon most of it.
 - Flat and percent modifiers come from the same places as before: gear with its enhancement, armor sets, passives, effects.
 - **Fractions count.** Health, both attacks, both defenses, damage and heals are kept to a hundredth of a point, so that a bonus of 1% isn't lost. **[Yura]** for health. The assets hold whole points. The screen shows whole numbers: a hit and a stat rounded to the nearest, health rounded up, so nothing alive shows 0.
@@ -49,8 +49,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A skill is one blow with both weapons: it counts from the pair's whole attack.
 
 ## What a hit deals
-
-Built, but for the division.
 
 - **Damage = attack × the skill's percent × `DefenseUnit` / defense.** Twice the defense is half the damage; nothing is ever subtracted. **[Yura]** At a defense of `DefenseUnit` a hit deals its attack.
 - A hit has two such parts, the physical attack with `DamagePercent` against defense and the magic attack with `MagicDamagePercent` against magic defense. **[Yura]** Magic has the same formula, without the square root of Lineage 2: magic attack has to be worth as much as physical.

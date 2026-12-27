@@ -126,7 +126,7 @@ namespace Pit.Tests.Progression
             Assert.That(sim.EntityManager.GetComponentData<BaseStats>(hero).Value.MaxHp, Is.EqualTo(120));
 
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(120));
+            Assert.That(sim.EntityManager.StatsInPoints(hero).MaxHp, Is.EqualTo(120));
         }
 
         [Test]
@@ -222,7 +222,7 @@ namespace Pit.Tests.Progression
             using var sim = new SimTestWorld();
             var hero = SendParty(sim, "cellar", "hero")[0];
             var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 1 });
+            sim.EntityManager.SetHealth(hero, 1);
 
             for (int tick = 0; tick < 300 && sim.EntityManager.HasComponent<LocalTransform>(hero); tick++)
             {
@@ -386,11 +386,11 @@ namespace Pit.Tests.Progression
             sim.DisableSystem<EnemyDeathSystem>();
             var hero = SendParty(sim, "field", "hero")[0];
             var rat = PoisonedRat(sim, source: Entity.Null);
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 3 });
+            sim.EntityManager.SetHealth(rat, 3);
 
             // Both hits are lethal and land in the poison's whole-second tick.
             sim.Tick(TicksToNextPoisonHit(sim) - 1);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(3), "precondition: the poison has not hit yet");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.EqualTo(3), "precondition: the poison has not hit yet");
             sim.RequestDamage(rat, 5, source: hero);
             sim.Tick();
 
@@ -447,8 +447,8 @@ namespace Pit.Tests.Progression
         private Entity PoisonedRat(SimTestWorld sim, Entity source)
         {
             var rat = Rats(sim).Single();
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
-            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = source, RemainingTicks = 50 });
+            sim.EntityManager.SetHealth(rat, 1);
+            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), Source = source, RemainingTicks = 50 });
             return rat;
         }
 

@@ -161,7 +161,7 @@ namespace Pit.Tests.AI
                 Assert.That(sim.CurrentTick, Is.LessThan(impact + Ticks), "it arrives");
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(100_000), "the shot went off");
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.LessThan(100_000), "the shot went off");
             Assert.That(EdgeDistance(sim, hero, ally), Is.LessThanOrEqualTo(FollowDistance));
         }
 

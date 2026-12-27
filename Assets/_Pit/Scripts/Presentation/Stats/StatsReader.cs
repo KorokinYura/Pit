@@ -46,7 +46,7 @@ namespace Pit.Presentation.Stats
 
             var next = new StatsSnapshot(
                 character,
-                _entityManager.GetComponentData<FinalStats>(_character).Value,
+                default(ShownPoints).Stats(_entityManager.GetComponentData<FinalStats>(_character).Value),
                 _entityManager.GetComponentData<HealThreshold>(_character).Percent,
                 _entityManager.GetComponentData<ManaThreshold>(_character).Percent,
                 _entityManager.GetComponentData<SearchRadius>(_character).Value,

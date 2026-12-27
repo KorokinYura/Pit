@@ -16,10 +16,10 @@ namespace Pit.Sim.Combat
     /// from living targets (never below 0) and remembers who dealt it, so the kill can be credited. Each kind is handled
     /// in a stable order (see OrderDamage): per target, requests with a source first, then those without one, so a living
     /// attacker's blow takes a kill that sourceless damage over time would also make in the same tick. Once a target's
-    /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts below 1 are ignored.
+    /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts of 0 and below are ignored.
     /// An enemy also remembers the last unit of the other side that damaged it (LastAttacker): of several in one tick the
     /// one with the highest PersistentId, the last in that order.
-    /// Each applied damage request emits a HitEvent and each heal that restored at least 1 HP a HealEvent (with SimEvent,
+    /// Each applied damage request emits a HitEvent and each heal that restored anything a HealEvent (with SimEvent,
     /// in the same order), so presentation can show the numbers. Requests are destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
@@ -78,7 +78,7 @@ namespace Pit.Sim.Combat
                 // In long: a huge heal (CalculateHeal allows up to int.MaxValue) would overflow and heal nothing.
                 long healed = math.min((long)maxHp, (long)current + heal.Amount);
                 int restored = (int)(math.max(current, healed) - current);
-                if (restored < 1)
+                if (restored <= 0)
                 {
                     continue;
                 }

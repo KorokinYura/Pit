@@ -185,6 +185,7 @@ MonoBehaviour:
   RegenIntervalTicks: 50
   ToggleWakePercent: 30
   MinDamage: 1
+  DefenseUnit: 100
   DamageSpreadPercent: 10
   HalfChanceResist: 100
   XpBase: 50

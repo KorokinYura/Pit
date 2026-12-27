@@ -61,7 +61,7 @@ namespace Pit.Tests.UI
             _stage.Hover(view.Rows[0]);
             Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(lines[0].Description));
 
-            stats.Attack = 33;
+            stats.Attack = PointReads.Hundredths(33);
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
             Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("33"));
@@ -81,7 +81,7 @@ namespace Pit.Tests.UI
             Assert.That(view.Rows.Select(row => row.Name.text), Has.None.Matches<string>(name => hidden.Any(line => line.Name == name)));
             Assert.That(view.Rows, Has.Count.EqualTo(lines.Length - hidden.Length));
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo(stats.MaxHp.ToString()));
+            Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo(PointReads.WholePoints(stats.MaxHp).ToString()));
             Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo($"{stats.AttackSpeed}%"));
         }
 

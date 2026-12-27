@@ -184,8 +184,8 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What an effect does on a unit, without its duration: each modifier part at its strength (ActiveEffect.PowerPercent,
-        /// EffectRules.ScaleModifier) and the damage over time in health (ActiveEffect.HitDamage; 0 for an effect without it);
-        /// empty for an unknown one. A text is written the first time it is asked for, then kept until the content changes.
+        /// EffectRules.ScaleModifier) and the damage over time in whole points of health (RosterEffect.HitDamage; 0 for an
+        /// effect without it); empty for an unknown one. A text is written the first time it is asked for, then kept until the content changes.
         /// </summary>
         public string Effect(ContentId effect, int powerPercent, int hitDamage)
         {
@@ -637,7 +637,7 @@ namespace Pit.UI.Common
 
             if (level.HealAmount > 0)
             {
-                number.AppendWhole(_text, level.HealAmount).Append(" health");
+                number.AppendWhole(_text, default(ShownPoints).Amount(level.HealAmount)).Append(" health");
             }
 
             if (level.HealMagicPercent > 0)

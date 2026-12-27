@@ -367,7 +367,6 @@ namespace Pit.Tests.Support
                 var mana = entities.GetComponentData<Mana>(unit);
                 Add(mana.Current);
                 Add(mana.Fraction);
-                Add(entities.GetComponentData<HealthRegen>(unit).Fraction);
             }
 
             AddPosition(entities.GetComponentData<LocalTransform>(unit).Position.xy);

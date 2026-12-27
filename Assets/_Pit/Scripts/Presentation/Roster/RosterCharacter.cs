@@ -23,6 +23,8 @@ namespace Pit.Presentation.Roster
         /// <summary>Full for a living character in the hub; 0 for a dead one.</summary>
         public readonly int Health;
         public readonly int MaxHealth;
+        /// <summary>Not a hundredth is missing (<see cref="CharacterHealth.IsFull"/>), which <see cref="Health"/>, rounded up, can't tell; false for a dead one.</summary>
+        public readonly bool IsHealthFull;
         /// <summary>Full for a living character in the hub; 0 for a dead one.</summary>
         public readonly int Mana;
         public readonly int MaxMana;
@@ -34,7 +36,7 @@ namespace Pit.Presentation.Roster
         /// <summary>Index of its first effect in <see cref="RosterSnapshot.Effects"/>.</summary>
         public readonly int FirstEffect;
 
-        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, ContentId classId, string className, int level, long xp, long xpToNext, int health, int maxHealth, int mana, int maxMana, bool isDead, bool isLeader, int firstEffect, int effectCount)
+        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, ContentId classId, string className, int level, long xp, long xpToNext, int health, int maxHealth, bool isHealthFull, int mana, int maxMana, bool isDead, bool isLeader, int firstEffect, int effectCount)
         {
             Character = character;
             Id = id;
@@ -46,6 +48,7 @@ namespace Pit.Presentation.Roster
             XpToNext = xpToNext;
             Health = health;
             MaxHealth = maxHealth;
+            IsHealthFull = isHealthFull;
             Mana = mana;
             MaxMana = maxMana;
             IsDead = isDead;
@@ -83,6 +86,7 @@ namespace Pit.Presentation.Roster
                 && XpToNext == other.XpToNext
                 && Health == other.Health
                 && MaxHealth == other.MaxHealth
+                && IsHealthFull == other.IsHealthFull
                 && Mana == other.Mana
                 && MaxMana == other.MaxMana
                 && IsDead == other.IsDead

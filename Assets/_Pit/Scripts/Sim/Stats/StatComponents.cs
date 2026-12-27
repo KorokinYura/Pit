@@ -2,13 +2,16 @@ using Unity.Entities;
 
 namespace Pit.Sim.Stats
 {
-    /// <summary>Stats before modifiers: class base plus level growth, or the enemy definition.</summary>
+    /// <summary>Stats before modifiers: class base plus level growth, or the enemy definition; in whole points.</summary>
     public struct BaseStats : IComponentData
     {
         public StatBlock Value;
     }
 
-    /// <summary>Stats after modifiers; what every rules system reads.</summary>
+    /// <summary>
+    /// Stats after modifiers; what every rules system reads. MaxHp, both attacks and both defenses are in hundredths of a point
+    /// (StatRules.Point), the others as StatType says.
+    /// </summary>
     public struct FinalStats : IComponentData
     {
         public StatBlock Value;
@@ -21,6 +24,7 @@ namespace Pit.Sim.Stats
 
     public struct Health : IComponentData
     {
+        /// <summary>In hundredths of a point (StatRules.Point): a unit lives while any are left.</summary>
         public int Current;
     }
 }

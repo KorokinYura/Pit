@@ -166,7 +166,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "12", "3", "8", "0" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "12", "60", "8", "55" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item("short_bow"), Item("leather_armor") }));
             Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen");
             Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
@@ -193,7 +193,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Elemental mage, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "70", "8", "2", "16", "2" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "70", "8", "50", "16", "70" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(MageContent.WoodenStaff), Item(MageContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -230,7 +230,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Arcane archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "75", "11", "2", "14", "0" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "75", "11", "55", "14", "60" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(BowContent.ShortBow), Item(ArcherContent.LeatherArmor) }));
             Assert.That(view.Gold.text, Is.EqualTo(price));
             Assert.That(view.Hire.interactable, Is.True);
@@ -258,7 +258,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Healer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "8", "2", "16", "2" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "8", "55", "16", "65" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenWand), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -334,7 +334,7 @@ namespace Pit.Tests.UI.Tavern
             var names = Config.StatLines.Where(line => shown.Contains(line.Stat)).Select(line => line.Name);
             Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(names), "the stats window's names, in its order");
             Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(shown.Select(stat => $"{stats.Get(stat)}")), "level 1, no gear");
-            Assert.That(view.StatValues[4].text, Is.EqualTo("0"), "a stat the class has none of");
+            Assert.That(view.StatValues[3].text, Is.EqualTo("0"), "a stat the class has none of");
             Assert.That(view.WearLabel.text, Is.EqualTo("Starts wearing:"));
             Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("cloth_armor"), Item("leather_cap"), "" }));
 

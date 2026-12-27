@@ -1677,7 +1677,7 @@ namespace Pit.Tests.Performance
             // A number lives NumberSeconds: this many new hits a tick keep about activeCount numbers on screen.
             int hitsPerTick = (int)math.ceil(activeCount * tickSeconds / stage.Rig.Config.NumberSeconds);
             // Enough health that the hero outlives every hit below.
-            sim.EntityManager.SetComponentData(stage.Hero, new Health { Current = 10_000_000 });
+            sim.EntityManager.SetHealth(stage.Hero, 10_000_000);
 
             // One frame per tick, every tick with new hits of varied amounts (so each new number lays out a new text);
             // the warm-up frames fill the pool and reach the steady count.
@@ -1834,7 +1834,7 @@ namespace Pit.Tests.Performance
             for (int i = 0; i < pairCount; i++)
             {
                 sim.Teleport(warriors[i], PlaceOf(i));
-                sim.EntityManager.SetComponentData(warriors[i], new Health { Current = sturdyHealth });
+                sim.EntityManager.SetHealth(warriors[i], sturdyHealth);
                 rats[i] = SpawnRat(i);
             }
 
@@ -1905,7 +1905,7 @@ namespace Pit.Tests.Performance
             Entity SpawnRat(int pair)
             {
                 var rat = sim.SpawnEnemy("rat", "crowd0", PlaceOf(pair) + new float2(1f, 0f));
-                sim.EntityManager.SetComponentData(rat, new Health { Current = sturdyHealth });
+                sim.EntityManager.SetHealth(rat, sturdyHealth);
                 return rat;
             }
 
@@ -1964,7 +1964,7 @@ namespace Pit.Tests.Performance
             for (int i = 0; i < warriorCount; i++)
             {
                 sim.Teleport(warriors[i], new float2(4f + 4f * (i % 5), 4f + 4f * (i / 5)));
-                sim.EntityManager.SetComponentData(warriors[i], new Health { Current = sturdyHealth });
+                sim.EntityManager.SetHealth(warriors[i], sturdyHealth);
             }
 
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;

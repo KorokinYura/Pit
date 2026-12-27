@@ -836,7 +836,7 @@ namespace Pit.Tests.UI
             _stage.Hover(IconsOf(_stage.Shown[0].EffectRows[0])[0]);
             Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\nPhysical damage 3 per second\n5 s left"), "precondition");
 
-            _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).HitDamage = 9;
+            _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero).ElementAt(0).HitDamage = PointReads.Hundredths(9);
             _stage.Refresh();
 
             Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\nPhysical damage 9 per second\n5 s left"));
@@ -1151,7 +1151,7 @@ namespace Pit.Tests.UI
         {
             for (int i = 0; i < frames; i++)
             {
-                _stage.Sim.EntityManager.SetComponentData(member, new Health { Current = 1 + i % 10 });
+                _stage.Sim.EntityManager.SetHealth(member, 1 + i % 10);
                 _stage.Refresh();
             }
         }

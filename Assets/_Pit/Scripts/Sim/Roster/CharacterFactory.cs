@@ -22,13 +22,16 @@ namespace Pit.Sim.Roster
     {
         private EntityCommandBuffer _commands;
         private readonly BlobAssetReference<ContentBlob> _content;
+        private readonly StatRules _rules;
 
         /// <param name="commands">Records the characters.</param>
         /// <param name="content">The content the classes given to the methods come from.</param>
-        public CharacterFactory(EntityCommandBuffer commands, BlobAssetReference<ContentBlob> content)
+        /// <param name="rules">Give a character its final stats before RecalculateStatsSystem first counts its modifiers.</param>
+        public CharacterFactory(EntityCommandBuffer commands, BlobAssetReference<ContentBlob> content, in StatRules rules)
         {
             _commands = commands;
             _content = content;
+            _rules = rules;
         }
 
         /// <summary>
@@ -54,7 +57,7 @@ namespace Pit.Sim.Roster
             _commands.AddComponent(character, new Character { ClassId = characterClass.Id, Level = 1, Xp = 0 });
             _commands.AddComponent(character, appearance);
             _commands.AddComponent(character, new BaseStats { Value = baseStats });
-            _commands.AddComponent(character, new FinalStats { Value = baseStats });
+            _commands.AddComponent(character, new FinalStats { Value = _rules.CalculateFinalStats(baseStats) });
             _commands.AddBuffer<StatModifier>(character);
             _commands.AddComponent<StatsDirty>(character);
             _commands.AddComponent(character, new Control { Mode = ControlMode.Auto });

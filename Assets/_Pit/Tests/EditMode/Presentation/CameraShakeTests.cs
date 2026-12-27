@@ -214,7 +214,7 @@ namespace Pit.Tests.Presentation
                     Assert.That(Offset.magnitude, Is.LessThanOrEqualTo(Farthest));
                 }
 
-                _sim.EntityManager.SetComponentData(_rat, new Health { Current = 20 });
+                _sim.EntityManager.SetHealth(_rat, 20);
                 Hit(_rat, _hero, isCritical: true);
                 Assert.That(Offset, Is.EqualTo(first), "again from its start");
             }

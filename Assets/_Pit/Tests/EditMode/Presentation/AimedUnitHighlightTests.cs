@@ -523,7 +523,7 @@ namespace Pit.Tests.Presentation
             Assert.That(math.distance(Sim.LocalPosition(target), Sim.LocalPosition(_stage.Hero)), Is.EqualTo(distance).Within(0.01f), "precondition: it stands where it was put");
             if (slot == Mend)
             {
-                Sim.EntityManager.SetComponentData(near, new Health { Current = 1 });
+                Sim.EntityManager.SetHealth(near, 1);
             }
 
             _stage.Press(slot);

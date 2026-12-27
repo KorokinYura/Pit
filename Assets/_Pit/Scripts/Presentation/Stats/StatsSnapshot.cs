@@ -8,6 +8,7 @@ namespace Pit.Presentation.Stats
     public readonly struct StatsSnapshot : IEquatable<StatsSnapshot>
     {
         public readonly RosterCharacter Character;
+        /// <summary>As they are shown (<see cref="ShownPoints"/>).</summary>
         public readonly StatBlock Stats;
         /// <summary>Below this much of its health, in percent, it heals itself and its allies heal it.</summary>
         public readonly int HealPercent;

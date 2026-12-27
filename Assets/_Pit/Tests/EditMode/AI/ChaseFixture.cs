@@ -209,7 +209,7 @@ namespace Pit.Tests.AI
 
         protected int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         protected float EdgeDistance(SimTestWorld sim, Entity a, Entity b)

@@ -259,7 +259,7 @@ namespace Pit.Tests.Skills
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private int Rejections(SimTestWorld sim)

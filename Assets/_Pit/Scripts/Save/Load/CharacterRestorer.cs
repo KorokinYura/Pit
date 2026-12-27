@@ -74,7 +74,7 @@ namespace Pit.Save.Load
             var name = new FixedString64Bytes();
             name.CopyFromTruncated(record.Name ?? string.Empty);
             var stats = _context.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
-            var character = new CharacterFactory(_commands, _content).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
+            var character = new CharacterFactory(_commands, _content, _context.GetSingleton<StatRules>()).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
             _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
             _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
             _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });

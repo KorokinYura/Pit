@@ -669,7 +669,7 @@ namespace Pit.Tests.AI
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
 
         private int ManaOf(SimTestWorld sim, Entity unit)

@@ -22,7 +22,7 @@ namespace Pit.Tests.Combat
             using var sim = new SimTestWorld(decisions: false);
             var hero = sim.HireInArena();
             var rats = SpawnRats(sim, "arena", 3);
-            sim.EntityManager.SetComponentData(rats[1], new Health { Current = 4 });
+            sim.EntityManager.SetHealth(rats[1], 4);
             var king = sim.SpawnEnemy("rat_king", "arena", new float2(8.5f, 8.5f));
             int elsewhere = EnemiesIn(sim, "field") + EnemiesIn(sim, "cellar");
             Assert.That(elsewhere, Is.EqualTo(2), "precondition: the field's rat and the cellar's king");
@@ -32,8 +32,8 @@ namespace Pit.Tests.Combat
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(EnemiesIn(sim, "arena"), Is.EqualTo(0));
             Assert.That(EnemiesIn(sim, "field") + EnemiesIn(sim, "cellar"), Is.EqualTo(elsewhere));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100), "no character is hurt");
-            Assert.That(Hits(sim).Select(hit => hit.Amount).OrderBy(amount => amount), Is.EqualTo(new[] { 4, 30, 30, 120 }), "one hit each, of the health it had");
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(100), "no character is hurt");
+            Assert.That(Hits(sim).Select(hit => hit.Points()).OrderBy(amount => amount), Is.EqualTo(new[] { 4, 30, 30, 120 }), "one hit each, of the health it had");
             Assert.That(Hits(sim).Select(hit => hit.Target), Is.EquivalentTo(rats.Append(king)));
             Assert.That(sim.CountEntitiesWith<KillEnemiesRequest>(), Is.EqualTo(0), "the request is used up");
         }
@@ -46,7 +46,7 @@ namespace Pit.Tests.Combat
             var fighter = StartRatHunt(fight);
             foreach (var rat in Enemies(fight, "field"))
             {
-                fight.RequestDamage(rat, fight.EntityManager.GetComponentData<Health>(rat).Current, source: fighter);
+                fight.RequestDamage(rat, fight.EntityManager.HealthOf(rat), source: fighter);
             }
 
             fight.Tick();

@@ -651,7 +651,7 @@ namespace Pit.Tests.Quests
             for (int i = 0; i < count; i++)
             {
                 var enemy = sim.SpawnEnemy(enemyKey, locationKey, new float2(3.5f + i, 5.5f));
-                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = enemy, Source = killer, Amount = 10000 });
+                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = enemy, Source = killer, Amount = PointReads.Hundredths(10000) });
             }
 
             sim.Tick();

@@ -10,6 +10,7 @@ namespace Pit.Sim.Combat
     {
         public Entity Target;
         public Entity Source;
+        /// <summary>In hundredths of a point (StatRules.Point).</summary>
         public int Amount;
         /// <summary>A crit (shown as a bigger number); damage over time never is.</summary>
         public bool IsCritical;
@@ -95,6 +96,7 @@ namespace Pit.Sim.Combat
     {
         public Entity Target;
         public Entity Source;
+        /// <summary>In hundredths of a point (StatRules.Point).</summary>
         public int Amount;
         public bool IsCritical;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
@@ -116,8 +118,8 @@ namespace Pit.Sim.Combat
     }
 
     /// <summary>
-    /// Event (with SimEvent) for a heal that restored at least 1 HP: <see cref="Amount"/> is the HP actually restored
-    /// (never above max HP). <see cref="Position"/> is the target's world position at the heal.
+    /// Event (with SimEvent) for a heal that restored anything: <see cref="Amount"/> is what was actually restored, in
+    /// hundredths of a point (never above max HP), and of a regeneration the whole points passed. <see cref="Position"/> is the target's world position at the heal.
     /// </summary>
     public struct HealEvent : IComponentData
     {

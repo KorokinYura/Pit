@@ -955,7 +955,7 @@ namespace Pit.Tests.Presentation
         {
             _stage.Aim(AimingStage.Cone, Place);
 
-            _stage.Sim.EntityManager.AddComponentData(_stage.Sim.EntityManager.CreateEntity(), new DamageRequest { Target = _stage.Hero, Amount = 100000 });
+            _stage.Sim.EntityManager.AddComponentData(_stage.Sim.EntityManager.CreateEntity(), new DamageRequest { Target = _stage.Hero, Amount = PointReads.Hundredths(100000) });
             _stage.Sim.Tick(2);
             _stage.Draw();
 

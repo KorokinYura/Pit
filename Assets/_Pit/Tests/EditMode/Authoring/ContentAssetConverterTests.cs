@@ -69,7 +69,7 @@ namespace Pit.Tests.Authoring
             armor.Armor = ArmorType.Robe;
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
-            warrior.BaseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            warrior.BaseStats = new StatBlock { MaxHp = 100, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.Add(slash);
             warrior.StartingGear.Add(armor);
@@ -700,7 +700,7 @@ namespace Pit.Tests.Authoring
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");
-            warrior.BaseStats.MaxHp = 100;
+            (warrior.BaseStats.MaxHp, warrior.BaseStats.Defense, warrior.BaseStats.MagicDefense) = (100, 100, 100);
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { warrior });
 
@@ -970,7 +970,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.Items[content.FindItem(new ContentId("stable_weapon_scroll"))].Price, Is.EqualTo(30000), "Yura, 2026-12-07: stable scrolls cost 10x too");
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
-                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
+                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(PointReads.Hundredths(30)));
                 Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(13), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, double_strike, second_spin, taunt, charge");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
@@ -1076,7 +1076,7 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             // The build needs a starter class.
             warrior.IsStarter = true;
-            warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 300, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.AddRange(new[] { slash, battleCry });
 
@@ -1087,7 +1087,7 @@ namespace Pit.Tests.Authoring
             loot.Entries.Add(new LootTableAsset.LootEntry { Item = tail, ChancePermille = 1000, Min = 1, Max = 1 });
 
             var rat = Create<EnemyAsset>("rat");
-            rat.Stats = new StatBlock { MaxHp = 30, Attack = 6, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            rat.Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             rat.BasicAttack = bite;
             rat.XpReward = 20;
             rat.GoldMin = 1;

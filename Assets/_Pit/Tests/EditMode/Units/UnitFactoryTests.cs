@@ -39,7 +39,8 @@ namespace Pit.Tests.Units
                 ref var rat = ref content.Value.Enemies[content.Value.FindEnemy(new ContentId("rat"))];
                 var position = new float2(4.5f, 7.5f);
                 var commands = new EntityCommandBuffer(Allocator.Temp);
-                new UnitFactory(commands).CreateEnemy(ref rat, LocationIndex, 2, position, 42, collider);
+                var rules = new TestConfig().CreateStatRules();
+                new UnitFactory(commands).CreateEnemy(ref rat, rules, LocationIndex, 2, position, 42, collider);
                 commands.Playback(entities);
                 commands.Dispose();
 
@@ -53,7 +54,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetComponentData<PersistentId>(enemy).Value, Is.EqualTo(42UL));
                 Assert.That(entities.GetComponentData<EnemyUnit>(enemy), Is.EqualTo(new EnemyUnit { DefinitionId = rat.Id, SpawnSlotIndex = 2 }));
                 Assert.That(entities.GetComponentData<BaseStats>(enemy).Value, Is.EqualTo(rat.Stats));
-                Assert.That(entities.GetComponentData<FinalStats>(enemy).Value, Is.EqualTo(rat.Stats));
+                Assert.That(entities.GetComponentData<FinalStats>(enemy).Value, Is.EqualTo(rules.CalculateFinalStats(rat.Stats)));
                 Assert.That(entities.GetBuffer<StatModifier>(enemy).Length, Is.EqualTo(0));
                 Assert.That(entities.IsComponentEnabled<StatsDirty>(enemy), Is.True);
                 Assert.That(entities.GetBuffer<SkillCooldown>(enemy).Length, Is.EqualTo(0));
@@ -61,7 +62,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetComponentData<LastAttacker>(enemy).Unit, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<ChasedTarget>(enemy).Unit, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<ChosenStand>(enemy), Is.EqualTo(new ChosenStand()));
-                AssertUnitValues(entities, enemy, position, position, TeamKind.Enemies, rat.BodyRadius, collider, rat.Stats.MaxHp);
+                AssertUnitValues(entities, enemy, position, position, TeamKind.Enemies, rat.BodyRadius, collider, PointReads.Hundredths(rat.Stats.MaxHp));
             }
             finally
             {
@@ -86,10 +87,9 @@ namespace Pit.Tests.Units
                 commands.Playback(entities);
                 commands.Dispose();
 
-                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen), typeof(Charge) }));
+                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(Charge) }));
                 Assert.That(entities.IsComponentEnabled<Charge>(character), Is.False);
                 Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
-                Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
                 Assert.That(entities.GetComponentData<ChosenStand>(character), Is.EqualTo(new ChosenStand()));
                 Assert.That(entities.GetComponentData<DroppedTarget>(character).Entries.Length, Is.EqualTo(0));
@@ -117,7 +117,6 @@ namespace Pit.Tests.Units
                 commands.Dispose();
 
                 Assert.That(entities.HasComponent<Mana>(enemy), Is.False);
-                Assert.That(entities.HasComponent<HealthRegen>(enemy), Is.False);
                 Assert.That(entities.HasComponent<Charge>(enemy), Is.False, "no enemy charges");
             }
             finally

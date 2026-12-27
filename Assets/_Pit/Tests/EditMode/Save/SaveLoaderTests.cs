@@ -64,7 +64,7 @@ namespace Pit.Tests.Save
             using var sim = LoadedWorld(json, out _);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(sim.FindCharacter("a")).Value.Attack, Is.EqualTo(12 + 6 + 2));
+            Assert.That(sim.EntityManager.StatsInPoints(sim.FindCharacter("a")).Attack, Is.EqualTo(12 + 6 + 2));
         }
 
         /// <summary>Starting gear dresses new hires only; a saved character keeps exactly its saved equipment (Yura, 2026-12-08).</summary>
@@ -162,7 +162,7 @@ namespace Pit.Tests.Save
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("field")));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(loaded).Current, Is.EqualTo(105), "100 + the cap's 5");
+            Assert.That(sim.EntityManager.HealthOf(loaded), Is.EqualTo(105), "100 + the cap's 5");
             Assert.That(math.distance(sim.LocalPosition(loaded), new float2(1.5f, 1.5f)), Is.LessThan(0.5f));
         }
 
@@ -586,7 +586,7 @@ namespace Pit.Tests.Save
                 world.Gold = 500;
                 world.Learn(hero, "toughness");
                 world.Raise(hero, "toughness");
-                Assert.That(world.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(138), "precondition: raised, +15%");
+                Assert.That(world.EntityManager.StatsInPoints(hero).MaxHp, Is.EqualTo(138), "precondition: raised, +15%");
             }, content);
 
             using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
@@ -595,7 +595,7 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings, Is.Empty);
             var hero = sim.FindCharacter("a");
             Assert.That(sim.KnownLevel(hero, "toughness"), Is.EqualTo(2));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(138));
+            Assert.That(sim.EntityManager.StatsInPoints(hero).MaxHp, Is.EqualTo(138));
         }
 
         /// <summary>A learned skill gone from content is one repair, even with a saved level: the level is not warned about again.</summary>
@@ -2064,7 +2064,7 @@ namespace Pit.Tests.Save
                 var group = world.CreateGroup(a, world.Hire("b", "warrior"));
                 world.SendGroup(group, "arena");
                 world.Observe(group);
-                world.EntityManager.AddComponentData(world.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 1000 });
+                world.EntityManager.AddComponentData(world.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = PointReads.Hundredths(1000) });
                 world.Tick();
                 world.Tick(3);
             });

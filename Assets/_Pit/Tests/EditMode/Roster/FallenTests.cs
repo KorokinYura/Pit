@@ -72,7 +72,7 @@ namespace Pit.Tests.Roster
             {
                 Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False);
                 Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.True);
-                Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+                Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(100));
             }
         }
 
@@ -133,7 +133,7 @@ namespace Pit.Tests.Roster
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.False);
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[0]), Is.True);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[0]).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.HealthOf(heroes[0]), Is.EqualTo(100));
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[1]), Is.True);
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[1]), Is.False);
         }
@@ -146,7 +146,7 @@ namespace Pit.Tests.Roster
             var heroes = SendParty(sim, "arena", "a", "b", "c");
             var group = GroupOf(sim, heroes[0]);
             sim.Teleport(heroes[2], new float2(6.5f, 6.5f));
-            sim.EntityManager.SetComponentData(heroes[2], new Health { Current = 40 });
+            sim.EntityManager.SetHealth(heroes[2], 40);
             sim.Tick();
             var livingPosition = sim.LocalPosition(heroes[2]);
             sim.RequestDamage(heroes[0], 1000);
@@ -161,13 +161,13 @@ namespace Pit.Tests.Roster
             for (int i = 0; i < 2; i++)
             {
                 Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[i]), Is.False);
-                Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[i]).Current, Is.EqualTo(100));
+                Assert.That(sim.EntityManager.HealthOf(heroes[i]), Is.EqualTo(100));
                 Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(heroes[i]), Is.False);
                 Assert.That(sim.EntityManager.GetSharedComponent<Pit.Sim.Locations.LocationId>(heroes[i]).Index, Is.EqualTo(2));
             }
 
             AssertNear(sim.LocalPosition(heroes[2]), livingPosition);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[2]).Current, Is.EqualTo(40), "living members are untouched");
+            Assert.That(sim.EntityManager.HealthOf(heroes[2]), Is.EqualTo(40), "living members are untouched");
         }
 
         /// <summary>
@@ -191,11 +191,11 @@ namespace Pit.Tests.Roster
 
             sim.Rejoin(group);
 
-            var finalStats = sim.EntityManager.GetComponentData<FinalStats>(heroes[0]).Value;
+            var finalStats = sim.EntityManager.StatsInPoints(heroes[0]);
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[0]), Is.True, "rejoined");
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
             Assert.That(finalStats.MaxHp, Is.EqualTo(121));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[0]).Current, Is.EqualTo(110));
+            Assert.That(sim.EntityManager.HealthOf(heroes[0]), Is.EqualTo(110));
         }
 
         /// <summary>

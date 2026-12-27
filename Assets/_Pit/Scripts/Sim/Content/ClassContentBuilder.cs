@@ -38,6 +38,7 @@ namespace Pit.Sim.Content
                 _units.RejectBaseRegeneration(definition.GrowthPerLevel, definition.Key);
                 _units.RejectModifierOnlyStats(definition.BaseStats, definition.Key);
                 _units.RejectModifierOnlyStats(definition.GrowthPerLevel, definition.Key);
+                _units.RejectMissingDefense(definition.BaseStats, definition.Key);
                 _units.RejectBadBody(definition.BaseStats, definition.BodyRadius, ContentBlobBuilder.MaxNarrowBodyRadius, definition.Key);
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;

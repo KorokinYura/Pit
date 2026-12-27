@@ -22,7 +22,7 @@ namespace Pit.Tests.Combat
         private const float Radius = 1f;
         private const int FlightTicks = 4;
         private const int Lethal = 1_000_000;
-        /// <summary>A rat's hit on a warrior: attack 6 - defense 4.</summary>
+        /// <summary>A rat's hit on a warrior: attack 6 against defense 300.</summary>
         private const int RatDamage = 2;
         private static readonly float2 Start = new float2(2.5f, 5.5f);
         private static readonly float2 There = new float2(6.5f, 5.5f);

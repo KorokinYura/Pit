@@ -1379,6 +1379,37 @@ namespace Pit.Tests.Content
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
         }
 
+        /// <summary>A hit is divided by the defense: a unit without one takes a hundred times the attack.</summary>
+        [Test]
+        public void Build_UnitWithoutDefense_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).Stats.Defense = 0, "'rat'"),
+                (d => Rat(d).Stats.MagicDefense = 0, "'rat'"),
+                (d => Warrior(d).BaseStats.Defense = 0, "'warrior'"),
+                (d => Warrior(d).BaseStats.MagicDefense = -1, "'warrior'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>The asset's whole points, as health is counted.</summary>
+        [Test]
+        public void Build_HealAmount_InHundredths()
+        {
+            var definitions = new TestContent().Create();
+            var bandage = definitions.Skills.Find(skill => skill.Key == "drink_bandage");
+            bandage.HealAmount = 30;
+            using (var blob = new ContentBlobBuilder().Build(definitions))
+            {
+                Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(3000));
+            }
+
+            bandage.HealAmount = int.MaxValue / StatRules.Point + 1;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'drink_bandage'"));
+        }
+
         [Test]
         public void Build_ClassRadiusHalfCell_Throws()
         {
@@ -2200,7 +2231,7 @@ namespace Pit.Tests.Content
             Assert.That((attack.Damages, attack.Heals, spark.Damages, spark.Heals), Is.EqualTo((true, false, true, false)));
 
             ref var heal = ref bandage.AtLevel(1);
-            Assert.That((heal.HealPercent, heal.HealAmount, heal.Heals, heal.Damages, bandage.Heals), Is.EqualTo((5, 30, true, false, true)));
+            Assert.That((heal.HealPercent, heal.HealAmount, heal.Heals, heal.Damages, bandage.Heals), Is.EqualTo((5, PointReads.Hundredths(30), true, false, true)));
 
             ref var passive = ref toughness.AtLevel(1);
             Assert.That(passive.PassiveModifiers.Length, Is.EqualTo(1));
@@ -2247,7 +2278,7 @@ namespace Pit.Tests.Content
             Assert.That((cry.AtLevel(1).EffectPowerPercent, cry.AtLevel(2).EffectPowerPercent), Is.EqualTo((100, 125)));
 
             ref var wind = ref content.Skills[content.FindSkill(new ContentId("second_wind"))];
-            Assert.That((wind.AtLevel(2).HealPercent, wind.AtLevel(2).HealAmount, wind.AtLevel(2).Heals), Is.EqualTo((35, 12, true)));
+            Assert.That((wind.AtLevel(2).HealPercent, wind.AtLevel(2).HealAmount, wind.AtLevel(2).Heals), Is.EqualTo((35, PointReads.Hundredths(12), true)));
 
             ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
             Assert.That(toughness.AtLevel(2).PassiveModifiers.Length, Is.EqualTo(1));

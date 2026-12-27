@@ -28,7 +28,7 @@ namespace Pit.Tests.Combat
 
             var hits = Hits(sim, hero, king, 40);
 
-            Assert.That(hits, Is.All.InRange(90, 110), "attack 120 - defense 20 = 100, spread 10%");
+            Assert.That(hits, Is.All.InRange(90, 110), "attack 120 against defense 120 is 100, spread 10%");
             Assert.That(hits.Distinct().ToList(), Has.Count.GreaterThan(3), "the hits actually vary");
         }
 
@@ -59,15 +59,15 @@ namespace Pit.Tests.Combat
             sim.EntityManager.SetComponentEnabled<Dead>(target, false);
             sim.EntityManager.AddComponent<Stunned>(target);
             sim.EntityManager.SetComponentEnabled<Stunned>(target, false);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, RemainingTicks = 500 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), RemainingTicks = 500 });
             var randomState = sim.GetSingleton<SimRandom>().Value.state;
 
-            int before = sim.EntityManager.GetComponentData<Health>(target).Current;
+            int before = sim.EntityManager.HealthOf(target);
             var drops = new List<int>();
             for (int second = 0; second < 5; second++)
             {
                 sim.Tick(10);
-                int now = sim.EntityManager.GetComponentData<Health>(target).Current;
+                int now = sim.EntityManager.HealthOf(target);
                 drops.Add(before - now);
                 before = now;
             }
@@ -82,12 +82,12 @@ namespace Pit.Tests.Combat
             using var sim = NewSim(new TestContent().Create(), seed: 3);
             var hero = Solo(sim);
             var randomState = sim.GetSingleton<SimRandom>().Value.state;
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 50 });
+            sim.EntityManager.SetHealth(hero, 50);
 
             sim.OrderSkill(hero, "second_wind", hero);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(80), "30% of 100, exact");
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(80), "30% of 100, exact");
             Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(randomState));
         }
 
@@ -109,23 +109,23 @@ namespace Pit.Tests.Combat
             var hits = new List<int>();
             for (int i = 0; i < count; i++)
             {
-                int before = sim.EntityManager.GetComponentData<Health>(king).Current;
+                int before = sim.EntityManager.HealthOf(king);
                 sim.OrderSkill(hero, "slash", king);
                 sim.Tick();
-                hits.Add(before - sim.EntityManager.GetComponentData<Health>(king).Current);
+                hits.Add(before - sim.EntityManager.HealthOf(king));
                 sim.Tick(10);
             }
 
             return hits;
         }
 
-        /// <summary>Attack 120 against a rat king with defense 20 and plenty of HP: a base hit of exactly 100.</summary>
+        /// <summary>Attack 120 against a rat king with defense 120 and plenty of HP: a base hit of exactly 100.</summary>
         private ContentDefinitions StrongWarrior()
         {
             var content = new TestContent().Create();
             content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.Attack = 120;
             var king = content.Enemies.Find(enemy => enemy.Key == "rat_king");
-            king.Stats.Defense = 20;
+            king.Stats.Defense = 120;
             king.Stats.MaxHp = 1_000_000;
             return content;
         }

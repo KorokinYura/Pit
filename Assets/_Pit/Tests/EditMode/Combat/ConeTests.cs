@@ -115,7 +115,7 @@ namespace Pit.Tests.Combat
             var rats = Rats(sim, At(0f, 1.5f), At(35f, 1.5f));
 
             Use(sim, hero, Sweep, rats[0]);
-            sim.RequestDamage(rats[0], sim.EntityManager.GetComponentData<Health>(rats[0]).Current);
+            sim.RequestDamage(rats[0], sim.EntityManager.HealthOf(rats[0]));
             sim.Tick(3);
 
             Assert.That(sim.EntityManager.Exists(rats[0]), Is.False, "precondition: gone before the impact");

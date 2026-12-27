@@ -293,7 +293,7 @@ namespace Pit.Tests.Combat
 
             Use(sim, rats[0], Spin, first);
 
-            Assert.That((Lost(sim, first), Lost(sim, second)), Is.EqualTo((2, 2)), "attack 6 - defense 4");
+            Assert.That((Lost(sim, first), Lost(sim, second)), Is.EqualTo((2, 2)), "attack 6 against defense 300");
             Assert.That(Lost(sim, rats[1]), Is.Zero, "its own side");
         }
 

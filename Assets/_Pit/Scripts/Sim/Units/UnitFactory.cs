@@ -84,8 +84,11 @@ namespace Pit.Sim.Units
             _commands.RemoveComponent(unit, new ComponentTypeSet(PlayerTypes()));
         }
 
-        /// <summary>Creates an enemy unit with full health at <paramref name="position"/>, which is also its home.</summary>
-        public Entity CreateEnemy(ref EnemyBlob enemy, int locationIndex, int spawnSlotIndex, float2 position, ulong persistentId, BlobAssetReference<Collider> collider)
+        /// <summary>
+        /// Creates an enemy unit with full health at <paramref name="position"/>, which is also its home. It acts before
+        /// RecalculateStatsSystem first runs, so its final stats are set here.
+        /// </summary>
+        public Entity CreateEnemy(ref EnemyBlob enemy, in StatRules rules, int locationIndex, int spawnSlotIndex, float2 position, ulong persistentId, BlobAssetReference<Collider> collider)
         {
             var unit = _commands.CreateEntity();
             var enemyTypes = new FixedList128Bytes<ComponentType>
@@ -105,8 +108,9 @@ namespace Pit.Sim.Units
             _commands.SetComponent(unit, new PersistentId { Value = persistentId });
             _commands.SetComponent(unit, new EnemyUnit { DefinitionId = enemy.Id, SpawnSlotIndex = spawnSlotIndex });
             _commands.SetComponent(unit, new BaseStats { Value = enemy.Stats });
-            _commands.SetComponent(unit, new FinalStats { Value = enemy.Stats });
-            AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, enemy.Stats.MaxHp, mana: 0);
+            var finalStats = rules.CalculateFinalStats(enemy.Stats);
+            _commands.SetComponent(unit, new FinalStats { Value = finalStats });
+            AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, finalStats.MaxHp, mana: 0);
             return unit;
         }
 
@@ -140,7 +144,6 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<ManualOrder>(),
                 ComponentType.ReadWrite<DroppedTarget>(),
                 ComponentType.ReadWrite<Mana>(),
-                ComponentType.ReadWrite<HealthRegen>(),
                 ComponentType.ReadWrite<Charge>(),
             };
         }

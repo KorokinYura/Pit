@@ -53,8 +53,8 @@ namespace Pit.Tests.Roster
             var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(hero);
             Assert.That(Enumerable.Range(0, equipment.Length).Count(slot => !equipment[slot].IsEmpty), Is.EqualTo(1), "nothing else is worn");
             // Hire ran one tick: the armor's modifiers count from the tick of the hire.
-            var stats = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
-            Assert.That((stats.Defense, stats.MaxHp), Is.EqualTo((5, 105)), "the armor's modifiers count from the hire");
+            var stats = sim.EntityManager.StatsInPoints(hero);
+            Assert.That((stats.Defense, stats.MaxHp), Is.EqualTo((301, 105)), "the armor's modifiers count from the hire");
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace Pit.Tests.Roster
 
             var armor = sim.EntityManager.GetBuffer<EquipmentSlot>(hero)[default(EquipmentLayout).SlotOf(EquipmentSlotKind.Armor)];
             Assert.That(armor.ItemId, Is.EqualTo(new ContentId("cloth_armor")));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Defense, Is.EqualTo(5));
+            Assert.That(sim.EntityManager.StatsInPoints(hero).Defense, Is.EqualTo(301));
         }
 
         [Test]
@@ -196,7 +196,7 @@ namespace Pit.Tests.Roster
             sim.SendGroup(group, "arena");
             AssertNear(sim.LocalPosition(a), new float2(1.5f, 1.5f));
             AssertNear(sim.LocalPosition(b), new float2(0.7f, 1.5f));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(a).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.HealthOf(a), Is.EqualTo(100));
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
             Assert.That(sim.EntityManager.GetSharedComponent<LocationId>(a).Index, Is.EqualTo(2));
             Assert.That(sim.EntityManager.HasComponent<PhysicsVelocity>(a), Is.True);
@@ -245,7 +245,7 @@ namespace Pit.Tests.Roster
             modifiers = sim.EntityManager.GetBuffer<StatModifier>(a);
             Assert.That(modifiers.Length, Is.EqualTo(1));
             Assert.That(modifiers[0].Flat, Is.EqualTo(5));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(a).Value.Attack, Is.EqualTo(17));
+            Assert.That(sim.EntityManager.StatsInPoints(a).Attack, Is.EqualTo(17));
         }
 
         [Test]
@@ -355,7 +355,7 @@ namespace Pit.Tests.Roster
             var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(warrior.BaseStats, warrior.GrowthPerLevel, 3);
             Assert.That(stats.MaxHp, Is.EqualTo(120));
             Assert.That(stats.Attack, Is.EqualTo(16));
-            Assert.That(stats.Defense, Is.EqualTo(6));
+            Assert.That(stats.Defense, Is.EqualTo(302));
         }
 
         [Test]

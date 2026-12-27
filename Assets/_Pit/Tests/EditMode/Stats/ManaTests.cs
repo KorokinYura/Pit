@@ -110,7 +110,6 @@ namespace Pit.Tests.Stats
         private void AssertNoMana(SimTestWorld sim, Entity character, string why)
         {
             Assert.That(sim.EntityManager.HasComponent<Mana>(character), Is.False, why);
-            Assert.That(sim.EntityManager.HasComponent<HealthRegen>(character), Is.False, why);
         }
 
         private Entity[] SendPair(SimTestWorld sim)

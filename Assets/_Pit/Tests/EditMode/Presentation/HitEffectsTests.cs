@@ -62,7 +62,7 @@ namespace Pit.Tests.Presentation
             {
                 Key = "bandit",
                 BodyRadius = 0.3f,
-                Stats = new StatBlock { MaxHp = 30, Attack = 6, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "bite",
                 LootTable = "bandit_loot",
                 AggroRange = 5f,
@@ -703,7 +703,7 @@ namespace Pit.Tests.Presentation
         public void HealedAndFellInOneTick_NoLight(bool isCharacter)
         {
             var fallen = isCharacter ? _hero : _rat;
-            _sim.EntityManager.SetComponentData(fallen, new Health { Current = 1 });
+            _sim.EntityManager.SetHealth(fallen, 1);
             _sim.RequestHeal(fallen, 5);
             _sim.RequestDamage(fallen, 100000);
             _sim.Tick();
@@ -1056,7 +1056,7 @@ namespace Pit.Tests.Presentation
         private void QueueFullTick()
         {
             Wound(_hero);
-            _sim.EntityManager.SetComponentData(_rat, new Health { Current = 20 });
+            _sim.EntityManager.SetHealth(_rat, 20);
             _sim.RequestHeal(_hero, 5);
             _sim.RequestDamage(_hero, 1, source: _rat, effectId: _poison);
             _sim.RequestDamage(_hero, 1, source: _rat);
@@ -1176,7 +1176,7 @@ namespace Pit.Tests.Presentation
 
         private void Wound(Entity unit)
         {
-            _sim.EntityManager.SetComponentData(unit, new Health { Current = 20 });
+            _sim.EntityManager.SetHealth(unit, 20);
         }
 
         private Entity SpawnOtherRat()

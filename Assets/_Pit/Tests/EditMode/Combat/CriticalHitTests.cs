@@ -27,7 +27,7 @@ namespace Pit.Tests.Combat
                 sim.Tick(10);
             }
 
-            Assert.That(Hp(sim, king), Is.EqualTo(120 - 5 * 10), "slash: attack 12 - defense 2, never doubled");
+            Assert.That(Hp(sim, king), Is.EqualTo(120 - 5 * 10), "slash: attack 12 against defense 120, never doubled");
             Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(randomState));
         }
 
@@ -54,7 +54,7 @@ namespace Pit.Tests.Combat
             var king = SpawnKing(sim);
 
             Assert.That(HitFor(sim, hero, "slash", king), Is.EqualTo(10), "basic attack: no basic crit chance");
-            Assert.That(HitFor(sim, hero, "whirlwind", king), Is.EqualTo(16), "physical: 12 * 150% - 2, no physical crit chance");
+            Assert.That(HitFor(sim, hero, "whirlwind", king), Is.EqualTo(15), "physical: 12 * 150% against 120, no physical crit chance");
             Assert.That(HitFor(sim, hero, "spark", king), Is.EqualTo(20), "magic: 10, doubled");
         }
 
@@ -67,7 +67,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(HitFor(sim, hero, "slash", king), Is.EqualTo(10));
             Assert.That(HitFor(sim, hero, "spark", king), Is.EqualTo(10));
-            Assert.That(HitFor(sim, hero, "whirlwind", king), Is.EqualTo(48), "16 * 300 / 100");
+            Assert.That(HitFor(sim, hero, "whirlwind", king), Is.EqualTo(45), "15 * 300 / 100");
         }
 
         [Test]
@@ -105,7 +105,7 @@ namespace Pit.Tests.Combat
             sim.OrderSkill(ratUnit, "bite", hero);
             sim.Tick();
 
-            Assert.That(Hp(sim, hero), Is.EqualTo(96), "bite: (6 - 4) * 2");
+            Assert.That(Hp(sim, hero), Is.EqualTo(96), "bite: 6 against defense 300 is 2, doubled");
         }
 
         [Test]
@@ -113,7 +113,7 @@ namespace Pit.Tests.Combat
         {
             using var sim = NewSim(WarriorCrits(basic: (1000, 200), physical: (1000, 200), magic: (1000, 200)));
             var hero = Solo(sim);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 50 });
+            sim.EntityManager.SetHealth(hero, 50);
 
             sim.OrderSkill(hero, "second_wind", hero);
             sim.Tick();
@@ -203,7 +203,7 @@ namespace Pit.Tests.Combat
 
         private int Hp(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
     }
 }

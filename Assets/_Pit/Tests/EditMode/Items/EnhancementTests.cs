@@ -138,7 +138,7 @@ namespace Pit.Tests.Items
             sim.Enhance(sim.EquipmentOf(hero), Helmet, sim.InventoryOf(hero), 0);
 
             Assert.That(LevelAt(sim, sim.EquipmentOf(hero), Helmet), Is.EqualTo(1));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(7));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(303));
             Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(105));
         }
 
@@ -1013,7 +1013,7 @@ namespace Pit.Tests.Items
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private int Rejections(SimTestWorld sim)

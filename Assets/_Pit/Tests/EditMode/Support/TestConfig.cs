@@ -103,7 +103,7 @@ namespace Pit.Tests.Support
 
         public CombatRules CreateCombatRules()
         {
-            return new CombatRules { MinDamage = 1, DamageSpreadPercent = 0 };
+            return new CombatRules { MinDamage = 100, DefenseUnit = 100, DamageSpreadPercent = 0 };
         }
 
         /// <summary>The game's step; the shares are 0 (CreateStatRules), so nothing regenerates unless a test sets them.</summary>

@@ -627,7 +627,7 @@ namespace Pit.Tests.Combat
 
         private bool IsHurt(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current < sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp;
+            return sim.EntityManager.HealthOf(unit) < sim.EntityManager.StatsInPoints(unit).MaxHp;
         }
 
         private void AssertAt(SimTestWorld sim, Entity unit, float2 position)

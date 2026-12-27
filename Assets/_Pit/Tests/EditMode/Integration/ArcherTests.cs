@@ -80,7 +80,7 @@ namespace Pit.Tests.Integration
             sim.OrderSkill(archer, ArcherContent.HobblingShot, rat);
             sim.Tick(12);
 
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth), "precondition: hit");
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)), "precondition: hit");
             Assert.That(EffectsOf(sim, rat), Is.EqualTo(new[] { Id(ArcherContent.Hobbled) }));
             var slowed = StatsOf(sim, rat);
             Assert.That((slowed.MoveSpeed, slowed.AttackSpeed), Is.EqualTo((before.MoveSpeed * 60 / 100, before.AttackSpeed)));
@@ -174,9 +174,9 @@ namespace Pit.Tests.Integration
             sim.OrderSkill(archer, ArcherContent.RainOfArrows, target);
             sim.Tick(12);
 
-            Assert.That(HealthOf(sim, target), Is.LessThan(RatHealth));
-            Assert.That(HealthOf(sim, beside), Is.LessThan(RatHealth));
-            Assert.That(HealthOf(sim, beyond), Is.EqualTo(RatHealth), "its edge is 2 from the target's center");
+            Assert.That(HealthOf(sim, target), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, beside), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, beyond), Is.EqualTo(PointReads.Hundredths(RatHealth)), "its edge is 2 from the target's center");
         }
 
         /// <summary>By hand at a place where nobody stands: it falls right there and hurts whoever is near.</summary>
@@ -214,7 +214,7 @@ namespace Pit.Tests.Integration
             Assert.That(landed.Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (archer, Id(ArcherContent.RainOfArrows)) }));
             Assert.That(math.distance(landed[0].Position, place), Is.LessThan(0.01f));
             sim.Tick();
-            Assert.That(HealthOf(sim, near), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, near), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>At 6.5 from the rat's edge Eagle eye lets it shoot, but the rain is no shot and still reaches 6.</summary>
@@ -311,7 +311,7 @@ namespace Pit.Tests.Integration
 
             var held = sim.EntityManager.GetBuffer<ActiveEffect>(king).AsNativeArray().ToArray().Single();
             Assert.That((held.EffectId, held.Source), Is.EqualTo((Id(ArcherContent.Bleeding), archer)));
-            Assert.That(held.HitDamage, Is.EqualTo(8), "40% of 21: 12 and 2 a level, and the Short bow's 3");
+            Assert.That(held.HitDamage, Is.EqualTo(840), "40% of 21: 12 and 2 a level, and the Short bow's 3");
         }
 
         /// <summary>
@@ -386,12 +386,12 @@ namespace Pit.Tests.Integration
 
         private StatBlock StatsOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthInHundredths(unit);
         }
 
         private SkillUseResult ResultOf(SimTestWorld sim, Entity unit)

@@ -55,7 +55,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ### Taunt
 
 - A tank holds enemies with a taunt: every enemy around it attacks only the taunter for a few seconds. **[Yura]** Chosen over a threat table, which would change every enemy's AI.
-- It deals no damage, and the taunted enemies deal much less damage while it lasts (the effect's `DamageDealt`). **[Yura]** The cut is on the final damage, not on the attack, which defense would turn into a far deeper one; poison and arrows already in the air are not cut.
+- It deals no damage, and the taunted enemies deal much less damage while it lasts (the effect's `DamageDealt`). **[Yura]** The cut is on the final damage; poison and arrows already in the air are not cut.
 - It lands by the debuff chance, on a boss too; the rat king has a base `DebuffResist`. **[Yura]**
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.

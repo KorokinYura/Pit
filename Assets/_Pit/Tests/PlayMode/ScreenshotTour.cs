@@ -655,7 +655,7 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             var entityManager = _game.World.EntityManager;
             entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) / 2 });
-            entityManager.AddComponentData(entityManager.CreateEntity(), new HealRequest { Target = hero, Amount = 20 });
+            entityManager.AddComponentData(entityManager.CreateEntity(), new HealRequest { Target = hero, Amount = 20 * StatRules.Point });
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
             Assert.That((FlashOf(views, hero), effects.ActiveCount), Is.EqualTo(((FlashKind?)FlashKind.Heal, 1)), "the heal's flash and light");
@@ -910,7 +910,7 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             var entityManager = _game.World.EntityManager;
             var bodies = _game.Container.Resolve<Bodies>();
-            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = hero, Source = hero, Amount = 1_000_000 });
+            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = hero, Source = hero, Amount = 1_000_000 * StatRules.Point });
             yield return _game.NextTick();
             // The blow's own effects are gone and the body lies.
             yield return Step(ClearSeconds);
@@ -1549,7 +1549,7 @@ namespace Pit.Tests.PlayMode
             yield return _game.NextTick();
             // It outlives both shots and the plain ones between: a shot whose target dies is broken off. After its first tick,
             // which cuts its health to its maximum.
-            _game.World.EntityManager.SetComponentData(target, new Health { Current = 1_000_000 });
+            _game.World.EntityManager.SetComponentData(target, new Health { Current = 1_000_000 * StatRules.Point });
             sender.OrderAttack(hero, target);
             yield return ShootOnItsWay(hero, usable, target, "42-field-archer");
 
@@ -1736,8 +1736,8 @@ namespace Pit.Tests.PlayMode
                 }
             };
             yield return _game.NextTick();
-            _game.World.EntityManager.SetComponentData(enemies[0], new Health { Current = 1 });
-            _game.World.EntityManager.AddComponentData(_game.World.EntityManager.CreateEntity(), new DamageRequest { Target = enemies[0], Source = hero, Amount = 10 });
+            _game.World.EntityManager.SetComponentData(enemies[0], new Health { Current = StatRules.Point });
+            _game.World.EntityManager.AddComponentData(_game.World.EntityManager.CreateEntity(), new DamageRequest { Target = enemies[0], Source = hero, Amount = 10 * StatRules.Point });
             yield return _game.NextTick();
             yield return LookAt(zoom, high);
             // Its corpse lies until the picture, and the grass has given way.
@@ -2728,6 +2728,7 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            using var statRules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
             using var decisions = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
             using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -2743,7 +2744,7 @@ namespace Pit.Tests.PlayMode
             var group = entityManager.GetComponentData<GroupMember>(hero).Group;
 
             using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
-            var member = new CharacterFactory(commands, content).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
+            var member = new CharacterFactory(commands, content, statRules.GetSingleton<StatRules>()).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
             commands.SetComponent(member, new GroupMember { Group = group });
             commands.AppendToBuffer(group, new GroupMemberEntry { Character = member });
             // Fall reads nothing, so it gets no lookup.
@@ -4004,7 +4005,7 @@ namespace Pit.Tests.PlayMode
 
             foreach (var blow in blows)
             {
-                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage, IsCritical = blow.IsCritical });
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage * StatRules.Point, IsCritical = blow.IsCritical });
             }
 
             yield return _game.NextTick();
@@ -4090,7 +4091,7 @@ namespace Pit.Tests.PlayMode
             var enemies = SpawnEnemies(beside, places);
             foreach (var enemy in enemies)
             {
-                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 });
+                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 * StatRules.Point });
             }
 
             return enemies;

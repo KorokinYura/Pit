@@ -134,7 +134,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             // One stat's change writes that stat.
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            stats.Attack = 99;
+            stats.Attack = PointReads.Hundredths(99);
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
 

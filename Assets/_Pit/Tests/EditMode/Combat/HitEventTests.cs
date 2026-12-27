@@ -34,7 +34,7 @@ namespace Pit.Tests.Combat
             Assert.That(hits.Count, Is.EqualTo(1));
             var hit = hits[0];
             Assert.That(hit.Source, Is.EqualTo(hero));
-            Assert.That(hit.Amount, Is.EqualTo(10), "slash: attack 12 - defense 2");
+            Assert.That(hit.Points(), Is.EqualTo(10), "slash: attack 12 against defense 120");
             Assert.That(hit.IsCritical, Is.False);
             Assert.That(hit.IsShot, Is.False, "a blow");
             Assert.That(hit.TargetTeam, Is.EqualTo(TeamKind.Enemies));
@@ -59,7 +59,7 @@ namespace Pit.Tests.Combat
             var hits = HitsOn(sim, king);
             Assert.That(hits.Count, Is.EqualTo(1));
             Assert.That(hits[0].IsCritical, Is.True);
-            Assert.That(hits[0].Amount, Is.EqualTo(20), "10, doubled");
+            Assert.That(hits[0].Points(), Is.EqualTo(20), "10, doubled");
         }
 
         [Test]
@@ -73,7 +73,7 @@ namespace Pit.Tests.Combat
 
             var hits = HitsOn(sim, king);
             Assert.That(hits.Count, Is.EqualTo(1));
-            Assert.That(hits[0].Amount, Is.EqualTo(before - Hp(sim, king)));
+            Assert.That(hits[0].Points(), Is.EqualTo(before - Hp(sim, king)));
             Assert.That(hits[0].IsCritical, Is.False);
             Assert.That(hits[0].Source, Is.EqualTo(hero));
         }
@@ -186,7 +186,7 @@ namespace Pit.Tests.Combat
             sim.DisableSystem<EnemyDeathSystem>();
             Solo(sim);
             var king = SpawnKing(sim);
-            sim.EntityManager.SetComponentData(king, new Health { Current = 0 });
+            sim.EntityManager.SetHealth(king, 0);
 
             sim.RequestDamage(king, 5);
             sim.Tick();
@@ -201,7 +201,7 @@ namespace Pit.Tests.Combat
             using var sim = NewSim(new TestContent().Create());
             var hero = Solo(sim);
             var king = SpawnKing(sim);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 50 });
+            sim.EntityManager.SetHealth(hero, 50);
             sim.RequestDamage(king, 5);
             sim.RequestHeal(hero, 10);
 
@@ -219,7 +219,7 @@ namespace Pit.Tests.Combat
         {
             using var sim = NewSim(new TestContent().Create());
             var hero = Solo(sim);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 70 });
+            sim.EntityManager.SetHealth(hero, 70);
 
             sim.RequestHeal(hero, 50);
             sim.Tick();
@@ -227,7 +227,7 @@ namespace Pit.Tests.Combat
             Assert.That(Hp(sim, hero), Is.EqualTo(100), "precondition: max HP 100");
             var heals = HealsOn(sim, hero);
             Assert.That(heals.Count, Is.EqualTo(1));
-            Assert.That(heals[0].Amount, Is.EqualTo(30), "30 HP were missing");
+            Assert.That(heals[0].Points(), Is.EqualTo(30), "30 HP were missing");
             Assert.That(heals[0].LocationIndex, Is.EqualTo(LocationIndex(sim, Arena)));
             Assert.That(math.distance(heals[0].Position, sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy), Is.LessThan(1e-4f));
         }
@@ -267,7 +267,7 @@ namespace Pit.Tests.Combat
         /// <summary>Poisons the target from the source and ticks until the poison's first damage, within a second.</summary>
         private void TickUntilPoisonHits(SimTestWorld sim, Entity target, Entity source)
         {
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = source, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = PointReads.Hundredths(3), Source = source, RemainingTicks = 50 });
 
             int before = Hp(sim, target);
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
@@ -318,7 +318,7 @@ namespace Pit.Tests.Combat
 
         private int Hp(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
     }
 }

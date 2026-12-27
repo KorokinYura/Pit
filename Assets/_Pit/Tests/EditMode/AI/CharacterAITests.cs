@@ -109,7 +109,7 @@ namespace Pit.Tests.AI
             string second = isManaFirst ? "heal_potion" : "mana_potion";
             using var sim = PotionDrinker(out var hero, first, second);
             sim.SetMana(hero, 10);
-            sim.EntityManager.SetComponentData(hero, new Health { Current = 20 });
+            sim.EntityManager.SetHealth(hero, 20);
 
             for (int tick = 0; tick < 5 && sim.CountOf(hero, first) == 3; tick++)
             {
@@ -155,7 +155,7 @@ namespace Pit.Tests.AI
             var (caster, first, second) = HealerAndTwo(sim);
             sim.AddModifier(second, StatType.MaxHp, 100);
             sim.Tick();
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(second).Value.MaxHp, Is.EqualTo(200), "precondition");
+            Assert.That(sim.EntityManager.StatsInPoints(second).MaxHp, Is.EqualTo(200), "precondition");
 
             SetHealth(sim, first, 40);
             SetHealth(sim, second, 60);
@@ -184,7 +184,7 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(caster), Is.False, "precondition: over");
-            Assert.That(sim.EntityManager.GetComponentData<Health>(wounded).Current, Is.EqualTo(40));
+            Assert.That(sim.EntityManager.HealthOf(wounded), Is.EqualTo(40));
         }
 
         /// <summary>The order the group lists them in doesn't break a tie, the lower id does, as for a use by hand.</summary>
@@ -573,7 +573,7 @@ namespace Pit.Tests.AI
             Assert.That(swings.Skip(2).TakeWhile(skill => skill == Id(BowContent.Shot)).Count(), Is.InRange(2, 3), "8 seconds of a shot every 3");
             Assert.That(swings.Last(), Is.EqualTo(Id(ArcherContent.PowerShot)), "ready again");
             Assert.That(math.distance(sim.LocalPosition(archer), place), Is.LessThan(0.01f), "it stands");
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(TargetHealth));
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(TargetHealth)));
         }
 
         /// <summary>Learned, Eagle eye lets it shoot at a target 6.9 from its edge without a step; without it the archer walks up to 6 first.</summary>
@@ -610,7 +610,7 @@ namespace Pit.Tests.AI
 
             Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
             Assert.That(math.distance(sim.LocalPosition(archer), sim.LocalPosition(rat)) - 0.6f, Is.LessThan(0.6f), "at melee range");
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(TargetHealth));
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(TargetHealth)));
         }
 
         /// <summary>Every looped skill costs more mana than there is: it fights on with its basic attack, which is free.</summary>
@@ -919,7 +919,7 @@ namespace Pit.Tests.AI
             sim.Tick(15);
 
             Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(30));
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(30)));
         }
 
         [Test]
@@ -1181,7 +1181,7 @@ namespace Pit.Tests.AI
             sim.Teleport(rat, sim.LocalPosition(hero) + new float2(0f, 0.9f));
             sim.Tick(10);
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(30));
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(30)));
         }
 
         /// <summary>
@@ -1486,7 +1486,7 @@ namespace Pit.Tests.AI
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)
         {
-            sim.EntityManager.SetComponentData(unit, new Health { Current = health });
+            sim.EntityManager.SetHealth(unit, health);
         }
 
         /// <summary>The caster started its ally skill in this tick, on this member.</summary>

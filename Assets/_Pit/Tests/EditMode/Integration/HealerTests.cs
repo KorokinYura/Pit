@@ -25,8 +25,8 @@ namespace Pit.Tests.Integration
     {
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
-        // The heal of a new healer: 150% of its magic attack, 16 and 4 of the wand.
-        private const int HealedHealth = 30;
+        // The heal of a new healer, in hundredths: 150% of its magic attack, 16 and 4 of the wand.
+        private const int HealedHealth = 3000;
         // From the start of a resurrection's cast through the tick the member stands in, by the skill and the test config.
         private const int UntilStands = 20 + 1 + 10;
 
@@ -76,13 +76,13 @@ namespace Pit.Tests.Integration
             var dead = sim.Hire("dead", "warrior");
             sim.SendGroup(sim.CreateGroup(healer, dead, wounded), Arena);
             Kill(sim, dead);
-            sim.EntityManager.SetComponentData(wounded, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(wounded, 10);
             sim.EnableSystem<CharacterDecisionSystem>();
 
             var swings = sim.SkillsSwung(healer, 40);
 
             Assert.That(swings.Take(2), Is.EqualTo(new[] { Id(HealerContent.Heal), Id(HealerContent.Resurrection) }));
-            Assert.That(HealthOf(sim, wounded), Is.GreaterThanOrEqualTo(10 + HealedHealth));
+            Assert.That(HealthOf(sim, wounded), Is.GreaterThanOrEqualTo(PointReads.Hundredths(10) + HealedHealth));
         }
 
         /// <summary>Alone, unhurt, with the rat 6.4 from its edge: it walks no nearer than Holy bolt needs and shoots nothing else.</summary>
@@ -98,7 +98,7 @@ namespace Pit.Tests.Integration
             Assert.That(swings.Count, Is.GreaterThan(3));
             Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id(HealerContent.HolyBolt) }), "neither a heal nor the basic attack");
             Assert.That(EdgeDistance(sim, healer, rat), Is.InRange(4.5f, 5f));
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>Its wand in the bag, none of the three can be used, so it neither waits nor heals itself: it walks up and strikes.</summary>
@@ -108,14 +108,14 @@ namespace Pit.Tests.Integration
             using var sim = NewSim(decisions: true);
             var healer = SendHealer(sim);
             sim.MoveItem(sim.EquipmentOf(healer), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(healer), 0);
-            sim.EntityManager.SetComponentData(healer, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(healer, 10);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
 
             var swings = sim.SkillsSwung(healer, 100);
 
             Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
             Assert.That(EdgeDistance(sim, healer, rat), Is.LessThan(0.6f), "at melee range");
-            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
         /// <summary>
@@ -162,7 +162,7 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>
-        /// A healer, a warrior and a warrior with one looped scroll against a rat that bites, all on autobattle: both warriors
+        /// A healer, a warrior and a warrior with one looped scroll against a rat that bites for a point, all on autobattle: both warriors
         /// come in wounded, and the first dies twice, the second time while the healer's resurrection cools down. The state
         /// hash after 30 seconds; also checks that the most wounded was healed first and that both ways to raise were used.
         /// </summary>
@@ -170,7 +170,9 @@ namespace Pit.Tests.Integration
         {
             const string Scroll = "resurrection_scroll";
             const int LastSlot = 9;
-            using var sim = NewSim(decisions: true, enemyDecisions: true, seed);
+            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.Attack = 1;
+            using var sim = new SimTestWorld(content, seed);
             var healer = HireHealer(sim);
             var warrior = sim.FindCharacter("starter");
             var reader = sim.Hire("reader", "warrior");
@@ -178,8 +180,8 @@ namespace Pit.Tests.Integration
             sim.PutOnBar(reader, LastSlot, itemKey: Scroll, isLooped: true);
             sim.SendGroup(sim.CreateGroup(healer, warrior, reader), Arena);
             sim.SpawnEnemy("rat", Arena, new float2(4.5f, 1.5f));
-            sim.EntityManager.SetComponentData(warrior, new Health { Current = 30 });
-            sim.EntityManager.SetComponentData(reader, new Health { Current = 10 });
+            sim.EntityManager.SetHealth(warrior, 30);
+            sim.EntityManager.SetHealth(reader, 10);
 
             var uses = new List<(Entity User, ContentId Skill, Entity Target)>();
             for (int tick = 0; tick < 300; tick++)
@@ -208,9 +210,9 @@ namespace Pit.Tests.Integration
             return new SimStateHasher().Hash(sim);
         }
 
-        private SimTestWorld NewSim(bool decisions, bool enemyDecisions = false, uint seed = 1)
+        private SimTestWorld NewSim(bool decisions)
         {
-            return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), seed, decisions: decisions, enemyDecisions: enemyDecisions);
+            return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), decisions: decisions, enemyDecisions: false);
         }
 
         /// <summary>A healer, after the starter class a new game asks for first.</summary>
@@ -240,7 +242,7 @@ namespace Pit.Tests.Integration
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthInHundredths(unit);
         }
 
         private float EdgeDistance(SimTestWorld sim, Entity unit, Entity other)

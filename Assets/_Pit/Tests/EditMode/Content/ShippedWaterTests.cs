@@ -384,7 +384,7 @@ namespace Pit.Tests.Content
 
             float farthest = 0f;
             int ticks = 0;
-            for (; ticks < longEnough && sim.EntityManager.GetComponentData<Health>(rat).Current == sturdyHp; ticks++)
+            for (; ticks < longEnough && sim.EntityManager.HealthOf(rat) == sturdyHp; ticks++)
             {
                 sim.Tick();
                 farthest = math.max(farthest, EdgeDistance(sim, hero, rat));
@@ -392,7 +392,7 @@ namespace Pit.Tests.Content
 
             string where = $"after {ticks} ticks it is at {sim.LocalPosition(hero)}, {EdgeDistance(sim, hero, rat):F1} from the rat, {farthest:F2} at most, and sees {searchDistance}";
             TestContext.WriteLine(where);
-            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(sturdyHp), where);
+            Assert.That(sim.EntityManager.HealthOf(rat), Is.LessThan(sturdyHp), where);
             Assert.That(farthest, Is.GreaterThan(searchDistance), "precondition: the way leads out of its search distance");
         }
 

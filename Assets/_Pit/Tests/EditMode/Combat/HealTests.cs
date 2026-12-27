@@ -50,7 +50,7 @@ namespace Pit.Tests.Combat
         public void HugeHeal_FillsToMaxHp()
         {
             var content = new TestContent().Create();
-            content.Skills.Find(skill => skill.Key == "drink_bandage").HealAmount = int.MaxValue;
+            content.Skills.Find(skill => skill.Key == "drink_bandage").HealAmount = int.MaxValue / StatRules.Point;
             using var sim = Started(content);
             var hero = Solo(sim);
             SetHealth(sim, hero, 50);
@@ -72,7 +72,7 @@ namespace Pit.Tests.Combat
             sim.AddModifier(healer, StatType.MagicAttack, 10);
             sim.AddModifier(hurt, StatType.MagicAttack, 100);
             sim.Tick();
-            int magicAttack = sim.EntityManager.GetComponentData<FinalStats>(healer).Value.MagicAttack;
+            int magicAttack = sim.EntityManager.StatsInPoints(healer).MagicAttack;
             Assert.That(magicAttack, Is.EqualTo(10), "precondition: the test warrior has none of its own");
             SetHealth(sim, hurt, 20);
 
@@ -220,7 +220,7 @@ namespace Pit.Tests.Combat
             using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
 
             ref var bandage = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_bandage"))];
-            Assert.That((bandage.AtLevel(1).HealAmount, bandage.AtLevel(1).HealPercent, bandage.Heals), Is.EqualTo((30, 0, true)));
+            Assert.That((bandage.AtLevel(1).HealAmount, bandage.AtLevel(1).HealPercent, bandage.Heals), Is.EqualTo((PointReads.Hundredths(30), 0, true)));
             Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("bandage"))].UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
         }
 
@@ -261,12 +261,12 @@ namespace Pit.Tests.Combat
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)
         {
-            sim.EntityManager.SetComponentData(unit, new Health { Current = health });
+            sim.EntityManager.SetHealth(unit, health);
         }
 
         private int Health(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthOf(unit);
         }
     }
 }

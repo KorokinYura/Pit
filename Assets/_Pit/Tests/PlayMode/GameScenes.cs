@@ -370,11 +370,12 @@ namespace Pit.Tests.PlayMode
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
             using var libraryQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
+            using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
             ref var enemy = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value.Enemies[kind];
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
             using var commands = new EntityCommandBuffer(Allocator.Temp);
-            new UnitFactory(commands).CreateEnemy(ref enemy, locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+            new UnitFactory(commands).CreateEnemy(ref enemy, rules.GetSingleton<StatRules>(), locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
             commands.Playback(entityManager);
             return Living(locationIndex).Single(unit => entityManager.GetComponentData<PersistentId>(unit).Value == persistentId);
         }

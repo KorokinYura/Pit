@@ -28,7 +28,7 @@ namespace Pit.Tests.Support
                 Level = level,
                 PowerPercent = powerPercent,
                 RemainingTicks = remainingTicks,
-                HitDamage = hitDamage,
+                HitDamage = PointReads.Hundredths(hitDamage),
             };
             _sim.EntityManager.GetBuffer<ActiveEffect>(unit).Add(effect);
         }

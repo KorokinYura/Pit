@@ -18,7 +18,7 @@ namespace Pit.Tests.Skills
 {
     /// <summary>
     /// Toggle skills (Plan 06 M4 Task 5) on the toggle content: the switch is the player's and is kept, the effect works only
-    /// in a location while the mana lasts. A level 1 warrior has 12 Attack, 4 Defense and 100 mana, 10 ticks make a second
+    /// in a location while the mana lasts. A level 1 warrior has 12 Attack, 300 Defense and 100 mana, 10 ticks make a second
     /// and nothing regenerates. Nobody decides unless a test says so.
     /// </summary>
     public sealed class ToggleTests
@@ -47,7 +47,7 @@ namespace Pit.Tests.Skills
             Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }));
             var effect = Effects(sim, hero).Single();
             Assert.That((effect.EffectId, effect.Source, effect.RemainingTicks, effect.Level, effect.PowerPercent), Is.EqualTo((new ContentId(BerserkerEffect), hero, ActiveEffect.Endless, 1, 100)));
-            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((15, 3)), "+25% of 12, −20% of 4");
+            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((15, 240)), "+25% of 12, −20% of 300");
         }
 
         /// <summary>A toggle switches at once: no swing starts and no cooldown is set.</summary>
@@ -92,7 +92,8 @@ namespace Pit.Tests.Skills
 
             Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Guard, false) }));
             Assert.That(Effects(sim, hero).Select(effect => effect.EffectId), Is.EqualTo(new[] { new ContentId(GuardEffect) }), "one effect left");
-            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((10, 5)), "−15% of 12, +30% of 4");
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+            Assert.That((stats.Attack, stats.Defense), Is.EqualTo((1020, 39000)), "−15% of 12, +30% of 300, in hundredths");
         }
 
         /// <summary>A toggle without a group excludes nothing.</summary>
@@ -778,7 +779,7 @@ namespace Pit.Tests.Skills
             sim.SendGroup(group, "arena");
 
             Assert.That(Effects(sim, hero).Single().EffectId, Is.EqualTo(new ContentId(BerserkerEffect)));
-            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((15, 3)));
+            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((15, 240)));
         }
 
         /// <summary>
@@ -803,7 +804,7 @@ namespace Pit.Tests.Skills
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: dead");
             Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, isAsleep) }));
             Assert.That(EffectPercents(sim, hero), Is.Empty, "no modifier left behind");
-            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((12, 4)));
+            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((12, 300)));
 
             sim.Rejoin(group);
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False, "precondition: back");
@@ -887,7 +888,7 @@ namespace Pit.Tests.Skills
             sim.Tick();
 
             Assert.That(Effects(sim, hero).Length, Is.EqualTo(2));
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(17), "12 with +25% and +20%");
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(1740), "12 with +25% and +20%, in hundredths");
         }
 
         [Test]
@@ -1229,7 +1230,7 @@ namespace Pit.Tests.Skills
 
         private StatBlock Stats(SimTestWorld sim, Entity hero)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+            return sim.EntityManager.StatsInPoints(hero);
         }
 
         private (int Current, int Fraction) ManaOf(SimTestWorld sim, Entity hero)
@@ -1248,7 +1249,7 @@ namespace Pit.Tests.Skills
         {
             Assert.That(Effects(sim, hero), Is.Empty);
             Assert.That(EffectPercents(sim, hero), Is.Empty, "no modifier left behind");
-            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((12, 4)), "in the same tick");
+            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((12, 300)), "in the same tick");
         }
 
         /// <summary>No unit (in the hub, or dead): the berserker stance reads as on, awake, and gives nothing.</summary>
@@ -1256,7 +1257,7 @@ namespace Pit.Tests.Skills
         {
             Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }), "the switch is kept and reads as on");
             Assert.That(EffectPercents(sim, hero), Is.Empty, "no modifier left behind");
-            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((12, 4)));
+            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((12, 300)));
         }
     }
 }

@@ -167,7 +167,7 @@ namespace Pit.Tests.Roster
             foreach (var hero in heroes)
             {
                 Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.True, "sent again whole");
-                Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100), "at full health");
+                Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(100), "at full health");
             }
         }
 

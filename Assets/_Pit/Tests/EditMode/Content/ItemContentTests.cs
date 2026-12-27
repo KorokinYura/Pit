@@ -1135,7 +1135,7 @@ namespace Pit.Tests.Content
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
             Assert.That(archer.IsStarter, Is.True);
             var stats = warrior.BaseStats;
-            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MaxMana) = (80, 12, 8, 3, 100);
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (80, 12, 8, 60, 55, 100);
             Assert.That(archer.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
             Assert.That(archer.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 8, Attack = 2, MagicAttack = 1, Defense = 1, MaxMana = 5 }));
             Assert.That(archer.BodyRadius, Is.EqualTo(warrior.BodyRadius));
@@ -1230,7 +1230,7 @@ namespace Pit.Tests.Content
             ref var archer = ref content.Classes[content.FindClass(new ContentId("archer"))];
             Assert.That((arcane.IsStarter, arcane.HoldsBackBasicAttack, arcane.AutoAttacks), Is.EqualTo((false, false, true)));
             var stats = archer.BaseStats;
-            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MaxMana) = (75, 11, 14, 2, 110);
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (75, 11, 14, 55, 60, 110);
             Assert.That(arcane.BaseStats, Is.EqualTo(stats), "the rest is the archer's");
             Assert.That(arcane.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 7, Attack = 1, MagicAttack = 2, Defense = 1, MaxMana = 5 }));
             Assert.That(arcane.BodyRadius, Is.EqualTo(archer.BodyRadius));
@@ -1314,7 +1314,7 @@ namespace Pit.Tests.Content
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
             Assert.That((mage.IsStarter, mage.HoldsBackBasicAttack, mage.AutoAttacks, warrior.AutoAttacks), Is.EqualTo((false, true, false, true)));
             var stats = warrior.BaseStats;
-            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 8, 16, 2, 2, 120);
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 8, 16, 50, 70, 120);
             Assert.That(mage.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
             Assert.That(mage.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 7, Attack = 1, MagicAttack = 2, Defense = 1, MagicDefense = 1, MaxMana = 6 }));
             Assert.That(mage.BodyRadius, Is.EqualTo(warrior.BodyRadius));
@@ -1400,7 +1400,7 @@ namespace Pit.Tests.Content
             ref var mage = ref content.Classes[content.FindClass(new ContentId("elemental_mage"))];
             Assert.That((healer.IsStarter, healer.HoldsBackBasicAttack, healer.AutoAttacks), Is.EqualTo((false, true, false)));
             var (stats, growth) = (mage.BaseStats, mage.GrowthPerLevel);
-            (stats.MaxHp, growth.MaxHp) = (80, 8);
+            (stats.MaxHp, stats.Defense, stats.MagicDefense, growth.MaxHp) = (80, 55, 65, 8);
             Assert.That((healer.BaseStats, healer.GrowthPerLevel), Is.EqualTo((stats, growth)), "the rest is the mage's");
             Assert.That(healer.BodyRadius, Is.EqualTo(mage.BodyRadius));
             Assert.That(healer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
@@ -1567,12 +1567,12 @@ namespace Pit.Tests.Content
             using var sim = new SimTestWorld(definitions, decisions: false);
             var hero = sim.Hire("a", "warrior");
             sim.Tick();
-            var before = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+            var before = sim.EntityManager.StatsInPoints(hero);
 
             sim.Equip(hero, key, slot);
             sim.Tick();
 
-            return (before, sim.EntityManager.GetComponentData<FinalStats>(hero).Value);
+            return (before, sim.EntityManager.StatsInPoints(hero));
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()

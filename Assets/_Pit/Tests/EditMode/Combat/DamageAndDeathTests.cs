@@ -27,7 +27,7 @@ namespace Pit.Tests.Combat
 
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(18));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(18));
             Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(source));
             Assert.That(sim.CountEntitiesWith<DamageRequest>(), Is.EqualTo(0));
         }
@@ -41,7 +41,7 @@ namespace Pit.Tests.Combat
 
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(0));
         }
 
         [Test]
@@ -78,7 +78,7 @@ namespace Pit.Tests.Combat
             var backward = sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source;
 
             Assert.That(backward, Is.EqualTo(forward));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(96));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(96));
         }
 
         [Test]
@@ -172,14 +172,14 @@ namespace Pit.Tests.Combat
             sim.RequestDamage(hero, 10, source: sim.Hire("late", "warrior"));
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(killer));
             Assert.That(DiedEvents(sim).Length, Is.EqualTo(0));
             Assert.That(sim.CountEntitiesWith<DamageRequest>(), Is.EqualTo(0));
         }
 
         /// <summary>
-        /// A skill's magic part scales with the user's magic attack and is cut by the target's magic defense; its physical
+        /// A skill's magic part scales with the user's magic attack and is divided by the target's magic defense; its physical
         /// part keeps attack and defense, each part on its own (Plan 06 M2 Task 4).
         /// </summary>
         [Test]
@@ -190,8 +190,8 @@ namespace Pit.Tests.Combat
             warrior.BaseStats.Attack = 12;
             warrior.BaseStats.MagicAttack = 30;
             var king = content.Enemies.Find(enemy => enemy.Key == "rat_king");
-            king.Stats.Defense = 14;
-            king.Stats.MagicDefense = 5;
+            king.Stats.Defense = 200;
+            king.Stats.MagicDefense = 150;
             king.Stats.MaxHp = 1000;
             var spark = content.Skills.Find(skill => skill.Key == "spark");
             spark.DamagePercent = 0;
@@ -202,17 +202,17 @@ namespace Pit.Tests.Combat
             sim.SendGroup(sim.CreateGroup(hero), "arena");
             var target = sim.SpawnEnemy("rat_king", "arena", new float2(2.5f, 1.5f));
 
-            Assert.That(HitFor(sim, hero, "spark", target), Is.EqualTo(25), "magic attack 30 * 100% - magic defense 5; attack and defense unused");
-            Assert.That(HitFor(sim, hero, "hybrid_strike", target), Is.EqualTo(10), "(12 * 100% - 14, at least 0) + (30 * 50% - 5); with the defenses swapped 7 + 1 = 8");
+            Assert.That(HitFor(sim, hero, "spark", target), Is.EqualTo(20), "magic attack 30 * 100% against magic defense 150; attack and defense unused");
+            Assert.That(HitFor(sim, hero, "hybrid_strike", target), Is.EqualTo(16), "12 * 100% against 200 + 30 * 50% against 150; with the defenses swapped 8 + 7.5");
         }
 
         /// <summary>Orders the skill, runs the tick it hits in and returns the damage dealt; then waits out its cooldown.</summary>
         private int HitFor(SimTestWorld sim, Entity user, string skillKey, Entity target)
         {
-            int before = sim.EntityManager.GetComponentData<Health>(target).Current;
+            int before = sim.EntityManager.HealthOf(target);
             sim.OrderSkill(user, skillKey, target);
             sim.Tick();
-            int damage = before - sim.EntityManager.GetComponentData<Health>(target).Current;
+            int damage = before - sim.EntityManager.HealthOf(target);
             sim.Tick(100);
             return damage;
         }
@@ -242,7 +242,7 @@ namespace Pit.Tests.Combat
         {
             var hero = sim.Hire("hero", "warrior");
             sim.SendGroup(sim.CreateGroup(hero), "arena");
-            sim.EntityManager.SetComponentData(hero, new Health { Current = health });
+            sim.EntityManager.SetHealth(hero, health);
             return hero;
         }
 

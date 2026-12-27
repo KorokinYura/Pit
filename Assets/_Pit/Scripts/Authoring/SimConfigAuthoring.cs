@@ -89,7 +89,11 @@ namespace Pit.Authoring
         [Tooltip("A toggle skill that fell asleep without mana wakes when mana is back at this percent of the maximum.")]
         public int ToggleWakePercent = 30;
         [Min(0)]
+        [Tooltip("The least a hit takes, in whole points, however high the defense.")]
         public int MinDamage = 1;
+        [Min(1)]
+        [Tooltip("The defense against which a hit deals exactly its attack; a hit is attack * this / defense.")]
+        public int DefenseUnit = 100;
         [Range(0, 100)]
         public int DamageSpreadPercent = 10;
         [Min(1)]
@@ -267,15 +271,28 @@ namespace Pit.Authoring
             return new StatRules { MinSpeedPercent = MinSpeedPercent, HpRegenPermille = HpRegenPermille, ManaRegenPermille = ManaRegenPermille };
         }
 
-        /// <summary>Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100.</summary>
+        /// <summary>
+        /// Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100, DefenseUnit ≥ 1 and MinDamage ≥ 0 fits an int in
+        /// hundredths.
+        /// </summary>
         public CombatRules CreateCombatRules()
         {
+            if (MinDamage < 0 || MinDamage > int.MaxValue / StatRules.Point)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 <= MinDamage ({MinDamage}) <= {int.MaxValue / StatRules.Point}.");
+            }
+
+            if (DefenseUnit < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs DefenseUnit ({DefenseUnit}) >= 1.");
+            }
+
             if (DamageSpreadPercent < 0 || DamageSpreadPercent > 100)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs 0 <= DamageSpreadPercent ({DamageSpreadPercent}) <= 100.");
             }
 
-            return new CombatRules { MinDamage = MinDamage, DamageSpreadPercent = DamageSpreadPercent };
+            return new CombatRules { MinDamage = MinDamage * StatRules.Point, DefenseUnit = DefenseUnit, DamageSpreadPercent = DamageSpreadPercent };
         }
 
         /// <summary>Throws ArgumentException unless RegenIntervalTicks ≥ 1 and 0 ≤ ToggleWakePercent ≤ 100.</summary>

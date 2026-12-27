@@ -511,11 +511,12 @@ namespace Pit.Sim.Content
         public int ManaCost;
         /// <summary>A toggle's: hundredths of a point of mana taken every second while it is awake (ToggleUpkeepSystem); 0: free.</summary>
         public int ManaDrain;
-        /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
+        /// <summary>The physical percent: of the user's Attack, divided by the target's Defense (CombatRules.CalculateDamage).</summary>
         public int DamagePercent;
-        /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
+        /// <summary>The magic percent: of the user's MagicAttack, divided by the target's MagicDefense.</summary>
         public int MagicDamagePercent;
         public int HealPercent;
+        /// <summary>In hundredths of a point (StatRules.Point); the asset has whole ones.</summary>
         public int HealAmount;
         /// <summary>Percent of the user's MagicAttack added to the heal (CombatRules.CalculateHeal).</summary>
         public int HealMagicPercent;

@@ -16,7 +16,7 @@ MonoBehaviour:
   Stats:
     MaxHp: 140
     Attack: 15
-    Defense: 5
+    Defense: 150
     DebuffResist: 0
     AttackSpeed: 100
     MoveSpeed: 100
@@ -28,7 +28,7 @@ MonoBehaviour:
     MagicCritPower: 200
     CastSpeed: 100
     MagicAttack: 0
-    MagicDefense: 0
+    MagicDefense: 120
     MaxMana: 0
     HpRegen: 0
     ManaRegen: 0

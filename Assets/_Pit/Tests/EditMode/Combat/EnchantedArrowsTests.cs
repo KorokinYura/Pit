@@ -23,8 +23,10 @@ namespace Pit.Tests.Combat
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
         private const int Second = 10;
-        private const int PlainShot = 35;
-        private const int EnchantedShot = PlainShot + 8;
+        /// <summary>In hundredths of a point, as the other damages here: 250% of 14 attack.</summary>
+        private const int PlainShot = 3500;
+        /// <summary>60% of 14 magic attack on top.</summary>
+        private const int EnchantedShot = PlainShot + 840;
         private const string EnchantedArrows = ArcaneArcherContent.EnchantedArrows;
         private const string RustySword = "rusty_sword";
         private const string Slash = "slash";
@@ -55,11 +57,11 @@ namespace Pit.Tests.Combat
             Assert.That(DamageOf(sim, archer, BowContent.Shot), Is.EqualTo(PlainShot));
         }
 
-        /// <summary>Each part meets its own defense, which never eats into the other part.</summary>
-        [TestCase(0, 5, PlainShot + 3)]
-        [TestCase(0, 1000, PlainShot)]
-        [TestCase(5, 0, 30 + 8)]
-        [TestCase(1000, 0, 8)]
+        /// <summary>Each part meets its own defense, which leaves the other part alone.</summary>
+        [TestCase(100, 200, PlainShot + 420)]
+        [TestCase(100, 1000, PlainShot + 84)]
+        [TestCase(200, 100, 1750 + 840)]
+        [TestCase(1000, 100, 350 + 840)]
         public void MagicDefense_LowersOnlyItsPart(int defense, int magicDefense, int damage)
         {
             var content = Content();
@@ -101,7 +103,7 @@ namespace Pit.Tests.Combat
             sim.SwitchToggle(archer, EnchantedArrows, isOn);
 
             Assert.That(StatsOf(sim, archer).ShotMagic, Is.EqualTo(isOn ? 60 : 0), "precondition");
-            Assert.That(DamageOf(sim, archer, ArcherContent.ArcaneArrow), Is.EqualTo(28 + 21));
+            Assert.That(DamageOf(sim, archer, ArcherContent.ArcaneArrow), Is.EqualTo(2800 + 2100));
         }
 
         [Test]
@@ -115,7 +117,7 @@ namespace Pit.Tests.Combat
             sim.Equip(archer, RustySword, MainHand);
             sim.Tick(2);
             Assert.That((IsAsleep(sim, archer), StatsOf(sim, archer).ShotMagic), Is.EqualTo((true, 0)));
-            Assert.That(DamageOf(sim, archer, Slash, distance: 0.9f), Is.EqualTo(StatsOf(sim, archer).Attack), "100% of the physical attack");
+            Assert.That(DamageOf(sim, archer, Slash, distance: 0.9f), Is.EqualTo(PointReads.Hundredths(StatsOf(sim, archer).Attack)), "100% of the physical attack");
 
             sim.Equip(archer, BowContent.ShortBow, MainHand);
             sim.Tick(2);
@@ -133,7 +135,7 @@ namespace Pit.Tests.Combat
             sim.LandEffect(archer, ArcaneArcherContent.EnchantedArrowsEffect);
             Assert.That(StatsOf(sim, archer).ShotMagic, Is.EqualTo(60), "precondition");
 
-            Assert.That(DamageOf(sim, archer, Slash, distance: 0.9f), Is.EqualTo(StatsOf(sim, archer).Attack));
+            Assert.That(DamageOf(sim, archer, Slash, distance: 0.9f), Is.EqualTo(PointReads.Hundredths(StatsOf(sim, archer).Attack)));
         }
 
         /// <summary>The shooter's stats are fixed when the arrow leaves (Yura, 2026-12-22).</summary>
@@ -153,10 +155,10 @@ namespace Pit.Tests.Combat
             Assert.That(sim.CountEntitiesWith<Projectile>(), Is.EqualTo(1), "precondition: it left");
 
             sim.SwitchToggle(archer, EnchantedArrows, false);
-            Assert.That((StatsOf(sim, archer).ShotMagic, HealthOf(sim, rat)), Is.EqualTo((0, RatHealth)), "precondition: off, and the arrow still flies");
+            Assert.That((StatsOf(sim, archer).ShotMagic, HealthOf(sim, rat)), Is.EqualTo((0, PointReads.Hundredths(RatHealth))), "precondition: off, and the arrow still flies");
             sim.Tick(Second);
 
-            Assert.That(RatHealth - HealthOf(sim, rat), Is.EqualTo(EnchantedShot));
+            Assert.That(PointReads.Hundredths(RatHealth) - HealthOf(sim, rat), Is.EqualTo(EnchantedShot));
         }
 
         /// <summary>Half a point a second; what can't be paid any more puts it to sleep, and the shots are plain again.</summary>
@@ -189,7 +191,7 @@ namespace Pit.Tests.Combat
             sim.SwitchToggle(archer, EnchantedArrows, true);
 
             Assert.That(StatsOf(sim, archer).ShotMagic, Is.EqualTo(78));
-            Assert.That(DamageOf(sim, archer, BowContent.Shot), Is.EqualTo(PlainShot + 10));
+            Assert.That(DamageOf(sim, archer, BowContent.Shot), Is.EqualTo(PlainShot + 1092));
         }
 
         private int MainHand => default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
@@ -199,13 +201,18 @@ namespace Pit.Tests.Combat
             return new SimTestWorld(content, decisions: false, enemyDecisions: false);
         }
 
-        /// <summary>The shipped content on the test maps, the arcane archer without the crits its shots use.</summary>
+        /// <summary>
+        /// The shipped content on the test maps: rats that a hit deals its attack to, and the arcane archer without the crits
+        /// its shots use.
+        /// </summary>
         private ContentDefinitions Content()
         {
             var content = new ShippedContent().CreateOnTestMaps(RatHealth);
             var archer = ArcherOf(content);
             archer.BaseStats.BasicCritChance = 0;
             archer.BaseStats.MagicCritChance = 0;
+            var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
+            (rat.Stats.Defense, rat.Stats.MagicDefense) = (100, 100);
             return content;
         }
 
@@ -225,14 +232,14 @@ namespace Pit.Tests.Combat
             return archer;
         }
 
-        /// <summary>What one use of the skill takes from a new rat so many tiles away, center to center.</summary>
+        /// <summary>What one use of the skill takes, in hundredths, from a new rat so many tiles away, center to center.</summary>
         private int DamageOf(SimTestWorld sim, Entity archer, string skill, float distance = 3f)
         {
             var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f + distance, 1.5f));
             sim.Tick();
             sim.OrderSkill(archer, skill, rat);
             sim.Tick(12);
-            return RatHealth - HealthOf(sim, rat);
+            return PointReads.Hundredths(RatHealth) - HealthOf(sim, rat);
         }
 
         private bool IsAsleep(SimTestWorld sim, Entity archer)
@@ -242,12 +249,12 @@ namespace Pit.Tests.Combat
 
         private StatBlock StatsOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+            return sim.EntityManager.StatsInPoints(unit);
         }
 
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+            return sim.EntityManager.HealthInHundredths(unit);
         }
 
         private (int Current, int Fraction) ManaOf(SimTestWorld sim, Entity unit)

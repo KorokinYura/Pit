@@ -17,7 +17,7 @@ namespace Pit.Presentation.Roster
         /// <summary>Its strength on the unit: a percent of its asset's modifiers (ActiveEffect.PowerPercent).</summary>
         public readonly int PowerPercent;
 
-        /// <summary>What each hit of its damage over time takes (ActiveEffect.HitDamage); 0 without one.</summary>
+        /// <summary>What each hit of its damage over time takes (ActiveEffect.HitDamage), in whole points; 0 without one.</summary>
         public readonly int HitDamage;
 
         public RosterEffect(ContentId id, bool isDebuff, int secondsLeft, int powerPercent, int hitDamage, bool isEndless)

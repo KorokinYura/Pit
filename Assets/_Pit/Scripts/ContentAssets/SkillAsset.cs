@@ -40,10 +40,10 @@ namespace Pit.ContentAssets
         [Tooltip("Mana a use costs, taken when its swing starts and not given back when the hit is wasted; without enough mana it can't be used. Never on a passive, a basic attack, an enemy's skill or a consumable's use skill.")]
         public int ManaCost;
         [Min(0)]
-        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
+        [Tooltip("The physical part of a hit: percent of the user's physical attack, divided by the target's physical defense; adds to Magic Damage Percent. Only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
         public int DamagePercent;
         [Min(0)]
-        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
+        [Tooltip("The magic part of a hit: percent of the user's magic attack, divided by the target's magic defense; adds to Damage Percent. Only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
         public int MagicDamagePercent;
         [Tooltip("Which crit stats the skill uses and which speed times its hit: AttackSpeed (Physical) or CastSpeed (Magic). The user's basic attack always uses the basic crit stats and AttackSpeed.")]
         [FormerlySerializedAs("DamageKind")]

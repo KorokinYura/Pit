@@ -56,12 +56,12 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_events.Hits, Has.Count.EqualTo(1));
             Assert.That(_events.Hits[0].Target, Is.EqualTo(_hero));
-            Assert.That(_events.Hits[0].Amount, Is.EqualTo(4));
+            Assert.That(_events.Hits[0].Points(), Is.EqualTo(4));
             Assert.That(_events.Areas, Has.Count.EqualTo(1));
             Assert.That(_events.Areas[0].Source, Is.EqualTo(_hero));
             Assert.That(_events.Heals, Has.Count.EqualTo(1));
             Assert.That(_events.Heals[0].Target, Is.EqualTo(_hero));
-            Assert.That(_events.Heals[0].Amount, Is.EqualTo(10));
+            Assert.That(_events.Heals[0].Points(), Is.EqualTo(10));
             Assert.That(_events.Restores, Has.Count.EqualTo(1));
             Assert.That(_events.Restores[0].Target, Is.EqualTo(_hero));
             Assert.That(_events.Restores[0].Amount, Is.EqualTo(40));
@@ -98,7 +98,7 @@ namespace Pit.Tests.Presentation
             Frame();
 
             Assert.That(_events.Hits, Has.Count.EqualTo(1));
-            Assert.That(_events.Hits[0].Amount, Is.EqualTo(7));
+            Assert.That(_events.Hits[0].Points(), Is.EqualTo(7));
             Assert.That(_events.Areas, Is.Empty);
             Assert.That(_events.Heals, Is.Empty);
             Assert.That(_events.Restores, Is.Empty);
@@ -205,7 +205,7 @@ namespace Pit.Tests.Presentation
         {
             foreach (var character in characters)
             {
-                _sim.EntityManager.SetComponentData(character, new Health { Current = 50 });
+                _sim.EntityManager.SetHealth(character, 50);
                 _sim.SetMana(character, 10);
                 _sim.RequestDamage(character, 4);
                 _sim.RequestHeal(character, 10);

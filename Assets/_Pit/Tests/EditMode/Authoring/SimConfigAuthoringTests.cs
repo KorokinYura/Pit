@@ -4,6 +4,7 @@ using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -104,6 +105,34 @@ namespace Pit.Tests.Authoring
             _authoring.DamageSpreadPercent = 25;
 
             Assert.That(_authoring.CreateCombatRules().DamageSpreadPercent, Is.EqualTo(25));
+        }
+
+        /// <summary>The damage is in hundredths, as every amount of damage; what defense is divided by stays in points.</summary>
+        [Test]
+        public void CreateCombatRules_MinDamageInHundredths_DefenseUnitInPoints()
+        {
+            _authoring.MinDamage = 2;
+            _authoring.DefenseUnit = 80;
+
+            var rules = _authoring.CreateCombatRules();
+
+            Assert.That((rules.MinDamage, rules.DefenseUnit), Is.EqualTo((200, 80)));
+        }
+
+        [Test]
+        public void CreateCombatRules_DefenseUnitBelowOne_Throws()
+        {
+            _authoring.DefenseUnit = 0;
+
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("DefenseUnit"));
+        }
+
+        [Test]
+        public void CreateCombatRules_MinDamageThatOverflowsInHundredths_Throws()
+        {
+            _authoring.MinDamage = int.MaxValue / StatRules.Point + 1;
+
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("MinDamage"));
         }
 
         [Test]

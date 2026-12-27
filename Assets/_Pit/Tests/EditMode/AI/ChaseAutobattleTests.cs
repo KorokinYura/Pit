@@ -248,7 +248,7 @@ namespace Pit.Tests.AI
             var beside = isWalked ? sim.SpawnEnemy("rat", Field, sim.LocalPosition(hero) - new float2(3f, 0f)) : Entity.Null;
             if (isWalked)
             {
-                sim.EntityManager.SetComponentData(beside, new Health { Current = 1 });
+                sim.EntityManager.SetHealth(beside, 1);
             }
 
             sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = new ContentId(skill), Aim = isWalked ? new SkillAim { Kind = AimKind.Unit, Unit = beside } : default });
@@ -710,12 +710,12 @@ namespace Pit.Tests.AI
 
         private void TickUntilHit(SimTestWorld sim, Entity rat)
         {
-            for (int tick = 0; tick < LongEnough && HealthOf(sim, rat) == SturdyHp; tick++)
+            for (int tick = 0; tick < LongEnough && sim.EntityManager.HealthInHundredths(rat) == PointReads.Hundredths(SturdyHp); tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(HealthOf(sim, rat), Is.LessThan(SturdyHp), "it arrives");
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(SturdyHp)), "it arrives");
         }
 
         private void TickUntilInReach(SimTestWorld sim, Entity character, Entity rat)

@@ -40,7 +40,7 @@ namespace Pit.Tests.Effects
             Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (Rage, 3) }));
             Assert.That(ModifiersOf(sim, target, BattleCry), Is.Empty, "the replaced effect's modifiers go with it");
             Assert.That(ModifiersOf(sim, target, Rage).Select(modifier => modifier.Percent), Is.EqualTo(new[] { 30 }));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(13), "10 + 30%");
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(13), "10 + 30%");
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ namespace Pit.Tests.Effects
             Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (BattleCry, 5) }));
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].RemainingTicks, Is.EqualTo(before.RemainingTicks - 1), "not refreshed");
             Assert.That(ModifiersOf(sim, target, Rage), Is.Empty);
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(14), "10 + 40%");
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(14), "10 + 40%");
             Assert.That(sim.CountEntitiesWith<ApplyEffectRequest>(), Is.EqualTo(0), "the refused request is destroyed");
         }
 
@@ -161,7 +161,7 @@ namespace Pit.Tests.Effects
             sim.Tick();
 
             Assert.That(EffectsOn(sim, target), Is.EquivalentTo(new[] { (Rage, 3), (ExclusiveContent.GuardEffect, 1) }));
-            var stats = sim.EntityManager.GetComponentData<FinalStats>(target).Value;
+            var stats = sim.EntityManager.StatsInPoints(target);
             Assert.That((stats.Attack, stats.Defense), Is.EqualTo((13, 12)));
         }
 
@@ -361,7 +361,7 @@ namespace Pit.Tests.Effects
             stats.Attack = 10;
             stats.Defense = 10;
             sim.EntityManager.SetComponentData(target, new BaseStats { Value = stats });
-            sim.EntityManager.SetComponentData(target, new FinalStats { Value = stats });
+            sim.EntityManager.SetComponentData(target, new FinalStats { Value = sim.GetSingleton<StatRules>().CalculateFinalStats(stats) });
             sim.EntityManager.AddBuffer<ActiveEffect>(target);
             sim.EntityManager.AddComponentData(target, new LastDamagedBy { Source = Entity.Null });
             sim.EntityManager.AddComponent<Dead>(target);

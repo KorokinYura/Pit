@@ -109,9 +109,9 @@ namespace Pit.Sim.Content
         public string ToggleGroup = string.Empty;
         /// <summary>Only for toggles: hundredths of a point of mana taken every second while it is awake; ≥ 0.</summary>
         public int ManaDrain;
-        /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
+        /// <summary>Percent of the user's physical attack (Attack) in a hit, divided by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
-        /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on a skill used on enemies.</summary>
+        /// <summary>Percent of the user's MagicAttack in a hit, divided by the target's MagicDefense; ≥ 0, only on a skill used on enemies.</summary>
         public int MagicDamagePercent;
         /// <summary>Which crit stats the skill uses and which speed times its hit (AttackSpeed for Physical, CastSpeed for Magic); the user's basic attack always uses the basic crit stats and AttackSpeed.</summary>
         public SkillKind Kind;

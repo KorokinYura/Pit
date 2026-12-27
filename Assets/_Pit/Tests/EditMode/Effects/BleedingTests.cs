@@ -23,10 +23,10 @@ namespace Pit.Tests.Effects
         private const string Shoot = ShootContent.Shoot;
         private const string Bleeding = BleedingContent.Bleeding;
         private const string Poison = "poison";
-        /// <summary>40% of 15 attack, a warrior's with the light bow.</summary>
-        private const int LightDamage = 6;
+        /// <summary>40% of 15 attack, a warrior's with the light bow; in hundredths of a point, as every damage here.</summary>
+        private const int LightDamage = 600;
         /// <summary>40% of 25 attack, a warrior's with the heavy bow.</summary>
-        private const int HeavyDamage = 10;
+        private const int HeavyDamage = 1000;
         /// <summary>Longer than a bleeding, so that one more hit would show.</summary>
         private const int WholeTicks = BleedingContent.BleedingTicks + 15;
 
@@ -56,12 +56,12 @@ namespace Pit.Tests.Effects
             var rat = Rats(sim, At(0f, 2f)).Single();
 
             LandShot(sim, archer, rat);
-            Assert.That(Lost(sim, rat), Is.EqualTo(1), "precondition: the arrow's own hit is stopped");
+            Assert.That(Hits(sim).Single().Amount, Is.EqualTo(150), "precondition: a tenth of the arrow's own hit gets through");
 
             Assert.That(HitsOverTime(sim, 10).Single().Amount, Is.EqualTo(LightDamage));
         }
 
-        /// <summary>40% of 15 is 6, and 120% of that 7.2, rounded down.</summary>
+        /// <summary>40% of 15 is 6, and 120% of that 7.2.</summary>
         [Test]
         public void Level3_StrongerByPower()
         {
@@ -73,7 +73,7 @@ namespace Pit.Tests.Effects
             LandShot(sim, archer, rat);
 
             Assert.That(EffectOn(sim, rat, Bleeding).PowerPercent, Is.EqualTo(120), "precondition");
-            Assert.That(HitsOverTime(sim, 10).Single().Amount, Is.EqualTo(7));
+            Assert.That(HitsOverTime(sim, 10).Single().Amount, Is.EqualTo(720));
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace Pit.Tests.Effects
 
             LandShot(sim, archer, rat);
 
-            Assert.That(EffectOn(sim, rat, Bleeding).HitDamage, Is.EqualTo(26));
+            Assert.That(EffectOn(sim, rat, Bleeding).HitDamage, Is.EqualTo(2600));
         }
 
         [Test]
@@ -239,7 +239,7 @@ namespace Pit.Tests.Effects
             LandBleeding(sim, rat, archers[1], attack: 30);
 
             var held = EffectsOn(sim, rat).Single();
-            Assert.That((held.Source, held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((archers[1], 1, 12, BleedingContent.BleedingTicks)));
+            Assert.That((held.Source, held.Level, held.HitDamage, held.RemainingTicks), Is.EqualTo((archers[1], 1, 1200, BleedingContent.BleedingTicks)));
         }
 
         /// <summary>A resistance gained meanwhile leaves the new one half its time, less than the held one has left: it replaces it still.</summary>
@@ -259,14 +259,16 @@ namespace Pit.Tests.Effects
             Assert.That((held.Source, held.RemainingTicks), Is.EqualTo((archers[1], BleedingContent.BleedingTicks / 2)));
         }
 
-        /// <summary>40% of 16 is 6.4 and of 15 it is 6: a hit of either takes 6, so they are equal and the later one replaces.</summary>
+        /// <summary>40% of 15.01 is 6.004 and of 15 it is 6: to the hundredth a hit of either takes 6, so they are equal and the later one replaces.</summary>
         [Test]
         public void SameDamageAfterRounding_IsEqual()
         {
             using var sim = NewSim(Bleeds());
             var archers = Archers(sim, BleedingContent.LightBow, BleedingContent.LightBow);
             var rat = Rats(sim, At(0f, 2f)).Single();
-            LandBleeding(sim, rat, archers[0], attack: 16);
+            sim.Queue(new ApplyEffectRequest { Target = rat, Source = archers[0], EffectId = new ContentId(Bleeding), ChancePermille = 1000, Level = 1, PowerPercent = 100, Attack = 1501 });
+            sim.Tick();
+            Assert.That(EffectOn(sim, rat, Bleeding).Source, Is.EqualTo(archers[0]), "precondition");
 
             LandBleeding(sim, rat, archers[1], attack: 15);
 
@@ -341,7 +343,7 @@ namespace Pit.Tests.Effects
             sim.Tick();
 
             var held = EffectsOn(sim, rat).Single();
-            Assert.That((held.Source, held.HitDamage), Is.EqualTo((archers[1], 12)));
+            Assert.That((held.Source, held.HitDamage), Is.EqualTo((archers[1], 1200)));
         }
 
         [Test]
@@ -355,7 +357,7 @@ namespace Pit.Tests.Effects
 
             var hits = HitsOverTime(sim, 10);
 
-            Assert.That(hits.Select(hit => (hit.EffectId, hit.Amount)), Is.EquivalentTo(new[] { (new ContentId(Bleeding), LightDamage), (new ContentId(Poison), 3) }));
+            Assert.That(hits.Select(hit => (hit.EffectId, hit.Amount)), Is.EquivalentTo(new[] { (new ContentId(Bleeding), LightDamage), (new ContentId(Poison), 300) }));
         }
 
         [Test]
@@ -365,7 +367,7 @@ namespace Pit.Tests.Effects
             var archer = Archers(sim, BleedingContent.LightBow).Single();
             var rat = Rats(sim, At(0f, 2f)).Single();
             LandShot(sim, archer, rat);
-            sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
+            sim.EntityManager.SetHealth(rat, 1);
 
             HitsOverTime(sim, 10, out var deaths);
 
@@ -436,13 +438,13 @@ namespace Pit.Tests.Effects
 
         private int AttackOf(SimTestWorld sim, Entity unit)
         {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value.Attack;
+            return sim.EntityManager.StatsInPoints(unit).Attack;
         }
 
         /// <summary>Requests a bleeding for the next tick, as an arrow that left with this attack at this level and strength would.</summary>
         private void RequestBleeding(SimTestWorld sim, Entity target, Entity source, int attack, int level = 1, int powerPercent = 100, int chancePermille = 1000)
         {
-            sim.Queue(new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(Bleeding), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent, Attack = attack });
+            sim.Queue(new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(Bleeding), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent, Attack = PointReads.Hundredths(attack) });
         }
 
         /// <summary>The same, handled in the tick this runs.</summary>
