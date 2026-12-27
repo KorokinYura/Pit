@@ -16,8 +16,8 @@ namespace Pit.Sim.Movement
     /// (EffectRules.ShortenedDistance), flown from the next tick on (MovementRules.CalculatePush, UnitMovementSystem). A push
     /// breaks off the target's swing or charge (ActionBreaker), whose cooldown and mana stay spent, and replaces the rest of an
     /// earlier push. None starts with nothing left of its distance, nor on an enemy that is EnemyBlob.IsControlImmune: such a
-    /// target keeps its swing. Requests are handled in a stable order (see OrderRequests), so the last of a tick wins the same
-    /// way every time, and destroyed.
+    /// target keeps its swing, but was attacked all the same (AttackMemory). Requests are handled in a stable order (see
+    /// OrderRequests), so the last of a tick wins the same way every time, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(ApplyEffectSystem))]
@@ -51,13 +51,21 @@ namespace Pit.Sim.Movement
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var pushes = SystemAPI.GetComponentLookup<Push>();
             var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
+            var teams = SystemAPI.GetComponentLookup<Team>(true);
+            var attacks = new AttackMemory(SystemAPI.GetComponentLookup<LastAttacker>(), teams, new LivingUnits(teams, dead, state.EntityManager));
 
             var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
             for (int i = 0; i < requests.Length; i++)
             {
                 var request = requests[i].Request;
                 var target = request.Target;
-                if (!pushes.HasComponent(target) || dead.IsComponentEnabled(target) || immunity.Covers(target, ref content.Value))
+                if (!pushes.HasComponent(target) || dead.IsComponentEnabled(target))
+                {
+                    continue;
+                }
+
+                attacks.Notice(target, request.Source, tick);
+                if (immunity.Covers(target, ref content.Value))
                 {
                     continue;
                 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,6 +35,7 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 using VContainer;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.PlayMode
 {
@@ -41,8 +43,8 @@ namespace Pit.Tests.PlayMode
     /// The village's rendered frame (Plan 05 Task 17): the hub view zoomed out as far as a player can (MaxZoom) and panned
     /// over the village's square, a fixed cell so that times compare from one map to the next, with <see cref="HubCharacters"/> of the player's characters
     /// in the hub and the ten villagers walking, all of them asserted drawn, while Quick start's hero fights in the field
-    /// with the AI on (as in <see cref="BigFieldTests"/>). While it measures, a simulated mouse moves over a building every
-    /// frame, so the building stays lit and its tooltip follows the pointer, and the UI canvases' rebuild and batching
+    /// with the AI on and every enemy aggressive (as in <see cref="BigFieldTests"/>). While it measures, a simulated mouse
+    /// moves over a building every frame, so the building stays lit and its tooltip follows the pointer, and the UI canvases' rebuild and batching
     /// (Canvas.BuildBatch and the other canvas markers) are printed. It prints the screen's wall and decor tiles, the draw
     /// calls, SetPass calls and vertices next to <see cref="WallDenseFieldTests"/>' and the walkers' own sync. After the
     /// warm-up it measures frames until <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts
@@ -94,6 +96,8 @@ namespace Pit.Tests.PlayMode
         private float? _zoomBefore;
         // The wind a test found, as the zoom.
         private WindChoice? _windBefore;
+        // Gives the enemies back the temperaments a test took; null when it took none.
+        private Action? _calmEnemies;
         private Entity _heroGroup;
         private int _fieldIndex;
         private Mouse? _mouse;
@@ -126,6 +130,8 @@ namespace Pit.Tests.PlayMode
         public IEnumerator TearDown()
         {
             Time.timeScale = _timeScale;
+            _calmEnemies?.Invoke();
+            _calmEnemies = null;
             if (_windBefore is { } windBefore)
             {
                 _game.SetWind(windBefore);
@@ -195,6 +201,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _calmEnemies = _game.MakeEnemiesAggressive();
             _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             int fieldIndex = watched.Index;
@@ -467,6 +474,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _calmEnemies = _game.MakeEnemiesAggressive();
             _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             int fieldIndex = watched.Index;
@@ -621,6 +629,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _calmEnemies = _game.MakeEnemiesAggressive();
             _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             _fieldIndex = watched.Index;

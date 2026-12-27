@@ -38,6 +38,7 @@ namespace Pit.Sim.Content
                 _units.RejectMissingDefense(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
+                RejectUnknownTemperament(definition);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
@@ -46,6 +47,7 @@ namespace Pit.Sim.Content
                 entry.GoldMax = definition.GoldMax;
                 entry.LootTableId = _keys.ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
                 entry.AggroRange = definition.AggroRange;
+                entry.Temperament = definition.Temperament;
                 entry.IsControlImmune = definition.IsControlImmune;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
@@ -81,6 +83,14 @@ namespace Pit.Sim.Content
             if (definition.GoldMin < 0 || definition.GoldMax < definition.GoldMin || definition.GoldMax == int.MaxValue || definition.XpReward < 0 || !(definition.AggroRange >= 0f))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs 0 ≤ GoldMin ≤ GoldMax < {int.MaxValue}, XpReward ≥ 0 and AggroRange ≥ 0.");
+            }
+        }
+
+        private void RejectUnknownTemperament(EnemyDefinition definition)
+        {
+            if (!Enum.IsDefined(typeof(Temperament), definition.Temperament))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' has no known temperament ({definition.Temperament}).");
             }
         }
 

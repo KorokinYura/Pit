@@ -4,6 +4,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -372,7 +373,7 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>Only damage by the other side makes an attacker: not a blow of its own side, nor one that took nothing.</summary>
+        /// <summary>A blow of its own side makes no attacker, nor does one that took nothing.</summary>
         [Test]
         public void OwnSideOrNoDamage_NoAttacker()
         {
@@ -422,6 +423,71 @@ namespace Pit.Tests.AI
             Assert.That(TargetOf(sim, rat), Is.EqualTo(second));
         }
 
+        /// <summary>
+        /// An arrow may land its debuff or push after its shooter fell or went to another location: that one is no attacker any
+        /// more, as of damage, and doesn't take the place of a real one.
+        /// </summary>
+        [Test]
+        public void PushOrDebuffOfOneGoneByThen_KeepsAttacker([Values] bool isPush, [Values] bool isDead)
+        {
+            using var sim = NewSim(SlowRats());
+            var hero = Solo(sim, Far);
+            var gone = sim.Hire("gone", "warrior");
+            Send(sim, gone);
+            var rat = sim.TickUntilEnemyIn(Field);
+            if (isDead)
+            {
+                sim.RequestDamage(gone, 100000);
+                sim.Tick();
+            }
+            else
+            {
+                var group = sim.EntityManager.GetComponentData<GroupMember>(gone).Group;
+                sim.Recall(group);
+                sim.SendGroup(group, "arena");
+                Assert.That(sim.EntityManager.HasComponent<Team>(gone), Is.True, "precondition: a unit, in another location");
+            }
+
+            Hit(sim, rat, hero);
+            uint hitTick = sim.CurrentTick;
+
+            Attack(sim, rat, gone, isPush);
+            sim.Tick();
+
+            var attacker = sim.EntityManager.GetComponentData<LastAttacker>(rat);
+            Assert.That((attacker.Unit, attacker.Tick), Is.EqualTo((hero, hitTick)));
+        }
+
+        /// <summary>
+        /// Within a tick debuffs come first, then pushes, then damage, and the last one's source is the attacker, though the
+        /// other one's id is higher.
+        /// </summary>
+        [Test]
+        public void SeveralKindsInOneTick_DamageBeforePushBeforeDebuff([Values] bool withDamage)
+        {
+            using var sim = NewSim(SlowRats());
+            var first = sim.Hire("first", "warrior");
+            var second = sim.Hire("second", "warrior");
+            Send(sim, first, second);
+            sim.Teleport(first, Far);
+            sim.Teleport(second, new float2(1.5f, 12.5f));
+            var rat = sim.TickUntilEnemyIn(Field);
+
+            Attack(sim, rat, second, isPush: withDamage);
+            if (withDamage)
+            {
+                sim.RequestDamage(rat, 1, source: first);
+            }
+            else
+            {
+                Attack(sim, rat, first, isPush: true);
+            }
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<LastAttacker>(rat), Is.EqualTo(new LastAttacker { Unit = first, Tick = sim.CurrentTick }));
+        }
+
         /// <summary>A world in which the characters decide nothing, after its first tick.</summary>
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
@@ -458,6 +524,19 @@ namespace Pit.Tests.AI
         {
             sim.RequestDamage(target, 1, source: source);
             sim.Tick();
+        }
+
+        /// <summary>A push or a debuff that fails its roll, for the next tick.</summary>
+        private void Attack(SimTestWorld sim, Entity target, Entity source, bool isPush)
+        {
+            if (isPush)
+            {
+                sim.Queue(new PushRequest { Target = target, Source = source, Direction = new float2(0f, 1f), Distance = 1f });
+            }
+            else
+            {
+                sim.Queue(new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId("poison"), ChancePermille = 0, Level = 1, PowerPercent = 100 });
+            }
         }
 
         private Entity TargetOf(SimTestWorld sim, Entity enemy)

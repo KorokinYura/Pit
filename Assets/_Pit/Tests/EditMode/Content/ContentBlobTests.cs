@@ -637,6 +637,40 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_Temperament_InTheBlob()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).Temperament = Temperament.Passive;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(TemperamentOf(ref blob.Value, "rat"), Is.EqualTo(Temperament.Passive));
+            Assert.That(TemperamentOf(ref blob.Value, "rat_king"), Is.EqualTo(Temperament.Aggressive), "by default");
+        }
+
+        [Test]
+        public void Build_UnknownTemperament_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[] { (d => Rat(d).Temperament = (Temperament)5, "rat") });
+        }
+
+        /// <summary>Animals attack only once attacked, bandits first.</summary>
+        [Test]
+        public void ShippedEnemies_Temperaments()
+        {
+            using var blob = BuildShipped();
+
+            foreach (string key in new[] { "rat", "wolf", "rat_king" })
+            {
+                Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Passive), key);
+            }
+
+            foreach (string key in new[] { "bandit", "bandit_archer" })
+            {
+                Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Aggressive), key);
+            }
+        }
+
+        [Test]
         public void Build_StunningBuff_Throws()
         {
             var definitions = new TestContent().Create();
@@ -3021,6 +3055,11 @@ namespace Pit.Tests.Content
         private BlobAssetReference<ContentBlob> BuildShipped()
         {
             return new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets));
+        }
+
+        private Temperament TemperamentOf(ref ContentBlob content, string enemy)
+        {
+            return content.Enemies[content.FindEnemy(new ContentId(enemy))].Temperament;
         }
 
         private EnemyDefinition Rat(ContentDefinitions definitions)

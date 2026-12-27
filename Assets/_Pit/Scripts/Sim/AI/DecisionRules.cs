@@ -9,7 +9,7 @@ namespace Pit.Sim.AI
         public float ReturnHomeDistance;
         /// <summary>
         /// An enemy goes for its attacker beyond its aggro range (LastAttacker) until this many ticks have passed since
-        /// the last hit, then it walks home; at least 1.
+        /// the last attack, then it walks home; a passive one is angry for as long. At least 1.
         /// </summary>
         public int RetaliationTicks;
         /// <summary>

@@ -7,7 +7,7 @@ namespace Pit.Sim.Movement
     public struct PushRequest : IComponentData
     {
         public Entity Target;
-        /// <summary>Who pushes; only the order of a tick's requests reads it.</summary>
+        /// <summary>Who pushes: the target's attacker (AttackMemory).</summary>
         public Entity Source;
         /// <summary>A unit vector.</summary>
         public float2 Direction;

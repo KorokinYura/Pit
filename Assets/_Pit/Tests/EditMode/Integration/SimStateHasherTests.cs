@@ -107,6 +107,17 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = 7 }));
         }
 
+        /// <summary>A passive enemy's next decision reads it.</summary>
+        [Test]
+        public void EnemyTarget_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var rat = sim.TickUntilEnemyIn("field");
+
+            AssertChangesHash(sim, "unit", () => sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = hero }));
+        }
+
         [Test]
         public void ChasedTarget_ChangesHash()
         {

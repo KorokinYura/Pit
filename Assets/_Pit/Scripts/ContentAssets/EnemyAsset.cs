@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using UnityEngine;
 
@@ -30,6 +31,8 @@ namespace Pit.ContentAssets
         public int GoldMax;
         public LootTableAsset? LootTable;
         public float AggroRange;
+        [Tooltip("Aggressive goes for whoever comes into its AggroRange. Passive does so only once it was attacked (damage, a knockback or a debuff, landed or not), until it has nobody left to fight.")]
+        public Temperament Temperament;
         [Tooltip("A boss's: no stun lands on it and nothing pushes it. Poison, taunts and other debuffs still land, by its DebuffResist and Resistance.")]
         public bool IsControlImmune;
 

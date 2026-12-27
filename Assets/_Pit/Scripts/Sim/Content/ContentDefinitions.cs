@@ -343,6 +343,7 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public string? LootTable;
         public float AggroRange;
+        public Temperament Temperament;
         /// <summary>No stun lands on it and nothing pushes it; other debuffs land.</summary>
         public bool IsControlImmune;
     }

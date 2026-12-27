@@ -3531,6 +3531,7 @@ namespace Pit.Tests.Performance
                 using (var subscene = new SimulationSubscene())
                 {
                     content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
+                    new ShippedContent().MakeEnemiesAggressive(content);
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
                     if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)

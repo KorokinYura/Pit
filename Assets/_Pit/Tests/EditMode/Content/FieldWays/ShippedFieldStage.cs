@@ -23,7 +23,7 @@ using Unity.Physics;
 namespace Pit.Tests.Content.FieldWays
 {
     /// <summary>
-    /// The shipped field with the shipped config and nobody on it but whom a test puts there, all too sturdy to die: measures the ways
+    /// The shipped field with the shipped config and nobody on it but whom a test puts there, all too sturdy to die and every enemy aggressive: measures the ways
     /// between two places as movement plans them, and has enemies and characters really walk them after a target that stands.
     /// </summary>
     public sealed class ShippedFieldStage : IDisposable
@@ -55,6 +55,7 @@ namespace Pit.Tests.Content.FieldWays
             using var subscene = new SimulationSubscene();
             var assets = subscene.Catalog.Assets;
             var content = new ContentAssetConverter(new MapReader()).Convert(assets);
+            new ShippedContent().MakeEnemiesAggressive(content);
             Definition = content.Locations.Find(location => location.Key == FieldKey);
             Zones = Definition.SpawnZones.ToArray();
             Definition.SpawnZones.Clear();

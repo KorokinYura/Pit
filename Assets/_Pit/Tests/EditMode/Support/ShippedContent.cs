@@ -42,5 +42,17 @@ namespace Pit.Tests.Support
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
             return content;
         }
+
+        /// <summary>
+        /// Has every enemy of shipped content attack first, for a test that measures a fight or a chase nobody has to start: by
+        /// themselves the shipped animals are calm.
+        /// </summary>
+        public void MakeEnemiesAggressive(ContentDefinitions content)
+        {
+            foreach (var enemy in content.Enemies)
+            {
+                enemy.Temperament = Temperament.Aggressive;
+            }
+        }
     }
 }

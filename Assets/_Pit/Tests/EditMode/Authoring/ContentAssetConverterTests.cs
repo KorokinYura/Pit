@@ -409,6 +409,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_Temperament()
+        {
+            var rat = Create<EnemyAsset>("rat");
+            var bandit = Create<EnemyAsset>("bandit");
+            rat.Temperament = Temperament.Passive;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, bandit });
+
+            Assert.That(content.Enemies.Select(enemy => enemy.Temperament), Is.EqualTo(new[] { Temperament.Passive, Temperament.Aggressive }));
+        }
+
+        [Test]
         public void Convert_EffectReferenceBecomesKey()
         {
             var poison = Create<EffectAsset>("poison");

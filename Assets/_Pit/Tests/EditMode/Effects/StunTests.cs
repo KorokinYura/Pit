@@ -438,7 +438,8 @@ namespace Pit.Tests.Effects
             var king = sim.SpawnEnemy("rat_king", Arena, At(0f, 1.2f));
             sim.Tick();
 
-            Land(sim, king, "stunned");
+            // The attack also starts the fight: the king is passive.
+            Land(sim, king, "stunned", hero);
             Assert.That(IsStunned(sim, king), Is.False);
             for (int i = 0; i < 20 && !IsStunned(sim, hero); i++)
             {

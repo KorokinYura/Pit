@@ -286,6 +286,7 @@ namespace Pit.Authoring
                 GoldMax = asset.GoldMax,
                 LootTable = asset.LootTable != null ? asset.LootTable.name : null,
                 AggroRange = asset.AggroRange,
+                Temperament = asset.Temperament,
                 IsControlImmune = asset.IsControlImmune,
             };
         }

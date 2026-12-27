@@ -361,6 +361,33 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Has every enemy attack first, in the content of the running game, for a test whose fight nobody has to start: by
+        /// themselves the shipped animals are calm. The caller invokes what it returns, which puts their temperaments back: play
+        /// mode keeps the world for the whole run.
+        /// </summary>
+        public Action MakeEnemiesAggressive()
+        {
+            // Owned by the world and disposed with it.
+            var query = World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var enemies = ref query.GetSingleton<ContentDatabase>().Blob.Value.Enemies;
+            var before = new Temperament[enemies.Length];
+            for (int i = 0; i < before.Length; i++)
+            {
+                before[i] = enemies[i].Temperament;
+                enemies[i].Temperament = Temperament.Aggressive;
+            }
+
+            return () =>
+            {
+                ref var changed = ref query.GetSingleton<ContentDatabase>().Blob.Value.Enemies;
+                for (int i = 0; i < before.Length; i++)
+                {
+                    changed[i].Temperament = before[i];
+                }
+            };
+        }
+
+        /// <summary>
         /// A setup shortcut, as the simulation's own spawns are made: one enemy of the kind at that index of the content, at a
         /// world position of the location, tied to no spawn slot. The caller destroys it.
         /// </summary>

@@ -146,6 +146,7 @@ namespace Pit.Tests.Support
                 var attacker = sim.EntityManager.GetComponentData<LastAttacker>(enemy);
                 Add(IdOf(sim, attacker.Unit));
                 Add((ulong)attacker.Tick);
+                Add(IdOf(sim, sim.EntityManager.GetComponentData<EnemyTarget>(enemy).Value));
             }
 
             AddProjectiles(sim);

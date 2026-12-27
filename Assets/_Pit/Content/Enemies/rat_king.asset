@@ -95,4 +95,5 @@ MonoBehaviour:
   GoldMax: 20
   LootTable: {fileID: 11400000, guid: 758b1b9deca7c5e4f80b24aeb38bb012, type: 2}
   AggroRange: 6
+  Temperament: 10
   IsControlImmune: 1

@@ -20,10 +20,10 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Writes intents for living enemies. Target: its taunter (TauntRule), at any distance, when the enemy can get at it; with
-    /// none, the nearest living player unit within AggroRange that the enemy can either
+    /// none, for an enemy that is aggressive or angry (IsAngry), the nearest living player unit within AggroRange that it can either
     /// walk to (connected on the nav grid) or hit from where it stands (one of its enemy-targeted skills covers it,
-    /// SkillReach: in range, and for a shot with a clear line); with none there, the unit that damaged it last (LastAttacker),
-    /// at any distance, for DecisionRules.RetaliationTicks after its last hit, while it is alive in the location, has not
+    /// SkillReach: in range, and for a shot with a clear line); with none there, the unit that attacked it last (LastAttacker),
+    /// at any distance, for DecisionRules.RetaliationTicks after its last attack, while it is alive in the location, has not
     /// fallen since and can be got at in the same way; with none of these, the one it goes round something after (ChaseMemory), for as
     /// long as that way was and a share more, while it is still alive there, has not fallen since and can be got at, until its
     /// basic attack reaches it. With a target the enemy uses the first enemy-targeted skill that
@@ -267,7 +267,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The enemy's taunter (TauntRule) when it can get at it (CanGetAt), else the nearest player unit within AggroRange that
-        /// it can get at, else its attacker (TryGetAttacker) when it can get at that one.
+        /// it can get at, which a calm passive enemy doesn't look for (IsAngry), else its attacker (TryGetAttacker) when it can
+        /// get at that one.
         /// <paramref name="canWalkTo"/> tells whether it can walk to the target.
         /// </summary>
         private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
@@ -280,13 +281,16 @@ namespace Pit.Sim.AI
                 return true;
             }
 
-            context.Sensor.CollectNearestFirst(body, definition.AggroRange, CollisionLayers.Player, enemy, ref context.Sensed);
-            for (int i = 0; i < context.Sensed.Length; i++)
+            if (definition.Temperament == Temperament.Aggressive || IsAngry(enemy, ref context))
             {
-                target = context.Sensed[i].Unit;
-                if (CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
+                context.Sensor.CollectNearestFirst(body, definition.AggroRange, CollisionLayers.Player, enemy, ref context.Sensed);
+                for (int i = 0; i < context.Sensed.Length; i++)
                 {
-                    return true;
+                    target = context.Sensed[i].Unit;
+                    if (CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
+                    {
+                        return true;
+                    }
                 }
             }
 
@@ -302,15 +306,30 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The unit that damaged the enemy less than RetaliationTicks ago, while it is alive in the enemy's location and has
-        /// not fallen since that hit (one a Rejoin raised is forgotten). Most enemies without a target were not hit lately,
-        /// so the tick is asked first.
+        /// A passive enemy fights as an aggressive one while it had a target in the last tick (its EnemyTarget, not yet written in
+        /// this one) or was attacked lately, whether or not that attacker still lives.
+        /// </summary>
+        private bool IsAngry(Entity enemy, ref EnemyDecisionContext context)
+        {
+            return context.Targets[enemy].Value != Entity.Null || WasAttackedLately(context.LastAttackers[enemy], ref context);
+        }
+
+        /// <summary>Less than RetaliationTicks ago. An enemy nobody has attacked yet has no attacker of tick 0.</summary>
+        private bool WasAttackedLately(in LastAttacker last, ref EnemyDecisionContext context)
+        {
+            return last.Unit != Entity.Null && context.Tick - last.Tick < (uint)context.Rules.RetaliationTicks;
+        }
+
+        /// <summary>
+        /// The unit that attacked the enemy lately (WasAttackedLately), while it is alive in the enemy's location and has
+        /// not fallen since that attack (one a Rejoin raised is forgotten). Most enemies without a target were not attacked
+        /// lately, so the tick is asked first.
         /// </summary>
         private bool TryGetAttacker(Entity enemy, ref EnemyDecisionContext context, out Entity attacker)
         {
             var last = context.LastAttackers[enemy];
             attacker = last.Unit;
-            return context.Tick - last.Tick < (uint)context.Rules.RetaliationTicks
+            return WasAttackedLately(last, ref context)
                 && context.Living.IsStillAliveInLocationOf(attacker, enemy, last.Tick, context.Fallen);
         }
 
