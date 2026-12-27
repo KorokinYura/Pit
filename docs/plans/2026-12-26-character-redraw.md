@@ -60,6 +60,7 @@ The approved samples and their draft scripts: the project files' `art/units/enem
 
 Their colors are muted a little (`MUTED`: the shares of color and light that stay), skin and weapon too, so that nobody takes them for the player's characters. **[Yura]**
 
+- [ ] Click box as the person's (x -20.5, width 41, from 5 px below the feet), hit frames only of the clips the sheet has, frame rates from `people_art`.
 - [ ] Tests: the clips and hit frames are those of `motions`; a bandit is duller than the same parts unmuted; from the archer's hit frame on no arrow is on the string; the kerchief's red shows on every bandit in every frame of `idle`.
 - [ ] Look at every frame of every clip at three times its size: nothing floats or shows through.
 - [ ] Pictures for Yura: every clip of every enemy, a scene at the game's scale.
@@ -74,4 +75,4 @@ Their colors are muted a little (`MUTED`: the shares of color and light that sta
 - [ ] Import `Art/Enemies/` at 64 pixels per unit, set the looks with `Frame`, and `Ready` for the bandits; `UnitsAtlas` packs `Art/Enemies/` in place of `Art/Units/`.
 - [ ] The wading sheets (`water.py`, `FEET`) still fit the new feet.
 - [ ] Remove `Art/Units/`, `beasts.py`, `bandit.py`, `bandit_archer.py` and what only they use of `body.py`, `bows.py`, `draw.py`, `gear.py`, `hair.py`, `local.py` and `rig.py`.
-- [ ] Update character-graphics.md (three looks of the bandit and their muted colors **[Yura]**, the beasts, 64 pixels per unit) and art-pipeline.md.
+- [ ] Update character-graphics.md (three looks of the bandit and their muted colors **[Yura]**, the beasts, 64 pixels per unit), art-pipeline.md and guidelines structure.md (`Art/Enemies/`).
