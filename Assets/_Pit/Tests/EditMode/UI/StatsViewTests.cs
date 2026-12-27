@@ -146,32 +146,49 @@ namespace Pit.Tests.UI
             Assert.That(view.Heal.Readout.text, Is.EqualTo("?"));
         }
 
-        /// <summary>A character without a unit shows its stats too; a regeneration in points per regeneration step, in seconds.</summary>
-        [Test]
-        public void Mana_AndRegeneration_InPointsPerFiveSeconds()
+        /// <summary>
+        /// A regeneration has no row: the tooltip of its maximum says it, in points per regeneration step, in seconds, and follows it
+        /// under a still pointer.
+        /// </summary>
+        [TestCase(StatType.MaxHp, "Health regeneration")]
+        [TestCase(StatType.MaxMana, "Mana regeneration")]
+        public void MaximumTooltip_SaysItsRegeneration_Live(StatType maximum, string regeneration)
         {
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
             stats.HpRegen = 1450;
+            stats.ManaRegen = 1450;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            var view = Open();
+            string description = _stage.Ui.Config.StatLines.Single(line => line.Stat == maximum).Description;
+
+            _stage.Hover(view.Rows.Single(row => row.Stat == maximum));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo($"{description}\n{regeneration} 14.5 / 5 s"));
+
+            stats.HpRegen = 100;
             stats.ManaRegen = 100;
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
-
-            var view = Open();
-
-            Assert.That(ValueOf(view, "Max mana"), Is.EqualTo("100"));
-            Assert.That(ValueOf(view, "Mana regeneration"), Is.EqualTo("1.0 / 5 s"));
-            Assert.That(ValueOf(view, "Health regeneration"), Is.EqualTo("14.5 / 5 s"));
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo($"{description}\n{regeneration} 1.0 / 5 s"));
         }
 
-        [TestCase(0, "+0")]
-        [TestCase(10, "+1 tile")]
-        [TestCase(15, "+1.5 tiles")]
-        public void ShotRange_Tiles(int tenths, string text)
+        /// <summary>The same gap above every group's first row, the base stats' columns above the first; the rows of one group touch.</summary>
+        [Test]
+        public void Rows_InGroups_TheSameGapBetween()
         {
-            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            stats.ShotRange = tenths;
-            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            var view = Open();
+            _layout.LayOut();
+            float gap = (float)JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stats"]!["list"]!["groupGap"]!;
+            Assert.That(gap, Is.GreaterThan(0f));
+            var starts = _stage.Ui.Config.StatLines.Where(line => line.StartsGroup).Select(line => line.Stat).ToArray();
+            Assert.That(starts, Has.Length.EqualTo(5), "precondition");
 
-            Assert.That(ValueOf(Open(), "Shot range"), Is.EqualTo(text));
+            float bottom = _layout.BoundsOf(view.Rows[2]).yMin;
+            foreach (var row in view.Rows.Skip(6))
+            {
+                var place = _layout.BoundsOf(row);
+                Assert.That(bottom - place.yMax, Is.EqualTo(starts.Contains(row.Stat) ? gap : 0f).Within(0.01f), row.Name.text);
+                bottom = place.yMin;
+            }
         }
 
         [Test]
@@ -182,9 +199,7 @@ namespace Pit.Tests.UI
             var view = Open();
             view.Search.Show(1000f, 3f, 1000f);
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
-            stats.HpRegen = 99_990;
-            stats.ManaRegen = 99_990;
-            stats.ShotRange = 9_995;
+            stats.MaxMana = 99_999;
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
             _layout.LayOut();
@@ -196,7 +211,7 @@ namespace Pit.Tests.UI
             Assert.That(_layout.BoundsOf(view).yMax, Is.LessThanOrEqualTo(topBarBottom + 0.01f), "under the top bar");
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
             var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Mana, view.Search, view.HealName, view.ManaName, view.SearchName, view.BasicAttack, view.BasicAttackName, view.AutoAttack, view.AutoAttackName }).ToArray();
-            Assert.That(view.Rows, Has.Count.EqualTo(25), "precondition");
+            Assert.That(view.Rows, Has.Count.EqualTo(22), "precondition");
             foreach (var part in parts)
             {
                 Assert.That(_layout.IsInside(view, part), Is.True, part.name);

@@ -342,15 +342,18 @@ STATS = {'w': 260,
         'note': "bar_back with bar_xp inside (2 px inset), its name at the left inside, the value centered ('45/600')"},
  'health': {'x': 129, 'y': 14, 'w': 117, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
  'list': {'x': 0, 'y': 30, 'w': 246, 'h': 280, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
-          'baseStats': {'columns': 2, 'rows': 3, 'w': 111, 'gap': 12, 'h': 44,
+          'baseStats': {'columns': 2, 'rows': 3, 'w': 111, 'gap': 12, 'h': 36,
                         'note': "the six base stats above the others, down the left column and then the right: Strength, "
-                                "Dexterity, Vitality; Intelligence, Wisdom, Willpower; 8 px of room under them"},
-          'note': "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right "
-                  "(colors.text.digits); the base stats and 19 stats fill it; the stat's description is its tooltip"},
+                                "Dexterity, Vitality; Intelligence, Wisdom, Willpower"},
+          'groupGap': 8,
+          'note': "one line per UiConfig.StatLines entry but those for tooltips only: the name left (colors.text.text), "
+                  "the value right (colors.text.digits); groupGap above each line that starts a group "
+                  "(StatLine.StartsGroup); the base stats, 16 stats and 5 gaps fill it; the stat's description is its "
+                  "tooltip"},
  'sliders': {'y': [314, 344],
              'columns': [{'x': 0, 'w': 117}, {'x': 129, 'w': 117}],
              'label': {'h': 12, 'note': "the name left, the value right (colors.text.digits): 'Heal at' 40%, "
-                                        "'Drink mana at' 30%, 'Search distance' 6.0"},
+                                        "'Mana restore at' 30%, 'Search distance' 6.0"},
              'slider': {'dy': 14, 'h': 12, 'w': 246,
                         'track': {'y': 2, 'h': 8, 'sprite': 'slider_track'},
                         'fill': {'inset': 2, 'h': 4, 'sprite': 'slider_fill', 'note': 'always 4 px tall: Sliced '

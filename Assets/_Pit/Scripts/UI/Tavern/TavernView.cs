@@ -38,7 +38,7 @@ namespace Pit.UI.Tavern
         private readonly StatType[] _shownStats =
         {
             StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower,
-            StatType.MaxHp, StatType.Attack, StatType.Defense, StatType.MagicAttack, StatType.MagicDefense,
+            StatType.MaxHp, StatType.Attack, StatType.MagicAttack, StatType.Defense, StatType.MagicDefense,
         };
 
         public WindowView Frame = null!;
@@ -61,7 +61,7 @@ namespace Pit.UI.Tavern
         public float ClassPitch;
         [Tooltip("The headers' labels: 'Class', then '<class>, level 1'.")]
         public TMP_Text[] Headers = Array.Empty<TMP_Text>();
-        [Tooltip("The six base stats, max health, the physical attack and defense, the magic ones, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
+        [Tooltip("The six base stats, max health, the physical and the magic attack, the two defenses, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
         public TMP_Text[] StatLabels = Array.Empty<TMP_Text>();
         [Tooltip("The numbers a hire of the chosen class will have, right aligned, in the labels' order.")]
         public TMP_Text[] StatValues = Array.Empty<TMP_Text>();

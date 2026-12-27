@@ -414,7 +414,7 @@ namespace Pit.Tests.PlayMode
             Leave(costly!);
         }
 
-        /// <summary>The stats window as it opens, with a base stat's tooltip, then with a weapon in each hand.</summary>
+        /// <summary>The stats window as it opens, with a base stat's tooltip, with max health's, which says the regeneration, then with a weapon in each hand.</summary>
         [UnityTest]
         public IEnumerator Stats()
         {
@@ -425,6 +425,18 @@ namespace Pit.Tests.PlayMode
             var tip = view.Rows[0].Tip;
             yield return Hover(tip);
             Shoot("05b-stats-base-stat-tip");
+            Leave(tip);
+            foreach (var row in view.Rows)
+            {
+                if (row.Stat == Pit.Sim.Stats.StatType.MaxHp)
+                {
+                    tip = row.Tip;
+                }
+            }
+
+            yield return Hover(tip);
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Health regeneration "), "it says how much comes back");
+            Shoot("05d-stats-max-health-tip");
             Leave(tip);
             HoldPair(hero);
             yield return _game.NextTick();

@@ -1070,7 +1070,7 @@ namespace Pit.Tests.UI
             Assert.That(classes.Select(shipped => shipped.StartingGear.Count), Has.All.LessThanOrEqualTo(view.WearLines.Length));
         }
 
-        /// <param name="over">How far a line's own rect goes past its text at each side.</param>
+        /// <param name="over">How far a line's own rect, and that of the line below, goes past its text at each side.</param>
         private void AssertLinesApart(RectTransform above, IEnumerable<TMP_Text> lines, RectTransform below, float over)
         {
             float bottom = Place(above).yMax;
@@ -1081,7 +1081,7 @@ namespace Pit.Tests.UI
                 bottom = place.yMax - over;
             }
 
-            Assert.That(Place(below).yMin, Is.GreaterThanOrEqualTo(bottom), below.name);
+            Assert.That(Place(below).yMin + over, Is.GreaterThanOrEqualTo(bottom), below.name);
         }
 
         /// <summary>
@@ -1177,9 +1177,13 @@ namespace Pit.Tests.UI
                 ["Hire"] = new Rect(page.width - (float)bottom["right"]! - hireW, (float)bottom["y"]!, hireW, (float)bottom["h"]!),
             };
             string[] parts = stats["parts"]!.Select(part => (string)part!).ToArray();
+            Assert.That(parts[(int)stats["baseStats"]!], Is.EqualTo("MaxHealth"), "the first under the base stats");
+            Assert.That((float)stats["groupGap"]!, Is.GreaterThan(0f));
             for (int i = 0; i < parts.Length; i++)
             {
-                var line = new Rect((float)stats["x"]!, (float)stats["y"]! - 2f + i * (float)stats["pitch"]!, (float)stats["w"]!, (float)stats["h"]! + 4f);
+                // Under the base stats a gap, as the stats window's.
+                float gap = i < (int)stats["baseStats"]! ? 0f : (float)stats["groupGap"]!;
+                var line = new Rect((float)stats["x"]!, (float)stats["y"]! - 2f + gap + i * (float)stats["pitch"]!, (float)stats["w"]!, (float)stats["h"]! + 4f);
                 // Its objects are named by the manifest's part: PhysicalAttack → PhysicalAttackLabel, PhysicalAttackValue.
                 string part = parts[i];
                 expected[part + "Label"] = line;

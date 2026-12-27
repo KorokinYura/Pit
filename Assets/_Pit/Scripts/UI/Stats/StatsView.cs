@@ -15,7 +15,7 @@ namespace Pit.UI.Stats
 {
     /// <summary>
     /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config but those for
-    /// tooltips only (StatLine.IsInTooltipsOnly), the six base stats in two columns above the others, the three
+    /// tooltips only (StatLine.IsInTooltipsOnly), in groups, the six base stats in two columns above the others, the three
     /// sliders and the two check boxes. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
@@ -41,6 +41,8 @@ namespace Pit.UI.Stats
         public StatRowView Template = null!;
         [Tooltip("The same for a base stat, in the two columns above the others.")]
         public StatRowView BaseTemplate = null!;
+        [Tooltip("The empty room between two groups of rows, inactive; one is made from it above each row that starts a group (StatLine.StartsGroup).")]
+        public RectTransform GapTemplate = null!;
         public TMP_Text HealName = null!;
         public PixelSlider Heal = null!;
         public TMP_Text ManaName = null!;
@@ -107,6 +109,11 @@ namespace Pit.UI.Stats
                     continue;
                 }
 
+                if (line.StartsGroup)
+                {
+                    Instantiate(GapTemplate, GapTemplate.parent, false).gameObject.SetActive(true);
+                }
+
                 var template = default(BaseStatBlock).Holds(line.Stat) ? BaseTemplate : Template;
                 var row = Instantiate(template, template.transform.parent, false);
                 row.Attach(config, tooltip, line);
@@ -114,6 +121,7 @@ namespace Pit.UI.Stats
                 _rows.Add(row);
             }
 
+            GapTemplate.gameObject.SetActive(false);
             Template.gameObject.SetActive(false);
             BaseTemplate.gameObject.SetActive(false);
         }
@@ -164,7 +172,7 @@ namespace Pit.UI.Stats
             DrawCharacter(stats.Character, isFirst);
             foreach (var row in _rows)
             {
-                row.Show(stats.Stats.Get(row.Stat), _text, _facts.PerInterval);
+                row.Show(stats.Stats, _text, _facts.PerInterval);
             }
         }
 

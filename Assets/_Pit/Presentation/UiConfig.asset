@@ -83,141 +83,169 @@ MonoBehaviour:
     Description: The force of its blows.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 230
     Name: Dexterity
     Description: How quick and deft it is.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 240
     Name: Vitality
     Description: How sturdy it is. Health regeneration grows with max health.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 250
     Name: Intelligence
     Description: The power of its magic. Heals that count magic attack grow with it.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 260
     Name: Wisdom
     Description: How quickly and keenly it casts.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 270
     Name: Willpower
     Description: How much mana it holds. Mana regeneration grows with max mana.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 0
     Name: Max health
     Description: The most health it can have.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 1
   - Stat: 160
     Name: Health regeneration
     Description: The health it regains all the time, in combat too.
     Format: 30
-    IsInTooltipsOnly: 0
+    IsInTooltipsOnly: 1
+    StartsGroup: 0
   - Stat: 150
     Name: Max mana
     Description: The most mana it can have.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 170
     Name: Mana regeneration
     Description: The mana it regains all the time, in combat too.
     Format: 30
-    IsInTooltipsOnly: 0
+    IsInTooltipsOnly: 1
+    StartsGroup: 0
   - Stat: 10
     Name: Physical attack
     Description: The strength of its basic attack and of its skills' physical damage.
     Format: 0
     IsInTooltipsOnly: 0
-  - Stat: 20
-    Name: Physical defense
-    Description: Weakens the physical damage it takes.
-    Format: 0
-    IsInTooltipsOnly: 0
+    StartsGroup: 1
   - Stat: 130
     Name: Magic attack
     Description: The strength of its skills' magic damage and of heals that grow with it.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
+  - Stat: 20
+    Name: Physical defense
+    Description: Weakens the physical damage it takes.
+    Format: 0
+    IsInTooltipsOnly: 0
+    StartsGroup: 1
   - Stat: 140
     Name: Magic defense
     Description: Weakens the magic damage it takes.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 30
     Name: Debuff resist
     Description: Harmful effects land on it less often.
     Format: 0
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 40
     Name: Attack speed
     Description: How often it uses its basic attack and how soon a physical skill lands; a skill's cooldown stays. Two weapons slow only the basic attack; the number here counts that.
     Format: 20
     IsInTooltipsOnly: 0
+    StartsGroup: 1
   - Stat: 120
     Name: Cast speed
     Description: How soon a magic skill lands; a skill's cooldown stays.
     Format: 20
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 50
     Name: Move speed
     Description: The speed it walks at.
     Format: 20
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 180
     Name: Shot range
     Description: The distance added to the range of its shots.
     Format: 40
-    IsInTooltipsOnly: 0
+    IsInTooltipsOnly: 1
+    StartsGroup: 0
   - Stat: 60
     Name: Basic crit chance
     Description: How often its basic attack is a critical hit.
     Format: 10
     IsInTooltipsOnly: 0
+    StartsGroup: 1
   - Stat: 70
     Name: Basic crit power
     Description: The damage of a critical basic attack, against a normal one.
     Format: 20
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 80
     Name: Physical crit chance
     Description: How often its physical skill is a critical hit.
     Format: 10
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 90
     Name: Physical crit power
     Description: The damage of a critical physical skill, against a normal one.
     Format: 20
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 100
     Name: Magic crit chance
     Description: How often its magic skill is a critical hit.
     Format: 10
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 110
     Name: Magic crit power
     Description: The damage of a critical magic skill, against a normal one.
     Format: 20
     IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 190
     Name: Damage dealt
     Description: Added to the damage of every hit it deals.
     Format: 20
     IsInTooltipsOnly: 1
+    StartsGroup: 0
   - Stat: 200
     Name: Resistance
     Description: Shortens stuns, knockbacks and debuffs on the character.
     Format: 20
     IsInTooltipsOnly: 1
+    StartsGroup: 0
   - Stat: 210
     Name: Shot's magic part
     Description: The share of its magic attack that a bow's own shot adds to its damage.
     Format: 20
     IsInTooltipsOnly: 1
+    StartsGroup: 0
   ThresholdStep: 5
   SearchRadiusStep: 0.1
   GroupPanelWidth: 128

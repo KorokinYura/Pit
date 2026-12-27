@@ -60,8 +60,8 @@ namespace Pit.Tests.UI
             Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo("100%"));
             Assert.That(ValueOf(view, StatType.BasicCritChance), Is.EqualTo("5.5%"));
             Assert.That(ValueOf(view, StatType.BasicCritPower), Is.EqualTo("200%"));
-            _stage.Hover(RowOf(view, StatType.MaxHp));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(lines.Single(line => line.Stat == StatType.MaxHp).Description));
+            _stage.Hover(RowOf(view, StatType.Attack));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(lines.Single(line => line.Stat == StatType.Attack).Description));
 
             stats.Attack = PointReads.Hundredths(33);
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
@@ -145,7 +145,7 @@ namespace Pit.Tests.UI
         {
             var lines = _stage.Ui.Config.StatLines;
             var hidden = lines.Where(line => line.IsInTooltipsOnly).ToArray();
-            Assert.That(hidden.Select(line => line.Stat), Is.EquivalentTo(new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic }), "precondition: shipped so");
+            Assert.That(hidden.Select(line => line.Stat), Is.EquivalentTo(new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic, StatType.HpRegen, StatType.ManaRegen, StatType.ShotRange }), "precondition: shipped so");
             _stage.Ui.Config.StatLines = lines.OrderBy(line => !line.IsInTooltipsOnly).ToArray();
 
             var view = Open(_hero);
@@ -298,13 +298,13 @@ namespace Pit.Tests.UI
             AssertBox(view.AutoAttack, false);
         }
 
-        /// <summary>"Drink mana at", under the heal threshold's: a slider and an order of its own.</summary>
+        /// <summary>"Mana restore at", beside the heal threshold's: a slider and an order of its own.</summary>
         [Test]
         public void Slider_SendsManaThreshold()
         {
             var view = Open(_hero);
             var sent = _stage.CharacterOrders.ManaThresholds;
-            Assert.That(view.ManaName.text, Is.EqualTo("Drink mana at"));
+            Assert.That(view.ManaName.text, Is.EqualTo("Mana restore at"));
             Assert.That((view.Mana.minValue, view.Mana.maxValue, view.Mana.value), Is.EqualTo((0f, 100f, 30f)));
             Assert.That(view.Mana.Readout.text, Is.EqualTo("30%"));
             Assert.That(sent, Is.Empty, "shown, not asked for");

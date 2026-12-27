@@ -16,8 +16,13 @@ namespace Pit.UI.Common
         public StatFormat Format;
         [Tooltip("Named only where something changes the stat (tooltips, item cards): the stats window has no row for it.")]
         public bool IsInTooltipsOnly;
+        [Tooltip("Its row starts a group in the stats window: a gap stands above it.")]
+        public bool StartsGroup;
 
-        /// <summary>Writes a number of this stat as a character has it, allocating nothing once the builder is big enough.</summary>
+        /// <summary>
+        /// Writes a number of this stat as a character has it, allocating nothing once the builder is big enough; not of one in
+        /// tiles, which no window shows.
+        /// </summary>
         /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
         public readonly void Append(StringBuilder text, int value, string perInterval)
         {
@@ -33,10 +38,6 @@ namespace Pit.UI.Common
                 case StatFormat.PerInterval:
                     // Hundredths of a point, cut to a tenth.
                     AppendOneDecimal(text, value / 10).Append(perInterval);
-                    break;
-                case StatFormat.Tiles:
-                    // What it adds to a distance, so with a plus.
-                    AppendTiles(value >= 0 ? text.Append('+') : text, value);
                     break;
                 default:
                     number.AppendWhole(text, value);

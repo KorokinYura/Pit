@@ -109,6 +109,7 @@ namespace Pit.Tests.Content
         {
             var lines = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).StatLines;
             var tooltipOnlyPercents = new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic };
+            var tooltipOnly = tooltipOnlyPercents.Concat(new[] { StatType.HpRegen, StatType.ManaRegen, StatType.ShotRange }).ToArray();
 
             Assert.That(lines.Select(line => line.Stat), Is.EquivalentTo(Enum.GetValues(typeof(StatType)).Cast<StatType>()));
             Assert.That(lines.Take(6).Select(line => line.Stat), Is.EqualTo(new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower }), "the base stats first");
@@ -123,8 +124,34 @@ namespace Pit.Tests.Content
                 bool isPercent = line.Stat.ToString().EndsWith("Speed") || line.Stat.ToString().EndsWith("Power") || tooltipOnlyPercents.Contains(line.Stat);
                 Assert.That(line.Format == StatFormat.Percent, Is.EqualTo(isPercent), line.Stat.ToString());
                 Assert.That(line.Format == StatFormat.Tiles, Is.EqualTo(line.Stat == StatType.ShotRange), line.Stat.ToString());
-                Assert.That(line.IsInTooltipsOnly, Is.EqualTo(tooltipOnlyPercents.Contains(line.Stat)), line.Stat.ToString());
+                Assert.That(line.IsInTooltipsOnly, Is.EqualTo(tooltipOnly.Contains(line.Stat)), line.Stat.ToString());
             }
+        }
+
+        /// <summary>The stats window's groups (Yura, 2026-12-27), and with them the order in which an item's texts name its stats.</summary>
+        [Test]
+        public void ShippedStatLines_InGroups()
+        {
+            var groups = new List<List<StatType>> { new List<StatType>() };
+            foreach (var line in AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).StatLines.Where(line => !line.IsInTooltipsOnly))
+            {
+                if (line.StartsGroup)
+                {
+                    groups.Add(new List<StatType>());
+                }
+
+                groups[^1].Add(line.Stat);
+            }
+
+            Assert.That(groups, Is.EqualTo(new[]
+            {
+                new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower },
+                new[] { StatType.MaxHp, StatType.MaxMana },
+                new[] { StatType.Attack, StatType.MagicAttack },
+                new[] { StatType.Defense, StatType.MagicDefense, StatType.DebuffResist },
+                new[] { StatType.AttackSpeed, StatType.CastSpeed, StatType.MoveSpeed },
+                new[] { StatType.BasicCritChance, StatType.BasicCritPower, StatType.PhysicalCritChance, StatType.PhysicalCritPower, StatType.MagicCritChance, StatType.MagicCritPower },
+            }));
         }
 
         [Test]

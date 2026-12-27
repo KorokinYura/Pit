@@ -1,4 +1,5 @@
 using System.Text;
+using Pit.Presentation;
 using Pit.Sim.Stats;
 using Pit.UI.Common;
 using TMPro;
@@ -6,7 +7,10 @@ using UnityEngine;
 
 namespace Pit.UI.Stats
 {
-    /// <summary>One stat: its name and its number, with what it does as the tooltip. It writes only what changed.</summary>
+    /// <summary>
+    /// One stat: its name and its number, with what it does as the tooltip, a maximum's with how much of it comes back. It writes
+    /// only what changed.
+    /// </summary>
     public sealed class StatRowView : MonoBehaviour
     {
         public TMP_Text Name = null!;
@@ -20,12 +24,16 @@ namespace Pit.UI.Stats
         private StatLine _line;
         private string _description = "";
         private int _value;
+        // How much of a maximum comes back, for its tooltip; none for any other stat.
+        private StatLine? _regeneration;
+        private int _regained;
         private bool _isDrawn;
 
         /// <summary>Once, before the first draw.</summary>
         public void Attach(UiConfig config, Tooltip tooltip, in StatLine line)
         {
             _line = line;
+            _regeneration = RegenerationOf(line.Stat, config);
             Name.color = config.TextColor;
             Name.SetText(line.Name);
             Value.color = config.DigitColor;
@@ -48,19 +56,51 @@ namespace Pit.UI.Stats
             }
         }
 
+        /// <param name="stats">The character's; the row takes its own.</param>
         /// <param name="text">To write with.</param>
         /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
-        public void Show(int value, StringBuilder text, string perInterval)
+        public void Show(in ShownStats stats, StringBuilder text, string perInterval)
         {
-            if (_isDrawn && value == _value)
+            int value = stats.Get(_line.Stat);
+            if (!_isDrawn || value != _value)
             {
-                return;
+                _value = value;
+                _line.Append(text.Clear(), value, perInterval);
+                Value.SetText(text);
+            }
+
+            if (_regeneration is StatLine regeneration)
+            {
+                int regained = stats.Get(regeneration.Stat);
+                if (!_isDrawn || regained != _regained)
+                {
+                    _regained = regained;
+                    text.Clear().Append(_line.Description).Append('\n').Append(regeneration.Name).Append(' ');
+                    regeneration.Append(text, regained, perInterval);
+                    Tip.Say(_line.Name, text.ToString());
+                }
             }
 
             _isDrawn = true;
-            _value = value;
-            _line.Append(text.Clear(), value, perInterval);
-            Value.SetText(text);
+        }
+
+        private StatLine? RegenerationOf(StatType stat, UiConfig config)
+        {
+            StatType? regeneration = stat switch
+            {
+                StatType.MaxHp => StatType.HpRegen,
+                StatType.MaxMana => StatType.ManaRegen,
+                _ => null,
+            };
+            foreach (var line in config.StatLines)
+            {
+                if (line.Stat == regeneration)
+                {
+                    return line;
+                }
+            }
+
+            return null;
         }
     }
 }
