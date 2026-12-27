@@ -28,11 +28,15 @@ namespace Pit.Tests.AI
         private const int TickShare = SturdyHp * 100 / 5 / TicksPerSecond;
         private const int WoundedHp = 1000;
 
+        /// <summary>Hit first, so that a passive one goes after the hero too.</summary>
         [Test]
-        public void TargetLeavesTheTerritory_HealsEveryTickOfTheWay_StopsAtHome()
+        public void TargetLeavesTheTerritory_HealsEveryTickOfTheWay_StopsAtHome([Values] Temperament temperament)
         {
-            using var sim = NewSim(WithShortLeash(WithField(20)));
+            var content = WithShortLeash(WithField(20));
+            RatOf(content).Temperament = temperament;
+            using var sim = NewSim(content);
             var hero = Solo(sim, Inside);
+            Hit(sim, sim.TickUntilEnemyIn(Field), hero);
             var rat = LureOutWounded(sim, hero);
             Assert.That(Gain(sim, rat), Is.Zero, "precondition: not while it has a target");
 

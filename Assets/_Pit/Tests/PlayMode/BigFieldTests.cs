@@ -146,6 +146,7 @@ namespace Pit.Tests.PlayMode
             int fewestViews = int.MaxValue;
             int mostViews = 0;
             yield return _game.SettleMeadows();
+            frames.CountFights(fieldIndex);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 yield return frames.Next(frame >= WarmUpFrames);
@@ -158,6 +159,7 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation && watched.Index == fieldIndex, Is.True, "the hero's group stayed in the field");
             Assert.That(container.Resolve<Selection>().Selected, Is.Not.EqualTo(Entity.Null), "the hero is alive and selected (nobody died)");
+            frames.AssertFought();
             _game.AssertBarShown();
             int living = _game.Living(fieldIndex).Length;
             var map = container.Resolve<MapView>().Instance;

@@ -1576,6 +1576,9 @@ namespace Pit.Tests.PlayMode
             // which cuts its health to its maximum.
             _game.World.EntityManager.SetComponentData(target, new Health { Current = 1_000_000 * StatRules.Point });
             sender.OrderAttack(hero, target);
+            // A tick before the shot, as a player's two clicks: an order of the same tick counts as the later one, and the shot would
+            // be refused with a tree in its line instead of walking round it (UseWalk.Forbidden).
+            yield return _game.NextTick();
             yield return ShootOnItsWay(hero, usable, target, "42-field-archer");
 
             ArmFor(hero, unusable);

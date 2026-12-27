@@ -248,6 +248,7 @@ namespace Pit.Tests.PlayMode
             int hoveredFrames = 0;
             int measured = 0;
             int positionWrites = walkers.PositionWrites;
+            frames.CountFights(fieldIndex);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 // The pointer sways over the building: the tooltip follows it every frame.
@@ -262,7 +263,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(watched.IsHub, Is.True, "the hub view stayed watched");
-            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            frames.AssertFought();
             int characters = walkers.Walkers.Count(walker => !walker.IsVillager);
             int villagers = walkers.Walkers.Count(walker => walker.IsVillager);
             int drawn = walkers.Walkers.Count(IsDrawn);
@@ -270,7 +271,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] village rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom) over the square {_square}: {screen.Count} cells on screen with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {characters} characters and {villagers} villagers walking ({drawn} drawn, {onScreen} on screen at the end, {walkers.PositionWrites - positionWrites} position writes since the warm-up began, {walkers.Restyles} restyles), the hero fighting in the field; the pointer swaying over {building.Kind} (hovered in {hoveredFrames} of {measured} measured frames, the mouse at {_mouse!.position.ReadValue()}, the pointer action at {Pointer.current?.position.ReadValue()}, over the UI {container.Resolve<EventSystemPointer>().IsPointerOverUi()}: {UiUnder(building.Point)}); {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("canvas markers", name => name.Contains("Canvas"))}; {frames.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}; {frames.MarkerTimes("Pit.BuildingHover", name => name.StartsWith("Pit.BuildingHover"))}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] village rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom) over the square {_square}: {screen.Count} cells on screen with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {characters} characters and {villagers} villagers walking ({drawn} drawn, {onScreen} on screen at the end, {walkers.PositionWrites - positionWrites} position writes since the warm-up began, {walkers.Restyles} restyles), the hero fighting in the field; the pointer swaying over {building.Kind} (hovered in {hoveredFrames} of {measured} frames after the warm-up, the mouse at {_mouse!.position.ReadValue()}, the pointer action at {Pointer.current?.position.ReadValue()}, over the UI {container.Resolve<EventSystemPointer>().IsPointerOverUi()}: {UiUnder(building.Point)}); {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("canvas markers", name => name.Contains("Canvas"))}; {frames.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}; {frames.MarkerTimes("Pit.BuildingHover", name => name.StartsWith("Pit.BuildingHover"))}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
             SaveScreenshot(scene.Camera);
             Assert.That(characters, Is.EqualTo(HubCharacters), "a walker for every character in the hub");
             Assert.That(villagers, Is.EqualTo(10), "and for the ten villagers");
@@ -319,6 +320,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(openingSortMs, Is.GreaterThan(0.0), "the opening frame sorted the stash (each fixture's stash differs)");
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
             int rows = (StashItems + 8) / 9;
+            frames.CountFights(_fieldIndex);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 var content = view.Scroll.content;
@@ -327,7 +329,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(windows.IsOpen(WindowId.Stash), Is.True, "the stash window stayed open");
-            Assert.That(_game.Living(_fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            frames.AssertFought();
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
@@ -426,6 +428,7 @@ namespace Pit.Tests.PlayMode
             int listRows = Mathf.RoundToInt(view.ListContent.sizeDelta.y / view.Pitch) - ui.ShopListRows;
             Assert.That(rows, Is.GreaterThan(0), "the filtered grid scrolls");
             Assert.That(listRows, Is.GreaterThan(0), "the list scrolls");
+            frames.CountFights(_fieldIndex);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 var content = view.Scroll.content;
@@ -444,7 +447,7 @@ namespace Pit.Tests.PlayMode
             var shown = view.Goods.Views.Where(slot => slot.gameObject.activeSelf).ToList();
             Assert.That(shown, Is.Not.Empty);
             Assert.That(shown.Select(slot => categories.Of(slot.Item.Id)), Has.All.EqualTo(ItemCategory.Materials), "every shown slot a material");
-            Assert.That(_game.Living(_fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            frames.AssertFought();
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
@@ -547,6 +550,7 @@ namespace Pit.Tests.PlayMode
             int listRows = Mathf.RoundToInt(view.DismantleListScroll.content.sizeDelta.y / view.SlotPitch) - ui.DismantleListRows;
             Assert.That(rows, Is.GreaterThan(0), "the grid scrolls");
             Assert.That(listRows, Is.GreaterThan(0), "the list scrolls");
+            frames.CountFights(fieldIndex);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 view.DismantleScroll.content.anchoredPosition = new Vector2(0f, frame % rows * view.SlotPitch);
@@ -559,7 +563,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "the forge window stayed open");
             Assert.That(view.DismantleCount.text, Is.EqualTo(full), "the lines stayed listed");
             Assert.That(IsQuestActive(BringQuest), Is.True, "the Bring quest stayed taken");
-            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            frames.AssertFought();
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
@@ -662,11 +666,13 @@ namespace Pit.Tests.PlayMode
             }
 
             using var frames = new RenderedFrames(_game, _camera!, _width, _height, OpenWindowsCapacity);
+            frames.CountFights(_fieldIndex);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 yield return frames.Next(frame >= WarmUpFrames);
             }
 
+            frames.AssertFought();
             var tickMs = frames.TickFrameMs();
             tickSets.Add((label, tickMs.Average(), frames.P99Ms(tickMs)));
             TestContext.WriteLine($"[Perf] {label}, with the quests and settings windows, open in the hub view at {frames.Width}x{frames.Height} pixels: its opening frame {openingMs:F2} ms; then {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("UGUI.Rendering.UpdateBatches", name => name == "UGUI.Rendering.UpdateBatches")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");

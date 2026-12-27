@@ -72,8 +72,8 @@ namespace Pit.Tests.Performance
         private const double ViewSyncWorstCeilingMs = 15.0;
         // A loose bound on the big field's worst measured tick: the walkers' long searches land on one tick.
         private const double BigFieldWorstTickCeilingMs = 20.0;
-        // Well under the least that a tick of ZonesRoundObstacles.IsWave closed (measurements.md).
-        private const int FewestWaveCells = 20_000;
+        // Between the least that a tick of ZonesRoundObstacles.IsWave closed (27 748) and what one closed with some of the ways missing (24 165).
+        private const int FewestWaveCells = 26_000;
         // The game's cadence: rendered frames per second.
         private const int FramesPerSecond = 60;
         private const int LayersPerCharacter = 4;
@@ -3187,10 +3187,17 @@ namespace Pit.Tests.Performance
                 .Select(entry => $"{entry.Key.Split('.').Last()} {entry.Value / ticks:F3}"));
         }
 
-        /// <summary>The systems that work for stances, mana and effects (Plan 06 M4), as <see cref="Split"/> prints them.</summary>
+        /// <summary>
+        /// The systems that work for stances, mana and effects (Plan 06 M4), then those of the enemies' rules (Plan 08 M1), as
+        /// <see cref="Split"/> prints them.
+        /// </summary>
         private string Named(Dictionary<string, double> msBySystem, int ticks)
         {
-            var systems = new[] { nameof(ToggleUpkeepSystem), nameof(RegenerationSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem) };
+            var systems = new[]
+            {
+                nameof(ToggleUpkeepSystem), nameof(RegenerationSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem),
+                nameof(EnemyDecisionSystem), nameof(CallForHelpSystem), nameof(HealLedOutSystem),
+            };
             return TimesOf(systems, msBySystem, ticks);
         }
 
@@ -3472,7 +3479,8 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The shipped field and the shipped config (both from the Simulation subscene), its zones filled on the first tick
-        /// (the spawn tick, timed). The shipped warrior is made sturdy (only its MaxHp), so nobody dies during a measurement.
+        /// (the spawn tick, timed). Of the shipped content only the warrior's MaxHp is changed, so that nobody dies during a
+        /// measurement, and the temperaments: every enemy is aggressive, so that its zone fights.
         /// Four groups of four warriors fight in four zones (the first rat zone, the first and last wolf zones and the first
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
         /// the watched group in manual control (only the watched group takes orders), one starting in each of those

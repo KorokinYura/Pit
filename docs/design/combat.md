@@ -59,14 +59,16 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.
 - Autobattle uses a looped taunt as any attack skill, also when the character fights alone. **[Yura]**
-- The first taunt is the warrior's: learned for gold, usable with any weapon, a shorter cooldown each level. **[Yura]** Its radius stays a little under the enemies' aggro ranges, so that it wakes nobody else. Planned: it becomes the tank's, and a warrior that knows it keeps it. **[Yura]**
+- The first taunt is the warrior's: learned for gold, usable with any weapon, a shorter cooldown each level. **[Yura]** Its radius stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. Planned: it becomes the tank's, and a warrior that knows it keeps it. **[Yura]**
 
 ### Temperament
 
 - **Aggressive:** attacks any character that comes within its aggro range. **Passive:** never attacks first; in all else, also for autobattle, the auto-attack and the skills, it is an enemy like any other. **[Yura]** Content: `Temperament`.
 - **An attacked passive enemy fights the attacker's whole group**, the nearest one first, so a warrior in front protects the archer behind. **[Yura]** While angry it picks targets as an aggressive one does.
-- An attack is a hit, a push or a debuff attempt that reaches the enemy, landed or not, while its source is alive in the enemy's location. A taunt is none, but a passive enemy is still angry when it ends.
+- An attack is a hit (damage over time too), a push or a debuff attempt that reaches the enemy, landed or not, while its source is alive in the enemy's location. A taunt is none, but a passive enemy is still angry when it ends.
 - It calms down once it has no target and nobody attacked it for `RetaliationTicks`.
+- **Enemies answer [Yura, for now].** An enemy that was attacked goes for its attacker from any distance and walks home when nobody attacked it for `RetaliationTicks`. It does so only while no character it can reach is in its aggro range.
+- It answers the last one that attacked it. An attacker that fell is forgotten, also after a Rejoin, or every enemy it had hit would meet it at the entry.
 - **Social:** an enemy with a `Clan` comes to help when a character attacks one of the same clan within its `AssistRange`, a passive one too. **[Yura]** The bandits and their archers are one clan.
 - Only an attack calls, a killing blow too, so a helper calls nobody until it is attacked itself. To the one that comes, a call counts as an attack on itself, but it never takes it off an attacker it already has.
 - The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]**
@@ -252,7 +254,5 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - Any active skill on an enemy but a toggle may have a `ProjectileSpeed`; keep it well above walking speed, nothing checks that. All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. A target that fell and came back by Rejoin is not hit. Arrows aren't saved.
 - **What counts when [Yura]:** the shooter's stats are fixed when the arrow leaves; the target's defense, the spread and the crit are taken at the hit. An arrow whose shooter is dead or gone still hurts, but its kill gives no experience or gold.
 - An archer may shoot point-blank and doesn't run from an enemy that reaches it. **[Yura]**
-- **Enemies answer [Yura, for now].** An enemy that was attacked goes for its attacker from any distance within its territory and walks home when nobody attacked it for `RetaliationTicks`.
-- It does so only while no character it can reach is in its aggro range, so a warrior in front protects the archer behind. It answers the last one that attacked it. An attacker that fell is forgotten, also after a Rejoin, or every enemy it had hit would meet it at the entry.
 - There are physical bows (the archer's) and magic bows; the arcane archer uses either, and a magic one makes its skills stronger by its higher magic attack. **[Yura]** Only bows shoot: a staff's basic attack is melee, and its magic is in its holder's skills. **[Yura]**
 - While Enchanted arrows works, the bow's own shots also carry a share of the magic attack **[Yura]** (`ShotMagic`, only for a basic attack that flies); that part meets magic defense, and the whole hit crits as a basic attack.

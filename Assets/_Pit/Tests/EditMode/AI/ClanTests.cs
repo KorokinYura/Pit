@@ -63,6 +63,28 @@ namespace Pit.Tests.AI
             Assert.That(TargetOf(sim, helper), Is.EqualTo(hero));
         }
 
+        /// <summary>The one it calls was not there when the poison landed.</summary>
+        [Test]
+        public void LaterHitOfAPoison_Calls()
+        {
+            using var sim = NewSim();
+            var hero = Send(sim, HeroPlace)[0];
+            var caller = Spawn(sim, Rat, Center);
+            sim.Queue(new ApplyEffectRequest { Target = caller, Source = hero, EffectId = new ContentId("poison"), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            sim.Tick();
+            var helper = Spawn(sim, Rat, Near);
+
+            int health = sim.EntityManager.HealthOf(caller);
+            for (int tick = 0; tick < RetaliationTicks && sim.EntityManager.HealthOf(caller) == health; tick++)
+            {
+                AssertNotCalled(sim, helper);
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.HealthOf(caller), Is.LessThan(health), "precondition: the poison hit");
+            Assert.That(AttackerOf(sim, helper), Is.EqualTo(new LastAttacker { Unit = hero, Tick = sim.CurrentTick }));
+        }
+
         [TestCase(Stranger)]
         [TestCase(Loner)]
         public void OneOfAnotherClanOrNone_Stays(string kind)

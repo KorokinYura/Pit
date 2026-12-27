@@ -303,6 +303,7 @@ namespace Pit.Tests.PlayMode
             _changedManaTicks = 0;
             int mana = ManaOf(roster.Value);
             bool isHurt = false;
+            frames.CountFights(_game.Container.Resolve<WatchedLocation>().Index);
             for (int frame = 0; frame < warmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 uint version = roster.Version;
@@ -324,6 +325,8 @@ namespace Pit.Tests.PlayMode
                     ChangeVitals(isHurt);
                 }
             }
+
+            frames.AssertFought();
         }
 
         /// <summary>The mana of every member on the panel together.</summary>

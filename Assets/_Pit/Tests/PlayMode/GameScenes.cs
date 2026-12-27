@@ -387,6 +387,23 @@ namespace Pit.Tests.PlayMode
             };
         }
 
+        /// <summary>Whether a living enemy of the location goes for somebody in the newest tick (EnemyTarget): without one nobody fights there.</summary>
+        public bool HasEnemyWithATarget(int locationIndex)
+        {
+            using var enemies = new EntityQueryBuilder(Allocator.Temp).WithAll<EnemyTarget, LocationId>().WithDisabled<Dead>().Build(World.EntityManager);
+            enemies.SetSharedComponentFilter(new LocationId { Index = locationIndex });
+            using var targets = enemies.ToComponentDataArray<EnemyTarget>(Allocator.Temp);
+            foreach (var target in targets)
+            {
+                if (target.Value != Entity.Null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// A setup shortcut, as the simulation's own spawns are made: one enemy of the kind at that index of the content, at a
         /// world position of the location, tied to no spawn slot. The caller destroys it.

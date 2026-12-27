@@ -240,7 +240,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 - A pack taunted from behind a fence (1.779 / 4.976 / 5.466) pays for its long walk round, which goes on well after the taunt: don't read it as the price of a taunt.
 - Walking each partial leg to its end without searching on the way made a long order slower (1408 ticks against 1169): don't go back to it.
 - Walls must be created with their whole archetype and one collider per size: before that `LocationBootstrapSystem` took 2.9 to 3.3 ms of the spawn tick, after it 0.68 to 0.69.
-- Comparisons break when the scenario changes: the walkers' cells (runs before 3d04c30b are not comparable), and since 2026-12-25 the camp's new gates (non-walled `BigField_*` cases can't be compared cell for cell with older runs).
+- Comparisons break when the scenario changes: the walkers' cells (before 3d04c30b), the camp's new gates (non-walled `BigField_*`, 2026-12-25), and since the territories nearly every `BigField_*` case: strays go home, groups remember longer. Requests and cells tell.
 - Don't read an outlier or a p99 as the code's: the PC alone gave single ticks of 13.6, 42.910 and 52.3 ms; the stance field's worst tick once took 29.523 ms with 3.737 inside the systems; the garbage collector was found in some such ticks. Path requests and closed cells of one commit are deterministic, compare those too.
 
 ## Stress tests (`StressTests`)
