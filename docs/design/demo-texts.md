@@ -85,6 +85,7 @@ The carts from the mine came every week, then every other week. The last one cam
 - **Met (Wen):** Quiet. No, they won't come in here. They only go where the work is.
 - **Met (Wen):** The duke wanted more iron, so we dug deeper. We broke into a cave that was on no map. The first ones fell ill that week.
 - **Met (Wen):** They died, and in the morning they came to work. Every week there were more of them on the shift, and fewer of us.
+- **Met (Wen):** The foreman still keeps the count. While he counts, they work.
 
 ### `the_shift_goes_on`: The shift goes on
 

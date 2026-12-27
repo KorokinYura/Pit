@@ -63,13 +63,13 @@ The steps and what each teaches: [new game](new-game-and-tutorial.md#the-trainin
 | `the_pack_leader` | its lair | kill the pack leader | the big oaks for the ram | the mine |
 | `no_word_from_the_mine` | Abandoned mine | talk to Wen | why the iron stopped | |
 | `the_shift_goes_on` | Abandoned mine | kill zombie miners, bring iron ore | iron for the siege | the foreman's lair |
-| `the_foreman` | its lair | kill the foreman | the dead stop digging | the bandit road |
+| `the_foreman` | its lair | kill the foreman | the iron can be carted out again | the bandit road |
 | `cut_the_road` | Bandit road | kill bandits | the castle gets no more food | |
 | `count_the_nails` | Bandit road | bring crates of nails | the stolen siege stores | |
 | `under_seal` | Bandit road | bring a sealed letter | shows where the wall is weak | the castle |
 | `the_breach` | Castle | kill Rask | the siege | the last quest |
 
-- **Keys.** The quest before a boss gives its first key and opens its lair. When that run fails, the location's repeatable quest gives another key, so the chain can't get stuck.
+- **Keys.** The quest before a lair or the siege gives its first key and opens it. After a failed run a [repeatable quest](#repeatable-quests) gives another, so the chain can't get stuck.
 - After Rask's death the game shows the closing message, and the count is freed in it.
 
 ### Side quests
@@ -98,7 +98,7 @@ The steps and what each teaches: [new game](new-game-and-tutorial.md#the-trainin
 | `road_duty` | Bandit road | kill bandits | the siege |
 | `off_the_path` | Swamp | kill toads | |
 
-Each comes on the board once its location's first main quest is done, the swamp's once Sedge's first is. The castle has only the siege.
+Each comes on the board once its location's first main quest is done, the swamp's once `the_drowned` is. The castle has only the siege.
 
 ### The last quest
 
