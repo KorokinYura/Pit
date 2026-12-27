@@ -25,7 +25,7 @@
 | Sergeant Bruna | trains new mercenaries, tired, short of men | the outpost, then the siege lines |
 | Odo | the duke's quartermaster, counts every plank and sack | signs the orders on the quest board |
 | Marta | a farmer | the fields |
-| Hask | the foreman of the woodcutters | the old forest |
+| Hask | the head woodcutter | the old forest |
 | Wen | the mine's clerk, its only survivor | the mine |
 | Sedge | a herbalist | the swamp |
 | Finn | the duke's scout | the bandit road |
@@ -33,9 +33,7 @@
 ## Who gives which quest
 
 - **Main quests** are Odo's orders. **[Yura]** An order is taken and claimed like any quest of the board. The training's quests in the outpost are Bruna's; its last two, in the village, are Odo's.
-- **Side quests** come from the location's NPC. **[Yura]**
-- **Repeatable quests** stay on the board. **[Yura]**
-- An NPC stands in a place of its own kind in every location, never the same camp by the entry again and again. **[Yura]** No enemy's zone or aggro range reaches the place, so nothing attacks a player who reads.
+- Side quests, repeatable ones and the NPCs' places: [quests.md](quests.md#planned-quest-givers-and-new-rewards-yura-2026-12-07). No enemy's zone or aggro range reaches an NPC's place, so nothing attacks a player who reads.
 
 | Location | The NPC's place |
 |---|---|
@@ -53,7 +51,7 @@ The keys are the content's future names. How many enemies or items a quest asks 
 
 ### The training
 
-The steps, their givers and what each teaches: [new game](new-game-and-tutorial.md#the-training).
+The steps and what each teaches: [new game](new-game-and-tutorial.md#the-training).
 
 ### The main chain (Odo)
 
@@ -61,17 +59,17 @@ The steps, their givers and what each teaches: [new game](new-game-and-tutorial.
 |---|---|---|---|---|
 | `bread_for_an_army` | Fields | kill boars | the harvest can be brought in | |
 | `meat_will_do` | Fields | bring boar meat | food until there is bread | the old forest |
-| `timber` | Old forest | kill wolves | the woodcutters can work | |
+| `timber` | Old forest | kill wolves | the woodcutters can work | the pack leader's lair |
 | `the_pack_leader` | its lair | kill the pack leader | the big oaks for the ram | the mine |
 | `no_word_from_the_mine` | Abandoned mine | talk to Wen | why the iron stopped | |
-| `the_shift_goes_on` | Abandoned mine | kill zombie miners, bring iron ore | iron for the siege | |
+| `the_shift_goes_on` | Abandoned mine | kill zombie miners, bring iron ore | iron for the siege | the foreman's lair |
 | `the_foreman` | its lair | kill the foreman | the dead stop digging | the bandit road |
 | `cut_the_road` | Bandit road | kill bandits | the castle gets no more food | |
 | `count_the_nails` | Bandit road | bring crates of nails | the stolen siege stores | |
 | `under_seal` | Bandit road | bring a sealed letter | shows where the wall is weak | the castle |
-| `the_breach` | Castle | kill the garrison, kill Rask | the siege | the last quest |
+| `the_breach` | Castle | kill Rask | the siege | the last quest |
 
-- The quest before a lair gives its first key as a reward, and so does the one before the castle.
+- **Keys.** The quest before a boss gives its first key and opens its lair. When that run fails, the location's repeatable quest gives another key, so the chain can't get stuck.
 - After Rask's death the game shows the closing message, and the count is freed in it.
 
 ### Side quests
@@ -86,13 +84,21 @@ The steps, their givers and what each teaches: [new game](new-game-and-tutorial.
 | `paid_in_full` | Wen | bring miners' tags |
 | `the_drowned` | Sedge | kill the drowned |
 | `toad_skins` | Sedge | bring toad skins |
-| `old_silver` | Sedge | bring burial silver |
+| `black_moss` | Sedge | bring black moss |
 | `shoot_back` | Finn | kill bandit archers |
 | `the_big_ones` | Finn | kill brutes |
 
 ### Repeatable quests
 
-One for each location of the main chain but the castle, given by the board once that location's last main quest is done: `boars_again`, `wolves_again`, `another_cart`, `road_duty`.
+| Key | Location | Objective | A key as the reward |
+|---|---|---|---|
+| `boars_again` | Fields | kill boars | |
+| `wolves_again` | Old forest | kill wolves | the pack leader |
+| `another_cart` | Abandoned mine | bring iron ore | the foreman |
+| `road_duty` | Bandit road | kill bandits | the siege |
+| `off_the_path` | Swamp | kill toads | |
+
+Each comes on the board once its location's first main quest is done, the swamp's once Sedge's first is. The castle has only the siege.
 
 ### The last quest
 
@@ -104,6 +110,6 @@ One for each location of the main chain but the castle, given by the board once 
 ## The dead in the mine
 
 - Goods from the settlement by the mine almost stopped coming, and the player finds only the risen dead there. **[Yura]**
-- The war asked for more iron, so the miners dug deeper and broke into an old burial. They died, and the shift didn't end: the dead still cut ore, and the foreman still keeps the count. That is why they drop ore.
-- The mine's water runs down to the swamp, so the drowned rise there. The swamp can be visited before or after the mine, so neither place's texts assume the other.
-- Who lies in the burial is never said in the demo. The burial silver of the swamp is the only trace.
+- The miners by accident broke into a cave, and the infection began there. **[Yura]** They had dug deeper because the duke wanted more iron. The sick died one after another and came back to work, so the carts grew fewer and then stopped: the dead still cut ore, and the foreman still keeps the count. That is why they drop ore.
+- The mine's water runs down to the swamp, so the drowned rise there, and a black moss grows on them. The swamp can be visited before or after the mine, so neither place's texts assume the other.
+- What is in the cave stays open in the demo. After it the cave becomes a dungeon of its own ([world](world-and-locations.md#generated-dungeons-yura-2026-12-08)).

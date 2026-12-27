@@ -16,14 +16,14 @@
 
 ## The training
 
-A chain of quests. An NPC of the camp explains each step in a few lines and gives a reward. The order may change while it is tried. **[Yura]** In the outpost it is Sergeant Bruna; steps 7 and 8, in the village, are orders on the quest board ([the story](demo-story.md#who-gives-which-quest)). The texts: [demo-texts.md](demo-texts.md#the-training).
+A chain of quests. An NPC of the camp explains each step in a few lines and gives a reward. The order may change while it is tried. **[Yura]** Who gives which: [demo-story.md](demo-story.md#who-gives-which-quest). The texts: [demo-texts.md](demo-texts.md#the-training). The first quest is taken by itself, and none of them can be abandoned.
 
 | # | Quest | What it teaches |
 |---|---|---|
 | 1 | Walk up to the NPC | walking, the camera |
 | 2 | Hit a training dummy | attacking |
-| 3 | Kill a few rats | picking up loot, the inventory, wearing the reward |
-| 4 | Reach level 2 | learning a skill, putting it on the skill bar |
+| 3 | Kill a few rats | picking up loot, the inventory |
+| 4 | Put on the reward of step 3 and reach level 2 | wearing gear, learning a skill, putting it on the skill bar |
 | 5 | Kill more rats | autobattle, looping skills, potions |
 | 6 | Kill the rat king in its burrow | a boss |
 | 7 | Craft a weapon in the village's forge | the village, the stash, crafting |
@@ -33,7 +33,7 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 - A quest before the rat king gives health and mana potions for that fight **[Yura]**: step 5.
 - The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.
 - **Buttons appear step by step:** a window's button and key come with the quest that teaches it. After the training all are there. **[Yura]** A character that has no quest left in the training sees them all, so a save never locks a window.
-- The group reaches the rat burrow by a passage from the outpost and leaves it by one back ([world](world-and-locations.md#opening-locations)). Killing the king opens the village: from then on Recall and sending work.
+- The group reaches the rat burrow by a passage from the outpost and leaves it by one back ([world](world-and-locations.md#opening-locations)). Claiming the king's quest opens the village: from then on Recall and sending work. The quest of step 7 opens the fields and gives the free hire.
 - The rat burrow is an ordinary location: no key, Rejoin works, and the king respawns, so a new player can't get stuck. **[Yura]**
 - The training can't be skipped in the game; the debug panel gets a button that completes it. Its progress is the quest log, saved like any quest.
-- New for quests: talking to an NPC, a training dummy, wearing an item, learning a skill, switching on autobattle and crafting as objectives, and a free hire as a reward (see [quests](quests.md)).
+- New for quests: talking to an NPC, a training dummy, wearing an item, learning a skill, switching on autobattle, crafting, hiring and going to a location as objectives, and a free hire as a reward (see [quests](quests.md)).

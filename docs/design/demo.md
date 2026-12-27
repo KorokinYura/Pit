@@ -22,7 +22,7 @@
 
 ## Locations
 
-The list, the order and what ties each to the siege: **[Yura]**. The names and the enemies are a first list.
+The list, the order and what ties each to the siege: **[Yura]**. The names, the enemies and the bosses are a first list.
 
 | Location | Size | Enemies | Boss | What the siege needs there |
 |---|---|---|---|---|
@@ -59,10 +59,11 @@ The list, the order and what ties each to the siege: **[Yura]**. The names and t
 
 - The castle is the last location of the main chain. The player's groups go in through a breach while the duke's soldiers attack. **[Yura]**
 - The soldiers really fight: they come in waves and hold the ordinary defenders. They deal little damage, so the player's groups decide the battle. **[Yura]**
+- The soldiers never attack the ringleader, so his death always counts for the player.
 - A soldier's kill gives no experience and no loot. **[Yura]**
 - After the ringleader's death the game shows a closing message. The siege can be fought again for a key. **[Yura]**
 - Soldiers are a third side in combat, allies: enemies and soldiers attack each other, the player gives them no orders, and no skill of the player's side harms them. Heals and buffs don't reach them either. The guards of the outpost are the same kind of unit.
-- The siege is a run by the rules of a boss location (a key, an instance, no Rejoin), so the waves start anew on every entry. Unlike in a lair, the ringleader stands among the garrison. The main chain gives the first key.
+- The siege is a run by the rules of a boss location (a key, an instance, no Rejoin), so the waves start anew on every entry. Unlike in a lair, the ringleader stands among the garrison. The main chain gives the first key, a repeatable quest of the bandit road more of them.
 
 ## Sound
 

@@ -3,7 +3,7 @@
 **Planned.** The English texts of the [demo's quests](demo-story.md). A quest's texts move to its asset (`QuestAsset`) and leave this file when the quest is built.
 
 - A quest's text says why, its objectives say what and how many. So a text names no numbers.
-- **NPC** lines are said one after another before the quest is taken, **Done** when it is claimed at the NPC, **Met** when the character has reached the NPC the quest sends it to.
+- **NPC** lines are said one after another before the quest is taken, **Met** when a character talks to the NPC while the quest is taken, **Done** when it is claimed at the NPC. A main quest has a short order for a text, signed by Odo.
 
 ## The training
 
@@ -12,34 +12,35 @@
 The duke's outpost takes on sellswords. Find Sergeant Bruna by the fire.
 
 - **Done:** You're the sellsword? You're late. The last one came early, and we buried him, so I won't hold it against you.
-- **Done:** Bandits hold Greywatch, and the duke wants it back. I'm short of men. That's why I'm talking to you.
+- **Done:** Count Vane gave his knights to the king and kept too few for himself. Now a robber knight sits in Greywatch and wants money for the count.
+- **Done:** The duke would rather take the castle back. I'm short of men. That's why I'm talking to you.
 
 ### `straw_man`: Straw man
 
 Hit the training dummy until the sergeant has seen enough.
 
 - **NPC:** That's a dummy. It doesn't hit back. Enjoy it, you won't meet many like that.
-- **Done:** Good. It looks worse than you do.
+- **Done:** Good. Now something that moves.
 
 ### `rats_in_the_stores`: Rats in the stores
 
-Rats are eating the siege before it has started. Kill a few outside the palisade, pick up what they leave and put on what you are given.
+Rats are eating the siege before it has started. Kill a few outside the palisade and pick up what they leave.
 
 - **NPC:** Every sack here is counted, and every morning one is lighter. Go and see to the rats.
-- **Done:** Better. The man who wore that before you never complained about it.
+- **Done:** Better. Here, put this on. The man who wore it before you never complained.
 
 ### `worth_teaching`: Worth teaching
 
-Fight until you have learned something, then put it to use.
+Put on what the sergeant gave you. Fight until you have learned something, then put it to use.
 
-- **NPC:** You swing like you're chopping wood. Kill a few more and come to think about what you're doing.
-- **Done:** There. Now you're worth the bread. Not the meat yet.
+- **NPC:** You fight like you're chopping wood. Kill a few more, and think about what you're doing.
+- **Done:** There. That's a start.
 
 ### `without_thinking`: Without thinking
 
 More rats. Let your hands do the work this time.
 
-- **NPC:** In a line you don't think about every blow. You'd be dead before you finished the thought.
+- **NPC:** In the line you don't think about every blow. You'd be dead before you finished the thought.
 - **Done:** Take these. Red keeps you standing, blue keeps you casting. Drink before you need it, not after.
 
 ### `the_rat_king`: The rat king
@@ -57,7 +58,7 @@ The sergeant writes that you have a fang the size of a knife. Have the forge mak
 
 ### `two_is_a_company`: Two is a company
 
-One sellsword is a nuisance. Two are a company. Hire another in the tavern and go to the fields together. The duke pays for this one. Only this one. Odo
+One sellsword is a nuisance. Two is a company. Hire another in the tavern and go to the fields together. The duke pays for this one. Only this one. Odo
 
 ## The main chain
 
@@ -79,23 +80,23 @@ Two crews went for the big oaks, and neither came back. The cutters say the wolv
 
 ### `no_word_from_the_mine`: No word from the mine
 
-The carts from the mine came every week, then every other week, and now they don't come. I have written three letters. Go and find out who is asleep up there. Odo
+The carts from the mine came every week, then every other week. The last one came without a driver. I have written to the settlement and had no answer. Go and see. Odo
 
 - **Met (Wen):** Quiet. No, they won't come in here. They only go where the work is.
-- **Met (Wen):** The duke wanted more iron, so we dug deeper. We broke into a place somebody had closed on purpose.
-- **Met (Wen):** They died that night, all of them. In the morning the shift began on time.
+- **Met (Wen):** The duke wanted more iron, so we dug deeper. We broke into a cave that was on no map. The first ones fell ill that week.
+- **Met (Wen):** They died, and in the morning they came to work. Every week there were more of them on the shift, and fewer of us.
 
 ### `the_shift_goes_on`: The shift goes on
 
-I have read your report twice. If the miners are dead, they don't need the ore. Put them to rest and bring what they have dug. Odo
+I have read your report twice. Put the miners to rest and bring the ore they have dug. We still need it. Odo
 
 ### `the_foreman`: The foreman
 
-The clerk says they will not stop while the foreman keeps the count. So stop the count. Odo
+The clerk says they won't stop while the foreman keeps the count. Find him. Odo
 
 ### `cut_the_road`: Cut the road
 
-Greywatch eats better than we do, and everything it eats comes by this road. The bandits call it a toll. Close the road. Odo
+Greywatch eats better than we do, and everything it eats comes by this road. Rask's men take a share of every cart and call it a toll. Close the road. Odo
 
 ### `count_the_nails`: Count the nails
 
@@ -103,14 +104,14 @@ They took a wagon of ours, with nails for the ladders, and now they build huts w
 
 ### `under_seal`: Under seal
 
-Their brutes carry letters to the castle, sealed, with a thorn on the wax. A man who seals his letters has something to say. Bring me one. Odo
+Rask writes to his men on the road. The brutes carry the letters, with a thorn on the wax. I would like to read what he writes. Odo
 
 ### `the_breach`: The breach
 
-The letter complains that the north wall was never mended. It is mended even less now. The duke's men go in first. Go in after them, find Sir Konrad Rask, and end this. Odo
+Rask asks his men for masons, because the north wall was never mended, and for patience, because the duke will pay for the count. The duke will not. The wall is open now, and the duke's men go in with you. Find Sir Konrad Rask and end this. Odo
 
-- **NPC (Bruna):** You're still alive. Good. I had a bet on it, and I won't say which way.
-- **NPC (Bruna):** They call him the Shrike. You'll see why on the wall. Don't look up for long.
+- **Met (Bruna):** You're still alive. Good. I had a bet on it, and I won't say which way.
+- **Met (Bruna):** They call him the Shrike. You'll see why on the wall. Don't look up for long.
 
 ### The closing message
 
@@ -140,28 +141,28 @@ The dogs of the empty farms have gone wild. Marta wants them gone, and doesn't w
 Marta hangs boar tusks on her fence. Bring her more.
 
 - **NPC:** It doesn't scare the boars. It makes me feel better.
-- **Done:** That's one side done.
+- **Done:** Thank you. They'll go up tonight.
 
 ### `webs_in_the_crowns`: Webs in the crowns
 
 Spiders live in the trees Hask has to fell. Kill them before the trees come down with them.
 
 - **NPC:** You put the axe in, the tree shakes, and they come down on you. I've had men quit over wolves. Over spiders they don't even ask for their pay.
-- **Done:** Good. Now it's only the trees that can kill us.
+- **Done:** Good. We can work now.
 
 ### `winter_coats`: Winter coats
 
-The siege may last until the snow, and the cutters sleep on the ground. Bring bear hides.
+The cutters sleep on the ground, and the nights are getting cold. Bring bear hides.
 
 - **NPC:** The duke promised coats. The duke has a coat.
-- **Done:** Still warm. I'd rather not think about it.
+- **Done:** These will do. Thank you.
 
 ### `lights_out`: Lights out
 
 The bats come out of the shaft at every lamp. Kill enough of them for Wen to light his.
 
-- **NPC:** I've sat in the dark for days. The dead don't mind the light, but the bats do, and then the dead look at what the bats are doing.
-- **Done:** There. Now I can see the door. I'm not sure that's better.
+- **NPC:** I've sat in the dark for weeks. The dead don't mind a light. The bats do, and the dead come to see what the noise is.
+- **Done:** There. I'd forgotten what the room looks like.
 
 ### `paid_in_full`: Paid in full
 
@@ -182,14 +183,14 @@ The swamp gives back the people it took. Sedge asks you to return them.
 Sedge boils a salve from toad skins. The toads have grown, and she has not.
 
 - **NPC:** They used to fit in my hand. Now I'd fit in one of them.
-- **Done:** Don't touch your eyes. I mean it.
+- **Done:** Good. Wash your hands before you touch your eyes.
 
-### `old_silver`: Old silver
+### `black_moss`: Black moss
 
-The drowned carry silver that nobody here has ever minted. Bring it to Sedge.
+A black moss grows on the drowned, and Sedge has never seen it anywhere else. Bring her some.
 
-- **NPC:** The water brings it down from the hills. It's grave silver. You put it on the eyes, so they stay shut.
-- **Done:** There's no duke on it, and no king. Whoever they were, they were buried by people who were afraid of them.
+- **NPC:** I know everything that grows here. This doesn't. It comes down with the water from the hills.
+- **Done:** It's still growing. Put it down. No, not near the food.
 
 ### `shoot_back`: Shoot back
 
@@ -200,14 +201,15 @@ Finn can't leave the ditch while the archers are watching. Give them something e
 
 ### `the_big_ones`: The big ones
 
-The brutes break the carts, and sometimes the drivers. Finn wants fewer of them on the road before the army comes.
+The brutes break the carts, and sometimes the drivers. Finn wants fewer of them on the road.
 
 - **NPC:** You hear them before you see them. If you see them first, something has gone wrong.
-- **Done:** The army will be grateful. It won't say so.
+- **Done:** Good. That's a few drivers who'll get home.
 
 ## Repeatable quests
 
 - `boars_again`, **Boars again:** There are always more boars. There is never more wheat. Odo
-- `wolves_again`, **Wolves again:** The ram is built. The duke would like a second one. Odo
-- `another_cart`, **Another cart:** The dead still turn up for work now and then. So does the ore. Odo
+- `wolves_again`, **Wolves again:** The wolves come back as fast as the trees go down. Keep the cutters working. Odo
+- `another_cart`, **Another cart:** The dead still turn up for work. Bring what they dig. Odo
 - `road_duty`, **Road duty:** Somebody is always ready to collect a toll. Remind them whose road it is. Odo
+- `off_the_path`, **Off the path:** The toads have come up to the path through the swamp. Clear it. Odo
