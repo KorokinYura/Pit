@@ -8,12 +8,15 @@ using Pit.UI;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
+using UnityEngine;
 
 namespace Pit.DevTools
 {
     /// <summary>Makes the Debug window, a free one (decision 71). <see cref="DebugTools"/> adds it to the game's windows.</summary>
     public sealed class DebugWindowFactory : IWindowFactory
     {
+        private const string Title = "Debug";
+
         private readonly DevToolsConfig _tools;
         private readonly QuickStart _quickStart;
         private readonly GameSpeed _speed;
@@ -59,6 +62,7 @@ namespace Pit.DevTools
 
         public void Prepare(WindowView view)
         {
+            view.SetTitle($"{Title} {Application.version}");
             view.GetComponent<DebugView>().Attach(_tools, _config, _tooltip, _looks, _itemTooltip, _categories);
         }
 

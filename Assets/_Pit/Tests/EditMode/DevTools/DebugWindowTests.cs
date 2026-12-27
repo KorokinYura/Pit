@@ -482,6 +482,15 @@ namespace Pit.Tests.DevTools
             Assert.That(Requests<GiveGoldRequest>(), Has.Length.EqualTo(1), "a forgotten view tells nobody");
         }
 
+        /// <summary>So that a finding names the build it was seen in.</summary>
+        [Test]
+        public void Title_NamesTheGamesVersion()
+        {
+            _stage.Start();
+
+            Assert.That(_stage.Open().Frame.Title.text, Is.EqualTo($"Debug {Application.version}"));
+        }
+
         [Test]
         public void Status_SaysTheTick_ThousandsGrouped()
         {
