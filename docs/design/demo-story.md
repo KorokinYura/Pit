@@ -30,6 +30,11 @@
 | Sedge | a herbalist | the swamp |
 | Finn | the duke's scout | the bandit road |
 
+### The sides' colors
+
+- Rask's bandits wear gray, burgundy and red. **[Yura]** The shipped bandits, brown and sand-colored with a little red, are redrawn for it.
+- The duke's soldiers wear bright plate over blue cloth. **[Yura]** So do Bruna and Finn, in their own way.
+
 ## Who gives which quest
 
 - **Main quests** are Odo's orders. **[Yura]** An order is taken and claimed like any quest of the board. The training's quests in the outpost are Bruna's; its last two, in the village, are Odo's.
