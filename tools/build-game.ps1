@@ -3,8 +3,8 @@
 # The newest build is always Pit_Builds\Pit\Pit.exe. The one before it is renamed to "Pit <version>"; the last -Keep of
 # those stay, older ones are deleted. The version is the project's (bundleVersion) and the build's number, one more than
 # the highest there; version.txt in the build has it with the commit. A build that failed leaves the others as they were.
-# The game's save is not in these folders, so every build goes on with the same one.
-# The build needs the project closed in every editor, and the last build not running when it takes its place.
+# The game's save is not in these folders: all builds share one, and an older build may drop what a newer one saved.
+# The build needs the project closed in every editor and no build of the game running.
 param(
     [string]$OutputDir = "",
     [ValidateRange(1, 1000)]
@@ -15,12 +15,15 @@ $ErrorActionPreference = "Stop"
 
 $projectPath = Split-Path -Parent $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($OutputDir)) { $OutputDir = Join-Path (Split-Path -Parent $projectPath) "Pit_Builds" }
+# A full path: .NET and Unity would read a relative one from folders of their own.
+$OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
 $latestDir = Join-Path $OutputDir "Pit"
 $versionName = "version.txt"
 $resultsDir = Join-Path $projectPath "TestResults"
 $logPath = Join-Path $resultsDir "game-build.log"
 # What a build rewrites by itself: the shader prefiltering fields and the version.
 $settings = @("ProjectSettings", "Assets/Settings")
+$settingsBackup = Join-Path $resultsDir "settings-before-build"
 
 if ([string]::IsNullOrWhiteSpace($env:UNITY_EDITOR) -or -not (Test-Path $env:UNITY_EDITOR)) {
     Write-Host "UNITY_EDITOR is not set to the Unity 6 editor executable, e.g. C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe"
@@ -34,7 +37,28 @@ function Get-OldBuilds {
 
 function Get-Number([string]$version) { [int]($version -split '\.')[-1] }
 
-function Get-ChangedSettings { @(git -C $projectPath -c core.quotepath=off diff --name-only -- $settings) }
+function Get-Changes { @(git -C $projectPath -c core.quotepath=off status --porcelain) }
+
+# Copied, not checked out of git, so uncommitted edits stay.
+function Backup-Settings {
+    if (Test-Path $settingsBackup) { Remove-Item -Recurse -Force $settingsBackup }
+    foreach ($folder in $settings) {
+        $to = Join-Path $settingsBackup $folder
+        New-Item -ItemType Directory -Force (Split-Path -Parent $to) | Out-Null
+        Copy-Item -Recurse (Join-Path $projectPath $folder) $to
+    }
+}
+
+function Restore-Settings {
+    foreach ($file in Get-ChildItem $settingsBackup -Recurse -File) {
+        $path = $file.FullName.Substring($settingsBackup.Length + 1)
+        $target = Join-Path $projectPath $path
+        if (-not (Test-Path $target) -or (Get-FileHash $target).Hash -ne (Get-FileHash $file.FullName).Hash) {
+            Copy-Item -Force $file.FullName $target
+            Write-Host "Put back what the build rewrote: $path"
+        }
+    }
+}
 
 # A virus scanner may hold a new file for a moment.
 function Move-Build([string]$from, [string]$to) {
@@ -56,7 +80,18 @@ if (Test-Path $latestDir) {
     }
 }
 
-$projectVersion = (Select-String -Path (Join-Path $projectPath "ProjectSettings/ProjectSettings.asset") -Pattern '^  bundleVersion: (\d+\.\d+)$').Matches[0].Groups[1].Value
+$running = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$OutputDir$([System.IO.Path]::DirectorySeparatorChar)", [StringComparison]::OrdinalIgnoreCase) })
+if ($running.Count -gt 0) {
+    Write-Host "A build of the game is running ($($running[0].Path)): close it first."
+    exit 1
+}
+
+$versionLine = Select-String -Path (Join-Path $projectPath "ProjectSettings/ProjectSettings.asset") -Pattern '^  bundleVersion: (\d+\.\d+)$'
+if (-not $versionLine) {
+    Write-Host "bundleVersion in ProjectSettings/ProjectSettings.asset is not two numbers, such as 0.1. Did a build that was cut off leave its own there? $settingsBackup has the files from before it."
+    exit 1
+}
+$projectVersion = $versionLine.Matches[0].Groups[1].Value
 $numbers = @(Get-OldBuilds | ForEach-Object { Get-Number $_.Name })
 if ($latestVersion) { $numbers += Get-Number $latestVersion }
 $number = 1 + [int]($numbers | Measure-Object -Maximum).Maximum
@@ -67,7 +102,7 @@ $code = git -C $projectPath log -1 --format="%h %s"
 $branch = git -C $projectPath rev-parse --abbrev-ref HEAD
 if (git -C $projectPath status --porcelain -- Assets Packages ProjectSettings) { $code += " (with uncommitted changes)" }
 
-$changedBefore = Get-ChangedSettings
+$changesBefore = Get-Changes
 if (Test-Path $logPath) { Remove-Item $logPath }
 $editorArgs = @(
     "-batchmode",
@@ -80,16 +115,23 @@ $editorArgs = @(
     "-logFile", "`"$logPath`""
 )
 Write-Host "Building $version from $code"
-# Not -Wait: that also waits for the licensing client the editor leaves running for other editors.
-$editor = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $editorArgs -NoNewWindow -PassThru
-# Read now: PowerShell gives no exit code later without it.
-$null = $editor.Handle
-$editor.WaitForExit()
+Backup-Settings
+try {
+    # Not -Wait: that also waits for the licensing client the editor leaves running for other editors.
+    $editor = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $editorArgs -NoNewWindow -PassThru
+    # Read now: PowerShell gives no exit code later without it.
+    $null = $editor.Handle
+    $editor.WaitForExit()
+} finally {
+    # Also after Ctrl+C, where the editor may still be closing.
+    if ($editor -and -not $editor.HasExited) { $editor.Kill(); $editor.WaitForExit() }
+    Restore-Settings
+}
 
-$rewritten = @(Get-ChangedSettings | Where-Object { $changedBefore -notcontains $_ })
-if ($rewritten.Count -gt 0) {
-    git -C $projectPath checkout --quiet -- $rewritten
-    Write-Host "Put back the settings the build rewrote: $($rewritten -join ', ')"
+$changes = @(Get-Changes | Where-Object { $changesBefore -notcontains $_ })
+if ($changes.Count -gt 0) {
+    Write-Host "WARNING: the project changed during the build. If the build did it, don't commit it:"
+    $changes | ForEach-Object { Write-Host "  $_" }
 }
 
 if ($editor.ExitCode -ne 0 -or -not (Test-Path (Join-Path $newDir "Pit.exe"))) {
@@ -101,20 +143,29 @@ if ($editor.ExitCode -ne 0 -or -not (Test-Path (Join-Path $newDir "Pit.exe"))) {
 Get-ChildItem $newDir -Directory -Filter "*_DoNotShip" | Remove-Item -Recurse -Force
 [System.IO.File]::WriteAllLines((Join-Path $newDir $versionName), @($version, $code, $branch, (Get-Date -Format "yyyy-MM-dd HH:mm")))
 
+$setAsideDir = Join-Path $OutputDir "Pit $latestVersion"
 try {
-    if ($latestVersion) { Move-Build $latestDir (Join-Path $OutputDir "Pit $latestVersion") }
-    Move-Build $newDir $latestDir
+    if ($latestVersion) { Move-Build $latestDir $setAsideDir }
+    try { Move-Build $newDir $latestDir }
+    catch {
+        if ($latestVersion) { Move-Build $setAsideDir $latestDir }
+        throw
+    }
 } catch {
-    Write-Host "Built $newDir, but it could not become $latestDir ($($_.Exception.Message)). Is the game running? Close it and rename the folders by hand."
+    Write-Host "Built $newDir, but it could not become $latestDir ($($_.Exception.Message)). Close what uses these folders and rename them by hand."
     exit 1
 }
+Write-Host "Built $version`: $(Join-Path $latestDir "Pit.exe")"
 
-$old = Get-OldBuilds
+$old = @(Get-OldBuilds)
 if ($old.Count -gt $Keep) {
-    $old[0..($old.Count - $Keep - 1)] | ForEach-Object {
-        Write-Host "Deleted the old build $($_.Name)"
-        Remove-Item -Recurse -Force $_.FullName
+    foreach ($build in $old[0..($old.Count - $Keep - 1)]) {
+        try {
+            Remove-Item -Recurse -Force $build.FullName
+            Write-Host "Deleted the old build $($build.Name)"
+        } catch {
+            Write-Host "WARNING: the old build $($build.Name) was not deleted: $($_.Exception.Message)"
+        }
     }
 }
-Write-Host "Built $version`: $(Join-Path $latestDir "Pit.exe")"
 exit 0

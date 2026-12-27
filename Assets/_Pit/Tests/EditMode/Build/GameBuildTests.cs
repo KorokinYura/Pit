@@ -11,7 +11,7 @@ namespace Pit.Tests.Build
     {
         private const string PlayerPath = "X:/Pit_Builds/Pit 0.1.7/Pit.exe";
 
-        /// <summary>With the test tools, but not waiting for a debugger or a profiler, which would slow the game down.</summary>
+        /// <summary>With the test tools, but not waiting for a debugger or a profiler, which would slow the game down. Any error fails it.</summary>
         [Test]
         public void Options_AWindowsDevelopmentBuildOfTheGamesScenes()
         {
@@ -20,7 +20,7 @@ namespace Pit.Tests.Build
             Assert.That(options.locationPathName, Is.EqualTo(PlayerPath));
             Assert.That(options.target, Is.EqualTo(BuildTarget.StandaloneWindows64));
             Assert.That(options.targetGroup, Is.EqualTo(BuildTargetGroup.Standalone));
-            Assert.That(options.options, Is.EqualTo(BuildOptions.Development));
+            Assert.That(options.options, Is.EqualTo(BuildOptions.Development | BuildOptions.StrictMode));
             Assert.That(options.scenes, Is.EqualTo(new[] { "Assets/_Pit/Scenes/Main.unity", "Assets/_Pit/Scenes/DevTools.unity" }));
         }
 

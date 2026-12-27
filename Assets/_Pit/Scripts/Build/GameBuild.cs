@@ -54,7 +54,7 @@ namespace Pit.Build
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
-                options = BuildOptions.Development,
+                options = BuildOptions.Development | BuildOptions.StrictMode,
                 locationPathName = playerPath,
             };
         }
