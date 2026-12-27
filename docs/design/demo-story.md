@@ -32,8 +32,8 @@
 
 ### The sides' colors
 
-- Rask's bandits wear gray, burgundy and red. **[Yura]** The shipped bandits, brown and sand-colored with a little red, are redrawn for it.
-- The duke's soldiers wear bright plate over blue cloth. **[Yura]** So do Bruna and Finn, in their own way.
+- Rask's bandits wear gray, burgundy and red. The bandit and the bandit archer already drawn stay as they are. **[Yura]**
+- The duke's soldiers wear bright armor and blue cloth: mail under a long blue surcoat, a pointed helmet with a bar over the nose, or a great helm for a knight. **[Yura]** Their shields are blue with a white chevron, the duke's arms.
 
 ## Who gives which quest
 
