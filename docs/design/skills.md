@@ -86,7 +86,7 @@
 
 ## Planned: new skills **[Yura, 2026-12-07]**
 
-- **Ice spikes** (mage): a buff on the mage that makes several ice spikes appear above its head. Each spike flies at the nearest enemy, hits it, and appears above the head again a few seconds later, for as long as the buff lasts. **[Yura]** It is expensive to learn, not to use. **[Yura]** **[builder]** Learning it costs a lot of gold or a rare skill book. The buff has a duration like other buffs, and autobattle casts it again when it ends if its slot is looped. The number of spikes, a spike's damage percent, its search range and the time before it appears again are fields of the skill asset. A spike is a magic hit by the mage (its crit stats, its kill credit). The projectiles that spikes need exist (see combat, The arrow); so does the elemental mage in its first version (see characters, First versions of classes); the spikes still wait for launching projectiles from a buff, and come with the class in Plan 07.
+- **Ice spikes** (mage): a buff on the mage with ice spikes above its head that fly at enemies one by one and grow back while it lasts; the rules are in [classes.md](classes.md#elemental-mage-elemental_mage). It is expensive to learn, not to use. **[Yura]** **[builder]** Autobattle casts it again when it ends if its slot is looped. A spike is a magic hit by the mage (its crit stats, its kill credit).
 - **Counter** (warrior, passive) **[Yura, 2026-12-08]**: after the warrior blocks or parries a hit, it may strike back (see combat, block, parry and counter). **[builder]** Its chance is a field of the skill (`CounterChancePermille`).
 
 ## Weapon skills **[Yura, 2026-12-08]**

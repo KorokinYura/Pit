@@ -5,6 +5,8 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 ## Shared rules
 
 - **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
+- **Each class has a peculiarity of its own**, so that playing another one feels different. **[Yura]** The mage's is below; the others get theirs as their milestones are detailed.
+- **A skill's shot at one target flies at the one its cast was begun on**, whatever that one does meanwhile, and the cooldown is spent. **[Yura]** So it leaves also when the target walked out of range or died; at a dead one it flies to where that one last was and hits nobody, unless it bursts. An area cast at a target falls there too, its first hit. By hand and on autobattle alike; basic attacks stay as they are. **[builder]** (Planned: Plan 07 M2.)
 - **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so the healer's Heal and Resurrection lose the wand they need today, and a wand only makes the heal stronger through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
 - **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Shooting and casting). **[Yura, 2026-12-24; built, Plan 07 M1]**
@@ -41,9 +43,28 @@ Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (
 
 Magic; a one- or two-handed staff; a robe; a starter class.
 
-- Active: Fireball, Spark and Force wave (built), **Ring of frost** (damage and a slow around the mage), **Meteor** (a long cast, only with a two-handed staff), **Ice spikes**.
-- Passive: **Ignite** (Fireball sets its targets on fire), **Robe mastery**.
-- **Ice spikes** (what they are: skills, Planned: new skills): three spikes, 50% of magic attack each, back above the head after 3 s; the buff lasts 30 s, its cooldown is 60 s; learned with the Rare spellbook, the book the warrior's Whirlwind takes. So one book teaches skills of two classes.
+- **A glass cannon** **[Yura]**: much damage in a short time, badly protected. Its peculiarity is to be the only one in a group who deals damage, the others being supports. **[Yura]** So nothing of its own raises its defense. **[builder]**
+- **It eats mana**, for its weakest spell too: to cast without a pause it needs a support that gives mana, or many mana potions. **[Yura]**
+- From the hire: Fireball and Spark (built), nothing more. **[Yura]**
+- Learned, active: **Ring of frost** (`ring_of_frost`), Force wave (built), **Ice spikes** (`ice_spikes`), **Meteor** (`meteor`).
+- Learned, passive: **Robe mastery** (`robe_mastery`), **Ignite** (`ignite`), and one for each staff **[Yura]**: `two_handed_focus` and `one_handed_focus` (working names).
+
+**Casting:**
+
+- Its spells take 1 to 3 s to cast **[Yura]**, Force wave 0.3 s, since it is the way out when an enemy has come near. **[Yura]**
+- While it casts, the spell is born in front of it and grows until it leaves. **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
+- Without mana it stands at its distance and gathers mana ([combat](combat.md#basic-attack-between-skills)). **[Yura]**
+
+**The skills:**
+
+- **Spark** costs mana, or the mage would do too well without help. **[Yura]** It looks like blue lightning. **[Yura]**
+- **Ring of frost** hurts every enemy around the mage and slows its walk and attacks, with the effect of Frost arrow (`chilled`), so the two don't add up. On autobattle the mage doesn't walk up for it: it is used when the mage's target or an enemy that fights its group is within it, so it wakes no peaceful pack. **[builder]**
+- **Robe mastery:** in a robe more cast speed and more maximum mana. **[Yura]**
+- **Ignite:** Fireball sets everyone it hits on fire. Units burn, not the ground. **[builder]**
+- **The two staffs:** a two-handed one has only 10% more magic attack than a one-handed one of its step. **[Yura]** Its blow is slower, as of any two-handed weapon. **[builder]** Its passive adds magic attack, the one-handed staff's adds cast speed, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
+- **Ice spikes:** a buff with three spikes above the head. They fly out one after another with a short delay, and each is back a few seconds later. **[Yura]** They fly at the mage's target and at enemies that already fight its group, so a mage that walks by wakes no peaceful pack; they go on while it walks, casts or is stunned, and end with its death or its leaving. **[Yura]** Learned with the Rare spellbook, the book the warrior's Whirlwind takes, so one book teaches skills of two classes.
+- **Meteor:** only with a two-handed staff. It falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The circle it will hit shows on the ground during the cast. **[builder]**
+- Fire and frost work on bosses in full, landing by the debuff chance. **[Yura]**
 
 ### Shaman (`shaman`)
 

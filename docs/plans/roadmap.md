@@ -15,7 +15,7 @@ What is being built now and what comes next. The rules are in `docs/design/`, ho
 | Plan | State |
 |---|---|
 | 06 — combat mechanics | done |
-| 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged) done; next M2 (the mage), then M3 (the healer) and M4 (melee), each detailed with Yura before it starts; the shaman and the Runekeeper after the demo |
+| 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged) done; next M2 (the mage, detailed), then M3 (the healer) and M4 (melee), each detailed with Yura before it starts; the shaman and the Runekeeper after the demo |
 | 08 — the demo | in progress: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. Its M1 (the rules of enemies) is in work, then Plan 07 M2; the order of the two plans is in its table |
 | 09 — characters redrawn | done; its plan is in git at 921650ea |
 | 10 — damage and base stats | done; its plan is in git at 7a8d887e |

@@ -208,9 +208,9 @@ When a looped slot is needed:
 
 ### Basic attack between skills
 
-- Each character has a setting for whether it uses its basic attack on autobattle while its skills cool down. **[Yura]** Off, it waits at the shortest range of its looped attack skills and strikes nobody meanwhile, not even an enemy beside it.
-- Only skills that nothing but the cooldown keeps from use count, never buffs, heals, a taunt, the force wave or skills with a `MinRange`; with none left it uses the basic attack, so it never waits for a skill that can't come.
-- Under manual control the setting does nothing (see characters, Control modes). A new character starts with its class's `HoldsBackBasicAttack`: on for the healer **[Yura]** and the elemental mage.
+- A setting of each character: its basic attack while its skills cool down. **[Yura]** Off, it waits at the shortest range of its looped attack skills (no buffs, heals, taunt, force wave or `MinRange`).
+- **Planned** (Plan 07 M2): one check box, Auto-attack, for both control modes. **Off, only the player's attack order makes it use its basic attack.** **[Yura]** Out of mana it waits at that range; with no attack skill looped it follows its leader, and a leader stands **[Yura]**; in spread too. **[builder]**
+- Under manual control it does nothing. A new character starts with its class's `HoldsBackBasicAttack`: on for the healer **[Yura]** and the elemental mage.
 
 ### The group's leader
 
