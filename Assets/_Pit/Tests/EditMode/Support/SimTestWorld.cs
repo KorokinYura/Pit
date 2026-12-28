@@ -73,11 +73,11 @@ namespace Pit.Tests.Support
                 // The world's seed: SimStateBootstrapSystem starts SimRandom from the config's.
                 config.RandomSeed = seed;
                 config.StashCapacity = stashCapacity ?? config.StashCapacity;
-                config.StartLocation = startLocation != null ? new ContentId(startLocation) : default;
                 _deltaTime = 1f / config.TicksPerSecond;
 
                 _config = config;
                 CreateSingleton(config);
+                CreateSingleton(new StartLocation { LocationId = startLocation != null ? new ContentId(startLocation) : default });
                 CreateSingleton(settings.CreateStatRules());
                 CreateSingleton(settings.CreateLevelingRules());
                 CreateSingleton(settings.CreateMovementRules());

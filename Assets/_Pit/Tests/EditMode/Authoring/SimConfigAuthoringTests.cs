@@ -677,13 +677,13 @@ namespace Pit.Tests.Authoring
         [Test]
         public void StartLocation_AssetBecomesId_NoneByDefault()
         {
-            Assert.That(_authoring.CreateSimConfig().StartLocation.IsNone, Is.True);
+            Assert.That(_authoring.CreateStartLocation().LocationId.IsNone, Is.True);
             var location = ScriptableObject.CreateInstance<LocationAsset>();
             location.name = "outpost";
             _authoring.StartLocation = location;
             try
             {
-                Assert.That(_authoring.CreateSimConfig().StartLocation, Is.EqualTo(new ContentId("outpost")));
+                Assert.That(_authoring.CreateStartLocation().LocationId, Is.EqualTo(new ContentId("outpost")));
             }
             finally
             {
@@ -724,7 +724,7 @@ namespace Pit.Tests.Authoring
             using var subscene = new SimulationSubscene();
             var config = subscene.Find<SimConfigAuthoring>();
 
-            Assert.That(config.CreateSimConfig().StartLocation, Is.EqualTo(new ContentId("outpost")));
+            Assert.That(config.CreateStartLocation().LocationId, Is.EqualTo(new ContentId("outpost")));
             Assert.That(() => config.CheckStartLocation(subscene.Catalog), Throws.Nothing);
         }
 

@@ -251,6 +251,8 @@ namespace Pit.Tests.Integration
                 original.PutOnBar(hired, 1, ArcherContent.ArcaneArrow, isLooped: true);
                 Assert.That(original.AreRequirementsMet(hired, ArcherContent.ArcaneArrow), Is.False, "precondition: not with this bow");
                 save = new SaveWriter().Write(original.World);
+                // As such a save was written: before the list of open locations.
+                save.OpenedLocations = null;
             }
 
             using var sim = new SimTestWorld(Content(), enemyDecisions: false, ticks: 1);

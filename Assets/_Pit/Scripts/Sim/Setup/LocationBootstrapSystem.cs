@@ -35,6 +35,7 @@ namespace Pit.Sim.Setup
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<ColliderLibrary>();
             state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<StartLocation>();
             state.RequireForUpdate<EconomyRules>();
             // A wall is created with its whole archetype (PhysicsWorldIndex keeps its default 0, LocationId gets its
             // value after): at most one chunk move per wall (setting its LocationId) instead of four archetype moves.
@@ -99,7 +100,7 @@ namespace Pit.Sim.Setup
                 registryEntries.Add(new LocationEntry { Location = location });
             }
 
-            CreateOpenedLocations(ref commands, ref content.Value, SystemAPI.GetSingleton<SimConfig>().StartLocation);
+            CreateOpenedLocations(ref commands, ref content.Value, SystemAPI.GetSingleton<StartLocation>().LocationId);
 
             var observed = commands.CreateEntity();
             commands.AddComponent(observed, new ObservedGroup { Group = Entity.Null });

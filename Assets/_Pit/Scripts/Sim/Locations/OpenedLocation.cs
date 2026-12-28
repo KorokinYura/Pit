@@ -5,7 +5,7 @@ namespace Pit.Sim.Locations
 {
     /// <summary>
     /// Singleton tag of the entity whose OpenedLocation buffer lists the locations the player may go to, the hub among them.
-    /// LocationBootstrapSystem makes it for a new game: SimConfig.StartLocation alone, or every location without one. A save
+    /// LocationBootstrapSystem makes it for a new game: the StartLocation alone, or every location without one. A save
     /// keeps the list.
     /// </summary>
     public struct OpenedLocations : IComponentData

@@ -3,6 +3,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
+using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 using Unity.Burst;
@@ -14,8 +15,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Begins a new game: the first character, hired as HireRule allows it, for the price of a first hire (free while
     /// EconomyRules.FreeHires is above 0), under manual control, in a group of its own that is watched and goes into
-    /// SimConfig.StartLocation (ReenterLocation: it enters on the next tick, with the full health its gear gives). Without a
-    /// StartLocation the group stays in the hub. Taken only in a world without characters: once there is one, hired this tick
+    /// the StartLocation (ReenterLocation: it enters on the next tick, with the full health its gear gives). Without
+    /// one the group stays in the hub. Taken only in a world without characters: once there is one, hired this tick
     /// or by a request before it, the request is refused. Several requests in one tick are handled in class, name and look
     /// order, so which one begins the game never depends on entity indices.
     /// </summary>
@@ -37,6 +38,7 @@ namespace Pit.Sim.Roster
             state.RequireForUpdate<StatRules>();
             state.RequireForUpdate<PersistentIdAllocator>();
             state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<StartLocation>();
             state.RequireForUpdate<DecisionRules>();
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<PlayerWallet>();
@@ -48,6 +50,7 @@ namespace Pit.Sim.Roster
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var leveling = SystemAPI.GetSingleton<LevelingRules>();
             var config = SystemAPI.GetSingleton<SimConfig>();
+            var startLocation = SystemAPI.GetSingleton<StartLocation>().LocationId;
             var decisions = SystemAPI.GetSingleton<DecisionRules>();
             var economy = SystemAPI.GetSingleton<EconomyRules>();
             ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
@@ -80,7 +83,7 @@ namespace Pit.Sim.Roster
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
                 var character = characters.CreateNew(ids.Allocate(), default(CharacterNames).Trim(request.Name), ref characterClass, stats, request.Look, config, decisions);
                 commands.SetComponent(character, new Control { Mode = ControlMode.Manual });
-                CreateGroup(commands, character, ids.Allocate(), config.StartLocation);
+                CreateGroup(commands, character, ids.Allocate(), startLocation);
                 hasBegun = true;
             }
 

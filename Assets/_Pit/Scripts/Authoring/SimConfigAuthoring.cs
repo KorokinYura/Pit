@@ -7,6 +7,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Setup;
@@ -318,8 +319,12 @@ namespace Pit.Authoring
                 RejoinDelayTicks = RejoinDelayTicks,
                 RiseTicks = RiseTicks,
                 HandOverDistance = HandOverDistance,
-                StartLocation = StartLocation != null ? new ContentId(StartLocation.name) : default,
             };
+        }
+
+        public StartLocation CreateStartLocation()
+        {
+            return new StartLocation { LocationId = StartLocation != null ? new ContentId(StartLocation.name) : default };
         }
 
         /// <summary>Throws ArgumentException when StartLocation is the hub, which no group can be sent to, or isn't in the catalog.</summary>
@@ -665,6 +670,7 @@ namespace Pit.Authoring
             {
                 var entity = GetEntity(TransformUsageFlags.None);
                 AddComponent(entity, authoring.CreateSimConfig());
+                AddComponent(entity, authoring.CreateStartLocation());
                 AddComponent(entity, authoring.CreateStatRules());
                 AddComponent(entity, authoring.CreateCombatRules());
                 AddComponent(entity, authoring.CreateRegenRules());

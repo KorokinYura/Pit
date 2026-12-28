@@ -8,6 +8,7 @@ using Pit.Commands;
 using Pit.Presentation.Map;
 using Pit.Save;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Pit.UI.Common;
 using Pit.UI.NewGame;
 using Pit.UI.Windowing;
@@ -198,7 +199,7 @@ namespace Pit.Tests.App
             }
 
             Assert.That(screen.IsOpen, Is.False, "closed by itself");
-            var start = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>()).GetSingleton<SimConfig>().StartLocation;
+            var start = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StartLocation>()).GetSingleton<StartLocation>().LocationId;
             Assert.That(container.Resolve<WatchedLocation>().Id, Is.EqualTo(start), "watched where a game begins");
         }
 
