@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -16,6 +17,8 @@ namespace Pit.Sim.Combat
         public Entity Credited;
         /// <summary>The skill's level the use counts at (Swing.Level).</summary>
         public int Level;
+        /// <summary>The upgrade whose effect the hit applies beside the skill's own (SkillBonus.EffectUpgradeId); none for no effect.</summary>
+        public ContentId EffectUpgradeId;
         public StatBlock Stats;
         /// <summary>The crit chance (x) and power (y) of the attack (CombatRules.CritOf).</summary>
         public int2 Crit;

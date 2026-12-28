@@ -184,6 +184,8 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("second_spin")), "Physical attack +2", "Blade storm: 1 more hit", "Blade storm: becomes Double blade storm");
             AssertLines(_facts.Skill(Id("bursting_shot")), "Basic crit chance +2.0%", "Physical crit chance +2.0%", "Magic crit chance +2.0%", "Power shot: also hits enemies within 1 of the target", "Power shot: becomes Bursting power shot");
             AssertLines(_facts.Skill(Id("great_upgrade")), "Double strike: 2 more hits", "Double strike: its area reaches 0.5 farther");
+            AssertLines(_facts.Skill(Id("fire_shot")), "Power shot: Physical damage 30% per second for 5 s");
+            AssertLines(_facts.Skill(Id("fire_spin")), "Blade storm: Physical damage 30% per second (50% chance) for 5 s");
         }
 
         /// <summary>
@@ -206,6 +208,16 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(shot, shotRange: 10, bonus: burst), "Hits every enemy within 1 of the target", "Physical damage 400%", "Range 7", "Cooldown 8 s");
             AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "Physical damage 4 x 100%", "Range 0.5", "Cooldown 6 s");
             Assert.That(_facts.Skill(Id("nothing"), bonus: twice), Is.Empty);
+        }
+
+        /// <summary>The effect an upgrade adds stands where the skill's own does, after that one, each with its duration.</summary>
+        [Test]
+        public void UpgradedSkill_ShowsAddedEffect()
+        {
+            var fire = new SkillBonus { EffectUpgradeId = Id("fire_shot") };
+
+            AssertLines(_facts.Skill(Id("power_shot"), bonus: fire), "Physical damage 400%", "Physical damage 30% per second", "Duration 5 s", "Range 6", "Cooldown 8 s");
+            AssertLines(_facts.Skill(Id("weakening_shot"), bonus: fire), "Physical damage 100%", "Physical defense -2", "Duration 4 s", "Physical damage 30% per second", "Duration 5 s", "Range 6", "Cooldown 8 s");
         }
 
         /// <summary>
@@ -987,6 +999,10 @@ namespace Pit.Tests.UI
             content.Skills.Add(new SkillDefinition { Key = "sword_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraHits = 2, Weapons = WeaponType.OneHandedSword });
             content.Skills.Add(new SkillDefinition { Key = "bursting_shot", IsPassive = true, UpgradedSkill = "power_shot", ExtraAreaRadius = 1f, PassiveModifiers = { new StatModifier { Stat = StatType.BasicCritChance, Flat = 20 }, new StatModifier { Stat = StatType.PhysicalCritChance, Flat = 20 }, new StatModifier { Stat = StatType.MagicCritChance, Flat = 20 } } });
             content.Skills.Add(new SkillDefinition { Key = "great_upgrade", IsPassive = true, UpgradedSkill = "double_strike", ExtraHits = 2, ExtraAreaRadius = 0.5f });
+            content.Skills.Add(new SkillDefinition { Key = "fire_shot", IsPassive = true, UpgradedSkill = "power_shot", ExtraEffect = "poison" });
+            content.Skills.Add(new SkillDefinition { Key = "fire_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraEffect = "poison", EffectChancePermille = 500 });
+            content.Effects.Add(new EffectDefinition { Key = "weakened_twin", IsDebuff = true, DurationTicks = 40, Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = -2 } } });
+            content.Skills.Add(new SkillDefinition { Key = "weakening_shot", Target = SkillTarget.Enemy, Range = 6f, ProjectileSpeed = 12f, CooldownTicks = 80, DamagePercent = 100, Effect = "weakened_twin" });
             content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });

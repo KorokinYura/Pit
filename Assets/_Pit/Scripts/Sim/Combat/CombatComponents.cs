@@ -82,6 +82,8 @@ namespace Pit.Sim.Combat
         public int HitIndex;
         /// <summary>Tiles the user's upgrades add to the skill's AreaRadius, fixed at the start (SkillUpgrades); 0 for none.</summary>
         public float ExtraAreaRadius;
+        /// <summary>The upgrade whose ExtraEffect every hit applies too, fixed at the start (SkillUpgrades); none for no such effect.</summary>
+        public ContentId EffectUpgradeId;
         /// <summary>
         /// Of a basic attack begun with a weapon in each hand the main hand's part of the attack (StatRules.MainHandShareOf), fixed at
         /// the start whatever the hands hold at the blows; 0 for every other swing.

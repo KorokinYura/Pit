@@ -232,6 +232,7 @@ namespace Pit.Sim.Combat
                 // The bake gives a basic attack one hit and no upgrades.
                 HitsLeft = isDual ? 1 : skill.HitCount + bonus.Hits - 1,
                 ExtraAreaRadius = bonus.AreaRadius,
+                EffectUpgradeId = bonus.EffectUpgradeId,
                 MainHandShare = mainHandShare,
                 FollowsTarget = !intent.Aim.IsPlace && skill.OutlivesTarget(bonus.AreaRadius),
             };

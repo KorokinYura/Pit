@@ -572,7 +572,7 @@ namespace Pit.Tests.Content
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack and the
         /// others listed here, each checked by its class's own test (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues,
-        /// Mage_LearnsForceWave, MagePassives_ShippedValues, HealerContent; Resurrection_ShippedValues).
+        /// Mage_LearnsForceWave, RingOfFrost_ShippedValues, MagePassives_ShippedValues, HealerContent; Resurrection_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -584,7 +584,7 @@ namespace Pit.Tests.Content
             // Every bound skill but the blades and the shots, whose needs their class's tests check.
             var others = new[]
             {
-                toughness.Id, new ContentId("force_wave"), new ContentId("heal"), new ContentId("resurrection"),
+                toughness.Id, new ContentId("force_wave"), new ContentId("ring_of_frost"), new ContentId("heal"), new ContentId("resurrection"),
                 new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("enchanted_arrows"), new ContentId("clear_mind"),
                 new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"),
             };
@@ -1439,10 +1439,12 @@ namespace Pit.Tests.Content
             Assert.That(mage.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("fireball"), new ContentId("spark") }));
             var learned = new[]
             {
+                (new ContentId("ring_of_frost"), (2, 300, true)),
                 (new ContentId("robe_mastery"), (2, 300, true)),
                 (new ContentId("force_wave"), (3, 500, true)),
                 (new ContentId("two_handed_focus"), (4, 600, true)),
                 (new ContentId("one_handed_focus"), (4, 600, true)),
+                (new ContentId("ignite"), (4, 600, true)),
             };
             Assert.That(mage.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(learned));
 
@@ -1544,6 +1546,26 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// Ring of frost (Plan 07 M2): with a staff of either kind, cast for a second, it hurts everyone within 2 tiles and slows
+        /// them with Frost arrow's effect; on autobattle it is for whoever comes near.
+        /// </summary>
+        [Test]
+        public void RingOfFrost_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindSkill(new ContentId("ring_of_frost"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "ring_of_frost ships");
+            ref var ring = ref content.Skills[index];
+            Assert.That((ring.Target, ring.AtLevel(1).Range, ring.MaxTargets, ring.Kind, ring.ImpactTicks, ring.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 2f, 0, SkillKind.Magic, 10, 1)));
+            Assert.That((ring.Weapons, ring.EffectId, ring.EffectChancePermille, ring.StrikesWhoComesNear), Is.EqualTo((WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff, new ContentId("chilled"), 1000, true)));
+            AssertLevels(ref ring, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 20, 120, new[] { 200, 230, 260 });
+            Assert.That((NeedsOf(ring.AtLevel(2).Needs), NeedsOf(ring.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
+            Assert.That(Enumerable.Range(0, content.Skills.Length).Count(i => blob.Value.Skills[i].StrikesWhoComesNear), Is.EqualTo(1), "Blade storm is one to walk up for");
+            Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "ring_of_frost").Category, Is.EqualTo(SkillCategory.Magic));
+        }
+
+        /// <summary>
         /// The healer's first version (Yura, 2026-12-23; every number a placeholder): no starter class, the mage's stats with more
         /// health, it starts with the Wooden wand and the Cloth armor and with its auto-attack, the warrior's slash, off. It
         /// knows the Heal, the Resurrection (Resurrection_ShippedValues) and the Holy bolt from the hire, in this order, all with a
@@ -1597,28 +1619,30 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The two upgrade passives (Yura, 2026-12-23; placeholder needs): the warrior's Second spin gives Blade storm one more
-        /// hit, the archer's Bursting shot gives Power shot, which has no area of its own, a tile of it. Each also gives a small
-        /// bonus of its own, has one level, needs no gear and is learned for gold.
+        /// The upgrade passives (Yura, 2026-12-23; placeholder needs): the warrior's Second spin gives Blade storm one more
+        /// hit, the archer's Bursting shot gives Power shot, which has no area of its own, a tile of it, and the mage's Ignite sets
+        /// everyone Fireball hits on fire. Each also gives a small bonus of its own, has one level, needs no gear and is learned
+        /// for gold.
         /// </summary>
         [Test]
         public void ShippedUpgrades()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var expected = new (string Key, string Class, string Upgraded, int Hits, float Area, (StatType, int, int)[] Bonus, int Level, int Gold)[]
+            var expected = new (string Key, string Class, string Upgraded, int Hits, float Area, ContentId Effect, (StatType, int, int)[] Bonus, int Level, int Gold)[]
             {
-                ("second_spin", "warrior", "blade_storm", 1, 0f, new[] { (StatType.Attack, 1, 0) }, 8, 1500),
-                ("bursting_shot", "archer", "power_shot", 0, 1f, new[] { (StatType.BasicCritChance, 20, 0), (StatType.PhysicalCritChance, 20, 0), (StatType.MagicCritChance, 20, 0) }, 6, 1000),
+                ("second_spin", "warrior", "blade_storm", 1, 0f, default, new[] { (StatType.Attack, 1, 0) }, 8, 1500),
+                ("bursting_shot", "archer", "power_shot", 0, 1f, default, new[] { (StatType.BasicCritChance, 20, 0), (StatType.PhysicalCritChance, 20, 0), (StatType.MagicCritChance, 20, 0) }, 6, 1000),
+                ("ignite", "elemental_mage", "fireball", 0, 0f, new ContentId("burning"), new[] { (StatType.MagicCritChance, 20, 0) }, 4, 600),
             };
-            foreach (var (key, classKey, upgraded, hits, area, bonus, level, gold) in expected)
+            foreach (var (key, classKey, upgraded, hits, area, effect, bonus, level, gold) in expected)
             {
                 int index = content.FindSkill(new ContentId(key));
                 Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
                 ref var skill = ref content.Skills[index];
                 Assert.That((skill.IsPassive, skill.MaxLevel, skill.Weapons, skill.Armors, skill.ChangesStats), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None, true)), key);
                 Assert.That(skill.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(bonus), key);
-                Assert.That((skill.UpgradedSkillId, skill.ExtraHits, skill.ExtraAreaRadius), Is.EqualTo((new ContentId(upgraded), hits, area)), key);
+                Assert.That((skill.UpgradedSkillId, skill.ExtraHits, skill.ExtraAreaRadius, skill.ExtraEffectId, skill.EffectChancePermille), Is.EqualTo((new ContentId(upgraded), hits, area, effect, 1000)), key);
                 ref var characterClass = ref content.Classes[content.FindClass(new ContentId(classKey))];
                 int learnable = characterClass.FindLearnable(skill.Id);
                 Assert.That(learnable, Is.GreaterThanOrEqualTo(0), $"the {classKey} learns {key}");
@@ -1626,6 +1650,9 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(content.Skills[content.FindSkill(new ContentId("power_shot"))].AreaRadius, Is.Zero, "no area of its own");
+            ref var burning = ref content.Effects[content.FindEffect(new ContentId("burning"))];
+            Assert.That((burning.IsDebuff, burning.HitAttackPercent, burning.HitMagicAttackPercent, burning.HitIntervalTicks, burning.DurationTicks), Is.EqualTo((true, 0, 20, 10, 50)));
+            Assert.That((burning.Modifiers.Length, burning.IsTaunt, burning.IsStun), Is.EqualTo((0, false, false)));
             Assert.That(Enumerable.Range(0, content.Skills.Length).Count(i => !blob.Value.Skills[i].UpgradedSkillId.IsNone), Is.EqualTo(expected.Length), "no other upgrade ships");
         }
 

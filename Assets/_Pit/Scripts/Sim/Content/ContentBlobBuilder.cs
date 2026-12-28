@@ -122,6 +122,7 @@ namespace Pit.Sim.Content
                 _effects.RejectBuffsWithHits(definitions);
                 _skills.RejectBadFixedSkills(definitions);
                 _skills.RejectBadUpgrades(definitions, ids);
+                _effects.RejectBadExtraEffects(definitions);
                 _skills.RejectRaiseBelowLearning(definitions);
                 _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 var setOfItem = _sets.CollectSetPieces(definitions.Sets, definitions.Items, ids);

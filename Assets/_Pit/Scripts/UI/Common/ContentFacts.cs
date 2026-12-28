@@ -471,7 +471,7 @@ namespace Pit.UI.Common
         /// <param name="place">Where the text stands (<see cref="TextPlace"/>).</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
-        /// <param name="bonus">Added to the skill's hits and area.</param>
+        /// <param name="bonus">What its working upgrades add: hits, area, an effect.</param>
         private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, TextPlace place, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
         {
             var number = default(NumberText);
@@ -490,7 +490,7 @@ namespace Pit.UI.Common
 
             if (!skill.UpgradedSkillId.IsNone)
             {
-                AppendUpgrade(ref skill, ref blob.Skills[blob.FindSkill(skill.UpgradedSkillId)]);
+                AppendUpgrade(ref blob, ref skill, ref blob.Skills[blob.FindSkill(skill.UpgradedSkillId)]);
             }
 
             Paint(start, Markup.Gain);
@@ -499,14 +499,14 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What a level gives, a line each: whom an area hits, damage (with how many hits deal it), how far it pushes, heal, mana
-        /// restore, resurrection, effect (at the level's strength) and how long it lasts, reach, what a toggle drains or a use
+        /// restore, resurrection, effect (at the level's strength; then an upgrade's) and how long it lasts, reach, what a toggle drains or a use
         /// costs, its cooldown, then a passive's modifiers. That it shoots or is aimed (Yura, 2026-12-26), rushes or
         /// stays on is not said. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
         /// <param name="place">Where the text stands (<see cref="TextPlace"/>).</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
-        /// <param name="bonus">Added to the skill's hits and area.</param>
+        /// <param name="bonus">What its working upgrades add: hits, area, an effect.</param>
         private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, TextPlace place, bool lacksMana, int shotRange, SkillBonus bonus)
         {
             ref var level = ref skill.AtLevel(levelNumber);
@@ -538,16 +538,15 @@ namespace Pit.UI.Common
                 default(NumberText).AppendWhole(NewLine().Append("Raises a dead member of the group with "), level.RevivePercent).Append("% of health and mana");
             }
 
-            int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
-            bool isEffectSaid = effect >= 0 && TryAppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent);
             Paint(start, Markup.Gain);
-            start = _text.Length;
-            if (isEffectSaid && blob.Effects[effect].DurationTicks > 0)
+            AppendEffectAndDuration(ref blob, skill.EffectId, skill.EffectChancePermille, level.EffectPowerPercent);
+            int upgrade = bonus.EffectUpgradeId.IsNone ? -1 : blob.FindSkill(bonus.EffectUpgradeId);
+            if (upgrade >= 0)
             {
-                AppendSeconds(NewLine().Append("Duration "), blob.Effects[effect].DurationTicks);
+                ref var adding = ref blob.Skills[upgrade];
+                AppendEffectAndDuration(ref blob, adding.ExtraEffectId, adding.EffectChancePermille, adding.AtLevel(1).EffectPowerPercent);
             }
 
-            Paint(start, Markup.Duration);
             start = _text.Length;
             // An item names it where it matters: a bow's shot, and what raises the dead, whose user goes to the body.
             if (place == TextPlace.Skill || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
@@ -582,6 +581,26 @@ namespace Pit.UI.Common
             }
 
             Paint(start, Markup.Gain);
+        }
+
+        /// <summary>What an effect does and, below, how long it lasts, each in its color; nothing for none, or for one that does nothing a line could say.</summary>
+        private void AppendEffectAndDuration(ref ContentBlob blob, ContentId effectId, int chancePermille, int powerPercent)
+        {
+            int index = effectId.IsNone ? -1 : blob.FindEffect(effectId);
+            int start = _text.Length;
+            if (index < 0 || !TryAppendEffectLine(ref blob.Effects[index], chancePermille, powerPercent))
+            {
+                return;
+            }
+
+            Paint(start, Markup.Gain);
+            start = _text.Length;
+            if (blob.Effects[index].DurationTicks > 0)
+            {
+                AppendSeconds(NewLine().Append("Duration "), blob.Effects[index].DurationTicks);
+            }
+
+            Paint(start, Markup.Duration);
         }
 
         /// <summary>Colors the lines written from a place on, each inside its own tag.</summary>
@@ -642,10 +661,11 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// "Blade storm: 1 more hit", "Power shot: also hits enemies within 1 of the target" or, for a skill with an area of its
-        /// own, "Fireball: its area reaches 0.5 farther", then "Blade storm: becomes Double blade storm" for one that renames it, a
-        /// line each; the skill by its own name, whoever reads it, since the lines say what is changed.
+        /// own, "Fireball: its area reaches 0.5 farther", then the effect it adds, "Fireball: Magic damage 20% per second for 5 s",
+        /// and "Blade storm: becomes Double blade storm" for one that renames it, a line each; the skill by its own name, whoever
+        /// reads it, since the lines say what is changed.
         /// </summary>
-        private void AppendUpgrade(ref SkillBlob upgrade, ref SkillBlob upgraded)
+        private void AppendUpgrade(ref ContentBlob blob, ref SkillBlob upgrade, ref SkillBlob upgraded)
         {
             string name = _assets.SkillName(upgraded.Id);
             var raw = default(RawText);
@@ -660,6 +680,15 @@ namespace Pit.UI.Common
                 bool hasArea = upgraded.AreaRadius > 0f;
                 raw.AppendName(NewLine(), name).Append(hasArea ? ": its area reaches " : ": also hits enemies within ");
                 number.AppendTenths(_text, (long)math.round(upgrade.ExtraAreaRadius * 10f)).Append(hasArea ? " farther" : " of the target");
+            }
+
+            if (!upgrade.ExtraEffectId.IsNone)
+            {
+                ref var effect = ref blob.Effects[blob.FindEffect(upgrade.ExtraEffectId)];
+                if (TryAppendEffectLine(ref effect, upgrade.EffectChancePermille, upgrade.AtLevel(1).EffectPowerPercent, name) && effect.DurationTicks > 0)
+                {
+                    AppendSeconds(_text.Append(" for "), effect.DurationTicks);
+                }
             }
 
             string newName = _assets.UpgradedName(upgrade.Id);
@@ -704,10 +733,16 @@ namespace Pit.UI.Common
         /// "Physical defense -2 (50% chance)": what the effect does on one line, and a debuff's base chance below 100% (before the
         /// target's resist; a buff always lands). False, with no line, for one that does nothing a line could say.
         /// </summary>
-        private bool TryAppendEffectLine(ref EffectBlob effect, int chancePermille, int powerPercent)
+        /// <param name="ofSkill">Whose effect it is, before the rest as "Fireball: "; none where the text is that skill's own.</param>
+        private bool TryAppendEffectLine(ref EffectBlob effect, int chancePermille, int powerPercent, string? ofSkill = null)
         {
             int start = _text.Length;
             NewLine();
+            if (ofSkill != null)
+            {
+                default(RawText).AppendName(_text, ofSkill).Append(": ");
+            }
+
             int parts = _text.Length;
             AppendEffect(_effectValues[effect.Id], ", ", powerPercent);
             if (_text.Length == parts)

@@ -119,6 +119,8 @@ namespace Pit.Tests.Performance
         private const int FewestDenseHitsBeyondOne = 235;
         // Of the crowd of one clan, about half of the 732 counted.
         private const int FewestToldRats = 360;
+        // Two of the three effects on each of the 480 rats of the wounded crowd.
+        private const int FewestWounds = 960;
         private const int FewestForceWaves = 116;
         private const int FewestPushes = 1440;
         // About half of what the first measurement counted (measurements.md, 2026-12-24).
@@ -324,6 +326,38 @@ namespace Pit.Tests.Performance
             Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestHitsBeyondOne), "enemies hit by the areas beyond one each");
             Assert.That(run.SecondSpins, Is.GreaterThan(FewestSecondSpins), "second spins hit somebody");
             Assert.That(run.SecondStrikes, Is.GreaterThan(FewestSecondStrikes), "second blows of Double strike landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The walled crowd with bleeding, poison and burning on every rat, which are renewed or refused again and again, both
+        /// asserted in every tick. All damage over time hits on the same ticks, so those are printed apart: they carry the hits
+        /// of the whole crowd. Printed once more system by system, the ticks with hits and the others.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_DamageOverTime_TickUnderCeiling()
+        {
+            var run = WoundedCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations with three damages over time on every rat", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.Wounds.Describe(run.TickMs)}");
+            PrintRequests(run);
+            var bySystem = WoundedCrowd();
+            var splits = new List<Dictionary<string, double>>();
+            Print("by system (jobs completed after each system, so slower than a plain tick)", bySystem, bySystem.Measure(splits));
+            foreach (var ticks in splits.Select((split, tick) => (Split: split, HasHits: bySystem.Wounds.Hits[tick] > 0)).GroupBy(entry => entry.HasHits, entry => entry.Split))
+            {
+                TestContext.WriteLine($"[Stress]   average ms per tick {(ticks.Key ? "with" : "without")} hits of damage over time: {Split(Sum(ticks), ticks.Count())}");
+            }
+
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.Wounds.Held.Average(), Is.GreaterThan(FewestWounds), "effects held after a tick");
+            Assert.That(run.Wounds.Hits.Max(), Is.GreaterThan(FewestWounds), "hits in one tick");
+            Assert.That(run.Wounds.Refused.Min(), Is.GreaterThan(0), "applications refused in a tick");
+            Assert.That(run.Wounds.Replacing.Min(), Is.GreaterThan(0), "applications that replaced one in a tick");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -1232,7 +1266,7 @@ namespace Pit.Tests.Performance
         [Test]
         public void SyncViews_FightingCrowd_UnderCeiling()
         {
-            SyncFightingCrowd(isTaunted: false);
+            SyncFightingCrowd();
         }
 
         /// <summary>
@@ -1245,18 +1279,28 @@ namespace Pit.Tests.Performance
         [Test]
         public void SyncViews_FightingCrowd_AllTaunted_UnderCeiling()
         {
-            SyncFightingCrowd(isTaunted: true);
+            SyncFightingCrowd(TauntContent.Taunted, view => view.MarkRenderer != null && view.MarkRenderer.enabled);
         }
 
-        private void SyncFightingCrowd(bool isTaunted)
+        /// <summary>The same with frost on every living enemy, landed on all of them in one tick, so every one of them is drawn in its tint.</summary>
+        [Test]
+        public void SyncViews_FightingCrowd_AllTinted_UnderCeiling()
         {
+            SyncFightingCrowd(MageContent.Chilled, view => view.HolderTint != UnityEngine.Color.white);
+        }
+
+        /// <param name="effectKey">The shipped effect every living enemy holds from the middle of the warm-up on; null: none.</param>
+        /// <param name="isMarked">Whether a view shows it.</param>
+        private void SyncFightingCrowd(string? effectKey = null, Func<UnitView, bool>? isMarked = null)
+        {
+            bool isHeld = effectKey != null;
             const int characterCount = 8;
             const int enemyCount = 242;
             var content = new CrowdedContent().Create(1, enemyCount, _locationSize);
             content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats = content.Classes.Find(characterClass => characterClass.Key == "tank").BaseStats;
-            if (isTaunted)
+            if (isHeld)
             {
-                new TauntContent().Add(content);
+                content.Effects.Add(new ShippedContent().Create().Effects.Find(effect => effect.Key == effectKey));
             }
 
             using var sim = new SimTestWorld(content);
@@ -1282,53 +1326,53 @@ namespace Pit.Tests.Performance
             // The warm-up lets the fight start (the rats close in and the first ones fall).
             const int warmUpTicks = 60;
             const int measuredTicks = 100;
-            const int firstTauntedTick = warmUpTicks / 2;
+            const int firstHeldTick = warmUpTicks / 2;
             float frameSeconds = 1f / FramesPerSecond;
             var frameMs = new List<double>();
             int frame = 0;
             int attackViews = 0;
             int mostCorpses = 0;
             int fewestLiving = int.MaxValue;
-            double firstSignsMs = 0.0;
-            int firstSigns = 0;
-            string signsCost = string.Empty;
+            double firstMarksMs = 0.0;
+            int firstMarks = 0;
+            string marksCost = string.Empty;
             // The second view set's own: a tick is new to a clock only once.
             var secondClock = new TickClock(sim.World);
             // Fresh until its first sync: it has no view yet.
             using var secondViews = CreateViews(sim, rig, watched, secondClock, new IsoProjection(rig.Scene), out var secondBodies);
             using var ownedSecondBodies = secondBodies;
-            int fewestSigns = int.MaxValue;
-            int mostUnsigned = 0;
+            int fewestMarks = int.MaxValue;
+            int mostUnmarked = 0;
             for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
             {
                 sim.Tick();
-                if (isTaunted && tick >= firstTauntedTick)
+                if (isHeld && tick >= firstHeldTick)
                 {
-                    TauntEveryEnemy(sim, "crowd0", characters);
+                    HoldByEveryEnemy(sim, "crowd0", effectKey!, characters);
                 }
 
-                if (tick == firstTauntedTick)
+                if (tick == firstHeldTick)
                 {
                     int collections = GC.CollectionCount(0);
-                    firstSignsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
-                    signsCost = $"collections {collections} before and {GC.CollectionCount(0)} after it";
-                    firstSigns = CountSigns(views);
+                    firstMarksMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+                    marksCost = $"collections {collections} before and {GC.CollectionCount(0)} after it";
+                    firstMarks = CountMarked(views, isMarked);
 
-                    if (isTaunted)
+                    if (isHeld)
                     {
-                        // The second set draws everyone without a sign first, so its next frame, too, makes nothing but the signs.
-                        ClearTaunts(sim, "crowd0");
+                        // The second set draws everyone unmarked first, so its next frame, too, does nothing more but the marks.
+                        ClearEffect(sim, "crowd0", effectKey!);
                         SyncAt(watched, secondClock, secondViews, frame * frameSeconds);
-                        Assert.That(CountSigns(secondViews), Is.Zero, "precondition: the second view set has no sign yet");
-                        TauntEveryEnemy(sim, "crowd0", characters);
+                        Assert.That(CountMarked(secondViews, isMarked), Is.Zero, "precondition: the second view set marks nobody yet");
+                        HoldByEveryEnemy(sim, "crowd0", effectKey!, characters);
                     }
                 }
-                else if (isTaunted && tick == firstTauntedTick + 1)
+                else if (isHeld && tick == firstHeldTick + 1)
                 {
                     // The next tick's first frame, before the measured set's own.
                     int collections = GC.CollectionCount(0);
-                    double secondSignsMs = SyncAt(watched, secondClock, secondViews, frame * frameSeconds);
-                    signsCost += $"; a second view set's, {CountSigns(secondViews)} at once, {secondSignsMs:F3} ms, collections {collections} before and {GC.CollectionCount(0)} after it";
+                    double secondMarksMs = SyncAt(watched, secondClock, secondViews, frame * frameSeconds);
+                    marksCost += $"; a second view set's, {CountMarked(secondViews, isMarked)} at once, {secondMarksMs:F3} ms, collections {collections} before and {GC.CollectionCount(0)} after it";
                     // Its views gone before the measured frames; disposing it again at the end does nothing.
                     secondViews.Dispose();
                     secondBodies.Dispose();
@@ -1343,9 +1387,9 @@ namespace Pit.Tests.Performance
                         attackViews += CountPlaying(views, UnitClip.Swing);
                         mostCorpses = Math.Max(mostCorpses, views.CorpseCount);
                         fewestLiving = Math.Min(fewestLiving, views.Visible.Count);
-                        int signs = CountSigns(views);
-                        fewestSigns = Math.Min(fewestSigns, signs);
-                        mostUnsigned = Math.Max(mostUnsigned, views.Visible.Count - characterCount - signs);
+                        int marks = CountMarked(views, isMarked);
+                        fewestMarks = Math.Min(fewestMarks, marks);
+                        mostUnmarked = Math.Max(mostUnmarked, views.Visible.Count - characterCount - marks);
                     }
                 }
             }
@@ -1353,19 +1397,19 @@ namespace Pit.Tests.Performance
             double millisecondsPerSync = frameMs.Average();
             double worstMs = frameMs.Max();
             double attackShare = (double)attackViews / frameMs.Count;
-            TestContext.WriteLine($"[Stress] fighting crowd, {characterCount} geared warriors and {enemyCount} rats, AI on ({FramesPerSecond} frames per second, {frameMs.Count} frames; {fewestLiving}+ living views, up to {mostCorpses} corpses on top, {attackShare:F1} views in the attack clip per frame on average, {fewestSigns}+ signs over heads): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms{(isTaunted ? $"; the frame that first showed the signs, {firstSigns} at once, {firstSignsMs:F3} ms (ceiling {ViewSyncWorstCeilingMs} ms), {signsCost}" : string.Empty)}");
+            TestContext.WriteLine($"[Stress] fighting crowd, {characterCount} geared warriors and {enemyCount} rats, AI on ({FramesPerSecond} frames per second, {frameMs.Count} frames; {fewestLiving}+ living views, up to {mostCorpses} corpses on top, {attackShare:F1} views in the attack clip per frame on average, {fewestMarks}+ marked by a held effect): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms{(isHeld ? $"; the frame that first showed the marks, {firstMarks} at once, {firstMarksMs:F3} ms (ceiling {ViewSyncWorstCeilingMs} ms), {marksCost}" : string.Empty)}");
             Assert.That(attackShare, Is.GreaterThan(1.0), "swings play in the measured frames");
             Assert.That(mostCorpses, Is.GreaterThan(0), "units die and lie as corpses in the measured frames");
-            if (isTaunted)
+            if (isHeld)
             {
-                Assert.That(firstSigns, Is.GreaterThan(enemyCount / 2), "signs made in one frame");
-                Assert.That(mostUnsigned, Is.Zero, "living enemies drawn without the sign");
-                Assert.That(fewestSigns, Is.GreaterThan(enemyCount / 2), "signs over heads in every measured frame");
-                Assert.That(firstSignsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that first shows the signs");
+                Assert.That(firstMarks, Is.GreaterThan(enemyCount / 2), "marked in one frame");
+                Assert.That(mostUnmarked, Is.Zero, "living enemies drawn without the mark");
+                Assert.That(fewestMarks, Is.GreaterThan(enemyCount / 2), "marked in every measured frame");
+                Assert.That(firstMarksMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that first shows the marks");
             }
             else
             {
-                Assert.That(fewestSigns, Is.Zero, "no sign without a taunt");
+                Assert.That(fewestMarks, Is.Zero, "no mark without an effect");
             }
 
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
@@ -1990,11 +2034,11 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// 50 bursts landing in every tick among 250 units: the rain of arrows, the fireball and the arcane burst in turns at 25
-        /// warriors and as many rats, each drawn in six to eight parts among the crowd, and a shot's hit on each of the 50. The
-        /// limits and the prewarm are the shipped ones; the limit is filled, asserted, though rains alone would fill it with more
-        /// parts, eight each. Timed as <see cref="HitEffects_50Areas_SyncUnderCeiling"/>; the first frame that needs more objects
-        /// than the prewarm made is printed.
+        /// 50 bursts landing in every tick among 250 units: the rain of arrows, the fireball, the arcane burst and the ring of
+        /// frost in turns at 25 warriors and as many rats, each drawn in six to ten parts among the crowd, and a shot's hit on
+        /// each of the 50. The limits and the prewarm are the shipped ones; the limit is filled, asserted, though rains alone
+        /// would fill it with more parts, eight each. Timed as <see cref="HitEffects_50Areas_SyncUnderCeiling"/>; the first
+        /// frame that needs more objects than the prewarm made is printed.
         /// </summary>
         [Test]
         public void HitEffects_BurstsInACrowd_SyncUnderCeiling()
@@ -2003,7 +2047,7 @@ namespace Pit.Tests.Performance
             const int ratCount = 225;
             const int sturdyHealth = 100_000;
             const int columns = 25;
-            string[] bursts = { "rain_of_arrows", "fireball", "bursting_arrow" };
+            string[] bursts = { "rain_of_arrows", "fireball", "bursting_arrow", "ring_of_frost" };
             // Not only their health: healing cuts it to the maximum, and an enemy led out of its territory heals.
             using var stage = new EffectStage(this, warriorCount, PlaceOf, sturdyHealth, ratMaxHp: sturdyHealth);
             var sim = stage.Sim;
@@ -2039,7 +2083,8 @@ namespace Pit.Tests.Performance
             {
                 for (int i = 0; i < 2 * warriorCount; i++)
                 {
-                    stage.Land(units[i], stage.Warriors[i % warriorCount], bursts[(i + tick) % bursts.Length], isShot: true);
+                    string burst = bursts[(i + tick) % bursts.Length];
+                    stage.Land(units[i], stage.Warriors[i % warriorCount], burst, isShot: burst != "ring_of_frost");
                 }
             }
 
@@ -2722,12 +2767,14 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// Every living enemy of a location holds a taunt with its full time, each of one of the <paramref name="taunters"/>:
-        /// the effect alone, put there by hand after a tick, so that the next frame draws a sign over all of them.
+        /// Every living enemy of a location holds the effect with its full time, each of one of the <paramref name="sources"/>:
+        /// the effect alone, put there by hand after a tick, so that the next frame shows it on all of them.
         /// </summary>
-        private void TauntEveryEnemy(SimTestWorld sim, string locationKey, Entity[] taunters)
+        private void HoldByEveryEnemy(SimTestWorld sim, string locationKey, string effectKey, Entity[] sources)
         {
-            var taunted = new ContentId(TauntContent.Taunted);
+            var id = new ContentId(effectKey);
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            int ticks = content.Effects[content.FindEffect(id)].DurationTicks;
             foreach (var unit in UnitsIn(sim, locationKey))
             {
                 if (!sim.EntityManager.HasComponent<EnemyUnit>(unit) || sim.EntityManager.IsComponentEnabled<Dead>(unit))
@@ -2736,41 +2783,41 @@ namespace Pit.Tests.Performance
                 }
 
                 // Not the entity's index, which differs from run to run.
-                var taunter = taunters[(int)(sim.EntityManager.GetComponentData<PersistentId>(unit).Value % (ulong)taunters.Length)];
+                var source = sources[(int)(sim.EntityManager.GetComponentData<PersistentId>(unit).Value % (ulong)sources.Length)];
                 var effects = sim.EntityManager.GetBuffer<ActiveEffect>(unit);
-                RemoveTaunt(effects);
-                effects.Add(new ActiveEffect { EffectId = taunted, Source = taunter, RemainingTicks = TauntContent.DurationTicks, Level = 1, PowerPercent = 100, AppliedTick = sim.CurrentTick });
+                Remove(effects, id);
+                effects.Add(new ActiveEffect { EffectId = id, Source = source, RemainingTicks = ticks, Level = 1, PowerPercent = 100, AppliedTick = sim.CurrentTick });
             }
         }
 
-        /// <summary>Takes the taunt off everyone in the location.</summary>
-        private void ClearTaunts(SimTestWorld sim, string locationKey)
+        /// <summary>Takes the effect off everyone in the location.</summary>
+        private void ClearEffect(SimTestWorld sim, string locationKey, string effectKey)
         {
             foreach (var unit in UnitsIn(sim, locationKey))
             {
-                RemoveTaunt(sim.EntityManager.GetBuffer<ActiveEffect>(unit));
+                Remove(sim.EntityManager.GetBuffer<ActiveEffect>(unit), new ContentId(effectKey));
             }
         }
 
-        private void RemoveTaunt(DynamicBuffer<ActiveEffect> effects)
+        private void Remove(DynamicBuffer<ActiveEffect> effects, ContentId id)
         {
-            var taunted = new ContentId(TauntContent.Taunted);
             for (int i = effects.Length - 1; i >= 0; i--)
             {
-                if (effects[i].EffectId == taunted)
+                if (effects[i].EffectId == id)
                 {
                     effects.RemoveAt(i);
                 }
             }
         }
 
-        /// <summary>The units drawn with a sign over their heads.</summary>
-        private int CountSigns(UnitViews views)
+        /// <summary>The units whose view shows the held effect; without a check, any mark counts.</summary>
+        private int CountMarked(UnitViews views, Func<UnitView, bool>? isMarked)
         {
+            isMarked ??= view => view.HolderTint != UnityEngine.Color.white || (view.MarkRenderer != null && view.MarkRenderer.enabled);
             int count = 0;
             foreach (var unit in views.Visible)
             {
-                if (views.TryGetView(unit.Entity, out var view) && view.MarkRenderer != null && view.MarkRenderer.enabled)
+                if (views.TryGetView(unit.Entity, out var view) && isMarked(view))
                 {
                     count++;
                 }
@@ -3201,6 +3248,12 @@ namespace Pit.Tests.Performance
             return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: arms);
         }
 
+        /// <summary>The walled crowd whose rats all bleed, burn and are poisoned, and live through it for long.</summary>
+        private CrowdRun WoundedCrowd()
+        {
+            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, arms: new CrowdArms { IsWounding = true, RatMaxHp = 300 });
+        }
+
         /// <summary>The walled crowd of many tanks that die and can raise each other.</summary>
         private CrowdRun RaiserCrowd(bool loopsRaising = true)
         {
@@ -3383,41 +3436,50 @@ namespace Pit.Tests.Performance
             public EffectStage(StressTests tests, int warriorCount, Func<int, float2> placeOf, int health, int ratMaxHp = 0, int? limit = null)
             {
                 _tests = tests;
-                var content = new CrowdedContent().Create(1, 1, tests._locationSize);
-                content.Locations.Find(location => location.Key == LocationKey).SpawnZones.Clear();
-                if (ratMaxHp > 0)
+                try
                 {
-                    content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratMaxHp;
-                }
+                    var content = new CrowdedContent().Create(1, 1, tests._locationSize);
+                    content.Locations.Find(location => location.Key == LocationKey).SpawnZones.Clear();
+                    if (ratMaxHp > 0)
+                    {
+                        content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratMaxHp;
+                    }
 
-                Sim = new SimTestWorld(content, decisions: false);
-                Rig = new PresentationRig();
-                if (limit is { } max)
+                    Sim = new SimTestWorld(content, decisions: false);
+                    Rig = new PresentationRig();
+                    if (limit is { } max)
+                    {
+                        (Rig.Config.HitEffectMax, Rig.Config.HitDebrisMax) = (max, max);
+                    }
+
+                    Sim.Tick();
+                    Sim.ActiveCharacterLimit = warriorCount;
+                    Warriors = tests.HireGeared(Sim, warriorCount);
+                    var group = Sim.CreateGroup(Warriors);
+                    Sim.SendGroup(group, LocationKey);
+                    Sim.Observe(group);
+                    tests.TickUntilUnitCount(Sim, LocationKey, warriorCount);
+                    for (int i = 0; i < warriorCount; i++)
+                    {
+                        Sim.Teleport(Warriors[i], placeOf(i));
+                        Sim.EntityManager.SetHealth(Warriors[i], health);
+                    }
+
+                    _area = Sim.EntityManager.CreateArchetype(typeof(AreaHitEvent), typeof(SimEvent));
+                    // No MapView: the crowd locations are not in the shipped catalog.
+                    _watched = new WatchedLocation(Sim.World);
+                    _clock = new TickClock(Sim.World);
+                    Events = new CombatEvents(Sim.World, _watched, _clock);
+                    var projection = new IsoProjection(Rig.Scene);
+                    Views = tests.CreateViews(Sim, Rig, _watched, _clock, projection, out _bodies);
+                    Effects = new HitEffects(Events, _watched, Views, new HitWays(Views, projection), Rig.Looks, Rig.Assets, projection, Rig.Waters, Rig.Scene, Rig.Config, Rig.SortedSpriteMaterial, Rig.Destroyer);
+                }
+                catch
                 {
-                    (Rig.Config.HitEffectMax, Rig.Config.HitDebrisMax) = (max, max);
+                    // Whoever makes it gets nothing to dispose.
+                    Dispose();
+                    throw;
                 }
-
-                Sim.Tick();
-                Sim.ActiveCharacterLimit = warriorCount;
-                Warriors = tests.HireGeared(Sim, warriorCount);
-                var group = Sim.CreateGroup(Warriors);
-                Sim.SendGroup(group, LocationKey);
-                Sim.Observe(group);
-                tests.TickUntilUnitCount(Sim, LocationKey, warriorCount);
-                for (int i = 0; i < warriorCount; i++)
-                {
-                    Sim.Teleport(Warriors[i], placeOf(i));
-                    Sim.EntityManager.SetHealth(Warriors[i], health);
-                }
-
-                _area = Sim.EntityManager.CreateArchetype(typeof(AreaHitEvent), typeof(SimEvent));
-                // No MapView: the crowd locations are not in the shipped catalog.
-                _watched = new WatchedLocation(Sim.World);
-                _clock = new TickClock(Sim.World);
-                Events = new CombatEvents(Sim.World, _watched, _clock);
-                var projection = new IsoProjection(Rig.Scene);
-                Views = tests.CreateViews(Sim, Rig, _watched, _clock, projection, out _bodies);
-                Effects = new HitEffects(Events, _watched, Views, new HitWays(Views, projection), Rig.Looks, Rig.Assets, projection, Rig.Waters, Rig.Scene, Rig.Config, Rig.SortedSpriteMaterial, Rig.Destroyer);
             }
 
             public SimTestWorld Sim { get; }
@@ -3434,11 +3496,12 @@ namespace Pit.Tests.Performance
 
             public void Dispose()
             {
-                Effects.Dispose();
-                Views.Dispose();
-                _bodies.Dispose();
-                Rig.Dispose();
-                Sim.Dispose();
+                // Null where the constructor threw before it made them.
+                Effects?.Dispose();
+                Views?.Dispose();
+                _bodies?.Dispose();
+                Rig?.Dispose();
+                Sim?.Dispose();
             }
 
             /// <summary>An area of a skill lands at a unit, as the tick just run would have left it: the next one takes it away.</summary>

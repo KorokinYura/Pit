@@ -78,6 +78,8 @@ namespace Pit.Tests.PlayMode
         private const float AreaSeconds = 0.08f;
         // Into a bleeding's clip: drops still fall, the first are on the ground.
         private const float DripSeconds = 0.37f;
+        // On from there until the spikes of the ring of frost all stand.
+        private const float SpikesSeconds = 0.4f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
         // Into a rise: half up, the light still over the body.
@@ -1378,6 +1380,55 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             yield return LandBurst(hero, new Swing { SkillId = FirstSkill(IsBowRain, "an area for a physical bow without a projectile") });
             Shoot("101-rain-of-arrows");
+        }
+
+        /// <summary>
+        /// The mage of <see cref="MageFireball"/>: its skill for whoever comes near (Ring of frost, Plan 07 M2) just landed among
+        /// enemies on all sides, which are tinted by its frost. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RingOfFrost()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            ZoomIn();
+            var skill = FirstSkill((ref SkillBlob candidate) => candidate.StrikesWhoComesNear, "a skill for whoever comes near");
+            var ring = SpawnSturdyEnemies(hero, RingOfEnemies(1.35f));
+            yield return LandArea(hero, new Swing { SkillId = skill, Target = ring[0] });
+            yield return Step(SpikesSeconds);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(skill)), Is.True, "the ring");
+            Shoot("122-ring-of-frost");
+        }
+
+        /// <summary>
+        /// Beside the hero an enemy that burns, the flames of one hit on it: the effect an upgrade adds to its skill (Ignite, Plan 07
+        /// M2); staged as <see cref="BleedingAndFrozen"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Burning()
+        {
+            const int MostTicks = 30;
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var burning = ExtraEffect();
+            var enemy = SpawnSturdyEnemies(hero, new[] { (KindWithTrail(), OnScreen(1.3f, 0f)) })[0];
+            yield return _game.NextTick();
+            var entityManager = _game.World.EntityManager;
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = enemy, Source = hero, EffectId = burning, ChancePermille = 1000, Level = 1, PowerPercent = 100, Attack = 100, MagicAttack = 100 });
+            yield return _game.NextTick();
+            var flames = _game.Container.Resolve<ContentAssetIndex>().TickClip(burning);
+            for (int i = 0; i < MostTicks && !IsDrawn(flames); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(DripSeconds);
+            Assert.That(IsDrawn(flames), Is.True, "the flames");
+            Shoot("123-burning");
         }
 
         /// <summary>
@@ -4433,6 +4484,15 @@ namespace Pit.Tests.PlayMode
 
             Assert.Fail("an upgrade that makes a shot burst");
             return default;
+        }
+
+        /// <summary>The effect that the content's first upgrade with one adds to its skill.</summary>
+        private ContentId ExtraEffect()
+        {
+            var upgrade = FirstSkill((ref SkillBlob candidate) => !candidate.ExtraEffectId.IsNone, "an upgrade that adds an effect");
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            return content.Skills[content.FindSkill(upgrade)].ExtraEffectId;
         }
 
         /// <summary>Whether an effect shows a frame of the clip now.</summary>

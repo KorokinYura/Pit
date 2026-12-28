@@ -385,6 +385,10 @@ namespace Pit.Sim.Content
         public int ExtraHits;
         /// <summary>An upgrade: tiles added to the upgraded skill's <see cref="AreaRadius"/>.</summary>
         public float ExtraAreaRadius;
+        /// <summary>An upgrade: the effect each hit of the upgraded skill applies too, by the upgrade's own chance; none for no effect.</summary>
+        public ContentId ExtraEffectId;
+        /// <summary>For whoever comes near: autobattle never walks up for it and wakes nobody calm with it alone (LoopedSkills).</summary>
+        public bool StrikesWhoComesNear;
         /// <summary>Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none (PushRequest).</summary>
         public float PushDistance;
         /// <summary>Tiles a second its user runs at the target before the blow; 0: the blow starts at once (<see cref="IsCharge"/>).</summary>

@@ -174,7 +174,7 @@ namespace Pit.Tests.Content
                 .Where(skill => skill.UpgradedSkill != null || skill.UpgradedName.Length > 0)
                 .Select(skill => (skill.name, skill.UpgradedName));
 
-            Assert.That(names, Is.EquivalentTo(new[] { ("second_spin", "Double blade storm"), ("bursting_shot", "Bursting power shot") }));
+            Assert.That(names, Is.EquivalentTo(new[] { ("second_spin", "Double blade storm"), ("bursting_shot", "Bursting power shot"), ("ignite", "") }));
         }
 
         /// <summary>The skills window lists a class's skills but its basic attack under their category's header, in the tab of their kind.</summary>

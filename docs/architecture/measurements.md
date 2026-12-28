@@ -7,7 +7,7 @@ One line a test: its ceiling, the last value, when and on which commit, under wh
 
 ## The drawing worst case (`WallDenseFieldTests`)
 
-Frame times are tick frames average / p99, other frames average / p99, ms, on Yura's PC. "Harness" is `tools/run-editmode-tests.ps1 -Platform PlayMode`; "built game" is `tools/run-player-speed.ps1`.
+Frame times are tick frames average / p99, other frames average / p99, ms.
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
@@ -44,11 +44,11 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 |---|---|---|---|---|
 | `WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
 | `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99 15.85 / 23.29 at 1920×1080, 15.82 / 25.16 at 640×480, among the other rendered tests; 16.98 (red) in a full suite before (0e950e1f) | 2026-12-27, after be817575 | the fullest screen without water; 24 of the 50 characters with two swords |
-| `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
+| `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura, 2026-12-24] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
 | `WallDenseMap_50Hitting_WithSigns_Printed` | printed | tick frames average / p99 16.65 / 24.71, other frames 12.19 / 16.59; draw calls with / without signs 1878 / 1876 (74924837) | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters |
 | `WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
 | `WallDenseMap_50Hitting_InAFord_Printed` | printed | wading adds 2.42 and 2.70 to a tick frame net; first all-wading frame 70.18 and 52.92 | 2026-12-24, - | 260 units in a planted ford |
-| `WallDenseMap_50Hitting_WithBursts_Printed` | printed | 10 Fireballs a tick add 1.81 and 2.28 to a tick frame (sync 0.84 and 0.88, camera render 0.93 and 1.02); draw calls 2172 / 1902, 2042 / 1772 | 2026-12-28, - | |
+| `WallDenseMap_50Hitting_WithBursts_Printed` | printed | 10 Fireballs a tick add 1.81 and 2.28 to a tick frame (sync 0.84 and 0.88, camera render 0.93 and 1.02); draw calls 2172 / 1902, 2042 / 1772 | 2026-12-28, - | the brawl by the pond, 10 Fireball bursts a tick |
 
 **What it means for later work:**
 - Sprites outside the SRP Batcher merge in URP with a shared `MaterialPropertyBlock`, as counts show: shadows and bars took the brawl from 2644 to 1872 draw calls at 1920×1080, about 0.9 ms faster (harness, not measured in a player build).
@@ -57,7 +57,6 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 - Don't retry: GPU instancing on the sprites' material (bars stay 514 draws), or a shader copy the SRP Batcher refuses (bars of two textures drawn with the wrong texture).
 - A shader of their own on the plants alone breaks the batches (about 85 to 140 SetPass calls more in a crowd), so units and projectiles are drawn by it too (`SortedSpriteMaterial`); the crowd's render still took about 0.2 to 0.4 ms more, cause not proven.
 - Short tufts as ordinary `Decor` sprites were too dear (brawl 16.19 to 17.07 ms, red), so they are drawn together (`TuftMesh`); merged shadows and bars pay for the wind, which is not free.
-- The tufts as one mesh took 0.1 to 0.27 ms off the camera's render in the brawl, compared across two sessions; in the humanoid crowd nothing past the noise.
 - Don't retry: writing the wind's values into the shared material once instead of every frame gains nothing.
 - The meadows cost about 0.1 ms in the brawl, and all of the living world's M2 0.2 to 0.4 ms; the grass's press shows nothing on tick frames and 0.3 ms on the others.
 - **The ground under the tall grass:** a soil of its own under the meadows on the dark-grass blend tilemap (about 1,700 more tiles) cost the brawl about 1 ms a frame and is gone: the driver made a new resource every frame (why is not proven), so measure before adding many blend tiles.
@@ -65,13 +64,11 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 - Strips of tall grass cost about 4 µs of render call each, and pressing them through a press texture costs 1.3 to 1.4 ms on the main thread, so bands and a list of stamps are used.
 - Water over the whole screen cost 0.57 ms; the brawl's screen with the painted waters spends about 0.45 ms more in the camera render with 26 more draw calls, and where no water is on screen the waters' milestone still costs about 0.5 ms at 1920×1080 and 0.3 at 640×480, not all explained.
 - The brawl's screen was over `FrameCeilingMs` with the waters (18.22 and 17.91 in a full suite), so it moved to a dry screen [Yura]; that made nothing faster, and its numbers don't compare with those before.
-- The case by the pond has no ceiling [Yura, 2026-12-24].
 - Proven to fit: 250 units with `MaxLayeredCharactersOnScreen` layered characters, Yura's limit [Yura]; it costs 0.6 to 1.7 ms per tick frame over the rat crowd, so draw cost needs work mainly if the limit grows (a ~120-character crowd drew about 520 to 700 more draw calls).
 - A layer is a `SpriteRenderer` of its own, so layered characters cost draw calls; vertices explain little of the extra cost.
 - The 50 arrows are a volley's peak, harsher than play; they add 50 draw calls and about 0.5 to 1.0 ms, within the noise.
 - The brawl hits each unit as often as a single sword's swing lands; at double that load it was over the ceiling at 640×480 (16.71 ms).
 - The brawl has little room under `FrameCeilingMs` and two runs of one commit differ by up to 1.5 ms: judge a red average on two quiet runs, or against an older commit run in turn with the load logged, before blaming the code.
-- On a busy PC two runs a side can differ by half a millisecond or more in one direction every time: compare again, with the split by system, before looking for a cause in the code.
 
 ## What the planned effects cost
 
@@ -251,13 +248,14 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `ManyLocations_500Units_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 1.983 average | 2026-12-23, 74924837 | 12 open locations; not quiet |
-| `WalledLocations_500Units_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 2.589 / 3.893 / 4.674, spawn tick 5.376 | 2026-12-28, 399e4d38 | one run |
+| `WalledLocations_500Units_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 2.589 / 3.969 / 4.567, spawn tick 5.394 | 2026-12-28, - | one run |
 | `WalledLocations_500Units_WithBows_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10; p99 printed | 4.170 / 11.534 / 14.284 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `WalledLocations_ArchersAgainstMelee_BySystem_Printed` | printed | melee 6.629 / 10.408 / 14.629; 5.799 / 10.223 / 13.156. With bows 7.618 / 10.687 / 11.169; 6.901 / 10.059 / 10.563. Every rat provoked 5.047 / 11.754 / 14.539; 4.571 / 11.087 / 22.171 | 2026-12-26, caaf83e8 | jobs completed after each system; two `L2.bin` windows open, CPU 20 to 42 % |
 | `AutoAttackCrowds_BySystem_Printed` | printed | melee: autobattle 6.663 / 11.387 / 14.203; 5.844 / 10.219 / 17.508, auto-attack 6.686 / 11.074 / 17.561; 5.924 / 10.030 / 11.675. Bows: autobattle 7.609 / 10.744 / 12.445; 6.856 / 10.538 / 13.079, auto-attack 6.306 / 9.678 / 10.720; 5.506 / 8.965 / 12.862, holding the place 3.589 / 4.909 / 5.105; 2.822 / 4.231 / 10.718 | 2026-12-26, caaf83e8 | the same runs |
 | `WalledLocations_500Units_AreaSkills_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 2.339 / 3.574 / 4.105 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `WalledLocations_500Units_BurstingShots_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 3.846 / 7.064 / 8.339 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 5.933 / 10.132 / 11.056 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
+| `WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 5.850 / 10.055 / 13.322 | 2026-12-28, - | one run |
+| `WalledLocations_500Units_DamageOverTime_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 4.444 / 8.477 / 17.482, 4.525 / 8.714 / 10.816; ticks with hits 5.167 and 5.254, others 4.364 and 4.444 | 2026-12-28, - | up to 1308 hits in one, 182 effects refused and 182 renewed a tick; a source stays 80 ticks |
 | `HeldBackCrowds_BySystem_Printed` | printed | basic attack used, then held back: area skills 6.170 / 9.803 / 13.603 and 5.859 / 8.968 / 11.663; bursting shots 9.827 / 15.618 / 18.453 and 8.788 / 17.007 / 20.851 | 2026-12-23, 25f6a2e2 | 720 units, 20 tanks a location |
 | `AreaSkillCrowds_BySystem_Printed` | printed | bursting crowd's `UnitMovementSystem` 5.075, 12.952 in the six slowest ticks | 2026-12-23, 25f6a2e2 | average tick |
 | `WalledLocations_500Units_Raisers_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 3.344 / 4.948 / 5.379 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
@@ -271,13 +269,14 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `OneCrowdedLocation_200Units_Charges` | `TickCeilingMs` 10 | 1.288 / 1.999 / 2.230 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `WalledLocation_OneGroupOf50Chargers_TickUnderCeiling` | `TickCeilingMs` 10 | 1.850 / 7.044 / 8.096 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `Scaling_Printed` | printed | 3/6/12 locations, average: 0.754 / 1.118 / 1.543; 0.805 / 1.093 / 1.563 | 2026-12-22, 4f89a515 | game running |
-| `SyncViews_250_WithLayersAndAnimation_UnderCeiling` | `ViewSyncCeilingMs` 2, `ViewSyncWorstCeilingMs` 15 | 0.926 / 1.713 | 2026-12-28, - | |
-| `SyncViews_FightingCrowd_UnderCeiling` | 2, worst 15 | 0.282 / 0.944 | 2026-12-28, - | |
-| `SyncViews_FightingCrowd_AllTaunted_UnderCeiling` | 2, worst 15 | 0.286 / 0.909. Frame first showing 237 signs 7.011 | 2026-12-28, - | |
+| `SyncViews_250_WithLayersAndAnimation_UnderCeiling` | `ViewSyncCeilingMs` 2, `ViewSyncWorstCeilingMs` 15 | 0.946 / 2.137 | 2026-12-28, - | |
+| `SyncViews_FightingCrowd_UnderCeiling` | 2, worst 15 | 0.255 / 0.767 | 2026-12-28, - | |
+| `SyncViews_FightingCrowd_AllTaunted_UnderCeiling` | 2, worst 15 | 0.294 / 1.337. Frame first showing 237 signs 6.813 | 2026-12-28, - | |
+| `SyncViews_FightingCrowd_AllTinted_UnderCeiling` | 2, worst 15 | 0.250 / 0.983. Frame first tinting 237 enemies 0.998 | 2026-12-28, - | |
 | `MoveTrails_50PushedAnd50Charging_SyncUnderCeiling` | `ViewSyncCeilingMs` 2, worst 15 | 0.462 / 1.759 | 2026-12-28, - | with `UnitViews.Sync` |
-| `HitEffects_50Fighting_SyncUnderCeiling` | 2, worst 15 | 0.124 / 0.689, new tick 0.456 | 2026-12-28, - | |
-| `HitEffects_50Areas_SyncUnderCeiling` | 2, worst 15 | 1.304 / 5.811, new tick 3.633 | 2026-12-28, - | |
-| `HitEffects_BurstsInACrowd_SyncUnderCeiling` | 2, worst 15 | 1.125 / 6.786, new tick 2.753; first past the prewarm 5.161, 166 objects | 2026-12-28, - | 1124 parts |
+| `HitEffects_50Fighting_SyncUnderCeiling` | 2, worst 15 | 0.130 / 0.753, new tick 0.479 | 2026-12-28, - | |
+| `HitEffects_50Areas_SyncUnderCeiling` | 2, worst 15 | 1.400 / 6.865, new tick 3.827 | 2026-12-28, - | |
+| `HitEffects_BurstsInACrowd_SyncUnderCeiling` | 2, worst 15 | 0.976 / 6.007, new tick 2.199; first past the prewarm 7.020, 198 objects | 2026-12-28, - | 1332 parts, with Ring of frost |
 | `HitNumbers_150Active_SyncUnderCeiling` | 2 | 0.887 / 1.466 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `ProjectileViews_100Flying_SyncUnderCeiling` | 2, worst 15 | 0.050 average | 2026-12-28, - | |
 | `AimShape_ShotWhileWalking_SyncUnderCeiling` | 2 (average) | 0.073 / 0.120 | 2026-12-23, 075bb616 | |
@@ -290,7 +289,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 **What it means for later work:**
 - Paths are searched again only when needed: with bows the harness tick average fell from 7.23 to 3.52 ms (requests 34 556 → 5947), in `BigField_Archers` from 1.60 to 1.11; the crowd without bows, the one crowded location and the force waves showed no difference.
-- In the built game's brawl (`WallDenseMap_50Hitting`) that change gave tick frames 7.50 → 7.25 ms, under the 0.3 ms bar, so no gain there; it stays for the crowd with bows.
+- In the built game's brawl (`WallDenseMap_50Hitting`) that change gave tick frames 7.50 → 7.25 ms, under the 0.3 ms bar, so no gain there; it stays for the crowd with bows, which was not timed in a player.
 - Don't bring back the repeated search while two or more waypoints are left (29 440 requests, 7.18 million cells, nearly the whole saving lost by these counts, never timed), and don't drop the sweep of a passed corner (a shoved unit then needs 66 ticks instead of 48).
 - A ceiling on the p99 of the crowd with bows is only proposed (single runs of 2026-12-24: 9.21 to 11.15 ms); its slow ticks are path searches in `UnitMovementSystem`.
 - A first-run cost dominates the frame that first shows 220 signs (13.205 ms in a short run, 6.294 in the suite, ceiling 15; red at 21.759 and 16.507 alone, also on the commit before that task), so a red on a loaded PC or alone doesn't prove a regression.
@@ -305,7 +304,6 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `CraftRule.RunsOf`, every recipe, full stacks of leather (throwaway test) | - | 0.056 ms after a stash change, 0.008 ms asked again (199 800 runs) | 2026-12-18, - | Mono batchmode editor, 1000 filled slots, 2 test recipes, best of 30 |
-| The same, five ingredients mixed | - | 0.065 and 0.016 ms (39 960 runs) | 2026-12-18, - | same |
 | The same, worst case (1000 stacks of 1 leather, unstackable result) | - | 3.3 ms | 2026-12-18, - | same |
 | One `Fits`, asked once a frame for Make | - | 0.003 ms, no allocation | 2026-12-18, - | same |
 
@@ -326,7 +324,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 4756 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 50 % full (rectangles with padding); limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 | 2026-12-28, - | StandaloneWindows64, padding 2 |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 4756 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 50 % full (rectangles with padding); limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 in the harness, main thread 7.15 on both built, the same draw calls (be817575) | 2026-12-28, - | StandaloneWindows64, padding 2 |
 | `HitsAtlas.spriteatlasv2` (throwaway script) | no effect split (`HitArtImportTests.SpellSheets_EachOnOnePage`) | 1090 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 51 % full | 2026-12-28, - | |
 
 ## Balance report memory (`BalanceReport`)

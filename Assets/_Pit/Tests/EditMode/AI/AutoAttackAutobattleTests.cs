@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
@@ -182,6 +183,39 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.Exists(tail), Is.False);
         }
 
+        /// <summary>
+        /// A skill for whoever comes near (Plan 07 M2) reaches 1, whirlwind 3: it waits where whirlwind reaches, and alone on the
+        /// bar the near one is nothing to walk up for.
+        /// </summary>
+        [Test]
+        public void Off_NearSkill_WaitsAtTheOthersReach()
+        {
+            using var sim = NewSim(NearSkillContent());
+            var hero = Solo(sim, isOn: false, AreaContent.Spin, Whirlwind);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            var swung = sim.SkillsSwung(hero, 300);
+
+            Assert.That(swung, Has.Member(Id(Whirlwind)).And.No.Member(Id(AreaContent.Spin)));
+            Assert.That(EdgeDistance(sim, hero, rat), Is.InRange(2.5f, 3f));
+        }
+
+        [Test]
+        public void Off_OnlyNearSkill_WalksToNobody_StrikesWhoCameNear()
+        {
+            using var sim = NewSim(NearSkillContent());
+            var hero = Solo(sim, isOn: false, AreaContent.Spin);
+            var rat = sim.SpawnEnemy("rat", Arena, _far);
+            var start = sim.LocalPosition(hero);
+
+            Assert.That(sim.SkillsSwung(hero, Ticks), Has.No.Member(Id(AreaContent.Spin)));
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
+
+            sim.Teleport(rat, _beside);
+            sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = hero });
+            Assert.That(sim.SkillsSwung(hero, Ticks), Has.Member(Id(AreaContent.Spin)).And.No.Member(Id(Slash)));
+        }
+
         [Test]
         public void Off_TauntBesideAttack_WaitsForTheAttack()
         {
@@ -317,6 +351,14 @@ namespace Pit.Tests.AI
             var content = new ShootContent().Add(new TestContent().Create(), cooldownTicks: shootCooldown);
             content.Skills.Find(skill => skill.Key == Whirlwind).Range = whirlwindRange;
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 100_000;
+            return content;
+        }
+
+        /// <summary>Whirlwind reaches 3 and spin 1, which is for whoever comes near.</summary>
+        private ContentDefinitions NearSkillContent()
+        {
+            var content = new AreaContent().Add(Content(whirlwindRange: 3f));
+            content.Skills.Find(skill => skill.Key == AreaContent.Spin).StrikesWhoComesNear = true;
             return content;
         }
 

@@ -132,7 +132,8 @@ namespace Pit.Sim.AI
             return nearest;
         }
 
-        private bool IsAttackingGroup(Entity enemy, Entity group)
+        /// <summary>Whether the enemy's target is a member of the group.</summary>
+        public bool IsAttackingGroup(Entity enemy, Entity group)
         {
             var target = _enemyTargets[enemy].Value;
             return target != Entity.Null && _groupMembers.HasComponent(target) && _groupMembers[target].Group == group;

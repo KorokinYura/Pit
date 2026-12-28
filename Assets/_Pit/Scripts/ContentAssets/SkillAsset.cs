@@ -84,6 +84,8 @@ namespace Pit.ContentAssets
         [Range(0, 1000)]
         [Tooltip("The chance that a debuff lands, in tenths of a percent, before the target's debuff resist. 1000 with a buff or a stun, which always land.")]
         public int EffectChancePermille = 1000;
+        [Tooltip("Only with Target Enemies Around: for whoever comes near. On autobattle it is used when the character's target, or an enemy that fights its group, is within the range, and the character never walks up for it.")]
+        public bool StrikesWhoComesNear;
         [Min(0f)]
         [Tooltip("Tiles each hit knocks its target back, away from the user (a shot: along its way; a burst: from its middle), on every level; the target's Resistance shortens it, a control immune enemy stays, and a pushed unit loses its swing. 0: none. Only on an active skill used on enemies, never a toggle.")]
         public float PushDistance;
@@ -121,6 +123,8 @@ namespace Pit.ContentAssets
         [Min(0f)]
         [Tooltip("An upgrade only: tiles added to the upgraded skill's Area Radius; a skill without an area gets one around its target. Only when that skill's Target is Enemy.")]
         public float ExtraAreaRadius;
+        [Tooltip("An upgrade only: a debuff that every hit of the upgraded skill applies besides that skill's own effect, by this upgrade's Effect Chance Permille. Only one upgrade of a skill may have one.")]
+        public EffectAsset? ExtraEffect;
         [Tooltip("An upgrade only: what the interface calls the upgraded skill for a character this upgrade works for; of several such upgrades the one latest on the class's Learnable list names it. Empty: the skill keeps its name. Presentation only, like Display Name: no rule reads it.")]
         public string UpgradedName = "";
         [Header("Toggle")]

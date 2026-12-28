@@ -8,7 +8,7 @@ namespace Pit.Sim.Content
 {
     /// <summary>
     /// Bakes the effects and checks the skills that apply them: the effect's chance, a debuff's and a taunt's target, who
-    /// taunts, and a raised shot range.
+    /// taunts, a raised shot range, and the effect an upgrade adds.
     /// </summary>
     internal sealed class EffectContentBuilder
     {
@@ -148,7 +148,7 @@ namespace Pit.Sim.Content
                 }
 
                 var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
-                if (effect.Modifiers.Exists(modifier => modifier.Stat == StatType.ShotRange && (modifier.Flat > 0 || modifier.Percent > 0)))
+                if (RaisesShotRange(effect))
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is used on enemies and its effect '{effect.Key}' raises ShotRange: the enemy would shoot from beyond the reach the bake checks.");
                 }
@@ -240,6 +240,34 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{hitting.Key}' deals damage over time, so it must be a debuff.");
             }
+        }
+
+        /// <summary>
+        /// The effect an upgrade adds to its skill lands on enemies whatever the upgrade's own target, so it is held to what the
+        /// effect of a skill used on enemies is: a debuff, for sure if it stuns, that raises no shot range and changes no base stat.
+        /// Runs after <see cref="SkillContentBuilder.RejectBadUpgrades"/>, so only an upgrade has one.
+        /// </summary>
+        public void RejectBadExtraEffects(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (string.IsNullOrEmpty(skill.ExtraEffect))
+                {
+                    continue;
+                }
+
+                var effect = definitions.Effects.Find(definition => definition.Key == skill.ExtraEffect);
+                bool isChancyStun = effect.IsStun && skill.EffectChancePermille < 1000;
+                if (!effect.IsDebuff || isChancyStun || RaisesShotRange(effect) || effect.Modifiers.Exists(modifier => default(BaseStatBlock).Holds(modifier.Stat)))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' adds the effect '{effect.Key}' with EffectChancePermille {skill.EffectChancePermille} to '{skill.UpgradedSkill}'; it lands on enemies, so it must be a debuff that raises no ShotRange and changes no base stat, and a stun's chance must be 1000.");
+                }
+            }
+        }
+
+        private bool RaisesShotRange(EffectDefinition effect)
+        {
+            return effect.Modifiers.Exists(modifier => modifier.Stat == StatType.ShotRange && (modifier.Flat > 0 || modifier.Percent > 0));
         }
 
         private bool IsTaunting(SkillDefinition skill, List<EffectDefinition> effects)

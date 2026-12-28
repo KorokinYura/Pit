@@ -137,7 +137,7 @@ namespace Pit.Sim.Combat
                 // Its last step; one that lands in the tick it left in has flown none and is over the target's body.
                 var flightWay = math.normalizesafe(velocities[entity].Linear.xy, math.normalizesafe(way));
                 CollectTargets(projectile, flights[i].LocationIndex, skill.MaxTargets, sensor, ref targets, ref commands);
-                Land(projectile, flightWay, targets, ref skill, rules, living, transforms, ref random, ref commands);
+                Land(projectile, flightWay, targets, ref skill, ref content.Value, rules, living, transforms, ref random, ref commands);
                 commands.DestroyEntity(entity);
             }
 
@@ -174,15 +174,15 @@ namespace Pit.Sim.Combat
         /// Requests the hit of a projectile that landed for each of its targets, in their order: its own is driven the way the
         /// projectile flew, whoever a burst hits beside it away from the burst's middle.
         /// </summary>
-        private void Land(in Projectile projectile, float2 flightWay, in NativeList<Entity> targets, ref SkillBlob skill, in CombatRules rules, LivingUnits living, ComponentLookup<LocalTransform> transforms, ref SimRandom random, ref EntityCommandBuffer commands)
+        private void Land(in Projectile projectile, float2 flightWay, in NativeList<Entity> targets, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, LivingUnits living, ComponentLookup<LocalTransform> transforms, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = StatRules.WholeAttack, IsShot = true };
+            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = StatRules.WholeAttack, IsShot = true };
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];
                 origin.Credited = living.CreditedSource(projectile.Source, target);
                 origin.ShotWay = target == projectile.Target ? flightWay : math.normalizesafe(transforms[target].Position.xy - projectile.TargetPlace, flightWay);
-                _hits.Request(origin, target, ref skill, rules, ref random, ref commands);
+                _hits.Request(origin, target, ref skill, ref content, rules, ref random, ref commands);
             }
         }
 

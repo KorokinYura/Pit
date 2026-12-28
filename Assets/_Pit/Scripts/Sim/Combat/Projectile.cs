@@ -40,6 +40,8 @@ namespace Pit.Sim.Combat
         /// there, in tiles; 0: it hits its target alone. Fixed at the launch.
         /// </summary>
         public float AreaRadius;
+        /// <summary>Swing.EffectUpgradeId of the use.</summary>
+        public ContentId EffectUpgradeId;
         public uint LaunchTick;
         /// <summary>
         /// The shooter's PersistentId, kept because the shooter may be destroyed: after <see cref="LaunchTick"/> and before

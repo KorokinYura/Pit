@@ -284,6 +284,12 @@ namespace Pit.Tests.Integration
                 swing.ExtraAreaRadius = 1f;
                 entities.SetComponentData(hero, swing);
             });
+            AssertChangesHash(sim, "swing extra effect", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.EffectUpgradeId = new ContentId("ignite");
+                entities.SetComponentData(hero, swing);
+            });
             AssertChangesHash(sim, "swing after its target", () =>
             {
                 var swing = entities.GetComponentData<Swing>(hero);
@@ -329,6 +335,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "source", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Source = hero));
             AssertChangesHash(sim, "source team", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceTeam = TeamKind.Enemies));
             AssertChangesHash(sim, "area", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.AreaRadius = 1f));
+            AssertChangesHash(sim, "extra effect", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.EffectUpgradeId = new ContentId("ignite")));
             AssertChangesHash(sim, "source id", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceId = 1));
             AssertChangesHash(sim, "launch tick", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LaunchTick = 1));
             AssertChangesHash(sim, "skill", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SkillId = new ContentId("slash")));

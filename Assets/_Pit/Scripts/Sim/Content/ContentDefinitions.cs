@@ -194,6 +194,16 @@ namespace Pit.Sim.Content
         /// </summary>
         public float ExtraAreaRadius;
         /// <summary>
+        /// Only for upgrades: a debuff each hit of <see cref="UpgradedSkill"/> applies besides that skill's own <see cref="Effect"/>,
+        /// by this upgrade's <see cref="EffectChancePermille"/>, at the effect's own strength. Only one upgrade of a skill has one.
+        /// </summary>
+        public string? ExtraEffect;
+        /// <summary>
+        /// Only for an EnemiesAround skill: it is for whoever comes near. Autobattle uses it when the user's target, or an enemy
+        /// after a member of its group, is within it, and never walks up for it.
+        /// </summary>
+        public bool StrikesWhoComesNear;
+        /// <summary>
         /// Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none. Finite and ≥ 0; above
         /// 0 only on an active skill used on enemies that is no toggle.
         /// </summary>

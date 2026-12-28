@@ -305,6 +305,7 @@ namespace Pit.Tests.Support
                 Add(projectile.Crit.x);
                 Add(projectile.Crit.y);
                 Add((ulong)math.asuint(projectile.AreaRadius));
+                Add(projectile.EffectUpgradeId.Value);
                 Add(projectile.LastStep ? 1 : 0);
                 Add(entities.GetSharedComponent<LocationId>(entity).Index);
                 AddPosition(entities.GetComponentData<LocalTransform>(entity).Position.xy);
@@ -405,6 +406,7 @@ namespace Pit.Tests.Support
             Add(swing.HitsLeft);
             Add(swing.HitIndex);
             Add((ulong)math.asuint(swing.ExtraAreaRadius));
+            Add(swing.EffectUpgradeId.Value);
             Add(swing.MainHandShare);
             Add(swing.FollowsTarget ? 1 : 0);
             var chased = entities.GetComponentData<ChasedTarget>(unit);

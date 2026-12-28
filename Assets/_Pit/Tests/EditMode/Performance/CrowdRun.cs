@@ -162,6 +162,9 @@ namespace Pit.Tests.Performance
         /// <summary>The rats the clan called in the measured ticks (all empty without one clan).</summary>
         public ClanCallCounts ClanCalls { get; } = new ClanCallCounts();
 
+        /// <summary>The damage over time on the rats in the measured ticks (all empty without it).</summary>
+        public CrowdWounds Wounds { get; } = new CrowdWounds();
+
         /// <summary>What the tanks' charges did in the measured ticks (all empty without them).</summary>
         public ChargeCounts Charges { get; } = new ChargeCounts();
 
@@ -298,6 +301,11 @@ namespace Pit.Tests.Performance
                 stats.MaxMana = LoopingTankMaxMana;
                 stats.MagicAttack = RaisingTankMagicAttack;
                 content.Classes.Find(definition => definition.Key == "tank").BaseStats = stats;
+            }
+
+            if (_arms.IsWounding)
+            {
+                Wounds.AddContent(content);
             }
 
             KeepTankStrength(content);
@@ -459,6 +467,11 @@ namespace Pit.Tests.Performance
                     ClanCalls.Look(sim);
                 }
 
+                if (_arms.IsWounding)
+                {
+                    Wounds.Look(sim);
+                }
+
                 if (split != null)
                 {
                     splits!.Add(split);
@@ -595,12 +608,16 @@ namespace Pit.Tests.Performance
             }
         }
 
-        /// <summary>What the crowd's staging asks for in the next tick: scratches, deaths, walks and taunts by hand.</summary>
+        /// <summary>What the crowd's staging asks for in the next tick: scratches, deaths, walks and taunts by hand, wounds.</summary>
         private void Prepare(SimTestWorld sim, int tick)
         {
             Provoke(sim, tick);
             Falls.Kill(sim);
             _walkingTaunters?.Order(sim, tick);
+            if (_arms.IsWounding)
+            {
+                Wounds.Land(sim, _tanks, tick);
+            }
         }
 
         /// <summary>

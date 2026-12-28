@@ -46,24 +46,23 @@ Magic; a one- or two-handed staff; a robe; a starter class.
 - **A glass cannon** **[Yura]**: much damage in a short time, badly protected. Its peculiarity is to be the only one in a group who deals damage, the others being supports. **[Yura]** So nothing of its own raises its defense. **[builder]**
 - **It eats mana**, for its weakest spell too: to cast without a pause it needs a support that gives mana, or many mana potions. **[Yura]**
 - From the hire: Fireball and Spark (built), nothing more. **[Yura]**
-- Learned, active: **Ring of frost** (`ring_of_frost`), Force wave (built), **Ice spikes** (`ice_spikes`), **Meteor** (`meteor`).
-- Learned, passive: **Robe mastery** (`robe_mastery`; built), **Ignite** (`ignite`), and one for each staff **[Yura]**: `two_handed_focus` and `one_handed_focus` (built; working names).
+- Learned, active: **Ring of frost** (`ring_of_frost`; built), Force wave (built), **Ice spikes** (`ice_spikes`), **Meteor** (`meteor`).
+- Learned, passive: **Robe mastery** (`robe_mastery`; built), **Ignite** (`ignite`; built), and one for each staff **[Yura]**: `two_handed_focus` and `one_handed_focus` (built; working names).
 
 **Casting:**
 
-- Its spells take 1 to 3 s to cast **[Yura]** (built: Spark, Fireball), Force wave 0.3 s (built), since it is the way out when an enemy has come near. **[Yura]**
-- While it casts, the spell is born in front of it and grows until it leaves (built: Spark, Fireball, Force wave). **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
+- Its spells take 1 to 3 s to cast **[Yura]** (built: Spark, Fireball, Ring of frost), Force wave 0.3 s (built), since it is the way out when an enemy has come near. **[Yura]**
+- While it casts, the spell is born in front of it and grows until it leaves (built: Spark, Fireball, Force wave, Ring of frost). **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
 - Without mana it stands at its distance and gathers mana ([combat](combat.md#auto-attack-on-autobattle)). **[Yura]**
 
 **The skills:**
 
 - **Spark** costs mana (built), or the mage would do too well without help. **[Yura]** It looks like blue lightning (built). **[Yura]**
-- **Ring of frost** hurts every enemy around the mage and slows its walk and attacks, with the effect of Frost arrow (`chilled`), so the two don't add up. On autobattle the mage doesn't walk up for it: it is used when the mage's target or an enemy that fights its group is within it, so it wakes no peaceful pack. **[builder]**
-- **Ignite:** Fireball sets everyone it hits on fire. Units burn, not the ground. **[builder]**
+- **Ring of frost** and **Ignite** (built): see [skills.md](skills.md), Weapon skills and Skill upgrades.
 - **The two staffs** (built; [their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
 - **Ice spikes:** a buff with three spikes above the head. They fly out one after another with a short delay, and each is back a few seconds later. **[Yura]** They fly at the mage's target and at enemies that already fight its group, so a mage that walks by wakes no peaceful pack; they go on while it walks, casts or is stunned, and end with its death or its leaving. **[Yura]** Learned with the Rare spellbook, the book the warrior's Whirlwind takes, so one book teaches skills of two classes.
 - **Meteor:** only with a two-handed staff. It falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The circle it will hit shows on the ground during the cast. **[builder]**
-- Fire and frost work on bosses in full, landing by the debuff chance. **[Yura]**
+- Fire and frost work on bosses in full, landing by the debuff chance (built). **[Yura]**
 
 ### Shaman (`shaman`)
 

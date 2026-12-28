@@ -1262,6 +1262,83 @@ namespace Pit.Tests.Content
             Assert.That((upgrade.UpgradedSkillId, upgrade.ExtraHits, upgrade.ExtraAreaRadius), Is.EqualTo((new ContentId("whirlwind"), 2, 1.5f)));
             ref var toughness = ref content.Value.Skills[content.Value.FindSkill(new ContentId("toughness"))];
             Assert.That((toughness.UpgradedSkillId.IsNone, toughness.ExtraHits, toughness.ExtraAreaRadius), Is.EqualTo((true, 0, 0f)));
+            Assert.That((upgrade.ExtraEffectId.IsNone, toughness.ExtraEffectId.IsNone), Is.EqualTo((true, true)));
+        }
+
+        /// <summary>An effect alone is enough for an upgrade, on an area around the user or a cone too.</summary>
+        [Test]
+        public void Build_UpgradeWithEffect_Copied()
+        {
+            foreach (string area in new[] { AreaContent.Spin, AreaContent.Blast, AreaContent.Sweep })
+            {
+                var definitions = Areas();
+                definitions.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = area, ExtraEffect = "poison", EffectChancePermille = 700 });
+                using var content = new ContentBlobBuilder().Build(definitions);
+
+                ref var upgrade = ref content.Value.Skills[content.Value.FindSkill(new ContentId("upgrade"))];
+                Assert.That((upgrade.UpgradedSkillId, upgrade.ExtraEffectId, upgrade.EffectChancePermille, upgrade.EffectId.IsNone), Is.EqualTo((new ContentId(area), new ContentId("poison"), 700, true)), area);
+            }
+        }
+
+        /// <summary>
+        /// The effect of an upgrade lands on enemies, so it is a debuff that breaks none of the rules of one; only an upgrade has
+        /// one, and of a skill's upgrades only one.
+        /// </summary>
+        [Test]
+        public void Build_BadUpgradeEffect_Throws()
+        {
+            const string Bad = "'upgrade'";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "toughness").ExtraEffect = "poison", "'toughness'"),
+                (definitions => Skill(definitions, "whirlwind").ExtraEffect = "poison", "'whirlwind'"),
+                (definitions => Skill(definitions, "upgrade").ExtraEffect = definitions.Effects.Find(effect => !effect.IsDebuff).Key, Bad),
+                (definitions => Poison(definitions).Modifiers.Add(new StatModifier { Stat = StatType.ShotRange, Flat = 1 }), Bad),
+                (definitions => Poison(definitions).Modifiers.Add(new StatModifier { Stat = StatType.Strength, Flat = -1 }), Bad),
+                (definitions => (Poison(definitions).IsStun, Skill(definitions, "upgrade").EffectChancePermille) = (true, 999), Bad),
+                (definitions => definitions.Skills.Add(new SkillDefinition { Key = "another", IsPassive = true, UpgradedSkill = "whirlwind", ExtraEffect = "stunned" }), "'whirlwind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, Poisoning);
+
+            var unknown = Poisoning();
+            Skill(unknown, "upgrade").ExtraEffect = "nothing";
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.InstanceOf<KeyNotFoundException>().With.Message.Contains("'nothing'"));
+
+            // The skills that poison by themselves are gone, so only the upgrade's rules can refuse.
+            ContentDefinitions Poisoning()
+            {
+                var definitions = new StunContent().Add(Upgraded(hits: 0, area: 0f));
+                foreach (var skill in definitions.Skills.Where(skill => skill.Effect == "poison"))
+                {
+                    skill.Effect = null;
+                }
+
+                Skill(definitions, "upgrade").ExtraEffect = "poison";
+                return definitions;
+            }
+
+            EffectDefinition Poison(ContentDefinitions definitions) => definitions.Effects.Find(effect => effect.Key == "poison");
+        }
+
+        /// <summary>For whoever comes near is a skill that strikes everyone around its user.</summary>
+        [Test]
+        public void Build_StrikesWhoComesNear_OnlyAroundTheUser()
+        {
+            var definitions = Areas();
+            Skill(definitions, AreaContent.Spin).StrikesWhoComesNear = true;
+            using (var content = new ContentBlobBuilder().Build(definitions))
+            {
+                Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Spin))].StrikesWhoComesNear, Is.True);
+                Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Blast))].StrikesWhoComesNear, Is.False);
+            }
+
+            foreach (string key in new[] { AreaContent.Blast, AreaContent.Sweep, "battle_cry", "toughness" })
+            {
+                var broken = Areas();
+                Skill(broken, key).StrikesWhoComesNear = true;
+                Assert.That(() => new ContentBlobBuilder().Build(broken), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+            }
         }
 
         /// <summary>

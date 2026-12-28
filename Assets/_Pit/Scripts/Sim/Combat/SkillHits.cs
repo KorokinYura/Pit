@@ -304,7 +304,7 @@ namespace Pit.Sim.Combat
         /// magic percent; a blow and a skill's shot don't. A push goes the way PushWay says. A raised target is no unit:
         /// nothing of it but its fall is read.
         /// </summary>
-        public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
+        public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
             ref var level = ref skill.AtLevel(origin.Level);
             if (level.Damages)
@@ -349,18 +349,14 @@ namespace Pit.Sim.Combat
 
             if (!skill.EffectId.IsNone)
             {
-                var effect = commands.CreateEntity(_effectArchetype);
-                commands.SetComponent(effect, new ApplyEffectRequest
-                {
-                    Target = target,
-                    Source = origin.User,
-                    EffectId = skill.EffectId,
-                    ChancePermille = skill.EffectChancePermille,
-                    Level = origin.Level,
-                    PowerPercent = level.EffectPowerPercent,
-                    Attack = origin.Stats.Attack,
-                    MagicAttack = origin.Stats.MagicAttack,
-                });
+                RequestEffect(origin, target, skill.EffectId, skill.EffectChancePermille, level.EffectPowerPercent, ref commands);
+            }
+
+            int upgradeIndex = origin.EffectUpgradeId.IsNone ? -1 : content.FindSkill(origin.EffectUpgradeId);
+            if (upgradeIndex >= 0)
+            {
+                ref var upgrade = ref content.Skills[upgradeIndex];
+                RequestEffect(origin, target, upgrade.ExtraEffectId, upgrade.EffectChancePermille, upgrade.AtLevel(1).EffectPowerPercent, ref commands);
             }
 
             if (skill.PushDistance > 0f)
@@ -368,6 +364,22 @@ namespace Pit.Sim.Combat
                 var push = commands.CreateEntity(_pushArchetype);
                 commands.SetComponent(push, new PushRequest { Target = target, Source = origin.User, Direction = PushWay(origin, target), Distance = skill.PushDistance });
             }
+        }
+
+        private void RequestEffect(in HitOrigin origin, Entity target, ContentId effectId, int chancePermille, int powerPercent, ref EntityCommandBuffer commands)
+        {
+            var effect = commands.CreateEntity(_effectArchetype);
+            commands.SetComponent(effect, new ApplyEffectRequest
+            {
+                Target = target,
+                Source = origin.User,
+                EffectId = effectId,
+                ChancePermille = chancePermille,
+                Level = origin.Level,
+                PowerPercent = powerPercent,
+                Attack = origin.Stats.Attack,
+                MagicAttack = origin.Stats.MagicAttack,
+            });
         }
 
         /// <summary>

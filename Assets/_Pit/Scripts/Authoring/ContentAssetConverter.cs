@@ -202,6 +202,8 @@ namespace Pit.Authoring
                 UpgradedSkill = asset.UpgradedSkill != null ? asset.UpgradedSkill.name : null,
                 ExtraHits = asset.ExtraHits,
                 ExtraAreaRadius = asset.ExtraAreaRadius,
+                ExtraEffect = asset.ExtraEffect != null ? asset.ExtraEffect.name : null,
+                StrikesWhoComesNear = asset.StrikesWhoComesNear,
                 PushDistance = asset.PushDistance,
                 ChargeSpeed = asset.ChargeSpeed,
                 Weapons = asset.Weapons,

@@ -135,6 +135,7 @@ namespace Pit.Tests.Content
             Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(Hits)));
             AssertPlays(effects.Single(effect => effect.name == "poison").TickClip, "poison");
             AssertPlays(effects.Single(effect => effect.name == "bleeding").TickClip, "bleeding");
+            AssertPlaysSpell(effects.Single(effect => effect.name == "burning").TickClip, "burning");
             foreach (var effect in effects.Where(Hits))
             {
                 Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
@@ -200,6 +201,7 @@ namespace Pit.Tests.Content
             AssertLies(skills.Single(skill => skill.name == "force_wave").AreaClip, "force_wave_ring");
             AssertStands(skills.Single(skill => skill.name == "rain_of_arrows").AreaClip, "arrow_rain_parts");
             AssertStands(skills.Single(skill => skill.name == "bursting_arrow").AreaClip, "arcane_burst_parts");
+            AssertStands(skills.Single(skill => skill.name == "ring_of_frost").AreaClip, "ring_of_frost_parts");
             var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
             for (int way = 0; way < cleave.Length; way++)
             {
@@ -222,8 +224,8 @@ namespace Pit.Tests.Content
             var manifest = SpellsManifest();
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToList();
             var casts = skills.Where(skill => skill.CastClip.Length > 0).ToDictionary(skill => skill.name, skill => skill.CastClip);
-            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave" }));
-            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force") })
+            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave", "ring_of_frost" }));
+            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force"), ("ring_of_frost", "cast_ice") })
             {
                 Assert.That(casts[skill], Is.EqualTo(FramesOf(sheet, Spells(manifest)[sheet]["strips"]!.Single()["frames"]!)), skill);
                 Assert.That(manifest["byCast"]!.Select(name => (string?)name), Has.Member(sheet), "made to be shown by the share of the cast");
@@ -231,8 +233,7 @@ namespace Pit.Tests.Content
 
             var hit = skills.Single(skill => skill.HitClip.Frames.Length > 0);
             Assert.That(hit.name, Is.EqualTo("spark"));
-            Assert.That(hit.HitClip.FramesPerSecond, Is.EqualTo((float)Spells(manifest)["spark_hit"]["framesPerSecond"]!));
-            Assert.That(hit.HitClip.Frames, Is.EqualTo(FramesOf("spark_hit", Spells(manifest)["spark_hit"]["strips"]!.Single()["frames"]!)));
+            AssertPlaysSpell(hit.HitClip, "spark_hit");
 
             var castAt = new Vector2((float)manifest["castAt"]![0]!, (float)manifest["castAt"]![1]!) / (float)manifest["pixelsPerUnit"]!;
             Assert.That(Vector2.Distance(new ShippedPresentation().LoadConfig().CastOffset, castAt), Is.LessThan(1e-4f));
@@ -252,6 +253,14 @@ namespace Pit.Tests.Content
                 Assert.That(clip.Strips[i].Place, Is.EqualTo((float)strips[i]["place"]! / (float)manifest["pixelsPerUnit"]!).Within(1e-5f), $"{name} {i}");
                 Assert.That(clip.Strips[i].Frames, Is.EqualTo(FramesOf(name, strips[i]["frames"]!)), $"{name} {i}");
             }
+        }
+
+        /// <summary>The clip is a whole effect of the spells' manifest that is one piece.</summary>
+        private void AssertPlaysSpell(SpriteClip clip, string name)
+        {
+            var effect = Spells(SpellsManifest())[name];
+            Assert.That(clip.FramesPerSecond, Is.EqualTo((float)effect["framesPerSecond"]!), name);
+            Assert.That(clip.Frames, Is.EqualTo(FramesOf(name, effect["strips"]!.Single()["frames"]!)), name);
         }
 
         private void AssertLies(AreaClip clip, string name)

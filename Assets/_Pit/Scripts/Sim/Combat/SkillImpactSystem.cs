@@ -148,7 +148,7 @@ namespace Pit.Sim.Combat
                 }
 
                 ref var skill = ref content.Skills[skillIndex];
-                bool hasReached = Land(user, swing, ref skill, tick, rules, statRules, sensor, ref random, ref targets, ref commands);
+                bool hasReached = Land(user, swing, ref skill, ref content, tick, rules, statRules, sensor, ref random, ref targets, ref commands);
                 if (hasReached && swing.HitsLeft > 0)
                 {
                     _swings[user] = NextHit(user, swing, ref skill, tick, rules, statRules);
@@ -186,7 +186,7 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// The swing of the hit after the one that landed in this tick: it starts now, at the speed the user has now, and keeps
-        /// everything the use started with (the target or the place, the level, a cone's direction, the extra area).
+        /// everything the use started with (the target or the place, the level, a cone's direction, what its upgrades add).
         /// </summary>
         private Swing NextHit(Entity user, Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, in StatRules statRules)
         {
@@ -200,7 +200,7 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>Lands one hit of the swing; whether it reached anybody (a shot: whether one was launched).</summary>
-        private bool Land(Entity user, in Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, in StatRules statRules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
+        private bool Land(Entity user, in Swing swing, ref SkillBlob skill, ref ContentBlob content, uint tick, in CombatRules rules, in StatRules statRules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
             if (swing.Aim.IsPlace && skill.IsShot)
             {
@@ -245,7 +245,7 @@ namespace Pit.Sim.Combat
                 }
                 else
                 {
-                    _hits.Request(origin, targets[i], ref skill, rules, ref random, ref commands);
+                    _hits.Request(origin, targets[i], ref skill, ref content, rules, ref random, ref commands);
                 }
             }
 
@@ -258,7 +258,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         private HitOrigin OriginOf(Entity user, in Swing swing, ref SkillBlob skill, in CombatRules rules, in StatRules statRules)
         {
-            var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, Stats = _finalStats[user].Value };
+            var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, EffectUpgradeId = swing.EffectUpgradeId, Stats = _finalStats[user].Value };
             origin.AttackShare = statRules.ShareOfBlow(swing.MainHandShare, swing.HitIndex);
             origin.Crit = rules.CritOf(origin.Stats, skill.IsBasicAttack, skill.Kind);
             return origin;
@@ -297,6 +297,7 @@ namespace Pit.Sim.Combat
                 SourceTeam = _teams[origin.User].Value,
                 SkillId = skill.Id,
                 Level = origin.Level,
+                EffectUpgradeId = origin.EffectUpgradeId,
                 SourceStats = origin.Stats,
                 Crit = origin.Crit,
                 AreaRadius = areaRadius,

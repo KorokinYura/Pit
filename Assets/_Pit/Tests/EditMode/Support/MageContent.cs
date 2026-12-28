@@ -7,6 +7,12 @@ namespace Pit.Tests.Support
         public const string Fireball = "fireball";
         public const string Spark = "spark";
         public const string ForceWave = "force_wave";
+        public const string RingOfFrost = "ring_of_frost";
+        public const string Ignite = "ignite";
+        /// <summary>Ignite's effect.</summary>
+        public const string Burning = "burning";
+        /// <summary>Ring of frost's effect, Frost arrow's too.</summary>
+        public const string Chilled = "chilled";
         public const string RobeMastery = "robe_mastery";
         public const string TwoHandedFocus = "two_handed_focus";
         public const string OneHandedFocus = "one_handed_focus";

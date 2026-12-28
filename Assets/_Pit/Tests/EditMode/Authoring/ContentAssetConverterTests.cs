@@ -205,6 +205,20 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.UpgradedSkill, skill.ExtraHits, skill.ExtraAreaRadius)), Is.EquivalentTo(new[] { ("spin", (string?)null, 0, 0f), ("second_spin", "spin", 1, 0.5f) }));
         }
 
+        [Test]
+        public void Convert_ExtraEffect_AndNearSkill()
+        {
+            var ring = Create<SkillAsset>("ring");
+            var ignite = Create<SkillAsset>("ignite");
+            var burning = Create<EffectAsset>("burning");
+            ring.StrikesWhoComesNear = true;
+            (ignite.IsPassive, ignite.UpgradedSkill, ignite.ExtraEffect) = (true, ring, burning);
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { ring, ignite, burning });
+
+            Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.ExtraEffect, skill.StrikesWhoComesNear)), Is.EquivalentTo(new[] { ("ring", (string?)null, true), ("ignite", "burning", false) }));
+        }
+
         /// <summary>It would name nothing.</summary>
         [Test]
         public void Convert_UpgradedNameWithoutUpgradedSkill_Throws()
@@ -301,7 +315,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSkills_KeepTheirKind()
         {
-            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus" };
+            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus", "ignite" };
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {

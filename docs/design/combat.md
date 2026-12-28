@@ -29,7 +29,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ## Buffs and debuffs
 
 - They come from skills or consumables and target the user, one selected target, or the group: its members within the skill's `Range` of the user. **[Yura]**
-- **No skill or consumable puts a debuff on its user. [Yura]** Only a skill used on enemies may have one (checked by the bake). A drawback is a buff with a negative modifier, as in the stances. Planned: Ignite's burning ([classes.md](classes.md)) and a weapon's on-hit effect land on enemies, so each gets a field of its own instead of the skill's `Effect`.
+- **No skill or consumable puts a debuff on its user. [Yura]** Only a skill used on enemies may have one (checked by the bake). A drawback is a buff with a negative modifier, as in the stances. Ignite's burning lands on enemies, so it has a field of its own (`ExtraEffect`) instead of the skill's `Effect`, as a weapon's on-hit effect will.
 - Characters and enemies both have debuffs, but of the enemies only the strong ones; this holds for control and damage over time too. **[Yura]**
 - A debuff's chance is lowered by the target's debuff resist; buffs always land. **[Yura]** The formula: chance × `HalfChanceResist` / (`HalfChanceResist` + resist).
 - **An effect the target already has is refreshed, not stacked**, and whoever refreshes it becomes its source. **[Yura]**
@@ -42,7 +42,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - It ignores defense and `MinDamage` **[Yura]**, and never crits or spreads.
 - **It hits on the shared tick clock**, at multiples of `HitIntervalTicks`, not counted from the application, so a refresh never holds the next hit back. The duration must be a multiple of the interval. **[Yura]**
 - Poison hits every few seconds, not every second. **[Yura]**
-- **The stronger one stays.** Of two bleedings on one unit the one with more damage per second stays; an equal or stronger one replaces the held one and starts its time anew, a weaker one does nothing, whoever applied them; poison doesn't add up either. **[Yura]** The same for poison on poison and later burning on burning; different effects don't meet, both hit.
+- **The stronger one stays.** Of two bleedings on one unit the one with more damage per second stays; an equal or stronger one replaces the held one and starts its time anew, a weaker one does nothing, whoever applied them; poison doesn't add up either. **[Yura]** The same for poison on poison and burning on burning; different effects don't meet, both hit.
 - Skill level and time left don't count in that comparison. A bleeding whose source is dead or gone still keeps off a weaker one, and its kill is credited to nobody.
 - Damage without a source is applied after all damage with one in the same moment, so a living attacker's blow takes the kill. **[Yura]**
 
@@ -118,7 +118,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 How control and taunt look: [interface-and-graphics.md](interface-and-graphics.md), Signs over a head and Hit effects.
 
-Planned: burning (Plan 07) **[Yura]**; a weapon's on-hit effect with a chance (a dagger that makes a target bleed), by its holder's basic attacks.
+Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bleed), by its holder's basic attacks.
 
 ### Resistance
 
@@ -171,7 +171,7 @@ What a character does, the first that applies:
 
 When a looped slot is needed:
 
-- An attack skill: on its target, in range and with a clear line for a shot, no nearer than `MinRange`, with a clear way for a charge. The force wave: on any enemy near ([skills.md](skills.md), Force wave).
+- An attack skill: on its target, in range and with a clear line for a shot, no nearer than `MinRange`, with a clear way for a charge. The force wave: on any enemy near. Ring of frost: see [skills.md](skills.md).
 - A buff: when a unit it reaches holds neither the effect nor one of its exclusive group at that level or higher. One that costs mana and gives nothing but a buff also needs a target or an enemy near.
 - Heals and mana: see Heals.
 - A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]** Walking to a body reserves nothing.
@@ -208,7 +208,7 @@ When a looped slot is needed:
 ### Auto-attack on autobattle
 
 - One check box of each character, Auto-attack, serves both control modes. **Off, only the player's attack order makes it use its basic attack.** **[Yura]** On, it uses it between its skills.
-- Off, it waits at the shortest range of its looped attack skills that its gear allows (no buffs, heals, taunt, force wave or `MinRange`). Out of mana it waits there too. **[Yura]**
+- Off, it waits at the shortest range of its looped attack skills that its gear allows (no buffs, heals, taunt, force wave or `MinRange`). Out of mana it waits there too. **[Yura]** Ring of frost doesn't count either. **[builder]**
 - With none it follows its leader, and a leader stands **[Yura]**; in spread too, where it claims no enemy. Its other looped skills it uses on whom they reach.
 
 ### The group's leader

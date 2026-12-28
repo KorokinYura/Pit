@@ -4,8 +4,10 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Save;
 using Pit.Save.Records;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
@@ -152,6 +154,195 @@ namespace Pit.Tests.Integration
             Assert.That(sim.LocalPosition(rats[0]).x, Is.EqualTo(9.2f).Within(0.1f));
             Assert.That(sim.LocalPosition(rats[1]).y, Is.EqualTo(1.8f).Within(0.1f));
             Assert.That(rats.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)));
+        }
+
+        /// <summary>Learned at level 2 for its gold: after a second it hurts and slows everyone within 2 tiles, whoever stands there by then.</summary>
+        [Test]
+        public void RingOfFrost_Learned_HurtsAndSlowsAround()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.Teleport(mage, new float2(5.5f, 5.5f));
+            sim.SetLevel(mage, 2);
+            sim.Gold = 300;
+            sim.Learn(mage, MageContent.RingOfFrost);
+            Assert.That((sim.KnownLevel(mage, MageContent.RingOfFrost), sim.Gold), Is.EqualTo((1, 0L)));
+            var near = new[] { sim.SpawnEnemy("rat", Arena, new float2(6.7f, 5.5f)), sim.SpawnEnemy("rat", Arena, new float2(5.5f, 3.3f)) };
+            var far = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 8.5f));
+            sim.Tick();
+            int speed = StatsOf(sim, near[0]).MoveSpeed;
+
+            sim.OrderSkill(mage, MageContent.RingOfFrost, near[0]);
+            sim.Tick(9);
+            Assert.That(near.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for a second");
+            sim.Tick(4);
+
+            foreach (var rat in near)
+            {
+                Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+                Assert.That(EffectsOn(sim, rat), Is.EqualTo(new[] { Id(MageContent.Chilled) }));
+                Assert.That(StatsOf(sim, rat).MoveSpeed, Is.LessThan(speed));
+            }
+
+            Assert.That((HealthOf(sim, far), EffectsOn(sim, far).Length), Is.EqualTo((PointReads.Hundredths(RatHealth), 0)));
+        }
+
+        /// <summary>With the ring looped it still stands where its spells reach, and doesn't use it on nobody.</summary>
+        [Test]
+        public void RingLooped_KeepsDistance()
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            LoopRing(sim, mage);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            var swings = sim.SkillsSwung(mage, 200);
+
+            Assert.That(swings.Distinct(), Is.EquivalentTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark) }));
+            Assert.That(EdgeDistance(sim, mage, rat), Is.InRange(4.5f, 5f));
+        }
+
+        /// <summary>
+        /// It fights a rat across the arena while two wolves lie calm within the ring: none is hurt. Once one of them is after it, it
+        /// uses the ring.
+        /// </summary>
+        [Test]
+        public void RingLooped_CalmWolvesNear_NotWoken_UsedOnceOneAttacks()
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            LoopRing(sim, mage);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(6.6f, 1.5f));
+            var wolves = new[] { sim.SpawnEnemy("wolf", Arena, new float2(1.5f, 3f)), sim.SpawnEnemy("wolf", Arena, new float2(0.6f, 2.9f)) };
+            sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = mage });
+            int health = HealthOf(sim, wolves[0]);
+
+            var swings = sim.SkillsSwung(mage, 60);
+            Assert.That(swings, Has.Member(Id(MageContent.Fireball)).And.No.Member(Id(MageContent.RingOfFrost)));
+            Assert.That(wolves.Select(wolf => HealthOf(sim, wolf)), Is.All.EqualTo(health));
+
+            sim.EntityManager.SetComponentData(wolves[0], new EnemyTarget { Value = mage });
+            Assert.That(sim.SkillsSwung(mage, 30), Has.Member(Id(MageContent.RingOfFrost)));
+        }
+
+        /// <summary>Everyone the ball's burst hits burns for a fifth of the magic attack a second, five times; Spark lights nobody.</summary>
+        [Test]
+        public void Ignite_FireballBurnsEveryoneItHits_SparkNobody()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.SetKnownLevel(mage, MageContent.Ignite, 1);
+            var target = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            var beside = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 2.5f));
+            sim.OrderSkill(mage, MageContent.Spark, target);
+            sim.Tick(30);
+            Assert.That(HealthOf(sim, target), Is.LessThan(PointReads.Hundredths(RatHealth)), "precondition: it hit");
+            Assert.That(EffectsOn(sim, target), Is.Empty);
+
+            CastFireball(sim, mage, target);
+
+            var burns = BurnsOver(sim, 65);
+            int hit = StatsOf(sim, mage).MagicAttack / 5;
+            Assert.That(burns.Where(burn => burn.Target == target).Select(burn => (burn.Source, burn.Amount)), Is.EqualTo(Enumerable.Repeat((mage, hit), 5)));
+            Assert.That(burns.Count(burn => burn.Target == beside), Is.EqualTo(5));
+        }
+
+        /// <summary>The ball that was being cast when it learned it sets nobody on fire, the next one does.</summary>
+        [Test]
+        public void Ignite_LearnedMidCast_CountsFromTheNextBall()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.SetLevel(mage, 4);
+            sim.Gold = 600;
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+
+            sim.OrderSkill(mage, MageContent.Fireball, rat);
+            sim.Tick(10);
+            sim.Learn(mage, MageContent.Ignite);
+            Assert.That(sim.KnownLevel(mage, MageContent.Ignite), Is.EqualTo(1));
+            sim.Tick(25);
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)), "precondition: it hit");
+            Assert.That(EffectsOn(sim, rat), Is.Empty);
+            sim.Tick(40);
+            CastFireball(sim, mage, rat);
+
+            Assert.That(EffectsOn(sim, rat), Is.EqualTo(new[] { Id(MageContent.Burning) }));
+        }
+
+        /// <summary>A fire once lit takes what it took: without the staff the mage's still, of a dead mage nobody's.</summary>
+        [Test]
+        public void Ignite_CasterDeadOrWithoutStaff_BurnsOn([Values] bool isDead)
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.SetKnownLevel(mage, MageContent.Ignite, 1);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            int hit = StatsOf(sim, mage).MagicAttack / 5;
+            CastFireball(sim, mage, rat);
+
+            if (isDead)
+            {
+                sim.RequestDamage(mage, 1_000_000);
+            }
+            else
+            {
+                sim.MoveItem(sim.EquipmentOf(mage), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(mage), 0);
+            }
+
+            sim.Tick();
+            Assert.That((sim.EntityManager.IsComponentEnabled<Fallen>(mage), StatsOf(sim, mage).MagicAttack / 5 < hit), isDead ? Is.EqualTo((true, false)) : Is.EqualTo((false, true)), "precondition");
+            var burns = BurnsOver(sim, 55);
+
+            Assert.That(burns, Has.Count.GreaterThanOrEqualTo(4));
+            Assert.That(burns.Select(burn => (burn.Source, burn.Amount)), Is.All.EqualTo((isDead ? Entity.Null : mage, hit)));
+        }
+
+        /// <summary>Two mages' fires don't add up: the stronger one stays, whoever threw the last ball.</summary>
+        [Test]
+        public void Ignite_TwoMages_StrongerFireStays([Values] bool isStrongerFirst)
+        {
+            using var sim = NewSim(decisions: false);
+            var weak = HireMage(sim);
+            var strong = sim.Hire("strong", MageContent.Mage);
+            sim.SendGroup(sim.CreateGroup(weak, strong), Arena);
+            sim.Equip(strong, MageContent.TallStaff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            foreach (var mage in new[] { weak, strong })
+            {
+                sim.SetKnownLevel(mage, MageContent.Ignite, 1);
+            }
+
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            int hit = StatsOf(sim, strong).MagicAttack / 5;
+            Assert.That(hit, Is.GreaterThan(StatsOf(sim, weak).MagicAttack / 5), "precondition");
+
+            CastFireball(sim, isStrongerFirst ? strong : weak, rat);
+            CastFireball(sim, isStrongerFirst ? weak : strong, rat);
+
+            var burns = BurnsOver(sim, 10);
+            Assert.That(burns.Select(burn => (burn.Source, burn.Amount)), Is.EqualTo(new[] { (strong, hit) }));
+        }
+
+        /// <summary>Fire and frost work on a boss in full (Yura, 2026-12-24): both land by the debuff chance alone.</summary>
+        [Test]
+        public void Boss_BurnsAndIsChilled()
+        {
+            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
+            var kings = content.Enemies.Find(enemy => enemy.Key == "rat_king");
+            Assert.That((kings.IsControlImmune, kings.Stats.DebuffResist), Is.EqualTo((true, 43)), "precondition: a boss that resists some");
+            (kings.Stats.MaxHp, kings.Stats.DebuffResist) = (RatHealth, 0);
+            using var sim = new SimTestWorld(content, decisions: false);
+            var mage = SendMage(sim);
+            sim.SetKnownLevel(mage, MageContent.Ignite, 1);
+            sim.SetKnownLevel(mage, MageContent.RingOfFrost, 1);
+            var king = sim.SpawnEnemy("rat_king", Arena, new float2(3f, 1.5f));
+
+            CastFireball(sim, mage, king);
+            sim.OrderSkill(mage, MageContent.RingOfFrost, king);
+            sim.Tick(13);
+
+            Assert.That(EffectsOn(sim, king), Is.EquivalentTo(new[] { Id(MageContent.Burning), Id(MageContent.Chilled) }));
         }
 
         /// <summary>A sword is no staff: the order is refused, nothing flies and no mana is spent.</summary>
@@ -453,6 +644,50 @@ namespace Pit.Tests.Integration
             var mage = HireMage(sim);
             sim.SendGroup(sim.CreateGroup(mage), Arena);
             return mage;
+        }
+
+        /// <summary>The mage knows the ring and has it looped before its two spells.</summary>
+        private void LoopRing(SimTestWorld sim, Entity mage)
+        {
+            sim.SetKnownLevel(mage, MageContent.RingOfFrost, 1);
+            sim.PutOnBar(mage, 0, MageContent.RingOfFrost, isLooped: true);
+            sim.PutOnBar(mage, 1, MageContent.Fireball, isLooped: true);
+            sim.PutOnBar(mage, 2, MageContent.Spark, isLooped: true);
+        }
+
+        /// <summary>Orders a ball and runs until it has burst and its hits' effects have landed.</summary>
+        private void CastFireball(SimTestWorld sim, Entity mage, Entity target)
+        {
+            sim.OrderSkill(mage, MageContent.Fireball, target);
+            for (int i = 0; i < 40; i++)
+            {
+                sim.Tick();
+                if (sim.Events<AreaHitEvent>().Any(area => area.Source == mage))
+                {
+                    sim.Tick();
+                    return;
+                }
+            }
+
+            Assert.Fail("precondition: the ball burst");
+        }
+
+        /// <summary>Every hit of burning in this many ticks.</summary>
+        private List<(Entity Target, Entity Source, int Amount)> BurnsOver(SimTestWorld sim, int ticks)
+        {
+            var burns = new List<(Entity, Entity, int)>();
+            for (int i = 0; i < ticks; i++)
+            {
+                sim.Tick();
+                burns.AddRange(sim.Events<HitEvent>().Where(hit => hit.IsOverTime && hit.EffectId == Id(MageContent.Burning)).Select(hit => (hit.Target, hit.Source, hit.Amount)));
+            }
+
+            return burns;
+        }
+
+        private ContentId[] EffectsOn(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetBuffer<ActiveEffect>(unit).AsNativeArray().ToArray().Select(effect => effect.EffectId).ToArray();
         }
 
         private int HealthOf(SimTestWorld sim, Entity unit)
