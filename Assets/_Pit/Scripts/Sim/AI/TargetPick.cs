@@ -30,7 +30,8 @@ namespace Pit.Sim.AI
         /// Defend: the nearest enemy attacking a member of the group (its EnemyTarget is that member), else the nearest.
         /// Focus: the leader's target while it is a reachable candidate and the character keeps to that leader
         /// (<paramref name="keepsToLeader"/>), else as defend. Spread: the nearest enemy no earlier member of the group
-        /// claimed this tick (or a manual member of it is ordered to attack), else the nearest; whether the pick is claimed too
+        /// claimed this tick (or a manual member of it is ordered to attack), else the nearest claimed one that no member's shots
+        /// in flight are sure to kill, else the nearest; whether the pick is claimed too
         /// is the caller's to say (GroupLeaders.Claim).
         /// </summary>
         public Entity Pick(GroupTargetMode mode, Entity group, bool keepsToLeader, NativeList<TargetCandidate> candidates, in TargetReach reach, ref GroupLeaders leaders)
@@ -110,26 +111,28 @@ namespace Pit.Sim.AI
 
         private Entity Spread(Entity group, NativeList<TargetCandidate> candidates, in TargetReach reach, ref GroupLeaders leaders)
         {
-            var nearest = Entity.Null;
+            var picked = Entity.Null;
+            var pickedClaim = SpreadClaimKind.None;
             for (int i = 0; i < candidates.Length; i++)
             {
                 var enemy = candidates[i].Enemy.Unit;
-                bool isClaimed = leaders.IsClaimed(group, enemy);
-                if ((isClaimed && nearest != Entity.Null) || !reach.CanReach(candidates[i]))
+                var claim = leaders.ClaimOn(group, enemy);
+                // Once one is known, only a weaker claim can still win, so reach is checked for nothing else.
+                if ((picked != Entity.Null && claim >= pickedClaim) || !reach.CanReach(candidates[i]))
                 {
                     continue;
                 }
 
-                if (!isClaimed)
+                if (claim == SpreadClaimKind.None)
                 {
                     return enemy;
                 }
 
-                nearest = enemy;
+                (picked, pickedClaim) = (enemy, claim);
             }
 
-            // Every reachable candidate is taken already: the nearest one.
-            return nearest;
+            // Every reachable candidate is taken already.
+            return picked;
         }
 
         /// <summary>Whether the enemy's target is a member of the group.</summary>

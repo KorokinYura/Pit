@@ -321,9 +321,10 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            for (int i = context.HitTargets.Length - 1; i >= 0; i--)
+            var sureKills = context.SureKills.Of(character);
+            for (int i = context.HitTargets.Length - 1; i >= 0 && sureKills.Length > 0; i--)
             {
-                if (context.SureKills.Contains(character, context.HitTargets[i]))
+                if (sureKills.Contains(context.HitTargets[i]))
                 {
                     context.HitTargets.RemoveAt(i);
                 }

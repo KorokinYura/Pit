@@ -219,8 +219,55 @@ namespace Pit.Tests.AI
             Assert.That(targets[1], Is.EqualTo(new[] { far }));
         }
 
+        /// <summary>The first shot kills the near rat, nearest to both archers: whoever sent it goes on to the other one, and nobody swaps.</summary>
         [Test]
-        public void Spread_EachLeavesItsOwn()
+        public void Spread_TwoArchersTwoRats_NoSwap([Values] bool isLeaders)
+        {
+            using var sim = ShooterSim(ratHealth: 100);
+            var (leader, member) = Pair(sim, GroupTargetMode.Spread);
+            var dying = sim.SpawnEnemy("rat", Arena, Far);
+            var other = sim.SpawnEnemy("rat", Arena, Farther);
+            sim.EntityManager.SetHealth(dying, 10);
+            var shooter = isLeaders ? leader : member;
+            LaunchFromAfar(sim, shooter, ShotOf(sim, shooter, dying, Shoot));
+
+            var targets = TargetsOver(sim, 3, leader, member);
+
+            Assert.That(targets, Is.All.EqualTo(new[] { other, other, other }));
+        }
+
+        /// <summary>The leader's shot kills the first rat and it goes on to the second, which a member with a sword stands beside.</summary>
+        [Test]
+        public void Spread_MeleeMember_StaysAtItsRat()
+        {
+            using var sim = ShooterSim(ratHealth: 100);
+            var leader = sim.Hire("leader", "warrior");
+            var member = sim.Hire("member", "cleric");
+            for (int slot = 0; slot < sim.BarOf(member).Length; slot++)
+            {
+                sim.PutOnBar(member, slot);
+            }
+
+            var group = sim.CreateGroup(leader, member);
+            sim.SendGroup(group, Arena);
+            sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
+            sim.Teleport(leader, new float2(1.5f, 1.5f));
+            sim.Teleport(member, Farther + new float2(0f, 0.9f));
+            var dying = sim.SpawnEnemy("rat", Arena, Far);
+            var second = sim.SpawnEnemy("rat", Arena, Farther);
+            sim.EntityManager.SetHealth(dying, 10);
+            LaunchFromAfar(sim, leader, ShotOf(sim, leader, dying, Shoot));
+
+            var targets = TargetsOver(sim, 3, leader, member);
+
+            Assert.That(targets[0], Is.EqualTo(new[] { second, second, second }));
+            Assert.That(targets[1], Is.EqualTo(new[] { second }), "its cooldown is longer");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(member), Is.False);
+        }
+
+        /// <summary>With both rats dying of the archers' shots each has only the one the other shoots at left, and shoots at it.</summary>
+        [Test]
+        public void Spread_OnlyTheOthersSureKillLeft_ShotAt()
         {
             using var sim = ShooterSim(ratHealth: 10);
             var (leader, member) = Pair(sim, GroupTargetMode.Spread);
@@ -231,6 +278,66 @@ namespace Pit.Tests.AI
 
             Assert.That(targets[0], Is.EqualTo(new[] { near, far }));
             Assert.That(targets[1], Is.EqualTo(new[] { far, near }));
+        }
+
+        /// <summary>A member under manual control takes no enemy from the others but by an attack order, whatever its auto-attack shot at.</summary>
+        [Test]
+        public void Spread_ManualMembersSureKill_TakesNobody()
+        {
+            using var sim = ShooterSim(ratHealth: 100);
+            var (leader, member) = Pair(sim, GroupTargetMode.Spread);
+            sim.SetControlMode(member, ControlMode.Manual);
+            var dying = sim.SpawnEnemy("rat", Arena, Far);
+            sim.SpawnEnemy("rat", Arena, Farther);
+            sim.EntityManager.SetHealth(dying, 10);
+            LaunchFromAfar(sim, member, ShotOf(sim, member, dying, Shoot));
+
+            Assert.That(TargetsOver(sim, 1, leader)[0], Is.EqualTo(new[] { dying }));
+        }
+
+        /// <summary>One led out of its territory regains health in every tick, so no shot in flight is sure to kill it.</summary>
+        [Test]
+        public void LedOut_NeverSure([Values] bool isLedOut)
+        {
+            using var sim = ShooterSim(ratHealth: 100);
+            var hero = Solo(sim, "hero");
+            var rat = sim.SpawnEnemy("rat", Arena, Far);
+            sim.EntityManager.SetHealth(rat, 10);
+            sim.EntityManager.SetComponentEnabled<LedOut>(rat, isLedOut);
+            LaunchFromAfar(sim, hero, ShotOf(sim, hero, rat, Shoot));
+
+            Assert.That(TargetsOver(sim, 1, hero)[0], isLedOut ? Is.EqualTo(new[] { rat }) : Is.Empty);
+        }
+
+        /// <summary>A skill used by hand on a named rat asks nothing about the shots in flight.</summary>
+        [Test]
+        public void SkillByHand_UsedOnTheSureKill()
+        {
+            using var sim = MageSim(ratHealth: 1);
+            var mage = SendMage(sim, MageContent.Spark);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            LaunchFromAfar(sim, mage, ShotOf(sim, mage, rat, MageContent.Spark));
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = 0, SkillId = new ContentId(MageContent.Spark), Aim = new SkillAim { Kind = AimKind.Unit, Unit = rat } });
+
+            Assert.That(TargetsOver(sim, 2, mage)[0], Is.EqualTo(new[] { rat }));
+        }
+
+        /// <summary>Holding its place it shoots at whom it covers from there, but for its sure kill.</summary>
+        [Test]
+        public void HoldingPlace_LeavesTheSureKill([Values] bool isAnotherNear)
+        {
+            using var sim = ShooterSim(ratHealth: 10);
+            var hero = Solo(sim, "hero", isManual: true);
+            sim.EntityManager.SetComponentData(hero, new ManualOrder { IsHoldingPlace = true });
+            var rat = sim.SpawnEnemy("rat", Arena, Far);
+            LaunchFromAfar(sim, hero, ShotOf(sim, hero, rat, Shoot));
+            var expected = isAnotherNear ? new[] { sim.SpawnEnemy("rat", Arena, Farther) } : new Entity[0];
+
+            Assert.That(TargetsOver(sim, 1, hero)[0], Is.EqualTo(expected));
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).IsHoldingPlace, Is.True, "precondition");
         }
 
         /// <summary>It remembers a rat it neither sees nor covers, and goes after it unless its shot will kill it.</summary>

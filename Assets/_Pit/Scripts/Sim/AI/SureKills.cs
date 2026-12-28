@@ -9,8 +9,10 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Whom the characters' own shots in flight are sure to kill: the least the shots of one character at one enemy do together
-    /// (SkillHits.LeastDamage) is no less than the enemy's health now. That character doesn't go for such an enemy by itself
-    /// (AutobattleTargets, LoopedSkills); for everybody else, and for an order or a use by hand, it is an enemy like any other.
+    /// (SkillHits.LeastDamage) is no less than the enemy's health now. One led out of its territory (LedOut) regains health in every
+    /// tick, so nobody is sure to kill it. That character doesn't go for such an enemy by itself (AutobattleTargets, LoopedSkills),
+    /// and the others of its spread group pick it last (GroupLeaders). For everybody else, and for an order or a use by hand, it is
+    /// an enemy like any other.
     /// Collected once a tick, before anybody decides; without shots nothing is allocated.
     /// </summary>
     internal struct SureKills
@@ -43,7 +45,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>Sums the counted shots of each character at each enemy and keeps the sums that kill.</summary>
-        public void Settle(ComponentLookup<Health> healths)
+        public void Settle(ComponentLookup<Health> healths, ComponentLookup<LedOut> ledOut)
         {
             if (!_kills.IsCreated)
             {
@@ -60,7 +62,8 @@ namespace Pit.Sim.AI
                     sum.Damage += _kills[i].Damage;
                 }
 
-                if (healths.TryGetComponent(sum.Target, out var health) && sum.Damage >= health.Current)
+                bool isHealing = ledOut.HasComponent(sum.Target) && ledOut.IsComponentEnabled(sum.Target);
+                if (!isHealing && healths.TryGetComponent(sum.Target, out var health) && sum.Damage >= health.Current)
                 {
                     _kills[count++] = sum;
                 }
@@ -69,10 +72,24 @@ namespace Pit.Sim.AI
             _kills.Length = count;
         }
 
-        /// <summary>The character's own shots in flight are sure to kill the enemy.</summary>
-        public bool Contains(Entity character, Entity enemy)
+        /// <summary>Whom the character's own shots in flight are sure to kill. Ask it once for many enemies.</summary>
+        public OwnKills Of(Entity character)
         {
-            return _kills.IsCreated && _kills.Length > 0 && _kills.BinarySearch(new Aimed { Shooter = character, Target = enemy }) >= 0;
+            if (!_kills.IsCreated || _kills.Length == 0)
+            {
+                return default;
+            }
+
+            // Entity.Null comes before every enemy, so nothing is found and the complement says where the character's own begin.
+            int first = _kills.BinarySearch(new Aimed { Shooter = character, Target = Entity.Null });
+            first = first < 0 ? ~first : first;
+            int end = first;
+            while (end < _kills.Length && _kills[end].Shooter == character)
+            {
+                end++;
+            }
+
+            return new OwnKills(_kills.AsArray().GetSubArray(first, end - first));
         }
 
         public void Dispose()
@@ -83,11 +100,39 @@ namespace Pit.Sim.AI
             }
         }
 
+        /// <summary>One character's part of the list: seldom more than one or two enemies.</summary>
+        public readonly struct OwnKills
+        {
+            private readonly NativeArray<Aimed> _kills;
+
+            internal OwnKills(NativeArray<Aimed> kills)
+            {
+                _kills = kills;
+            }
+
+            public int Length => _kills.Length;
+
+            public Entity this[int index] => _kills[index].Target;
+
+            public bool Contains(Entity enemy)
+            {
+                for (int i = 0; i < _kills.Length; i++)
+                {
+                    if (_kills[i].Target == enemy)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>
         /// What a character's shots do to an enemy. The order by entity only brings equal pairs together and finds them again; no
         /// decision depends on it.
         /// </summary>
-        private struct Aimed : IComparable<Aimed>
+        internal struct Aimed : IComparable<Aimed>
         {
             public Entity Shooter;
             public Entity Target;

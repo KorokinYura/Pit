@@ -24,7 +24,8 @@ namespace Pit.Sim.AI
     /// Writes intents for living characters, per location in registry order; in a location the groups' leaders decide
     /// first, then the other characters, each by PersistentId, so a group shares its leader's pick and its spread claims
     /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
-    /// claimed for their spread groups (ManualOrders.ReserveManualTarget).
+    /// claimed for their spread groups (ManualOrders.ReserveManualTarget), and so are the enemies that the shots in flight of those
+    /// on autobattle are sure to kill (ReserveSureKills).
     /// A manually controlled character carries out its orders (ManualOrders) and without one, or standing by the ally it follows,
     /// attacks enemies by itself (AttackByItself), whether the player watches its group or not; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
@@ -243,6 +244,7 @@ namespace Pit.Sim.AI
                 for (int i = 0; i < characters.Length; i++)
                 {
                     _manualOrders.ReserveManualTarget(characters[i], ref context);
+                    ReserveSureKills(characters[i], ref context);
                 }
 
                 // Two passes over the PersistentId order: the groups' leaders, then everyone else.
@@ -298,7 +300,39 @@ namespace Pit.Sim.AI
                 }
             }
 
-            context.SureKills.Settle(context.Healths);
+            context.SureKills.Settle(context.Healths, SystemAPI.GetComponentLookup<LedOut>(true));
+        }
+
+        /// <summary>
+        /// Spread: a character on autobattle claims the enemies its own shots are sure to kill before anyone decides, so it doesn't
+        /// swap targets with a member that has another one. One under manual control claims only whom it is ordered to attack.
+        /// </summary>
+        private void ReserveSureKills(Entity character, ref DecisionContext context)
+        {
+            var kills = context.SureKills.Of(character);
+            if (kills.Length == 0 || context.IsUnderOrders(character))
+            {
+                return;
+            }
+
+            var group = context.GroupMembers[character].Group;
+            if (ModeOf(character, group, ref context) != GroupTargetMode.Spread)
+            {
+                return;
+            }
+
+            for (int i = 0; i < kills.Length; i++)
+            {
+                context.Leaders.Claim(group, kills[i], SpreadClaimKind.SureKill);
+            }
+        }
+
+        /// <summary>The group's mode; on its way back to its group a character fights near the leader and walks to it, whatever that is.</summary>
+        private GroupTargetMode ModeOf(Entity character, Entity group, ref DecisionContext context)
+        {
+            return !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
+                ? tactics.Mode
+                : GroupTargetMode.Defend;
         }
 
         private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
@@ -323,10 +357,7 @@ namespace Pit.Sim.AI
             }
 
             var group = context.GroupMembers[character].Group;
-            // On its way back to its group it fights near the leader and walks to it, whatever the group's mode.
-            var mode = !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
-                ? tactics.Mode
-                : GroupTargetMode.Defend;
+            var mode = ModeOf(character, group, ref context);
             // Spread searches only from the character itself and, idle, stands: it keeps to no leader.
             var leader = mode == GroupTargetMode.Spread ? Entity.Null : ReachableLeader(character, group, map, ref context);
             bool usesBasicAttack = context.AutoAttacks[character].IsOn;
@@ -462,9 +493,9 @@ namespace Pit.Sim.AI
         {
             var picked = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
             var target = PickedOrRemembered(character, picked, leader, map, attackReach, ref context, out isRemembered);
-            if (mode == GroupTargetMode.Spread && attacksByItself && target != Entity.Null && !context.Leaders.IsClaimed(group, target))
+            if (mode == GroupTargetMode.Spread && attacksByItself && target != Entity.Null && context.Leaders.ClaimOn(group, target) == SpreadClaimKind.None)
             {
-                context.Leaders.Claim(group, target);
+                context.Leaders.Claim(group, target, SpreadClaimKind.Attacked);
             }
 
             return target;

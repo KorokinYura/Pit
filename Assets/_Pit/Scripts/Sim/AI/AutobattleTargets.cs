@@ -65,7 +65,7 @@ namespace Pit.Sim.AI
 
             if (!LeashOf(character, leader, ref context).IsBeyond(context.Body(target))
                 && !context.IsDropped(context.DroppedTargets[character].Entries, target)
-                && !context.SureKills.Contains(character, target))
+                && !context.SureKills.Of(character).Contains(target))
             {
                 var reach = new TargetReach(map, body, attackReach, context.Line, context.Transforms, context.Radii);
                 if (reach.CanReach(new TargetCandidate { Enemy = new SensedUnit { Unit = target } }))
@@ -107,13 +107,14 @@ namespace Pit.Sim.AI
             var dropped = context.DroppedTargets[character].Entries;
             context.NearestEnemyDistance = float.MaxValue;
             var leash = LeashOf(character, leader, ref context);
+            var sureKills = context.SureKills.Of(character);
             for (int i = 0; i < enemies.Length; i++)
             {
                 var enemyBody = context.Body(enemies[i]);
                 float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
                 bool isOnlyFromHere = distance > searchRadius || leash.IsBeyond(enemyBody) || context.IsDropped(dropped, enemies[i]);
-                if ((isOnlyFromHere && !attackReach.IsInRange(body, enemyBody)) || context.SureKills.Contains(character, enemies[i]))
+                if ((isOnlyFromHere && !attackReach.IsInRange(body, enemyBody)) || sureKills.Contains(enemies[i]))
                 {
                     continue;
                 }

@@ -168,7 +168,7 @@ What a character does, the first that applies:
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 
-- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit. Orders and uses by hand don't. **[builder]**
+- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit. One that heals on its way home is never sure. Orders and uses by hand don't; ice spikes keep their own rule.
 
 When a looped slot is needed:
 
@@ -192,7 +192,6 @@ When a looped slot is needed:
 - The place is the nearest by the way walked: in range, with a clear line if needed, nobody on it or on the way. Who finds no room goes round instead of waiting.
 - For attack orders, skills by hand (a heal and a raise too), autobattle, its walk to a body to raise, auto-attack, and enemies whose basic attack is a shot. Not for a charge or a skill with a range below `MinStandRange`: these have to be beside their target.
 - A place that still reaches the target is kept. A unit turns back from its way round only once, later only when the target has stood still for a while.
-- The searches of one tick have limits (`StandCellsPerTick` for enemies and as much again for characters, `StandSearchCells` for one search); whoever has to wait goes on as before.
 - A group can split over water: the archer stays, the warrior goes round. The leash to the leader counts to the enemy, not to the place.
 
 ### Going round something after a target
@@ -202,7 +201,7 @@ When a looped slot is needed:
 - The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more.
 - The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step, so one blocked for good still gives up.
 - With a place chosen on this side, the way to that place counts, and one close by is no way round: an archer that sees its target only over water gives it up sooner, as on open ground.
-- It ends when the walk is used up, the target dies, falls or leaves (for an enemy also its territory), the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off (on autobattle only with no attack skill looped), an order, a walk for a use by hand, a smaller search distance, another group mode, or the target dropped as unreachable.
+- It ends when the walk is used up, the target dies, falls or leaves (for an enemy also its territory), the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off (on autobattle only with no attack skill looped), an order, a walk for a use by hand, a smaller search distance, another group mode, the target dropped as unreachable, or its own shots sure to kill it (a survivor is picked anew).
 - A remembered enemy counts as a picked one for skills and modes; loot and a body to raise still come first. The leader and a character in spread have no leash, so they stay where the chase took them.
 - An enemy comes on past `RetaliationTicks` and past a taunt's end while it goes round something after a target inside its territory. Nothing of it is saved.
 
@@ -231,7 +230,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - **Defend:** first the enemies already fighting the group. **[Yura]** The default, so a group doesn't wake passive enemies while aggressive ones are on it. The enemies attacking a member come first, nearest first, then the nearest other one.
 - In defend a member skips enemies farther than its search distance + `RegroupDistance` from the leader. Idle, one farther than `RegroupDistance` walks back until it is within `RegroupStopDistance`; the leader stands.
 - **Focus:** all attack one target. **[Yura]** It is the leader's: the target of its order or its auto-attack, or its pick by the defend rule. A member that can't reach it within its search distance and the leash, or has dropped it, picks as in defend. Idle as in defend.
-- **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member picked this tick (the leader first), or the nearest one when all are taken. There is no leash, and idle it stands where it is (exception: Auto-attack on autobattle).
+- **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member picked this tick (the leader first), or the nearest one when all are taken. One that an autobattle member's own shots are sure to kill counts as taken and goes last. There is no leash, and idle it stands where it is (exception: Auto-attack on autobattle).
 - In spread an attack order of a manual member reserves its enemy as a pick does. **[Yura]** No other order does, nor an auto-attack.
 
 ## Planned: damage types and monster tiers
@@ -245,7 +244,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 
 - A bow replaces its holder's basic attack with a shot, whatever the class (`BasicAttack` on the item), and is two-handed. **[Yura]** A skill tied to other weapon types doesn't work with it, one tied to none does. **[Yura]**
 - All basic attacks of a unit share one cooldown, the one the last attack started, so swapping weapons never gives an extra blow. A swing already begun ends as the attack it was.
-- **A shot against a blow.** A bow hits harder than a melee weapon and shoots less often; attack speed speeds it up. **[Yura]** Both shipped bows shoot `bow_shot`.
+- **A shot against a blow.** A bow hits harder than a melee weapon and shoots less often; attack speed speeds it up. **[Yura]**
 - **Range.** The skill's `Range` plus the stat `ShotRange` (tenths of a tile), which passives raise **[Yura]** (Eagle eye); for everything that flies, never for melee.
 - **A clear line.** A shot needs a straight line between the two centers that crosses nothing tall: no wall, tree or rock; what is low blocks feet, not the line. **[Yura]** Meteor needs it too. **[Yura, 2026-12-28]** Low is: deep water, fences, stumps, fallen logs. Units never block a shot. Else the shooter walks until it opens.
 - The line is asked for only at the swing's start, so a target that steps behind a tree is still hit.

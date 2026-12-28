@@ -39,7 +39,7 @@ namespace Pit.Sim.AI
             bool isSpread = context.Tactics.TryGetComponent(group, out var tactics) && tactics.Mode == GroupTargetMode.Spread;
             if (isSpread && IsLivingEnemyHere(character, order.Target, ref context))
             {
-                context.Leaders.Claim(group, order.Target);
+                context.Leaders.Claim(group, order.Target, SpreadClaimKind.Attacked);
             }
         }
 

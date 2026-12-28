@@ -10,18 +10,18 @@ namespace Pit.Sim.AI
     /// start of each location's decisions (a member that fell earlier in the tick is no unit any more, so the next one
     /// leads from the same tick) and by RejoinArrivalSystem; keeps no state between ticks. While the location decides it also
     /// holds what its groups' members share: the leader's target (leaders decide first) and the enemies the group's
-    /// members picked so far (spread).
+    /// members picked so far or are sure to kill with their shots in flight (spread).
     /// </summary>
     public struct GroupLeaders
     {
         private NativeHashMap<Entity, GroupTurn> _turns;
-        /// <summary>Group → the enemies its members picked this tick; looked up by key, never iterated for order.</summary>
-        private NativeParallelMultiHashMap<Entity, Entity> _claims;
+        /// <summary>Group → its members' claims this tick; looked up by key, never iterated for order.</summary>
+        private NativeParallelMultiHashMap<Entity, SpreadClaim> _claims;
 
         public GroupLeaders(int capacity, Allocator allocator)
         {
             _turns = new NativeHashMap<Entity, GroupTurn>(capacity, allocator);
-            _claims = new NativeParallelMultiHashMap<Entity, Entity>(capacity * 4, allocator);
+            _claims = new NativeParallelMultiHashMap<Entity, SpreadClaim>(capacity * 4, allocator);
         }
 
         /// <summary>Takes this location's groups (those whose Group.Location is <paramref name="location"/>), dropping the last location's.</summary>
@@ -80,29 +80,31 @@ namespace Pit.Sim.AI
             }
         }
 
-        /// <summary>Marks the enemy as one a member of the group attacks this tick.</summary>
-        public void Claim(Entity group, Entity enemy)
+        /// <summary>Marks the enemy as one a member of the group attacks this tick, or whose shots will kill it.</summary>
+        public void Claim(Entity group, Entity enemy, SpreadClaimKind kind)
         {
-            _claims.Add(group, enemy);
+            _claims.Add(group, new SpreadClaim { Enemy = enemy, Kind = kind });
         }
 
-        public bool IsClaimed(Entity group, Entity enemy)
+        /// <summary>The strongest claim of the group's members on the enemy.</summary>
+        public SpreadClaimKind ClaimOn(Entity group, Entity enemy)
         {
-            if (!_claims.TryGetFirstValue(group, out var claimed, out var iterator))
+            var strongest = SpreadClaimKind.None;
+            if (!_claims.TryGetFirstValue(group, out var claim, out var iterator))
             {
-                return false;
+                return strongest;
             }
 
             do
             {
-                if (claimed == enemy)
+                if (claim.Enemy == enemy && claim.Kind > strongest)
                 {
-                    return true;
+                    strongest = claim.Kind;
                 }
             }
-            while (_claims.TryGetNextValue(out claimed, ref iterator));
+            while (_claims.TryGetNextValue(out claim, ref iterator));
 
-            return false;
+            return strongest;
         }
 
         public void Dispose()
@@ -110,6 +112,22 @@ namespace Pit.Sim.AI
             _turns.Dispose();
             _claims.Dispose();
         }
+    }
+
+    /// <summary>What keeps an enemy from the other members of a spread group; the greater, the later it is picked.</summary>
+    public enum SpreadClaimKind : byte
+    {
+        None = 0,
+        /// <summary>A member attacks it.</summary>
+        Attacked = 10,
+        /// <summary>A member's shots in flight are sure to kill it (SureKills).</summary>
+        SureKill = 20,
+    }
+
+    public struct SpreadClaim
+    {
+        public Entity Enemy;
+        public SpreadClaimKind Kind;
     }
 
     /// <summary>What a group's members share while they decide in one tick.</summary>
