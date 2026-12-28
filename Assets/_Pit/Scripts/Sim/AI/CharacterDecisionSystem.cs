@@ -29,7 +29,8 @@ namespace Pit.Sim.AI
     /// A manually controlled character carries out its orders (ManualOrders) and without one, or standing by the ally it follows,
     /// attacks enemies by itself (AttackByItself), whether the player watches its group or not; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
-    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
+    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo), then ground loot, from which a calm
+    /// passive enemy near doesn't keep it (EnemyTemper), then a reachable
     /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
     /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back
     /// to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
@@ -150,6 +151,8 @@ namespace Pit.Sim.AI
             var living = new LivingUnits(teams, dead, state.EntityManager);
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var fallenReach = new FallenReach(fallen, SystemAPI.GetComponentLookup<FallenBody>(true), transforms, state.EntityManager);
+            var enemyTargets = SystemAPI.GetComponentLookup<EnemyTarget>(true);
+            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
@@ -159,7 +162,7 @@ namespace Pit.Sim.AI
                 RetargetDistance = movement.RetargetDistance,
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
-                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                Content = content,
                 Sensor = sensor,
                 Usability = _usability,
                 Levels = _levels,
@@ -201,7 +204,8 @@ namespace Pit.Sim.AI
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Busy = _busy,
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
-                Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
+                Picks = new TargetPick(enemyTargets, groupMembers),
+                Temper = new EnemyTemper(SystemAPI.GetComponentLookup<EnemyUnit>(true), enemyTargets, SystemAPI.GetComponentLookup<LastAttacker>(true), content, rules, tick),
                 HandTargets = new HandUseTarget(sensor, line, combat, transforms, radii, stats),
                 Candidates = new NativeList<TargetCandidate>(16, Allocator.Temp),
                 HitTargets = new NativeList<Entity>(8, Allocator.Temp),
@@ -541,15 +545,15 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The nearest reachable ground item (ties by PersistentId) within the character's search radius (edge distance
-        /// from its body to the item) that its inventory can take, but only while no living enemy of the location, within
-        /// the search radius or not, is within LootSafeRadius (DecisionContext.IsEnemyNear).
+        /// from its body to the item) that its inventory can take, but only while no living enemy of the location but calm passive
+        /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsLootGuarded).
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, ref DecisionContext context, out Entity loot)
         {
             loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            if (items.Length == 0 || context.IsEnemyNear)
+            if (items.Length == 0 || context.IsLootGuarded)
             {
                 return false;
             }

@@ -86,6 +86,15 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// Whether a passive enemy fights as an aggressive one: it has a target (its EnemyTarget), or it was attacked lately, itself or
+        /// one of its clan near it, whether or not that attacker still lives.
+        /// </summary>
+        public bool IsAngry(Entity target, in LastAttacker last, uint tick)
+        {
+            return target != Entity.Null || IsAttackRecent(last, tick);
+        }
+
+        /// <summary>
         /// The health, in hundredths of a point, that an enemy led out regains in one tick; rounded up, so a small maximum gets something too.
         /// <paramref name="ticksPerSecond"/> is SimConfig.TicksPerSecond.
         /// </summary>

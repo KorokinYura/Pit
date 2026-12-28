@@ -92,6 +92,7 @@ namespace Pit.Sim.AI
         public BusyUnits Busy;
         public ComponentLookup<GroupTactics> Tactics;
         public TargetPick Picks;
+        public EnemyTemper Temper;
         public HandUseTarget HandTargets;
         /// <summary>This tick's refused hand uses, played back at the end of OnUpdate; created by the first one.</summary>
         public EntityCommandBuffer Refusals;
@@ -102,10 +103,16 @@ namespace Pit.Sim.AI
         public NativeList<Entity> HitTargets;
         /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
         public float NearestEnemyDistance;
+        /// <summary>
+        /// A living enemy of the location, a target or not, that is no calm passive one (EnemyTemper) is within LootSafeRadius: the
+        /// character picks up no loot. Kept with NearestEnemyDistance.
+        /// </summary>
+        public bool IsLootGuarded;
 
         /// <summary>
         /// A living enemy of the location, a target or not, is within LootSafeRadius of the character being decided on
-        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets).
+        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets), calm or not; loot
+        /// asks IsLootGuarded instead.
         /// </summary>
         public bool IsEnemyNear => NearestEnemyDistance <= LootSafeRadius;
 

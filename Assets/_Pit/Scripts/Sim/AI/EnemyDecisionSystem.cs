@@ -345,12 +345,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A passive enemy fights as an aggressive one while it had a target in the last tick (its EnemyTarget, not yet written in
-        /// this one) or was attacked lately, itself or one of its clan near it, whether or not that attacker still lives.
+        /// DecisionRules.IsAngry with the target it had in the last tick: its EnemyTarget is not yet written in this one.
         /// </summary>
         private bool IsAngry(Entity enemy, ref EnemyDecisionContext context)
         {
-            return context.Targets[enemy].Value != Entity.Null || context.Rules.IsAttackRecent(context.LastAttackers[enemy], context.Tick);
+            return context.Rules.IsAngry(context.Targets[enemy].Value, context.LastAttackers[enemy], context.Tick);
         }
 
         /// <summary>

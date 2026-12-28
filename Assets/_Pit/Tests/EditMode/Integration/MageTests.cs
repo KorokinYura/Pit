@@ -626,6 +626,27 @@ namespace Pit.Tests.Integration
             Assert.That(sim.SkillsSwung(mage, 50), Has.Member(Id(MageContent.Fireball)).And.Member(Id(MageContent.Spark)));
         }
 
+        /// <summary>
+        /// Out of mana it waits for a calm rat within Spark's reach, which is no reason to leave the loot lying (Yura, 2026-12-28);
+        /// an angry one is.
+        /// </summary>
+        [Test]
+        public void Mage_WithoutMana_CalmRatNear_PicksUpLoot([Values] bool isAngry)
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.9f, 1.5f));
+            sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = isAngry ? mage : Entity.Null });
+            sim.DropItem("rat_tail", 1, Arena, new float2(1.5f, 5.5f));
+            sim.SetMana(mage, 0);
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(mage).IsOn, Is.False, "precondition");
+            Assert.That(EdgeDistance(sim, mage, rat), Is.LessThan(5f), "precondition: within Spark's reach");
+
+            Assert.That(SwungWithoutMana(sim, mage, 40), Is.Empty);
+
+            Assert.That(sim.CountOf(mage, "rat_tail"), Is.EqualTo(isAngry ? 0 : 1));
+        }
+
         /// <summary>The rat Fireball is cast at dies before it leaves: it bursts where that one was, beside the other rat.</summary>
         [Test]
         public void Autobattle_FireballsTargetDiesDuringCast_BurstsWhereItWas()

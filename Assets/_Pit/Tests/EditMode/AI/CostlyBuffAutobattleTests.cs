@@ -75,6 +75,20 @@ namespace Pit.Tests.AI
             AssertCryUsed(sim, hero);
         }
 
+        /// <summary>A calm passive enemy keeps nobody from loot, but it is near enough for the buff.</summary>
+        [Test]
+        public void NoTarget_CalmPassiveWithinSafeRadius_Used()
+        {
+            using var sim = World(configureRat: rat => rat.Temperament = Temperament.Passive);
+            var hero = HeldHero(sim);
+            Loop(sim, hero, 0, BattleCry);
+            SpawnRatOutOfSearch(sim, hero);
+
+            Decide(sim, 2);
+
+            AssertCryUsed(sim, hero);
+        }
+
         [Test]
         public void NoTarget_EnemyOutsideSafeRadius_NotUsed()
         {
@@ -221,13 +235,14 @@ namespace Pit.Tests.AI
             AssertCryNotUsed(sim, hero);
         }
 
-        private SimTestWorld World(Action<SkillDefinition>? configureCry = null, Action<SkillDefinition>? configureSecondWind = null)
+        private SimTestWorld World(Action<SkillDefinition>? configureCry = null, Action<SkillDefinition>? configureSecondWind = null, Action<EnemyDefinition>? configureRat = null)
         {
             var content = new TestContent().Create();
             var cry = content.Skills.Find(skill => skill.Key == BattleCry);
             cry.ManaCost = Cost;
             configureCry?.Invoke(cry);
             configureSecondWind?.Invoke(content.Skills.Find(skill => skill.Key == SecondWind));
+            configureRat?.Invoke(content.Enemies.Find(enemy => enemy.Key == "rat"));
             return new SimTestWorld(content, decisions: false);
         }
 
