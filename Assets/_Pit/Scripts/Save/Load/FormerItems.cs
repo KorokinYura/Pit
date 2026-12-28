@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Pit.Save.Records;
 using Pit.Sim.Content;
@@ -33,10 +34,7 @@ namespace Pit.Save.Load
                     slot.ItemId = Current(slot.ItemId);
                 }
 
-                foreach (var slot in character.SkillBar.Where(slot => slot != null))
-                {
-                    slot.ItemId = Current(slot.ItemId);
-                }
+                ReplaceOnBar(character.SkillBar);
             }
 
             foreach (var slot in save.Stash.Where(slot => slot != null))
@@ -52,6 +50,27 @@ namespace Pit.Save.Load
             foreach (var sale in save.Buyback.Where(sale => sale != null))
             {
                 sale.ItemId = Current(sale.ItemId);
+            }
+        }
+
+        /// <summary>A bar holds an item once, so a gone item's slot goes when the bar has the item of today already.</summary>
+        private void ReplaceOnBar(List<SkillBarSlotRecord> bar)
+        {
+            foreach (var slot in bar.Where(slot => slot != null).ToList())
+            {
+                int current = Current(slot.ItemId);
+                if (current == slot.ItemId)
+                {
+                    continue;
+                }
+
+                if (bar.Exists(other => other != null && other.ItemId == current))
+                {
+                    bar.Remove(slot);
+                    continue;
+                }
+
+                slot.ItemId = current;
             }
         }
 

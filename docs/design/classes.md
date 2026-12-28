@@ -41,7 +41,7 @@ Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (
 
 ### Elemental mage (`elemental_mage`)
 
-Magic; any weapon, best a staff; a robe; a starter class. **Built**, with all it knows and learns below.
+Magic; any weapon; a robe; a starter class. **Built**, with all it knows and learns below.
 
 - **It casts with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff. Of one rank a staff is its best weapon, through its magic attack. **[builder]**
 - **A glass cannon** **[Yura]**: much damage in a short time, badly protected. Its peculiarity is to be the only one in a group who deals damage, the others being supports. **[Yura]** So nothing of its own raises its defense. **[builder]**
@@ -75,9 +75,9 @@ Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 ### Healer (`healer`)
 
-Magic; any weapon, best a staff; a robe.
+Magic; any weapon; a robe.
 
-- **It uses its skills with any weapon, or none**, and starts with a one-handed staff. **[Yura, 2026-12-28]** Of one rank a staff is its best weapon, as the mage's. **[builder]**
+- **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff. Of one rank a staff is its best weapon, as the mage's. **[builder]**
 - Active: Heal, Resurrection and Holy bolt (built), **Group heal** (a long cast), **Renewal** (healing over time).
 - Passive: stronger healing, more mana.
 - No skill that removes debuffs for now: only the rat king applies any. **[Yura, 2026-12-24]**

@@ -1821,6 +1821,36 @@ namespace Pit.Tests.Save
             AssertInstance(sim, sale.Instance, sword, 2);
         }
 
+        /// <summary>
+        /// An item once on the bar stays there once: beside its successor a slot of a former key goes, wherever it stands, and of
+        /// two former keys the first stays. No warning; a bar that repeats an item itself still warns.
+        /// </summary>
+        [Test]
+        public void Load_FormerKeyBesideItsSuccessor_OnTheBarOnce([Values("heal_potion", "older_potion")] string other, [Values] bool isFormerFirst)
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "heal_potion").FormerKeys.AddRange(new[] { "old_potion", "older_potion" });
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var bar = save.Characters[0].SkillBar;
+            bar.Clear();
+            var (first, second) = isFormerFirst ? ("old_potion", other) : (other, "old_potion");
+            bar.Add(new SkillBarSlotRecord { Slot = 5, ItemId = Id(first) });
+            bar.Add(new SkillBarSlotRecord { Slot = 6, ItemId = Id(second) });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            int kept = isFormerFirst && other == "heal_potion" ? 6 : 5;
+            var slots = sim.EntityManager.GetBuffer<SkillBarSlot>(sim.FindCharacter("a")).AsNativeArray().ToArray();
+            Assert.That(slots.Select((slot, index) => (slot.ItemId, Index: index)).Where(slot => !slot.ItemId.IsNone), Is.EqualTo(new[] { (new ContentId("heal_potion"), kept) }));
+
+            bar.Clear();
+            bar.Add(new SkillBarSlotRecord { Slot = 5, ItemId = Id("heal_potion") });
+            bar.Add(new SkillBarSlotRecord { Slot = 6, ItemId = Id("heal_potion") });
+            using var repeated = LoadedWorld(_serializer.Serialize(save), content, out var repeatedReport);
+            Assert.That(repeatedReport.Warnings.Count, Is.EqualTo(1));
+        }
+
         /// <summary>A healer of a save from before the wands went (Yura, 2026-12-28) holds a Wooden staff, as do its bag and the stash, and still heals.</summary>
         [Test]
         public void OldSave_WoodenWand_IsAWoodenStaff_HealerHeals()

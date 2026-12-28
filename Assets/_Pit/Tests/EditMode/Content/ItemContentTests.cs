@@ -458,7 +458,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Every weapon's own numbers (placeholders): a two-handed one has 150% of the attack and 80% of the speed of a one-handed
-        /// one of its step, a bow 200% and 50%; a staff has the magic attack of a sword of their rank and little
+        /// one of its step, a bow 200% and 50%; a staff has the magic attack of a sword of its rank and little
         /// attack, a two-handed staff a tenth more magic attack than a one-handed one, and the magic bow the most magic attack of
         /// what isn't theirs.
         /// </summary>
