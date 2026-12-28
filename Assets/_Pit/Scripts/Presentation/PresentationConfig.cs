@@ -348,7 +348,7 @@ namespace Pit.Presentation
         public Material AimFillMaterial = null!;
         [Tooltip("The edge of the ground the aimed skill would hit.")]
         public Color AimEdgeColor;
-        [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands in the way of a shot aimed at a place within its range.")]
+        [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands between the user and the aimed place, within the range of a skill that needs a clear line.")]
         public Color AimBlockedColor;
         [Tooltip("The thin ring as far as the aimed skill reaches.")]
         public Color AimRangeColor;

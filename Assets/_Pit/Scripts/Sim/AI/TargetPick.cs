@@ -162,7 +162,7 @@ namespace Pit.Sim.AI
 
     /// <summary>
     /// Whether a character can reach a candidate: its cell can be walked to, or the attack reach covers it from where the
-    /// character stands. CanReach asks the cells first: a shot's line costs a ray. PickNearest needs to know whom the attack covers,
+    /// character stands. CanReach asks the cells first: a line costs a ray. PickNearest needs to know whom the attack covers,
     /// so it asks for the lines first. Either asks only as far as it needs.
     /// </summary>
     public readonly struct TargetReach
@@ -196,7 +196,7 @@ namespace Pit.Sim.AI
             return !candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(BodyOf(candidate).Position));
         }
 
-        /// <summary>For a shot in range this costs a ray.</summary>
+        /// <summary>In range this costs a ray when the reach needs a line.</summary>
         public bool CoversFromHere(in TargetCandidate candidate)
         {
             return _attackReach.Covers(_body, BodyOf(candidate), _line);

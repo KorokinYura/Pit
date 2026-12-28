@@ -406,9 +406,9 @@ namespace Pit.Tests.Integration
             Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), ManaOf(sim, mage)), Is.EqualTo((false, mana)));
         }
 
-        /// <summary>On autobattle the mage, in range but behind a wall, walks round it and casts once its line is clear.</summary>
+        /// <summary>On autobattle the mage, in range but behind a wall, walks round it and casts once its line is clear, with its auto-attack off too.</summary>
         [Test]
-        public void MeteorLooped_WallBetween_WalksRoundThenCasts()
+        public void MeteorLooped_WallBetween_WalksRoundThenCasts([Values] bool autoAttacks)
         {
             using var sim = new SimTestWorld(Walled(new int2(3, 0), new int2(3, 1), new int2(3, 2)), enemyDecisions: false);
             var mage = SendMage(sim);
@@ -420,6 +420,7 @@ namespace Pit.Tests.Integration
             }
 
             sim.PutOnBar(mage, 0, MageContent.Meteor, isLooped: true);
+            sim.SetAutoAttack(mage, autoAttacks);
             // The walls join the physics world in the second tick.
             sim.Tick(2);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));

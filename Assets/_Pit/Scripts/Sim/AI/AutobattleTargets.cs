@@ -97,7 +97,7 @@ namespace Pit.Sim.AI
         /// <paramref name="leader"/> to keep to, those farther than the search
         /// radius + RegroupDistance from the leader's body, and minus its DroppedTarget until its RetryTick; one of those
         /// within the attack reach's range is still a candidate, but only to attack from here (TargetCandidate.OnlyFromHere). Reach,
-        /// a shot's line included, is left to the pick (TargetReach), which checks it only as far as it walks the sorted
+        /// the line included, is left to the pick (TargetReach), which checks it only as far as it walks the sorted
         /// list, so no ray is cast here. Also keeps the nearest distance to any living enemy of the location, the skipped
         /// ones included, for LootSafeRadius.
         /// </summary>
@@ -135,7 +135,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Unreachable target: when the character's path search of the previous tick failed (PathState.SearchTick, so a
-        /// failure counts once), the living enemy of the location the attack reach does not cover (out of range, or a shot's
+        /// failure counts once), the living enemy of the location the attack reach does not cover (out of range, or its
         /// line blocked) nearest the point it searched for, within RetargetDistance of it (ties by PersistentId), joins the
         /// character's DroppedTarget until UnreachableRetryTicks have passed (DecisionContext.Drop). Runs before the
         /// candidates are collected, so the new drop and an entry it replaced count already in this decision, and no spread claim or focus
@@ -159,7 +159,7 @@ namespace Pit.Sim.AI
                 bool isNearer = nearest == Entity.Null
                     ? distance <= nearestDistance
                     : distance < nearestDistance || (distance == nearestDistance && id < nearestId);
-                // Asked last, so a shot casts its ray only for an enemy that would be dropped.
+                // Asked last, so a line costs its ray only for an enemy that would be dropped.
                 if (isNearer && !attackReach.Covers(body, enemyBody, context.Line))
                 {
                     nearest = enemies[i];

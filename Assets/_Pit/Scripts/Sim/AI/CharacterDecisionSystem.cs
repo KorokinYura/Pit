@@ -41,8 +41,8 @@ namespace Pit.Sim.AI
     /// looks for enemies and loot only within the character's own SearchRadius (edge distance from its body); a remembered enemy
     /// may be farther. An enemy the character's own shots in flight are sure to kill (SureKills) is left out of all it does by
     /// itself, remembered or not.
-    /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
-    /// a clear line.
+    /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a skill
+    /// that needs a line (SkillBlob.NeedsLine) only with a clear one.
     /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
