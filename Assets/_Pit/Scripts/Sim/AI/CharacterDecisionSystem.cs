@@ -30,7 +30,7 @@ namespace Pit.Sim.AI
     /// attacks enemies by itself (AttackByItself), whether the player watches its group or not; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy but a
     /// calm passive one (EnemyTemper) is near, the walk to a dead member of its group it could raise
-    /// (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
+    /// (LoopedSkills.TryFindBodyToWalkTo) and, while its AutoLoot is on, ground loot, then a reachable
     /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
     /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). Who goes to raise a member
     /// or for loot spares calm passive enemies with its looped skills too (DecisionContext.SparesCalm); one whose walk to a body or
@@ -80,7 +80,7 @@ namespace Pit.Sim.AI
         {
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control>()
-                .WithAll<SearchRadius, AutoAttack>()
+                .WithAll<SearchRadius, AutoAttack, AutoLoot>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
                 .WithAllRW<ChasedTarget, ChosenStand>()
@@ -196,6 +196,7 @@ namespace Pit.Sim.AI
                 ManaThresholds = SystemAPI.GetComponentLookup<ManaThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
                 AutoAttacks = SystemAPI.GetComponentLookup<AutoAttack>(true),
+                AutoLoots = SystemAPI.GetComponentLookup<AutoLoot>(true),
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
@@ -386,7 +387,7 @@ namespace Pit.Sim.AI
 
             bool canAttack = attacksByItself && target != Entity.Null;
             bool walksToBody = TryFindBody(character, map, canAttack, ref context, out var member, out var lying, out var raiseReach);
-            bool mayLoot = !walksToBody && context.HasGroundItems && !context.IsThreatNear;
+            bool mayLoot = !walksToBody && context.AutoLoots[character].IsOn && context.HasGroundItems && !context.IsThreatNear;
             bool isTargetCalm = (walksToBody || mayLoot) && target != Entity.Null && context.Temper.IsCalmPassive(target);
             // One search for loot a decision: before the skills only where they could strike or mind somebody calm, else after them.
             bool looksForLootFirst = mayLoot && (isTargetCalm || context.IsEnemyNear);
@@ -424,7 +425,7 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            if (walksToLoot || (!looksForLootFirst && TryFindLoot(character, map, items, canAttack, ref context, out lootPosition)))
+            if (walksToLoot || (mayLoot && !looksForLootFirst && TryFindLoot(character, map, items, canAttack, ref context, out lootPosition)))
             {
                 context.Stands.Forget(character);
                 context.Move(character, lootPosition, 0f);
@@ -589,8 +590,9 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Where the nearest reachable ground item (ties by PersistentId) lies within the character's search radius (edge distance
-        /// from its body to the item) that its inventory can take, but only while no living enemy of the location but calm passive
-        /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsThreatNear).
+        /// from its body to the item) that its inventory can take. Asked only for a character whose AutoLoot is on, and only while no
+        /// living enemy of the location but calm passive ones, within the search radius or not, is within LootSafeRadius
+        /// (DecisionContext.IsThreatNear).
         /// A character that <paramref name="canAttack"/> drops one its walk is held up at or just failed to (DecisionContext.DropHeldUp) and
         /// looks for no loot at all while it waits: more may lie behind the same blocked way. One with nobody to attack walks there all the same.
         /// </summary>
@@ -600,7 +602,7 @@ namespace Pit.Sim.AI
             var loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            if (!context.HasGroundItems || context.IsThreatNear || (canAttack && context.HasDroppedItem(character)))
+            if (canAttack && context.HasDroppedItem(character))
             {
                 return false;
             }

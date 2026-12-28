@@ -16,12 +16,13 @@ namespace Pit.UI.Stats
     /// <summary>
     /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config but those for
     /// tooltips only (StatLine.IsInTooltipsOnly), in groups, the six base stats in two columns above the others, the three
-    /// sliders and the check box. It tells <see cref="StatsController"/> what the player did; it decides nothing.
+    /// sliders and the two check boxes. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
         private const string AutoAttackDescription = "Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move, follow or stop order only on those in reach). Off: only on your attack order; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none.";
+        private const string AutoLootDescription = "On autobattle it goes to loot within its search distance once no enemy but calm ones is near. Loot it passes it picks up anyway, also when this is off.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -52,6 +53,10 @@ namespace Pit.UI.Stats
         public CheckBox AutoAttack = null!;
         public TMP_Text AutoAttackName = null!;
         public HoverTip AutoAttackTip = null!;
+        [Tooltip("Checked: the character walks to loot on autobattle. Its label is its child.")]
+        public CheckBox AutoLoot = null!;
+        public TMP_Text AutoLootName = null!;
+        public HoverTip AutoLootTip = null!;
 
         private readonly List<StatRowView> _rows = new List<StatRowView>();
         private readonly StringBuilder _text = new StringBuilder();
@@ -63,6 +68,8 @@ namespace Pit.UI.Stats
         public IReadOnlyList<StatRowView> Rows => _rows;
 
         public Action? AutoAttackClicked { get; set; }
+
+        public Action? AutoLootClicked { get; set; }
 
         /// <summary>Once, when the view is made: it makes the rows.</summary>
         public void Attach(UiConfig config, ContentFacts facts, Tooltip tooltip)
@@ -79,11 +86,10 @@ namespace Pit.UI.Stats
             HealName.color = config.TextColor;
             ManaName.color = config.TextColor;
             SearchName.color = config.TextColor;
-            AutoAttackName.color = config.TextColor;
-            AutoAttackTip.Attach(tooltip, AutoAttackName.text, AutoAttackDescription);
-            // Its look and its state agree from here on: ShowAutoAttack draws only a change.
-            AutoAttack.Set(true);
+            Attach(AutoAttack, AutoAttackName, AutoAttackTip, AutoAttackDescription, config, tooltip);
+            Attach(AutoLoot, AutoLootName, AutoLootTip, AutoLootDescription, config, tooltip);
             AutoAttack.onClick.AddListener(() => AutoAttackClicked?.Invoke());
+            AutoLoot.onClick.AddListener(() => AutoLootClicked?.Invoke());
             TitleTip.Attach(tooltip);
             Heal.Step = config.ThresholdStep;
             Mana.Step = config.ThresholdStep;
@@ -129,18 +135,22 @@ namespace Pit.UI.Stats
             Mana.Forget();
             Search.Forget();
             AutoAttackClicked = null;
+            AutoLootClicked = null;
         }
 
         /// <summary>The check box: whether the auto-attack is on.</summary>
         public void ShowAutoAttack(bool isOn)
         {
-            if (isOn != AutoAttack.IsOn)
-            {
-                AutoAttack.Set(isOn);
-            }
+            Show(AutoAttack, isOn);
         }
 
-        /// <summary>Draws what changed since the last draw; not the sliders and the check box.</summary>
+        /// <summary>The check box: whether the character walks to loot on autobattle.</summary>
+        public void ShowAutoLoot(bool isOn)
+        {
+            Show(AutoLoot, isOn);
+        }
+
+        /// <summary>Draws what changed since the last draw; not the sliders and the check boxes.</summary>
         public void Draw(ObservableData<StatsSnapshot> data)
         {
             foreach (var row in _rows)
@@ -161,6 +171,22 @@ namespace Pit.UI.Stats
             foreach (var row in _rows)
             {
                 row.Show(stats.Stats, _text, _facts.PerInterval);
+            }
+        }
+
+        private void Attach(CheckBox box, TMP_Text label, HoverTip tip, string description, UiConfig config, Tooltip tooltip)
+        {
+            label.color = config.TextColor;
+            tip.Attach(tooltip, label.text, description);
+            // Its look and its state agree from here on: Show draws only a change.
+            box.Set(true);
+        }
+
+        private void Show(CheckBox box, bool isOn)
+        {
+            if (isOn != box.IsOn)
+            {
+                box.Set(isOn);
             }
         }
 

@@ -430,7 +430,13 @@ namespace Pit.Tests.Support
         /// <summary>Requests whether a character uses its basic attack without an attack order and runs one tick.</summary>
         public void SetAutoAttack(Entity character, bool isOn)
         {
-            Request(new SetAutoAttackRequest { Character = character, IsOn = isOn });
+            Request(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Attack, IsOn = isOn });
+        }
+
+        /// <summary>Requests whether a character walks to loot on autobattle and runs one tick.</summary>
+        public void SetAutoLoot(Entity character, bool isOn)
+        {
+            Request(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Loot, IsOn = isOn });
         }
 
         /// <summary>Requests learning a skill for a character and runs one tick.</summary>

@@ -5,7 +5,7 @@ using Unity.Entities;
 namespace Pit.Commands
 {
     /// <summary>
-    /// Character setup commands (skill bar, heal and mana thresholds, search distance, basic attack and auto-attack settings,
+    /// Character setup commands (skill bar, heal and mana thresholds, search distance, auto-attack and auto-loot settings,
     /// skills, look); invalid ones come back as CommandRejectedEvents.
     /// </summary>
     public interface ICharacterCommandSender
@@ -27,6 +27,9 @@ namespace Pit.Commands
 
         /// <summary>Whether the character uses its basic attack without an attack order, on autobattle and under manual control.</summary>
         void SetAutoAttack(Entity character, bool isOn);
+
+        /// <summary>Whether the character walks to loot on autobattle; what it passes it picks up either way.</summary>
+        void SetAutoLoot(Entity character, bool isOn);
 
         /// <summary>Anywhere; pays the skill's gold and takes its book when the class entry asks for them: from the character's inventory first, from the stash only in the hub.</summary>
         void LearnSkill(Entity character, ContentId skillId);

@@ -349,7 +349,7 @@ namespace Pit.Tests.UI
             var prefabs = Config().WindowPrefabs.Where(window => windows.Contains(window.Id)).ToArray();
             Assert.That(prefabs, Has.Length.EqualTo(windows.Length), "precondition");
             var boxes = prefabs.SelectMany(window => window.Prefab.GetComponentsInChildren<CheckBox>(true)).ToArray();
-            Assert.That(boxes, Has.Length.EqualTo(2), "the stats window's and the settings' template");
+            Assert.That(boxes, Has.Length.EqualTo(3), "the stats window's two and the settings' template");
             foreach (var box in boxes)
             {
                 Assert.That(new[] { box.Off, box.OffHover, box.OffDisabled, box.On, box.OnHover, box.OnDisabled }.Select(sprite => sprite.name), Is.EqualTo(sprites), box.name);
@@ -1826,8 +1826,8 @@ namespace Pit.Tests.UI
             if (prefab.GetComponent<StatsView>() != null)
             {
                 // The frame and its title, a base stat's and a stat's number, as wide as its row, which has a tooltip, the sliders' tracks
-                // and the check box's label, which is part of it.
-                return new[] { "StatsWindow", "TitleBand", "Value", "Value", "Track", "Track", "Track", "AutoAttackName" };
+                // and the check boxes' labels, which are part of them.
+                return new[] { "StatsWindow", "TitleBand", "Value", "Value", "Track", "Track", "Track", "AutoAttackName", "AutoLootName" };
             }
 
             if (prefab.GetComponent<TopBarView>() != null)

@@ -80,6 +80,7 @@ namespace Pit.Sim.AI
         public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
         public ComponentLookup<AutoAttack> AutoAttacks;
+        public ComponentLookup<AutoLoot> AutoLoots;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
         public ComponentLookup<DroppedTarget> DroppedTargets;

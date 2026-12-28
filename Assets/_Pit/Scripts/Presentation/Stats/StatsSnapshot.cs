@@ -22,7 +22,10 @@ namespace Pit.Presentation.Stats
         /// <summary>It uses its basic attack without an attack order, on autobattle and under manual control.</summary>
         public readonly bool AutoAttacks;
 
-        public StatsSnapshot(in RosterCharacter character, in ShownStats stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool autoAttacks)
+        /// <summary>It walks to loot on autobattle.</summary>
+        public readonly bool AutoLoots;
+
+        public StatsSnapshot(in RosterCharacter character, in ShownStats stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool autoAttacks, bool autoLoots)
         {
             Character = character;
             Stats = stats;
@@ -32,6 +35,7 @@ namespace Pit.Presentation.Stats
             MinSearchRadius = minSearchRadius;
             MaxSearchRadius = maxSearchRadius;
             AutoAttacks = autoAttacks;
+            AutoLoots = autoLoots;
         }
 
         public bool Equals(StatsSnapshot other)
@@ -43,7 +47,8 @@ namespace Pit.Presentation.Stats
                 && SearchRadius == other.SearchRadius
                 && MinSearchRadius == other.MinSearchRadius
                 && MaxSearchRadius == other.MaxSearchRadius
-                && AutoAttacks == other.AutoAttacks;
+                && AutoAttacks == other.AutoAttacks
+                && AutoLoots == other.AutoLoots;
         }
 
         public override bool Equals(object? obj)
@@ -53,7 +58,7 @@ namespace Pit.Presentation.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius, AutoAttacks);
+            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius, AutoAttacks, AutoLoots);
         }
     }
 }

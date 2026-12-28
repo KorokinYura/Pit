@@ -164,7 +164,7 @@ The first that applies:
 
 1. Uses a looped slot of its skill bar that is ready, usable and needed.
 2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Its skills spare calm ones. Held up on the way there or to loot, or with no way found to loot, it attacks for `HeldUpRetryTicks`; with no attack of its own it walks on and spares nobody.
-3. Picks up loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]**, the force wave too **[builder]** (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
+3. With Auto-loot on, walks to loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]**, the force wave too **[builder]**. On or off, it picks up what it passes within `PickupRadius` **[Yura, 2026-12-28]**. With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 
@@ -207,7 +207,7 @@ When a looped slot is needed:
 
 ### Auto-attack on autobattle
 
-- One check box of each character, Auto-attack, serves both control modes. **Off, only the player's attack order makes it use its basic attack.** **[Yura]** On, it uses it between its skills.
+- **With Auto-attack off, only the player's attack order makes it use its basic attack.** **[Yura]** On, it uses it between its skills.
 - Off, it waits at the shortest range of its looped attack skills that its gear allows (no buffs, heals, taunt, force wave or `MinRange`). Out of mana it waits there too. **[Yura]** Ring of frost doesn't count either. **[builder]**
 - With none it follows its leader, and a leader stands **[Yura]**; in spread too, where it claims no enemy. Its other looped skills it uses on whom they reach.
 

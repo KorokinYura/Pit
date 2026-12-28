@@ -185,10 +185,11 @@ namespace Pit.Sim.Roster
         public float Value;
     }
 
-    /// <summary>Sets a character's AutoAttack, anywhere.</summary>
-    public struct SetAutoAttackRequest : IComponentData
+    /// <summary>Switches one of the things a character does by itself, anywhere: its AutoAttack or its AutoLoot, by <see cref="Kind"/>.</summary>
+    public struct SetAutoActionRequest : IComponentData
     {
         public Entity Character;
+        public AutoActionKind Kind;
         public bool IsOn;
     }
 

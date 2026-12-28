@@ -13,8 +13,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Records, into a command buffer, a character in the pool, not fallen and not on its way back (Rejoining),
     /// with the given look (the caller rolls or loads it; the factory only adds it): stats from the given base stats, auto
-    /// control, empty inventory and equipment, the default heal and mana thresholds and search distance, its class's basic attack
-    /// and auto-attack settings, no skill cooldowns, the class skills except the basic attack as known skills, none of
+    /// control, empty inventory and equipment, the default heal and mana thresholds and search distance, its class's
+    /// auto-attack setting, auto-loot on, no skill cooldowns, the class skills except the basic attack as known skills, none of
     /// its toggles switched on, and a skill bar with them, looped but for a toggle, from slot 0. <see cref="CreateNew"/> also
     /// dresses it in its class's starting gear; <see cref="Create"/> leaves it bare for a caller that fills the equipment itself.
     /// </summary>
@@ -74,6 +74,7 @@ namespace Pit.Sim.Roster
             _commands.AddComponent(character, new ManaThreshold { Percent = config.DefaultManaThresholdPercent });
             _commands.AddComponent(character, new SearchRadius { Value = decisions.DefaultSearchRadius });
             _commands.AddComponent(character, new AutoAttack { IsOn = characterClass.AutoAttacks });
+            _commands.AddComponent(character, new AutoLoot { IsOn = true });
             // Ready ticks of used skills; kept across trips into and out of locations (Yura, 2026-12-06).
             _commands.AddBuffer<SkillCooldown>(character);
 

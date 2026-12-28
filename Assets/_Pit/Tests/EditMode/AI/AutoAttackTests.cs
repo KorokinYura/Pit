@@ -251,8 +251,8 @@ namespace Pit.Tests.AI
             var nearer = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4f));
             Assert.That(EdgeDistance(sim, hero, nearer), Is.LessThan(EdgeDistance(sim, hero, target)), "precondition");
 
-            sim.Queue(new SetAutoAttackRequest { Character = hero, IsOn = false });
-            sim.Queue(new SetAutoAttackRequest { Character = hero, IsOn = true });
+            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = false });
+            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = true });
             sim.Tick();
 
             Assert.That(AutoTargetOf(sim, hero), Is.EqualTo(target));
@@ -722,7 +722,7 @@ namespace Pit.Tests.AI
 
             sim.SetAutoAttack(hero, false);
             Assert.That((IsOn(sim, hero), IsOn(sim, other)), Is.EqualTo((false, true)));
-            Assert.That(sim.CountEntitiesWith<SetAutoAttackRequest>(), Is.Zero);
+            Assert.That(sim.CountEntitiesWith<SetAutoActionRequest>(), Is.Zero);
 
             sim.SetAutoAttack(hero, true);
             Assert.That(IsOn(sim, hero), Is.True);
@@ -738,7 +738,7 @@ namespace Pit.Tests.AI
             sim.SetAutoAttack(sim.Stash, true);
 
             Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Only a character has an auto-attack setting." }));
-            Assert.That(sim.CountEntitiesWith<SetAutoAttackRequest>(), Is.Zero);
+            Assert.That(sim.CountEntitiesWith<SetAutoActionRequest>(), Is.Zero);
         }
 
         [TestCase(true)]
@@ -749,8 +749,8 @@ namespace Pit.Tests.AI
             var hero = sim.Hire("hero", "warrior");
             sim.SetAutoAttack(hero, false);
 
-            sim.Queue(new SetAutoAttackRequest { Character = hero, IsOn = first });
-            sim.Queue(new SetAutoAttackRequest { Character = hero, IsOn = !first });
+            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = first });
+            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = !first });
             sim.Tick();
 
             Assert.That(IsOn(sim, hero), Is.True);
