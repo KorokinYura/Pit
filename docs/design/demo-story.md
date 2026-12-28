@@ -50,6 +50,12 @@
 | Bandit road | a ditch behind an overturned cart, in sight of the first camp |
 | Castle | the siege lines in front of the breach, among soldiers and wounded |
 
+### The outpost's soldiers
+
+- They are NPCs that only stand there, in their idle motion: nobody can talk to them, hit them or send them. **[Yura]**
+- **Planned.** Now and then one says a remark over its head as a player's character passes. **[Yura]** **[builder]** It is said by chance to a living character of the watched group within a short distance, never twice in a row the same one, seldom by the same soldier, one remark on the screen at a time and none while the group fights. The two across the road always say theirs, so that a player learns why the road is closed.
+- **[builder]** The remarks belong to the NPC, the chance, the distance and the times to the presentation's config; the rules know nothing of them. The texts: [demo-texts.md](demo-texts.md#the-outposts-soldiers).
+
 ## The quest chain
 
 The keys are the content's future names. How many enemies or items a quest asks for, its reward and its level gate are content.
