@@ -334,12 +334,11 @@ namespace Pit.Tests.Performance
                     }
 
                     LoopSkills(sim, members[t], t);
-                    sim.EntityManager.SetComponentData(members[t], new BasicAttackUse { IsHeldBack = _arms.HoldsBackBasicAttack });
+                    sim.EntityManager.SetComponentData(members[t], new AutoAttack { IsOn = !_arms.IsAutoAttackOff });
                     if (_arms.IsManual)
                     {
                         // Not by request: each would run a tick.
                         sim.EntityManager.SetComponentData(members[t], new Control { Mode = ControlMode.Manual });
-                        sim.EntityManager.SetComponentData(members[t], new AutoAttack { IsOn = true });
                     }
                 }
 

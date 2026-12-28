@@ -195,7 +195,6 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "group name", () => entities.SetComponentData(group, new GroupName { Value = "Wolves" }));
             AssertChangesHash(sim, "group location", () => entities.SetComponentData(group, new Group { Location = sim.GetLocation("field") }));
             AssertChangesHash(sim, "control", () => entities.SetComponentData(hero, new Control { Mode = ControlMode.Manual }));
-            AssertChangesHash(sim, "basic attack use", () => entities.SetComponentData(hero, new BasicAttackUse { IsHeldBack = true }));
             AssertChangesHash(sim, "auto-attack", () => entities.SetComponentData(hero, new AutoAttack { IsOn = false }));
             AssertChangesHash(sim, "bar skill", () => SetSlot(sim, hero, new SkillBarSlot { SkillId = new ContentId("drink_rage") }));
             AssertChangesHash(sim, "bar item", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion") }));

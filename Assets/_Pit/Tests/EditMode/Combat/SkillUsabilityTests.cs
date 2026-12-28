@@ -228,9 +228,9 @@ namespace Pit.Tests.Combat
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None), "without an item");
         }
 
-        /// <summary>Everything Check asks of a plain skill but its cooldown.</summary>
+        /// <summary>Only the refusals waiting doesn't cure.</summary>
         [Test]
-        public void CheckBesidesCooldown_CoolingNone_OtherRefusalsStay()
+        public void CheckLasting_ShortOfManaAndCooling_None()
         {
             var content = BoundWhirlwind();
             content.Skills.Find(skill => skill.Key == Bound).ManaCost = 8;
@@ -240,14 +240,13 @@ namespace Pit.Tests.Combat
             sim.SetMana(hero, 7);
 
             var usability = Usability(sim);
-            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet));
+            Assert.That(CheckLasting(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet));
 
             sim.Equip(hero, "great_axe", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
-            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.NoMana));
-
-            sim.SetMana(hero, 8);
-            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None));
+            Assert.That(CheckLasting(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None));
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.OnCooldown), "precondition");
+            SetReadyTick(sim, hero, Bound, sim.CurrentTick);
+            Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.NoMana), "precondition");
         }
 
         /// <summary>
@@ -266,8 +265,8 @@ namespace Pit.Tests.Combat
 
             var usability = Usability(sim);
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.Stunned), "with no weapon, cooling down");
-            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet));
-            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, "battle_cry"), Is.EqualTo(SkillUseResult.None));
+            Assert.That(CheckLasting(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet));
+            Assert.That(CheckLasting(sim, ref usability, hero, "battle_cry"), Is.EqualTo(SkillUseResult.None));
             Assert.That(Check(sim, ref usability, hero, Skill, Item), Is.EqualTo(SkillUseResult.Stunned), "without the item");
             Assert.That(Check(sim, ref usability, rat, "bite"), Is.EqualTo(SkillUseResult.Stunned));
             Assert.That(sim.AreRequirementsMet(hero, Skill), Is.True);
@@ -360,11 +359,11 @@ namespace Pit.Tests.Combat
             return usability;
         }
 
-        private SkillUseResult CheckBesidesCooldown(SimTestWorld sim, ref SkillUsability usability, Entity user, string skillKey)
+        private SkillUseResult CheckLasting(SimTestWorld sim, ref SkillUsability usability, Entity user, string skillKey)
         {
             var content = Content(sim);
             ref var skill = ref content.Value.Skills[content.Value.FindSkill(new ContentId(skillKey))];
-            return usability.CheckBesidesCooldown(user, ref skill, content);
+            return usability.CheckLasting(user, ref skill, content);
         }
 
         private SkillUseResult Check(SimTestWorld sim, ref SkillUsability usability, Entity user, string skillKey, string? itemKey = null)

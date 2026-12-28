@@ -252,8 +252,7 @@ namespace Pit.Tests.Core
         [TestCase(typeof(ApplyDamageSystem), typeof(RestoreManaSystem))]
         [TestCase(typeof(SetThresholdSystem), typeof(Pit.Sim.Crafting.CraftItemSystem))]
         [TestCase(typeof(SetSearchRadiusSystem), typeof(SetThresholdSystem))]
-        [TestCase(typeof(SetBasicAttackUseSystem), typeof(SetSearchRadiusSystem))]
-        [TestCase(typeof(SetAutoAttackSystem), typeof(SetBasicAttackUseSystem))]
+        [TestCase(typeof(SetAutoAttackSystem), typeof(SetSearchRadiusSystem))]
         [TestCase(typeof(SetGroupTacticsSystem), typeof(SetAutoAttackSystem))]
         public void ManaRestoreAndThresholds_HaveFixedSlots(Type later, Type earlier)
         {

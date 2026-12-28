@@ -3317,7 +3317,7 @@ namespace Pit.Tests.Performance
                 Looped = new[] { "blade_storm", "cleave" },
                 LoopedByEverySecond = new[] { "double_strike" },
                 Upgrades = new[] { "second_spin" },
-                HoldsBackBasicAttack = holdsBack,
+                IsAutoAttackOff = holdsBack,
                 RatMaxHp = 300,
             };
         }
@@ -3336,7 +3336,7 @@ namespace Pit.Tests.Performance
                 Weapon = BowContent.ShortBow,
                 Looped = new[] { ArcherContent.PowerShot },
                 Upgrades = new[] { ArcherContent.BurstingShot },
-                HoldsBackBasicAttack = holdsBack,
+                IsAutoAttackOff = holdsBack,
                 RatMaxHp = 2500,
             };
         }

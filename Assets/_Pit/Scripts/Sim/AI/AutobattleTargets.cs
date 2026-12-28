@@ -13,8 +13,8 @@ namespace Pit.Sim.AI
     /// target mode, within its own SearchRadius (edge distance from its body); under manual control the nearest
     /// (FindNearestTarget). In defend and focus a member also stays near its leader (DecisionRules.RegroupDistance, see
     /// CollectCandidates). An enemy its path to failed is dropped for a while (DropUnreachable). With nobody to pick it goes on
-    /// after the one it remembers (TryFindRemembered). The attack reach it asks for is the one the character fights at: its basic
-    /// attack's, or its looped attack skills' while it holds the basic attack back.
+    /// after the one it remembers (TryFindRemembered). The attack reach it asks for is the one the character fights at: its looped
+    /// attack skills' while its auto-attack is off and it has any, else its basic attack's.
     /// </summary>
     internal struct AutobattleTargets
     {

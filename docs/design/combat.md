@@ -202,15 +202,15 @@ When a looped slot is needed:
 - The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more.
 - The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step, so one blocked for good still gives up.
 - With a place chosen on this side, the way to that place counts, and one close by is no way round: an archer that sees its target only over water gives it up sooner, as on open ground.
-- It ends when the walk is used up, the target dies, falls or leaves (for an enemy also its territory), the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off (manual), an order, a walk for a use by hand, a smaller search distance, another group mode, or the target dropped as unreachable.
+- It ends when the walk is used up, the target dies, falls or leaves (for an enemy also its territory), the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off (on autobattle only with no attack skill looped), an order, a walk for a use by hand, a smaller search distance, another group mode, or the target dropped as unreachable.
 - A remembered enemy counts as a picked one for skills and modes; loot and a body to raise still come first. The leader and a character in spread have no leash, so they stay where the chase took them.
 - An enemy comes on past `RetaliationTicks` and past a taunt's end while it goes round something after a target inside its territory. Nothing of it is saved.
 
-### Basic attack between skills
+### Auto-attack on autobattle
 
-- A setting of each character: its basic attack while its skills cool down. **[Yura]** Off, it waits at the shortest range of its looped attack skills (no buffs, heals, taunt, force wave or `MinRange`).
-- **Planned** (Plan 07 M2): one check box, Auto-attack, for both control modes. **Off, only the player's attack order makes it use its basic attack.** **[Yura]** Out of mana it waits at that range; with no attack skill looped it follows its leader, and a leader stands **[Yura]**; in spread too. **[builder]**
-- Under manual control it does nothing. A new character starts with its class's `HoldsBackBasicAttack`: on for the healer **[Yura]** and the elemental mage.
+- One check box of each character, Auto-attack, serves both control modes. **Off, only the player's attack order makes it use its basic attack.** **[Yura]** On, it uses it between its skills.
+- Off, it waits at the shortest range of its looped attack skills that its gear allows (no buffs, heals, taunt, force wave or `MinRange`). Out of mana it waits there too. **[Yura]**
+- With none it follows its leader, and a leader stands **[Yura]**; in spread too, where it claims no enemy. Its other looped skills it uses on whom they reach.
 
 ### The group's leader
 
@@ -221,7 +221,7 @@ When a looped slot is needed:
 ### Unreachable target
 
 - When the way to a target fails, the character drops it, picks another and doesn't try it again for `UnreachableRetryTicks`; it remembers up to `DroppedTarget.Capacity` of them, the oldest replaced. **[Yura]** The bodies it walks to are dropped the same way. Leaving the location forgets them.
-- A dropped enemy within the character's own basic attack range is still fought. **[Yura]** For a shot it takes a clear line too. The enemy dropped is the one nearest the point the failed walk aimed at, within `RetargetDistance`, also when the walk was toward loot or the leader.
+- A dropped enemy within the character's own basic attack range is still fought **[Yura]**; with its auto-attack off, one within the range it waits at. For a shot it takes a clear line too. The enemy dropped is the one nearest the point the failed walk aimed at, within `RetargetDistance`, also when the walk was toward loot or the leader.
 - With more unreachable ones than it can remember it stands until `RepathIntervalTicks` have passed, also with a reachable one behind them: one failed search per interval instead of one every tick. **[Yura]**
 
 ### Group target mode
@@ -231,7 +231,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - **Defend:** first the enemies already fighting the group. **[Yura]** The default, so a group doesn't wake passive enemies while aggressive ones are on it. The enemies attacking a member come first, nearest first, then the nearest other one.
 - In defend a member skips enemies farther than its search distance + `RegroupDistance` from the leader. Idle, one farther than `RegroupDistance` walks back until it is within `RegroupStopDistance`; the leader stands.
 - **Focus:** all attack one target. **[Yura]** It is the leader's: the target of its order or its auto-attack, or its pick by the defend rule. A member that can't reach it within its search distance and the leash, or has dropped it, picks as in defend. Idle as in defend.
-- **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member picked this tick (the leader first), or the nearest one when all are taken. There is no leash, and idle it stands where it is.
+- **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member picked this tick (the leader first), or the nearest one when all are taken. There is no leash, and idle it stands where it is (exception: Auto-attack on autobattle).
 - In spread an attack order of a manual member reserves its enemy as a pick does. **[Yura]** No other order does, nor an auto-attack.
 
 ## Planned: damage types and monster tiers

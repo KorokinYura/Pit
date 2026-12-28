@@ -64,9 +64,7 @@ namespace Pit.Sim.Content
         public BaseStatBlock CharacterStats;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
-        /// <summary>A new character's autobattle holds back its basic attack while its looped attack skills cool down.</summary>
-        public bool HoldsBackBasicAttack;
-        /// <summary>A new character attacks enemies nearby under manual control, without an order.</summary>
+        /// <summary>A new character uses its basic attack by itself, on autobattle and under manual control without an order.</summary>
         public bool AutoAttacks = true;
         /// <summary>Known from the hire; never passive.</summary>
         public List<string> Skills = new List<string>();

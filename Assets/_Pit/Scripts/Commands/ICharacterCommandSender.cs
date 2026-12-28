@@ -25,12 +25,7 @@ namespace Pit.Commands
         /// <summary>How far from its body (edge distance) the character's autobattle looks for enemies and loot; clamped to the config's range.</summary>
         void SetSearchRadius(Entity character, float radius);
 
-        /// <summary>Whether the character's autobattle holds back its basic attack while its looped attack skills cool down.</summary>
-        void SetBasicAttackUse(Entity character, bool isHeldBack);
-
-        /// <summary>
-        /// Whether the character, under manual control and without an order, walks up to enemies nearby and attacks them.
-        /// </summary>
+        /// <summary>Whether the character uses its basic attack without an attack order, on autobattle and under manual control.</summary>
         void SetAutoAttack(Entity character, bool isOn);
 
         /// <summary>Anywhere; pays the skill's gold and takes its book when the class entry asks for them: from the character's inventory first, from the stash only in the hub.</summary>

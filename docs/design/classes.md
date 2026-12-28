@@ -53,7 +53,7 @@ Magic; a one- or two-handed staff; a robe; a starter class.
 
 - Its spells take 1 to 3 s to cast **[Yura]**, Force wave 0.3 s, since it is the way out when an enemy has come near. **[Yura]**
 - While it casts, the spell is born in front of it and grows until it leaves. **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
-- Without mana it stands at its distance and gathers mana ([combat](combat.md#basic-attack-between-skills)). **[Yura]**
+- Without mana it stands at its distance and gathers mana ([combat](combat.md#auto-attack-on-autobattle)). **[Yura]**
 
 **The skills:**
 

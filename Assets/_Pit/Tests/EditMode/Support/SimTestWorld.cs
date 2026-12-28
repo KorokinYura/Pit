@@ -427,13 +427,7 @@ namespace Pit.Tests.Support
             Request(new SetSearchRadiusRequest { Character = character, Value = radius });
         }
 
-        /// <summary>Requests whether a character's autobattle holds back its basic attack and runs one tick.</summary>
-        public void SetBasicAttackUse(Entity character, bool isHeldBack)
-        {
-            Request(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
-        }
-
-        /// <summary>Requests whether a character under manual control attacks enemies nearby without an order and runs one tick.</summary>
+        /// <summary>Requests whether a character uses its basic attack without an attack order and runs one tick.</summary>
         public void SetAutoAttack(Entity character, bool isOn)
         {
             Request(new SetAutoAttackRequest { Character = character, IsOn = isOn });

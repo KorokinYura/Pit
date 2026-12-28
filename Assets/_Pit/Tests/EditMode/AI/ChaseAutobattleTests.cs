@@ -91,7 +91,6 @@ namespace Pit.Tests.AI
         {
             using var sim = NewSimWithStandingRats(WithWall());
             var (hero, rat) = PutAtTheEdgeOfSight(sim);
-            sim.SetAutoAttack(hero, false);
             sim.Observe(GroupOf(sim, hero));
             sim.Teleport(hero, EdgeStart);
             sim.EntityManager.SetComponentData(hero, default(ChasedTarget));
@@ -99,8 +98,11 @@ namespace Pit.Tests.AI
             sim.Tick();
             Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(rat), "precondition: it set out");
 
+            // Under the player's control it attacks nobody by itself; not by request, which ends a chase too.
+            sim.EntityManager.SetComponentData(hero, new AutoAttack { IsOn = false });
             sim.SetControlMode(hero, ControlMode.Manual);
             AssertForgotten(sim, hero, rat);
+            sim.EntityManager.SetComponentData(hero, new AutoAttack { IsOn = true });
             sim.SetControlMode(hero, ControlMode.Auto);
 
             AssertForgotten(sim, hero, rat);
@@ -262,7 +264,7 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The box ends the chase it began, also while the hero does something else; autobattle's own chase it leaves alone.
+        /// The box ends the chase it began, also while the hero does something else; autobattle's own chase it leaves to its next decision.
         /// </summary>
         [Test]
         public void AutoAttackSwitchedOff_ForgetsItsOwnChase([Values] ControlMode mode)
@@ -518,15 +520,15 @@ namespace Pit.Tests.AI
             Assert.That(ChaseOf(sim, hero).Unit, Is.EqualTo(rat));
         }
 
-        /// <summary>One that holds back its basic attack fights at its looped shot's reach: there it stands, and the chase is over.</summary>
+        /// <summary>One with its auto-attack off fights at its looped shot's reach: there it stands, and the chase is over.</summary>
         [Test]
-        public void HoldsBackBasicAttack_ArrivesAtItsSkillsReach_Forgets()
+        public void AutoAttackOff_ArrivesAtItsSkillsReach_Forgets()
         {
             const float range = 3f;
             using var sim = NewSimWithStandingRats(new ShootContent().Add(WithWall(), range, cooldownTicks: 30));
             var hero = Solo(sim, SearchDistance);
             sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
-            sim.SetBasicAttackUse(hero, true);
+            sim.SetAutoAttack(hero, false);
             var rat = sim.TickUntilEnemyIn(Field);
             TickUntilOnlyRemembered(sim, hero, rat);
 
@@ -534,6 +536,21 @@ namespace Pit.Tests.AI
 
             Assert.That(EdgeDistance(sim, hero, rat), Is.InRange(range - 2f * Step, range), "it stands at its reach");
             AssertForgotten(sim, hero, rat);
+        }
+
+        /// <summary>Without a looped attack skill it goes after nobody any more once the auto-attack is off.</summary>
+        [Test]
+        public void AutoAttackSwitchedOff_NoAttackSkill_Forgotten()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var hero = Solo(sim, SearchDistance);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, hero, rat);
+
+            sim.SetAutoAttack(hero, false);
+
+            AssertForgotten(sim, hero, rat);
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
         }
 
         /// <summary>The hero may walk on in the tick it uses a buff in, so that step is paid for too.</summary>

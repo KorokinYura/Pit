@@ -1291,6 +1291,7 @@ namespace Pit.Tests.AI
             var member = sim.Hire("member", "warrior");
             Send(sim, "arena", leader, member);
             sim.SetGroupTargetMode(GroupOf(sim, leader), GroupTargetMode.Focus);
+            sim.SetAutoAttack(member, true);
             sim.SetControlMode(member, ControlMode.Auto);
             PutSkill(sim, leader, Slot, "drink_rage");
             sim.Teleport(leader, new float2(1.5f, 1.5f));
@@ -1325,6 +1326,7 @@ namespace Pit.Tests.AI
             sim.Teleport(member, new float2(1.5f, 3.5f));
             sim.SpawnEnemy("rat", "arena", new float2(3.5f, 4.5f));
             var ordered = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 9.5f));
+            sim.SetAutoAttack(member, true);
             sim.SetControlMode(member, ControlMode.Auto);
             sim.OrderManualAttack(leader, ordered);
             var target = sim.EntityManager.GetComponentData<LocalTransform>(ordered).Position.xy;
@@ -1387,6 +1389,8 @@ namespace Pit.Tests.AI
             var hero = Hero(sim);
             PutSkill(sim, hero, Slot, "drink_rage");
             sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            // Beyond the auto-attack's radius under manual control.
+            sim.SetAutoAttack(hero, true);
             sim.SetControlMode(hero, ControlMode.Auto);
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True, "precondition: autobattle walks");
 
@@ -1414,6 +1418,7 @@ namespace Pit.Tests.AI
             var hero = sim.Hire("hero", "warrior");
             var other = sim.Hire("other", "warrior");
             Send(sim, "field", hero, other);
+            sim.SetAutoAttack(other, true);
             sim.SetControlMode(other, ControlMode.Auto);
             PutSkill(sim, hero, 0, "battle_cry");
             PutSkill(sim, hero, 1, AreaContent.Spin);

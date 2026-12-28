@@ -1338,7 +1338,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "arcane_archer ships");
             ref var arcane = ref content.Classes[index];
             ref var archer = ref content.Classes[content.FindClass(new ContentId("archer"))];
-            Assert.That((arcane.IsStarter, arcane.HoldsBackBasicAttack, arcane.AutoAttacks), Is.EqualTo((false, false, true)));
+            Assert.That((arcane.IsStarter, arcane.AutoAttacks), Is.EqualTo((false, true)));
             var stats = archer.BaseStats;
             (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (75, 2, 2, 55, 60, 110);
             Assert.That(arcane.BaseStats, Is.EqualTo(stats), "the rest is the archer's");
@@ -1409,7 +1409,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The elemental mage's first version (Yura, 2026-12-23; every number a placeholder): no starter class, it starts with the
-        /// Wooden staff and the Cloth armor and holds its basic attack, the warrior's slash, back between its skills. Both are
+        /// Wooden staff and the Cloth armor and with its auto-attack, the warrior's slash, off. Both skills are
         /// known from the hire, need a staff of either kind and hit harder on each of their three levels: Fireball flies 6 tiles
         /// and bursts, Spark flies 5 at one enemy, often and for no mana.
         /// </summary>
@@ -1422,7 +1422,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "elemental_mage ships");
             ref var mage = ref content.Classes[index];
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            Assert.That((mage.IsStarter, mage.HoldsBackBasicAttack, mage.AutoAttacks, warrior.AutoAttacks), Is.EqualTo((false, true, false, true)));
+            Assert.That((mage.IsStarter, mage.AutoAttacks, warrior.AutoAttacks), Is.EqualTo((false, false, true)));
             var stats = warrior.BaseStats;
             (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 2, 3, 50, 70, 120);
             Assert.That(mage.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
@@ -1494,7 +1494,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The healer's first version (Yura, 2026-12-23; every number a placeholder): no starter class, the mage's stats with more
-        /// health, it starts with the Wooden wand and the Cloth armor and holds its basic attack, the warrior's slash, back. It
+        /// health, it starts with the Wooden wand and the Cloth armor and with its auto-attack, the warrior's slash, off. It
         /// knows the Heal, the Resurrection (Resurrection_ShippedValues) and the Holy bolt from the hire, in this order, all with a
         /// wand only; the heal grows with its magic attack and the bolt, the mage's Spark, costs no mana.
         /// </summary>
@@ -1507,7 +1507,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "healer ships");
             ref var healer = ref content.Classes[index];
             ref var mage = ref content.Classes[content.FindClass(new ContentId("elemental_mage"))];
-            Assert.That((healer.IsStarter, healer.HoldsBackBasicAttack, healer.AutoAttacks), Is.EqualTo((false, true, false)));
+            Assert.That((healer.IsStarter, healer.AutoAttacks), Is.EqualTo((false, false)));
             var (stats, growth) = (mage.BaseStats, mage.GrowthPerLevel);
             (stats.MaxHp, stats.Defense, stats.MagicDefense, growth.MaxHp) = (80, 55, 65, 8);
             Assert.That((healer.BaseStats, healer.GrowthPerLevel), Is.EqualTo((stats, growth)), "the rest is the mage's");

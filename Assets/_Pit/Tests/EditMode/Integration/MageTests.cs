@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
@@ -54,13 +55,13 @@ namespace Pit.Tests.Integration
         }
 
         [Test]
-        public void Hire_Mage_HoldsBackBasicAttack()
+        public void Hire_Mage_AutoAttackOff()
         {
             using var sim = NewSim(decisions: false);
             var mage = HireMage(sim);
 
-            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(mage).IsHeldBack, Is.True);
-            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(sim.FindCharacter("starter")).IsHeldBack, Is.False, "the warrior attacks between its skills");
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(mage).IsOn, Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("starter")).IsOn, Is.True, "the warrior attacks between its skills");
         }
 
         /// <summary>The rat is 6.4 from its edge: it walks no nearer than Spark needs, and never strikes with the staff.</summary>
@@ -146,20 +147,82 @@ namespace Pit.Tests.Integration
             Assert.That(sim.EntityManager.GetComponentData<Mana>(mage).Current, Is.GreaterThanOrEqualTo(mana));
         }
 
-        /// <summary>Its staff in the bag, neither skill can be used, so there is nothing to wait for: it walks up and strikes.</summary>
-        [Test]
-        public void Mage_OutOfStaff_AttacksByHand()
+        /// <summary>
+        /// Its staff in the bag, neither skill can be used and waiting wouldn't cure it: with its auto-attack off it strikes nobody and
+        /// follows its leader, on it walks up and strikes.
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Mage_OutOfStaff_StrikesOnlyWithAutoAttack(bool isOn)
         {
             using var sim = NewSim(decisions: true);
-            var mage = SendMage(sim);
+            var mage = HireMage(sim);
+            var leader = sim.FindCharacter("starter");
+            sim.SendGroup(sim.CreateGroup(leader, mage), Arena);
+            sim.SetAutoAttack(mage, isOn);
             sim.MoveItem(sim.EquipmentOf(mage), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(mage), 0);
-            var rat = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+            // Not in line with the leader, which would stand between it and the rat.
+            sim.Teleport(mage, new float2(1.5f, 4.5f));
+            var start = sim.LocalPosition(mage);
 
-            var swings = sim.SkillsSwung(mage, 100);
+            var swings = sim.SkillsSwung(mage, 200);
 
-            Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
-            Assert.That(EdgeDistance(sim, mage, rat), Is.LessThan(0.6f), "at melee range");
-            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(swings.Distinct(), Is.EqualTo(isOn ? new[] { Id("slash") } : new ContentId[0]));
+            Assert.That(math.distance(sim.LocalPosition(mage), start), Is.GreaterThan(2f), "it went along");
+        }
+
+        /// <summary>
+        /// Out of mana it stands off at the range of its spells, strikes nobody, not even a rat beside it, and casts again once it has the
+        /// mana; with its auto-attack on it walks up and strikes meanwhile. Spark costs some here, as it will (Plan 07 M2).
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Mage_WithoutMana_StrikesOnlyWithAutoAttack(bool isOn)
+        {
+            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
+            content.Skills.Find(skill => skill.Key == MageContent.Spark).ManaCost = 5;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var mage = SendMage(sim);
+            sim.SetAutoAttack(mage, isOn);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            var swings = SwungWithoutMana(sim, mage, 100);
+
+            Assert.That(swings.Distinct(), Is.EqualTo(isOn ? new[] { Id("slash") } : new ContentId[0]));
+            Assert.That(EdgeDistance(sim, mage, rat), isOn ? Is.LessThan(0.6f) : Is.InRange(4.5f, 5f));
+            if (isOn)
+            {
+                return;
+            }
+
+            sim.SpawnEnemy("rat", Arena, sim.LocalPosition(mage) + new float2(0f, 0.9f));
+            var stand = sim.LocalPosition(mage);
+            Assert.That(SwungWithoutMana(sim, mage, 50), Is.Empty);
+            Assert.That(math.distance(sim.LocalPosition(mage), stand), Is.LessThan(0.05f), "it doesn't step away either");
+
+            sim.SetMana(mage, 50);
+            Assert.That(sim.SkillsSwung(mage, 50), Has.Member(Id(MageContent.Fireball)).And.Member(Id(MageContent.Spark)));
+        }
+
+        /// <summary>Blade storm is an attack skill of a short range: a warrior that loops only it walks up for it.</summary>
+        [Test]
+        public void Warrior_AutoAttackOff_OnlyBladeStorm_WalksUp()
+        {
+            const string BladeStorm = "blade_storm";
+            using var sim = NewSim(decisions: true);
+            var warrior = sim.Hire("warrior", "warrior");
+            sim.SetAutoAttack(warrior, false);
+            sim.SetKnownLevel(warrior, BladeStorm, 1);
+            sim.Equip(warrior, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            sim.PutOnBar(warrior, 0, BladeStorm, isLooped: true);
+            sim.SendGroup(sim.CreateGroup(warrior), Arena);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            var swings = sim.SkillsSwung(warrior, 200);
+
+            Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id(BladeStorm) }));
+            Assert.That(EdgeDistance(sim, warrior, rat), Is.LessThanOrEqualTo(1f));
         }
 
         /// <summary>Alone in the shipped field it goes on killing, some in each third of the time, with both its skills, and gets experience.</summary>
@@ -177,6 +240,19 @@ namespace Pit.Tests.Integration
         private SimTestWorld NewSim(bool decisions)
         {
             return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), decisions: decisions, enemyDecisions: false);
+        }
+
+        /// <summary>SimTestWorld.SkillsSwung while the unit never has any mana at the start of a tick.</summary>
+        private List<ContentId> SwungWithoutMana(SimTestWorld sim, Entity unit, int ticks)
+        {
+            var swings = new List<ContentId>();
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                sim.SetMana(unit, 0);
+                swings.AddRange(sim.SkillsSwung(unit, 1));
+            }
+
+            return swings;
         }
 
         /// <summary>A mage, after the starter class a new game asks for first.</summary>

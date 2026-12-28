@@ -868,6 +868,7 @@ namespace Pit.Tests.AI
                     break;
 
                 case "autobattle":
+                    sim.SetAutoAttack(archer, true);
                     sim.SetControlMode(archer, ControlMode.Auto);
                     break;
 

@@ -112,8 +112,6 @@ namespace Pit.Sim.Content
         public BaseStatBlock CharacterStats;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
-        /// <summary>What a new character's BasicAttackUse starts with.</summary>
-        public bool HoldsBackBasicAttack;
         /// <summary>What a new character's AutoAttack starts with.</summary>
         public bool AutoAttacks;
         public BlobArray<ContentId> SkillIds;

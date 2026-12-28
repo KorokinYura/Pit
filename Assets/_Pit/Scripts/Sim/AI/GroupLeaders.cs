@@ -80,7 +80,7 @@ namespace Pit.Sim.AI
             }
         }
 
-        /// <summary>Marks the enemy as picked by a member of the group this tick.</summary>
+        /// <summary>Marks the enemy as one a member of the group attacks this tick.</summary>
         public void Claim(Entity group, Entity enemy)
         {
             _claims.Add(group, enemy);

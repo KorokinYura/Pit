@@ -75,7 +75,6 @@ namespace Pit.Sim.AI
         public ComponentLookup<HealThreshold> HealThresholds;
         public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
-        public ComponentLookup<BasicAttackUse> BasicAttackUses;
         public ComponentLookup<AutoAttack> AutoAttacks;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;

@@ -191,6 +191,7 @@ namespace Pit.Tests.AI
             sim.SetGroupTargetMode(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, GroupTargetMode.Focus);
             sim.OrderManualFollow(hero, ally);
             var member = sim.FindCharacter("member");
+            sim.SetAutoAttack(member, true);
             sim.SetControlMode(member, ControlMode.Auto);
             sim.Teleport(member, new float2(6.5f, 5.5f));
             var target = sim.SpawnEnemy("rat", Arena, _beside);

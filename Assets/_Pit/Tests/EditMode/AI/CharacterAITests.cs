@@ -1184,6 +1184,19 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(30)));
         }
 
+        [Test]
+        public void Autobattle_DroppedTargetInReach_AutoAttackOff_LeftAlone()
+        {
+            using var sim = new SimTestWorld();
+            DropOnlyRat(sim, out var hero, out var rat, retryTicks: 100);
+            sim.SetAutoAttack(hero, false);
+
+            sim.Teleport(rat, sim.LocalPosition(hero) + new float2(0f, 0.9f));
+            sim.Tick(10);
+
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.EqualTo(PointReads.Hundredths(30)));
+        }
+
         /// <summary>
         /// Only an enemy within RetargetDistance of the failed search's goal is dropped: a rat that moved farther from
         /// that point is picked again (and its new spot is searched for).

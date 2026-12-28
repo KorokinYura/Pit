@@ -11,7 +11,7 @@ namespace Pit.UI.Stats
 {
     /// <summary>
     /// A character's stats window, with its settings. A slider the player moved keeps its thumb
-    /// until the world shows the value; otherwise it follows the world. So does a check box, which takes no second click before a
+    /// until the world shows the value; otherwise it follows the world. So does the check box, which takes no second click before a
     /// tick handled the first.
     /// </summary>
     public sealed class StatsController : IWindow
@@ -25,8 +25,6 @@ namespace Pit.UI.Stats
         private readonly ManaThresholdEdits _mana;
         private readonly SearchRadiusEdits _search;
         private readonly ICharacterCommandSender _commands;
-        // The basic attack setting asked for: whether to hold back.
-        private readonly TickHold<bool> _heldBackAsked;
         // The auto-attack setting asked for: whether it is on.
         private readonly TickHold<bool> _autoAttackAsked;
 
@@ -40,13 +38,11 @@ namespace Pit.UI.Stats
             _mana = mana;
             _search = search;
             _commands = commands;
-            _heldBackAsked = new TickHold<bool>(clock);
             _autoAttackAsked = new TickHold<bool>(clock);
             Draw();
             view.Heal.Moved = percent => heal.Want(character, Mathf.RoundToInt(percent));
             view.Mana.Moved = percent => mana.Want(character, Mathf.RoundToInt(percent));
             view.Search.Moved = radius => search.Want(character, radius);
-            view.BasicAttackClicked = SwitchBasicAttack;
             view.AutoAttackClicked = SwitchAutoAttack;
         }
 
@@ -63,19 +59,6 @@ namespace Pit.UI.Stats
 
         public void Close()
         {
-        }
-
-        private void SwitchBasicAttack()
-        {
-            if (_heldBackAsked.IsAny)
-            {
-                return;
-            }
-
-            bool isHeldBack = !_stats.Snapshot.Value.HoldsBackBasicAttack;
-            _commands.SetBasicAttackUse(Character, isHeldBack);
-            _heldBackAsked.Hold(isHeldBack);
-            Draw();
         }
 
         private void SwitchAutoAttack()
@@ -111,9 +94,7 @@ namespace Pit.UI.Stats
                 _view.Search.Show(stats.SearchRadius, stats.MinSearchRadius, stats.MaxSearchRadius);
             }
 
-            bool isHeldBack = _heldBackAsked.IsAny ? _heldBackAsked.IsHeld(true) : stats.HoldsBackBasicAttack;
-            bool isAutoAttackOn = _autoAttackAsked.IsAny ? _autoAttackAsked.IsHeld(true) : stats.AutoAttacks;
-            _view.ShowCheckBoxes(!isHeldBack, isAutoAttackOn);
+            _view.ShowAutoAttack(_autoAttackAsked.IsAny ? _autoAttackAsked.IsHeld(true) : stats.AutoAttacks);
         }
     }
 }

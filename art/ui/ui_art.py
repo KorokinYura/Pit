@@ -335,11 +335,11 @@ SKILLS = {'w': 380,
                    'note': 'a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, '
                            'disabled until all is met'}}}
 STATS = {'w': 260,
- 'h': 442,
+ 'h': 426,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
  'note': "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and "
          "the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room "
-         "under the last check box",
+         "under the check box",
  'level': {'x': 0, 'y': 0, 'h': 12, 'note': "'Level N' left (colors.text.title), the class's name right"},
  'xp': {'x': 0, 'y': 14, 'w': 117, 'h': 12, 'name': {'x': 6, 'text': 'XP'},
         'note': "bar_back with bar_xp inside (2 px inset), its name at the left inside, the value centered ('45/600')"},
@@ -366,14 +366,12 @@ STATS = {'w': 260,
                                               'slider_thumb_disabled']}},
              'note': 'the heal threshold and the mana threshold in the two columns, then the search distance over the whole '
                      'width; each a label row and, 14 below it, the slider'},
- 'basicAttack': {'y': 374, 'h': 12, 'box': 12, 'label': {'x': 18},
-                 'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
-                             'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],
-                 'note': "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its "
-                         'label; checked while autobattle uses the basic attack between the looped skills'},
- 'autoAttack': {'y': 390,
-                'note': 'a check box like basicAttack under it; checked while the character attacks enemies nearby by '
-                        'itself, under manual control and without an order'}}
+ 'autoAttack': {'y': 374, 'h': 12, 'box': 12, 'label': {'x': 18},
+                'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
+                            'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],
+                'note': "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its "
+                        'label; checked while the character uses its basic attack without an attack order, on autobattle '
+                        'and under manual control'}}
 ENHANCEMENT = {'w': 260,
  'h': 282,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',

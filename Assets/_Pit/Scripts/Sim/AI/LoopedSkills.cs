@@ -12,8 +12,8 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order, and the target
-    /// its skill is used on; for one that raises the dead, the body to walk to; and, for a character that holds back its basic
-    /// attack, the reach it waits for them at.
+    /// its skill is used on; for one that raises the dead, the body to walk to; and, for a character whose auto-attack
+    /// is off, the reach it waits for them at.
     /// </summary>
     internal struct LoopedSkills
     {
@@ -115,11 +115,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their
-        /// cooldown or a stun (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear
-        /// line when any of them needs one (SkillReach.With). A stunned character so keeps the reach it picks its target at. A
-        /// skill with a MinRange is left out: beside its target it would never strike. False when there is none, so waiting
-        /// would bring no strike.
+        /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their mana,
+        /// their cooldown or a stun, which waiting cures (SkillUsability.CheckLasting), can strike from: the shortest of their
+        /// ranges, with a clear line when any of them needs one (SkillReach.With). A stunned character so keeps the reach it picks
+        /// its target at. A skill with a MinRange is left out: beside its target it would never strike. False when there is none,
+        /// so waiting would bring no strike.
         /// </summary>
         public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
         {
@@ -142,7 +142,7 @@ namespace Pit.Sim.AI
                 ref var skill = ref context.Content.Value.Skills[skillIndex];
                 int level = context.Levels.LevelOf(character, ref skill);
                 bool isAttack = skill.IsUsedOnEnemies && skill.AtLevel(level).Damages;
-                if (!isAttack || skill.MinRange > 0f || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
+                if (!isAttack || skill.MinRange > 0f || context.Usability.CheckLasting(character, ref skill, context.Content) != SkillUseResult.None)
                 {
                     continue;
                 }

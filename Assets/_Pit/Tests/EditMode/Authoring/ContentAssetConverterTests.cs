@@ -44,7 +44,6 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
             warrior.BasicAttack = slash;
-            warrior.HoldsBackBasicAttack = true;
             warrior.AutoAttacks = false;
             warrior.Skills.Add(slash);
 
@@ -54,7 +53,6 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
             Assert.That(content.Classes[0].IsStarter, Is.True);
             Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
-            Assert.That(content.Classes[0].HoldsBackBasicAttack, Is.True);
             Assert.That(content.Classes[0].AutoAttacks, Is.False);
             Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
         }
