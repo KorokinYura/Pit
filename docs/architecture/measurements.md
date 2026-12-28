@@ -104,11 +104,11 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `BigFieldTests.BigField_WatchedGroupInRatZone_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `TickFrameP99CeilingMs` 24; `EntryCeilingMs` 150; `HubEntryCeilingMs` 49 | Tick frames average / p99, run 1; run 2: harness 8.52 / 15.09; 8.37 / 14.24, built game 3.55 / 6.81; 3.38 / 6.73. Other frames: harness 6.68 / 10.73; 6.48 / 9.09, built game 2.74 / 4.18; 2.68 / 4.15 | 2026-12-24, 0193cc69 | 1920×1080, harness and built game in turn |
-| the same, 640×480 | the same | Tick frames average / p99 7.26 / 9.93; other frames 5.63 / 7.68; worst 12.73 | 2026-12-23, 88cc206a | no other Unity |
+| `BigFieldTests.BigField_WatchedGroupInRatZone_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `TickFrameP99CeilingMs` 24; `EntryCeilingMs` 150; `HubEntryCeilingMs` 49 | Tick frames average / p99 8.42 / 10.87, in an earlier full suite 9.44 / 16.68. Built game, two runs: 3.55 / 6.81; 3.38 / 6.73, other frames 2.74 / 4.18; 2.68 / 4.15 (2026-12-24, 0193cc69) | 2026-12-28, d64046df | 1920×1080, full suite |
+| the same, 640×480 | the same | Tick frames average / p99 7.71 / 9.82, in an earlier full suite 8.95 / 17.55 | 2026-12-28, d64046df | full suite |
 | the same, switch into the field (worst frame) | `EntryCeilingMs` 150 | Harness 135.0 and 126.8; built game 76.40 and 77.11 (two runs, 1920×1080) | 2026-12-24, 900c1de4; built game 0193cc69 | harness: 1920×1080 / 640×480, full PlayMode suite |
 | the same, switch to the hub (worst frame) | `HubEntryCeilingMs` 49 | 37.91 / 31.92 | 2026-12-23, 88cc206a | no other Unity |
-| `BigFieldTests.BigField_FullestBorder_FrameUnderCeiling` | `FrameCeilingMs` 16.7 (p99 printed) | Tick frames average / p99 7.94 / 10.69 and 7.56 / 11.07; other frames 6.53 / 8.90 and 6.15 / 8.26; worst 12.82 and 12.54; 1697 and 1492 draw calls | 2026-12-23, 88cc206a | before the short tufts and the waters |
+| `BigFieldTests.BigField_FullestBorder_FrameUnderCeiling` | `FrameCeilingMs` 16.7 (p99 printed) | Tick frames average / p99 8.26 / 10.91 and 7.97 / 9.96, in an earlier full suite 9.81 / 35.45 and 9.14 / 16.32 | 2026-12-28, d64046df | full suite |
 | `BigFieldTests.BigField_EntryIntoTheDearestMeadow_MedianUnderCeiling` | `EntryCeilingMs` 150, held against the median | Median / single worst: 139.5 / 162.2 and 138.3 / 160.8 at 1920×1080; 137.3 / 146.9 and 141.6 / 157.3 at 640×480 (two runs) | 2026-12-24, 757ecc5a | with the painted waters, `MaxZoom`, group by (64, 84), 15 entries, quiet PC |
 
 **What it means for later work:**
@@ -126,13 +126,13 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `VillageTests.Village_40Walkers_FieldFighting_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageTickFrameP99CeilingMs` 14 | Tick frames average / p99: whole suite 9.16 / 14.59 (red); alone 8.92 / 10.74 and 8.83 / 11.08 | 2026-12-25, f2ead981 | 1920×1080, `MaxZoom`; `main` alone in turn (926700f7) 9.00 / 13.72, 8.79 / 11.73 |
-| the same, 640×480 | the same | 7.65 average, p99 9.68 | 2026-12-24, 900c1de4 | full PlayMode suite |
+| `VillageTests.Village_40Walkers_FieldFighting_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageTickFrameP99CeilingMs` 14 | Tick frames average / p99 9.14 / 11.24; 9.01 / 11.93 (9e6f53b9) | 2026-12-28, d64046df | 1920×1080, `MaxZoom`, full suite |
+| the same, 640×480 | the same | 8.36 / 11.51; red once each at 97ccc814 and 9e6f53b9 (8.82 / 14.43, 8.42 / 14.87), alone 8.11 / 12.16 and 7.90 / 10.22 | 2026-12-28, d64046df | full suite |
 | the same, built game | - | Tick frames average / p99, run 1; run 2: built 3.96 / 6.54; 3.27 / 4.21, harness 8.84 / 13.62; 8.68 / 11.97 | 2026-12-24, 0193cc69 | 1920×1080, built game and harness in turn |
-| `VillageTests.Village_Stash1000Items_Scrolled_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `WindowsTickFrameP99CeilingMs` 38 | Tick frames average / p99 8.53 / 12.10 and 8.26 / 12.48; opening frame (2026-12-18) 28.62 / 31.27, sort 0.14 / 0.18 | 2026-12-23, 59b57338 | `DefaultZoom` |
-| `VillageTests.Village_ShopSell1000Items_Scrolled_FrameUnderCeiling` | the same | Tick frames 8.57 / 11.37 and 8.35 / 12.26; opening frame (2026-12-18) 13.29 / 10.32, sort 0.20 / 0.17 | 2026-12-23, 59b57338 | `DefaultZoom` |
-| `VillageTests.Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling` | the same | Tick frames 7.84 / 10.90 and 7.53 / 10.38; opening frame (2026-12-18) 28.66 / 19.50, sort 4.05 (cold) / 0.18 | 2026-12-23, 59b57338 | `DefaultZoom` |
-| `VillageTests.Village_TavernShopQuestsSettings_Open_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageWindowsTickFrameP99CeilingMs` 13 | Tick frames average / p99, 1920×1080 and 640×480: tavern 4.98 / 6.76 and 4.90 / 7.39; Buy 5.38 / 7.49 and 5.23 / 7.11; Buyback 5.06 / 6.90 and 5.04 / 7.02. Buy at 640×480 once had a p99 of 13.47 in the whole suite, red, and 9.62 alone (74924837) | 2026-12-23, 59b57338 | `DefaultZoom`; opening frames (2026-12-19) 11.05 / 13.03, 24.11 / 23.89, 9.77 / 8.46 |
+| `VillageTests.Village_Stash1000Items_Scrolled_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `WindowsTickFrameP99CeilingMs` 38 | Tick frames average / p99 8.93 / 14.08 and 8.82 / 13.56; opening frame (2026-12-18) 28.62 / 31.27, sort 0.14 / 0.18 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
+| `VillageTests.Village_ShopSell1000Items_Scrolled_FrameUnderCeiling` | the same | Tick frames 9.17 / 12.89 and 8.89 / 12.63; opening frame (2026-12-18) 13.29 / 10.32, sort 0.20 / 0.17 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
+| `VillageTests.Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling` | the same | Tick frames 8.33 / 11.22 and 8.07 / 12.10; opening frame (2026-12-18) 28.66 / 19.50, sort 4.05 (cold) / 0.18 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
+| `VillageTests.Village_TavernShopQuestsSettings_Open_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageWindowsTickFrameP99CeilingMs` 13 | Tick frames average / p99, 1920×1080 and 640×480: tavern 5.62 / 8.48 and 5.40 / 7.86; Buy 5.84 / 8.33 and 5.83 / 8.41; Buyback 5.53 / 7.91 and 5.45 / 7.53 | 2026-12-28, d64046df | `DefaultZoom`; opening frames (2026-12-19) 11.05 / 13.03, 24.11 / 23.89, 9.77 / 8.46 |
 
 **What it means for later work:**
 - A scrolled list needs its content on a nested `Canvas` with Pixel Perfect off (`overridePixelPerfect`): on the windows' Pixel Perfect canvas the stash window took 18.30 and 18.41 ms a tick frame (red; `UpdateBatches` 11.3 ms), on its own canvas 8.96 and 9.05 ms (`UpdateBatches` 2.8 ms).
@@ -169,11 +169,11 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| The panel, no window | `TickFrameP99CeilingMs` 32 (p99); `FrameCeilingMs` 16.67 (average) | 11.56 / 19.60 | 2026-12-23, 8df84fa8 | 1920×1080, `DefaultZoom`, run after `BigFieldTests`, quiet PC |
-| The groups window on its settings | `SettingsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 12.83 / 20.40 | 2026-12-23, 8df84fa8 | the same run |
-| Two inventories | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 12.83 / 21.18 | 2026-12-23, 8df84fa8 | the same run |
-| Every M1-M3 window | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 16.84 / 28.25, red, in the full suite; alone 14.80 / 23.38 and 14.71 / 23.13 (be1e8520 15.12 and 14.61) | 2026-12-26, 0e950e1f, alone 848b4500 | two `L2.bin` windows open |
-| Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 12.23 / 20.08 | 2026-12-23, 8df84fa8 | the panel's run, quiet PC |
+| The panel, no window | `TickFrameP99CeilingMs` 32 (p99); `FrameCeilingMs` 16.67 (average) | 11.60 / 18.00 | 2026-12-28, d64046df | 1920×1080, `DefaultZoom`, full suite, `L2.bin` open |
+| The groups window on its settings | `SettingsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 12.45 / 18.84 | 2026-12-28, d64046df | the same run |
+| Two inventories | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 13.23 / 24.01 | 2026-12-28, d64046df | the same run |
+| Every M1-M3 window | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 15.05 / 25.84; at 97ccc814, not in the full suite, 16.38 / 28.52 | 2026-12-28, d64046df | the same run |
+| Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 12.97 / 21.33 | 2026-12-28, d64046df | the same run |
 | Opening frames | printed | hero's inventory 35.54, warrior's 27.98, skills + stats + groups 34.09, enhancement 15.24; groups window 19.26 | 2026-12-12, 800d69d | 1920×1080, single frames, whole suite, editor and Medal closed |
 | Reopening frames from the pools | printed | medians: hero's inventory 23.25, warrior's 20.54, skills + stats + groups 23.68, enhancement 18.80; max 32.64 | 2026-12-12, 2a34504 | 1920×1080, 10 reopenings, whole suite, Medal not checked, a single run, not a baseline |
 
@@ -216,16 +216,16 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10 (average), `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | 1.183 / 2.027 / 5.154 and 1.079 / 2.349 / 4.665; spawn tick 3.231 (2026-12-24, 757ecc5a) | 2026-12-25, fd695254 | whole EditMode suite and the touched tests alone; two `L2.bin` windows open, CPU about 10 % |
-| `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.192 / 1.868 / 4.886 and 1.160 / 1.897 / 5.520 | 2026-12-27, right after 1cd8671c | among 6811 tests and among 94 |
-| `StressTests.BigField_Archers_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.338 / 2.567 / 6.778; arrows in the air in over 250 of 600 ticks (floor 60), 1.03 on average | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.184 / 2.577 / 3.814 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `StressTests.BigField_LongWaysRound_Printed` | printed | 1.255 / 3.734 / 4.565 and 1.179 / 3.628 / 4.494 | 2026-12-25, fd695254 | two `L2.bin` windows open; camp walled (`WalledCamp`) |
-| `StressTests.BigField_ZoneRoundTheStream_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.323 / 2.331 / 2.956 and 1.065 / 1.705 / 2.074; its round with a walking shooter 1.170 / 2.098 / 2.183 and 1.093 / 1.716 / 1.818 (2026-12-25, bc51a8e2) | 2026-12-25, fd695254 | two `L2.bin` windows open |
-| `StressTests.BigField_GroupsRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | average and worst: standing targets 1.350, 4.376, walking 1.542, 6.003; with bows 1.432, 5.007 and 1.745, 7.251. Once 33.207 (red, 2026-12-26; a tick with no path request) | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | with territories 3.743 / 12.690 / 17.392, among 20 tests 3.730 / 12.776 / 18.106: a lighter load, not faster code, since strayed animals go home (its tick 500 closes 32 818 cells, before 38 472); with clans alone worst 21.149 (red), 18.931 | 2026-12-27, right after 18ad662d; clans alone 7ddd27bb | camp walled; `L2.bin` open |
-| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.513 and 1.466 average, worst 8.625 and 10.538, run system by system (4f89a515). Long orders (a996467b): 1149 and 1147 ticks for 274 cells, 1005 and 1012 for 250, all arrived | 2026-12-22, 4f89a515; 2026-12-23, a996467b | 4f89a515 with `L2.bin` running; a996467b quiet |
-| `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.434 to 1.604 average, p99 7.452 to 8.300; stance 1.426 to 1.563, p99 5.316 to 6.977 | 2026-12-22, 85105002 | four runs, `L2.bin` running |
+| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10 (average), `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | 1.083 / 2.587 / 4.341; spawn tick 3.602; 1787 path requests closing 40 984 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.191 / 2.720 / 5.389 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_Archers_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.213 / 2.424 / 5.140; arrows in the air after 283 of 600 ticks (floor 60), 1.00 on average; 793 requests closing 38 799 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.086 / 2.325 / 3.586 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_LongWaysRound_Printed` | printed | 1.147 / 3.353 / 4.512; 1496 requests closing 221 502 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open; camp walled (`WalledCamp`) |
+| `StressTests.BigField_ZoneRoundTheStream_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.093 / 1.774 / 2.071; 1852 requests closing 28 472 cells; its round with a walking shooter 1.170 / 2.098 / 2.183 and 1.093 / 1.716 / 1.818 (2026-12-25, bc51a8e2) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_GroupsRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | average, worst (requests, cells): standing targets 1.288, 4.806 (1410, 59 469), walking 1.488, 6.382 (2992, 506 723); with bows 1.304, 4.946 (1560, 81 865) and 1.570, 4.907 (2174, 499 446). Once 33.207 (red, 2026-12-26; a tick with no path request) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | full suite 3.874 / 12.532 / 17.912; four runs in turn with `main` 3.664 / 12.503 / 15.833 on average, highest worst 16.597, `main` (2cac26ca) 4.098 / 12.313 / 17.550, highest 18.708: a lighter load, not faster code, since strayed animals go home (its tick 500 closes 32 818 cells, before 38 472) | 2026-12-28, 97ccc814 | camp walled; `L2.bin` open |
+| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.245 average, worst 4.492, run system by system; 2.98 requests a tick. Long orders (2026-12-23, a996467b): 1149 and 1147 ticks for 274 cells, 1005 and 1012 for 250, all arrived | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.327 / 2.445 / 5.163, 1787 requests closing 40 984 cells; stance 1.295 / 2.388 / 4.782, 1651 closing 39 033 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 (2026-12-25, the run with the stands) | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` windows open |
 | `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
 
@@ -240,7 +240,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 - A pack taunted from behind a fence (1.779 / 4.976 / 5.466) pays for its long walk round, which goes on well after the taunt: don't read it as the price of a taunt.
 - Walking each partial leg to its end without searching on the way made a long order slower (1408 ticks against 1169): don't go back to it.
 - Walls must be created with their whole archetype and one collider per size: before that `LocationBootstrapSystem` took 2.9 to 3.3 ms of the spawn tick, after it 0.68 to 0.69.
-- Comparisons break when the scenario changes: the walkers' cells (before 3d04c30b), the camp's new gates (non-walled `BigField_*`, 2026-12-25), and since the territories nearly every `BigField_*` case: strays go home, groups remember longer. Requests and cells tell.
+- Comparisons break when the scenario changes: the walkers' cells (before 3d04c30b), the camp's new gates (non-walled `BigField_*`, 2026-12-25), since the territories nearly every `BigField_*` case (strays go home, groups remember longer), and the `VillageTests` of full suites before 9e6f53b9, whose hero in the field stood idle. Requests, cells and the printed count of tick frames with a fight tell. A set that counts them leaves the frame after each tick out of its other frames.
 - Don't read an outlier or a p99 as the code's: the PC alone gave single ticks of 13.6, 42.910 and 52.3 ms; the stance field's worst tick once took 29.523 ms with 3.737 inside the systems; the garbage collector was found in some such ticks. Path requests and closed cells of one commit are deterministic, compare those too.
 
 ## Stress tests (`StressTests`)
