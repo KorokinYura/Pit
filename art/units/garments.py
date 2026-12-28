@@ -6,7 +6,7 @@ from solid import (Part, above, band, below, both, box, capsule, chain, cut, ell
                    shell)
 
 
-def _mail(p, x, y):
+def mail_rings(p, x, y):
     return np.where((y % 2 == 0) & ((x + y // 2) % 2 == 0), -.30, .04)
 
 
@@ -201,13 +201,13 @@ class Suit:
         for side in SIDES:
             hip, knee, cuff = figure.hip[side], figure.knee[side], figure.shin(side)
             if legs:
-                self.add(legs, melt(.8, capsule(hip, knee, 4.0, 3.6), capsule(knee, cuff, 3.6, 3.2)), texture=_mail if legs == "mail" else None, bias=-.12, name="leg")
+                self.add(legs, melt(.8, capsule(hip, knee, 4.0, 3.6), capsule(knee, cuff, 3.6, 3.2)), texture=mail_rings if legs == "mail" else None, bias=-.12, name="leg")
             shoulder, elbow, hand = figure.shoulder[side], figure.elbow[side], figure.hand[side]
             cloth = sleeve or ramp
-            weave = _mail if cloth == "mail" else None
+            weave = mail_rings if cloth == "mail" else None
             if forearm:
-                self._place(forearm, capsule(elbow, hand - (hand - elbow) * wrist, 2.9, 2.5), _mail if forearm == "mail" else None)
-            self._place(cloth, melt(.8, capsule(shoulder, elbow - (elbow - shoulder) * .06, 3.8, 3.5), ellipsoid(shoulder, (3.9,) * 3)), weave)
+                self.place(forearm, capsule(elbow, hand - (hand - elbow) * wrist, 2.9, 2.5), mail_rings if forearm == "mail" else None)
+            self.place(cloth, melt(.8, capsule(shoulder, elbow - (elbow - shoulder) * .06, 3.8, 3.5), ellipsoid(shoulder, (3.9,) * 3)), weave)
 
     def skirt(self, hem):
         """It lies over the legs, so a knee that comes forward carries it along; one past the knees lies over the shins too."""
@@ -217,12 +217,12 @@ class Suit:
             legs += [capsule(figure.knee[side], figure.foot[side], 4.8, 4.4) for side in SIDES]
         return melt(1.0, lathe([(hem, 9.0, 7.2), (11, 8.0, 6.2), (14 + bob * .6, 7.0, 5.2)], _folds), both(melt(.6, *legs), above(hem)))
 
-    def _place(self, ramp, shape, texture=None, **look):
+    def place(self, ramp, shape, texture=None, **look):
         self.parts.append(Part(ramp, shape, "Armor", texture=texture, **look))
 
     def add(self, ramp, shape, texture=None, **look):
         """A piece in the turned body's space."""
-        self._place(ramp, self.figure.on_body(shape), texture, **look)
+        self.place(ramp, self.figure.on_body(shape), texture, **look)
 
     def over_torso(self, by, *cuts):
         return both(self.figure.trunk(by), *cuts)
@@ -262,7 +262,7 @@ def leather_armor(figure):
 
 
 def iron_armor(figure):
-    suit = Suit(figure, "mail", hem=8.6, texture=_mail, forearm="mail", legs="mail")
+    suit = Suit(figure, "mail", hem=8.6, texture=mail_rings, forearm="mail", legs="mail")
     bob, lean = figure.pose.bob, figure.pose.lean
     suit.buckle_belt("steel")
     suit.add("steel", suit.over_torso(2.0, band(17.4 + bob, 27 + bob)), bias=-.03)
@@ -275,7 +275,7 @@ def iron_armor(figure):
     for side in SIDES:
         x, y, z = figure.knee[side]
         suit.add("steel", ellipsoid((x, y - .4, z + 1.4), (3.4, 2.9, 3.4)), bias=.04)
-    suit.add("mail", ellipsoid(figure.raised((0, 26.6, .2)), (7.6, 3.0, 6.4)), texture=_mail)
+    suit.add("mail", ellipsoid(figure.raised((0, 26.6, .2)), (7.6, 3.0, 6.4)), texture=mail_rings)
     return suit.done()
 
 

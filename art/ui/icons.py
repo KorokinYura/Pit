@@ -956,14 +956,12 @@ def rat_tail():
     return c
 
 
-def wolf_tail():
-    """A wolf's tail (Plan 05 Task 19d v2, a trophy): a bushy grey brush in one arc from its cut end at the bottom left,
-    bound with a cord, up to a black tip at the top right; grey on top with dark guard hairs, paler underneath, ragged
-    tufts of fur along its edge leaning toward the tip. Unlike the rat tail (thin, pink, ringed, an S) and the wolf
-    pelt (a spread hide)."""
+def brush_tail(name, points, fur, pale, tip):
+    """A bushy tail in one arc (a quadratic curve through `points`) from its cut end, bound with a cord, to its tip: `fur`
+    on top with dark guard hairs, `pale` underneath, `tip` the tip's two colors, ragged tufts leaning toward the tip."""
     c = Canvas(N, N)
     yy, xx = grid(N, N)
-    p0, p1, p2 = (5.0, 27.0), (9.0, 12.0), (27.0, 5.5)         # the arc: a quadratic curve from the cut end to the tip
+    p0, p1, p2 = points
     ts = np.linspace(0, 1, 401)
     px = (1 - ts) ** 2 * p0[0] + 2 * (1 - ts) * ts * p1[0] + ts ** 2 * p2[0]
     py = (1 - ts) ** 2 * p0[1] + 2 * (1 - ts) * ts * p1[1] + ts ** 2 * p2[1]
@@ -975,7 +973,8 @@ def wolf_tail():
     i = d2.argmin(-1)
     t = ts[i]                                                  # where along the tail a pixel is, 0 the cut, 1 the tip
     d = np.sqrt(d2.min(-1))
-    side = (xx - px[i]) * ty[i] - (yy - py[i]) * tx[i]          # > 0 on the outer (upper left) side
+    side = (xx - px[i]) * ty[i] - (yy - py[i]) * tx[i]
+    side *= np.sign((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]))   # > 0 on the outer side, whichever way it bends
     peak, r_cut, r_max, r_tip = 0.55, 2.3, 7.0, 2.6              # thin at the cut, bushiest past the middle, a blunt tip
     r = np.where(t < peak, r_cut + (r_max - r_cut) * np.sin(np.pi / 2 * t / peak),
                  r_tip + (r_max - r_tip) * np.cos(np.pi / 2 * (t - peak) / (1 - peak)))
@@ -984,20 +983,18 @@ def wolf_tail():
     r_edge = r + 2.2 * (tooth - 0.4) * (t > cord[1])
     tail = (d <= r_edge) & ((xx - px[0]) * tx[0] + (yy - py[0]) * ty[0] > -0.5)   # the cut end square across
     n = np.clip(side / np.maximum(r_edge, 0.6), -1, 1)          # +1 the outer edge, -1 the underside
-    fur = [(206, 200, 188), (160, 154, 144), (116, 110, 104), (78, 74, 72)]
-    pale = [(232, 224, 206), (196, 188, 170)]
     c.fill(tail, fur[2])
     c.fill(tail & (n > 0.45), fur[1])
     c.fill(tail & (n <= -0.55), pale[1])                        # the paler underside
     c.fill(tail & (n <= -0.85), pale[0])
-    hairs = rng("wolf_tail", 1).random(997)                     # guard hairs: short streaks along the tail
+    hairs = rng(name, 1).random(997)                     # guard hairs: short streaks along the tail
     lane = np.floor((n + 1) * 2.5).astype(int)
     key = hairs[(np.floor(t * 36).astype(int) * 7 + lane * 13) % 997]
     c.fill(tail & (key < 0.28) & (n > -0.55), fur[3])
     c.fill(tail & (key > 0.86) & (n > 0.1), fur[0])
     c.fill(tail & (key > 0.86) & (n <= -0.55), pale[0])
-    c.fill(tail & (t > 0.8) & (n > -0.55), fur[3])              # the black tip, kept above the slot's dark back
-    c.fill(tail & (t > 0.9), (58, 54, 54))
+    c.fill(tail & (t > 0.8) & (n > -0.55), tip[0])
+    c.fill(tail & (t > 0.9), tip[1])
     band = tail & (t > cord[0]) & (t < cord[1])                 # the cord bound round the cut end
     c.fill(band, (150, 124, 84))
     c.fill(band & (n < -0.3), (112, 88, 58))
@@ -1006,6 +1003,13 @@ def wolf_tail():
     c.fill(tail & (t <= cord[0]) & (n <= -0.3), pale[1])
     c.outline(OL)
     return c
+
+
+def wolf_tail():
+    """A wolf's tail (Plan 05 Task 19d v2, a trophy): a grey brush up to a black tip at the top right, which stays above the
+    slot's dark back. Unlike the rat tail (thin, pink, ringed, an S) and the wolf pelt (a spread hide)."""
+    fur = [(206, 200, 188), (160, 154, 144), (116, 110, 104), (78, 74, 72)]
+    return brush_tail("wolf_tail", ((5.0, 27.0), (9.0, 12.0), (27.0, 5.5)), fur, [(232, 224, 206), (196, 188, 170)], (fur[3], (58, 54, 54)))
 
 
 HEART = [(255, 150, 140), (226, 52, 60), (168, 24, 44), (104, 12, 32)]

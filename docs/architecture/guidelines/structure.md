@@ -35,7 +35,9 @@ Assets/_Pit/
                     UnitsAtlas.spriteatlasv2: the Sprite Atlas V2 packing Units/, Art/Enemies/, Art/People/ and Art/Projectiles/ (included in builds; the project's sprite packer mode is `SpriteAtlasV2`)
                     HealthBarAtlas.spriteatlasv2: packs the health bar's frame and fill, so the bars are drawn merged (included in builds)
   Art/People/       the characters and villagers: bodies, hair, beards, gear and clothes, a sheet each, cut by `people.manifest.json` (`docs/architecture/art-pipeline.md`)
-  Art/Enemies/      the enemies, a sheet for each look: `rat`, `rat_king`, `wolf`, `bandit`, `bandit_shaved`, `bandit_bandana`, `bandit_archer`, cut by `enemies.manifest.json`, whose clips number the sheet's sprites
+  Art/Enemies/      the enemies, a sheet for each look, cut by `enemies.manifest.json`, whose clips number the sheet's sprites
+  Art/Soldiers/     the duke's soldiers, the same way, by `soldiers.manifest.json`
+  Art/Outpost/      the duke's camp and the ruins, listed in `outpost.manifest.json`
   Art/UI/           the UI kit (frames, slots, buttons, bars, loop animations), listed in `ui.manifest.json`; `Fonts/`: the pixel font, its static bitmap font asset and `LICENSE.md`; `UiAtlas.spriteatlasv2` packs `Art/UI/` and `Art/Icons/` (included in builds)
   Art/Icons/        item and skill icons, 32×32, listed in the same manifest
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring
