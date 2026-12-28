@@ -4,8 +4,9 @@
 
 ## The main menu
 
-- The game opens on a menu: Continue, New game, Settings, Exit. **[Yura]** Continue loads the slot played last and is off when there is none.
+- The game opens on a menu: Continue, New game, Settings, Credits, Exit. **[Yura]** Continue loads the slot played last and is off when there is none.
 - There are five save slots, so that a player can try different characters at the start. **[Yura]** ([Saving](README.md#5-saving)) New game takes a free slot, or asks before it replaces one. A slot shows its first character's name, class and level and the date of the save.
+- **Credits** names the works of others in the game: for each its title, author, license and source, both as links, and what we changed in it. The licenses of the music and the sounds ask for it. The rows are content.
 - The menu is also reached from the settings window in the game; leaving saves first.
 
 ## Starting a new game
