@@ -113,7 +113,8 @@ namespace Pit.Sim.AI
         public bool IsThreatNear;
         /// <summary>
         /// The character being decided on autobattle walks to a body or to loot, so its looped skills strike no calm passive enemy
-        /// and a buff that costs mana doesn't count one as near (LoopedSkills). Set before they are asked.
+        /// and a buff that costs mana doesn't count one as near (LoopedSkills). Nobody else is within LootSafeRadius then
+        /// (IsThreatNear). False while that walk gets nowhere and the character has nothing else to do. Set before they are asked.
         /// </summary>
         public bool SparesCalm;
 
@@ -206,6 +207,13 @@ namespace Pit.Sim.AI
             var path = Paths[character];
             searchedFor = path.PlannedTarget;
             return path.PathFailed && path.SearchTick + 1 == Tick;
+        }
+
+        /// <summary>The character's last path search failed, however long ago, and it was for a way to this place.</summary>
+        public bool HasWalkFailedTo(Entity character, float2 place)
+        {
+            ref readonly var path = ref Paths.GetRefRO(character).ValueRO;
+            return path.PathFailed && math.distance(path.PlannedTarget, place) <= RetargetDistance;
         }
 
         /// <summary>The path search of the previous tick failed, and it was for a way to this place.</summary>

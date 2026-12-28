@@ -835,6 +835,58 @@ namespace Pit.Tests.Integration
             Assert.That(swings[0], Is.Not.EqualTo(Id(MageContent.ForceWave)));
         }
 
+        /// <summary>A wave that reaches as far as that wolf is used: it spares only the calm.</summary>
+        [Test]
+        public void ForceWaveThatReachesFar_WolfAfterItFar_OnWayToLoot_Used()
+        {
+            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
+            content.Skills.Find(skill => skill.Key == MageContent.ForceWave).Range = 9f;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var mage = SendMage(sim);
+            LoopOnly(sim, mage, MageContent.ForceWave);
+            SpawnRatsBeside(sim);
+            var wolf = sim.SpawnEnemy("wolf", Arena, new float2(9.5f, 0.5f));
+            sim.EntityManager.SetComponentData(wolf, new EnemyTarget { Value = mage });
+            sim.DropItem("rat_tail", 1, Arena, _tails[1]);
+
+            Assert.That(sim.SkillsSwung(mage, 3), Is.EqualTo(new[] { Id(MageContent.ForceWave) }));
+        }
+
+        /// <summary>
+        /// A mage that loops only what it never waits for an enemy with has no attack of its own, so it never gives the tail up. While
+        /// an ally that stands for good in the only doorway holds it up, or no way is found, it doesn't spare the calm rat beside it.
+        /// </summary>
+        [Test]
+        public void NoAttackOfItsOwn_LootOutOfReach_CalmRatStruck([Values(MageContent.ForceWave, MageContent.RingOfFrost)] string spell, [Values] bool isWayFound)
+        {
+            using var sim = new SimTestWorld(Doorway(), enemyDecisions: false);
+            var (mage, _) = MageBeforeDoorway(sim, spell);
+            sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, 5.5f));
+            if (!isWayFound)
+            {
+                sim.SetSearchBudget(1);
+            }
+
+            Assert.That(sim.SkillsSwung(mage, 1), Is.Empty, "it is on its way");
+            Assert.That(sim.SkillsSwung(mage, 60), Has.Member(Id(spell)));
+        }
+
+        /// <summary>The same with a body behind the doorway instead of the tail.</summary>
+        [Test]
+        public void NoAttackOfItsOwn_BodyHeldUp_CalmRatStruck()
+        {
+            using var sim = new SimTestWorld(Doorway(), enemyDecisions: false);
+            var (mage, dead) = MageBeforeDoorway(sim, MageContent.ForceWave);
+            sim.Give(mage, "resurrection_scroll", 1);
+            sim.PutOnBar(mage, 1, itemKey: "resurrection_scroll", isLooped: true);
+            sim.Teleport(dead, new float2(8.5f, 5.5f));
+            sim.RequestDamage(dead, 1_000_000);
+
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(dead), Is.True, "precondition");
+            Assert.That(sim.SkillsSwung(mage, 60), Has.Member(Id(MageContent.ForceWave)));
+        }
+
         /// <summary>The rat Fireball is cast at dies before it leaves: it bursts where that one was, beside the other rat.</summary>
         [Test]
         public void Autobattle_FireballsTargetDiesDuringCast_BurstsWhereItWas()
@@ -1103,6 +1155,31 @@ namespace Pit.Tests.Integration
             }
 
             sim.PutOnBar(mage, 0, spell, isLooped: true);
+        }
+
+        /// <summary>A wall across the arena at x = 5 with one doorway at y = 5.</summary>
+        private ContentDefinitions Doorway()
+        {
+            return Walled(Enumerable.Range(0, 10).Where(y => y != 5).Select(y => new int2(5, y)).ToArray());
+        }
+
+        /// <summary>
+        /// A mage with one looped spell, three tiles before the doorway an ally fills for good, a calm rat within that spell's reach
+        /// where the ally holds it up and where it starts, and a third member, out of everyone's way.
+        /// </summary>
+        private (Entity Mage, Entity Other) MageBeforeDoorway(SimTestWorld sim, string spell)
+        {
+            var mage = HireMage(sim);
+            var ally = sim.Hire("ally", MageContent.Mage);
+            var other = sim.Hire("other", MageContent.Mage);
+            sim.SendGroup(sim.CreateGroup(mage, ally, other), Arena);
+            LoopOnly(sim, mage, spell);
+            sim.SetControlMode(other, ControlMode.Manual);
+            sim.Teleport(other, new float2(1.5f, 8.5f));
+            sim.StandForGood(ally, new float2(5.5f, 5.5f));
+            sim.Teleport(mage, new float2(2.8f, 5.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(3.6f, 4.3f));
+            return (mage, other);
         }
 
         /// <summary>Two calm rats within the wave and the ring of who stands at the entry.</summary>

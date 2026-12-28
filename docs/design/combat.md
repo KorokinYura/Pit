@@ -163,8 +163,8 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 The first that applies:
 
 1. Uses a looped slot of its skill bar that is ready, usable and needed.
-2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Its skills spare calm ones. Held up on the way there or to loot, it attacks for `HeldUpRetryTicks`.
-3. Picks up loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]** (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
+2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Its skills spare calm ones. Held up on the way there or to loot, or with no way found to loot, it attacks for `HeldUpRetryTicks`; with no attack of its own it walks on and spares nobody.
+3. Picks up loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]**, the force wave too **[builder]** (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 
@@ -172,8 +172,8 @@ The first that applies:
 
 When a looped slot is needed:
 
-- An attack skill: on its target, in range and with a clear line if needed, no nearer than `MinRange`, with a clear way for a charge. The force wave: on any enemy near. Ring of frost: see [skills.md](skills.md).
-- A buff: when a unit it reaches holds neither the effect nor one of its exclusive group at that level or higher. One that costs mana and gives nothing but a buff also needs a target or an enemy near.
+- An attack skill: on its target, in range and with a clear line if needed, no nearer than `MinRange`, with a clear way for a charge. Ring of frost: see [skills.md](skills.md).
+- A buff: when a unit it reaches holds neither the effect nor one of its exclusive group at that level or higher.
 - Heals, mana: see Heals.
 - A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]**
 
@@ -230,7 +230,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - **Defend:** first the enemies already fighting the group. **[Yura]** The default, so a group doesn't wake passive enemies while aggressive ones are on it. The enemies attacking a member come first, nearest first, then the nearest other one.
 - In defend a member skips enemies farther than its search distance + `RegroupDistance` from the leader. Idle, one farther than `RegroupDistance` walks back until it is within `RegroupStopDistance`; the leader stands.
 - **Focus:** all attack one target. **[Yura]** It is the leader's: the target of its order or its auto-attack, or its pick by the defend rule. A member that can't reach it within its search distance and the leash, or has dropped it, picks as in defend. Idle as in defend.
-- **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member picked this tick (the leader first), or the nearest one when all are taken. One that an autobattle member's own shots are sure to kill counts as taken and goes last. There is no leash, and idle it stands where it is (exception: Auto-attack on autobattle).
+- **Spread:** different characters attack different enemies. **[Yura]** Each member picks the nearest enemy that no earlier member goes for (the leader first), or the nearest one when all are taken. One that an autobattle member's own shots are sure to kill counts as taken and goes last. There is no leash, and idle it stands where it is (exception: Auto-attack on autobattle).
 - In spread an attack order of a manual member reserves its enemy as a pick does. **[Yura]** No other order does, nor an auto-attack.
 
 ## Planned: damage types and monster tiers

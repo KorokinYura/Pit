@@ -326,13 +326,15 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Fills HitTargets with whom a skill that strikes all around its user would hit if it started now, as the swing start
         /// asks it later in the tick (SkillHits.CollectStartTargets), but for those its own shots are sure to kill (SureKills); false
-        /// for nobody.
+        /// for nobody, and for a skill that reaches only calm ones the character spares (DecisionContext.SparesCalm).
         /// </summary>
         private bool TryCollectAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
         {
             int level = context.Levels.LevelOf(character, ref skill);
+            float range = context.ReachOf(character, ref skill, level).Range;
             // Just measured over every living enemy here (AutobattleTargets): with nobody that near the query would find nobody.
-            if (context.NearestEnemyDistance > context.ReachOf(character, ref skill, level).Range
+            if (context.NearestEnemyDistance > range
+                || (context.SparesCalm && range <= context.LootSafeRadius)
                 || context.Hits.CollectStartTargets(character, target, default, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets) != SkillUseResult.Used)
             {
                 return false;

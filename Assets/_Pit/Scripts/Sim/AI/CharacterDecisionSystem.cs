@@ -390,7 +390,9 @@ namespace Pit.Sim.AI
             bool looksForLootFirst = mayLoot && (isTargetCalm || context.IsEnemyNear);
             var lootPosition = default(float2);
             bool walksToLoot = looksForLootFirst && TryFindLoot(character, map, items, canAttack, ref context, out lootPosition);
-            context.SparesCalm = walksToBody || walksToLoot;
+            // One that can't attack gives neither up: held up there, or with no way found, it uses what it has on the calm ones too.
+            context.SparesCalm = (walksToBody && (canAttack || !context.IsStuckOnWayTo(character, context.Stands.PlaceToReach(character, member, lying.Position))))
+                || (walksToLoot && (canAttack || !(context.IsStuckOnWayTo(character, lootPosition) || context.HasWalkFailedTo(character, lootPosition))));
             var struck = context.SparesCalm && isTargetCalm ? Entity.Null : target;
             if (mode == GroupTargetMode.Spread && attacksByItself)
             {
