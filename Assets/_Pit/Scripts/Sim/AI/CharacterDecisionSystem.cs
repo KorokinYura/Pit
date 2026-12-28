@@ -211,6 +211,7 @@ namespace Pit.Sim.AI
                 HandTargets = new HandUseTarget(sensor, line, combat, transforms, radii, stats),
                 Candidates = new NativeList<TargetCandidate>(16, Allocator.Temp),
                 HitTargets = new NativeList<Entity>(8, Allocator.Temp),
+                RefusedItems = new NativeList<ContentId>(16, Allocator.Temp),
             };
             var groups = _groups.ToEntityArray(Allocator.Temp);
             var groupData = SystemAPI.GetComponentLookup<Group>(true);
@@ -284,6 +285,7 @@ namespace Pit.Sim.AI
             _stands = context.Stands;
             context.Candidates.Dispose();
             context.HitTargets.Dispose();
+            context.RefusedItems.Dispose();
             context.Leaders.Dispose();
             context.SureKills.Dispose();
             groups.Dispose();
@@ -604,22 +606,35 @@ namespace Pit.Sim.AI
             }
 
             var inventory = new InventoryEditor(context.Inventories[character], context.Content);
+            // Asking the bag reads all its slots, so it is asked last and refuses a kind of item once.
+            context.RefusedItems.Clear();
             var startCell = map.ToCell(body.Position);
             float nearestDistance = float.MaxValue;
-            ulong nearestId = ulong.MaxValue;
             for (int i = 0; i < items.Length; i++)
             {
                 var position = context.Transforms[items[i]].Position.xy;
                 float distance = math.distance(body.Position, position);
-                ulong id = context.PersistentIds[items[i]].Value;
-                bool isNearer = distance < nearestDistance || (distance == nearestDistance && id < nearestId);
-                if (isNearer && body.EdgeDistanceTo(position) <= searchRadius && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position)))
+                if (distance > nearestDistance || body.EdgeDistanceTo(position) > searchRadius)
                 {
-                    loot = items[i];
-                    lootPosition = position;
-                    nearestDistance = distance;
-                    nearestId = id;
+                    continue;
                 }
+
+                bool isNearer = distance < nearestDistance || context.PersistentIds[items[i]].Value < context.PersistentIds[loot].Value;
+                var itemId = context.GroundItems[items[i]].ItemId;
+                if (!isNearer || context.RefusedItems.Contains(itemId) || !map.AreConnected(startCell, map.ToCell(position)))
+                {
+                    continue;
+                }
+
+                if (!inventory.CanAcceptAny(itemId))
+                {
+                    context.RefusedItems.Add(itemId);
+                    continue;
+                }
+
+                loot = items[i];
+                lootPosition = position;
+                nearestDistance = distance;
             }
 
             if (loot != Entity.Null && canAttack && (context.IsStuckOnWayTo(character, lootPosition) || context.HasWalkJustFailedTo(character, lootPosition)))

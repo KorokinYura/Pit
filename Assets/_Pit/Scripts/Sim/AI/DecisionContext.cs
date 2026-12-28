@@ -103,6 +103,8 @@ namespace Pit.Sim.AI
         public NativeList<TargetCandidate> Candidates;
         /// <summary>Scratch for Hits' target lists.</summary>
         public NativeList<Entity> HitTargets;
+        /// <summary>Scratch for the search for loot: the kinds of item the character's bag has no room for.</summary>
+        public NativeList<ContentId> RefusedItems;
         /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
         public float NearestEnemyDistance;
         /// <summary>
