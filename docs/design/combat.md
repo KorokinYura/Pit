@@ -68,10 +68,10 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - An attack is a hit (damage over time too), a push or a debuff attempt that reaches the enemy, landed or not, while its source is alive in the enemy's location. A taunt is none, but a passive enemy is still angry when it ends.
 - It calms down once it has no target and nobody attacked it for `RetaliationTicks`.
 - **Enemies answer [Yura, for now].** An enemy that was attacked goes for its attacker from any distance and walks home when nobody attacked it for `RetaliationTicks`. It does so only while no character it can reach is in its aggro range.
-- It answers the last one that attacked it. An attacker that fell is forgotten, also after a Rejoin, or every enemy it had hit would meet it at the entry.
+- It answers the last one that attacked it. An attacker that fell is forgotten, also after a Rejoin.
 - **Social:** an enemy with a `Clan` comes to help when a character attacks one of the same clan within its `AssistRange`, a passive one too. **[Yura]** The bandits and their archers are one clan.
 - Only an attack calls, a killing blow too, so a helper calls nobody until it is attacked itself. To the one that comes, a call counts as an attack on itself, but it never takes it off an attacker it already has.
-- The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]**
+- The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]** The viper is passive and alone, the fox passive and social, the big rat aggressive and alone.
 - Postponed: fleeing at low health. **[Yura]**
 
 ### Territory
@@ -84,14 +84,14 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ## Hit timing
 
 - **Nothing is instant but consumables and toggles. [Yura]** An attack starts a swing, a skill a cast, and the damage lands at the impact, on the hit frame of the animation. **[Yura]** Attack speed shortens the time to impact of basic attacks and physical skills, cast speed that of magic skills (by `Kind`, also when the skill only heals or buffs). **[Yura]** Neither speed counts below `MinSpeedPercent`.
-- The time to impact is content (`ImpactTicks`; 0 lands in the tick of the start). The cooldown starts and the mana is spent when the swing starts, and both stay spent when it is lost.
-- **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted (see below). A resurrection's target is a dead member, still in the same death.
+- The time to impact is content (`ImpactTicks`; 0 lands in the tick of the start). Cooldown and mana are spent as the swing starts, and stay spent when it is lost.
+- **At the impact** attacker and target must be alive, in the same location and in range; otherwise the swing is wasted (a skill's shot: below). A resurrection's target is a dead member, still in the same death.
 - **A skill's shot leaves for the target its swing began on, whatever that one does. [Yura]** An area cast at a target falls on it too, its first hit. If the target died or left, both go to where it last was, though it comes back; a shot without an area then hits nobody. **[builder]**
 - **A target the player named by hand** for a skill on one enemy or ally isn't lost by walking away: once the swing has begun, every hit lands on it however far it went, unless it died or left. **[Yura]** The range counts only at the start. **[Yura]** Basic attacks and autobattle's other uses do ask for it again.
 - **What breaks a swing:** a stun **[Yura]**, a push **[Yura]** and the key `S`; a move or follow order only a basic attack's. **They wait for a skill to end [Yura, 2026-12-28]**, with all its hits, and for a charge; an attack order waits for any swing. Being hit or switching the control mode breaks nothing.
 - A unit in a swing stands still and starts nothing else, a potion included, until the last hit.
 - A charge spends its cooldown and mana as it sets out; its swing starts on arrival, nothing on the way.
-- The user's stats at the impact count, not at the start (a shot: see Bows).
+- The user's stats at the impact count (a shot: see Bows).
 - Swings and charges are not saved: a load loses their hits.
 
 ### Several hits in one use

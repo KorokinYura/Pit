@@ -30,6 +30,7 @@ namespace Pit.Tests.Content
         private const string GardenTile = "garden_row_tile";
         private const string WheatTile = "wheat_tile";
         private const string FlowerBedTile = "flower_bed_tile";
+        private const string YoungPineTile = "young_pine_tile";
         private const string TilesFolder = PlaceholderTiles.Folder;
         private const string VillageTilesFolder = "Assets/_Pit/Art/Village/Tiles/";
         private const string ArtFolder = "Assets/_Pit/Art";
@@ -42,6 +43,16 @@ namespace Pit.Tests.Content
         private const TilemapRenderer.SortOrder WallSortOrder = TilemapRenderer.SortOrder.BottomLeft;
 
         private readonly PlaceholderTiles _placeholders = new PlaceholderTiles();
+        /// <summary>
+        /// The outpost's trees where a tall one would cover the road's end, which nobody walks on past the soldiers.
+        /// </summary>
+        private readonly int2[] _outpostTrees =
+        {
+            new int2(0, 9), new int2(1, 9), new int2(0, 10), new int2(1, 10), new int2(2, 10), new int2(6, 14), new int2(0, 19), new int2(1, 19),
+            new int2(2, 19),
+        };
+        /// <summary>The outpost's tree where a tall one would cover whoever enters: a young pine, too low to reach that far up the screen.</summary>
+        private readonly int2 _outpostEntryPine = new int2(51, 10);
 
         [Test]
         public void EveryShippedMap_MatchesSceneGridAndLayers()
@@ -565,7 +576,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The road of the field and of the village leads from the entry to every cell it leaves the map by, and none of the
-        /// forest's trees stands where it would cover the road's last cells or whoever enters.
+        /// forest's trees stands where it would cover the road's last cells or whoever enters. The outpost's leads from its gate, for
+        /// its group enters in the camp, and only the trees named here stand nearer (<see cref="_outpostTrees"/>).
         /// </summary>
         [Test]
         public void RoadsThatLeave_ReachTheMapsEnd()
@@ -594,8 +606,10 @@ namespace Pit.Tests.Content
                 }
 
                 var entry = (int2)math.floor(location.EntryPosition);
-                Assert.That(IsWalkable(road, size, entry), Is.True, $"{location.name}: the entry {entry} is on the road");
-                var reached = Reach(road, size, entry);
+                bool isOutpost = location.name == "outpost";
+                var start = isOutpost ? MiddleOfTheGate(map) : entry;
+                Assert.That(IsWalkable(road, size, start), Is.True, $"{location.name}: the way in {start} is on the road");
+                var reached = Reach(road, size, start);
                 foreach (var leaving in edges.Roads)
                 {
                     Assert.That(reached[leaving.Cell.y * size.x + leaving.Cell.x], Is.True, $"{location.name}: the road goes on from the entry to {leaving.Cell}");
@@ -603,10 +617,12 @@ namespace Pit.Tests.Content
 
                 var ways = RoadWays(location, config);
                 ways.Add(entry);
-                foreach (var wall in PaintedTiles(map.Walls))
+                var covering = PaintedTiles(map.Walls).Where(wall => trees.Contains(wall.Value)).Select(wall => new int2(wall.Key.x, wall.Key.y))
+                    .Where(cell => ways.Exists(place => Covers(cell, place, config))).ToList();
+                Assert.That(covering, Is.EquivalentTo(isOutpost ? _outpostTrees.Append(_outpostEntryPine) : new int2[0]), $"{location.name}: the trees that cover the road or the entry");
+                if (isOutpost)
                 {
-                    var cell = new int2(wall.Key.x, wall.Key.y);
-                    Assert.That(trees.Contains(wall.Value) && ways.Exists(place => Covers(cell, place, config)), Is.False, $"{location.name}: {wall.Value.name} at {cell} covers the road or the entry");
+                    Assert.That(map.Walls.GetTile(new Vector3Int(_outpostEntryPine.x, _outpostEntryPine.y, 0)).name, Is.EqualTo(YoungPineTile), "the tree at the entry");
                 }
             }
 
@@ -935,7 +951,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// What lies flat in play is decor whose Flat is what painting shows too, but for the cells beside the bridge, whose sprite is
-        /// the rail that stands there. Each piece is a cell's own.
+        /// the rail that stands there. Each piece is a cell's own; only the floor of the outpost's ruins is one picture over many.
         /// </summary>
         [Test]
         public void FlatTiles_ShownAsPainted_ButTheRails()
@@ -945,7 +961,7 @@ namespace Pit.Tests.Content
                 .Where(tile => tile.Flat != null)
                 .ToList();
 
-            Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty)));
+            Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty).Append("ruins_floor_tile")));
             Assert.That(flats.Select(tile => tile.Flat), Is.Unique);
             foreach (var tile in flats)
             {
@@ -1128,6 +1144,14 @@ namespace Pit.Tests.Content
             }
 
             return ways;
+        }
+
+        /// <summary>The cell between the outpost's two gate pieces.</summary>
+        private int2 MiddleOfTheGate(LocationMap map)
+        {
+            var pieces = PaintedTiles(map.Walls).Where(wall => wall.Value.name is "gate_tile" or "gate_post_tile").Select(wall => new int2(wall.Key.x, wall.Key.y)).ToList();
+            Assert.That(pieces, Has.Count.EqualTo(2), "precondition: one gate");
+            return (pieces[0] + pieces[1]) / 2;
         }
 
         /// <summary>Whether a tall prop on <paramref name="prop"/> would cover <paramref name="place"/>: straight down the screen from it.</summary>

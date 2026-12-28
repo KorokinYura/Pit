@@ -708,6 +708,41 @@ namespace Pit.Tests.Content
             Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat"))].IsControlImmune, Is.False);
         }
 
+        /// <summary>A dummy needs no loot table, and no stun or push lands on it, whatever its own field says.</summary>
+        [Test]
+        public void Build_Dummy_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(new DummyContent().Add(new TestContent().Create()));
+            ref var content = ref blob.Value;
+
+            ref var dummy = ref content.Enemies[content.FindEnemy(new ContentId(DummyContent.Dummy))];
+            Assert.That((dummy.IsDummy, dummy.IsControlImmune), Is.EqualTo((true, true)));
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            Assert.That((rat.IsDummy, rat.IsControlImmune), Is.EqualTo((false, false)));
+        }
+
+        /// <summary>It never acts and gives nothing: whatever says otherwise is refused with its name.</summary>
+        [Test]
+        public void Build_DummyThatGivesOrActs_Throws()
+        {
+            foreach (var spoil in new Action<EnemyDefinition>[]
+            {
+                enemy => enemy.XpReward = 1,
+                enemy => enemy.GoldMax = 1,
+                enemy => enemy.LootTable = "rat_loot",
+                enemy => (enemy.Clan, enemy.AssistRange) = ("dummies", 1f),
+                enemy => enemy.Skills.Add("poison_bite"),
+                enemy => enemy.AggroRange = 1f,
+                enemy => enemy.Temperament = Temperament.Aggressive,
+            })
+            {
+                var definitions = new DummyContent().Add(new TestContent().Create());
+                spoil(definitions.Enemies.Find(enemy => enemy.Key == DummyContent.Dummy));
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{DummyContent.Dummy}' is a dummy"));
+            }
+        }
+
         [Test]
         public void Build_Temperament_InTheBlob()
         {
@@ -1902,6 +1937,7 @@ namespace Pit.Tests.Content
                 ("viper", CreatureKind.Beast),
                 ("fox", CreatureKind.Beast),
                 ("big_rat", CreatureKind.Beast),
+                ("training_dummy", CreatureKind.Humanoid),
                 ("bandit", CreatureKind.Humanoid),
                 ("bandit_archer", CreatureKind.Humanoid),
             }));
@@ -1925,7 +1961,7 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'rat'").And.Message.Contains("'rat_king'"));
         }
 
-        /// <summary>Every enemy type has its own loot table (design rule), so one enemy's drops are tuned without touching another's.</summary>
+        /// <summary>Every enemy type but a dummy has its own loot table (design rule), so one enemy's drops are tuned without touching another's.</summary>
         [Test]
         public void ShippedEnemies_EachHasItsOwnLootTable()
         {
@@ -1942,6 +1978,11 @@ namespace Pit.Tests.Content
             {
                 ref var enemy = ref content.Enemies[i];
                 string key = enemy.Key.ToString();
+                if (enemy.IsDummy)
+                {
+                    continue;
+                }
+
                 Assert.That(enemy.LootTableId, Is.Not.EqualTo(default(ContentId)), $"{key} has a loot table");
                 Assert.That(content.FindLootTable(enemy.LootTableId), Is.GreaterThanOrEqualTo(0), $"{key}: its loot table ships");
                 Assert.That(owners.TryAdd(enemy.LootTableId, key), Is.True, $"{key} shares its loot table with {(owners.TryGetValue(enemy.LootTableId, out var other) ? other : "")}");
@@ -2253,6 +2294,64 @@ namespace Pit.Tests.Content
             {
                 Assert.That(arena.IsLow[c], Is.EqualTo(c == 34 || c == 90), $"cell {c}");
                 Assert.That(arena.Walkable[c], Is.EqualTo(c != 32 && c != 34 && c != 90), $"cell {c}");
+            }
+        }
+
+        /// <summary>An NPC blocks its cell as something low, and splits what it stands between into regions as a wall does.</summary>
+        [Test]
+        public void Build_Npc_ItsCellBlockedAndLow()
+        {
+            var definitions = new TestContent().Create();
+            var definition = Location(definitions, "arena");
+            for (int x = 0; x < 10; x++)
+            {
+                if (x != 4)
+                {
+                    definition.BlockedCells.Add(new int2(x, 5));
+                }
+            }
+
+            new DummyContent().Stand(definition, new int2(4, 5));
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var arena = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("arena"))];
+            Assert.That(arena.Npcs.Length, Is.EqualTo(1));
+            Assert.That((arena.Npcs[0].Id, arena.Npcs[0].Cell, arena.Npcs[0].Faces), Is.EqualTo((new ContentId(DummyContent.Npc), new int2(4, 5), new float2(-1f, 0f))));
+            Assert.That((arena.Walkable[54], arena.IsLow[54]), Is.EqualTo((false, true)));
+            Assert.That((arena.Walkable[44], arena.IsLow[44]), Is.EqualTo((true, false)));
+            Assert.That(arena.Regions[44], Is.Not.EqualTo(arena.Regions[64]));
+        }
+
+        /// <summary>An NPC stands on free ground of its own, outside the hub, and looks somewhere.</summary>
+        [Test]
+        public void Build_BadNpc_Throws()
+        {
+            foreach (var (location, cells, spoil) in new (string, int2[], Action<LocationDefinition>?)[]
+            {
+                ("arena", new[] { new int2(4, 4) }, arena => arena.BlockedCells.Add(new int2(4, 4))),
+                ("arena", new[] { new int2(10, 4) }, null),
+                ("arena", new[] { new int2(4, 4), new int2(4, 4) }, null),
+                // The entry's.
+                ("arena", new[] { new int2(1, 1) }, null),
+                // The rat's zone.
+                ("field", new[] { new int2(10, 10) }, null),
+                ("hub", new[] { new int2(4, 4) }, null),
+                ("arena", new[] { new int2(4, 4) }, arena => arena.Npcs[0].Faces = float2.zero),
+                ("arena", new[] { new int2(4, 4) }, arena => arena.Npcs[0].Faces = new float2(float.NaN, 1f)),
+                ("arena", new[] { new int2(4, 4) }, arena => arena.Npcs[0].Key = ""),
+            })
+            {
+                var definitions = new TestContent().Create();
+                var definition = Location(definitions, location);
+                foreach (var cell in cells)
+                {
+                    new DummyContent().Stand(definition, cell);
+                }
+
+                spoil?.Invoke(definition);
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{location}'").And.Message.Contains("NPC"));
             }
         }
 

@@ -467,10 +467,22 @@ namespace Pit.Tests.Support
             return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
         }
 
-        /// <summary>Who is on its feet among these units and walkers; the caller syncs it once they are drawn.</summary>
-        public Standers CreateStanders(UnitViews units, HubWalkers walkers)
+        /// <summary>
+        /// The watched location's NPCs on this rig's scene, the one place their constructor is called from in tests; the caller
+        /// disposes them (before the rig).
+        /// </summary>
+        public NpcViews CreateNpcViews(SimTestWorld sim, WatchedLocation watched, IsoProjection projection, ContentAssetIndex? assets = null)
         {
-            return new Standers(units, walkers, Config);
+            var looks = assets == null ? Looks : new UnitLooks(assets, Config);
+            assets ??= Assets;
+            var factory = CreateUnitViewFactory(projection);
+            return new NpcViews(sim.World, watched, projection, factory, new UnitStyler(assets, factory, looks, Layers, new HeldSet(assets)), Animator, Config, Destroyer);
+        }
+
+        /// <summary>Who is on its feet among these units, NPCs and walkers; the caller syncs it once they are drawn.</summary>
+        public Standers CreateStanders(UnitViews units, NpcViews npcs, HubWalkers walkers)
+        {
+            return new Standers(units, npcs, walkers, Config);
         }
 
         /// <summary>The steps in the water of <see cref="Waters"/>, the one place their constructor is called from in tests; the caller disposes them (before the rig).</summary>

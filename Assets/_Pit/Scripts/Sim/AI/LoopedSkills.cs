@@ -309,8 +309,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Fills HitTargets with whom a skill that strikes all around its user would hit if it started now, as the swing start
-        /// asks it later in the tick (SkillHits.CollectStartTargets), but for those its own shots are sure to kill (SureKills); false
-        /// for nobody.
+        /// asks it later in the tick (SkillHits.CollectStartTargets), but for those its own shots are sure to kill (SureKills) and
+        /// a Dummy; false for nobody.
         /// </summary>
         private bool TryCollectAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
         {
@@ -323,9 +323,9 @@ namespace Pit.Sim.AI
             }
 
             var sureKills = context.SureKills.Of(character);
-            for (int i = context.HitTargets.Length - 1; i >= 0 && sureKills.Length > 0; i--)
+            for (int i = context.HitTargets.Length - 1; i >= 0; i--)
             {
-                if (sureKills.Contains(context.HitTargets[i]))
+                if (sureKills.Contains(context.HitTargets[i]) || context.Dummies.HasComponent(context.HitTargets[i]))
                 {
                     context.HitTargets.RemoveAt(i);
                 }

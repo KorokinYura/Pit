@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f719abc6f1977b54385c97b05b1cb5df, type: 3}
+  m_Name: soldier
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.NpcAsset
+  DisplayName: Soldier
+  Look:
+    Idle:
+      Frames:
+      - {fileID: 1266788827, guid: 006c419b0436b6640ba91804751938dd, type: 3}
+      - {fileID: -709825500, guid: 006c419b0436b6640ba91804751938dd, type: 3}
+      - {fileID: 205043147, guid: 006c419b0436b6640ba91804751938dd, type: 3}
+      - {fileID: -709825500, guid: 006c419b0436b6640ba91804751938dd, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames: []
+      FramesPerSecond: 8
+    Die:
+      Frames: []
+      FramesPerSecond: 8
+    Swings: []
+    Frame:
+      serializedVersion: 2
+      x: -0.3203125
+      y: -0.078125
+      width: 0.640625
+      height: 0.921875
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+    Trail: 0

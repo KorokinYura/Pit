@@ -44,12 +44,12 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// Has every enemy of shipped content attack first, for a test that measures a fight or a chase nobody has to start: by
+        /// Has every enemy of shipped content but the dummies attack first, for a test that measures a fight or a chase nobody has to start: by
         /// themselves the shipped animals are calm.
         /// </summary>
         public void MakeEnemiesAggressive(ContentDefinitions content)
         {
-            foreach (var enemy in content.Enemies)
+            foreach (var enemy in content.Enemies.FindAll(enemy => !enemy.IsDummy))
             {
                 enemy.Temperament = Temperament.Aggressive;
             }

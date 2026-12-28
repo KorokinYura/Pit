@@ -52,6 +52,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<LocalTransform> Transforms;
         public ComponentLookup<BodyRadius> Radii;
         public ComponentLookup<Dead> Dead;
+        /// <summary>For whom a character finds without the location's list of enemies, which has no Dummy.</summary>
+        public ComponentLookup<Dummy> Dummies;
         /// <summary>Whether a dead member's body can be raised, and where it lies.</summary>
         public FallenReach FallenReach;
         public ComponentLookup<Fallen> Fallen;

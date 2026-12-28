@@ -224,6 +224,83 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>A dummy only stands: with nothing but one picture, that is all it shows, and nothing is missed.</summary>
+        [Test]
+        public void ForEnemy_Dummy_StandsInItsOnePicture()
+        {
+            using var rig = new PresentationRig();
+            var dummy = CreateEnemy(rig, 0);
+            dummy.IsDummy = true;
+            dummy.Look = new BodyLook { Idle = rig.CreateClip(1), ShadowWidth = 0.4f };
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.Add(dummy);
+            try
+            {
+                var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
+
+                var look = looks.ForEnemy(new ContentId(dummy.name), 5);
+
+                Assert.That(new[] { look.Idle, look.Walk, look.Die }, Is.All.SameAs(dummy.Look.Idle));
+                Assert.That((look.ShadowWidth, look.Tint, look.Swings.Count), Is.EqualTo((0.4f, dummy.Look.Tint, 0)));
+                Assert.That(looks.ForEnemy(new ContentId(dummy.name), 6), Is.SameAs(look), "made once");
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.DestroyImmediate(dummy);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        /// <summary>An NPC stands in its idle clip; one without an asset or a clip is drawn all the same, with the fallback, and logged once.</summary>
+        [Test]
+        public void ForNpc_Stands_ElseTheFallback()
+        {
+            using var rig = new PresentationRig();
+            var guard = CreateNpc("guard", rig.CreateClip(3));
+            var bare = CreateNpc("bare", new SpriteClip());
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            location.name = "field";
+            // One of them stands in two places.
+            foreach (var npc in new[] { guard, bare, guard })
+            {
+                location.Npcs.Add(new LocationAsset.NpcPlace { Npc = npc });
+            }
+
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.Add(location);
+            try
+            {
+                var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
+                LogAssert.Expect(LogType.Warning, new Regex("NPC 'bare'.*Idle"));
+                LogAssert.Expect(LogType.Warning, new Regex("No NPC asset"));
+
+                for (int i = 0; i < 2; i++)
+                {
+                    Assert.That(looks.ForNpc(new ContentId("guard")).Walk, Is.SameAs(guard.Look.Idle));
+                    Assert.That(looks.ForNpc(new ContentId("bare")).Idle, Is.SameAs(rig.Config.FallbackLook.Idle));
+                    Assert.That(looks.ForNpc(new ContentId("nobody")), Is.SameAs(looks.Fallback));
+                }
+
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                foreach (var asset in new Object[] { guard, bare, location, catalog })
+                {
+                    Object.DestroyImmediate(asset);
+                }
+            }
+
+            NpcAsset CreateNpc(string key, SpriteClip idle)
+            {
+                var npc = ScriptableObject.CreateInstance<NpcAsset>();
+                npc.name = key;
+                npc.Look.Idle = idle;
+                return npc;
+            }
+        }
+
         [Test]
         public void ForEnemy_NoAsset_FallbackForEveryIndex_LoggedOnce()
         {

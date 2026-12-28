@@ -46,7 +46,7 @@ MonoBehaviour:
   HoverSprite: {fileID: 0}
   IsWalkSpot: 0
   IsTuft: 0
-  Flat: {fileID: 0}
+  Flat: {fileID: 21300000, guid: 909f111d4b4c82f479206d7f02e6c8bb, type: 3}
   Clumps: []
   Soil: {fileID: 0}
   IsSown: 0

@@ -371,6 +371,8 @@ namespace Pit.Sim.Content
         public float AssistRange;
         /// <summary>No stun lands on it and nothing pushes it; other debuffs land.</summary>
         public bool IsControlImmune;
+        /// <summary>A training dummy: it stands, can't die and gives nothing (Dummy).</summary>
+        public bool IsDummy;
     }
 
     public sealed class ItemDefinition
@@ -545,5 +547,15 @@ namespace Pit.Sim.Content
         /// <summary>Local to the location.</summary>
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>Who stands here without being a unit, each on a free cell of its own; the bake makes that cell blocked and low.</summary>
+        public List<NpcDefinition> Npcs = new List<NpcDefinition>();
+    }
+
+    public sealed class NpcDefinition
+    {
+        public string Key = string.Empty;
+        public int2 Cell;
+        /// <summary>Which way it looks, on the ground; any length but zero.</summary>
+        public float2 Faces;
     }
 }

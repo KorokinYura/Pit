@@ -220,7 +220,7 @@ namespace Pit.Tests.Content
             var locations = assets.OfType<LocationAsset>().Select(location => (location.name, location.DisplayName)).ToList();
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
-            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
+            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar"), ("outpost", "Outpost") }));
             Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
         }
 
@@ -241,7 +241,7 @@ namespace Pit.Tests.Content
             var enemies = assets.OfType<EnemyAsset>().Select(enemy => (enemy.name, enemy.DisplayName)).ToList();
 
             Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran") }));
-            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("viper", "Viper"), ("fox", "Fox"), ("big_rat", "Big rat"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer") }));
+            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("viper", "Viper"), ("fox", "Fox"), ("big_rat", "Big rat"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer"), ("training_dummy", "Training dummy") }));
             foreach (var quest in assets.OfType<QuestAsset>())
             {
                 Assert.That(quest.Description, Is.Not.Empty, $"{quest.name}: no description");

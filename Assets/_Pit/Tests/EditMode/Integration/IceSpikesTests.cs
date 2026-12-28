@@ -149,6 +149,22 @@ namespace Pit.Tests.Integration
             Assert.That(LaunchesOver(sim, 10).Select(launch => launch.Target), Is.EqualTo(new[] { fighter, fighter, fighter }));
         }
 
+        /// <summary>A dummy fights nobody, so the spikes wait through any number of blows on it.</summary>
+        [Test]
+        public void LastSwingAtADummy_NothingLaunched()
+        {
+            using var sim = NewSim();
+            var mage = SendMage(sim);
+            var dummy = sim.SpawnEnemy("training_dummy", Arena, _near);
+            sim.OrderSkill(mage, MageContent.Spark, dummy);
+            sim.Tick(12);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(mage).Target, Is.EqualTo(dummy), "precondition");
+
+            sim.LandEffect(mage, MageContent.IceSpikesEffect);
+
+            Assert.That(LaunchesOver(sim, 40), Is.Empty);
+        }
+
         /// <summary>The buff cast on the mage itself is its last swing, so whom it struck before is no longer the first.</summary>
         [Test]
         public void CastAfterASpark_NearestFighter()

@@ -28,6 +28,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, AreaClip?[]> _coneClips = new Dictionary<ContentId, AreaClip?[]>();
         // Whether the other clips can be shown, once looked through, by their asset's id and their field's name.
         private readonly Dictionary<(ContentId Id, string Clip), bool> _shownClips = new Dictionary<(ContentId Id, string Clip), bool>();
+        private readonly Dictionary<ContentId, NpcAsset> _npcs = new Dictionary<ContentId, NpcAsset>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
@@ -92,6 +93,7 @@ namespace Pit.Presentation
                         break;
                     case LocationAsset location:
                         Add(_locations, location, "location");
+                        AddNpcs(location);
                         AddVillagers(location);
                         AddShop(location);
                         break;
@@ -131,6 +133,9 @@ namespace Pit.Presentation
         public bool TryGetClass(ContentId id, [MaybeNullWhen(false)] out ClassAsset asset) => _classes.TryGetValue(id, out asset);
 
         public bool TryGetEnemy(ContentId id, [MaybeNullWhen(false)] out EnemyAsset asset) => _enemies.TryGetValue(id, out asset);
+
+        /// <summary>An NPC of any of the catalog's locations.</summary>
+        public bool TryGetNpc(ContentId id, [MaybeNullWhen(false)] out NpcAsset asset) => _npcs.TryGetValue(id, out asset);
 
         public bool TryGetItem(ContentId id, [MaybeNullWhen(false)] out ItemAsset asset) => _items.TryGetValue(id, out asset);
 
@@ -497,6 +502,18 @@ namespace Pit.Presentation
             }
 
             return skipped;
+        }
+
+        /// <summary>One NPC may stand in several places; two of one key are a mistake, as in the catalog.</summary>
+        private void AddNpcs(LocationAsset location)
+        {
+            foreach (var place in location.Npcs)
+            {
+                if (place.Npc != null && !(_npcs.TryGetValue(new ContentId(place.Npc.name), out var known) && known == place.Npc))
+                {
+                    Add(_npcs, place.Npc, "NPC");
+                }
+            }
         }
 
         /// <summary>The hub's villagers; another location's list is refused when the catalog is baked, so it is not read.</summary>

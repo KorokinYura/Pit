@@ -25,7 +25,8 @@ namespace Pit.Tests.Content
 
         [TestCase("field")]
         [TestCase("hub")]
-        public void FieldAndHub_ForestOnEverySide(string key)
+        [TestCase("outpost")]
+        public void OpenLocation_ForestOnEverySide(string key)
         {
             var edges = Location(key).Edges;
 

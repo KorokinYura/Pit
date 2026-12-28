@@ -503,6 +503,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_IsDummy()
+        {
+            var dummy = Create<EnemyAsset>("training_dummy");
+            var rat = Create<EnemyAsset>("rat");
+            dummy.IsDummy = true;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { dummy, rat });
+
+            Assert.That(content.Enemies.Select(enemy => enemy.IsDummy), Is.EqualTo(new[] { true, false }));
+        }
+
+        [Test]
         public void Convert_CreatureKind()
         {
             var rat = Create<EnemyAsset>("rat");
@@ -987,6 +999,43 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_Npcs()
+        {
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), Vector2.zero);
+            try
+            {
+                var assets = CreateFieldContent();
+                var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+                var guard = Create<NpcAsset>("guard");
+                guard.DisplayName = "Guard";
+                guard.Look = new BodyLook { Idle = new SpriteClip { Frames = new[] { sprite }, FramesPerSecond = 1f }, ShadowWidth = 0.5f };
+                field.Npcs.Add(new LocationAsset.NpcPlace { Npc = guard, Cell = new int2(4, 5), Faces = new float2(0f, -1f) });
+                field.Npcs.Add(new LocationAsset.NpcPlace { Npc = guard, Cell = new int2(6, 5) });
+
+                var npcs = new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().Npcs;
+
+                Assert.That(npcs.Select(npc => (npc.Key, npc.Cell, npc.Faces)), Is.EqualTo(new[] { ("guard", new int2(4, 5), new float2(0f, -1f)), ("guard", new int2(6, 5), new float2(-1f, 0f)) }));
+
+                // What it can't be drawn or named without.
+                AssertRefused("'guard'", () => guard.DisplayName = "", () => guard.DisplayName = "Guard");
+                AssertRefused("'guard'", () => guard.Look.ShadowWidth = 0f, () => guard.Look.ShadowWidth = 0.5f);
+                AssertRefused("'guard'", () => guard.Look.Idle.FramesPerSecond = 0f, () => guard.Look.Idle.FramesPerSecond = 1f);
+                AssertRefused("NPC 1", () => field.Npcs[1].Npc = null, () => field.Npcs[1].Npc = guard);
+
+                void AssertRefused(string named, System.Action spoil, System.Action mend)
+                {
+                    spoil();
+                    Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException.With.Message.Contains("'field'").And.Message.Contains(named));
+                    mend();
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(sprite);
+            }
+        }
+
+        [Test]
         public void Location_WithoutMap_Throws()
         {
             var field = Create<LocationAsset>("field");
@@ -1019,7 +1068,7 @@ namespace Pit.Tests.Authoring
 
             using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
 
-            Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
+            Assert.That(blob.Value.Locations.Length, Is.EqualTo(4));
             for (int l = 0; l < blob.Value.Locations.Length; l++)
             {
                 ref var location = ref blob.Value.Locations[l];
@@ -1051,7 +1100,7 @@ namespace Pit.Tests.Authoring
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
             {
-                Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
+                Assert.That(blob.Value.Locations.Length, Is.EqualTo(4));
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].IsStarter, Is.True, "the first hire needs a starter class");
@@ -1087,9 +1136,9 @@ namespace Pit.Tests.Authoring
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-                    // Villagers, map edges and the waters' looks are presentation only (never baked): their locations name the first two,
+                    // Villagers, map edges and the waters' looks are presentation only (never baked): their locations name the first two, and the NPCs,
                     // the looks' tiles name them, not the catalog. The credits are the main menu's.
-                    if (asset is not ContentCatalog and not VillagerAsset and not MapEdgeAsset and not WaterLook and not CreditsAsset)
+                    if (asset is not ContentCatalog and not VillagerAsset and not NpcAsset and not MapEdgeAsset and not WaterLook and not CreditsAsset)
                     {
                         Assert.That(catalog, Does.Contain(asset), path + " is in the catalog");
                     }

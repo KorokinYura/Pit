@@ -1267,6 +1267,14 @@ namespace Pit.Tests.Presentation
             return content;
         }
 
+        /// <summary>The test content with a shipped NPC on the field, beside the entry.</summary>
+        private ContentDefinitions WithSoldier()
+        {
+            var content = new TestContent().Create();
+            content.Locations.Find(location => location.Key == "field").Npcs.Add(new NpcDefinition { Key = "soldier", Cell = new int2(4, 1), Faces = new float2(-1f, 0f) });
+            return content;
+        }
+
         /// <summary>The test content with a stun and the charge.</summary>
         private ContentDefinitions ControlSkills()
         {
@@ -1306,7 +1314,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null, bool hasControl = false)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : null, seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : WithSoldier(), seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)

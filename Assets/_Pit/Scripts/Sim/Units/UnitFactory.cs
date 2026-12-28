@@ -113,6 +113,11 @@ namespace Pit.Sim.Units
             var finalStats = rules.CalculateFinalStats(enemy.Stats);
             _commands.SetComponent(unit, new FinalStats { Value = finalStats });
             AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, finalStats.MaxHp, mana: 0);
+            if (enemy.IsDummy)
+            {
+                _commands.AddComponent<Dummy>(unit);
+            }
+
             return unit;
         }
 

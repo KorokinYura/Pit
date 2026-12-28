@@ -19,6 +19,7 @@ namespace Pit.Sim.Combat
     /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts of 0 and below are ignored.
     /// An enemy also remembers the last unit of the other side that damaged it (AttackMemory): of several in one tick the
     /// one with the highest PersistentId, the last in that order.
+    /// A Dummy takes the blow and loses nothing: it heals at once, so it can't die and nobody is remembered for it.
     /// Each applied damage request emits a HitEvent and each heal that restored anything a HealEvent (with SimEvent,
     /// in the same order), so presentation can show the numbers. Requests are destroyed.
     /// </summary>
@@ -62,6 +63,7 @@ namespace Pit.Sim.Combat
             var teams = SystemAPI.GetComponentLookup<Team>(true);
             var attacks = new AttackMemory(SystemAPI.GetComponentLookup<LastAttacker>(), teams, new LivingUnits(teams, dead, state.EntityManager));
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
+            var dummies = SystemAPI.GetComponentLookup<Dummy>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
             var heals = OrderHeals(persistentIds);
@@ -104,9 +106,13 @@ namespace Pit.Sim.Combat
                     continue;
                 }
 
-                healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
-                lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
-                attacks.Notice(damage.Target, damage.Source, tick);
+                if (!dummies.HasComponent(damage.Target))
+                {
+                    healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
+                    lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
+                    attacks.Notice(damage.Target, damage.Source, tick);
+                }
+
                 teams.TryGetComponent(damage.Target, out var targetTeam);
                 var place = new EventPlace(damage.Target, state.EntityManager, transforms);
                 var hitEvent = commands.CreateEntity(_hitEventArchetype);

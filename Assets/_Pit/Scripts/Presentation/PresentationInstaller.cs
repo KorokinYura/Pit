@@ -92,6 +92,7 @@ namespace Pit.Presentation
             builder.Register<UnitCasts>(Lifetime.Singleton);
             builder.Register<OverheadShots>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
+            builder.Register<NpcViews>(Lifetime.Singleton);
             builder.Register<ProjectileViews>(Lifetime.Singleton);
             builder.Register<FallingSpells>(Lifetime.Singleton);
             builder.Register<FlashMaterials>(Lifetime.Singleton);

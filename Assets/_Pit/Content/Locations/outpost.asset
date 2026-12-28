@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
+  m_Name: outpost
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
+  DisplayName: Outpost
+  Map: {fileID: 3918518008669127600, guid: 3eca2f4ed5f22774baff1965bfacbbeb, type: 3}
+  SpawnZones:
+  - Tile: {fileID: 11400000, guid: bea0a939ea79c7d4ea5bdedb119702b5, type: 2}
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    Count: 8
+    RespawnTicks: 200
+  - Tile: {fileID: 11400000, guid: 96809fdc28099af43a1e7f2817ea44b4, type: 2}
+    Enemy: {fileID: 11400000, guid: 8a369f795cc102b4e9ab9e3332f47ad4, type: 2}
+    Count: 8
+    RespawnTicks: 250
+  - Tile: {fileID: 11400000, guid: 4f98fb19824165046a596bc3112c5557, type: 2}
+    Enemy: {fileID: 11400000, guid: 83052bad5b85f2749955fc4a1669faa2, type: 2}
+    Count: 8
+    RespawnTicks: 300
+  - Tile: {fileID: 11400000, guid: d400b9c9bf7c384499131d32d110c705, type: 2}
+    Enemy: {fileID: 11400000, guid: 6e6db7a1ebca4044dade80460096bd71, type: 2}
+    Count: 6
+    RespawnTicks: 300
+  - Tile: {fileID: 11400000, guid: 927547cc856b82c4784e9c569248de4e, type: 2}
+    Enemy: {fileID: 11400000, guid: 191e8a8121fb51245a3bfbcb372f498b, type: 2}
+    Count: 1
+    RespawnTicks: 50
+  EntryPosition:
+    x: 58.5
+    y: 17.5
+  IsHub: 0
+  Npcs:
+  - Npc: {fileID: 11400000, guid: e019376eb24361d4e9d6362b6bd45da7, type: 2}
+    Cell:
+      x: 61
+      y: 15
+    Faces:
+      x: -1
+      y: 0
+  - Npc: {fileID: 11400000, guid: 343de0a1b9a825d4086a42a279f02f4b, type: 2}
+    Cell:
+      x: 53
+      y: 16
+    Faces:
+      x: -1
+      y: 0
+  - Npc: {fileID: 11400000, guid: ee428677a188e9d4392194471493c1c7, type: 2}
+    Cell:
+      x: 53
+      y: 19
+    Faces:
+      x: -1
+      y: 0
+  - Npc: {fileID: 11400000, guid: 1f39bcb67a27e6d4b9bfdb52c25d76cd, type: 2}
+    Cell:
+      x: 64
+      y: 15
+    Faces:
+      x: -1
+      y: 0
+  - Npc: {fileID: 11400000, guid: fa01fdf13f434774287f5e7c32013dd8, type: 2}
+    Cell:
+      x: 64
+      y: 18
+    Faces:
+      x: 0
+      y: -1
+  - Npc: {fileID: 11400000, guid: 343de0a1b9a825d4086a42a279f02f4b, type: 2}
+    Cell:
+      x: 3
+      y: 17
+    Faces:
+      x: 1
+      y: 0
+  - Npc: {fileID: 11400000, guid: ee428677a188e9d4392194471493c1c7, type: 2}
+    Cell:
+      x: 3
+      y: 18
+    Faces:
+      x: 1
+      y: 0
+  Villagers: []
+  Shop: {fileID: 0}
+  Edges:
+    TopLeft: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    TopRight: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    BottomRight: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    BottomLeft: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    SideRadius: 20
+    EndRadius: 14
+    Roads:
+    - Cell:
+        x: 0
+        y: 17
+      Step:
+        x: -1
+        y: 0
+    - Cell:
+        x: 0
+        y: 18
+      Step:
+        x: -1
+        y: 0

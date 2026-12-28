@@ -394,7 +394,7 @@ namespace Pit.Tests.Content
         public void EnemyLooks_TheManifestsClips()
         {
             var manifest = LoadEnemiesManifest();
-            var enemies = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().ToList();
+            var enemies = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().Where(enemy => !enemy.IsDummy).ToList();
             Assert.That(enemies.Select(enemy => enemy.name), Is.EquivalentTo(_enemySheets.Keys));
             float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
             foreach (var enemy in enemies)
@@ -413,6 +413,49 @@ namespace Pit.Tests.Content
                     Assert.That(look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), sheets[i]);
                     Assert.That(look.Tint, Is.EqualTo(Color.white), $"{sheets[i]}: drawn in its own colors");
                 }
+            }
+        }
+
+        /// <summary>The training dummy only stands: one picture, as it is drawn, and no clip of anything it never does.</summary>
+        [Test]
+        public void Dummy_OneStillPicture()
+        {
+            var dummy = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().Single(enemy => enemy.IsDummy);
+            var look = dummy.AllLooks.Single();
+
+            Assert.That(dummy.name, Is.EqualTo("training_dummy"));
+            Assert.That(look.Idle.IsComplete, Is.True);
+            Assert.That(look.Idle.Frames.Select(AssetDatabase.GetAssetPath), Is.EqualTo(new[] { ArtFolder + "Outpost/dummy.png" }));
+            Assert.That(look.Ready.Frames.Concat(look.Walk.Frames).Concat(look.Die.Frames), Is.Empty);
+            Assert.That(look.Swings, Is.Empty);
+            Assert.That((look.Tint, look.Trail), Is.EqualTo((Color.white, SwingTrail.None)));
+            Assert.That(look.ShadowWidth, Is.GreaterThan(0f));
+            var picture = look.Idle.Frames[0].bounds;
+            Assert.That(look.Frame.width, Is.GreaterThan(0f).And.LessThanOrEqualTo(picture.size.x));
+            Assert.That(look.Frame.yMin, Is.GreaterThanOrEqualTo(picture.min.y - 0.001f), "from the foot of the post");
+            Assert.That(look.Frame.yMax, Is.LessThanOrEqualTo(picture.max.y + 0.001f), "to its head");
+        }
+
+        /// <summary>Every soldier sheet has its NPC, who stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
+        [Test]
+        public void NpcLooks_TheSoldiersIdleClips()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest));
+            float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
+            var npcs = AssetDatabase.FindAssets("t:NpcAsset").Select(guid => AssetDatabase.LoadAssetAtPath<NpcAsset>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+
+            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers));
+            foreach (var npc in npcs)
+            {
+                var sheet = manifest["sheets"]![npc.name]!;
+                var idle = npc.Look.Idle;
+                Assert.That(idle.IsComplete, Is.True, npc.name);
+                Assert.That(idle.Frames.Select(frame => frame.name), Is.EqualTo(sheet["clips"]!["idle"]!.Select(number => (string?)sheet["sprites"]![(int)number]!["name"])), npc.name);
+                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(SoldiersFolder + npc.name + ".png"), npc.name);
+                Assert.That(idle.FramesPerSecond, Is.EqualTo((float)sheet["frameRates"]!["idle"]!), npc.name);
+                float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
+                Assert.That(npc.Look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), npc.name);
+                Assert.That((npc.Look.Tint, npc.Look.ShadowWidth), Is.EqualTo((Color.white, 30f / 64f)), npc.name);
             }
         }
 
@@ -938,7 +981,7 @@ namespace Pit.Tests.Content
 
         private float SecondsOf(SpriteClip clip) => clip.Frames.Length / clip.FramesPerSecond;
 
-        /// <summary>Each look of each shipped class and enemy: its key, the look and its body radius; an enemy's other looks after its first.</summary>
+        /// <summary>Each look of each shipped class and enemy that acts: its key, the look and its body radius; an enemy's other looks after its first.</summary>
         private List<(string Name, BodyLook Look, float Radius)> ShippedLooks()
         {
             var looks = new List<(string, BodyLook, float)>();
@@ -949,7 +992,7 @@ namespace Pit.Tests.Content
                     case ClassAsset characterClass:
                         looks.Add((characterClass.name, characterClass.Look, characterClass.BodyRadius));
                         break;
-                    case EnemyAsset enemy:
+                    case EnemyAsset { IsDummy: false } enemy:
                         looks.AddRange(enemy.AllLooks.Select(look => (enemy.name, look, enemy.BodyRadius)));
                         break;
                 }

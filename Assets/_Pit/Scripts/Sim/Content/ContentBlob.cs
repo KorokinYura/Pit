@@ -650,6 +650,8 @@ namespace Pit.Sim.Content
         public float AssistRange;
         /// <summary>No stun lands on it (ApplyEffectSystem) and nothing pushes it (ApplyPushSystem); other debuffs land.</summary>
         public bool IsControlImmune;
+        /// <summary>It gets the Dummy tag; the bake makes it IsControlImmune too.</summary>
+        public bool IsDummy;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -847,7 +849,17 @@ namespace Pit.Sim.Content
         public BlobArray<SpawnZoneBlob> SpawnZones;
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>In content order; each stands in the middle of its cell, which is not walkable and low.</summary>
+        public BlobArray<NpcBlob> Npcs;
 
         ContentId IContentEntry.Id => Id;
+    }
+
+    public struct NpcBlob
+    {
+        public ContentId Id;
+        public int2 Cell;
+        /// <summary>Which way it looks, on the ground; not zero.</summary>
+        public float2 Faces;
     }
 }

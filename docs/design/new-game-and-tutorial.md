@@ -1,6 +1,6 @@
 # New game and tutorial
 
-**Planned**, for the [demo](demo.md), but the main menu, which is built. Today a new game starts in the hub with no character: the tavern window opens on Hire by itself, once each time a game is entered, and the first free hire is made there (Yura, 2026-12-17: for now). The debug window's Quick start (editor and development builds only) hires one too.
+**Planned**, for the [demo](demo.md), but the main menu and the outpost with its beasts, soldiers and dummy ([world](world-and-locations.md#the-outpost-its-people-and-its-dummy)), which are built. Today a new game starts in the hub with no character: the tavern window opens on Hire by itself, once each time a game is entered, and the first free hire is made there (Yura, 2026-12-17: for now). The debug window's Quick start (editor and development builds only) hires one too.
 
 ## The main menu
 
@@ -16,7 +16,7 @@
 ## Starting a new game
 
 - The player creates the first character in the character editor: a name, the looks and a starter class (the warrior, the archer or the elemental mage). **[Yura]** It is the first free hire (`FreeHires`). The editor shows only these three classes, each with two lines on how it plays and the icons of its first skills with their tooltips; its stats stand smaller below. **[Yura]** Later characters are hired in the tavern. Planned after the demo: a background (see [characters](characters-and-progression.md)). **[Yura]**
-- The character appears in the **outpost**, a location of the duke's: a round camp with a high palisade, guards at its entrance and NPCs inside. **[Yura]** It is in a group of its own, so every group rule applies from the first moment. The guards keep enemies out, so nothing attacks a player who reads.
+- The character appears in the **outpost**, a location of the duke's: a round camp with a high palisade, guards at its entrance and NPCs inside. **[Yura]** It is in a group of its own, so every group rule applies from the first moment. Nothing attacks first there, so a player can read in peace.
 - **The outpost's map** is several screens large, with a ruined house on the side opposite to the camp: the rat king lives in its cellar. **[Yura]** Between them each kind of enemy has a place of its own, in the order of the quests: rats by the palisade, vipers round a pond, foxes in a clearing of the wood, big rats before the ruins. It has no human enemies. **[Yura]** Soldiers close the road to the village until the training opens the village; from then on the road is a passage to the hub.
 - The hub is closed until the tutorial opens it. Until then Recall is not available, and a wiped-out group comes back only with Rejoin. **[Yura]**
 

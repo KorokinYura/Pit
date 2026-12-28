@@ -1138,7 +1138,7 @@ namespace Pit.Tests.Content
             Assert.That(king.SkillIds[0], Is.EqualTo(strike.Id), "first of its skills");
             for (int i = 0; i < content.Enemies.Length; i++)
             {
-                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id), content.Enemies[i].Key.ToString());
+                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id || content.Enemies[i].IsDummy), content.Enemies[i].Key.ToString());
             }
         }
 

@@ -43,6 +43,7 @@ namespace Pit.Sim.Content
                 RejectBadLeash(definition);
                 RejectUnknownTemperament(definition);
                 RejectBadClan(definition);
+                RejectBadDummy(definition);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
@@ -55,7 +56,8 @@ namespace Pit.Sim.Content
                 entry.Temperament = definition.Temperament;
                 entry.ClanId = string.IsNullOrEmpty(definition.Clan) ? default : new ContentId(definition.Clan);
                 entry.AssistRange = definition.AssistRange;
-                entry.IsControlImmune = definition.IsControlImmune;
+                entry.IsControlImmune = definition.IsControlImmune || definition.IsDummy;
+                entry.IsDummy = definition.IsDummy;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
             }
@@ -63,13 +65,18 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// Every enemy type has its own loot table, so one enemy's drops are tuned without touching another's: an enemy
-        /// without one, or two enemies with the same one, throw ArgumentException naming the enemy keys.
+        /// without one, or two enemies with the same one, throw ArgumentException naming the enemy keys. A dummy has none.
         /// </summary>
         private void RejectSharedLootTables(List<EnemyDefinition> enemies)
         {
             var owners = new Dictionary<string, string>();
             foreach (var enemy in enemies)
             {
+                if (enemy.IsDummy)
+                {
+                    continue;
+                }
+
                 if (string.IsNullOrEmpty(enemy.LootTable))
                 {
                     throw new ArgumentException($"Enemy '{enemy.Key}' has no loot table; every enemy type needs its own.", nameof(enemies));
@@ -137,6 +144,22 @@ namespace Pit.Sim.Content
             if (!isInRange || float.IsInfinity(definition.AssistRange))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs a finite AssistRange above 0 with a clan and 0 without one ('{definition.Clan}', {definition.AssistRange}).");
+            }
+        }
+
+        /// <summary>A dummy never acts and gives nothing, so a field that says otherwise is a mistake.</summary>
+        private void RejectBadDummy(EnemyDefinition definition)
+        {
+            if (!definition.IsDummy)
+            {
+                return;
+            }
+
+            bool isGiving = definition.XpReward != 0 || definition.GoldMax != 0 || !string.IsNullOrEmpty(definition.LootTable);
+            bool isActing = definition.AggroRange != 0f || definition.Temperament != Temperament.Passive || !string.IsNullOrEmpty(definition.Clan) || definition.Skills.Count > 0;
+            if (isGiving || isActing)
+            {
+                throw new ArgumentException($"Enemy '{definition.Key}' is a dummy: it needs no experience, gold, loot table, clan or skills, AggroRange 0 and the {Temperament.Passive} temperament.", nameof(definition));
             }
         }
 

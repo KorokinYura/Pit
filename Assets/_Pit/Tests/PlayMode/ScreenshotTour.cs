@@ -3519,11 +3519,12 @@ namespace Pit.Tests.PlayMode
         private List<Entity> LineUpEnemies(Entity hero)
         {
             const float Spacing = 1.6f;
-            int count = EnemyKinds();
+            var kinds = EnemyKinds();
+            int count = kinds.Count;
             var row = new (int Kind, float2 Offset)[count];
             for (int i = 0; i < count; i++)
             {
-                row[i] = (i, OnScreen((i - (count - 1) / 2f) * Spacing, 4f));
+                row[i] = (kinds[i], OnScreen((i - (count - 1) / 2f) * Spacing, 4f));
             }
 
             return SpawnEnemies(hero, row);
@@ -3557,11 +3558,21 @@ namespace Pit.Tests.PlayMode
             return spawned;
         }
 
-        /// <summary>How many kinds of enemies the content has.</summary>
-        private int EnemyKinds()
+        /// <summary>The kinds of enemies that act, by their index in the content: every one but a dummy.</summary>
+        private List<int> EnemyKinds()
         {
             using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            return query.GetSingleton<ContentDatabase>().Blob.Value.Enemies.Length;
+            ref var enemies = ref query.GetSingleton<ContentDatabase>().Blob.Value.Enemies;
+            var kinds = new List<int>();
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (!enemies[i].IsDummy)
+                {
+                    kinds.Add(i);
+                }
+            }
+
+            return kinds;
         }
 
         private int KindOf(string enemy)
@@ -3592,12 +3603,12 @@ namespace Pit.Tests.PlayMode
         private (int Kind, float2 Offset)[] RingOfEnemies(float radius)
         {
             const int Count = 8;
-            int kinds = EnemyKinds();
+            var kinds = EnemyKinds();
             var ring = new (int Kind, float2 Offset)[Count];
             for (int i = 0; i < Count; i++)
             {
                 math.sincos(math.PI * 2f * i / Count - math.PI / 4f, out float y, out float x);
-                ring[i] = (i % kinds, new float2(x, y) * radius);
+                ring[i] = (kinds[i % kinds.Count], new float2(x, y) * radius);
             }
 
             return ring;

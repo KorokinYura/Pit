@@ -30,6 +30,7 @@ namespace Pit.Presentation
         private readonly Rejections _rejections;
         private readonly FieldDetails _details;
         private readonly UnitViews _units;
+        private readonly NpcViews _npcs;
         private readonly ProjectileViews _projectiles;
         private readonly FallingSpells _spells;
         private readonly HitReactions _reactions;
@@ -57,7 +58,7 @@ namespace Pit.Presentation
         private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, FallingSpells spells, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, NpcViews npcs, ProjectileViews projectiles, FallingSpells spells, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -69,6 +70,7 @@ namespace Pit.Presentation
             _rejections = rejections;
             _details = details;
             _units = units;
+            _npcs = npcs;
             _projectiles = projectiles;
             _spells = spells;
             _reactions = reactions;
@@ -116,6 +118,8 @@ namespace Pit.Presentation
             // Whether Alt shows the field's details, before what draws them.
             _details.Sync();
             _units.Sync(now);
+            // Before the grass gives way.
+            _npcs.Sync(now);
             // In the order it reads: what is in the field, then the signs of a hit; nothing visible depends on it.
             _projectiles.Sync(now);
             _spells.Sync(now);

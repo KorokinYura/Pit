@@ -9,5 +9,6 @@ namespace Pit.Presentation.Map
         Loot,
         Villager,
         Walker,
+        Npc,
     }
 }

@@ -766,7 +766,7 @@ namespace Pit.Tests.Support
 
             using var libraryQuery = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
             var colliders = new ColliderLibraryEditor(EntityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
-            var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
+            var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies, passesUnits: enemy.IsDummy);
 
             var commands = new EntityCommandBuffer(Allocator.Temp);
             new UnitFactory(commands).CreateEnemy(ref enemy, GetSingleton<StatRules>(), location.Index, -1, location.Origin + localPosition, persistentId, collider);

@@ -34,7 +34,7 @@ namespace Pit.Sim.Combat
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<KillEnemiesRequest>().Build();
-            _livingEnemies = SystemAPI.QueryBuilder().WithAll<EnemyUnit, Health, LocationId>().WithDisabled<Dead>().Build();
+            _livingEnemies = SystemAPI.QueryBuilder().WithAll<EnemyUnit, Health, LocationId>().WithDisabled<Dead>().WithNone<Dummy>().Build();
             state.RequireForUpdate(_requests);
             // A request entity is created with its archetype: one structural change instead of two.
             Span<ComponentType> damage = stackalloc ComponentType[1];

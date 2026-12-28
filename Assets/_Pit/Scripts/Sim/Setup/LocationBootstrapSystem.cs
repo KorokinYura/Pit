@@ -18,7 +18,7 @@ namespace Pit.Sim.Setup
     /// <summary>
     /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies
     /// (one box per horizontal run of blocked cells of one kind, tall or low, plus four boundary walls;
-    /// boxes of one size and layer share a collider), then the
+    /// boxes of one size and layer share a collider), its NPCs, then the
     /// registry and the ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
     /// </summary>
@@ -27,6 +27,7 @@ namespace Pit.Sim.Setup
     public partial struct LocationBootstrapSystem : ISystem
     {
         private EntityArchetype _wallArchetype;
+        private EntityArchetype _npcArchetype;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -43,6 +44,11 @@ namespace Pit.Sim.Setup
             wallTypes[2] = ComponentType.ReadWrite<PhysicsWorldIndex>();
             wallTypes[3] = ComponentType.ReadWrite<LocationId>();
             _wallArchetype = state.EntityManager.CreateArchetype(wallTypes);
+            Span<ComponentType> npcTypes = stackalloc ComponentType[3];
+            npcTypes[0] = ComponentType.ReadWrite<Npc>();
+            npcTypes[1] = ComponentType.ReadWrite<LocalTransform>();
+            npcTypes[2] = ComponentType.ReadWrite<LocationId>();
+            _npcArchetype = state.EntityManager.CreateArchetype(npcTypes);
         }
 
         [BurstCompile]
@@ -89,6 +95,7 @@ namespace Pit.Sim.Setup
                 }
 
                 CreateWalls(ref commands, ref colliders, ref definition, origin, index);
+                CreateNpcs(ref commands, ref definition, origin, index);
                 registryEntries.Add(new LocationEntry { Location = location });
             }
 
@@ -100,6 +107,18 @@ namespace Pit.Sim.Setup
 
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        private void CreateNpcs(ref EntityCommandBuffer commands, ref LocationBlob definition, float2 origin, int index)
+        {
+            for (int i = 0; i < definition.Npcs.Length; i++)
+            {
+                ref var npc = ref definition.Npcs[i];
+                var entity = commands.CreateEntity(_npcArchetype);
+                commands.SetComponent(entity, new Npc { DefinitionId = npc.Id, Faces = npc.Faces });
+                commands.SetComponent(entity, LocalTransform.FromPosition(new float3(origin + npc.Cell + 0.5f, 0f)));
+                commands.SetSharedComponent(entity, new LocationId { Index = index });
+            }
         }
 
         private void CreateWalls(ref EntityCommandBuffer commands, ref ColliderLibraryEditor colliders, ref LocationBlob definition, float2 origin, int index)

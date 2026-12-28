@@ -9,7 +9,7 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Styles a unit view for what it draws, the one place living units' views (<see cref="UnitViews"/>) and fallen
-    /// characters' bodies (<see cref="Bodies"/>) are styled, and the hub's walkers: a character's body (its appearance's, or
+    /// characters' bodies (<see cref="Bodies"/>) are styled, the hub's walkers and the NPCs (<see cref="NpcViews"/>): a character's body (its appearance's, or
     /// its class look without an appearance) with the clips of what it holds (<see cref="HeldSet"/>), tinted with its skin tone, its
     /// gear, hair and beard; a villager's put together
     /// the same way from its own keys and outfit; an enemy's look with no layers. With them comes the trail the unit's swing
@@ -105,6 +105,12 @@ namespace Pit.Presentation.Units
         public void StyleEnemy(UnitView view, ContentId definitionId, int entityIndex)
         {
             StyleBare(view, _looks.ForEnemy(definitionId, entityIndex));
+        }
+
+        /// <summary>An NPC of a location: its look and tint, no layers.</summary>
+        public void StyleNpc(UnitView view, ContentId npcId)
+        {
+            StyleBare(view, _looks.ForNpc(npcId));
         }
 
         /// <summary>A unit that is neither a character nor an enemy: the fallback look, no layers.</summary>

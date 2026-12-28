@@ -64,6 +64,7 @@ namespace Pit.Sim.AI
                 .WithPresentRW<LedOut>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
+                .WithNone<Dummy>()
                 .Build();
             _usability = new SkillUsability(ref state);
             _busy = new BusyUnits(ref state);

@@ -314,6 +314,7 @@ namespace Pit.Authoring
                 Clan = asset.Clan ?? string.Empty,
                 AssistRange = asset.AssistRange,
                 IsControlImmune = asset.IsControlImmune,
+                IsDummy = asset.IsDummy,
             };
         }
 
@@ -404,6 +405,13 @@ namespace Pit.Authoring
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
             };
+            for (int i = 0; i < asset.Npcs.Count; i++)
+            {
+                var place = asset.Npcs[i];
+                CheckNpc(asset, i, place.Npc);
+                definition.Npcs.Add(new NpcDefinition { Key = place.Npc!.name, Cell = place.Cell, Faces = place.Faces });
+            }
+
             // A zone is the walkable cells painted with its tile on the map's Zones tilemap.
             for (int i = 0; i < asset.SpawnZones.Count; i++)
             {
@@ -418,6 +426,21 @@ namespace Pit.Authoring
             }
 
             return definition;
+        }
+
+        /// <summary>Every entry names an NPC with a name, a complete standing clip and a shadow, all it is drawn with.</summary>
+        private void CheckNpc(LocationAsset location, int index, NpcAsset? npc)
+        {
+            // Unity's null check: it also catches a reference to a deleted asset.
+            if (npc == null)
+            {
+                throw new ArgumentException($"Location '{location.name}' NPC {index} is empty; set it to an NPC asset or remove the entry.", nameof(location));
+            }
+
+            if (string.IsNullOrEmpty(npc.DisplayName) || !npc.Look.Idle.IsComplete || npc.Look.ShadowWidth <= 0f)
+            {
+                throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' needs a DisplayName, a Look with a complete Idle clip and a ShadowWidth above 0.", nameof(location));
+            }
         }
 
         /// <summary>

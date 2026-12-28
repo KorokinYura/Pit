@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f719abc6f1977b54385c97b05b1cb5df, type: 3}
+  m_Name: soldier_knight
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.NpcAsset
+  DisplayName: Knight
+  Look:
+    Idle:
+      Frames:
+      - {fileID: 424992990, guid: 0c01ef89f60f49c4ea2c1941c4e59c58, type: 3}
+      - {fileID: -454822974, guid: 0c01ef89f60f49c4ea2c1941c4e59c58, type: 3}
+      - {fileID: 1993620631, guid: 0c01ef89f60f49c4ea2c1941c4e59c58, type: 3}
+      - {fileID: -454822974, guid: 0c01ef89f60f49c4ea2c1941c4e59c58, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames: []
+      FramesPerSecond: 8
+    Die:
+      Frames: []
+      FramesPerSecond: 8
+    Swings: []
+    Frame:
+      serializedVersion: 2
+      x: -0.3203125
+      y: -0.078125
+      width: 0.640625
+      height: 0.921875
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+    Trail: 0

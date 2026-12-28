@@ -44,7 +44,7 @@ namespace Pit.Sim.AI
     /// to its leader, in spread too, still picking a target for its other looped skills and, in focus, for its group. Autobattle
     /// looks for enemies and loot only within the character's own SearchRadius (edge distance from its body); a remembered enemy
     /// may be farther. An enemy the character's own shots in flight are sure to kill (SureKills) is left out of all it does by
-    /// itself, remembered or not.
+    /// itself, remembered or not. So is a Dummy, which is no enemy near either.
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a skill
     /// that needs a line (SkillBlob.NeedsLine) only with a clear one.
     /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
@@ -91,6 +91,7 @@ namespace Pit.Sim.AI
             _enemies = SystemAPI.QueryBuilder()
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, LocationId>()
                 .WithDisabled<Dead>()
+                .WithNone<Dummy>()
                 .Build();
             _bodies = SystemAPI.QueryBuilder().WithAll<FallenBody, LocationId>().Build();
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
@@ -175,6 +176,7 @@ namespace Pit.Sim.AI
                 Transforms = transforms,
                 Radii = radii,
                 Dead = dead,
+                Dummies = SystemAPI.GetComponentLookup<Dummy>(true),
                 FallenReach = fallenReach,
                 Fallen = fallen,
                 Teams = teams,

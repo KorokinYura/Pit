@@ -412,7 +412,7 @@ namespace Pit.Tests.PlayMode
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
             using var commands = new EntityCommandBuffer(Allocator.Temp);
-            new UnitFactory(commands).CreateEnemy(ref enemy, rules.GetSingleton<StatRules>(), locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+            new UnitFactory(commands).CreateEnemy(ref enemy, rules.GetSingleton<StatRules>(), locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies, passesUnits: enemy.IsDummy));
             commands.Playback(entityManager);
             return Living(locationIndex).Single(unit => entityManager.GetComponentData<PersistentId>(unit).Value == persistentId);
         }
