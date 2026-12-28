@@ -46,7 +46,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - A location doesn't need a boss: one is rather an exception. **[Yura]** The demo has four, of which the pack leader and the foreman have lairs, small locations of their own ([world](world-and-locations.md#boss-locations)).
 - A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
 - The rat king is the exception, since one new character has to beat it: about 30 times a rat's health and a weak attack, for a character of level 5 with potions. Yura tests it himself. **[Yura]**
-- Every boss drops a part of its own, which recipes for better gear take.
+- Every boss drops a part of its own, which recipes for better gear take. The Rare spellbook is a rare drop of the pack leader, no longer of the rat king. **[Yura]**
 
 ## Items
 
