@@ -69,4 +69,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 ## Sound
 
 - Effects, ambience and music are ready-made, taken from free libraries whose license allows it, never generated. Yura hears examples before they go in. **[Yura]**
+- Music doesn't tire: calm pieces without sharp sounds, several long ones for a location, and it doesn't play all the time. The reference is Disco Elysium. **[Yura]**
+- Background sounds, such as crickets, are not constant: they come from time to time and take turns. The music supports the atmosphere they make. **[Yura]**
+- Every skill has a sound of its own, hits are heard when they land, and a character cries out when hurt. **[Yura]**
 - The settings get volumes: all, effects, music. The file list with each sound's source and license is kept in the project.
