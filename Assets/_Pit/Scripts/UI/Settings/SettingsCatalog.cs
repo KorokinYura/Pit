@@ -75,7 +75,7 @@ namespace Pit.UI.Settings
                     new SettingsSection("Saving", new[]
                     {
                         new SettingsLine(SettingsLineKind.Stepper, "Autosave", "How often the game saves itself while it runs.", autosave, () => AutosaveIndex(settings, settings.AutosaveMinutes), index => settings.AutosaveMinutes = index < settings.AutosaveChoices.Count ? settings.AutosaveChoices[index] : 0, AutosaveIndex(settings, initial.AutosaveMinutes)),
-                        new SettingsLine(SettingsLineKind.Note, "The game also saves when it closes.", "Whatever the autosave interval.", Array.Empty<string>(), () => 0, _ => { }, 0),
+                        new SettingsLine(SettingsLineKind.Note, "The game also saves when you leave it.", "To the menu or to the desktop, whatever the autosave interval.", Array.Empty<string>(), () => 0, _ => { }, 0),
                     }),
                 }),
                 // A test tab (Yura, 2026-12-23): later weather settings come here too.

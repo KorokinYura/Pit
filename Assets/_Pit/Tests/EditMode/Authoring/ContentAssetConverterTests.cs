@@ -1086,8 +1086,8 @@ namespace Pit.Tests.Authoring
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
                     // Villagers, map edges and the waters' looks are presentation only (never baked): their locations name the first two,
-                    // the looks' tiles name them, not the catalog.
-                    if (asset is not ContentCatalog and not VillagerAsset and not MapEdgeAsset and not WaterLook)
+                    // the looks' tiles name them, not the catalog. The credits are the main menu's.
+                    if (asset is not ContentCatalog and not VillagerAsset and not MapEdgeAsset and not WaterLook and not CreditsAsset)
                     {
                         Assert.That(catalog, Does.Contain(asset), path + " is in the catalog");
                     }

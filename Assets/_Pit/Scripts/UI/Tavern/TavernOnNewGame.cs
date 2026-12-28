@@ -7,7 +7,7 @@ using Pit.UI.Windowing;
 namespace Pit.UI.Tavern
 {
     /// <summary>
-    /// The first hire of a new game (decision 54, for now; the game's start will differ later): once per run, on the first
+    /// The first hire of a new game (decision 54, for now; the game's start will differ later): once each time a game is entered, on the first
     /// frame where the load is done (player commands no longer wait for it) and did not leave the save unread, the view is
     /// the hub view, no character exists at all, no modal window is open (the save message is one) and no save message
     /// waits to be shown (a broken save is told before the tavern, decision 68), it opens the tavern window on Hire, then

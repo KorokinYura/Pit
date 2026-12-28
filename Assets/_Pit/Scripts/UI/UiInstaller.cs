@@ -94,10 +94,9 @@ namespace Pit.UI
             builder.Register<QuestsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<TavernWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // The game settings window: its lines over the live settings and the defaults, its last category kept
-            // between openings; the settings store, the defaults and the exit come from the composition root.
+            // The game settings window: its lines over the live settings and the defaults; the settings store, the
+            // defaults, the category last shown and the exit come from the composition root.
             builder.Register<SettingsCatalog>(Lifetime.Singleton);
-            builder.Register<SettingsPage>(Lifetime.Singleton);
             builder.Register<SettingsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             // The save's messages, from the notices SimInstaller registers; before the tavern of a new game.
             builder.Register<IFolderOpener, UnityFolderOpener>(Lifetime.Singleton);

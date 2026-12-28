@@ -1,6 +1,6 @@
 {
-  "version": 27,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2)",
+  "version": 28,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -7175,10 +7175,17 @@
       "y": 250,
       "h": 20,
       "reset": {
-        "x": 100,
+        "x": 0,
         "w": 112,
         "label": "Reset to defaults",
         "note": "off while the open category equals its defaults"
+      },
+      "leave": {
+        "x": 182,
+        "w": 144,
+        "label": "Save and leave to menu",
+        "cantSave": "Leave to menu",
+        "note": "left of quit; neither in the main menu"
       },
       "quit": {
         "right": 0,
@@ -7194,6 +7201,165 @@
         "button_disabled"
       ]
     }
+  },
+  "menu": {
+    "coords": "x and y in a frame's rect, or in a row's for a row's parts; the frames in the middle of the screen",
+    "title": {
+      "label": "Pit",
+      "scale": 4,
+      "up": 130,
+      "w": 200,
+      "h": 56,
+      "note": "the game's name over the main frame, its middle this far over the screen's; colors.text.title"
+    },
+    "main": {
+      "w": 180,
+      "h": 180,
+      "sprite": "window",
+      "title": "Main menu",
+      "buttons": {
+        "x": 14,
+        "y": 34,
+        "w": 152,
+        "h": 22,
+        "pitch": 27,
+        "labels": [
+          "Continue",
+          "New game",
+          "Settings",
+          "Credits",
+          "Exit"
+        ],
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ]
+      }
+    },
+    "slots": {
+      "w": 454,
+      "h": 254,
+      "sprite": "window",
+      "title": "New game",
+      "row": {
+        "x": 7,
+        "y": 25,
+        "w": 440,
+        "h": 34,
+        "pitch": 38,
+        "sprite": "row",
+        "count": 5,
+        "number": {
+          "x": 8,
+          "color": "hotkey"
+        },
+        "name": {
+          "x": 28,
+          "w": 152,
+          "color": "text"
+        },
+        "details": {
+          "x": 28,
+          "w": 152,
+          "color": "hotkey"
+        },
+        "date": {
+          "x": 184,
+          "w": 108,
+          "color": "hotkey"
+        },
+        "continue": {
+          "x": 296,
+          "y": 7,
+          "w": 64,
+          "h": 20,
+          "label": "Continue"
+        },
+        "newGame": {
+          "x": 366,
+          "y": 7,
+          "w": 68,
+          "h": 20,
+          "label": "New game"
+        }
+      },
+      "back": {
+        "x": 179,
+        "y": 224,
+        "w": 96,
+        "h": 20,
+        "label": "Back"
+      }
+    },
+    "credits": {
+      "w": 454,
+      "h": 254,
+      "sprite": "window",
+      "title": "Credits",
+      "list": {
+        "x": 7,
+        "y": 25,
+        "w": 424,
+        "h": 190
+      },
+      "scrollBar": {
+        "x": 435,
+        "y": 25,
+        "w": 12,
+        "h": 190
+      },
+      "row": {
+        "w": 424,
+        "h": 34,
+        "gap": 4,
+        "sprite": "row",
+        "title": {
+          "x": 8,
+          "y": 2,
+          "w": 188,
+          "h": 16,
+          "color": "text"
+        },
+        "author": {
+          "x": 8,
+          "y": 16,
+          "w": 188,
+          "h": 16,
+          "color": "hotkey"
+        },
+        "license": {
+          "x": 200,
+          "y": 7,
+          "w": 160,
+          "h": 20
+        },
+        "source": {
+          "x": 364,
+          "y": 7,
+          "w": 54,
+          "h": 20,
+          "label": "Source"
+        },
+        "changes": {
+          "x": 8,
+          "y": 32,
+          "w": 408,
+          "bottom": 4,
+          "color": "hotkey"
+        },
+        "note": "changes wrapped, the row as high as they need; without them h"
+      },
+      "back": {
+        "x": 179,
+        "y": 224,
+        "w": 96,
+        "h": 20,
+        "label": "Back"
+      }
+    },
+    "settings": "the settings window without its ways out"
   },
   "message": {
     "title": "Saved game",

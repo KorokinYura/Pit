@@ -816,6 +816,11 @@ namespace Pit.Tests.Presentation
                 {
                     view.Quit.onClick.Invoke();
                 }
+
+                if (tick % 30 == 15)
+                {
+                    view.Leave.onClick.Invoke();
+                }
             }
 
             if (withReads)
@@ -823,6 +828,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(view, Is.Not.Null, "the settings window opened");
                 Assert.That(game.Store.Saved, Is.Not.Empty, "the settings changed");
                 Assert.That(game.Exit.SaveAndQuits, Is.GreaterThan(0));
+                Assert.That(game.Exit.SaveAndLeaves, Is.GreaterThan(0));
             }
 
             return new SimStateHasher().Hash(sim);

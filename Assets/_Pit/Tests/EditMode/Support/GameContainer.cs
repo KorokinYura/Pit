@@ -7,7 +7,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The game's container as PitLifetimeScope builds it, over a test's world, rig and UI: GameInstaller, and in place of
-    /// what the scope registers beside it a settings store that writes no file, the default settings and an exit that quits
+    /// what the scope registers beside it a settings store that writes no file, the default settings, the settings' last category and an exit that quits
     /// nothing. A test registers more on <see cref="Builder"/> before it builds.
     /// </summary>
     public sealed class GameContainer
@@ -17,6 +17,7 @@ namespace Pit.Tests.Support
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, Settings, stage.Config, stage.Canvas).Install(Builder);
             Builder.RegisterInstance<ISettingsStore>(Store);
             Builder.RegisterInstance(new SettingsDefaults(TestSettings.Make()));
+            Builder.RegisterInstance(new SettingsPage());
             Builder.RegisterInstance<IGameExit>(Exit);
         }
 

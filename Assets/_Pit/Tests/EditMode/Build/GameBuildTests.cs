@@ -21,7 +21,7 @@ namespace Pit.Tests.Build
             Assert.That(options.target, Is.EqualTo(BuildTarget.StandaloneWindows64));
             Assert.That(options.targetGroup, Is.EqualTo(BuildTargetGroup.Standalone));
             Assert.That(options.options, Is.EqualTo(BuildOptions.Development | BuildOptions.StrictMode));
-            Assert.That(options.scenes, Is.EqualTo(new[] { "Assets/_Pit/Scenes/Main.unity", "Assets/_Pit/Scenes/DevTools.unity" }));
+            Assert.That(options.scenes, Is.EqualTo(new[] { "Assets/_Pit/Scenes/Menu.unity", "Assets/_Pit/Scenes/Main.unity", "Assets/_Pit/Scenes/DevTools.unity" }));
         }
 
         [Test]

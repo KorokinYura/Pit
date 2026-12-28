@@ -16,6 +16,7 @@ using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Menu;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -1292,8 +1293,77 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// The main menu (manifest menu): the frame of its buttons in the middle and the game's name over it, the slots' frame
+        /// in the middle, and in a slot's row its texts and its two buttons.
+        /// </summary>
+        [Test]
+        public void Menu_IsShipped_PartsWhereManifestSays()
+        {
+            var view = Config().MenuPrefab;
+            var menu = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["menu"]!;
+            var main = menu["main"]!;
+            var slots = menu["slots"]!;
+            var middle = new Vector2(0.5f, 0.5f);
+
+            foreach (var (frame, block) in new[] { (view.Main, main), (view.Slots, slots), ((RectTransform)view.Credits.transform, menu["credits"]!) })
+            {
+                Assert.That((frame.anchorMin, frame.anchorMax, frame.pivot, frame.anchoredPosition), Is.EqualTo((middle, middle, middle, Vector2.zero)), frame.name);
+                Assert.That(frame.rect.size, Is.EqualTo(new Vector2((float)block["w"]!, (float)block["h"]!)), frame.name);
+                Assert.That(frame.GetComponent<Image>().sprite.name, Is.EqualTo("window"), frame.name);
+            }
+
+            var buttons = new[] { view.Continue, view.NewGame, view.Settings, view.CreditsButton, view.Exit };
+            Assert.That(buttons.Select(button => button.Label.text), Is.EqualTo(main["buttons"]!["labels"]!.Select(label => (string)label!)));
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Assert.That(Place((RectTransform)buttons[i].transform), Is.EqualTo(new Rect((float)main["buttons"]!["x"]!, (float)main["buttons"]!["y"]! + i * (float)main["buttons"]!["pitch"]!, (float)main["buttons"]!["w"]!, (float)main["buttons"]!["h"]!)), buttons[i].name);
+            }
+
+            Assert.That((view.Title.text, view.Title.fontSize), Is.EqualTo(((string)menu["title"]!["label"]!, Config().TextSize * (float)menu["title"]!["scale"]!)));
+            var title = view.Title.rectTransform;
+            Assert.That((title.anchorMin, title.anchorMax, title.pivot), Is.EqualTo((middle, middle, middle)));
+            Assert.That((title.anchoredPosition, title.sizeDelta), Is.EqualTo((new Vector2(0f, (float)menu["title"]!["up"]!), new Vector2((float)menu["title"]!["w"]!, (float)menu["title"]!["h"]!))));
+            var row = slots["row"]!;
+            Assert.That(view.RowTemplate.gameObject.activeSelf, Is.False);
+            Assert.That(Place((RectTransform)view.RowTemplate.transform), Is.EqualTo(Block(slots["row"]!)));
+            Assert.That(view.RowPitch, Is.EqualTo((float)row["pitch"]!));
+            Assert.That(Place((RectTransform)view.RowTemplate.Continue.transform), Is.EqualTo(Block(row["continue"]!)));
+            Assert.That(Place((RectTransform)view.RowTemplate.NewGame.transform), Is.EqualTo(Block(row["newGame"]!)));
+            Assert.That(Place((RectTransform)view.Back.transform), Is.EqualTo(Block(slots["back"]!)));
+        }
+
+        /// <summary>The main menu's credits (manifest menu.credits): the scrolled list with its bar, and a row's texts and links.</summary>
+        [Test]
+        public void MenuCredits_IsShipped_PartsWhereManifestSays()
+        {
+            var view = Config().MenuPrefab.Credits;
+            var credits = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["menu"]!["credits"]!;
+            var row = credits["row"]!;
+            var template = view.RowTemplate;
+
+            Assert.That(view.Title.text, Is.EqualTo((string)credits["title"]!));
+            Assert.That(Place((RectTransform)view.List.transform), Is.EqualTo(Block(credits["list"]!)));
+            Assert.That(Place((RectTransform)view.List.verticalScrollbar.transform), Is.EqualTo(Block(credits["scrollBar"]!)));
+            Assert.That((view.List.vertical, view.List.horizontal, view.List.verticalScrollbarVisibility), Is.EqualTo((true, false, ScrollRect.ScrollbarVisibility.AutoHide)));
+            Assert.That(Place((RectTransform)view.Back.transform), Is.EqualTo(Block(credits["back"]!)));
+            Assert.That(template.gameObject.activeSelf, Is.False);
+            Assert.That(Place((RectTransform)template.transform), Is.EqualTo(new Rect(0f, 0f, (float)row["w"]!, (float)row["h"]!)));
+            Assert.That((view.RowGap, template.ChangesBottom), Is.EqualTo(((float)row["gap"]!, (float)row["changes"]!["bottom"]!)));
+            Assert.That(template.GetComponent<Image>().sprite.name, Is.EqualTo((string)row["sprite"]!));
+            Assert.That(Place((RectTransform)template.Tip.transform).position, Is.EqualTo(Vector2.zero), "around the title and the author, in the row's own places");
+            Assert.That((template.Title.transform.parent, template.Author.transform.parent), Is.EqualTo((template.Tip.transform, template.Tip.transform)));
+            Assert.That(Place(template.Title.rectTransform), Is.EqualTo(Block(row["title"]!)));
+            Assert.That(Place(template.Author.rectTransform), Is.EqualTo(Block(row["author"]!)));
+            Assert.That(Place((RectTransform)template.License.transform), Is.EqualTo(Block(row["license"]!)));
+            Assert.That(Place((RectTransform)template.Source.transform), Is.EqualTo(Block(row["source"]!)));
+            Assert.That(template.Source.Label.text, Is.EqualTo((string)row["source"]!["label"]!));
+            var changes = Place(template.Changes.rectTransform);
+            Assert.That((changes.position, changes.width), Is.EqualTo((new Vector2((float)row["changes"]!["x"]!, (float)row["changes"]!["y"]!), (float)row["changes"]!["w"]!)));
+        }
+
+        /// <summary>
         /// The settings window (decisions 60 to 62): the manifest's size and title, its category row, the panel with its
-        /// title, its scrolled lines and its scroll bar, Reset to defaults and Save and quit where the v18 settings block puts
+        /// title, its scrolled lines and its scroll bar, Reset to defaults and the two ways out where the v18 settings block puts
         /// them; one inactive template per line kind and the section header's, each part of a line where the block's line
         /// says; the switch's six looks.
         /// </summary>
@@ -1322,9 +1392,10 @@ namespace Pit.Tests.UI
                 ["Categories"] = new Rect((float)categories["x"]!, (float)categories["y"]!, (float)categories["w"]!, (float)panel["h"]!),
                 ["Panel"] = Block(panel),
                 ["Reset"] = new Rect((float)bottom["reset"]!["x"]!, (float)bottom["y"]!, (float)bottom["reset"]!["w"]!, (float)bottom["h"]!),
+                ["Leave"] = new Rect((float)bottom["leave"]!["x"]!, (float)bottom["y"]!, (float)bottom["leave"]!["w"]!, (float)bottom["h"]!),
                 ["Quit"] = new Rect(contentWidth - (float)bottom["quit"]!["right"]! - (float)bottom["quit"]!["w"]!, (float)bottom["y"]!, (float)bottom["quit"]!["w"]!, (float)bottom["h"]!),
             });
-            Assert.That((view.Reset.Label.text, view.Quit.Label.text), Is.EqualTo(((string)bottom["reset"]!["label"]!, (string)bottom["quit"]!["label"]!)));
+            Assert.That((view.Reset.Label.text, view.Leave.Label.text, view.Quit.Label.text), Is.EqualTo(((string)bottom["reset"]!["label"]!, (string)bottom["leave"]!["label"]!, (string)bottom["quit"]!["label"]!)));
 
             var title = panel["title"]!;
             AssertParts((RectTransform)content.Find("Panel"), new Dictionary<string, Rect>
@@ -1744,6 +1815,12 @@ namespace Pit.Tests.UI
                 return new[] { "Shade", "Box" };
             }
 
+            if (prefab.GetComponent<MenuView>() != null)
+            {
+                // The background, the pages' frames, the credits' list (the wheel) and its bar, and what has a tooltip: a slot's row, a credit's title and author.
+                return new[] { "Menu", "Main", "Slots", "Row", "Credits", "List", "Title", "Author", "Scrollbar" };
+            }
+
             if (prefab.GetComponent<MessageDialog>() != null)
             {
                 // The shade and the box; the note and a warning's line, which have tooltips; the warnings' list (the wheel
@@ -1945,6 +2022,7 @@ namespace Pit.Tests.UI
             yield return config.ItemCardPrefab.gameObject;
             yield return config.ConfirmDialogPrefab.gameObject;
             yield return config.MessageDialogPrefab.gameObject;
+            yield return config.MenuPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

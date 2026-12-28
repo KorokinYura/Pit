@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 namespace Pit.UI.Windowing
 {
     /// <summary>
-    /// On a window's title band (<see cref="WindowStack"/> adds it): moves the window with the left mouse button. The
+    /// On a window's title band (added by who shows the window: <see cref="WindowStack"/>, the main menu): moves the window with the left mouse button. The
     /// window may leave the screen, but a handle to take it back by stays: the band's whole height, and beside the close
     /// button a part of its width. It stays on whole canvas units, so its pixels stay crisp.
     /// </summary>

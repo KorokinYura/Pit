@@ -16,6 +16,7 @@ namespace Pit.Tests.App
         private FakeSaves _saves = null!;
         private SaveSession _session = null!;
         private CountingQuit _quit = null!;
+        private RecordingGameFlow _flow = null!;
         private GameExit _exit = null!;
 
         [SetUp]
@@ -25,10 +26,11 @@ namespace Pit.Tests.App
             try
             {
                 _saves = new FakeSaves();
-                _session = new SaveSession(_stage.Sim.World, _saves, new Pit.Commands.SimRequestWriter(_stage.Sim.World), new LoadStatus(), _stage.Parts.Notices, TestSettings.Make(), new TestSaveClock(), SaveSessionRig.Folder);
+                _session = new SaveSession(_stage.Sim.World, _saves, new Pit.Commands.SimRequestWriter(_stage.Sim.World), new LoadStatus(), _stage.Parts.Notices, TestSettings.Make(), new TestSaveClock(), SaveSessionRig.Folder, false);
                 _quit = new CountingQuit();
-                _exit = new GameExit(_session, _quit);
-                _stage.Sim.Tick();
+                _flow = new RecordingGameFlow();
+                _exit = new GameExit(_session, _quit, _flow);
+                _stage.Sim.Hire("a", "warrior");
                 _session.Tick();
             }
             catch
@@ -58,7 +60,7 @@ namespace Pit.Tests.App
             var message = _stage.Parts.Message;
             Assert.That(_quit.Quits, Is.Zero, "the game stays open");
             Assert.That(message.IsOpen, Is.True);
-            Assert.That((message.Shown!.Kind, message.Shown.IsQuit, message.Shown.Reason), Is.EqualTo((SaveNoticeKind.WriteFailed, true, "disk full")));
+            Assert.That((message.Shown!.Kind, message.Shown.Exit, message.Shown.Reason), Is.EqualTo((SaveNoticeKind.WriteFailed, SaveNoticeExit.Quit, "disk full")));
             Assert.That((message.ActionButton.Label.text, message.CloseButton.Label.text), Is.EqualTo(("Quit without saving", "Stay")));
 
             message.CloseButton.onClick.Invoke();
@@ -91,14 +93,49 @@ namespace Pit.Tests.App
             Assert.That((_saves.Saves, _quit.Quits), Is.EqualTo((0, 1)));
         }
 
-        private sealed class CountingQuit : IAppQuit
+        [Test]
+        public void SaveAndLeave_Saved_GoesToTheMenu()
         {
-            public int Quits { get; private set; }
+            _exit.SaveAndLeave();
 
-            public void Quit()
-            {
-                Quits++;
-            }
+            Assert.That((_saves.Saves, _flow.Leaves, _quit.Quits), Is.EqualTo((1, 1, 0)));
+            Assert.That(_stage.Parts.Notices.IsPending, Is.False);
+        }
+
+        [Test]
+        public void SaveAndLeave_WriteFails_StaysInTheGame_OffersToLeaveWithoutSaving()
+        {
+            _saves.SaveError = new IOException("disk full");
+
+            LogAssert.Expect(LogType.Error, new Regex("saving failed"));
+            _exit.SaveAndLeave();
+            _stage.Parts.Messages.Sync();
+
+            var message = _stage.Parts.Message;
+            Assert.That((_flow.Leaves, _quit.Quits), Is.EqualTo((0, 0)), "the game stays open");
+            Assert.That((message.Shown!.Kind, message.Shown.Exit, message.Shown.Reason), Is.EqualTo((SaveNoticeKind.WriteFailed, SaveNoticeExit.Menu, "disk full")));
+            Assert.That((message.ActionButton.Label.text, message.CloseButton.Label.text), Is.EqualTo(("Leave without saving", "Stay")));
+        }
+
+        [Test]
+        public void LeaveWithoutSaving_SavesNothingFromThenOn()
+        {
+            _exit.LeaveWithoutSaving();
+            _stage.Sim.Tick();
+            _session.SaveIfLoaded();
+
+            Assert.That((_saves.Saves, _flow.Leaves, _quit.Quits), Is.EqualTo((0, 1, 0)));
+        }
+
+        [Test]
+        public void LeaveWithoutSaving_NotLeft_GoesOnSaving()
+        {
+            _flow.IsBusy = true;
+            _exit.LeaveWithoutSaving();
+            _stage.Sim.Tick();
+            _session.SaveIfLoaded();
+
+            Assert.That((_saves.Saves, _flow.Leaves), Is.EqualTo((1, 0)));
         }
     }
 }

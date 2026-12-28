@@ -10,11 +10,14 @@ namespace Pit.App
     {
         private readonly string _savePath;
         private readonly AtomicFile _file;
+        private readonly bool _isNewGame;
 
-        public SaveInstaller(string savePath, AtomicFile file)
+        /// <param name="isNewGame">The save at <paramref name="savePath"/>, if any, is not loaded but replaced.</param>
+        public SaveInstaller(string savePath, AtomicFile file, bool isNewGame)
         {
             _savePath = savePath;
             _file = file;
+            _isNewGame = isNewGame;
         }
 
         public void Install(IContainerBuilder builder)
@@ -27,7 +30,7 @@ namespace Pit.App
             // The autosave's real time.
             builder.Register<ISaveClock, UnityTime>(Lifetime.Singleton);
             // As itself too: the game's exit saves through it. The folder is what the save message's Open folder opens.
-            builder.RegisterEntryPoint<SaveSession>().AsSelf().WithParameter("folder", Path.GetDirectoryName(_savePath) ?? "");
+            builder.RegisterEntryPoint<SaveSession>().AsSelf().WithParameter("folder", Path.GetDirectoryName(_savePath) ?? "").WithParameter("isNewGame", _isNewGame);
         }
     }
 }

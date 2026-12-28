@@ -15,7 +15,7 @@ namespace Pit.Commands
 
         /// <summary>
         /// The session writes the save (on quit and autosave): false before the load, after a failed one, and when a repaired
-        /// save could not be copied first. The settings window's Save and quit says only Quit while it is false.
+        /// save could not be copied first. The settings window's ways out don't speak of saving while it is false.
         /// </summary>
         public bool CanSave { get; private set; }
 

@@ -308,7 +308,7 @@ namespace Pit.Tests.UI.Settings
             }
 
             Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(steps.Length));
-            Assert.That(view.LinesOf(2).Single(other => other.Line.Kind == SettingsLineKind.Note).Label.text, Is.EqualTo("The game also saves when it closes."));
+            Assert.That(view.LinesOf(2).Single(other => other.Line.Kind == SettingsLineKind.Note).Label.text, Is.EqualTo("The game also saves when you leave it."));
         }
 
         /// <summary>The test tab: the wind's four values, Changing first and by default, and a note that says what the tab is for.</summary>
@@ -516,6 +516,25 @@ namespace Pit.Tests.UI.Settings
             Assert.That(_stage.Exit.SaveAndQuits, Is.EqualTo(3));
             Assert.That(_stage.Exit.QuitsWithoutSaving, Is.Zero);
             Assert.That(_stage.SettingsStore.Saved, Is.Empty);
+        }
+
+        /// <summary>Beside Save and quit, and with it once a frame.</summary>
+        [Test]
+        public void SaveAndLeave_CallsExitOnce_LeaveWhenCantSave()
+        {
+            var view = Open();
+            Assert.That(view.Leave.Label.text, Is.EqualTo("Leave to menu"), "before the load");
+            _stage.Load.Finish(hasFailed: false, canSave: true);
+            _stage.Refresh();
+            Assert.That(view.Leave.Label.text, Is.EqualTo("Save and leave to menu"));
+
+            view.Leave.onClick.Invoke();
+            view.Leave.onClick.Invoke();
+            view.Quit.onClick.Invoke();
+            Assert.That((_stage.Exit.SaveAndLeaves, _stage.Exit.SaveAndQuits), Is.EqualTo((1, 0)), "one way out a frame");
+            _stage.Refresh();
+            view.Leave.onClick.Invoke();
+            Assert.That(_stage.Exit.SaveAndLeaves, Is.EqualTo(2));
         }
 
         /// <summary>Review Focus 5: a frame that changes nothing writes nothing and allocates nothing.</summary>

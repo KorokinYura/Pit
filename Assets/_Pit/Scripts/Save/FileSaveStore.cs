@@ -10,6 +10,9 @@ namespace Pit.Save
     /// </summary>
     public sealed class FileSaveStore : ISaveStore
     {
+        /// <summary>Added to the save's path: the save before the last write.</summary>
+        public const string BackupEnding = ".bak";
+
         private readonly string _path;
         private readonly string _backupPath;
         private readonly AtomicFile _file;
@@ -17,7 +20,7 @@ namespace Pit.Save
         public FileSaveStore(string path, AtomicFile file)
         {
             _path = path;
-            _backupPath = path + ".bak";
+            _backupPath = path + BackupEnding;
             _file = file;
         }
 
@@ -45,6 +48,13 @@ namespace Pit.Save
             return true;
         }
 
+        public bool TryReadBackup(out string json)
+        {
+            bool isThere = File.Exists(_backupPath);
+            json = isThere ? File.ReadAllText(_backupPath) : string.Empty;
+            return isThere;
+        }
+
         public string KeepCopy(string label)
         {
             string copyPath = FreePath(label);
@@ -54,8 +64,18 @@ namespace Pit.Save
 
         public string SetAside(string label)
         {
+            return MoveAside(_path, label);
+        }
+
+        public string SetBackupAside(string label)
+        {
+            return MoveAside(_backupPath, label);
+        }
+
+        private string MoveAside(string path, string label)
+        {
             string asidePath = FreePath(label);
-            File.Move(_path, asidePath);
+            File.Move(path, asidePath);
             return asidePath;
         }
 

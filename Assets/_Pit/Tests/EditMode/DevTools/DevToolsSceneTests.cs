@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Build;
 using Pit.DevTools;
+using Pit.Tests.App;
 using Pit.Tests.Support;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -15,17 +16,18 @@ namespace Pit.Tests.DevTools
 {
     public sealed class DevToolsSceneTests
     {
+        private const string MenuScenePath = "Assets/_Pit/Scenes/Menu.unity";
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
         private const string DevToolsAsmdefPath = "Assets/_Pit/Scripts/DevTools/Pit.DevTools.asmdef";
         private readonly string[] _testAsmdefNames = { "Pit.Tests.EditMode", "Pit.Tests.PlayMode" };
 
         [Test]
-        public void BuildSettings_MainFirstDevToolsSecond()
+        public void BuildSettings_MenuFirst_ThenMain_ThenDevTools()
         {
             var scenes = EditorBuildSettings.scenes;
 
-            Assert.That(scenes.Select(scene => scene.path), Is.EqualTo(new[] { MainScenePath, DevToolsScenePath }));
+            Assert.That(scenes.Select(scene => scene.path), Is.EqualTo(new[] { MenuScenePath, MainScenePath, DevToolsScenePath }));
             Assert.That(scenes.All(scene => scene.enabled), Is.True);
         }
 
@@ -108,9 +110,13 @@ namespace Pit.Tests.DevTools
             Assert.That(prefab, Does.StartWith("Assets/_Pit/Presentation/DevTools/"));
 
             Assert.That(AssetDatabase.GetDependencies(DevToolsScenePath, true), Has.Member(prefab).And.Member(DebugStage.ConfigPath), "precondition");
-            var main = AssetDatabase.GetDependencies(MainScenePath, true);
-            Assert.That(main, Has.No.Member(prefab));
-            Assert.That(main, Has.No.Member(DebugStage.ConfigPath));
+            foreach (string shipped in new[] { MenuScenePath, MainScenePath, AppScopeTests.SettingsPath })
+            {
+                Assert.That(AssetDatabase.LoadMainAssetAtPath(shipped), Is.Not.Null, shipped);
+                var dependencies = AssetDatabase.GetDependencies(shipped, true);
+                Assert.That(dependencies, Has.No.Member(prefab), shipped);
+                Assert.That(dependencies, Has.No.Member(DebugStage.ConfigPath), shipped);
+            }
         }
 
         private T FindInScene<T>(Scene scene) where T : Component

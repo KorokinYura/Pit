@@ -9,7 +9,7 @@ namespace Pit.Commands
         SetAsideNewGame = 1,
         /// <summary>The load changed parts of the save; the save as it was is kept as a copy.</summary>
         Repaired = 2,
-        /// <summary>A save could not be written; the last one is still on disk.</summary>
+        /// <summary>A save could not be written; the last one, if any, is still on disk.</summary>
         WriteFailed = 3,
         /// <summary>The save was left unread (or a repaired one could not be copied): this game is never saved.</summary>
         NotSaving = 4,

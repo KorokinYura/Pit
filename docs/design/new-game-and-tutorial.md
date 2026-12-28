@@ -1,13 +1,17 @@
 # New game and tutorial
 
-**Planned**, for the [demo](demo.md). Today a new game starts in the hub with no character: the tavern window opens on Hire by itself once the save has loaded, once per run of the game, and the first free hire is made there. The debug window's Quick start (editor and development builds only) hires one too.
+**Planned**, for the [demo](demo.md), but the main menu, which is built. Today a new game starts in the hub with no character: the tavern window opens on Hire by itself, once each time a game is entered, and the first free hire is made there (Yura, 2026-12-17: for now). The debug window's Quick start (editor and development builds only) hires one too.
 
 ## The main menu
 
 - The game opens on a menu: Continue, New game, Settings, Credits, Exit. **[Yura]** Continue loads the slot played last and is off when there is none.
-- There are five save slots, so that a player can try different characters at the start. **[Yura]** ([Saving](README.md#5-saving)) New game takes a free slot, or asks before it replaces one. A slot shows its first character's name, class and level and the date of the save.
+- There are five save slots, so that a player can try different characters at the start. **[Yura]** ([Saving](README.md#5-saving)) New game shows the slots: a free one starts at once, a taken one asks before it is replaced, and a save can also be continued from there. A slot shows its first character's name, class and level and the date of the save, or that its save can't be read.
+- **[builder]** The old save stays until the new game's first save, and a game without a character is never saved: whoever turns back before the first character has lost nothing. The first save keeps the old one as the backup, the next one replaces that too. What can't be read, the save or its backup, is kept aside (`.broken`) before the first save.
+- **[builder]** A slot whose save can't be read shows its backup's character, as a load would take it; Continue passes over a slot with neither. "Played last" is the newest date of a save.
+- **[builder]** A save without a character (older versions wrote them) counts as none: its slot is free. If its backup has a character, the slot shows and loads the backup, and that save is kept aside (`.no-character`).
+- **[builder]** What has just appeared in the menu takes no clicks for a moment (`UiConfig.MenuClickDelaySeconds`), so that a double click doesn't press what the first click brought. While a game loads, every button is off.
 - **Credits** names the works of others in the game: for each its title, author, license and source, both as links, and what we changed in it. The licenses of the music and the sounds ask for it. The rows are content.
-- The menu is also reached from the settings window in the game; leaving saves first.
+- The menu is also reached from the settings window in the game; leaving saves first ([Settings](interface-settings-and-debug.md)). The menu's Settings is the same window without the ways out of a game.
 
 ## Starting a new game
 

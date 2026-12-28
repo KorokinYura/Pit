@@ -164,11 +164,46 @@ def settings_block():
                      "note": "a dim line of text (UiConfig.DisabledTextColor)"},
         },
         "bottom": {"y": ch - 20, "h": 20,
-                   "reset": {"x": px, "w": 112, "label": "Reset to defaults",
+                   "reset": {"x": 0, "w": 112, "label": "Reset to defaults",
                              "note": "off while the open category equals its defaults"},
+                   "leave": {"x": cw - 96 - 4 - 144, "w": 144, "label": "Save and leave to menu", "cantSave": "Leave to menu",
+                             "note": "left of quit; neither in the main menu"},
                    "quit": {"right": 0, "w": 96, "label": "Save and quit", "cantSave": "Quit",
                             "note": "right aligned to the content's right"},
                    "sprites": ["button", "button_hover", "button_pressed", "button_disabled"]},
+    }
+
+
+def menu_block():
+    states = ["button", "button_hover", "button_pressed", "button_disabled"]
+    return {
+        "coords": "x and y in a frame's rect, or in a row's for a row's parts; the frames in the middle of the screen",
+        "title": {"label": "Pit", "scale": 4, "up": 130, "w": 200, "h": 56,
+                  "note": "the game's name over the main frame, its middle this far over the screen's; colors.text.title"},
+        "main": {"w": 180, "h": 180, "sprite": "window", "title": "Main menu",
+                 "buttons": {"x": 14, "y": 34, "w": 152, "h": 22, "pitch": 27,
+                             "labels": ["Continue", "New game", "Settings", "Credits", "Exit"], "sprites": states}},
+        "slots": {"w": 454, "h": 254, "sprite": "window", "title": "New game",
+                  "row": {"x": 7, "y": 25, "w": 440, "h": 34, "pitch": 38, "sprite": "row", "count": 5,
+                          "number": {"x": 8, "color": "hotkey"},
+                          "name": {"x": 28, "w": 152, "color": "text"},
+                          "details": {"x": 28, "w": 152, "color": "hotkey"},
+                          "date": {"x": 184, "w": 108, "color": "hotkey"},
+                          "continue": {"x": 296, "y": 7, "w": 64, "h": 20, "label": "Continue"},
+                          "newGame": {"x": 366, "y": 7, "w": 68, "h": 20, "label": "New game"}},
+                  "back": {"x": 179, "y": 224, "w": 96, "h": 20, "label": "Back"}},
+        "credits": {"w": 454, "h": 254, "sprite": "window", "title": "Credits",
+                    "list": {"x": 7, "y": 25, "w": 424, "h": 190},
+                    "scrollBar": {"x": 435, "y": 25, "w": 12, "h": 190},
+                    "row": {"w": 424, "h": 34, "gap": 4, "sprite": "row",
+                            "title": {"x": 8, "y": 2, "w": 188, "h": 16, "color": "text"},
+                            "author": {"x": 8, "y": 16, "w": 188, "h": 16, "color": "hotkey"},
+                            "license": {"x": 200, "y": 7, "w": 160, "h": 20},
+                            "source": {"x": 364, "y": 7, "w": 54, "h": 20, "label": "Source"},
+                            "changes": {"x": 8, "y": 32, "w": 408, "bottom": 4, "color": "hotkey"},
+                            "note": "changes wrapped, the row as high as they need; without them h"},
+                    "back": {"x": 179, "y": 224, "w": 96, "h": 20, "label": "Back"}},
+        "settings": "the settings window without its ways out",
     }
 
 

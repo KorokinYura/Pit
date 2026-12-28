@@ -12,8 +12,8 @@ namespace Pit.UI.Settings
     /// The settings window's content, on its prefab (manifest settings, decisions 60 to 62): the categories as rows on the
     /// left, the chosen one's row lit with a pointer toward the panel; on the right the panel with the category's title and
     /// its sections, each a header row and its lines, scrolled by whole lines when taller than the panel; Reset to defaults
-    /// and Save and quit under them. Every category's rows are made once, when the view is made; a category switch only
-    /// shows and hides them. It writes only what changed, tells <see cref="SettingsController"/> what the player did, and
+    /// and the ways out of the game under them. Every category's rows are made once, when the view is made; a category switch only
+    /// shows and hides them. It writes only what changed, tells <see cref="SettingsEdits"/> and <see cref="SettingsController"/> what the player did, and
     /// decides nothing.
     /// </summary>
     public sealed class SettingsView : MonoBehaviour, IViewReset
@@ -21,6 +21,8 @@ namespace Pit.UI.Settings
         private const string WindowTitle = "Settings";
         private const string SaveAndQuitText = "Save and quit";
         private const string QuitText = "Quit";
+        private const string SaveAndLeaveText = "Save and leave to menu";
+        private const string LeaveText = "Leave to menu";
 
         public WindowView Frame = null!;
         [Tooltip("An inactive category row (its label a child); the column makes one per category from it, CategoryPitch apart.")]
@@ -55,6 +57,8 @@ namespace Pit.UI.Settings
         public TextButton Reset = null!;
         [Tooltip("'Save and quit', or 'Quit' while the session can't save.")]
         public TextButton Quit = null!;
+        [Tooltip("'Save and leave to menu', or 'Leave to menu' while the session can't save.")]
+        public TextButton Leave = null!;
 
         private readonly List<ChoiceButton> _categories = new List<ChoiceButton>();
         private readonly List<TMP_Text> _categoryLabels = new List<TMP_Text>();
@@ -83,6 +87,8 @@ namespace Pit.UI.Settings
         public Action? ResetClicked { get; set; }
 
         public Action? QuitClicked { get; set; }
+
+        public Action? LeaveClicked { get; set; }
 
         /// <summary>A category's line rows, made once, in order.</summary>
         public IReadOnlyList<SettingsLineView> LinesOf(int category)
@@ -113,6 +119,8 @@ namespace Pit.UI.Settings
             Reset.onClick.AddListener(() => ResetClicked?.Invoke());
             Quit.Attach(config);
             Quit.onClick.AddListener(() => QuitClicked?.Invoke());
+            Leave.Attach(config);
+            Leave.onClick.AddListener(() => LeaveClicked?.Invoke());
         }
 
         /// <summary>
@@ -156,14 +164,22 @@ namespace Pit.UI.Settings
             }
         }
 
-        /// <summary>Every frame: 'Save and quit', or 'Quit' while the session can't save, written only when it changed.</summary>
-        public void DrawQuit(bool canSave)
+        /// <summary>Every frame: the ways out, which don't speak of saving while the session can't save, written only when it changed.</summary>
+        public void DrawExits(bool canSave)
         {
             if (canSave != _canSave)
             {
                 _canSave = canSave;
                 Quit.Label.SetText(canSave ? SaveAndQuitText : QuitText);
+                Leave.Label.SetText(canSave ? SaveAndLeaveText : LeaveText);
             }
+        }
+
+        /// <summary>Once, for the main menu: there is no game to leave.</summary>
+        public void HideExits()
+        {
+            Quit.gameObject.SetActive(false);
+            Leave.gameObject.SetActive(false);
         }
 
         /// <summary>Nothing of the last opening: no category shown, every value drawn anew, no listener.</summary>
@@ -173,6 +189,7 @@ namespace Pit.UI.Settings
             LineChanged = null;
             ResetClicked = null;
             QuitClicked = null;
+            LeaveClicked = null;
             Shown = -1;
             _isResetUsable = null;
             _canSave = null;

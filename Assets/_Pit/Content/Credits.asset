@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd4f34cf146fa45459c8b798a848501c, type: 3}
+  m_Name: Credits
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.CreditsAsset
+  Rows:
+  - Title: Ark Pixel Font
+    Author: TakWolf
+    License: SIL Open Font License 1.1
+    LicenseUrl: https://openfontlicense.org
+    SourceUrl: https://github.com/TakWolf/ark-pixel-font
+    Changes: the game draws a bitmap font made from it, with some of its characters.

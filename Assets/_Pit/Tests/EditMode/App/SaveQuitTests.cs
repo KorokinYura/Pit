@@ -6,7 +6,9 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
 using Pit.Save;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Roster;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -52,10 +54,10 @@ namespace Pit.Tests.App
             var container = Scope().Container;
             var session = container.Resolve<SaveSession>();
             Assert.That(container.Resolve<LoadStatus>().CanSave, Is.True, "a new game saves");
-            yield return NextTick();
+            yield return HireFirst(container);
 
             var watch = Stopwatch.StartNew();
-            Assert.That(session.TrySave(), Is.True);
+            Assert.That(session.TrySave(SaveNoticeExit.Quit), Is.True);
             watch.Stop();
             string time = $"SaveQuitTests: one save of a new game took {watch.Elapsed.TotalMilliseconds:F2} ms (the Pit.Save marker's work, timed here).";
             Debug.Log(time);
@@ -110,6 +112,7 @@ namespace Pit.Tests.App
                 }
 
                 Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "the new game's tavern after OK");
+                yield return HireFirst(container);
             }
             finally
             {
@@ -147,7 +150,7 @@ namespace Pit.Tests.App
                 File.Delete(file);
             }
 
-            return location.SaveFile(directory);
+            return location.SaveFile(directory, 1);
         }
 
         /// <summary>Loads Main (additively: the test runner's scene stays) and waits, in bounded real time, for the save's load.</summary>
@@ -180,6 +183,20 @@ namespace Pit.Tests.App
         private PitLifetimeScope Scope()
         {
             return Object.FindAnyObjectByType<PitLifetimeScope>();
+        }
+
+        /// <summary>A game without a character is never saved.</summary>
+        private IEnumerator HireFirst(IObjectResolver container)
+        {
+            container.Resolve<ISimCommandSender>().Hire("Bran", new ContentId("warrior"));
+            using var characters = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>());
+            float deadline = Time.realtimeSinceStartup + UiSeconds;
+            while (characters.IsEmpty && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(characters.IsEmpty, Is.False, "the first character is hired");
         }
 
         /// <summary>Until the simulation ticked at least once more.</summary>

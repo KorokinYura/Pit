@@ -4,6 +4,7 @@ using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Menu;
 using Pit.UI.Statistics;
 using Pit.UI.TopBar;
 using Pit.UI.Village;
@@ -110,6 +111,14 @@ namespace Pit.UI
         public float CooldownMessageSeconds;
         public BottomBarView BottomBarPrefab = null!;
         public Tooltip TooltipPrefab = null!;
+
+        [Header("Main menu")]
+        public MenuView MenuPrefab = null!;
+        [Tooltip("The main menu's background.")]
+        public Color MenuBackgroundColor;
+        [Tooltip("A page or a question of the main menu takes no clicks for this many seconds after it appears, so that a double click doesn't press what the first click brought.")]
+        [Min(0f)]
+        public float MenuClickDelaySeconds;
 
         [Header("Dragging and popups")]
         public DragIcon DragIconPrefab = null!;

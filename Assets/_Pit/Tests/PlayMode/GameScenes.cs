@@ -41,15 +41,14 @@ using PhysicsVelocity = Unity.Physics.PhysicsVelocity;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// The real game in play mode: loads Main.unity and DevTools.unity additively (the test runner's own scene stays, and
-    /// the DevTools bootstrap only runs when the game starts in Main), waits (real time, bounded) for the simulation and
-    /// the DevTools scope, and gives their world and container. Also reads the world as the tests need it, switches the AI,
-    /// and renders the main camera into a picture.
+    /// The real game in play mode: loads Main.unity additively (the test runner's own scene stays; the DevTools bootstrap
+    /// loads its scene beside it), waits (real time, bounded) for the simulation and the DevTools scope, and gives their
+    /// world and container. Also reads the world as the tests need it, switches the AI, and renders the main camera into a
+    /// picture.
     /// </summary>
     public sealed class GameScenes
     {
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
-        private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
         private const string PrewarmMarker = "Pit.HitPrewarm.Start";
         private const float LoadSeconds = 10f;
         private const float RecallSeconds = 30f;
@@ -98,8 +97,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Loads the scenes, or keeps them when an earlier test of the run loaded them: play mode, and so the world, lasts
-        /// the whole run.
+        /// Loads the scenes on slot 1, without the menu, or keeps them when an earlier test of the run loaded them: play mode,
+        /// and so the world, lasts the whole run.
         /// </summary>
         public IEnumerator Load()
         {
@@ -110,11 +109,6 @@ namespace Pit.Tests.PlayMode
             }
 
             SceneManager.SetActiveScene(SceneManager.GetSceneByPath(MainScenePath));
-            if (!SceneManager.GetSceneByPath(DevToolsScenePath).isLoaded)
-            {
-                yield return SceneManager.LoadSceneAsync(DevToolsScenePath, LoadSceneMode.Additive);
-            }
-
             // Owned by the world and disposed with it.
             var simConfig = World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
             float deadline = Time.realtimeSinceStartup + LoadSeconds;
