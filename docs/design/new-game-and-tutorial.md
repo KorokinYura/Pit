@@ -12,7 +12,7 @@
 
 - The player creates the first character in the character editor: a name, the looks and a starter class (the warrior, the archer or the elemental mage). **[Yura]** It is the first free hire (`FreeHires`). The editor shows only these three classes, each with two lines on how it plays and the icons of its first skills with their tooltips; its stats stand smaller below. **[Yura]** Later characters are hired in the tavern. Planned after the demo: a background (see [characters](characters-and-progression.md)). **[Yura]**
 - The character appears in the **outpost**, a location of the duke's: a round camp with a high palisade, guards at its entrance and NPCs inside. **[Yura]** It is in a group of its own, so every group rule applies from the first moment. The guards keep enemies out, so nothing attacks a player who reads.
-- **The outpost's map** is several screens large, with the rat king's burrow on the side opposite to the camp. **[Yura]** Between them each kind of enemy has a place of its own, in the order of the quests: rats by the palisade, vipers round a pond, foxes in a clearing of the wood, big rats before the burrow. It has no human enemies. **[Yura]** Soldiers close the road to the village until the training opens the village; from then on the road is a passage to the hub.
+- **The outpost's map** is several screens large, with a ruined house on the side opposite to the camp: the rat king lives in its cellar. **[Yura]** Between them each kind of enemy has a place of its own, in the order of the quests: rats by the palisade, vipers round a pond, foxes in a clearing of the wood, big rats before the ruins. It has no human enemies. **[Yura]** Soldiers close the road to the village until the training opens the village; from then on the road is a passage to the hub.
 - The hub is closed until the tutorial opens it. Until then Recall is not available, and a wiped-out group comes back only with Rejoin. **[Yura]**
 
 ## The training
@@ -29,7 +29,7 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 | 6 | Kill vipers | poison, potions |
 | 7 | Kill foxes | enemies that help their own |
 | 8 | Kill big rats | enemies that attack first |
-| 9 | Kill the rat king in its burrow | a boss |
+| 9 | Kill the rat king in its cellar | a boss |
 | 10 | Craft a weapon in the village's forge | the village, the stash, crafting |
 | 11 | Hire a second character, free, and go to the fields as a group | groups, sending, the group's orders |
 
@@ -43,8 +43,8 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 - Step 5 gives a few potions for the vipers. Step 8 gives ten health and ten mana potions, more than the rat king takes, so that some are left for later. **[Yura]** The big rats also drop a potion now and then, so that a character that has used up its own can go on without the shop.
 - The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.
 - **Buttons appear step by step:** a window's button and key come with the quest that teaches it. After the training all are there. **[Yura]** A character that has no quest left in the training sees them all, so a save never locks a window.
-- The group reaches the rat burrow by a passage from the outpost and leaves it by one back ([world](world-and-locations.md#opening-locations)). Claiming the king's quest opens the village: from then on Recall and sending work. The quest of step 10 opens the fields and gives the free hire.
-- The rat burrow is an ordinary location: no key, Rejoin works, and the king respawns after ten minutes (its zone's `RespawnTicks`), so a new player can't get stuck. **[Yura]**
+- The group reaches the rat cellar by a passage in the ruins and leaves it by one back ([world](world-and-locations.md#opening-locations)). Claiming the king's quest opens the village: from then on Recall and sending work. The quest of step 10 opens the fields and gives the free hire.
+- The rat cellar is an ordinary location: no key, Rejoin works, and the king respawns after ten minutes (its zone's `RespawnTicks`), so a new player can't get stuck. **[Yura]**
 - **The quest plate:** a small plate in the screen's top right corner shows the training quest's name, its objectives with their counters and, below them, the controls the step needs, each a mouse button or a key and what it does. **[Yura]** The keys are read from the input actions. Bruna's lines never name a control.
 - The training can't be skipped in the game; the debug panel gets a button that completes it. Its progress is the quest log, saved like any quest.
 - New for quests: talking to an NPC, a training dummy, wearing an item, learning a skill, switching on autobattle, crafting, hiring and going to a location as objectives, and a free hire as a reward (see [quests](quests.md)).
