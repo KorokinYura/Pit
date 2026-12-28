@@ -1182,7 +1182,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the wand, then those of the content's
+        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the staff, then those of the content's
         /// first item that raises a dead member and its first one that gives a buff, put into its bag. The hero is put back after.
         /// </summary>
         [UnityTest]
@@ -1205,10 +1205,10 @@ namespace Pit.Tests.PlayMode
 
             Click(view.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].Slot);
             yield return Frames(2);
-            Assert.That(card.IsOpen, Is.True, "the wand's card is open");
+            Assert.That(card.IsOpen, Is.True, "the staff's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("Wand"), "the kind line names the weapon's type");
-            Shoot("73-item-card-wand");
+            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("One-handed staff"), "the kind line names the weapon's type");
+            Shoot("73-item-card-staff");
 
             Click(view.Bag[scroll].Slot);
             yield return Frames(2);

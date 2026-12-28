@@ -585,6 +585,7 @@ namespace Pit.Tests.Authoring
             cap.Equipment = EquipmentType.Helmet;
             cap.Armor = ArmorType.Light;
             cap.Rank = 1;
+            cap.FormerKeys.Add("old_cap");
             cap.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { cap });
@@ -592,6 +593,7 @@ namespace Pit.Tests.Authoring
             var item = content.Items[0];
             Assert.That(item.Equipment, Is.EqualTo(EquipmentType.Helmet));
             Assert.That(item.Rank, Is.EqualTo(1));
+            Assert.That(item.FormerKeys, Is.EqualTo(new[] { "old_cap" }));
             Assert.That(item.Modifiers[0].Stat, Is.EqualTo(StatType.Defense));
             Assert.That(item.Modifiers[0].Flat, Is.EqualTo(1));
         }

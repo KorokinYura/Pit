@@ -2330,6 +2330,40 @@ namespace Pit.Tests.Content
                 .With.Message.Contains("'field'").And.Message.Contains("'rat'").And.Message.Contains(namedCell.ToString()));
         }
 
+        /// <summary>A former key means the item that names it; a living item's id, or one nobody names, means itself.</summary>
+        [Test]
+        public void Build_FormerKeys_Baked()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "rusty_sword").FormerKeys.AddRange(new[] { "old_sword", "older_sword" });
+            definitions.Items.Find(item => item.Key == "great_axe").FormerKeys.Add("old_axe");
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            foreach (var (saved, current) in new[] { ("old_sword", "rusty_sword"), ("older_sword", "rusty_sword"), ("old_axe", "great_axe"), ("great_axe", "great_axe"), ("nothing", "nothing") })
+            {
+                Assert.That(content.CurrentItem(new ContentId(saved)), Is.EqualTo(new ContentId(current)), saved);
+            }
+
+            Assert.That(content.CurrentItem(default), Is.EqualTo(default(ContentId)));
+            Assert.That(content.FindItem(new ContentId("old_sword")), Is.Negative, "only a save is read by former keys");
+        }
+
+        /// <summary>A former key means one item: it is no living item's and stands once.</summary>
+        [TestCase("rusty_sword", "great_axe")]
+        [TestCase("rusty_sword", "rusty_sword")]
+        [TestCase("rusty_sword", "old_axe")]
+        [TestCase("great_axe", "old_axe")]
+        public void Build_FormerKeyTaken_Throws(string item, string formerKey)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(candidate => candidate.Key == "great_axe").FormerKeys.Add("old_axe");
+            definitions.Items.Find(candidate => candidate.Key == item).FormerKeys.Add(formerKey);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{formerKey}'"));
+        }
+
         /// <summary>The weapon type decides the hands: a weapon's authored equipment type must agree with it.</summary>
         [Test]
         public void Build_WeaponItem_EquipmentDisagreesWithType_Throws()
@@ -2777,13 +2811,16 @@ namespace Pit.Tests.Content
             AssertSkillThrows(definitions, "whirlwind");
         }
 
-        /// <summary>A requirement holds only known type bits; several of them mean "any of these".</summary>
+        /// <summary>A requirement holds only known type bits; several of them mean "any of these". 1024 was the wand and stays unused.</summary>
         [Test]
         public void Build_SkillRequirementUnknownBit_Throws()
         {
-            var weapon = new TestContent().Create();
-            Skill(weapon, "whirlwind").Weapons = WeaponType.OneHandedSword | (WeaponType)2048;
-            AssertSkillThrows(weapon, "whirlwind");
+            foreach (int bit in new[] { 1024, 2048 })
+            {
+                var weapon = new TestContent().Create();
+                Skill(weapon, "whirlwind").Weapons = WeaponType.OneHandedSword | (WeaponType)bit;
+                AssertSkillThrows(weapon, "whirlwind");
+            }
 
             var armor = new TestContent().Create();
             Skill(armor, "toughness").Armors = ArmorType.Heavy | (ArmorType)8;
@@ -2798,7 +2835,7 @@ namespace Pit.Tests.Content
             Skill(definitions, "whirlwind").Weapons = swordsAndAxes;
             Skill(definitions, "toughness").Weapons = WeaponType.Shield;
             Skill(definitions, "toughness").Armors = ArmorType.Light | ArmorType.Heavy;
-            Skill(definitions, "battle_cry").Weapons = WeaponType.Wand;
+            Skill(definitions, "battle_cry").Weapons = WeaponType.OneHandedStaff;
 
             using var blob = new ContentBlobBuilder().Build(definitions);
             ref var content = ref blob.Value;
@@ -2809,7 +2846,7 @@ namespace Pit.Tests.Content
 
             Assert.That((whirlwind.Weapons, whirlwind.Armors), Is.EqualTo((swordsAndAxes, ArmorType.None)));
             Assert.That((toughness.Weapons, toughness.Armors), Is.EqualTo((WeaponType.Shield, ArmorType.Light | ArmorType.Heavy)));
-            Assert.That((cry.Weapons, cry.Armors), Is.EqualTo((WeaponType.Wand, ArmorType.None)), "a class's starting skill may be bound");
+            Assert.That((cry.Weapons, cry.Armors), Is.EqualTo((WeaponType.OneHandedStaff, ArmorType.None)), "a class's starting skill may be bound");
             Assert.That((slash.Weapons, slash.Armors), Is.EqualTo((WeaponType.None, ArmorType.None)));
         }
 

@@ -2532,7 +2532,7 @@ namespace Pit.Tests.AI
             foreach (var hero in new[] { raiser, friends[0], friends[1] })
             {
                 sim.SetKnownLevel(hero, ReviveContent.Resurrection, 1);
-                sim.Equip(hero, ReviveContent.Wand, 0);
+                sim.Equip(hero, ReviveContent.Staff, 0);
                 PutSkill(sim, hero, Slot, ReviveContent.Resurrection);
             }
 

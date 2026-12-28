@@ -651,7 +651,7 @@ namespace Pit.Tests.AI
             }
             else
             {
-                sim.Equip(heroes[0], ReviveContent.Wand, 0);
+                sim.Equip(heroes[0], ReviveContent.Staff, 0);
                 sim.SetKnownLevel(heroes[0], ReviveContent.Resurrection, 1);
                 sim.PutOnBar(heroes[0], 0, ReviveContent.Resurrection, isLooped: true);
             }

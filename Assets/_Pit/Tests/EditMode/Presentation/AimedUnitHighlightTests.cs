@@ -336,7 +336,7 @@ namespace Pit.Tests.Presentation
 
             HoldSword();
             Draw();
-            AssertNobody("the resurrection needs a wand");
+            AssertNobody("the resurrection needs a staff");
 
             _stage.Press(RaiseSlot);
             Draw();

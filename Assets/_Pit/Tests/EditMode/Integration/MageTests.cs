@@ -839,7 +839,6 @@ namespace Pit.Tests.Integration
         [TestCase(MageContent.TwoHandedFocus, MageContent.WoodenStaff, 1600, 100)]
         [TestCase(MageContent.OneHandedFocus, MageContent.WoodenStaff, 1600, 120)]
         [TestCase(MageContent.OneHandedFocus, MageContent.TallStaff, 1800, 100)]
-        [TestCase(MageContent.OneHandedFocus, "wooden_wand", 1600, 100)]
         public void Focus_OnlyWithItsStaff(string focus, string weapon, int magicAttack, int castSpeed)
         {
             using var sim = NewSim(decisions: false);

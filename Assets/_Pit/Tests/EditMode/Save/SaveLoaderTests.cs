@@ -1777,6 +1777,82 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings.Count, Is.EqualTo(2));
         }
 
+        /// <summary>
+        /// A save that names an item by a former key, wherever a save names one, loads the item that took it over, with its
+        /// count, its upgrades and its lock, and without a warning.
+        /// </summary>
+        [Test]
+        public void Load_FormerKeys_LoadAsTheItemThatTookOver()
+        {
+            const ulong worn = 900;
+            const ulong sold = 901;
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "iron_sword").FormerKeys.Add("old_sword");
+            content.Items.Find(item => item.Key == "heal_potion").FormerKeys.Add("old_potion");
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var hero = save.Characters[0];
+            hero.Equipment.Clear();
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("old_sword"), InstanceId = worn, IsLocked = true });
+            hero.Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("old_potion"), Count = 3 });
+            hero.SkillBar.Clear();
+            hero.SkillBar.Add(new SkillBarSlotRecord { Slot = 5, ItemId = Id("old_potion"), IsLooped = true });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("old_sword"), Count = 1, IsLocked = true });
+            save.Buyback.Add(new BuybackRecord { ItemId = Id("old_sword"), Count = 1, InstanceId = sold, Price = 7 });
+            save.Instances.Add(new ItemInstanceRecord { Id = worn, ItemId = Id("old_sword"), EnhancementLevel = 3 });
+            save.Instances.Add(new ItemInstanceRecord { Id = sold, ItemId = Id("old_sword"), EnhancementLevel = 2 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var character = sim.FindCharacter("a");
+            var sword = new ContentId("iron_sword");
+            var potion = new ContentId("heal_potion");
+            var held = sim.EntityManager.GetBuffer<EquipmentSlot>(character)[0];
+            Assert.That((held.ItemId, held.IsLocked), Is.EqualTo((sword, true)));
+            AssertInstance(sim, held.Instance, sword, 3);
+            var carried = sim.EntityManager.GetBuffer<InventorySlot>(character)[0];
+            Assert.That((carried.ItemId, carried.Count), Is.EqualTo((potion, 3)));
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character)[5];
+            Assert.That((bar.ItemId, bar.IsLooped), Is.EqualTo((potion, true)));
+            var stashed = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0];
+            Assert.That((stashed.ItemId, stashed.Count, stashed.IsLocked), Is.EqualTo((sword, 1, true)));
+            var sale = sim.BuybackList.Single();
+            Assert.That((sale.ItemId, sale.Price), Is.EqualTo((sword, 7L)));
+            AssertInstance(sim, sale.Instance, sword, 2);
+        }
+
+        /// <summary>A healer of a save from before the wands went (Yura, 2026-12-28) holds a Wooden staff, as do its bag and the stash, and still heals.</summary>
+        [Test]
+        public void OldSave_WoodenWand_IsAWoodenStaff_HealerHeals()
+        {
+            var content = new ShippedContent().CreateOnTestMaps(1000);
+            var save = SaveOf(world =>
+            {
+                world.Tick();
+                world.Gold = 1_000_000;
+                world.Hire("a", "warrior");
+                world.SendGroup(world.CreateGroup(world.Hire("healer", HealerContent.Healer), world.FindCharacter("a")), "arena");
+            }, content);
+            var saved = save.Characters.Single(character => character.Name == "healer");
+            int mainHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+            saved.Equipment.RemoveAll(slot => slot.Slot == mainHand);
+            saved.Equipment.Add(new EquipmentSlotRecord { Slot = mainHand, ItemId = Id("wooden_wand") });
+            saved.Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("wooden_wand"), Count = 1 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("wooden_wand"), Count = 1 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var healer = sim.FindCharacter("healer");
+            var staff = new ContentId("wooden_staff");
+            Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(healer)[mainHand].ItemId, Is.EqualTo(staff));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(healer)[0].ItemId, Is.EqualTo(staff));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(staff));
+            sim.Tick(2);
+            sim.EntityManager.SetHealth(sim.FindCharacter("a"), 10);
+            Assert.That(sim.SkillsSwung(healer, 30), Has.Member(new ContentId(HealerContent.Heal)));
+        }
+
         [Test]
         public void Load_ItemsThatLostTheirSlot_MovedToStash()
         {
@@ -2109,6 +2185,11 @@ namespace Pit.Tests.Save
         private int[] StashCounts(SimTestWorld sim)
         {
             return sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray().Select(slot => slot.Count).ToArray();
+        }
+
+        private void AssertInstance(SimTestWorld sim, Entity instance, ContentId item, int level)
+        {
+            Assert.That((sim.EntityManager.GetComponentData<ItemInstance>(instance).ItemId, sim.EntityManager.GetComponentData<Enhancement>(instance).Level), Is.EqualTo((item, level)));
         }
 
         private int Id(string key)

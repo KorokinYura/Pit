@@ -27,8 +27,8 @@ namespace Pit.Tests.Performance
         public int LoopedCooldownTicks;
         /// <summary>
         /// Above 0 members of every group die by schedule, so that up to this many bodies lie in each, and every tank has the
-        /// resurrection and its scroll on the bar (<see cref="CrowdFalls"/>); it needs the wand in its hand
-        /// (<see cref="ReviveContent.Wand"/>).
+        /// resurrection and its scroll on the bar (<see cref="CrowdFalls"/>); it needs the staff in its hand
+        /// (<see cref="ReviveContent.Staff"/>).
         /// </summary>
         public int BodiesPerGroup;
         /// <summary>Whether those two slots are looped: false for the same crowd whose dead nobody raises.</summary>

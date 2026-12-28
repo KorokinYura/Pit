@@ -593,7 +593,7 @@ namespace Pit.Tests.AI
             Assert.That((IsWalking(sim, reader), IsFallen(sim, dead)), Is.EqualTo((false, true)), "nor does it walk to the body");
         }
 
-        /// <summary>A warrior without the skill or a wand: the body gets up from the next tick on, with 30%, for one scroll.</summary>
+        /// <summary>A warrior without the skill or a staff: the body gets up from the next tick on, with 30%, for one scroll.</summary>
         [Test]
         public void Scroll_AnyClass_RaisesAtOnce_OneUsedUp()
         {
@@ -754,7 +754,7 @@ namespace Pit.Tests.AI
         private void LoopResurrection(SimTestWorld sim, Entity hero)
         {
             sim.SetKnownLevel(hero, Resurrection, 1);
-            sim.Equip(hero, ReviveContent.Wand, MainHand);
+            sim.Equip(hero, ReviveContent.Staff, MainHand);
             sim.PutOnBar(hero, 0, Resurrection, isLooped: true);
         }
 

@@ -412,7 +412,7 @@ namespace Pit.Tests.Presentation
             var slot = new SkillBarSlot { SkillId = new ContentId(skill) };
             sim.SetKnownLevel(hero, skill, 1);
             sim.PutOnBar(hero, 0, skill);
-            sim.Equip(hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            sim.Equip(hero, ReviveContent.Staff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
             var target = isBody ? member : sim.SpawnEnemy("rat", "arena", place);
             if (isBody)
             {

@@ -56,6 +56,33 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>The former keys of all items; each means one item, so none is a living item's and none stands twice.</summary>
+        public void BuildFormerItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, KnownIds ids)
+        {
+            var former = new List<(string Key, string Item)>();
+            foreach (var definition in definitions)
+            {
+                foreach (string key in definition.FormerKeys)
+                {
+                    former.Add((key, definition.Key));
+                }
+            }
+
+            _keys.CollectIds(former, entry => entry.Key, "former item");
+            var sorted = _keys.SortById(former, entry => entry.Key);
+            var array = builder.Allocate(ref root.FormerItems, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var id = new ContentId(sorted[i].Key);
+                if (ids.Items.Contains(id))
+                {
+                    throw new ArgumentException($"Item '{sorted[i].Item}' has the former key '{sorted[i].Key}', which is a living item's.");
+                }
+
+                array[i] = new FormerItemBlob { Id = id, ItemId = new ContentId(sorted[i].Item) };
+            }
+        }
+
         /// <summary>
         /// A consumable needs an active use skill that fits its trigger: on its user (Self or Group) one with an effect for
         /// EffectMissing, one that heals for LowHealth, one that restores mana for LowMana; and for FallenMember, and no other

@@ -127,7 +127,6 @@ namespace Pit.Tests.Items
                 (WeaponType.MagicBow, EquipmentType.TwoHandedWeapon),
                 (WeaponType.OneHandedStaff, EquipmentType.OneHandedWeapon),
                 (WeaponType.TwoHandedStaff, EquipmentType.TwoHandedWeapon),
-                (WeaponType.Wand, EquipmentType.OneHandedWeapon),
                 (WeaponType.None, EquipmentType.None),
                 (WeaponType.OneHandedSword | WeaponType.OneHandedAxe, EquipmentType.None),
             };

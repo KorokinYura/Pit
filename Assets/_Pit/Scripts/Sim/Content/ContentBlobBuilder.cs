@@ -44,10 +44,10 @@ namespace Pit.Sim.Content
         public const int MaxZoneEnemies = 1000;
 
         /// <summary>
-        /// Every known WeaponType bit (the highest is Wand), for the item and skill type checks: a value appended to the enum
+        /// Every known WeaponType bit (the highest is TwoHandedStaff), for the item and skill type checks: a value appended to the enum
         /// must be added here.
         /// </summary>
-        internal const WeaponType KnownWeaponTypes = (WeaponType)((int)WeaponType.Wand * 2 - 1);
+        internal const WeaponType KnownWeaponTypes = (WeaponType)((int)WeaponType.TwoHandedStaff * 2 - 1);
 
         /// <summary>
         /// Every known ArmorType bit (the highest is Heavy), for the item and skill type checks: a value appended to the enum
@@ -133,6 +133,7 @@ namespace Pit.Sim.Content
                 _sets.BuildSets(ref builder, ref root, definitions.Sets, definitions.Items);
                 _enemies.BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 _locations.BuildLocations(ref builder, ref root, definitions.Locations, ids);
+                _items.BuildFormerItems(ref builder, ref root, definitions.Items, ids);
                 _items.BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
                 _items.BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
                 _items.RejectBadCrystals(definitions, economy, ids);

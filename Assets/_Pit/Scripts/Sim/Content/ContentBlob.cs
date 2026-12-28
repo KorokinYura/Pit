@@ -21,6 +21,8 @@ namespace Pit.Sim.Content
         public BlobArray<EffectBlob> Effects;
         public BlobArray<EnemyBlob> Enemies;
         public BlobArray<ItemBlob> Items;
+        /// <summary>The former keys of the items; only the load of a save reads them (<see cref="CurrentItem"/>).</summary>
+        public BlobArray<FormerItemBlob> FormerItems;
         public BlobArray<LootTableBlob> LootTables;
         public BlobArray<LocationBlob> Locations;
         public BlobArray<ShopBlob> Shops;
@@ -53,6 +55,13 @@ namespace Pit.Sim.Content
         public int FindQuest(ContentId id) => Find(ref Quests, id);
 
         public int FindSet(ContentId id) => Find(ref Sets, id);
+
+        /// <summary>The item a saved id means now: the one that names it among its former keys, or the id itself.</summary>
+        public ContentId CurrentItem(ContentId saved)
+        {
+            int former = Find(ref FormerItems, saved);
+            return former >= 0 ? FormerItems[former].ItemId : saved;
+        }
 
         /// <summary>The skill that using a skill or an item uses: its own, or the item's use skill; none for an item not in the content.</summary>
         public ContentId UsedSkill(ContentId skillId, ContentId itemId)
@@ -680,6 +689,15 @@ namespace Pit.Sim.Content
         public ItemRarity Rarity;
         /// <summary>The armor set the item belongs to; none outside a set.</summary>
         public ContentId SetId;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    /// <summary>The key of an item that is gone, and the item that took it over.</summary>
+    public struct FormerItemBlob : IContentEntry
+    {
+        public ContentId Id;
+        public ContentId ItemId;
 
         ContentId IContentEntry.Id => Id;
     }

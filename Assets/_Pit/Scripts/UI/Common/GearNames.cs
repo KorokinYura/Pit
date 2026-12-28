@@ -6,7 +6,7 @@ namespace Pit.UI.Common
     /// <summary>
     /// Weapon and armor types as the interface names them, lower case, apart by ", ": a family whose one- and two-handed
     /// types are both there is named once ("sword", "axe", "staff"), any other type by its full name ("one-handed sword",
-    /// "spear", "magic bow", "wand"), in the enums' order. A weapon's family alone ("sword", "bow") is what an item's hover
+    /// "spear", "magic bow"), in the enums' order. A weapon's family alone ("sword", "bow") is what an item's hover
     /// tooltip says at its name's right; one type's full name starts the card's kind line. <c>default(GearNames)</c> is enough to call it.
     /// </summary>
     public readonly struct GearNames
@@ -17,7 +17,6 @@ namespace Pit.UI.Common
         private const string Shield = "shield";
         private const string Bow = "bow";
         private const string Staff = "staff";
-        private const string Wand = "wand";
 
         public StringBuilder AppendWeapons(StringBuilder text, WeaponType weapons)
         {
@@ -29,7 +28,6 @@ namespace Pit.UI.Common
             AppendType(text, start, weapons, WeaponType.PhysicalBow, "physical bow");
             AppendType(text, start, weapons, WeaponType.MagicBow, "magic bow");
             AppendPair(text, start, weapons, WeaponType.OneHandedStaff, WeaponType.TwoHandedStaff, Staff, "one-handed staff", "two-handed staff");
-            AppendType(text, start, weapons, WeaponType.Wand, Wand);
             return text;
         }
 
@@ -50,7 +48,6 @@ namespace Pit.UI.Common
                 WeaponType.Shield => text.Append(Shield),
                 WeaponType.PhysicalBow or WeaponType.MagicBow => text.Append(Bow),
                 WeaponType.OneHandedStaff or WeaponType.TwoHandedStaff => text.Append(Staff),
-                WeaponType.Wand => text.Append(Wand),
                 _ => text,
             };
         }

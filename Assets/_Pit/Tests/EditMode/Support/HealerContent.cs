@@ -7,7 +7,7 @@ namespace Pit.Tests.Support
         public const string Heal = "heal";
         public const string Resurrection = "resurrection";
         public const string HolyBolt = "holy_bolt";
-        public const string WoodenWand = "wooden_wand";
+        public const string WoodenStaff = "wooden_staff";
         public const string ClothArmor = "cloth_armor";
     }
 }

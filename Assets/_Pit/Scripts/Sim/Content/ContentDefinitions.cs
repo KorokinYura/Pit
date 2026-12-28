@@ -376,6 +376,8 @@ namespace Pit.Sim.Content
     public sealed class ItemDefinition
     {
         public string Key = string.Empty;
+        /// <summary>Keys of items that are gone and became this one: a save that names one loads this item. No living item's, and each on one item only.</summary>
+        public List<string> FormerKeys = new List<string>();
         public ItemKind Kind;
         public int MaxStack;
         /// <summary>None for anything that is not <see cref="ItemKind.Equipment"/>.</summary>

@@ -751,7 +751,7 @@ namespace Pit.Tests.Roster
         private void MakeRaiser(SimTestWorld sim, Entity hero, int level = 1)
         {
             sim.SetKnownLevel(hero, Resurrection, level);
-            sim.Equip(hero, ReviveContent.Wand, MainHand);
+            sim.Equip(hero, ReviveContent.Staff, MainHand);
         }
 
         private void KillAt(SimTestWorld sim, Entity hero, float2 place)

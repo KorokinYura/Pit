@@ -27,7 +27,7 @@ namespace Pit.Tests.Integration
     {
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
-        // The heal of a new healer, in hundredths: 165% of its magic attack, the wand's 16.
+        // The heal of a new healer, in hundredths: 165% of its magic attack, the staff's 16.
         private const int HealedHealth = 2640;
         // From the start of a resurrection's cast through the tick the member stands in, by the skill and the test config.
         private const int UntilStands = 20 + 1 + 10;
@@ -43,7 +43,7 @@ namespace Pit.Tests.Integration
             Assert.That(HireHealer(sim), Is.Not.EqualTo(Entity.Null), "after a starter class it can be hired");
         }
 
-        /// <summary>It can use all three at once: it knows them, they are looped on its bar in the class's order, and its wand allows them.</summary>
+        /// <summary>It can use all three at once: it knows them, they are looped on its bar in the class's order, and they need nothing else.</summary>
         [Test]
         public void Hire_Healer_ThreeSkillsLooped_InOrder()
         {
@@ -52,7 +52,7 @@ namespace Pit.Tests.Integration
             var layout = default(EquipmentLayout);
 
             var gear = sim.EntityManager.GetBuffer<EquipmentSlot>(healer);
-            Assert.That(gear[layout.SlotOf(EquipmentSlotKind.MainHand)].ItemId, Is.EqualTo(Id(HealerContent.WoodenWand)));
+            Assert.That(gear[layout.SlotOf(EquipmentSlotKind.MainHand)].ItemId, Is.EqualTo(Id(HealerContent.WoodenStaff)));
             Assert.That(gear[layout.SlotOf(EquipmentSlotKind.Armor)].ItemId, Is.EqualTo(Id(HealerContent.ClothArmor)));
             Assert.That(gear.AsNativeArray().ToArray().Count(slot => !slot.IsEmpty), Is.EqualTo(2), "nothing else");
 
@@ -205,14 +205,43 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>Its wand in the bag, none of the three can be used: it neither heals itself nor strikes.</summary>
+        /// <summary>No skill of a healer asks for a weapon (Yura, 2026-12-28): on autobattle it uses all three with anything in its hands, or nothing.</summary>
         [Test]
-        public void Healer_WithoutWand_StrikesNobody()
+        public void EverySkill_Autobattle_UsedWithAnyWeapon([Values("", "rusty_sword", "short_bow")] string held)
+        {
+            using var sim = NewSim(decisions: false);
+            var healer = HireHealer(sim);
+            int mainHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+            sim.MoveItem(sim.EquipmentOf(healer), mainHand, sim.InventoryOf(healer), 0);
+            Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(healer)[mainHand].IsEmpty, Is.True, "precondition: no staff");
+            if (held.Length > 0)
+            {
+                sim.Equip(healer, held, mainHand);
+            }
+
+            var wounded = sim.FindCharacter("starter");
+            var dead = sim.Hire("dead", "warrior");
+            sim.SendGroup(sim.CreateGroup(healer, dead, wounded), Arena);
+            Kill(sim, dead);
+            sim.EntityManager.SetHealth(wounded, 10);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = healer });
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            var swings = sim.SkillsSwung(healer, 100);
+
+            Assert.That(swings.Distinct(), Is.EquivalentTo(new[] { Id(HealerContent.Heal), Id(HealerContent.Resurrection), Id(HealerContent.HolyBolt) }));
+            Assert.That(IsFallen(sim, dead), Is.False, "raised");
+            Assert.That(HealthOf(sim, wounded), Is.GreaterThan(PointReads.Hundredths(10)), "healed");
+        }
+
+        /// <summary>With only a skill whose weapon it lacks it strikes nobody, not even the rat beside it.</summary>
+        [Test]
+        public void Healer_OnlyUnmetSkill_StrikesNobody()
         {
             using var sim = NewSim(decisions: true);
             var healer = SendHealer(sim);
-            sim.MoveItem(sim.EquipmentOf(healer), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(healer), 0);
-            sim.EntityManager.SetHealth(healer, 10);
+            LoopOnlyABowSkill(sim, healer);
             sim.SpawnEnemy("rat", Arena, new float2(2.4f, 1.5f));
 
             Assert.That(sim.SkillsSwung(healer, 100), Is.Empty);
@@ -223,13 +252,13 @@ namespace Pit.Tests.Integration
         /// off it follows its leader, on it walks up and strikes.
         /// </summary>
         [Test]
-        public void Healer_WithoutWand_LeavesItsPlace([Values] bool autoAttacks)
+        public void Healer_OnlyUnmetSkill_LeavesItsPlace([Values] bool autoAttacks)
         {
             using var sim = NewSim(decisions: true);
             var healer = HireHealer(sim);
             sim.SendGroup(sim.CreateGroup(sim.FindCharacter("starter"), healer), Arena);
             sim.SetAutoAttack(healer, autoAttacks);
-            sim.MoveItem(sim.EquipmentOf(healer), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(healer), 0);
+            LoopOnlyABowSkill(sim, healer);
             sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
             // Not in line with the leader, which would stand between it and the rat.
             sim.Teleport(healer, new float2(1.5f, 4.5f));
@@ -474,6 +503,15 @@ namespace Pit.Tests.Integration
         {
             sim.PutOnBar(healer, 1);
             sim.PutOnBar(healer, 2);
+        }
+
+        /// <summary>The healer, a staff in its hand, has nothing on its bar but a looped shot for enemies that needs a bow.</summary>
+        private void LoopOnlyABowSkill(SimTestWorld sim, Entity healer)
+        {
+            LoopOnlyHeal(sim, healer);
+            sim.SetKnownLevel(healer, "frost_arrow", 1);
+            sim.PutOnBar(healer, 0, "frost_arrow", isLooped: true);
+            Assert.That(sim.AreRequirementsMet(healer, "frost_arrow"), Is.False, "precondition: no bow");
         }
 
         private void Kill(SimTestWorld sim, Entity character)

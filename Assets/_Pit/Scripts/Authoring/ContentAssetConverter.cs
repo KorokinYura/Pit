@@ -271,6 +271,7 @@ namespace Pit.Authoring
             return new ItemDefinition
             {
                 Key = asset.name,
+                FormerKeys = asset.FormerKeys,
                 Kind = asset.Kind,
                 MaxStack = asset.MaxStack,
                 Equipment = asset.Equipment,
