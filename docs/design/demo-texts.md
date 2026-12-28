@@ -60,7 +60,7 @@ We bury our dead by the old wood, and the foxes dig them up. Thin them out.
 
 ### `fat_on_our_bread`: Fat on our bread
 
-The stolen grain goes to a ruined house on the far side of the wood, and the rats around it have grown big on it. Clear the way.
+The stolen grain goes to a ruined house on the far side of the wood. The rats there have grown big on it. Clear the way.
 
 - **NPC:** These won't wait for you to start. Nothing out there ever taught them to be afraid.
 - **Done:** Still standing. Take these. Drink some, keep some. You'll need them after you've left me.

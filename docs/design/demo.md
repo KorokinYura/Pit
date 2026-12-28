@@ -37,7 +37,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 - A location's size, its enemies' numbers and its zones are content. The fields get a new map, much smaller than the shipped `field`; the shipped one stays in the project for the speed tests and is not in the demo. **[Yura]**
 - Its spots differ: in some the enemies stand close together, in others they are spread over a clearing, so that social ones come in crowds or one by one. **[Yura]**
-- The rat cellar is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost, the stairs in a ruined house. **[Yura]**
+- The rat cellar is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
 - The main chain opens the locations; the swamp opens by a passage found in the old forest. **[Yura]** ([Opening locations](world-and-locations.md#opening-locations))
 - Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#temperament))
 
