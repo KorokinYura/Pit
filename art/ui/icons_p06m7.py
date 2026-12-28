@@ -1,19 +1,17 @@
-"""Plan 06 M7 icons: the taunt, the healer's three skills, its wooden wand, the resurrection scroll, the taunt's 10x10 effect
+"""Plan 06 M7 icons: the taunt, the healer's three skills, the resurrection scroll, the taunt's 10x10 effect
 and the healer's 16x16 class roundel."""
 import numpy as np
 
-from icons import DARK_LEATHER, GOLDM, N, OL, STEEL, WOOD, paint, put, scroll
+from icons import N, OL, STEEL, paint, put, scroll
 from icons_p06m5 import tilted
 from icons_p06m6 import over
 from kit import M, OUT
 from kit_m2 import glyph_canvas
-from pix import Canvas, capsule, ellipse, grid, polygon, sk
+from pix import Canvas, capsule, ellipse, grid, polygon
 
 RED = [(255, 176, 140), (230, 60, 42), (164, 30, 30), (98, 18, 24)]
 LIGHT = [(255, 255, 244), (255, 240, 176), (240, 202, 104), (176, 130, 58)]
 LIFE = [(236, 255, 220), (166, 236, 134), (84, 184, 84), (38, 112, 62)]
-BIRCH = [(232, 214, 184), (198, 172, 136), (150, 122, 92), (100, 76, 58)]
-LEAF = [(170, 206, 96), (108, 158, 62), (62, 104, 46), (40, 70, 36)]
 VIOLET = [(120, 70, 176), (78, 42, 126)]
 SKIN = [(246, 200, 164), (222, 164, 124), (178, 118, 86), (124, 76, 60)]
 
@@ -116,36 +114,6 @@ def holy_bolt():
     return c
 
 
-def wooden_wand():
-    """A short pale birch wand, thinner than the staff: a leather grip with a knob, two fresh leaves, a golden bead held at
-    its tip by a twig curled round it."""
-    c = Canvas(N, N)
-    stick = capsule(N, N, [(7.0, 25.0), (12.6, 18.8), (17.0, 15.2), (21.6, 10.6)], 1.9, 1.3)
-    paint(c, stick, BIRCH)
-    put(c, [(15, 16), (18, 14), (19, 12)], BIRCH[-1])
-    curl = capsule(N, N, [(21.6, 10.6), (20.4, 6.8), (22.6, 3.4), (26.6, 2.8), (29.2, 5.6)], 1.3, 0.8)
-    bead = ellipse(N, N, 24.8, 7.4, 3.5, 3.5)
-    over(c, bead)
-    paint(c, bead, [LIGHT[1], LIGHT[2], (206, 150, 60), LIGHT[3]])
-    put(c, [(23, 5), (24, 5), (23, 6)], LIGHT[0])
-    over(c, curl)
-    paint(c, curl, BIRCH)
-    for leaf in ([(17.5, 15), (19.4, 19.4), (24.4, 20.4), (22.4, 16.0)], [(14.6, 16.6), (10.6, 15.2), (9.4, 10.6), (13.8, 12.0)]):
-        shape = polygon(N, N, leaf)
-        over(c, shape)
-        paint(c, shape, LEAF)
-    grip = capsule(N, N, [(6.4, 25.6), (11.4, 20.2)], 2.5)
-    over(c, grip)
-    paint(c, grip, DARK_LEATHER)
-    s, _ = sk(N, N)
-    c.fill(grip & (s % 4 == 0), DARK_LEATHER[-1])
-    knob = ellipse(N, N, 4.6, 27.4, 2.5, 2.5)
-    over(c, knob)
-    paint(c, knob, GOLDM)
-    c.outline(OL)
-    return c
-
-
 def ink_ankh(c, s, k, ink):
     """The resurrection scroll's mark: a cross with a loop for its head."""
     loop = ellipse(N, N, 16, 12.2, 3.6, 3.9) & ~ellipse(N, N, 16, 12.2, 1.7, 2.1)
@@ -198,6 +166,6 @@ def class_icon_healer():
     return c
 
 
-ITEMS = {"wooden_wand": wooden_wand, "resurrection_scroll": resurrection_scroll}
+ITEMS = {"resurrection_scroll": resurrection_scroll}
 SKILLS = {"taunt": taunt, "heal": heal, "resurrection": resurrection, "holy_bolt": holy_bolt}
 EFFECTS = {"taunted": TAUNTED}
