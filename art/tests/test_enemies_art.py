@@ -1,4 +1,4 @@
-"""The enemies and their sheets: python3 -m unittest discover art/tests"""
+"""The enemies, the duke's soldiers and their sheets: python3 -m unittest discover art/tests"""
 import json
 import math
 import sys
@@ -21,33 +21,38 @@ import people_art
 import sheets
 import solid
 
-BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3}   # their radii in the game (EnemyAsset.BodyRadius), in units
+# Their radii in units (EnemyAsset.BodyRadius); the big rat, the fox and the viper have no asset yet, theirs must get these.
+BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3}
 CLIPS = {"idle": 4, "walk": 6, "attack": 5, "die": 4}
 SHUT = {("die", 2), ("die", 3)}      # the frames whose eyes are shut
 CROWN_OFF = ("rat_king", "die", 3)     # the one frame in two pieces: the king and the crown that fell off him
 FRAMES = [(name, clip, i) for name in BEASTS for clip, count in CLIPS.items() for i in range(count)]
 BANDITS = {"bandit": "one_handed", "bandit_shaved": "one_handed", "bandit_bandana": "one_handed", "bandit_archer": "bow"}   # their sets of motions
-BANDIT_CLIPS = ("idle", "ready", "walk", "attack", "die")
+SOLDIERS = {"soldier": "one_handed", "soldier_shield": "one_handed", "soldier_archer": "bow", "soldier_knight": "one_handed", "sergeant_bruna": "one_handed"}
+PEOPLE = {**BANDITS, **SOLDIERS}
+PERSON_CLIPS = ("idle", "ready", "walk", "attack", "die")
 
 
 @cache
 def written():
-    """The manifest and the pixels of every sheet as enemies_art writes them, drawn once for all the tests."""
+    """The manifests' entries and the pixels of every sheet as enemies_art writes them, drawn once for all the tests."""
+    entries, pixels = {}, {}
     with tempfile.TemporaryDirectory() as root:
         enemies_art.write(root)
-        folder = Path(root) / "Enemies"
-        manifest = json.loads((folder / "enemies.manifest.json").read_text(encoding="utf-8"))
-        pixels = {}
-        for name in manifest["sheets"]:
-            with Image.open(folder / f"{name}.png") as image:
-                pixels[name] = np.array(image)
-    return manifest, pixels
+        for path in Path(root).glob("*/*.manifest.json"):
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            assert manifest["pixelsPerUnit"] == 64, path.name
+            entries.update(manifest["sheets"])
+            for name in manifest["sheets"]:
+                with Image.open(path.parent / f"{name}.png") as image:
+                    pixels[name] = np.array(image)
+    return entries, pixels
 
 
 def read_back(name, clip, i):
     """A frame on the whole canvas, cut from its sheet."""
-    manifest, pixels = written()
-    entry = manifest["sheets"][name]
+    entries, pixels = written()
+    entry = entries[name]
     return sheets.unpacked(pixels[name], entry["sprites"][entry["clips"][clip][i]])
 
 
@@ -96,12 +101,11 @@ class BeastsTests(unittest.TestCase):
         with ProcessPoolExecutor() as pool:
             cls.drawn = dict(zip(FRAMES, pool.map(creatures.draw, *zip(*FRAMES))))
             cls.lowest = dict(zip(FRAMES, pool.map(lowest, *zip(*FRAMES))))
-        cls.manifest, _ = written()
+        cls.entries, _ = written()
 
     def test_each_beast_has_its_clips(self):
-        self.assertEqual(self.manifest["pixelsPerUnit"], 64)
         for name in BEASTS:
-            entry = self.manifest["sheets"][name]
+            entry = self.entries[name]
             self.assertEqual({clip: len(indices) for clip, indices in entry["clips"].items()}, CLIPS, name)
             self.assertEqual(entry["hitFrames"], {"attack": [2]}, name)
             self.assertEqual(entry["frameRates"], {"idle": 4, "walk": 10, "attack": 10, "die": 8}, name)
@@ -147,7 +151,7 @@ class BeastsTests(unittest.TestCase):
 
     def test_the_frame_is_wider_than_the_footprint_and_as_tall_as_the_body(self):
         for name, radius in BEASTS.items():
-            x, y, width, height = self.manifest["sheets"][name]["frame"]
+            x, y, width, height = self.entries[name]["frame"]
             self.assertAlmostEqual(width / (radius * math.sqrt(2) * 64), 1.5, delta=.1, msg=name)
             self.assertEqual(x, -width / 2, name)      # the box isn't mirrored with the beast
             rows = np.where(self.drawn[name, "idle", 0][..., 3].any(1))[0]
@@ -155,13 +159,52 @@ class BeastsTests(unittest.TestCase):
             self.assertEqual((y, y + height), (ground - rows[-1] - 1, ground - rows[0]), name)
 
     def test_the_wolf_and_the_king_are_wider_than_a_rat(self):
-        rat, king, wolf = (self.manifest["sheets"][name]["frame"][2] for name in ("rat", "rat_king", "wolf"))
+        rat, king, wolf = (self.entries[name]["frame"][2] for name in ("rat", "rat_king", "wolf"))
         self.assertAlmostEqual(king / rat, 2, delta=.15)
         self.assertAlmostEqual(wolf / rat, 1.3, delta=.065)
 
     def glow(self, frame):
         """The pixels of an eye that shine."""
         return (self.drawn[frame][..., None, :3] == list(creatures.GLOW.values())).all(-1).any(-1)
+
+
+def frames_of(looks):
+    return {(name, clip, i): read_back(name, clip, i) for name, motion_set in looks.items()
+            for clip in PERSON_CLIPS for i in range(motions.CLIPS[motion_set][clip])}
+
+
+class PeopleTests(unittest.TestCase):
+    """The bandits and the soldiers: whoever stands on the people's skeleton."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries, _ = written()
+        cls.frames = frames_of(PEOPLE)
+
+    def test_each_moves_as_a_person_with_its_weapon(self):
+        for name, motion_set in PEOPLE.items():
+            entry = self.entries[name]
+            self.assertEqual({clip: len(indices) for clip, indices in entry["clips"].items()},
+                             {clip: motions.CLIPS[motion_set][clip] for clip in PERSON_CLIPS}, name)
+            self.assertEqual(entry["hitFrames"], {"attack": motions.HIT_FRAMES[motion_set]["attack"]}, name)
+            self.assertEqual(entry["frameRates"], {clip: people_art.frame_rates(motion_set)[clip] for clip in PERSON_CLIPS}, name)
+
+    def test_the_frame_is_a_persons_and_reaches_over_every_head(self):
+        for name in PEOPLE:
+            x, y, width, height = self.entries[name]["frame"]
+            self.assertEqual((x, y, width, height), (-20.5, -5, 41, 59), name)
+            for i in range(motions.CLIPS[PEOPLE[name]]["idle"]):
+                top = np.where(self.frames[name, "idle", i][..., 3].any(1))[0][0]
+                self.assertLessEqual(solid.HEIGHT - solid.FOOT - top, y + height, (name, i))
+
+    def test_the_canvas_cuts_nothing_off(self):
+        for frame, picture in self.frames.items():
+            is_shown = picture[..., 3] > 0
+            self.assertFalse(is_shown[[0, -1]].any() or is_shown[:, [0, -1]].any(), frame)
+
+    def test_nothing_floats_apart_from_the_body(self):
+        for frame, picture in self.frames.items():
+            self.assertEqual(len(pieces(picture[..., 3] > 0)), 1, frame)
 
 
 def is_of(picture, ramp):
@@ -190,25 +233,7 @@ def shown(name, clip, i, is_wanted):
 class BanditsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manifest, _ = written()
-        cls.frames = {(name, clip, i): read_back(name, clip, i) for name, motion_set in BANDITS.items()
-                      for clip in BANDIT_CLIPS for i in range(motions.CLIPS[motion_set][clip])}
-
-    def test_a_bandit_moves_as_a_person_with_its_weapon(self):
-        for name, motion_set in BANDITS.items():
-            entry = self.manifest["sheets"][name]
-            self.assertEqual({clip: len(indices) for clip, indices in entry["clips"].items()},
-                             {clip: motions.CLIPS[motion_set][clip] for clip in BANDIT_CLIPS}, name)
-            self.assertEqual(entry["hitFrames"], {"attack": motions.HIT_FRAMES[motion_set]["attack"]}, name)
-            self.assertEqual(entry["frameRates"], {clip: people_art.frame_rates(motion_set)[clip] for clip in BANDIT_CLIPS}, name)
-
-    def test_the_frame_is_a_persons_and_reaches_over_every_head(self):
-        for name in BANDITS:
-            x, y, width, height = self.manifest["sheets"][name]["frame"]
-            self.assertEqual((x, y, width, height), (-20.5, -5, 41, 59), name)
-            for i in range(motions.CLIPS[BANDITS[name]]["idle"]):
-                top = np.where(self.frames[name, "idle", i][..., 3].any(1))[0][0]
-                self.assertLessEqual(solid.HEIGHT - solid.FOOT - top, y + height, (name, i))
+        cls.frames = frames_of(BANDITS)
 
     def test_a_bandit_is_duller_and_darker_than_its_own_colors(self):
         """Everywhere: skin, clothes and weapon."""
@@ -243,15 +268,6 @@ class BanditsTests(unittest.TestCase):
                 self.assertLess(pouch.mean(), tunic.mean(), (clip, i))
                 self.assertLess(pouch.max(), tunic.max(), (clip, i))
                 self.assertGreater(len(np.unique(pouch.round())), 2, (clip, i))
-
-    def test_the_canvas_cuts_nothing_off(self):
-        for frame, picture in self.frames.items():
-            is_shown = picture[..., 3] > 0
-            self.assertFalse(is_shown[[0, -1]].any() or is_shown[:, [0, -1]].any(), frame)
-
-    def test_nothing_floats_apart_from_the_body(self):
-        for frame, picture in self.frames.items():
-            self.assertEqual(len(pieces(picture[..., 3] > 0)), 1, frame)
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ def places(mask):
 
 
 def shown(name, clip, i):
-    return places(enemies_art.SHEETS[name].draw(clip, i)[..., 3] > 0)
+    return places(enemies_art.ENEMIES[name].draw(clip, i)[..., 3] > 0)
 
 
 def feet(name, clip, i):
@@ -54,7 +54,7 @@ class WadingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         """The game lowers the patch to a look's lowest pixel in idle and walk."""
-        frames = [(name, clip, i) for name in SIZES for clip in ("idle", "walk") for i in range(enemies_art.SHEETS[name].clips[clip])]
+        frames = [(name, clip, i) for name in SIZES for clip in ("idle", "walk") for i in range(enemies_art.ENEMIES[name].clips[clip])]
         with ProcessPoolExecutor() as pool:
             cls.shown = dict(zip(frames, pool.map(shown, *zip(*frames))))
             cls.feet = dict(zip(frames, pool.map(feet, *zip(*frames))))

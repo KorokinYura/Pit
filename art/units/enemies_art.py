@@ -43,12 +43,12 @@ def _beast(name, width, bottom, top):
                  (-width // 2, bottom, width, top - bottom))
 
 
-def _person(side, name):
-    """side: the module that draws them (bandits, soldiers)."""
-    motion_set = side.LOOKS[name].motion_set
-    clips, hit_frames, rates = (_of_clips(side.CLIPS, by_clip) for by_clip in
+def _person(troop, name):
+    """troop: the module that draws them (bandits, soldiers)."""
+    motion_set = troop.LOOKS[name].motion_set
+    clips, hit_frames, rates = (_of_clips(troop.CLIPS, by_clip) for by_clip in
                                 (motions.CLIPS[motion_set], motions.HIT_FRAMES[motion_set], people_art.frame_rates(motion_set)))
-    return Sheet(partial(side.draw, name), clips, hit_frames, rates, PERSON)
+    return Sheet(partial(troop.draw, name), clips, hit_frames, rates, PERSON)
 
 
 def _of_clips(clips, by_clip):
@@ -56,9 +56,9 @@ def _of_clips(clips, by_clip):
     return {clip: by_clip[clip] for clip in clips if clip in by_clip}
 
 
-SHEETS = {"rat": _beast("rat", 42, -3, 18), "big_rat": _beast("big_rat", 58, -4, 24), "rat_king": _beast("rat_king", 82, -5, 37),
-          "wolf": _beast("wolf", 54, -3, 38), "fox": _beast("fox", 46, -3, 31), "viper": _beast("viper", 42, -3, 19),
-          **{name: _person(bandits, name) for name in bandits.LOOKS}}
+ENEMIES = {"rat": _beast("rat", 42, -3, 18), "big_rat": _beast("big_rat", 58, -4, 24), "rat_king": _beast("rat_king", 82, -5, 37),
+           "wolf": _beast("wolf", 54, -3, 38), "fox": _beast("fox", 46, -3, 31), "viper": _beast("viper", 42, -2, 19),
+           **{name: _person(bandits, name) for name in bandits.LOOKS}}
 SOLDIERS = {name: _person(soldiers, name) for name in soldiers.LOOKS}
 
 
@@ -73,8 +73,8 @@ def _drawn(table):
         return dict(zip(frames, pool.map(_draw, *zip(*((table[name], clip, i) for name, clip, i in frames)))))
 
 
-def _write_side(art_root, side, table):
-    out = Path(art_root) / side
+def _write_folder(art_root, folder, table):
+    out = Path(art_root) / folder
     out.mkdir(parents=True, exist_ok=True)
     drawn = _drawn(table)
     manifest = {"pixelsPerUnit": sheets.PIXELS_PER_UNIT, "filter": "point", "sheets": {}}
@@ -84,12 +84,12 @@ def _write_side(art_root, side, table):
         manifest["sheets"][name] = {"sprites": sprites, "clips": clips, "hitFrames": sheet.hit_frames, "frameRates": sheet.frame_rates,
                                     "frame": sheet.frame}
         Image.fromarray(picture, "RGBA").save(out / f"{name}.png")
-    (out / f"{side.lower()}.manifest.json").write_text(sheets.manifest_text(manifest), encoding="utf-8", newline="\n")
+    (out / f"{folder.lower()}.manifest.json").write_text(sheets.manifest_text(manifest), encoding="utf-8", newline="\n")
 
 
 def write(art_root):
-    _write_side(art_root, "Enemies", SHEETS)
-    _write_side(art_root, "Soldiers", SOLDIERS)
+    _write_folder(art_root, "Enemies", ENEMIES)
+    _write_folder(art_root, "Soldiers", SOLDIERS)
 
 
 if __name__ == "__main__":

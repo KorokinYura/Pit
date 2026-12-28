@@ -15,7 +15,7 @@ from solid import Part, above, band, below, both, box, capsule, cut, ellipsoid, 
 CLIPS = ("idle", "ready", "walk", "attack", "die")
 
 
-def _dyed(parts, ramps):
+def _redyed(parts, ramps):
     """The parts with these ramps ({worn: wanted}) in place of their own."""
     return [replace(part, ramp=ramps.get(part.ramp, part.ramp)) for part in parts]
 
@@ -55,23 +55,27 @@ def surcoat(shape, is_plated=False):
     suit.add("leather", both(grow(skirt, .8), rib(-2.6, .9), band(7.8 + bob * .6, suit.belt), in_front), bias=-.05)
     if is_plated:
         _plate_limbs(suit, shape)
-    return _dyed(suit.done(), {"mail": "bright_mail"})
+    return _redyed(suit.done(), {"mail": "bright_mail"})
 
 
 def coif(shape):
-    """Mail over the head, the cheeks and the shoulders, open at the face."""
-    bob, lean = shape.pose.bob, shape.pose.lean
+    """Mail over the head and the cheeks, open at the face."""
     opening = ellipsoid((-.4, -1.8, 11), (7.2, 8.0, 9.6))
     hood = melt(2.0, ellipsoid((0, 1.4, -.6), (11.2, 11.4, 11.0)), ellipsoid((0, -8.4, .4), (9.6, 5.2, 8.8)))
+    return shape.settle([Part("bright_mail", shape.on_head(cut(hood, opening)), "Helmet", texture=garments.mail_rings)])
+
+
+def mail_cape(shape):
+    """Mail over the shoulders, below a helmet."""
+    bob, lean = shape.pose.bob, shape.pose.lean
     cape = lathe([(22.6 + bob, 9.8, 7.4, lean), (25.4 + bob, 8.8, 6.6, lean), (28.6 + bob, 6.2, 5.2, lean)])
-    return shape.settle([Part("bright_mail", shape.on_head(cut(hood, opening)), "Helmet", texture=garments.mail_rings),
-                     Part("bright_mail", shape.on_body(cape), "Helmet", texture=garments.mail_rings)])
+    return shape.settle([Part("bright_mail", shape.on_body(cape), "Helmet", texture=garments.mail_rings)])
 
 
 def nasal_helm(shape):
     """Pointed, with a dark brow band and a bar over the nose."""
     dome = lathe([(3.6, 11.6, 11.6), (7.0, 10.6, 10.6), (10.4, 8.2, 8.2), (13.6, 4.8, 4.8), (16.4, 1.1, 1.1)])
-    return coif(shape) + shape.settle([
+    return coif(shape) + mail_cape(shape) + shape.settle([
         Part("plate", shape.on_head(both(dome, above(3.6))), "Helmet", bias=-.14),
         Part("iron", shape.on_head(both(grow(dome, .6), band(3.0, 5.0))), "Helmet"),
         Part("plate", shape.on_head(box((-.2, .4, 12.0), (1.0, 4.2, .8))), "Helmet", bias=.1)])
@@ -84,7 +88,7 @@ def great_helm(shape):
     front = lambda p: 2 - p[..., 2]
     holes = lambda p, x, y: np.where((shape.in_head(p)[..., 1] < -2.6) & (shape.in_head(p)[..., 1] > -8) & (np.abs(shape.in_head(p)[..., 0]) > 1.8)
                                      & (x % 2 == 0) & (y % 2 == 0), -.45, 0)
-    return coif(shape)[1:] + shape.settle([
+    return mail_cape(shape) + shape.settle([
         Part("plate", shape.on_head(wall), "Helmet", texture=holes),
         Part("hair_black", shape.on_head(both(grow(wall, .35), rib(0, 8.8), band(.2, 1.9), front)), "Helmet", bias=-.5, is_lined=False),
         Part("iron", shape.on_head(both(grow(wall, .5), band(2.4, 3.6))), "Helmet", bias=.12, is_lined=False),
@@ -97,17 +101,17 @@ def shield(shape):
     half = lambda y, g: np.where(y > 0, 7.6 + g, (7.6 + g) * np.sqrt(np.clip(1 - (np.minimum(y, 0) / (11.4 + g)) ** 2, 0, 1)))
     face = lambda g, z: lambda p: np.maximum.reduce([(np.abs(p[..., 0]) - half(p[..., 1], g)) * .7, p[..., 1] - 7.6 - g, -p[..., 1] - 11.4 - g,
                                                       np.abs(p[..., 2] + p[..., 0] ** 2 * .03 - z) - .8])
-    put = lambda shape: placed(shape, center, axes)
+    put = lambda part_shape: placed(part_shape, center, axes)
     return shape.settle([Part("iron", put(face(1.0, 0)), "OffHand", bias=.05), Part("blue", put(face(0, .5)), "OffHand", bias=.03),
                      Part("arms_white", put(both(face(0, .9), chevron(0, 1.6, 9, 1.3))), "OffHand", is_lined=False)])
 
 
 def boots(shape, ramp="boot"):
-    return _dyed(garments.cloth_boots(shape), {"boot": ramp})
+    return _redyed(garments.cloth_boots(shape), {"boot": ramp})
 
 
 def cloak(shape):
-    return _dyed(garments.cloth_cloak(shape) + garments.cloth_cloak_over(shape), {"green": "blue", "gold": "plate"})
+    return _redyed(garments.cloth_cloak(shape) + garments.cloth_cloak_over(shape), {"green": "blue", "gold": "plate"})
 
 
 def swordsman(shape):
@@ -123,14 +127,14 @@ def archer(shape):
 
 
 def knight(shape):
-    return [*surcoat(shape, is_plated=True), *boots(shape, "plate"), *_dyed(garments.cloth_gloves(shape), {"leather_dark": "plate"}),
+    return [*surcoat(shape, is_plated=True), *boots(shape, "plate"), *_redyed(garments.cloth_gloves(shape), {"leather_dark": "plate"}),
             *great_helm(shape), *cloak(shape),
             *weapons.long_sword(shape, FAR_SIDE), *shield(shape)]
 
 
 def sergeant(shape):
     """Bruna: a knight's armor without the helmet, her hair in a tail."""
-    hair = _dyed(garments.hair_tail(shape), {"hair_ginger": "hair_auburn"})
+    hair = _redyed(garments.hair_tail(shape), {"hair_ginger": "hair_auburn"})
     return [*surcoat(shape, is_plated=True), *boots(shape), *garments.cloth_gloves(shape), *cloak(shape), *hair, *weapons.iron_sword(shape, FAR_SIDE)]
 
 

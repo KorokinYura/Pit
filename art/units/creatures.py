@@ -464,11 +464,11 @@ class Coil:
     tongue: float = 0        # how far it is out
 
 
-@dataclass(frozen=True)
+COIL_TURNS = 1.45
+
+
 class Slither:
     """The viper has no legs: it lies coiled, crawls in waves and strikes out of the coil."""
-    turns: float = 1.45
-
     def stance(self, clip, i):
         return {"idle": self._idle, "walk": self._walk, "attack": self._attack, "die": self._die}[clip](i)
 
@@ -476,7 +476,7 @@ class Slither:
         """neck: the points from the coil up to the head's back; loose: how far the coil has opened."""
         spine = [vec(-19 - 3 * loose, .8, 6.5), vec(-15 - 3 * loose, 1.2, 8.5)]
         for step in np.linspace(0, 1, 18):
-            turn = math.pi * (.75 + 2 * self.turns * step)
+            turn = math.pi * (.75 + 2 * COIL_TURNS * step)
             wide = (1 - .34 * step) * (1 + .3 * loose)
             spine.append(vec(11.5 * wide * math.cos(turn) - 1, 2.9 + 4.4 * step * (1 - .8 * loose), 9.5 * wide * math.sin(turn)))
         return Coil((*spine, *(vec(*point) for point in neck)), stance, tongue)

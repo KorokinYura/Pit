@@ -22,7 +22,7 @@ from village_art import (BARK, BURLAP, LOGS, METAL, RINGS, STONE, THATCH, TIMBER
 
 RADIUS = 8.4                # of the palisade, in cells
 WALL_HEIGHT = 68.0
-GATE_CELLS = -1, 2          # the y of the gate's near and far posts from the middle of the camp; the gate looks toward -x
+GATE_CELLS = 0, 1           # the y of the wall's open cells from the middle of the camp, a post on the cell before and after them; the gate looks toward -x
 FIRE_FRAMES = 4             # of the campfire, a loop
 SHEET_COLUMNS, GUTTER = 12, 2
 
@@ -51,8 +51,7 @@ def stake(p, u, v, height, radius, seed, rope=34.0):
     body = height - 8
     cylinder(p, u, v, 0, body, lambda z: radius, LOGS, bark, step=.42)
     cylinder(p, u, v, body, 8, lambda z: max(.35, radius * (1 - z / 8.2)), CUT, lambda th, z: .05 * np.sin(th * 5 + a) - .1, step=.36)
-    if rope:
-        cylinder(p, u, v, rope, 2.0, lambda z: radius + .55, BURLAP, lambda th, z: -.12 + .1 * np.sin(th * 6 + z * 3), step=.4)
+    cylinder(p, u, v, rope, 2.0, lambda z: radius + .55, BURLAP, lambda th, z: -.12 + .1 * np.sin(th * 6 + z * 3), step=.4)
 
 
 def palisade():
@@ -62,7 +61,7 @@ def palisade():
     for k in range(count):
         turn = 2 * math.pi * k / count
         x, y = RADIUS * math.cos(turn), RADIUS * math.sin(turn)
-        is_gate = x < 0 and near - .3 < y < far + .3
+        is_gate = x < 0 and near - 1.3 < y < far + 1.3
         if not is_gate:
             by_cell.setdefault((round(x), round(y)), []).append((k, x, y))
     pieces = {}
@@ -93,28 +92,26 @@ def shield_face(p, cu, cv, z0, way, scale=1.0):
         flat(p, U, V, z0 + T, normal, pal, .12)
 
 
-def banner_cloth(p, cu, cv, top, width, drop, way="v"):
-    """The duke's banner hanging from a yard: blue, a white chevron, a swallow tail; it waves a little."""
+def banner_cloth(p, cu, cv, top, width, drop):
+    """The duke's banner hanging from a yard along v: blue, a white chevron, a swallow tail; it waves a little."""
     s, t = np.meshgrid(np.arange(-width / 2, width / 2 + .01, .25), np.arange(0, drop + .01, .25))
     on = t < drop - (width / 2 - np.abs(s)) * .8
     s, t = s[on], t[on]
     wave = 1.4 * np.sin(s * .5 + t * .16) * (t / drop)
     shade = .16 * np.cos(s * .5 + t * .16) * (.3 + t / drop) + .1
     chevron = np.abs(t - drop * .42 - np.abs(s) * .75 + 3) < 2.0
-    normal = (-1, 0, .1) if way == "v" else (0, -1, .1)
     for mask, pal in ((chevron, WHITE), (~chevron, BLUE)):
-        U, V = (cu + wave[mask], cv - s[mask]) if way == "v" else (cu + s[mask], cv + wave[mask])
-        flat(p, U, V, top - t[mask], normal, pal, shade[mask])
+        flat(p, cu + wave[mask], cv - s[mask], top - t[mask], (-1, 0, .1), pal, shade[mask])
 
 
 def gate(part, seed, top=96.0):
     """Two thick posts across the road along v, a beam over them with the duke's shield; the banners hang outside."""
-    p, v, span = Prop3D(), 0.0, (GATE_CELLS[1] - GATE_CELLS[0]) * 32
+    p, span = Prop3D(), (GATE_CELLS[1] - GATE_CELLS[0] + 2) * 32
     p.ground_disc(3, .5, 7)
-    stake(p, 0, v, top + 10, 5.2, seed + (part == "far"), rope=top - 6)
-    cylinder(p, 0, v, top - 14, 2.0, lambda z: 5.8, BURLAP, lambda th, z: -.12 + .1 * np.sin(th * 6 + z * 3), step=.4)
-    beam(p, (-3.0, -11.0 + v, top - 18), (-3.0, 11.0 + v, top - 18), 1.6, 1.6, WOOD, seed=seed)
-    banner_cloth(p, -5.6, v, top - 19, 17, 33)
+    stake(p, 0, 0, top + 10, 5.2, seed + (part == "far"), rope=top - 6)
+    cylinder(p, 0, 0, top - 14, 2.0, lambda z: 5.8, BURLAP, lambda th, z: -.12 + .1 * np.sin(th * 6 + z * 3), step=.4)
+    beam(p, (-3.0, -11.0, top - 18), (-3.0, 11.0, top - 18), 1.6, 1.6, WOOD, seed=seed)
+    banner_cloth(p, -5.6, 0, top - 19, 17, 33)
     if part == "near":
         for z in (top, top - 7):
             rod(p, (0, -6, z), (0, span + 6, z), 2.4, LOGS, lambda th, t: .05 * np.sin(th * 7 + t * .3) - .04)
@@ -124,7 +121,7 @@ def gate(part, seed, top=96.0):
 
 def ridge_tent(seed, stripe=True):
     """A soldiers' tent, its ridge along u, open toward the viewer's left."""
-    p, rng = Prop3D(), np.random.default_rng(seed)
+    p = Prop3D()
     L, W, H = 62.0, 25.0, 45.0
     p.ground_shadow(-L / 2 - 1, -W - 1, L + 5, 2 * W + 4)
     sag = lambda w: H * (1 - w) - 4.5 * np.sin(np.pi * w)
@@ -310,7 +307,7 @@ def stores(seed):
     return p.render()
 
 
-def spikes(seed):
+def spikes():
     """A log on crossed stakes that keeps riders off the gate, along v."""
     p = Prop3D()
     p.ground_shadow(-9, -20, 20, 42)
@@ -323,7 +320,7 @@ def spikes(seed):
     return p.render()
 
 
-DOOR_CELLS = 1, 2          # the open cells of the ruins' near wall along y
+DOOR_CELLS = 1, 2           # the open cells of the ruins' near wall along y
 RUINS = 5, 4                # the cells of the ruined house along x and y; its walls stand on the middles of the outer ones
 STONE_SIZE = 32 / 3, 10.0, 7.0      # length, thickness and height of a wall's stone
 STAIRS = 56.0, 36.0, 60.0, 34.0     # the hole in the floor: u, v of its near corner, length along u, width
@@ -395,14 +392,14 @@ def ruins():
 
 
 def _ruin_litter(pieces):
-    """Fallen stones by the walls and a charred roof beam that leans on the far one."""
+    """Fallen stones by the walls and two charred roof beams that lean on the far ones."""
     rng = np.random.default_rng(77)
     for cell in ((1, 0), (3, 0), (0, 3), (4, 0), (2, 3)):
         for _ in range(4):
             u, v = rng.uniform(-13, 13), rng.uniform(-19, -9)
             _stone(pieces[cell], (u, v, 0), (rng.uniform(5, 9), rng.uniform(5, 8), rng.uniform(3.5, 6)), rng, moss=.4)
     char = ramp("#0d0a08", "#17110d", "#231a13", "#31251b", "#403124", "#50402f")
-    beam(pieces[3, 3], (30, -62, 1), (-20, -5, 56), 4.2, 4.2, char, seed=5)
+    beam(pieces[3, 3], (14, -64, 3), (-20, -5, 56), 4.2, 4.2, char, seed=5)
     beam(pieces[4, 2], (-30, 20, 1), (-2, -10, 25), 3.6, 3.6, char, seed=6)
 
 
@@ -459,7 +456,7 @@ def ruins_floor(seed):
     return p.render()
 
 
-def log_seat(seed):
+def log_seat():
     p = Prop3D()
     p.ground_shadow(-17, -4, 36, 11)
     rings = lambda th, rr, r0: np.array(RINGS[0] if rr > r0 - .9 else RINGS[[4, 3, 4, 2, 3][min(4, int(rr / r0 * 5))]], np.float32)[None].repeat(len(th), 0)
@@ -470,7 +467,7 @@ def log_seat(seed):
 OBJECTS = {"gate": lambda: gate("near", 11), "gate_post": lambda: gate("far", 12), "tent": lambda: ridge_tent(3), "tent_plain": lambda: ridge_tent(4, False),
            "pavilion": lambda: pavilion(5), **{f"campfire_{i:02d}": partial(campfire, 6, i) for i in range(FIRE_FRAMES)},
            "dummy": lambda: dummy(7), "weapon_rack": lambda: weapon_rack(8),
-           "stores": lambda: stores(9), "spikes": lambda: spikes(10), "ruins_floor": lambda: ruins_floor(13), "log_seat": lambda: log_seat(14)}
+           "stores": lambda: stores(9), "spikes": spikes, "ruins_floor": lambda: ruins_floor(13), "log_seat": log_seat}
 
 
 def _sheet_of(name, pieces):
@@ -490,8 +487,8 @@ def _sheet_of(name, pieces):
 def write(art_root):
     out = Path(art_root) / "Outpost"
     out.mkdir(parents=True, exist_ok=True)
-    manifest = {"pixelsPerUnit": 64, "filter": "point", "palisade": {"radius": RADIUS, "gate": list(GATE_CELLS)}, 
-                "ruins": {"size": list(RUINS), "door": list(DOOR_CELLS)}, "objects": {}}
+    manifest = {"pixelsPerUnit": 64, "filter": "point", "palisade": {"radius": RADIUS, "gate": [[-round(RADIUS), y] for y in GATE_CELLS]},
+                "ruins": {"size": list(RUINS), "door": [[0, y] for y in DOOR_CELLS]}, "objects": {}}
     for name, pieces in (("palisade", palisade()), ("ruins", ruins())):
         sheet, entries = _sheet_of(name, pieces)
         sheet.save(out / f"{name}.png")
