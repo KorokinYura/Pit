@@ -161,11 +161,12 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Mana is scarce, so a skill that costs some at its known level and is a buff and nothing more
         /// (ExclusiveEffects.IsBuffOnly) waits until the character has a target to attack or a living enemy is near
-        /// (DecisionContext.IsEnemyNear); every other skill is worth its mana.
+        /// (DecisionContext.IsEnemyNear) that it doesn't spare: while DecisionContext.SparesCalm nobody but calm ones is near.
+        /// Every other skill is worth its mana.
         /// </summary>
         private bool IsWorthItsMana(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
         {
-            if (target != Entity.Null || context.IsEnemyNear)
+            if (target != Entity.Null || (context.IsEnemyNear && !context.SparesCalm))
             {
                 return true;
             }
@@ -262,7 +263,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Whether the skill, which strikes all around its user, would hit anybody. It is used on the character's target when that
-        /// is among them, else on the nearest one: the character only turns to it.
+        /// is among them, else on the nearest one: the character only turns to it. Those it spares (DecisionContext.SparesCalm) are
+        /// no reason to use it.
         /// </summary>
         private bool TryFindAnyoneAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
         {
@@ -272,8 +274,22 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            skillTarget = context.HitTargets.Contains(target) ? target : context.HitTargets[0];
-            return true;
+            if (context.HitTargets.Contains(target))
+            {
+                skillTarget = target;
+                return true;
+            }
+
+            foreach (var enemy in context.HitTargets)
+            {
+                if (!context.SparesCalm || !context.Temper.IsCalmPassive(enemy))
+                {
+                    skillTarget = enemy;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

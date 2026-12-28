@@ -33,8 +33,8 @@ namespace Pit.Sim.AI
     /// (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
     /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
     /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). Who goes to raise a member
-    /// spares a calm passive target with its looped skills too; one whose walk to a body or loot is held up (PathState.IsStuck)
-    /// and that can attack goes on as if that weren't there for a while (DroppedTarget). A member on its way back
+    /// or for loot spares calm passive enemies with its looped skills too (DecisionContext.SparesCalm); one whose walk to a body or
+    /// loot is held up (PathState.IsStuck) or fails and that can attack goes on as if that weren't there for a while (DroppedTarget). A member on its way back
     /// to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
     /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
     /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk toward a
@@ -376,7 +376,7 @@ namespace Pit.Sim.AI
             }
 
             bool attacksByItself = usesBasicAttack || waitsForSkills;
-            var target = FindTarget(character, group, mode, leader, map, enemies, attackReach, attacksByItself, ref context, out bool isRemembered);
+            var target = FindTarget(character, group, mode, leader, map, enemies, attackReach, ref context, out bool isRemembered);
             if (context.Leaders.IsLeader(character, group))
             {
                 context.Leaders.SetLeaderTarget(group, target);
@@ -384,7 +384,19 @@ namespace Pit.Sim.AI
 
             bool canAttack = attacksByItself && target != Entity.Null;
             bool walksToBody = TryFindBody(character, map, canAttack, ref context, out var member, out var lying, out var raiseReach);
-            var struck = walksToBody && target != Entity.Null && context.Temper.IsCalmPassive(target) ? Entity.Null : target;
+            bool mayLoot = !walksToBody && context.HasGroundItems && !context.IsThreatNear;
+            bool isTargetCalm = (walksToBody || mayLoot) && target != Entity.Null && context.Temper.IsCalmPassive(target);
+            // One search for loot a decision: before the skills only where they could strike or mind somebody calm, else after them.
+            bool looksForLootFirst = mayLoot && (isTargetCalm || context.IsEnemyNear);
+            var lootPosition = default(float2);
+            bool walksToLoot = looksForLootFirst && TryFindLoot(character, map, items, canAttack, ref context, out lootPosition);
+            context.SparesCalm = walksToBody || walksToLoot;
+            var struck = context.SparesCalm && isTargetCalm ? Entity.Null : target;
+            if (mode == GroupTargetMode.Spread && attacksByItself)
+            {
+                ClaimForSpread(group, struck, ref context);
+            }
+
             if (_loopedSkills.TryUseLoopedSkill(character, struck, ref context))
             {
                 if (isRemembered)
@@ -408,7 +420,7 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            if (TryFindLoot(character, map, items, canAttack, ref context, out var lootPosition))
+            if (walksToLoot || (!looksForLootFirst && TryFindLoot(character, map, items, canAttack, ref context, out lootPosition)))
             {
                 context.Stands.Forget(character);
                 context.Move(character, lootPosition, 0f);
@@ -496,19 +508,24 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The enemy the group's mode picks (AutobattleTargets.FindReachableTarget), else the one the character remembers
-        /// (TryFindRemembered), which from there on counts as a picked one. In spread it is claimed for the group, but not by a
-        /// character that attacks nobody by itself: the others would leave that enemy alone. Entity.Null without either.
+        /// (TryFindRemembered), which from there on counts as a picked one. Entity.Null without either.
         /// </summary>
-        private Entity FindTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, bool attacksByItself, ref DecisionContext context, out bool isRemembered)
+        private Entity FindTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context, out bool isRemembered)
         {
             var picked = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
-            var target = PickedOrRemembered(character, picked, leader, map, attackReach, ref context, out isRemembered);
-            if (mode == GroupTargetMode.Spread && attacksByItself && target != Entity.Null && context.Leaders.ClaimOn(group, target) == SpreadClaimKind.None)
-            {
-                context.Leaders.Claim(group, target, SpreadClaimKind.Attacked);
-            }
+            return PickedOrRemembered(character, picked, leader, map, attackReach, ref context, out isRemembered);
+        }
 
-            return target;
+        /// <summary>
+        /// Keeps the enemy a character goes for from the group's other members. Not for one that attacks nobody by itself, nor for
+        /// an enemy it spares now: the others would leave that one alone.
+        /// </summary>
+        private void ClaimForSpread(Entity group, Entity enemy, ref DecisionContext context)
+        {
+            if (enemy != Entity.Null && context.Leaders.ClaimOn(group, enemy) == SpreadClaimKind.None)
+            {
+                context.Leaders.Claim(group, enemy, SpreadClaimKind.Attacked);
+            }
         }
 
         /// <summary>
@@ -570,8 +587,8 @@ namespace Pit.Sim.AI
         /// Where the nearest reachable ground item (ties by PersistentId) lies within the character's search radius (edge distance
         /// from its body to the item) that its inventory can take, but only while no living enemy of the location but calm passive
         /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsThreatNear).
-        /// A character that <paramref name="canAttack"/> drops one its walk is held up at (DecisionContext.DropHeldUp) and looks for no
-        /// loot at all while it waits: more may lie behind the same blocked way. One with nobody to attack walks there all the same.
+        /// A character that <paramref name="canAttack"/> drops one its walk is held up at or just failed to (DecisionContext.DropHeldUp) and
+        /// looks for no loot at all while it waits: more may lie behind the same blocked way. One with nobody to attack walks there all the same.
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, bool canAttack, ref DecisionContext context, out float2 lootPosition)
         {
@@ -603,7 +620,7 @@ namespace Pit.Sim.AI
                 }
             }
 
-            if (loot != Entity.Null && canAttack && context.IsStuckOnWayTo(character, lootPosition))
+            if (loot != Entity.Null && canAttack && (context.IsStuckOnWayTo(character, lootPosition) || context.HasWalkJustFailedTo(character, lootPosition)))
             {
                 context.DropHeldUp(character, loot);
                 return false;

@@ -163,8 +163,8 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 The first that applies:
 
 1. Uses a looped slot of its skill bar that is ready, usable and needed.
-2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Meanwhile its skills spare a calm target too. Held up on the way there or to loot, it attacks instead for `HeldUpRetryTicks`.
-3. Picks up loot within its search distance while no living enemy but a calm passive one **[Yura, 2026-12-28]** is within `LootSafeRadius` (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
+2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Its skills spare calm ones. Held up on the way there or to loot, it attacks for `HeldUpRetryTicks`.
+3. Picks up loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]** (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 

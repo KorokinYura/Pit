@@ -7,6 +7,7 @@ using Pit.Save.Records;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Movement;
@@ -36,6 +37,9 @@ namespace Pit.Tests.Integration
 
         /// <summary>Its spells that strike: the wave after the ring, whose reach it throws the target out of, and Spark, ready again after every cast, last.</summary>
         private readonly string[] _spells = { MageContent.RingOfFrost, MageContent.Meteor, MageContent.Fireball, MageContent.ForceWave, MageContent.Spark };
+
+        /// <summary>Where the loot lies, apart and away from the rats beside the entry.</summary>
+        private readonly float2[] _tails = { new float2(1.5f, 4f), new float2(1.5f, 6.5f), new float2(4f, 6.5f) };
 
         private int MainHand => default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
 
@@ -761,6 +765,76 @@ namespace Pit.Tests.Integration
             Assert.That(sim.CountOf(mage, "rat_tail"), Is.EqualTo(isAngry ? 0 : 1));
         }
 
+        /// <summary>
+        /// Every spell and Ice spikes looped, calm rats around it: it casts nothing until it has picked up all three tails
+        /// (Yura, 2026-12-28), and then goes on with the rats.
+        /// </summary>
+        [Test]
+        public void EverySpell_CalmRatsNear_AllLootFirst()
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            KnowSpells(sim, mage, isLooped: true);
+            sim.SetKnownLevel(mage, MageContent.IceSpikes, 1);
+            sim.PutOnBar(mage, _spells.Length, MageContent.IceSpikes, isLooped: true);
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(mage).IsOn, Is.False, "precondition");
+            SpawnRatsBeside(sim);
+
+            AssertNothingCastUntilLooted(sim, mage, _tails);
+
+            Assert.That(sim.SkillsSwung(mage, 60), Is.Not.Empty);
+        }
+
+        /// <summary>One spell alone, so that none hides behind another: those that need no target must not go off either.</summary>
+        [Test]
+        public void OneSpell_CalmRatsNear_AllLootFirst([Values(MageContent.ForceWave, MageContent.RingOfFrost, MageContent.Meteor, MageContent.Fireball, MageContent.IceSpikes)] string spell)
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            LoopOnly(sim, mage, spell);
+            SpawnRatsBeside(sim);
+
+            AssertNothingCastUntilLooted(sim, mage, _tails);
+        }
+
+        /// <summary>A wolf that is after the mage but far off doesn't make the calm rat beside it one to throw back on the way to the loot.</summary>
+        [Test]
+        public void ForceWave_WolfAfterItFar_CalmRatNear_AllLootFirst()
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            LoopOnly(sim, mage, MageContent.ForceWave);
+            SpawnRatsBeside(sim);
+            var wolf = sim.SpawnEnemy("wolf", Arena, new float2(9.5f, 0.5f));
+            sim.EntityManager.SetComponentData(wolf, new EnemyTarget { Value = mage });
+            Assert.That(EdgeDistance(sim, mage, wolf), Is.GreaterThan(sim.GetSingleton<SimConfig>().LootSafeRadius), "precondition: no threat near");
+
+            AssertNothingCastUntilLooted(sim, mage, new float2(1.5f, 4.5f));
+        }
+
+        /// <summary>On its way to a body it could raise the mage throws no calm rat back either.</summary>
+        [Test]
+        public void ForceWave_OnWayToBody_CalmRatSpared()
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = HireMage(sim);
+            var dead = sim.Hire("dead", MageContent.Mage);
+            sim.SendGroup(sim.CreateGroup(mage, dead), Arena);
+            LoopOnly(sim, mage, MageContent.ForceWave);
+            sim.Give(mage, "resurrection_scroll", 1);
+            sim.PutOnBar(mage, 1, itemKey: "resurrection_scroll", isLooped: true);
+            sim.Teleport(dead, new float2(1.5f, 8.5f));
+            sim.RequestDamage(dead, 1_000_000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(dead), Is.True, "precondition");
+            SpawnRatsBeside(sim);
+
+            var swings = sim.SkillsSwung(mage, 60);
+
+            Assert.That(sim.CountOf(mage, "resurrection_scroll"), Is.Zero, "it got there");
+            Assert.That(swings[0], Is.Not.EqualTo(Id(MageContent.ForceWave)));
+        }
+
         /// <summary>The rat Fireball is cast at dies before it leaves: it bursts where that one was, beside the other rat.</summary>
         [Test]
         public void Autobattle_FireballsTargetDiesDuringCast_BurstsWhereItWas()
@@ -1017,6 +1091,41 @@ namespace Pit.Tests.Integration
                 sim.SetKnownLevel(mage, _spells[slot], 1);
                 sim.PutOnBar(mage, slot, _spells[slot], isLooped: isLooped);
             }
+        }
+
+        /// <summary>The mage knows the spell and has it looped, alone on its bar.</summary>
+        private void LoopOnly(SimTestWorld sim, Entity mage, string spell)
+        {
+            sim.SetKnownLevel(mage, spell, 1);
+            for (int slot = 0; slot < sim.BarOf(mage).Length; slot++)
+            {
+                sim.PutOnBar(mage, slot);
+            }
+
+            sim.PutOnBar(mage, 0, spell, isLooped: true);
+        }
+
+        /// <summary>Two calm rats within the wave and the ring of who stands at the entry.</summary>
+        private void SpawnRatsBeside(SimTestWorld sim)
+        {
+            sim.SpawnEnemy("rat", Arena, new float2(2.9f, 1.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(2.9f, 2.5f));
+        }
+
+        /// <summary>Drops a tail at each place and has the mage pick them all up; a test failure when it starts any skill before.</summary>
+        private void AssertNothingCastUntilLooted(SimTestWorld sim, Entity mage, params float2[] places)
+        {
+            foreach (var place in places)
+            {
+                sim.DropItem("rat_tail", 1, Arena, place);
+            }
+
+            for (int tick = 0; tick < 100 && sim.CountOf(mage, "rat_tail") < places.Length; tick++)
+            {
+                Assert.That(sim.SkillsSwung(mage, 1), Is.Empty, $"tick {tick}");
+            }
+
+            Assert.That(sim.CountOf(mage, "rat_tail"), Is.EqualTo(places.Length));
         }
 
         /// <summary>The ticks until the mage's skill hits somebody or its area lands; <paramref name="most"/> when it doesn't in so many.</summary>

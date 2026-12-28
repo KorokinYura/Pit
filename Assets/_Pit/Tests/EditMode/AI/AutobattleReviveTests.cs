@@ -339,9 +339,9 @@ namespace Pit.Tests.AI
             Assert.That(IsFallen(sim, dead), Is.False, "it stands");
         }
 
-        /// <summary>On its way to a body a character saves its mana: a calm target beyond LootSafeRadius is no reason to buff.</summary>
+        /// <summary>On its way to a body a character saves its mana: a calm target, beyond LootSafeRadius or near, is no reason to buff.</summary>
         [Test]
-        public void Autobattle_FarBody_CalmPassiveBeyondLootSafeRadius_NoBuffThatCostsMana([Values] bool hasBody)
+        public void Autobattle_FarBody_CalmPassive_NoBuffThatCostsMana([Values] bool hasBody, [Values] bool isNear)
         {
             const string Buff = "battle_cry";
             var content = TemperedContent(Temperament.Passive);
@@ -350,8 +350,8 @@ namespace Pit.Tests.AI
             var (raiser, _) = LoopedReaderAndDead(sim, Entry, FarGrave, scrolls: hasBody ? 1 : 0);
             sim.SetKnownLevel(raiser, Buff, 1);
             sim.PutOnBar(raiser, 1, Buff, isLooped: true);
-            // Edge distance 6.4.
-            sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+            // Edge distance 3.4 or 6.4.
+            sim.SpawnEnemy("rat", Arena, new float2(isNear ? 5.5f : 8.5f, 1.5f));
 
             int mana = ManaOf(sim, raiser);
             Decide(sim);
