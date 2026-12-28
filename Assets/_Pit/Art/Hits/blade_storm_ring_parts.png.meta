@@ -1,0 +1,1048 @@
+fileFormatVersion: 2
+guid: ac596c07f61a371418ed2de6a56ae7fb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7827173766527602550
+    second: blade_storm_ring_parts_0
+  - first:
+      213: 8183869902427857240
+    second: blade_storm_ring_parts_1
+  - first:
+      213: -8996216288218916165
+    second: blade_storm_ring_parts_2
+  - first:
+      213: 615585036754923215
+    second: blade_storm_ring_parts_3
+  - first:
+      213: -3503620248550190204
+    second: blade_storm_ring_parts_4
+  - first:
+      213: 335364339498517741
+    second: blade_storm_ring_parts_5
+  - first:
+      213: 6833973651577979194
+    second: blade_storm_ring_parts_6
+  - first:
+      213: 6438340327475705597
+    second: blade_storm_ring_parts_7
+  - first:
+      213: 6052073365759310150
+    second: blade_storm_ring_parts_8
+  - first:
+      213: 7535806607889847628
+    second: blade_storm_ring_parts_9
+  - first:
+      213: -3725581672595230487
+    second: blade_storm_ring_parts_10
+  - first:
+      213: 6774943962759206122
+    second: blade_storm_ring_parts_11
+  - first:
+      213: -8605913274763243537
+    second: blade_storm_ring_parts_12
+  - first:
+      213: -7026625044918702417
+    second: blade_storm_ring_parts_13
+  - first:
+      213: -1230301930104792721
+    second: blade_storm_ring_parts_14
+  - first:
+      213: -7358583376535765741
+    second: blade_storm_ring_parts_15
+  - first:
+      213: 173475722098137583
+    second: blade_storm_ring_parts_16
+  - first:
+      213: -4311407916218200519
+    second: blade_storm_ring_parts_17
+  - first:
+      213: 694384345050690225
+    second: blade_storm_ring_parts_18
+  - first:
+      213: -3173354546954770437
+    second: blade_storm_ring_parts_19
+  - first:
+      213: 5385335856921092444
+    second: blade_storm_ring_parts_20
+  - first:
+      213: -6595118034034759447
+    second: blade_storm_ring_parts_21
+  - first:
+      213: -8178999368547375811
+    second: blade_storm_ring_parts_22
+  - first:
+      213: -8076853351862312372
+    second: blade_storm_ring_parts_23
+  - first:
+      213: 744435106525441118
+    second: blade_storm_ring_parts_24
+  - first:
+      213: -1979766233062779433
+    second: blade_storm_ring_parts_25
+  - first:
+      213: 4467392746264821415
+    second: blade_storm_ring_parts_26
+  - first:
+      213: -4027439278729576384
+    second: blade_storm_ring_parts_27
+  - first:
+      213: 6347358830505382015
+    second: blade_storm_ring_parts_28
+  - first:
+      213: 689967448383968983
+    second: blade_storm_ring_parts_29
+  - first:
+      213: 3314012730652207019
+    second: blade_storm_ring_parts_30
+  - first:
+      213: 3665525962259435353
+    second: blade_storm_ring_parts_31
+  - first:
+      213: 3971933687159112650
+    second: blade_storm_ring_parts_32
+  - first:
+      213: -7132819297494844502
+    second: blade_storm_ring_parts_33
+  - first:
+      213: -4297803859106812873
+    second: blade_storm_ring_parts_34
+  - first:
+      213: -8568969983484422718
+    second: blade_storm_ring_parts_35
+  - first:
+      213: -8729714465112427428
+    second: blade_storm_ring_parts_36
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_0_0
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 5
+        width: 58
+        height: 5
+      alignment: 9
+      pivot: {x: 0.46551725, y: 0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b1db487e26bffe4a89a48a2438bb61f
+      internalID: 84055349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_0_1
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 6
+        width: 17
+        height: 4
+      alignment: 9
+      pivot: {x: -0.8235294, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f529fff0f7a6cd04ab01ed426f55bc4e
+      internalID: -1340500168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_0_2
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 8
+        width: 7
+        height: 2
+      alignment: 9
+      pivot: {x: 4.285714, y: 2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bdde64f6053a02448064e9c4dd9f754
+      internalID: -856121101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_0_3
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 5
+        width: 61
+        height: 5
+      alignment: 9
+      pivot: {x: 0.4918033, y: 0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dac93432462af14faf2a5be267ca040
+      internalID: 995382491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_0_4
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 5
+        width: 61
+        height: 5
+      alignment: 9
+      pivot: {x: 0.4918033, y: 0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44f001e3078703847a593b236d59d018
+      internalID: -409361631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_0_5
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 5
+        width: 22
+        height: 5
+      alignment: 9
+      pivot: {x: -0.4090909, y: 0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3566f94e2c83b9d418818627999bae24
+      internalID: 915831465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 21
+        width: 71
+        height: 11
+      alignment: 9
+      pivot: {x: 0.28169015, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7306a40e8330cf64688bebb7d60f961d
+      internalID: 498703472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 20
+        width: 71
+        height: 12
+      alignment: 9
+      pivot: {x: 0.28169015, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 832161806387bd84c82a9009a8b3d9a1
+      internalID: 1758750296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 17
+        width: 88
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5681818, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b8e90ccb11ada743a499438f0bd2b03
+      internalID: 1608543256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 14
+        width: 84
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5952381, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04540f1ca6238394eb814a7262aa8d2f
+      internalID: -1337792822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 12
+        width: 101
+        height: 20
+      alignment: 9
+      pivot: {x: 0.4950495, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1f6ad1cd93fd8b4f9f156967f4eadbb
+      internalID: -988157470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 0
+        width: 21
+        height: 10
+      alignment: 9
+      pivot: {x: -1.4285715, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 891c62c53f381f54683acd956e75cf62
+      internalID: 1028690003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_2_0
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 0
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -2.2222223, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e14f8a8d6ab2724babc875ae8c99229
+      internalID: 1140188287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 0
+        width: 13
+        height: 10
+      alignment: 9
+      pivot: {x: -3.4615386, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00222d708f3a2be46b3bb8623039ec52
+      internalID: 212751957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 0
+        width: 104
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5480769, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b578c2b9539b2664a9750ab1e0356f76
+      internalID: -31211178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 0
+        width: 14
+        height: 10
+      alignment: 9
+      pivot: {x: 4.071429, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b937e4d59824d6d45bc5854e4f238999
+      internalID: 398821147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 17
+        width: 110
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5181818, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87860db74c3c10d49ba75f0b0043151c
+      internalID: 1675422481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 0
+        width: 10
+        height: 10
+      alignment: 9
+      pivot: {x: -4.8, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a33039a13e911a44e9c7703d1f350bf5
+      internalID: 1355130518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_3_0
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 0
+        width: 15
+        height: 10
+      alignment: 9
+      pivot: {x: -2.9333334, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd1ac14812ba2e147bd9404d2afbdfd7
+      internalID: 2118450687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 21
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: -3.2142856, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e1610cece0a2ae4aa2070fe1faa4a47
+      internalID: -767388421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 15
+        width: 117
+        height: 17
+      alignment: 9
+      pivot: {x: 0.4957265, y: 0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6157610b007315419c4e5f7df54a78a
+      internalID: 524146104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 0
+        width: 6
+        height: 10
+      alignment: 9
+      pivot: {x: 9.666667, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76cdfb9425dac6b4e85e1261c804429f
+      internalID: -994550509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 9
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf1129895a7e4c54fb3004bf2b07b6f8
+      internalID: -836074032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_4_0
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 0
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: -1.6363636, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdc1a6df7db5911498701e35719a94ac
+      internalID: -1838775511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 0
+        width: 93
+        height: 10
+      alignment: 9
+      pivot: {x: 0.37634408, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4848b607b851304a9200c8b029db6a5
+      internalID: -1419028422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 115
+        height: 10
+      alignment: 9
+      pivot: {x: 0.49565217, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5d454cf5edc0c24a8177d20a949c8d2
+      internalID: -1725941438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 0
+        width: 96
+        height: 10
+      alignment: 9
+      pivot: {x: 0.59375, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83dda910c759638479d4bf5d68849b37
+      internalID: 1033957345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 9
+        width: 2
+        height: 1
+      alignment: 9
+      pivot: {x: 25, y: -3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 244c3b56e8ce7924a8da5b66c1476c11
+      internalID: 1284461546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_5_0
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 9
+        width: 4
+        height: 1
+      alignment: 9
+      pivot: {x: -11.5, y: -5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91b8e4aa10d14f14c89920dfe4d0d687
+      internalID: -939713194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_5_1
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 20
+        width: 94
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4680851, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4f34b75a9e3a4645ade66421697bfbd
+      internalID: 1959909604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 18
+        width: 99
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4949495, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 614be2f1b841f7d43a0b5c2c8068b524
+      internalID: -368687358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 16
+        width: 81
+        height: 16
+      alignment: 9
+      pivot: {x: 0.60493827, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e23e44205f67184c86466be564ad7a9
+      internalID: -517017320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_6_1
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 2
+        width: 55
+        height: 8
+      alignment: 9
+      pivot: {x: 0.4909091, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00e90b344727d31418f9f79b7c8c559b
+      internalID: 1225903206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_6_2
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 1
+        width: 55
+        height: 9
+      alignment: 9
+      pivot: {x: 0.4909091, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30e3884a3eb5a4443a336bae171c14f4
+      internalID: -358965478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blade_storm_ring_parts_6_3
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 0
+        width: 34
+        height: 10
+      alignment: 9
+      pivot: {x: 0.7941176, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9557d877314c0841ab45ffc74c37173
+      internalID: -567451295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0aa2b9689abb887439eae5be27287a42
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      blade_storm_ring_parts_0_0: 84055349
+      blade_storm_ring_parts_0_1: -1340500168
+      blade_storm_ring_parts_0_2: -856121101
+      blade_storm_ring_parts_0_3: 995382491
+      blade_storm_ring_parts_0_4: -409361631
+      blade_storm_ring_parts_0_5: 915831465
+      blade_storm_ring_parts_1_0: 498703472
+      blade_storm_ring_parts_1_1: 1758750296
+      blade_storm_ring_parts_1_2: 1608543256
+      blade_storm_ring_parts_1_3: -1337792822
+      blade_storm_ring_parts_1_4: -988157470
+      blade_storm_ring_parts_1_5: 1028690003
+      blade_storm_ring_parts_2_0: 1140188287
+      blade_storm_ring_parts_2_1: 212751957
+      blade_storm_ring_parts_2_2: -31211178
+      blade_storm_ring_parts_2_3: 398821147
+      blade_storm_ring_parts_2_4: 1675422481
+      blade_storm_ring_parts_2_5: 1355130518
+      blade_storm_ring_parts_3_0: 2118450687
+      blade_storm_ring_parts_3_1: -767388421
+      blade_storm_ring_parts_3_2: 524146104
+      blade_storm_ring_parts_3_3: -994550509
+      blade_storm_ring_parts_3_4: -836074032
+      blade_storm_ring_parts_4_0: -1838775511
+      blade_storm_ring_parts_4_1: -1419028422
+      blade_storm_ring_parts_4_2: -1725941438
+      blade_storm_ring_parts_4_3: 1033957345
+      blade_storm_ring_parts_4_4: 1284461546
+      blade_storm_ring_parts_5_0: -939713194
+      blade_storm_ring_parts_5_1: 1959909604
+      blade_storm_ring_parts_5_2: -368687358
+      blade_storm_ring_parts_5_3: -517017320
+      blade_storm_ring_parts_6_1: 1225903206
+      blade_storm_ring_parts_6_2: -358965478
+      blade_storm_ring_parts_6_3: -567451295
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

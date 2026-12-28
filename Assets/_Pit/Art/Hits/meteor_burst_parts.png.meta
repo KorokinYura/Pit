@@ -1,0 +1,2668 @@
+fileFormatVersion: 2
+guid: ccf8e0f62b8151147b836788c56c3a76
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7484243567935413636
+    second: meteor_burst_parts_0
+  - first:
+      213: 5555590054748110823
+    second: meteor_burst_parts_1
+  - first:
+      213: 3262841690409207087
+    second: meteor_burst_parts_2
+  - first:
+      213: 4430865949455056105
+    second: meteor_burst_parts_3
+  - first:
+      213: 2705408322030659742
+    second: meteor_burst_parts_4
+  - first:
+      213: 4541004040967206061
+    second: meteor_burst_parts_5
+  - first:
+      213: 872413410174909376
+    second: meteor_burst_parts_6
+  - first:
+      213: -4209814779874929242
+    second: meteor_burst_parts_7
+  - first:
+      213: -8668615698081327043
+    second: meteor_burst_parts_8
+  - first:
+      213: 553858653531867116
+    second: meteor_burst_parts_9
+  - first:
+      213: 2221425330949406858
+    second: meteor_burst_parts_10
+  - first:
+      213: -8937811826832239366
+    second: meteor_burst_parts_11
+  - first:
+      213: 3368976333342198669
+    second: meteor_burst_parts_12
+  - first:
+      213: 341872614327996560
+    second: meteor_burst_parts_13
+  - first:
+      213: -6428090518098378739
+    second: meteor_burst_parts_14
+  - first:
+      213: 8730427003738636541
+    second: meteor_burst_parts_15
+  - first:
+      213: -4875496440123709292
+    second: meteor_burst_parts_16
+  - first:
+      213: 7417864443453859235
+    second: meteor_burst_parts_17
+  - first:
+      213: -5871388498263706558
+    second: meteor_burst_parts_18
+  - first:
+      213: -2371203437843949870
+    second: meteor_burst_parts_19
+  - first:
+      213: -2309894192006665821
+    second: meteor_burst_parts_20
+  - first:
+      213: 3228310019356776695
+    second: meteor_burst_parts_21
+  - first:
+      213: -921142803694506080
+    second: meteor_burst_parts_22
+  - first:
+      213: 457767427860873086
+    second: meteor_burst_parts_23
+  - first:
+      213: 5501257905945904405
+    second: meteor_burst_parts_24
+  - first:
+      213: 1863490814459193015
+    second: meteor_burst_parts_25
+  - first:
+      213: 4502153479101221189
+    second: meteor_burst_parts_26
+  - first:
+      213: -1810176004642231273
+    second: meteor_burst_parts_27
+  - first:
+      213: -2984514701040569495
+    second: meteor_burst_parts_28
+  - first:
+      213: -1123594380516089524
+    second: meteor_burst_parts_29
+  - first:
+      213: -9206684544175039098
+    second: meteor_burst_parts_30
+  - first:
+      213: -8967335780344089547
+    second: meteor_burst_parts_31
+  - first:
+      213: 6023183516709527927
+    second: meteor_burst_parts_32
+  - first:
+      213: 8932422855841368450
+    second: meteor_burst_parts_33
+  - first:
+      213: 4074595764565599948
+    second: meteor_burst_parts_34
+  - first:
+      213: 8958686597738242452
+    second: meteor_burst_parts_35
+  - first:
+      213: 7845176253899210075
+    second: meteor_burst_parts_36
+  - first:
+      213: 7475022485080928778
+    second: meteor_burst_parts_37
+  - first:
+      213: -4547101773870251454
+    second: meteor_burst_parts_38
+  - first:
+      213: 4934474536628190894
+    second: meteor_burst_parts_39
+  - first:
+      213: 4894468568475240474
+    second: meteor_burst_parts_40
+  - first:
+      213: -8269467468073052673
+    second: meteor_burst_parts_41
+  - first:
+      213: -8088656438721742102
+    second: meteor_burst_parts_42
+  - first:
+      213: 1785541587501597692
+    second: meteor_burst_parts_43
+  - first:
+      213: -4127856737495256281
+    second: meteor_burst_parts_44
+  - first:
+      213: -1779267409749571619
+    second: meteor_burst_parts_45
+  - first:
+      213: -8956663950389852051
+    second: meteor_burst_parts_46
+  - first:
+      213: -7550520446897019739
+    second: meteor_burst_parts_47
+  - first:
+      213: -2970923146756723352
+    second: meteor_burst_parts_48
+  - first:
+      213: 5984725523673548440
+    second: meteor_burst_parts_49
+  - first:
+      213: 833072809882339898
+    second: meteor_burst_parts_50
+  - first:
+      213: 4416095720244756240
+    second: meteor_burst_parts_51
+  - first:
+      213: -4274147871775173584
+    second: meteor_burst_parts_52
+  - first:
+      213: 5569783987894299475
+    second: meteor_burst_parts_53
+  - first:
+      213: 683666432795314384
+    second: meteor_burst_parts_54
+  - first:
+      213: 6243435463454471350
+    second: meteor_burst_parts_55
+  - first:
+      213: 33653459122808641
+    second: meteor_burst_parts_56
+  - first:
+      213: -6121517931940616045
+    second: meteor_burst_parts_57
+  - first:
+      213: -7128858165747019091
+    second: meteor_burst_parts_58
+  - first:
+      213: -2509764980520600319
+    second: meteor_burst_parts_59
+  - first:
+      213: -2173941766259232815
+    second: meteor_burst_parts_60
+  - first:
+      213: 4643971352870544304
+    second: meteor_burst_parts_61
+  - first:
+      213: -1239687936943685246
+    second: meteor_burst_parts_62
+  - first:
+      213: -5024983214695179708
+    second: meteor_burst_parts_63
+  - first:
+      213: 1329011356453482506
+    second: meteor_burst_parts_64
+  - first:
+      213: 2047896069347637316
+    second: meteor_burst_parts_65
+  - first:
+      213: 2416523569595705341
+    second: meteor_burst_parts_66
+  - first:
+      213: 4989518348197162722
+    second: meteor_burst_parts_67
+  - first:
+      213: -4524233072899377777
+    second: meteor_burst_parts_68
+  - first:
+      213: 4206437044927484349
+    second: meteor_burst_parts_69
+  - first:
+      213: -6634501876176818186
+    second: meteor_burst_parts_70
+  - first:
+      213: 266529821616607597
+    second: meteor_burst_parts_71
+  - first:
+      213: -9048769695553187135
+    second: meteor_burst_parts_72
+  - first:
+      213: 7839066051094745009
+    second: meteor_burst_parts_73
+  - first:
+      213: 1918956076307538549
+    second: meteor_burst_parts_74
+  - first:
+      213: 6001551246102625642
+    second: meteor_burst_parts_75
+  - first:
+      213: 3338659231698280079
+    second: meteor_burst_parts_76
+  - first:
+      213: -5711836189896485231
+    second: meteor_burst_parts_77
+  - first:
+      213: 9139151963980008943
+    second: meteor_burst_parts_78
+  - first:
+      213: -4186738660978706036
+    second: meteor_burst_parts_79
+  - first:
+      213: -2618833862838616005
+    second: meteor_burst_parts_80
+  - first:
+      213: -1932020078237595697
+    second: meteor_burst_parts_81
+  - first:
+      213: -8047918537330645087
+    second: meteor_burst_parts_82
+  - first:
+      213: 4231657755256872769
+    second: meteor_burst_parts_83
+  - first:
+      213: -8349748343504239218
+    second: meteor_burst_parts_84
+  - first:
+      213: -7164353373985978418
+    second: meteor_burst_parts_85
+  - first:
+      213: 5982314846618469691
+    second: meteor_burst_parts_86
+  - first:
+      213: -1857890448615428073
+    second: meteor_burst_parts_87
+  - first:
+      213: -1440132346454928887
+    second: meteor_burst_parts_88
+  - first:
+      213: 7397187720261878290
+    second: meteor_burst_parts_89
+  - first:
+      213: 5283280434263421253
+    second: meteor_burst_parts_90
+  - first:
+      213: -1573642930613018761
+    second: meteor_burst_parts_91
+  - first:
+      213: 8387710905148762309
+    second: meteor_burst_parts_92
+  - first:
+      213: -2738281821541946196
+    second: meteor_burst_parts_93
+  - first:
+      213: -2896645670306274028
+    second: meteor_burst_parts_94
+  - first:
+      213: -7566016009651656953
+    second: meteor_burst_parts_95
+  - first:
+      213: -5964666107911152161
+    second: meteor_burst_parts_96
+  - first:
+      213: -5584486978106011743
+    second: meteor_burst_parts_97
+  - first:
+      213: -2548769145580319763
+    second: meteor_burst_parts_98
+  - first:
+      213: 5863787677715026427
+    second: meteor_burst_parts_99
+  - first:
+      213: -9211257286769717167
+    second: meteor_burst_parts_100
+  - first:
+      213: 3432137572004784416
+    second: meteor_burst_parts_101
+  - first:
+      213: -3205352355087160916
+    second: meteor_burst_parts_102
+  - first:
+      213: 2706712328976691628
+    second: meteor_burst_parts_103
+  - first:
+      213: 3461371772057243502
+    second: meteor_burst_parts_104
+  - first:
+      213: -8150264954944548449
+    second: meteor_burst_parts_105
+  - first:
+      213: -8159915551090470355
+    second: meteor_burst_parts_106
+  - first:
+      213: 6582099113747175797
+    second: meteor_burst_parts_107
+  - first:
+      213: -2342297548729455570
+    second: meteor_burst_parts_108
+  - first:
+      213: -6079945605424215608
+    second: meteor_burst_parts_109
+  - first:
+      213: -7430613624239749665
+    second: meteor_burst_parts_110
+  - first:
+      213: 8112552180979569370
+    second: meteor_burst_parts_111
+  - first:
+      213: 2827528399775105122
+    second: meteor_burst_parts_112
+  - first:
+      213: -5515382280777888887
+    second: meteor_burst_parts_113
+  - first:
+      213: 6099231041773497196
+    second: meteor_burst_parts_114
+  - first:
+      213: -1456632728492259635
+    second: meteor_burst_parts_115
+  - first:
+      213: 2805796103936348467
+    second: meteor_burst_parts_116
+  - first:
+      213: -8902773114856472580
+    second: meteor_burst_parts_117
+  - first:
+      213: 7067517279755395452
+    second: meteor_burst_parts_118
+  - first:
+      213: -6596622339243961517
+    second: meteor_burst_parts_119
+  - first:
+      213: -4138256928840179161
+    second: meteor_burst_parts_120
+  - first:
+      213: -3972029816706822475
+    second: meteor_burst_parts_121
+  - first:
+      213: -8119553101241596578
+    second: meteor_burst_parts_122
+  - first:
+      213: 1426922317258020687
+    second: meteor_burst_parts_123
+  - first:
+      213: -8684127382929164446
+    second: meteor_burst_parts_124
+  - first:
+      213: -1664215027766674170
+    second: meteor_burst_parts_125
+  - first:
+      213: -4841914875873557670
+    second: meteor_burst_parts_126
+  - first:
+      213: 6306740023633741316
+    second: meteor_burst_parts_127
+  - first:
+      213: -1660680138153264812
+    second: meteor_burst_parts_128
+  - first:
+      213: -4922603550648113332
+    second: meteor_burst_parts_129
+  - first:
+      213: -7664484810955266189
+    second: meteor_burst_parts_130
+  - first:
+      213: 4761904964147392584
+    second: meteor_burst_parts_131
+  - first:
+      213: -1075805836744964690
+    second: meteor_burst_parts_132
+  - first:
+      213: -6161039066810687679
+    second: meteor_burst_parts_133
+  - first:
+      213: -6819049925129414619
+    second: meteor_burst_parts_134
+  - first:
+      213: 8941714152263012237
+    second: meteor_burst_parts_135
+  - first:
+      213: 6490519190966330036
+    second: meteor_burst_parts_136
+  - first:
+      213: 3173750848796772940
+    second: meteor_burst_parts_137
+  - first:
+      213: -3931897992620994587
+    second: meteor_burst_parts_138
+  - first:
+      213: 2930481486380736685
+    second: meteor_burst_parts_139
+  - first:
+      213: -2120430066645212840
+    second: meteor_burst_parts_140
+  - first:
+      213: -2941605429028031146
+    second: meteor_burst_parts_141
+  - first:
+      213: -1997288933035370509
+    second: meteor_burst_parts_142
+  - first:
+      213: -8206814513226606028
+    second: meteor_burst_parts_143
+  - first:
+      213: -2300365728250313729
+    second: meteor_burst_parts_144
+  - first:
+      213: 8729873703093661403
+    second: meteor_burst_parts_145
+  - first:
+      213: 217311591648780142
+    second: meteor_burst_parts_146
+  - first:
+      213: -3523925352694914430
+    second: meteor_burst_parts_147
+  - first:
+      213: 8383052228343563654
+    second: meteor_burst_parts_148
+  - first:
+      213: -147870784009180456
+    second: meteor_burst_parts_149
+  - first:
+      213: -7711258072466737043
+    second: meteor_burst_parts_150
+  - first:
+      213: 7852853427396976052
+    second: meteor_burst_parts_151
+  - first:
+      213: -5420918662926530839
+    second: meteor_burst_parts_152
+  - first:
+      213: -6171692648288506705
+    second: meteor_burst_parts_153
+  - first:
+      213: 8327609686844512847
+    second: meteor_burst_parts_154
+  - first:
+      213: 6256898443735485992
+    second: meteor_burst_parts_155
+  - first:
+      213: -5673552382201290148
+    second: meteor_burst_parts_156
+  - first:
+      213: 5601313163046244010
+    second: meteor_burst_parts_157
+  - first:
+      213: -7333253346067341442
+    second: meteor_burst_parts_158
+  - first:
+      213: -6571647182011899715
+    second: meteor_burst_parts_159
+  - first:
+      213: 8612286745516256550
+    second: meteor_burst_parts_160
+  - first:
+      213: 1849011408873908159
+    second: meteor_burst_parts_161
+  - first:
+      213: -7948422190597585761
+    second: meteor_burst_parts_162
+  - first:
+      213: -6675114693307278016
+    second: meteor_burst_parts_163
+  - first:
+      213: -1591212044345617651
+    second: meteor_burst_parts_164
+  - first:
+      213: 3383763235157097907
+    second: meteor_burst_parts_165
+  - first:
+      213: 8424599851400304082
+    second: meteor_burst_parts_166
+  - first:
+      213: -5863349097113960337
+    second: meteor_burst_parts_167
+  - first:
+      213: 2310619695898808073
+    second: meteor_burst_parts_168
+  - first:
+      213: 7000905819355764468
+    second: meteor_burst_parts_169
+  - first:
+      213: -1517486477385115476
+    second: meteor_burst_parts_170
+  - first:
+      213: 3139060337569723307
+    second: meteor_burst_parts_171
+  - first:
+      213: 6046116925929959751
+    second: meteor_burst_parts_172
+  - first:
+      213: -3142819364283608056
+    second: meteor_burst_parts_173
+  - first:
+      213: -898524514041802011
+    second: meteor_burst_parts_174
+  - first:
+      213: 463189903546982553
+    second: meteor_burst_parts_175
+  - first:
+      213: -8974432657190290393
+    second: meteor_burst_parts_176
+  - first:
+      213: 6303696296913601000
+    second: meteor_burst_parts_177
+  - first:
+      213: 9005315094498568180
+    second: meteor_burst_parts_178
+  - first:
+      213: -4956509167938121124
+    second: meteor_burst_parts_179
+  - first:
+      213: 4452318552718224296
+    second: meteor_burst_parts_180
+  - first:
+      213: -1375779859183188824
+    second: meteor_burst_parts_181
+  - first:
+      213: -8950402777670669097
+    second: meteor_burst_parts_182
+  - first:
+      213: 4869431132672757980
+    second: meteor_burst_parts_183
+  - first:
+      213: 428489014028901962
+    second: meteor_burst_parts_184
+  - first:
+      213: -3416332088823188132
+    second: meteor_burst_parts_185
+  - first:
+      213: -3834688617746533524
+    second: meteor_burst_parts_186
+  - first:
+      213: -2399275648369986066
+    second: meteor_burst_parts_187
+  - first:
+      213: -394415287373891341
+    second: meteor_burst_parts_188
+  - first:
+      213: -3945432194263540978
+    second: meteor_burst_parts_189
+  - first:
+      213: -1988774892758059842
+    second: meteor_burst_parts_190
+  - first:
+      213: -4158974610060924576
+    second: meteor_burst_parts_191
+  - first:
+      213: -6294409755704303370
+    second: meteor_burst_parts_192
+  - first:
+      213: -49557264338729447
+    second: meteor_burst_parts_193
+  - first:
+      213: 3687344223378166227
+    second: meteor_burst_parts_194
+  - first:
+      213: 4583673924621910327
+    second: meteor_burst_parts_195
+  - first:
+      213: -2858440315958682682
+    second: meteor_burst_parts_196
+  - first:
+      213: -4185270639763801118
+    second: meteor_burst_parts_197
+  - first:
+      213: -7498335001395050282
+    second: meteor_burst_parts_198
+  - first:
+      213: 1860931385479557699
+    second: meteor_burst_parts_199
+  - first:
+      213: 4521494411377004086
+    second: meteor_burst_parts_200
+  - first:
+      213: -3567472151999841557
+    second: meteor_burst_parts_201
+  - first:
+      213: 3127182832669387155
+    second: meteor_burst_parts_202
+  - first:
+      213: -8690985937379068357
+    second: meteor_burst_parts_203
+  - first:
+      213: 7013195713654450933
+    second: meteor_burst_parts_204
+  - first:
+      213: 2747979491734612419
+    second: meteor_burst_parts_205
+  - first:
+      213: 219728713273358093
+    second: meteor_burst_parts_206
+  - first:
+      213: -1952913164731995428
+    second: meteor_burst_parts_207
+  - first:
+      213: -768761413203383908
+    second: meteor_burst_parts_208
+  - first:
+      213: -3540053185227353121
+    second: meteor_burst_parts_209
+  - first:
+      213: 2741247789557818019
+    second: meteor_burst_parts_210
+  - first:
+      213: 6764655540976705642
+    second: meteor_burst_parts_211
+  - first:
+      213: -4274728424111084178
+    second: meteor_burst_parts_212
+  - first:
+      213: 7011011616405900664
+    second: meteor_burst_parts_213
+  - first:
+      213: 1917566996661241884
+    second: meteor_burst_parts_214
+  - first:
+      213: 151660106598703782
+    second: meteor_burst_parts_215
+  - first:
+      213: -1697182807902793140
+    second: meteor_burst_parts_216
+  - first:
+      213: 8465743126618124399
+    second: meteor_burst_parts_217
+  - first:
+      213: 5765706495296218109
+    second: meteor_burst_parts_218
+  - first:
+      213: -3262793701239629258
+    second: meteor_burst_parts_219
+  - first:
+      213: -5726689368144710930
+    second: meteor_burst_parts_220
+  - first:
+      213: -739097414597249525
+    second: meteor_burst_parts_221
+  - first:
+      213: -8597341927565019577
+    second: meteor_burst_parts_222
+  - first:
+      213: -8019865473495950555
+    second: meteor_burst_parts_223
+  - first:
+      213: -5002409086944327373
+    second: meteor_burst_parts_224
+  - first:
+      213: 6347388909301219998
+    second: meteor_burst_parts_225
+  - first:
+      213: 3731942800754851641
+    second: meteor_burst_parts_226
+  - first:
+      213: 1777928673798543798
+    second: meteor_burst_parts_227
+  - first:
+      213: 3610832975731863111
+    second: meteor_burst_parts_228
+  - first:
+      213: 533056489178438610
+    second: meteor_burst_parts_229
+  - first:
+      213: 2378821073880288190
+    second: meteor_burst_parts_230
+  - first:
+      213: 8753828581473880075
+    second: meteor_burst_parts_231
+  - first:
+      213: 7710075568777315344
+    second: meteor_burst_parts_232
+  - first:
+      213: -1353275767012320055
+    second: meteor_burst_parts_233
+  - first:
+      213: -5888844882546455094
+    second: meteor_burst_parts_234
+  - first:
+      213: 2328214970664947725
+    second: meteor_burst_parts_235
+  - first:
+      213: -3190269743641852969
+    second: meteor_burst_parts_236
+  - first:
+      213: 4387094641822221026
+    second: meteor_burst_parts_237
+  - first:
+      213: 8552303939241236089
+    second: meteor_burst_parts_238
+  - first:
+      213: -2746666024063936082
+    second: meteor_burst_parts_239
+  - first:
+      213: 3440376626881386686
+    second: meteor_burst_parts_240
+  - first:
+      213: -760055784857031160
+    second: meteor_burst_parts_241
+  - first:
+      213: -444490183255268793
+    second: meteor_burst_parts_242
+  - first:
+      213: -3290649814976263940
+    second: meteor_burst_parts_243
+  - first:
+      213: 6107098741464800733
+    second: meteor_burst_parts_244
+  - first:
+      213: 6345613337583908742
+    second: meteor_burst_parts_245
+  - first:
+      213: -4272653082017355080
+    second: meteor_burst_parts_246
+  - first:
+      213: -2714409912776667907
+    second: meteor_burst_parts_247
+  - first:
+      213: -3304458515486544547
+    second: meteor_burst_parts_248
+  - first:
+      213: -2803951318190177723
+    second: meteor_burst_parts_249
+  - first:
+      213: -339257949453653927
+    second: meteor_burst_parts_250
+  - first:
+      213: -1754798894806511508
+    second: meteor_burst_parts_251
+  - first:
+      213: -1205966296272735158
+    second: meteor_burst_parts_252
+  - first:
+      213: -2129002967083651517
+    second: meteor_burst_parts_253
+  - first:
+      213: 9179357128173867034
+    second: meteor_burst_parts_254
+  - first:
+      213: 8908892364464418053
+    second: meteor_burst_parts_255
+  - first:
+      213: 3676071761727886021
+    second: meteor_burst_parts_256
+  - first:
+      213: 7724440281917033759
+    second: meteor_burst_parts_257
+  - first:
+      213: 6121536065017838533
+    second: meteor_burst_parts_258
+  - first:
+      213: -3891212889760346529
+    second: meteor_burst_parts_259
+  - first:
+      213: -3176089597549276026
+    second: meteor_burst_parts_260
+  - first:
+      213: 441921687342651244
+    second: meteor_burst_parts_261
+  - first:
+      213: -4541128190282560811
+    second: meteor_burst_parts_262
+  - first:
+      213: -7562388384153872676
+    second: meteor_burst_parts_263
+  - first:
+      213: 4726771155702172884
+    second: meteor_burst_parts_264
+  - first:
+      213: 1729088739868109937
+    second: meteor_burst_parts_265
+  - first:
+      213: 7009108309033933591
+    second: meteor_burst_parts_266
+  - first:
+      213: -3071084080228437633
+    second: meteor_burst_parts_267
+  - first:
+      213: -4632472289227376168
+    second: meteor_burst_parts_268
+  - first:
+      213: 8481251909881410393
+    second: meteor_burst_parts_269
+  - first:
+      213: -2483581916436675979
+    second: meteor_burst_parts_270
+  - first:
+      213: 4021891005498777016
+    second: meteor_burst_parts_271
+  - first:
+      213: 8536556761926991884
+    second: meteor_burst_parts_272
+  - first:
+      213: 8760184804681352640
+    second: meteor_burst_parts_273
+  - first:
+      213: -8240697677869782137
+    second: meteor_burst_parts_274
+  - first:
+      213: 5808682387942977661
+    second: meteor_burst_parts_275
+  - first:
+      213: -6827471584062257742
+    second: meteor_burst_parts_276
+  - first:
+      213: -8810054671634058782
+    second: meteor_burst_parts_277
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 422
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dddce2229ca64342adaacb3bc6487f1
+      internalID: 640193965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 517
+        width: 172
+        height: 78
+      alignment: 9
+      pivot: {x: 0.50581396, y: 0.5641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2aa52a55c755ec14fb8a9427117e60a8
+      internalID: -182173460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 518
+        width: 186
+        height: 77
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6103896}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a53ede281d108b74381364d9eaa7ed88
+      internalID: -275135302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 496
+        width: 201
+        height: 99
+      alignment: 9
+      pivot: {x: 0.50248754, y: 0.5050505}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae9149df78d92234589815743478cc65
+      internalID: -1310417513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 496
+        width: 201
+        height: 99
+      alignment: 9
+      pivot: {x: 0.50248754, y: 0.5050505}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62a8d69eb38bc9044854233f571dc092
+      internalID: 16619556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 496
+        width: 201
+        height: 99
+      alignment: 9
+      pivot: {x: 0.50248754, y: 0.5050505}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a37b3a90addf1344fbce57733710c9ad
+      internalID: -1349451848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 422
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 414b87a94160e3d4b82a00e872a773a9
+      internalID: -511838664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 422
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60236693f113b76439f9dd54aab32e1e
+      internalID: 1322133020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 422
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f3f9f9c4f1e9614d997f776cd8f6aed
+      internalID: 938312501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 422
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff897a9bb768ff241a52c01989a779e4
+      internalID: 1610794285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_10
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 422
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 600e4cdd6d6ef644a853fb6772440ea7
+      internalID: -388110163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_11
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 422
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e30b7214b38d5244fa3043d3af6f11e2
+      internalID: -1941846364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 348
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae0efc6a35d5a2243990852acf7a7786
+      internalID: 686928618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_13
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 348
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8b99c4f15b40dc4b929c428d3cbe0a7
+      internalID: 643011585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_14
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 348
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33c743c7a3c285745b7c41871f2906a8
+      internalID: 1278917053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_15
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 348
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a04685c3f22ca0418d5a05bc60f9166
+      internalID: 2105153081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_16
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 348
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d9f1d183d663364dad21b558751a6be
+      internalID: -153957684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_17
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 348
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90e0ed101fcc5a5498dbead72f8f0102
+      internalID: 1713533419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_18
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 348
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92132567739f3704e90573026d58eae4
+      internalID: 1939324802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 274
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22289b99a2b127648a8e53763b134bf4
+      internalID: -1122088661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_20
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 274
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 344262473d1d53a4993489ff18e68f77
+      internalID: -98962152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_ground_21
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 274
+        width: 139
+        height: 72
+      alignment: 9
+      pivot: {x: 0.48920864, y: 0.4861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59d69be459bd7474ab81c7c993c645fb
+      internalID: -1726353265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 23
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 164e6d89cad1c604086264cdde438885
+      internalID: -691439356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 14
+        width: 36
+        height: 10
+      alignment: 9
+      pivot: {x: 0.6111111, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3572a6e405abe1e479e31c419ee60881
+      internalID: 1511021909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 32
+        width: 67
+        height: 26
+      alignment: 9
+      pivot: {x: 0.49253732, y: 0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed2d8f3feeaff9d4cac9e4a0aeaf4d27
+      internalID: 571985214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 28
+        width: 64
+        height: 30
+      alignment: 9
+      pivot: {x: 0.484375, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a67ce029c87e8445bc9ac4231f9edb5
+      internalID: -807790250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 62
+        width: 64
+        height: 37
+      alignment: 9
+      pivot: {x: 0.46875, y: 0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2872bd05809be254f9947e78269eb863
+      internalID: 148745363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 16
+        width: 28
+        height: 8
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c051314fa601364c9ecc7a8ad4d0184
+      internalID: -170327042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 64
+        width: 101
+        height: 35
+      alignment: 9
+      pivot: {x: 0.55445546, y: -0.08571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b526ddd95f2196409f8aab7186caad0
+      internalID: -1467452422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 26
+        width: 115
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7765f2e4c9f5cb48a177c447eaabf5e
+      internalID: -785576884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 62
+        width: 112
+        height: 37
+      alignment: 9
+      pivot: {x: 0.52678573, y: 0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 290786713f94d4e4b832a21f3b2dc5ba
+      internalID: -1276546875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 110
+        width: 112
+        height: 39
+      alignment: 9
+      pivot: {x: 0.5535714, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a091871ac6df1e418f8b544b21d0254
+      internalID: 723180886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 65
+        width: 98
+        height: 34
+      alignment: 9
+      pivot: {x: 0.63265306, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0361858b4ee722541bc85be8ae2ea084
+      internalID: -1201735717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 66
+        width: 144
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5069444, y: -0.15151516}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be80533d53f7ae041b7a6ad94e03fa01
+      internalID: 1035149219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 67
+        width: 149
+        height: 32
+      alignment: 9
+      pivot: {x: 0.47651008, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b5830c1f1f72f0418d2f2b61eabbd01
+      internalID: -2055048697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 28
+        width: 151
+        height: 30
+      alignment: 9
+      pivot: {x: 0.49006623, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 224bcf4a89fd53d46a8cc1aa88f2ee6e
+      internalID: -1326749212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_3_5
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 29
+        width: 149
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4966443, y: 0.06896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b43708d546e3f446aa4756a73dedbeb
+      internalID: -490663343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_4_0
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 9
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.65, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1556059bf12c2414ba105e8460992389
+      internalID: -717146373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 65
+        width: 127
+        height: 34
+      alignment: 9
+      pivot: {x: 0.51968503, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f65c9bff45128f45acc26b6239c939e
+      internalID: -318474166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 158
+        width: 165
+        height: 49
+      alignment: 9
+      pivot: {x: 0.5212121, y: -0.08163265}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 857e5ec76a11a7e408aa3488b23385b1
+      internalID: -2024503259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 214
+        width: 158
+        height: 58
+      alignment: 9
+      pivot: {x: 0.5253165, y: 0.06896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a06ae5d25ff46143b02930cd871afa8
+      internalID: -1461669420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 153
+        width: 160
+        height: 54
+      alignment: 9
+      pivot: {x: 0.5125, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f51f4d1ea6f5d9a418253926104bd8d3
+      internalID: 1389077141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 102
+        width: 152
+        height: 47
+      alignment: 9
+      pivot: {x: 0.5263158, y: 0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4aae558ae86136745bcc4f95142f50aa
+      internalID: -695690054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_4_6
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 20
+        width: 4
+        height: 4
+      alignment: 9
+      pivot: {x: -6, y: -6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab76cad04d2f140489e0049eb524d6e7
+      internalID: 721385253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_5_0
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 109
+        width: 59
+        height: 40
+      alignment: 9
+      pivot: {x: 0.4915254, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91dcb2c149c416f4a8d71f47a4ebb6bd
+      internalID: -973318431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_5_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 151
+        width: 132
+        height: 56
+      alignment: 9
+      pivot: {x: 0.530303, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ad027b174d6b634f9664661507829f8
+      internalID: -1743897717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 215
+        width: 119
+        height: 57
+      alignment: 9
+      pivot: {x: 0.394958, y: 0.01754386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68943c49ab5794b4db8889890c8eae51
+      internalID: -1717613883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 213
+        width: 169
+        height: 59
+      alignment: 9
+      pivot: {x: 0.4852071, y: 0.06779661}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e6a656521769bd4093d5def08edd925
+      internalID: 2043234779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 159
+        width: 167
+        height: 48
+      alignment: 9
+      pivot: {x: 0.48502994, y: 0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d95d47bdc0bbc834fa82f5eda76f6773
+      internalID: -1427395012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 104
+        width: 167
+        height: 45
+      alignment: 9
+      pivot: {x: 0.48502994, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db22c1cb313b7f0488539d519ae6eb38
+      internalID: -1980966101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_5_6
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 19
+        width: 5
+        height: 5
+      alignment: 9
+      pivot: {x: -9, y: -3.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03e280a86d8f04f4c8f7b6bdd33bedeb
+      internalID: 1945837383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_6_0
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 27
+        width: 44
+        height: 31
+      alignment: 9
+      pivot: {x: 0.52272725, y: 0.16129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 035b81e83d3a826469f6fbcaabe89649
+      internalID: -623259097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_6_1
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 103
+        width: 122
+        height: 46
+      alignment: 9
+      pivot: {x: 0.44262296, y: 0.10869565}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9c09d3760788744e9a549c9b8a67b45
+      internalID: 1383202120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_6_2
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 213
+        width: 175
+        height: 59
+      alignment: 9
+      pivot: {x: 0.50857145, y: 0.033898305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deafe401c138eec47bf4eefdef10fcaa
+      internalID: 528324240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_6_3
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 281
+        width: 162
+        height: 65
+      alignment: 9
+      pivot: {x: 0.49382716, y: 0.06153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e605e9e453f63f64ebcaf7c504d36351
+      internalID: 1952355813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_6_4
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 280
+        width: 160
+        height: 66
+      alignment: 9
+      pivot: {x: 0.4875, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7d5ff1eac3ad1d4bbc1ab4008d43778
+      internalID: -453535141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_6_5
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 153
+        width: 156
+        height: 54
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ef3d9324414c134893b885cc5eaf8fb
+      internalID: 296011443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_6_6
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 20
+        width: 4
+        height: 4
+      alignment: 9
+      pivot: {x: 19.5, y: -6.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77f7184553fc0e041bc12a9697b0c223
+      internalID: -2117920046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_7_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 60
+        width: 107
+        height: 39
+      alignment: 9
+      pivot: {x: 0.53271025, y: 0.12820514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b26f17fadca58874aabbbd8007d98665
+      internalID: -1729578144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_7_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 209
+        width: 143
+        height: 63
+      alignment: 9
+      pivot: {x: 0.5034965, y: 0.12698413}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d0c0d842b8e8d740994a270bc33c9aa
+      internalID: 1175955433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_7_3
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 215
+        width: 147
+        height: 57
+      alignment: 9
+      pivot: {x: 0.49659863, y: 0.01754386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddb97fdc7c52a8941b90d77922941c49
+      internalID: -953035191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_7_4
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 281
+        width: 142
+        height: 65
+      alignment: 9
+      pivot: {x: 0.5, y: 0.015384615}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f040c3d39933d6b4fb6138a51c79cc65
+      internalID: -1404645496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_7_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 101
+        width: 137
+        height: 48
+      alignment: 9
+      pivot: {x: 0.49635038, y: 0.020833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec01cdb2b804be64295810cd80f01a32
+      internalID: -2123333689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_7_6
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 19
+        width: 22
+        height: 5
+      alignment: 9
+      pivot: {x: -2.5454545, y: -2.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95d77fc58477741448e89c97dc8c9bfe
+      internalID: -637753276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_8_1
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 31
+        width: 70
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5857143, y: 0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 820bff0ff72d95c4caf1a77162681708
+      internalID: 1838357853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_8_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 158
+        width: 114
+        height: 49
+      alignment: 9
+      pivot: {x: 0.45614034, y: 0.20408164}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e713005434007d4d9aeb9b9e22f3596
+      internalID: -2017387476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_8_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 26
+        width: 122
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5081967, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e044731f1f5972a4483a3c4d4659b4c2
+      internalID: 1776422647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_8_4
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 103
+        width: 120
+        height: 46
+      alignment: 9
+      pivot: {x: 0.5083333, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe34772f432ec89479461dea0fab6e19
+      internalID: 1353479804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_8_5
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 108
+        width: 118
+        height: 41
+      alignment: 9
+      pivot: {x: 0.5084746, y: 0.09756097}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d4a43635f09c0a4098ed401421414fb
+      internalID: -374428371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_8_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 56
+        height: 24
+      alignment: 9
+      pivot: {x: 0.91071427, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 444e2bb4295523e4c85bc07404ea7a0c
+      internalID: 729782266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_9_2
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 28
+        width: 23
+        height: 30
+      alignment: 9
+      pivot: {x: 0.2173913, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88c7cb23c3eb19944aa38f4300148a3e
+      internalID: -611254304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_9_3
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 33
+        width: 46
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7afc2edabdffe0d46bf40e7ee882af25
+      internalID: -1779829104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_9_4
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 33
+        width: 47
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4893617, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31c0032e9a8462f44a944036bfb10a32
+      internalID: -382529151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_burst_parts_9_5
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 32
+        width: 47
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4680851, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3be0478cf1cebb4e8ec3b7c42e8fc88
+      internalID: 1522288839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4c36dc3d858f588448fda20bd7f83f7b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      meteor_burst_parts_1_0: -691439356
+      meteor_burst_parts_1_2: 1511021909
+      meteor_burst_parts_1_3: 571985214
+      meteor_burst_parts_1_4: -807790250
+      meteor_burst_parts_1_5: 148745363
+      meteor_burst_parts_2_1: -170327042
+      meteor_burst_parts_2_2: -1467452422
+      meteor_burst_parts_2_3: -785576884
+      meteor_burst_parts_2_4: -1276546875
+      meteor_burst_parts_2_5: 723180886
+      meteor_burst_parts_3_1: -1201735717
+      meteor_burst_parts_3_2: 1035149219
+      meteor_burst_parts_3_3: -2055048697
+      meteor_burst_parts_3_4: -1326749212
+      meteor_burst_parts_3_5: -490663343
+      meteor_burst_parts_4_0: -717146373
+      meteor_burst_parts_4_1: -318474166
+      meteor_burst_parts_4_2: -2024503259
+      meteor_burst_parts_4_3: -1461669420
+      meteor_burst_parts_4_4: 1389077141
+      meteor_burst_parts_4_5: -695690054
+      meteor_burst_parts_4_6: 721385253
+      meteor_burst_parts_5_0: -973318431
+      meteor_burst_parts_5_1: -1743897717
+      meteor_burst_parts_5_2: -1717613883
+      meteor_burst_parts_5_3: 2043234779
+      meteor_burst_parts_5_4: -1427395012
+      meteor_burst_parts_5_5: -1980966101
+      meteor_burst_parts_5_6: 1945837383
+      meteor_burst_parts_6_0: -623259097
+      meteor_burst_parts_6_1: 1383202120
+      meteor_burst_parts_6_2: 528324240
+      meteor_burst_parts_6_3: 1952355813
+      meteor_burst_parts_6_4: -453535141
+      meteor_burst_parts_6_5: 296011443
+      meteor_burst_parts_6_6: -2117920046
+      meteor_burst_parts_7_1: -1729578144
+      meteor_burst_parts_7_2: 1175955433
+      meteor_burst_parts_7_3: -953035191
+      meteor_burst_parts_7_4: -1404645496
+      meteor_burst_parts_7_5: -2123333689
+      meteor_burst_parts_7_6: -637753276
+      meteor_burst_parts_8_1: 1838357853
+      meteor_burst_parts_8_2: -2017387476
+      meteor_burst_parts_8_3: 1776422647
+      meteor_burst_parts_8_4: 1353479804
+      meteor_burst_parts_8_5: -374428371
+      meteor_burst_parts_8_6: 729782266
+      meteor_burst_parts_9_2: -611254304
+      meteor_burst_parts_9_3: -1779829104
+      meteor_burst_parts_9_4: -382529151
+      meteor_burst_parts_9_5: 1522288839
+      meteor_burst_parts_ground_0: 640193965
+      meteor_burst_parts_ground_1: -182173460
+      meteor_burst_parts_ground_10: -388110163
+      meteor_burst_parts_ground_11: -1941846364
+      meteor_burst_parts_ground_12: 686928618
+      meteor_burst_parts_ground_13: 643011585
+      meteor_burst_parts_ground_14: 1278917053
+      meteor_burst_parts_ground_15: 2105153081
+      meteor_burst_parts_ground_16: -153957684
+      meteor_burst_parts_ground_17: 1713533419
+      meteor_burst_parts_ground_18: 1939324802
+      meteor_burst_parts_ground_19: -1122088661
+      meteor_burst_parts_ground_2: -275135302
+      meteor_burst_parts_ground_20: -98962152
+      meteor_burst_parts_ground_21: -1726353265
+      meteor_burst_parts_ground_3: -1310417513
+      meteor_burst_parts_ground_4: 16619556
+      meteor_burst_parts_ground_5: -1349451848
+      meteor_burst_parts_ground_6: -511838664
+      meteor_burst_parts_ground_7: 1322133020
+      meteor_burst_parts_ground_8: 938312501
+      meteor_burst_parts_ground_9: 1610794285
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

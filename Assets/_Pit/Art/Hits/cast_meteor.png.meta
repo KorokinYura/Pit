@@ -1,0 +1,780 @@
+fileFormatVersion: 2
+guid: a9079a7169fc30044b020a0ac034cd7a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1118279781174153781
+    second: cast_meteor_0
+  - first:
+      213: 2905624006254804814
+    second: cast_meteor_1
+  - first:
+      213: -2690536167606040748
+    second: cast_meteor_2
+  - first:
+      213: 6682562767744882891
+    second: cast_meteor_3
+  - first:
+      213: 3286269900399991108
+    second: cast_meteor_4
+  - first:
+      213: -7894117240301593235
+    second: cast_meteor_5
+  - first:
+      213: -2854368403225350767
+    second: cast_meteor_6
+  - first:
+      213: 2681844317723219220
+    second: cast_meteor_7
+  - first:
+      213: -8755159442409282058
+    second: cast_meteor_8
+  - first:
+      213: 4011717502936030904
+    second: cast_meteor_9
+  - first:
+      213: 355918455286565024
+    second: cast_meteor_10
+  - first:
+      213: 8546318821470343119
+    second: cast_meteor_11
+  - first:
+      213: 7387337598849526524
+    second: cast_meteor_12
+  - first:
+      213: 2278215218178238825
+    second: cast_meteor_13
+  - first:
+      213: 6552777659539363586
+    second: cast_meteor_14
+  - first:
+      213: -7997744972917895381
+    second: cast_meteor_15
+  - first:
+      213: -2360320441314912858
+    second: cast_meteor_16
+  - first:
+      213: 6081895894151384471
+    second: cast_meteor_17
+  - first:
+      213: -6417928853917151141
+    second: cast_meteor_18
+  - first:
+      213: 2024882609357398496
+    second: cast_meteor_19
+  - first:
+      213: 420900074971559435
+    second: cast_meteor_20
+  - first:
+      213: 195307973183232699
+    second: cast_meteor_21
+  - first:
+      213: 7638171128964539755
+    second: cast_meteor_22
+  - first:
+      213: 2309776017069942129
+    second: cast_meteor_23
+  - first:
+      213: 4208039780837710091
+    second: cast_meteor_24
+  - first:
+      213: -4367438693645826522
+    second: cast_meteor_25
+  - first:
+      213: -2876376632199483201
+    second: cast_meteor_26
+  - first:
+      213: -1588248333514156370
+    second: cast_meteor_27
+  - first:
+      213: 7357197475567331119
+    second: cast_meteor_28
+  - first:
+      213: -7897608639245763238
+    second: cast_meteor_29
+  - first:
+      213: -3226208238365230601
+    second: cast_meteor_30
+  - first:
+      213: -6558323682299989835
+    second: cast_meteor_31
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cast_meteor_0_0
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 4
+        width: 45
+        height: 31
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0.48387095}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3473294915e5f274da608e84d4bd94a2
+      internalID: -1571985222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_1
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 54
+        width: 37
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5945946, y: 0.55263156}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 303e80756d1b3434f9fe3a0613eb909b
+      internalID: 1354682123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_2
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 53
+        width: 46
+        height: 39
+      alignment: 9
+      pivot: {x: 0.5, y: 0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8a2fbc2833795543b8fa62233daa149
+      internalID: -1879148664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_3
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 52
+        width: 44
+        height: 40
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe496bf7f077f0c42864f17448823f68
+      internalID: 885773730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_4
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 48
+        width: 47
+        height: 44
+      alignment: 9
+      pivot: {x: 0.38297874, y: 0.5681818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3cce3ee1634a574ca36d25ac4c214db
+      internalID: 97909677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 41
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46341464, y: 0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 983da8d56498bb84a9a27bf5c0e9326a
+      internalID: 1812979621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_6
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 53
+        width: 39
+        height: 39
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0.5641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adb29dedabcc7044480a4a3d6910579d
+      internalID: -1489864182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_7
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 55
+        width: 47
+        height: 37
+      alignment: 9
+      pivot: {x: 0.4893617, y: 0.4864865}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ebce9c1509228f4da30caf159ebe5ac
+      internalID: -327156898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_8
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 51
+        width: 41
+        height: 41
+      alignment: 9
+      pivot: {x: 0.5121951, y: 0.5365854}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e74407eb2beb4de4fbbd7ee0d7a1cbbe
+      internalID: 484898498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_9
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 43
+        width: 47
+        height: 49
+      alignment: 9
+      pivot: {x: 0.31914893, y: 0.53061223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78f670e4fd7e8cf42af74c2f362e9e9b
+      internalID: -1894265731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_10
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 50
+        width: 43
+        height: 42
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b278ed5ecdf0d234e9ef84625d1d7206
+      internalID: 1509908576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_11
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 56
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 990e66f1c1c1c634ab8e68f3c49d7333
+      internalID: 852750975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_12
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 48
+        width: 39
+        height: 44
+      alignment: 9
+      pivot: {x: 0.5641026, y: 0.47727272}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 928896306b0ec4c408f3ea24444e5937
+      internalID: -1707757857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_13
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 45
+        width: 46
+        height: 47
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5106383}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dcca59e764e07d49bc573334f1c8380
+      internalID: 1203437971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_14
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 51
+        width: 44
+        height: 41
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.3902439}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f11f0342baeb2914d9cca75e7cd2e095
+      internalID: -802536378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_15
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 42
+        width: 47
+        height: 50
+      alignment: 9
+      pivot: {x: 0.38297874, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 702d319124c448e44b16bc4d531b2b6d
+      internalID: -2105558904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_16
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 47
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fef01774c15b2ce4d9be9dfb4b2bc4d4
+      internalID: -412301726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_17
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 43
+        width: 42
+        height: 49
+      alignment: 9
+      pivot: {x: 0.5, y: 0.4489796}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57c4a0f8dc6010a4891b4050468958b5
+      internalID: 487197280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_18
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 45
+        width: 47
+        height: 47
+      alignment: 9
+      pivot: {x: 0.4893617, y: 0.38297874}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39d5263d307fa374cbe63fb2137ef858
+      internalID: 840453833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_19
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 41
+        width: 43
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5116279, y: 0.43137255}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8301117732da0904f8a5ad63672eebb7
+      internalID: -82975610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 37
+        width: 54
+        height: 55
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0.47272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 630442c062946404fb53b9991d5105f7
+      internalID: 376055562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_21
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 40
+        width: 46
+        height: 52
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.40384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50e3119be819d0a4bb5c037a6977139a
+      internalID: -466367922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_22
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 41
+        width: 47
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5106383, y: 0.39215687}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fea81440ebda3a4d8590a97270baa4d
+      internalID: 220176011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_meteor_0_23
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 37
+        width: 49
+        height: 55
+      alignment: 9
+      pivot: {x: 0.48979592, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f11eb7355c4c4d45bea232eefcf435d
+      internalID: 1014396223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 60f32ac45c821fd449279f2d2b19cbe6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cast_meteor_0_0: -1571985222
+      cast_meteor_0_1: 1354682123
+      cast_meteor_0_10: 1509908576
+      cast_meteor_0_11: 852750975
+      cast_meteor_0_12: -1707757857
+      cast_meteor_0_13: 1203437971
+      cast_meteor_0_14: -802536378
+      cast_meteor_0_15: -2105558904
+      cast_meteor_0_16: -412301726
+      cast_meteor_0_17: 487197280
+      cast_meteor_0_18: 840453833
+      cast_meteor_0_19: -82975610
+      cast_meteor_0_2: -1879148664
+      cast_meteor_0_20: 376055562
+      cast_meteor_0_21: -466367922
+      cast_meteor_0_22: 220176011
+      cast_meteor_0_23: 1014396223
+      cast_meteor_0_3: 885773730
+      cast_meteor_0_4: 97909677
+      cast_meteor_0_5: 1812979621
+      cast_meteor_0_6: -1489864182
+      cast_meteor_0_7: -327156898
+      cast_meteor_0_8: 484898498
+      cast_meteor_0_9: -1894265731
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

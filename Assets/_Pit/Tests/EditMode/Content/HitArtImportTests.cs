@@ -14,7 +14,7 @@ using UnityEngine.U2D;
 namespace Pit.Tests.Content
 {
     /// <summary>
-    /// The hit effects' art is imported and cut as its manifest says and packed into one atlas of its own, and the shipped
+    /// The hit effects' art is imported and cut as its two manifests say and packed into one atlas of its own, and the shipped
     /// clips play whole sheets of it: the config's trails, stars, blood, dust, heal, rise, streaks of a charge and dust of a push, each damage over time's own and each
     /// area skill's.
     /// </summary>
@@ -22,27 +22,16 @@ namespace Pit.Tests.Content
     {
         private const string Folder = "Assets/_Pit/Art/Hits";
         private const string ManifestPath = Folder + "/hits.manifest.json";
+        private const string SpellsManifestPath = Folder + "/spells.manifest.json";
         private const string AtlasPath = Folder + "/HitsAtlas.spriteatlasv2";
 
         [Test]
         public void Sheets_ImportedAndCutAsTheManifestSays()
         {
             var manifest = Manifest();
-            var sheets = Sheets(manifest);
-            Assert.That(manifest["filter"]!.Value<string>(), Is.EqualTo("point"), "the filter asserted below");
-            Assert.That(Directory.GetFiles(Folder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(sheets.Keys), "the manifest lists every sheet");
-
-            foreach (var (name, sheet) in sheets)
+            foreach (var (name, sheet) in Sheets(manifest))
             {
-                var importer = (TextureImporter)AssetImporter.GetAtPath(PathOf(name));
-                Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), name);
-                Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Multiple), name);
-                Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(manifest["pixelsPerUnit"]!.Value<float>()), name);
-                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), name);
-                Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), name);
-                Assert.That(importer.mipmapEnabled, Is.False, name);
-                Assert.That(importer.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), name);
-
+                AssertImported(name, manifest);
                 var frames = (JArray)sheet["frames"]!;
                 var sprites = Sprites(name);
                 Assert.That(sprites.Keys, Is.EquivalentTo(frames.Select(frame => frame["name"]!.Value<string>())), name);
@@ -55,6 +44,45 @@ namespace Pit.Tests.Content
                     Assert.That(Vector2.Distance(sprite.pivot, pivot * rect.size), Is.LessThan(1e-2f), $"{sprite.name}: pivot {sprite.pivot}");
                 }
             }
+        }
+
+        /// <summary>Its sprites are trimmed one by one, so each has a pivot of its own, which may lie outside it.</summary>
+        [Test]
+        public void SpellSheets_ImportedAndCutAsTheirManifestSays()
+        {
+            var manifest = SpellsManifest();
+            foreach (var (name, sheet) in Spells(manifest))
+            {
+                AssertImported(name, manifest);
+                var entries = sheet["sprites"]!;
+                var sprites = Sprites(name);
+                Assert.That(sprites.Keys, Is.EquivalentTo(entries.Select(entry => (string?)entry["name"])), name);
+                foreach (var entry in entries)
+                {
+                    var sprite = sprites[(string)entry["name"]!];
+                    var rect = entry["rect"]!.Select(value => (float)value).ToArray();
+                    var pivot = new Vector2((float)entry["pivot"]![0]!, (float)entry["pivot"]![1]!);
+                    Assert.That(sprite.rect, Is.EqualTo(new Rect(rect[0], rect[1], rect[2], rect[3])), sprite.name);
+                    Assert.That(Vector2.Distance(sprite.pivot, pivot), Is.LessThan(1e-2f), $"{sprite.name}: pivot {sprite.pivot}");
+                }
+            }
+        }
+
+        [Test]
+        public void EverySheet_InOneOfTheTwoManifests()
+        {
+            var listed = Sheets(Manifest()).Keys.Concat(Spells(SpellsManifest()).Keys);
+            Assert.That(Directory.GetFiles(Folder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(listed));
+        }
+
+        /// <summary>An effect's strips are drawn together: on two pages, every change between them within the effect is a texture change.</summary>
+        [Test]
+        public void SpellSheets_EachOnOnePage()
+        {
+            var sheets = Spells(SpellsManifest()).Keys.ToDictionary(name => name, name => Sprites(name).Values);
+            Assert.That(sheets.Values.SelectMany(sprites => sprites).All(sprite => sprite.packed), Is.True);
+            // A packed sprite's texture is its atlas's page, here in EditMode too.
+            Assert.That(sheets.Where(sheet => sheet.Value.Select(sprite => sprite.texture).Distinct().Count() > 1).Select(sheet => sheet.Key), Is.Empty, "cut in two by the atlas's pages");
         }
 
         [Test]
@@ -196,14 +224,37 @@ namespace Pit.Tests.Content
             Assert.That(clip.Frames, Is.EqualTo(Sheets(manifest)[name]["frames"]!.Select(frame => sprites[frame["name"]!.Value<string>()!])), $"{name}: every frame in order");
         }
 
+        private void AssertImported(string name, JObject manifest)
+        {
+            Assert.That((string?)manifest["filter"], Is.EqualTo("point"), "the filter asserted below");
+            var importer = (TextureImporter)AssetImporter.GetAtPath(PathOf(name));
+            Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), name);
+            Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Multiple), name);
+            Assert.That(importer.spritePixelsPerUnit, Is.EqualTo((float)manifest["pixelsPerUnit"]!), name);
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), name);
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), name);
+            Assert.That(importer.mipmapEnabled, Is.False, name);
+            Assert.That(importer.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), name);
+        }
+
         private JObject Manifest()
         {
             return JObject.Parse(File.ReadAllText(ManifestPath));
         }
 
+        private JObject SpellsManifest()
+        {
+            return JObject.Parse(File.ReadAllText(SpellsManifestPath));
+        }
+
         private Dictionary<string, JToken> Sheets(JObject manifest)
         {
             return ((JObject)manifest["sheets"]!).Properties().ToDictionary(sheet => sheet.Name, sheet => sheet.Value);
+        }
+
+        private Dictionary<string, JToken> Spells(JObject manifest)
+        {
+            return ((JObject)manifest["effects"]!).Properties().ToDictionary(sheet => sheet.Name, sheet => sheet.Value);
         }
 
         private Dictionary<string, Sprite> Sprites(string sheet)

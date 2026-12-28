@@ -430,7 +430,7 @@ def packed(name, sheet, masks):
         for i, sprite in enumerate(names[at]):
             frames[sprite] = trimmed(sheet, i, mask[i], 0 if at == GROUND else at)
     picture, sprites, index_of = sheets.packed(frames)
-    picture = picture[:, :np.nonzero(picture[..., 3].any(0))[0][-1] + 1]
+    picture = picture[:, :max(x + width for x, _, width, _ in (sprite["rect"] for sprite in sprites))]  # a clear pixel may be the last
     entry = {} if name in BY_CAST else {"framesPerSecond": RATES.get(name, hits.FPS)}
     entry["sprites"] = sprites
     for at in masks:

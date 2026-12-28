@@ -24,6 +24,8 @@ namespace Pit.Tests.Content
         private const string Ready = "ready";
         private const string Walk = "walk";
         private const string Die = "die";
+        /// <summary>Its sheet is drawn before the item ships; once it does, the check of the items fails until this is gone.</summary>
+        private const string DrawnAhead = "tall_staff";
 
         private readonly Dictionary<string, WeaponSet> _sets = new Dictionary<string, WeaponSet>
         {
@@ -128,7 +130,7 @@ namespace Pit.Tests.Content
         public void Items_TheManifestsSheets_InTheSetsTheyAreHeldIn()
         {
             var items = _assets.OfType<ItemAsset>().Where(item => default(EquipmentFit).IsMain(item.Equipment)).ToList();
-            Assert.That(items.Select(item => item.name), Is.EquivalentTo(((JObject)_manifest["items"]!).Properties().Select(entry => entry.Name)));
+            Assert.That(items.Select(item => item.name).Append(DrawnAhead), Is.EquivalentTo(((JObject)_manifest["items"]!).Properties().Select(entry => entry.Name)));
             foreach (var item in items)
             {
                 var sheets = _manifest["items"]![item.name]!;

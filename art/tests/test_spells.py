@@ -45,6 +45,13 @@ class SpellsTests(unittest.TestCase):
                 whole[whole[..., 3] == 0] = 0
                 np.testing.assert_array_equal(put_together(name, self.shipped[name], sheet, i), whole, f"{name} {i}")
 
+    def test_every_sprite_lies_in_its_picture(self):
+        for name, entry in self.shipped.items():
+            with Image.open(HITS / f"{name}.png") as image:
+                for sprite in entry["sprites"]:
+                    x, y, width, height = sprite["rect"]
+                    self.assertTrue(x + width <= image.width and y + height <= image.height, sprite["name"])
+
     def test_rates_and_casts_name_effects(self):
         self.assertLessEqual({*spells.RATES, *spells.BY_CAST}, set(self.drawn))
 
