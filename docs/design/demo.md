@@ -69,4 +69,10 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 ## Sound
 
 - Effects, ambience and music are ready-made, taken from free libraries whose license allows it, never generated. Yura hears examples before they go in. **[Yura]**
-- The settings get volumes: all, effects, music. The file list with each sound's source and license is kept in the project.
+- Music doesn't tire: no sharp sounds, and between two pieces only the background is heard for one to three minutes; a location may have several pieces. The reference is Disco Elysium: long pieces that don't loop, without tension. **[Yura]**
+- An ordinary fight doesn't change the music. Only bosses and the siege have battle music of their own. **[Yura]**
+- Background sounds, such as crickets, are not constant: they come from time to time and take turns. The music supports the atmosphere they make. The wind is heard as strong as it blows at the moment. **[Yura]**
+- Hits have sounds, skills have separate ones, and a character cries out when a strong hit wounds it, not more often than once in a few seconds. **[Yura]**
+- A sound comes from its source: its direction is heard, and so is how far the camera is. **[Yura]** A source farther from the middle of the view is quieter. Only the place in view is heard, the village included.
+- The [settings window](interface-settings-and-debug.md#the-settings-window-yura-2026-12-18) gets a category Sound, which names the piece of music playing now. **[Yura]** The piece's author stands beside its title; between two pieces the line says that nothing plays. The volumes are there too: all, effects, music.
+- The file list with each sound's source and license is kept in the project.
