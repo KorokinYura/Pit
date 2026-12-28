@@ -2785,7 +2785,10 @@ namespace Pit.Tests.Performance
                     waypoints.Add(new PathWaypoint { Position = origin + new float2(start.x + 0.25f * (leg + (along >= 1f ? 1 : 0)), y) });
                 }
 
-                entityManager.SetComponentData(characters[i], new MoveIntent { TargetPosition = waypoints[PathWaypoints - 1].Position });
+                var goal = waypoints[PathWaypoints - 1].Position;
+                entityManager.SetComponentData(characters[i], new MoveIntent { TargetPosition = goal });
+                // The movement went off in the middle of their battle cries and would leave them held (PathState.IsHeld) for good.
+                entityManager.SetComponentData(characters[i], new PathState { PlannedTarget = goal });
                 entityManager.SetComponentEnabled<MoveIntent>(characters[i], true);
             }
 
