@@ -150,9 +150,9 @@ namespace Pit.Sim.Roster
         public Entity AutoTarget;
 
         /// <summary>
-        /// The auto-attack walks to nobody and hits only whom it covers from where the character stands. A move or follow order
-        /// sets it. It outlasts a move order, however that ends, and goes with a follow order whose ally died or left; an attack
-        /// order ends it, and so does a skill used by hand (no consumable) once the move order is over.
+        /// The auto-attack walks to nobody and hits only whom it covers from where the character stands. A move, follow or
+        /// stop order sets it. It outlasts a move order, however that ends, and goes with a follow order whose ally died or left; an
+        /// attack order ends it, and so does a skill used by hand (no consumable) once the move order is over.
         /// </summary>
         public bool IsHoldingPlace;
 

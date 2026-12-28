@@ -176,7 +176,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void HubView_ClickSendsNothing()
+        public void HubView_ClicksAndKeysSendNothing()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
             _sim.Tick();
@@ -193,6 +193,7 @@ namespace Pit.Tests.Presentation
                 _orders.Order(point);
             }
 
+            _orders.Stop();
             _orders.ToggleAuto();
 
             Assert.That(_commands.Sent, Is.Empty);

@@ -83,12 +83,12 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## Hit timing
 
-- **Nothing is instant but consumables and toggles. [Yura]** An attack starts a swing, a skill a cast, and the damage lands at the impact, on the hit frame of the animation. **[Yura]** Attack speed shortens the time to impact of basic attacks and physical skills, cast speed that of magic skills (by `Kind`, for heals and buffs too). **[Yura]** Neither speed counts below `MinSpeedPercent`.
+- **Nothing is instant but consumables and toggles. [Yura]** An attack starts a swing, a skill a cast, and the damage lands at the impact, on the hit frame of the animation. **[Yura]** Attack speed shortens the time to impact of basic attacks and physical skills, cast speed that of magic skills (by `Kind`, also when the skill only heals or buffs). **[Yura]** Neither speed counts below `MinSpeedPercent`.
 - The time to impact is content (`ImpactTicks`; 0 lands in the tick of the start). The cooldown starts and the mana is spent when the swing starts, and both stay spent when it is lost.
 - **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted (see below). A resurrection's target is a dead member, still in the same death.
 - **A skill's shot leaves for the target its swing began on, whatever that one does. [Yura]** An area cast at a target falls on it too, its first hit. If the target died or left, both go to where it last was, though it comes back; a shot without an area then hits nobody. **[builder]**
 - **A target the player named by hand** for a skill on one enemy or ally isn't lost by walking away: once the swing has begun, every hit lands on it however far it went, unless it died or left. **[Yura]** The range counts only at the start. **[Yura]** Basic attacks and autobattle's other uses do ask for it again.
-- **What breaks a swing:** a stun **[Yura]**, a push **[Yura]**, the key `S`; a basic attack's also a move or follow order. **Only `S` of the orders breaks a skill [Yura, 2026-12-28]**, its later hits or a charge: another waits for the end, an attack order for any swing's. Being hit breaks nothing, nor does switching the control mode.
+- **What breaks a swing:** a stun **[Yura]**, a push **[Yura]** and the key `S`; a move or follow order only a basic attack's. **They wait for a skill to end [Yura, 2026-12-28]**, with all its hits, and for a charge; an attack order waits for any swing. Being hit or switching the control mode breaks nothing.
 - A unit in a swing stands still and starts nothing else, a potion included, until the last hit.
 - A charge spends its cooldown and mana as it sets out; its swing starts on arrival, nothing on the way.
 - The user's stats at the impact count, not at the start (a shot: see Bows).

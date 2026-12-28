@@ -2022,6 +2022,54 @@ namespace Pit.Tests.AI
             Assert.That(sim.LocalPosition(hero).y, Is.GreaterThan(place.y + 0.5f), "on its way");
         }
 
+        /// <summary>The order waits for the cast, which something else breaks off: it is carried out all the same.</summary>
+        [Test]
+        public void MoveOrderDuringCast_CastBroken_WalksAfter([Values] bool isPush)
+        {
+            using var sim = HandUseWorld(new StunContent().Add(SlowContent()));
+            var hero = Hero(sim);
+            StartSwing(sim, hero);
+            sim.OrderManualMove(hero, _inTheOpen);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "precondition: it casts on");
+
+            if (isPush)
+            {
+                sim.Queue(new PushRequest { Target = hero, Direction = new float2(1f, 0f), Distance = 1f });
+                sim.Tick();
+            }
+            else
+            {
+                sim.LandEffect(hero, StunContent.Stunned);
+            }
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: broken off");
+            sim.Tick(StunContent.StunnedTicks + 80);
+            Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.False, "precondition: it never landed");
+            Assert.That(math.distance(sim.LocalPosition(hero), _inTheOpen), Is.LessThan(0.15f));
+        }
+
+        /// <summary>
+        /// A move order that waited for a cast goes with the switch to autobattle, and so does its walk, also when the character
+        /// uses a looped skill at once instead of deciding where to go.
+        /// </summary>
+        [Test]
+        public void MoveOrderDuringCast_SwitchedToAutobattle_NoStepThere()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            uint landed = StartSwing(sim, hero);
+            sim.PutOnBar(hero, OtherSlot, "drink_rage", isLooped: true);
+            sim.OrderManualMove(hero, _inTheOpen);
+            var place = sim.LocalPosition(hero);
+            TickUntil(sim, landed - 1);
+
+            sim.SetControlMode(hero, ControlMode.Auto);
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            sim.Tick(5);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.001f));
+        }
+
         /// <summary>The farther of two: left to itself the hero would strike the nearest.</summary>
         [Test]
         public void AttackOrderWhileStunned_AttacksAfter()

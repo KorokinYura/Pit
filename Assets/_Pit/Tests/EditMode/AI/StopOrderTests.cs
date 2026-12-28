@@ -161,6 +161,23 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(hero), _entry + new float2(2f, 0f)), Is.LessThan(0.1f));
         }
 
+        /// <summary>Stunned on its way, with nothing to break off: once free it doesn't walk on.</summary>
+        [Test]
+        public void Stunned_OrderDropped()
+        {
+            using var sim = NewSim();
+            var (hero, _) = Pair(sim);
+            sim.OrderManualMove(hero, _far);
+            sim.Tick(3);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            sim.OrderManualStop(hero);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertHolds(sim, hero);
+            AssertStands(sim, hero);
+        }
+
         /// <summary>Another order of the same tick stays, whichever was sent first: the stop only ends what was before.</summary>
         [Test]
         public void WithAnotherOrderInItsTick_TheOtherStays([Values] bool isUse, [Values] bool isStopLast)
@@ -245,7 +262,7 @@ namespace Pit.Tests.AI
             content.Skills.Find(skill => skill.Key == Slash).ImpactTicks = 6;
             content.Skills.Add(new SkillDefinition { Key = Bolt, Target = SkillTarget.Enemy, Range = 1f, CooldownTicks = 60, ImpactTicks = 6, DamagePercent = 100 });
             content.Classes.Find(definition => definition.Key == "warrior").Skills.Add(Bolt);
-            return new SimTestWorld(content, enemyDecisions: false);
+            return new SimTestWorld(new StunContent().Add(content), enemyDecisions: false);
         }
 
         private (Entity Hero, Entity Ally) Pair(SimTestWorld sim)

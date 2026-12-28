@@ -113,6 +113,8 @@ namespace Pit.Sim.AI
                 if (SystemAPI.HasComponent<ManualOrder>(request.Character))
                 {
                     StartAnew(ref state, request.Character, new ManualOrder());
+                    // An order that waited for a cast has set out for its place already, and a looped skill may be all it decides now.
+                    SystemAPI.SetComponentEnabled<MoveIntent>(request.Character, false);
                 }
             }
 
