@@ -22,6 +22,10 @@ MonoBehaviour:
   - {fileID: -2106199814, guid: 911926bc7be10e84c8edb5223d07f8cd, type: 3}
   - {fileID: -528791517, guid: 911926bc7be10e84c8edb5223d07f8cd, type: 3}
   - {fileID: 1672541175, guid: 911926bc7be10e84c8edb5223d07f8cd, type: 3}
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
   Target: 40
   Range: 2
   MinRange: 0
@@ -34,6 +38,7 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
+  NeedsClearLine: 0
   ProjectileClip:
     Frames: []
     FramesPerSecond: 8
@@ -57,6 +62,7 @@ MonoBehaviour:
   ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
   PushDistance: 2.5
   ChargeSpeed: 0
   HealPercent: 0
@@ -71,11 +77,12 @@ MonoBehaviour:
   UpgradedSkill: {fileID: 0}
   ExtraHits: 0
   ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
   UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
-  Weapons: 768
+  Weapons: 0
   Armors: 0
   Raises:
   - Level: 6

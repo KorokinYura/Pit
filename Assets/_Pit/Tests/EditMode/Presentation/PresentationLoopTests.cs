@@ -765,6 +765,54 @@ namespace Pit.Tests.Presentation
             Assert.That((spells.Count, IsBurstDrawn()), Is.EqualTo((0, true)));
         }
 
+        /// <summary>
+        /// The shipped Meteor over its whole cast with no staff in hand: the figure casts, or draws a bow, which has no cast, and
+        /// the spell grows in front of it from the first frame to the last; at the impact the hit frame shows.
+        /// </summary>
+        [TestCase("", SwingMotion.Cast)]
+        [TestCase("rusty_sword", SwingMotion.Cast)]
+        [TestCase("short_bow", SwingMotion.Strike)]
+        public void Loop_LongCastWithoutStaff_SpellGrowsToTheImpact(string held, SwingMotion motion)
+        {
+            using var sim = new SimTestWorld(new ShippedContent().CreateOnTestMaps(100_000), decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var mage = sim.HireAfterStarter("mage", MageContent.Mage);
+            var group = sim.CreateGroup(mage);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            int mainHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+            sim.MoveItem(sim.EquipmentOf(mage), mainHand, sim.InventoryOf(mage), 0);
+            if (held.Length > 0)
+            {
+                sim.Equip(mage, held, mainHand);
+            }
+
+            var rat = sim.SpawnEnemy("rat", "field", sim.LocalPosition(mage) + new float2(4f, 0f));
+            sim.Tick(2);
+            sim.OrderSkill(mage, MageContent.Meteor, rat);
+            sim.Tick();
+            var clip = rig.Assets.CastClip(new ContentId(MageContent.Meteor))!;
+
+            int frames = 0;
+            for (; frames < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); frames++)
+            {
+                loop.LateTick();
+                Assert.That(container.Resolve<UnitViews>().TryGetView(mage, out var caster), Is.True);
+                Assert.That((caster!.Clip, caster.Motion), Is.EqualTo((UnitClip.Swing, motion)), $"frame {frames}");
+                Assert.That(caster.Frame, Is.LessThan(caster.SwingClip!.HitFrames[0]), $"frame {frames}");
+                Assert.That(caster.CastRenderer!.enabled, Is.True, $"frame {frames}");
+                Assert.That(clip, Has.Member(caster.CastSprite), $"frame {frames}");
+                sim.Tick();
+            }
+
+            Assert.That(frames, Is.EqualTo(30), "precondition: a cast of three seconds");
+            loop.LateTick();
+            container.Resolve<UnitViews>().TryGetView(mage, out var view);
+            Assert.That(view!.CastRenderer!.enabled, Is.False, "the spell has left");
+        }
+
         /// <summary>The shake comes after the tick's events: the frame that first sees a crit already shakes, killing blow or not.</summary>
         [Test]
         public void Loop_Crit_ViewShakesInTheSameFrame()

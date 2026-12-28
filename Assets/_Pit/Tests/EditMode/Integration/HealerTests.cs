@@ -219,6 +219,29 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>
+        /// A skill for enemies whose weapon it lacks is none to stand off for, since waiting wouldn't cure it: with its auto-attack
+        /// off it follows its leader, on it walks up and strikes.
+        /// </summary>
+        [Test]
+        public void Healer_WithoutWand_LeavesItsPlace([Values] bool autoAttacks)
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = HireHealer(sim);
+            sim.SendGroup(sim.CreateGroup(sim.FindCharacter("starter"), healer), Arena);
+            sim.SetAutoAttack(healer, autoAttacks);
+            sim.MoveItem(sim.EquipmentOf(healer), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(healer), 0);
+            sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+            // Not in line with the leader, which would stand between it and the rat.
+            sim.Teleport(healer, new float2(1.5f, 4.5f));
+            var start = sim.LocalPosition(healer);
+
+            var swings = sim.SkillsSwung(healer, 200);
+
+            Assert.That(swings.Distinct(), Is.EqualTo(autoAttacks ? new[] { Id("slash") } : new ContentId[0]));
+            Assert.That(math.distance(sim.LocalPosition(healer), start), Is.GreaterThan(2f), "it went along");
+        }
+
+        /// <summary>
         /// A warrior and a healer fight on autobattle and the warrior falls: the healer raises it where it lies, heals it, since it
         /// got up below its heal threshold, and the warrior fights on.
         /// </summary>

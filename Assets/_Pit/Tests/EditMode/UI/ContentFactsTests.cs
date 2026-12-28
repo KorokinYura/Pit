@@ -700,6 +700,22 @@ namespace Pit.Tests.UI
             Assert.That(_facts.Requirements(Id("spark"), Holding(WeaponType.OneHandedStaff)), Is.EqualTo("Weapon: one-handed staff"));
         }
 
+        /// <summary>The shipped mage casts with whatever it holds (Yura, 2026-12-28), so nothing in a tooltip or on the Learn tab asks for a weapon.</summary>
+        [Test]
+        public void Requirements_MagesSpells_None()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            var facts = new ContentFacts(sim.World, _config, _assets);
+            facts.Read();
+
+            foreach (string spell in new[] { MageContent.Spark, MageContent.Fireball, MageContent.ForceWave, MageContent.RingOfFrost, MageContent.Meteor, MageContent.IceSpikes })
+            {
+                Assert.That(facts.Requirements(Id(spell), default), Is.Empty, spell);
+            }
+
+            Assert.That(facts.Requirements(Id(MageContent.OneHandedFocus), Holding(WeaponType.OneHandedStaff)), Is.EqualTo("Weapon: one-handed staff"));
+        }
+
         [Test]
         public void Requirements_ArmorLine()
         {
