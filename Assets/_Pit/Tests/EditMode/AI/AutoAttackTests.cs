@@ -251,8 +251,8 @@ namespace Pit.Tests.AI
             var nearer = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4f));
             Assert.That(EdgeDistance(sim, hero, nearer), Is.LessThan(EdgeDistance(sim, hero, target)), "precondition");
 
-            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = false });
-            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = true });
+            sim.Queue(new SetAutoActionRequest { Character = hero, Kind = AutoActionKind.Attack, IsOn = false });
+            sim.Queue(new SetAutoActionRequest { Character = hero, Kind = AutoActionKind.Attack, IsOn = true });
             sim.Tick();
 
             Assert.That(AutoTargetOf(sim, hero), Is.EqualTo(target));
@@ -749,8 +749,8 @@ namespace Pit.Tests.AI
             var hero = sim.Hire("hero", "warrior");
             sim.SetAutoAttack(hero, false);
 
-            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = first });
-            sim.Queue(new SetAutoActionRequest { Character = hero, IsOn = !first });
+            sim.Queue(new SetAutoActionRequest { Character = hero, Kind = AutoActionKind.Attack, IsOn = first });
+            sim.Queue(new SetAutoActionRequest { Character = hero, Kind = AutoActionKind.Attack, IsOn = !first });
             sim.Tick();
 
             Assert.That(IsOn(sim, hero), Is.True);

@@ -69,20 +69,12 @@ namespace Pit.Tests.AI
         public void Off_MemberFollowsItsLeader([Values] bool isOn)
         {
             using var sim = NewSim();
-            var leader = sim.Hire("leader", "warrior");
-            var member = sim.Hire("member", "warrior");
-            sim.SendGroup(sim.CreateGroup(leader, member), Arena);
-            sim.SetAutoLoot(member, isOn);
-            sim.SetControlMode(leader, ControlMode.Manual);
-            sim.Teleport(leader, new float2(8.5f, 1.5f));
-            sim.Teleport(member, new float2(1.5f, 1.5f));
+            var (leader, member) = SendApart(sim, isOn);
             sim.DropItem(Tail, 1, Arena, Away);
-            var expected = sim.ToWorld(Arena, isOn ? Away : sim.LocalPosition(leader));
 
             sim.Tick();
 
-            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(member), Is.True, "it walks");
-            Assert.That(math.distance(sim.EntityManager.GetComponentData<MoveIntent>(member).TargetPosition, expected), Is.LessThan(0.01f));
+            AssertWalksTo(sim, member, isOn ? Away : sim.LocalPosition(leader));
         }
 
         [Test]
@@ -99,20 +91,50 @@ namespace Pit.Tests.AI
             Assert.That(sim.CountOf(hero, Tail), Is.EqualTo(1));
         }
 
-        /// <summary>The player walks it past the tail: it takes it on the way.</summary>
+        /// <summary>Its leader stands far off and the tail lies on the way there: it takes it without turning to it.</summary>
         [Test]
         public void Off_PassedOnTheWay_Taken()
         {
             using var sim = NewSim();
-            var hero = Send(sim, isOn: false);
-            sim.SetControlMode(hero, ControlMode.Manual);
-            sim.DropItem(Tail, 1, Arena, Away);
-            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+            var (leader, member) = SendApart(sim, isOn: false);
+            var tail = new float2(4.5f, 1.5f);
+            sim.DropItem(Tail, 1, Arena, tail);
+            sim.Tick();
+            Assert.That(sim.CountOf(member, Tail), Is.Zero, "precondition: out of reach at first");
 
-            sim.OrderManualMove(hero, new float2(1.5f, 6.5f));
+            for (int tick = 0; tick < Ticks && sim.CountOf(member, Tail) == 0; tick++)
+            {
+                AssertWalksTo(sim, member, sim.LocalPosition(leader));
+                sim.Tick();
+            }
+
+            Assert.That(sim.CountOf(member, Tail), Is.EqualTo(1));
+            AssertWalksTo(sim, member, sim.LocalPosition(leader));
+        }
+
+        /// <summary>Switched off on its way to the tail, it gives the walk up in the same tick: a member goes to its leader, one alone stops.</summary>
+        [Test]
+        public void SwitchedOffOnTheWay_GivesTheWalkUp([Values] bool hasLeader)
+        {
+            using var sim = NewSim();
+            var (leader, hero) = hasLeader ? SendApart(sim, isOn: true) : (Entity.Null, Send(sim, isOn: true));
+            sim.DropItem(Tail, 1, Arena, new float2(1.5f, 6.5f));
+            sim.Tick(3);
+            AssertWalksTo(sim, hero, new float2(1.5f, 6.5f));
+
+            sim.SetAutoLoot(hero, false);
+
+            if (hasLeader)
+            {
+                AssertWalksTo(sim, hero, sim.LocalPosition(leader));
+            }
+            else
+            {
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+            }
+
             sim.Tick(Ticks);
-
-            Assert.That(sim.CountOf(hero, Tail), Is.EqualTo(1));
+            Assert.That(sim.CountOf(hero, Tail), Is.Zero);
         }
 
         [Test]
@@ -147,9 +169,9 @@ namespace Pit.Tests.AI
             Assert.That(sim.RejectionReasons(), Is.Empty);
         }
 
-        /// <summary>Whom a manually controlled character attacks by itself has nothing to do with loot.</summary>
+        /// <summary>Whom a manually controlled character attacks by itself or goes round something after has nothing to do with loot.</summary>
         [Test]
-        public void Request_Off_KeepsTheAutoTarget()
+        public void Request_Off_KeepsTheTargets()
         {
             using var sim = NewSim();
             var hero = Send(sim, isOn: true);
@@ -158,11 +180,14 @@ namespace Pit.Tests.AI
             sim.Tick();
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).AutoTarget, Is.EqualTo(rat), "precondition");
             sim.DisableDecisions();
+            sim.EntityManager.SetComponentData(hero, new ChasedTarget { Unit = rat, WalkLeft = 3f, RememberedTick = sim.CurrentTick });
 
             sim.SetAutoLoot(hero, false);
 
             Assert.That(IsOn(sim, hero), Is.False);
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).AutoTarget, Is.EqualTo(rat));
+            var chased = sim.EntityManager.GetComponentData<ChasedTarget>(hero);
+            Assert.That((chased.Unit, chased.WalkLeft), Is.EqualTo((rat, 3f)));
         }
 
         [Test]
@@ -233,6 +258,25 @@ namespace Pit.Tests.AI
             sim.SetAutoLoot(hero, isOn);
             sim.SendGroup(sim.CreateGroup(hero), Arena);
             return hero;
+        }
+
+        /// <summary>A member at the entry and its leader, which stands without an order seven tiles to the right.</summary>
+        private (Entity Leader, Entity Member) SendApart(SimTestWorld sim, bool isOn)
+        {
+            var leader = sim.Hire("leader", "warrior");
+            var member = sim.Hire("member", "warrior");
+            sim.SendGroup(sim.CreateGroup(leader, member), Arena);
+            sim.SetAutoLoot(member, isOn);
+            sim.SetControlMode(leader, ControlMode.Manual);
+            sim.Teleport(leader, new float2(8.5f, 1.5f));
+            sim.Teleport(member, new float2(1.5f, 1.5f));
+            return (leader, member);
+        }
+
+        private void AssertWalksTo(SimTestWorld sim, Entity unit, float2 localPosition)
+        {
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(unit), Is.True, "it walks");
+            Assert.That(math.distance(sim.EntityManager.GetComponentData<MoveIntent>(unit).TargetPosition, sim.ToWorld(Arena, localPosition)), Is.LessThan(0.01f));
         }
 
         private SimTestWorld NewSim()

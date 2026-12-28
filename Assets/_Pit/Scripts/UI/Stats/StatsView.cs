@@ -22,7 +22,7 @@ namespace Pit.UI.Stats
     {
         private const string Kind = "Stats";
         private const string AutoAttackDescription = "Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move, follow or stop order only on those in reach). Off: only on your attack order; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none.";
-        private const string AutoLootDescription = "On autobattle it goes to loot within its search distance once no enemy but calm ones is near. Loot it passes it picks up anyway, also when this is off.";
+        private const string AutoLootDescription = "On autobattle it goes to loot within its search distance, unless an enemy that attacks first or a provoked one is near. It picks up loot it passes either way.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]

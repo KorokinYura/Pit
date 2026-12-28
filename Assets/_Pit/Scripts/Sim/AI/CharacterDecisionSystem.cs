@@ -33,8 +33,9 @@ namespace Pit.Sim.AI
     /// (LoopedSkills.TryFindBodyToWalkTo) and, while its AutoLoot is on, ground loot, then a reachable
     /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
     /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). Who goes to raise a member
-    /// or for loot spares calm passive enemies with its looped skills too (DecisionContext.SparesCalm); one whose walk to a body or
-    /// loot is held up (PathState.IsStuck) or fails and that can attack goes on as if that weren't there for a while (DroppedTarget). A member on its way back
+    /// or for loot spares calm passive enemies with its looped skills too (DecisionContext.SparesCalm). One whose walk to a body or
+    /// loot is held up (PathState.IsStuck) or fails goes on as if that weren't there for a while (DroppedTarget) when it can attack;
+    /// with nobody to attack or nothing to attack with it walks on and spares nobody. A member on its way back
     /// to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
     /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
     /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk toward a

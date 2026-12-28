@@ -110,7 +110,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **The cone** points where it did when the swing began, whatever its target does meanwhile, and hits whoever stands in it at the impact. **[Yura]** `ConeAngle` is the whole opening. An enemy is hit when its body touches the cone.
 - Around the user and in a cone, a use with nobody there is refused and costs nothing, unless aimed at a place; whoever is there at the impact is hit.
 - **A shot that bursts.** A shot with an area bursts at its target, or, with the target gone, where that one last was. **[Yura]** The burst is around where the target stands when the shot arrives, hurts only the shooter's enemies, and happens also with nobody there or after the shooter died.
-- Autobattle uses an area skill on a single enemy too and doesn't wait for a crowd. The force wave goes on any enemy near, not only on the target. **[Yura]**
+- Autobattle uses an area skill on a single enemy too and doesn't wait for a crowd. **[Yura]**
 - **Aimed at a place.** By hand, a cone and a skill with an `AreaRadius` of its own (Cleave, Fireball) are aimed at a place; Blade storm goes at once. **[Yura]** Out of range or line the character walks up first **[Yura]**, but a cone points there from where the character stands.
 - A use at a place needs nobody there and still costs its mana and cooldown; the place is fixed when the swing starts. An area that only an upgrade gives doesn't make a skill an aimed one. Autobattle and enemies always use a skill on a target.
 
@@ -163,8 +163,8 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 The first that applies:
 
 1. Uses a looped slot of its skill bar that is ready, usable and needed.
-2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Its skills spare calm ones. Held up on the way there or to loot, or with no way found to loot, it attacks for `HeldUpRetryTicks`; with no attack of its own it walks on and spares nobody.
-3. With Auto-loot on, walks to loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]**, the force wave too **[builder]**. On or off, it picks up what it passes within `PickupRadius` **[Yura, 2026-12-28]**. With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
+2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Its skills spare calm ones. Held up on the way there or to loot, or with no way found to loot, it attacks for `HeldUpRetryTicks`; with nobody to attack or nothing to attack with, it walks on and spares nobody.
+3. With Auto-loot on, walks to loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]**, the force wave too **[Yura, 2026-12-29]**. On or off, it picks up what it passes within `PickupRadius` **[Yura, 2026-12-28]**. With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 
@@ -172,7 +172,7 @@ The first that applies:
 
 When a looped slot is needed:
 
-- An attack skill: on its target, in range and with a clear line if needed, no nearer than `MinRange`, with a clear way for a charge. Ring of frost: see [skills.md](skills.md).
+- An attack skill: on its target, in range and with a clear line if needed, no nearer than `MinRange`, with a clear way for a charge. Ring of frost, the force wave: see [skills.md](skills.md).
 - A buff: when a unit it reaches holds neither the effect nor one of its exclusive group at that level or higher.
 - Heals, mana: see Heals.
 - A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]**

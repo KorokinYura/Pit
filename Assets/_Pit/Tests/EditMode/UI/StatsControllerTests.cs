@@ -249,7 +249,7 @@ namespace Pit.Tests.UI
             AssertBox(view.AutoLoot, true);
             _stage.Hover(view.AutoLoot);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-loot"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle it goes to loot within its search distance once no enemy but calm ones is near. Loot it passes it picks up anyway, also when this is off."));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle it goes to loot within its search distance, unless an enemy that attacks first or a provoked one is near. It picks up loot it passes either way."));
             Assert.That(sent, Is.Empty);
 
             _stage.Click(view.AutoLoot);
