@@ -244,6 +244,7 @@ namespace Pit.Sim.AI
                 context.LocationIndex = location.Index;
                 context.Stands.BeginLocation(filter);
                 context.HasBodies = !_bodies.IsEmpty;
+                context.HasGroundItems = items.Length > 0;
                 context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living, context.Rejoining);
                 for (int i = 0; i < characters.Length; i++)
                 {
@@ -553,7 +554,7 @@ namespace Pit.Sim.AI
             loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            if (items.Length == 0 || context.IsLootGuarded)
+            if (!context.HasGroundItems || context.IsLootGuarded)
             {
                 return false;
             }

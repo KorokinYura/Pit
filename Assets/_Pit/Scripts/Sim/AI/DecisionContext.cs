@@ -57,6 +57,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<Fallen> Fallen;
         /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise.</summary>
         public bool HasBodies;
+        /// <summary>Whether any item lies on the ground in the location: without one nobody asks who guards it (IsLootGuarded).</summary>
+        public bool HasGroundItems;
         public ComponentLookup<Team> Teams;
         public ComponentLookup<Character> Characters;
         public ComponentLookup<Control> Controls;
@@ -105,7 +107,8 @@ namespace Pit.Sim.AI
         public float NearestEnemyDistance;
         /// <summary>
         /// A living enemy of the location, a target or not, that is no calm passive one (EnemyTemper) is within LootSafeRadius: the
-        /// character picks up no loot. Kept with NearestEnemyDistance.
+        /// character picks up no loot. Kept with NearestEnemyDistance, but only for a character on autobattle while HasGroundItems;
+        /// false for any other.
         /// </summary>
         public bool IsLootGuarded;
 

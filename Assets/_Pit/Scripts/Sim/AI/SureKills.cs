@@ -9,11 +9,11 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Whom the characters' own shots in flight are sure to kill: the least the shots of one character at one enemy do together
-    /// (SkillHits.LeastDamage) is no less than the enemy's health now. One led out of its territory (LedOut) regains health in every
-    /// tick, so nobody is sure to kill it. That character doesn't go for such an enemy by itself (AutobattleTargets, LoopedSkills),
-    /// and the others of its spread group pick it last (GroupLeaders). For everybody else, and for an order or a use by hand, it is
-    /// an enemy like any other.
-    /// Collected once a tick, before anybody decides; without shots nothing is allocated.
+    /// (SkillHits.LeastDamage) is no less than the enemy's health now. That character doesn't go for such an enemy by itself
+    /// (AutobattleTargets, LoopedSkills), and the others of its spread group pick it last (GroupLeaders). For everybody else, and
+    /// for an order or a use by hand, it is an enemy like any other.
+    /// Collected once a tick, before anybody decides; without shots nothing is allocated. One led out of its territory
+    /// (LedOut) regains health in every tick, so nobody is sure to kill it.
     /// </summary>
     internal struct SureKills
     {
