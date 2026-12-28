@@ -161,6 +161,8 @@ def oak(seed):
     shadow(cv, cx + 10, by - 1, 52, 11)
     top = by - 60
     trunk(cv, rng, cx, by, top, 14, 9)
+    # Its top goes on into the crown, with a generator of its own: the crown's shape hangs on what rng has drawn.
+    trunk(cv, np.random.default_rng(seed + 1), cx, top - 1, top - 14, 9, 8, roots=False)
     branch(cv, cx - 2, top + 14, cx - 24, top - 10, 5)
     branch(cv, cx + 3, top + 10, cx + 26, top - 14, 5)
     crown(cv, rng, cx, by - 112, 62, 62, lobes=22)
