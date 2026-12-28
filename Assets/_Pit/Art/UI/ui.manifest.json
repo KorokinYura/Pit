@@ -8189,6 +8189,50 @@
           0.5,
           0.5
         ]
+      },
+      "kings_fang": {
+        "file": "Icons/Items/kings_fang.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fox_tail": {
+        "file": "Icons/Items/fox_tail.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "viper_skin": {
+        "file": "Icons/Items/viper_skin.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "rat_skull": {
+        "file": "Icons/Items/rat_skull.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "skills": {
