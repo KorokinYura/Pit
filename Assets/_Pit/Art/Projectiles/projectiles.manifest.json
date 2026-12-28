@@ -58,6 +58,17 @@
     0.5
    ]
   },
+  "ice_spike": {
+   "file": "Projectiles/ice_spike.png",
+   "size": [
+    36,
+    9
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
   "holy_bolt": {
    "file": "Projectiles/holy_bolt.png",
    "size": [
@@ -67,6 +78,61 @@
    "pivot": [
     0.5,
     0.5
+   ]
+  },
+  "spark_bolt_0": {
+   "file": "Projectiles/spark_bolt_0.png",
+   "size": [
+    48,
+    32
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
+  "spark_bolt_1": {
+   "file": "Projectiles/spark_bolt_1.png",
+   "size": [
+    48,
+    32
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
+  "spark_bolt_2": {
+   "file": "Projectiles/spark_bolt_2.png",
+   "size": [
+    48,
+    32
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
+  "spark_bolt_3": {
+   "file": "Projectiles/spark_bolt_3.png",
+   "size": [
+    48,
+    32
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "clips": {
+  "spark_bolt": {
+   "framesPerSecond": 24,
+   "frames": [
+    "spark_bolt_0",
+    "spark_bolt_1",
+    "spark_bolt_2",
+    "spark_bolt_3"
    ]
   }
  }

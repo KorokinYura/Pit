@@ -24,6 +24,7 @@ from PIL import Image
 
 FPS = 20
 PAD = 2
+GROUND = np.inf   # the foot of what lies on the ground, under everybody
 # Core and edge of a trail: steel, and a crit's gold.
 STEEL = ((240, 240, 226), (150, 158, 150))
 GOLD = ((255, 214, 120), (196, 112, 40))
@@ -65,18 +66,21 @@ class Sheet:
 
     def __init__(self, count, width, height, pivot, columns=None):
         self.frames = np.zeros((count, height, width, 4), np.float32)
+        self.feet = np.zeros((count, height, width), np.float32)   # where on the ground, up from the pivot, each pixel stands
         self.width, self.height, self.pivot, self.columns = width, height, pivot, columns or count
 
-    def put(self, frame, x, y, color, alpha=1.0):
-        """x to the right and y up from the pivot."""
+    def put(self, frame, x, y, color, alpha=1.0, foot=None):
+        """x to the right and y up from the pivot; foot: where on the ground it stands, its own place when None."""
         px, py = int(np.floor(self.pivot[0] + x)), int(np.floor(self.height - 1 - self.pivot[1] - y))
         if not (0 <= px < self.width and 0 <= py < self.height):
             raise ValueError(f"frame {frame}: a pixel at {x}, {y} falls outside {self.width}x{self.height}")
         self.frames[frame, py, px] = (*color, 255 * alpha)
+        self.feet[frame, py, px] = y if foot is None else foot
 
-    def paint(self, frame, mask, color, alpha=1.0):
+    def paint(self, frame, mask, color, alpha=1.0, foot=None):
         """Fills a mask of the frame's size, its rows from the top."""
         self.frames[frame, mask] = (*color, 255 * alpha)
+        self.feet[frame, mask] = self.ground()[1][mask] if foot is None else foot
 
     def ground(self):
         """Each pixel's place, x to the right and y up from the pivot, as two arrays of the frame's size."""
@@ -90,7 +94,7 @@ class Sheet:
         top, bottom = min(rows.min(), foot), max(rows.max(), foot) + 1
         first, last = min(cols.min(), self.pivot[0]), max(cols.max(), self.pivot[0]) + 1
         sheet = Sheet(len(self.frames), int(last - first), int(bottom - top), (int(self.pivot[0] - first), int(bottom - 1 - foot)))
-        sheet.frames = self.frames[:, top:bottom, first:last]
+        sheet.frames, sheet.feet = self.frames[:, top:bottom, first:last], self.feet[:, top:bottom, first:last]
         return sheet
 
     def image(self):
@@ -236,12 +240,13 @@ def ring():
         way = np.radians(180 - angle)
         color, side, rise = KICKED[k % 2], 2 if k % 3 else 1, rng.uniform(1.5, 3.0)
         for age in range(start, min(start + 3, len(sweep))):
-            x, y = np.cos(way) * TILE[0] * share, np.sin(way) * TILE[1] * share + rise * (age - start + 1)
+            foot = np.sin(way) * TILE[1] * share
+            x, y = np.cos(way) * TILE[0] * share, foot + rise * (age - start + 1)
             if y > 0 and abs(x) < behind_body + 2:
                 continue
             for ox in range(side):
                 for oy in range(side if age < start + 2 else 1):
-                    sheet.put(age, x + ox, y + oy, color)
+                    sheet.put(age, x + ox, y + oy, color, foot=foot)
     for i, (front, length, left) in enumerate(sweep):
         for y in range(-32, 38):
             for x in range(-62, 62):
@@ -280,12 +285,13 @@ def sweep(way):
         turn = np.radians(middle + opening / 2 - angle)
         color, side, rise = KICKED[k % 2], 2 if k % 3 else 1, rng.uniform(1.2, 2.4)
         for age in range(start, start + 4):
-            x, y = np.cos(turn) * TILE[0] * far, np.sin(turn) * TILE[1] * far + rise * (age - start + 1)
+            foot = np.sin(turn) * TILE[1] * far
+            x, y = np.cos(turn) * TILE[0] * far, foot + rise * (age - start + 1)
             if y > 0 and abs(x) < behind_body + 2:
                 continue
             for ox in range(side):
                 for oy in range(side if age < start + 2 else 1):
-                    sheet.put(age, x + ox, y + oy, color)
+                    sheet.put(age, x + ox, y + oy, color, foot=foot)
     for i, (front, length, wide, taper) in enumerate(sweep_frames):
         fade = 1 if i < 4 else 0.75
         for y in range(-down, up):
@@ -321,21 +327,22 @@ def shock(sheet, frame, radius, thick, seed, fade=1.0, colors=AMBER):
     along = (turn - edges[k]) / (edges[k + 1] - edges[k])   # 0 .. 1 along its arc
     depth = (radius - np.hypot(gx, gy)) / (thick * np.clip(2.4 * np.sin(np.pi * along) - 0.35, 1e-6, 1))
     for low, high, color, alpha in ((0, 0.45, colors[0], 1), (0.45, 0.75, colors[1], 1), (0.75, 1, colors[2], 0.8)):
-        sheet.paint(frame, (depth >= low) & (depth < high), color, fade * alpha)
+        sheet.paint(frame, (depth >= low) & (depth < high), color, fade * alpha, GROUND)
 
 
-def stroke(sheet, frame, start, way, length, colors):
-    """A piece in flight, two pixels thick but for its ends, light above and dark below, its point at start."""
+def stroke(sheet, frame, start, way, length, colors, foot):
+    """A piece in flight, two pixels thick but for its ends, light above and dark below, its point at start, over
+    `foot` on the ground."""
     way = np.array(way) / (np.hypot(*way) or 1)
     steps = int(np.ceil(length * max(abs(way))))
     cells = [(int(np.floor(start[0] - way[0] * length * k / steps)), int(np.floor(start[1] - way[1] * length * k / steps)))
              for k in range(steps)]
     is_steep = abs(way[1]) > abs(way[0])
     for x, y in cells[1:-1] or cells:
-        sheet.put(frame, x + is_steep, y - (not is_steep), colors[1])
-        sheet.put(frame, x + 2 * is_steep, y - 2 * (not is_steep), colors[2])
+        sheet.put(frame, x + is_steep, y - (not is_steep), colors[1], foot=foot)
+        sheet.put(frame, x + 2 * is_steep, y - 2 * (not is_steep), colors[2], foot=foot)
     for x, y in cells:
-        sheet.put(frame, x, y, colors[0])
+        sheet.put(frame, x, y, colors[0], foot=foot)
 
 
 def splinters():
@@ -361,45 +368,54 @@ def splinters():
                              np.sin(angle) * TILE[1] * reach * share + height * (1 - t) + 4 * lift * t * (1 - t)))
         for age in range(frames - (k % 3 == 0)):
             t = (age + 1) / frames
-            stroke(sheet, age, place(t), place(t) - place(t - 0.08), size if age < 5 else max(3, size - 2), colors)
+            foot = np.sin(angle) * TILE[1] * reach * (1 - (1 - t) ** 2.1)
+            stroke(sheet, age, place(t), place(t) - place(t - 0.08), size if age < 5 else max(3, size - 2), colors, foot)
     for r, frame in ((11, 0), (6, 1)):   # the flash
         for a in range(-r, r + 1):
             for b in range(-r, r + 1):
                 if abs(a * b) <= r // 2 and abs(a) + abs(b) <= r:
-                    sheet.put(frame, a, height + b, STEEL[0] if abs(a) + abs(b) < r * 0.6 else GOLD[0])
+                    sheet.put(frame, a, height + b, STEEL[0] if abs(a) + abs(b) < r * 0.6 else GOLD[0], foot=0)
     return sheet
 
 
-def fire():
+# A burst of fire: its radius in tiles, its frame and pivot, the billow in the middle (size, how high it rolls), the rings of
+# billows around it (how many, how far, size, how high) and of the tongues it leaves (how many, how far, how tall).
+SMALL_FIRE = (1.5, 152, 104, (76, 42), (19.0, 14.0), ((7, 0.40, 15.0, 12.0), (17, 0.80, 12.5, 7.0)), ((30, 0.88, 14.0), (9, 0.45, 11.0)))
+BIG_FIRE = (2.0, 204, 150, (102, 56), (26.0, 22.0), ((9, 0.36, 18.0, 17.0), (15, 0.62, 16.0, 13.0), (25, 0.84, 13.0, 7.0)),
+            ((42, 0.88, 16.0), (18, 0.5, 14.0)))
+
+
+def fire(measures=SMALL_FIRE):
     """A ball of fire bursting: a white-hot flash that rolls out to the edge of the circle in billows of flame, then breaks up
     at once into low tongues of fire on the ground, so the fighters show again, and a few puffs of smoke."""
-    frames, width, height, pivot = 6, 152, 104, (76, 42)
-    radius = 1.5
+    radius, width, height, pivot, middle, rolls, standing = measures
+    frames = 6
     sheet = Sheet(frames, width, height, pivot)
     rows, cols = np.mgrid[0:height, 0:width]
     xs, ys = cols - pivot[0] + 0.5, rows - pivot[1] + 0.5
     ground = np.hypot(xs / TILE[0], ys / TILE[1]) / radius
     rough = np.random.default_rng(72).random((height, width)).repeat(3, 0).repeat(3, 1)[:height, :width] - 0.5
 
-    def fill(frame, mask, levels, colors, alpha=1.0):
+    def fill(frame, mask, levels, colors, foot, alpha=1.0):
+        foot = np.broadcast_to(foot, mask.shape)
         for y, x in zip(*np.nonzero(mask)):
-            sheet.put(frame, x - pivot[0], y - pivot[1], colors[levels[y, x]], alpha)
+            sheet.put(frame, x - pivot[0], y - pivot[1], colors[levels[y, x]], alpha, foot[y, x])
 
     # The light the burst throws on the ground, out to the circle's edge, then the scorched grass.
     for i, (reach, alpha) in enumerate(((0.5, 0.45), (0.93, 0.5), (1.0, 0.42))):
-        fill(i, ground + rough * 0.09 < reach, np.where(ground + rough * 0.12 < reach * 0.78, 0, 1), (FIRE[2], FIRE[3]), alpha)
+        fill(i, ground + rough * 0.09 < reach, np.where(ground + rough * 0.12 < reach * 0.78, 0, 1), (FIRE[2], FIRE[3]), GROUND, alpha)
     for i, alpha in ((3, 0.4), (4, 0.28), (5, 0.14)):
-        fill(i, ground + rough * 0.45 < 0.9, np.zeros((height, width), int), (SMOKE[2],), alpha)
+        fill(i, ground + rough * 0.45 < 0.9, np.zeros((height, width), int), (SMOKE[2],), GROUND, alpha)
 
     rng = np.random.default_rng(71)
-    billows = [(0.0, 0.0, 19.0, 14.0)]   # each: its way over the ground, how far it goes, its size, how high it rolls
-    for count, far, size, high in ((7, 0.40, 15.0, 12.0), (17, 0.80, 12.5, 7.0)):
+    billows = [(0.0, 0.0, *middle)]   # each: its way over the ground, how far it goes, its size, how high it rolls
+    for count, far, size, high in rolls:
         for k in range(count):
             billows.append(((k + rng.uniform(-0.25, 0.25)) * 2 * np.pi / count, far * rng.uniform(0.92, 1.02),
                             size * rng.uniform(0.7, 1.25), high * rng.uniform(0.6, 1.5)))
     billows.sort(key=lambda b: -np.sin(b[0]) * b[1])   # the far ones first
     for i, (roll, grown, cooled) in enumerate(((0.26, 0.66, -0.5), (0.74, 0.95, 0.0), (0.98, 0.95, 0.75))):
-        near, heat = np.full((height, width), -np.inf), np.zeros((height, width))
+        near, heat, foot = np.full((height, width), -np.inf), np.zeros((height, width)), np.zeros((height, width))
         for angle, far, size, high in billows:
             r = size * grown
             dx = (xs - np.cos(angle) * TILE[0] * radius * far * roll) / r
@@ -409,12 +425,13 @@ def fire():
             bulge = np.where(away < 1, np.sqrt(np.clip(1 - away * away, 0, 1)) * r - np.sin(angle) * far * 9, -np.inf)
             front = bulge > near
             near = np.where(front, bulge, near)
+            foot = np.where(front, np.sin(angle) * TILE[1] * radius * far * roll, foot)
             heat = np.where(front, 2.3 * away ** 1.6 + 0.7 * dy + 1.1 * far * roll + cooled + rough * 0.7, heat)
-        fill(i, near > -np.inf, np.digitize(heat, (0.45, 1.25, 2.25, 3.4)), FIRE)
+        fill(i, near > -np.inf, np.digitize(heat, (0.45, 1.25, 2.25, 3.4)), FIRE, foot)
 
     # The tongues of fire left on the ground: each stands on its foot and leans outward, hot at the foot, red at the tip.
     tongues = []
-    for count, far, tall in ((30, 0.88, 14.0), (9, 0.45, 11.0)):
+    for count, far, tall in standing:
         for k in range(count):
             angle = (k + rng.uniform(-0.45, 0.45)) * 2 * np.pi / count
             tongues.append((np.cos(angle) * TILE[0] * radius * far * rng.uniform(0.9, 1.03),
@@ -428,7 +445,7 @@ def fire():
             wide = (1.2 + tall * 0.3) * np.sin(np.pi * np.clip(up * 0.75 + 0.25, 0, 1)) ** 0.9 * (1 - np.clip(up, 0, 1) * 0.5)
             side = np.abs(xs - x - np.sin(phase + up * 3.2 + i * 1.7) * tall * 0.16 * np.clip(up, 0, 1)) / np.maximum(wide, 0.1)
             body = (up >= -0.05) & (up <= 1) & (side <= 1)
-            fill(i, body, np.digitize(side * 1.2 + up * 2.2 + (1 - left) * 1.4, (0.7, 1.5, 2.4)) + 1, FIRE)
+            fill(i, body, np.digitize(side * 1.2 + up * 2.2 + (1 - left) * 1.4, (0.7, 1.5, 2.4)) + 1, FIRE, y)
 
     for k in range(6):   # smoke, behind and above where the billows were
         angle, far = (k + rng.uniform(0, 0.6)) * np.pi / 3, rng.uniform(0.3, 0.7)
@@ -437,14 +454,14 @@ def fire():
             dy = (ys - np.sin(angle) * TILE[1] * radius * far - rise + (k % 3) * 3) / (size * 0.8)
             free = sheet.frames[i, ::-1, :, 3] < 128
             puff = (np.hypot(dx, dy) + rough * 0.6 < 1) & free
-            fill(i, puff, np.where(dy - dx > 0.4, 0, np.where(dy - dx < -0.6, 2, 1)), SMOKE, alpha)
+            fill(i, puff, np.where(dy - dx > 0.4, 0, np.where(dy - dx < -0.6, 2, 1)), SMOKE, np.sin(angle) * TILE[1] * radius * far, alpha)
 
     for _ in range(18):   # embers
         angle, far, rise = rng.uniform(0, 2 * np.pi), rng.uniform(0.6, 1.0), rng.uniform(4, 7)
         for age in range(1, int(rng.integers(5, frames + 1))):
             x = np.cos(angle) * TILE[0] * radius * far * min(1, 0.6 + age * 0.12)
             y = np.sin(angle) * TILE[1] * radius * far * min(1, 0.6 + age * 0.12) + rise * age
-            sheet.put(age, x, y, FIRE[min(3, age // 2 + 1)])
+            sheet.put(age, x, y, FIRE[min(3, age // 2 + 1)], foot=y - rise * age)
     return sheet
 
 
@@ -772,27 +789,27 @@ def volley():
             fade = 1.0 if t < frames - 7 - landing // 3 else 0.55
             foot = np.array((x, y)) - way * max(0, -t) * 30
             if t < 0:
-                sheet.paint(i, near_line(sheet, foot - way * 40, foot - way * 16, 0.6), STEEL[0], 0.35)   # the air it cuts
+                sheet.paint(i, near_line(sheet, foot - way * 40, foot - way * 16, 0.6), STEEL[0], 0.35, y)   # the air it cuts
             else:
                 for dx in range(-3, 4):   # its shadow, the ground it broke
-                    sheet.put(i, x + dx, y, DUST[2], 0.6 * fade)
+                    sheet.put(i, x + dx, y, DUST[2], 0.6 * fade, GROUND)
             for n in range(18 if t < 0 else 15):   # from its tail down, a pixel to the right every third row: `way`
                 row = 20 - n if t < 0 else 14 - n   # in flight the last three rows are the head
                 cx, cy = foot[0] - row // 3, foot[1] + row
                 feathers = ("oF.fo", "oFwfo", "oFwfo", "oFwfo", "oFwfo", ".owo.")
                 for ox, key in enumerate(feathers[n] if n < len(feathers) else ".owo."):
                     if key != ".":
-                        sheet.put(i, cx + ox - 2, cy, SHOWER[key], fade)
+                        sheet.put(i, cx + ox - 2, cy, SHOWER[key], fade, y)
             if t < 0:
                 for row, wide in ((2, 1), (1, 1), (0, 0)):
                     for ox in range(-wide, wide + 1):
-                        sheet.put(i, foot[0] + ox, foot[1] + row, STEEL[ox > 0])
+                        sheet.put(i, foot[0] + ox, foot[1] + row, STEEL[ox > 0], foot=y)
             elif t < 4:   # dust thrown to both sides
                 for k, side in enumerate((-1, 1, -1, 1)):
                     px, py = x + side * (2 + k // 2 * 2 + t * 1.6), y + (3 + k) * (t + 1) * 0.5 - t * t * 0.4
-                    sheet.put(i, px, py, KICKED[k % 2])
+                    sheet.put(i, px, py, KICKED[k % 2], foot=y)
                     if t < 2:
-                        sheet.put(i, px + 1, py, KICKED[k % 2])
+                        sheet.put(i, px + 1, py, KICKED[k % 2], foot=y)
     return sheet
 
 
@@ -820,23 +837,23 @@ def arcane():
     blades = [((k + rng.uniform(-0.2, 0.2)) * 2 * np.pi / count, rng.uniform(0.78, 1.0) if k % 2 else 1.0) for k in range(count)]
     for i, front in enumerate(fronts):
         fade = (1, 1, 1, 1, 0.9, 0.7, 0.45, 0.2)[i]
-        sheet.paint(i, r < front, ARCANE[3], 0.3 * fade)
-        sheet.paint(i, r < front * 0.6, ARCANE[2], 0.26 * fade)
+        sheet.paint(i, r < front, ARCANE[3], 0.3 * fade, GROUND)
+        sheet.paint(i, r < front * 0.6, ARCANE[2], 0.26 * fade, GROUND)
         for way, share in blades:
             off = np.abs((angle - way + np.pi) % (2 * np.pi) - np.pi) * r
             start, end = front * (0.1 + 0.11 * i), front * share
             t = (r - start) / max(end - start, 1e-6)   # 0 near the middle, 1 at the blade's point
             wide = 0.085 * np.clip(np.minimum(t * 5, (1 - t) * 1.5), 0, 1) * (1 - 0.09 * i)
             inside = (t > 0) & (t < 1)
-            sheet.paint(i, inside & (off < wide * 1.9), ARCANE[3], 0.85 * fade)
-            sheet.paint(i, inside & (off < wide * 1.2), ARCANE[2], fade)
-            sheet.paint(i, inside & (off < wide * 0.6), ARCANE[0], fade)
+            sheet.paint(i, inside & (off < wide * 1.9), ARCANE[3], 0.85 * fade, GROUND)
+            sheet.paint(i, inside & (off < wide * 1.2), ARCANE[2], fade, GROUND)
+            sheet.paint(i, inside & (off < wide * 0.6), ARCANE[0], fade, GROUND)
         if i < 7:
             shock(sheet, i, front, (0.3, 0.27, 0.22, 0.17, 0.13, 0.1, 0.07)[i], 115, fade, ARCANE[1:4])
     for i, size in ((0, 13), (1, 10), (2, 6)):   # the flash: a four-pointed star
         a, b = np.abs(x + 0.5), np.abs(y + 0.5 - height)
         for far, color, alpha in ((1.0, ARCANE[3], 0.9), (0.78, ARCANE[2], 1), (0.52, ARCANE[1], 1), (0.32, ARCANE[0], 1)):
-            sheet.paint(i, np.sqrt(a) + np.sqrt(b) < np.sqrt(size * 1.7 * far), color, alpha)
+            sheet.paint(i, np.sqrt(a) + np.sqrt(b) < np.sqrt(size * 1.7 * far), color, alpha, 0)
     for k in range(18):
         way, far, start = rng.uniform(0, 2 * np.pi), rng.uniform(0.35, 1.35), int(rng.integers(1, 4))
         lift = rng.uniform(2.5, 5.0)
@@ -845,7 +862,7 @@ def arcane():
             px, py = np.cos(way) * far * TILE[0], np.sin(way) * far * TILE[1] + 2 + lift * t
             is_small = k % 3 or t > 3
             for ox, oy in (((0, 0), (0, 1)) if is_small else ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))):
-                sheet.put(age, px + ox, py + oy, ARCANE[0 if t < 2 else 1 if t < 4 else 2], 1.0 if t < 5 else 0.6)
+                sheet.put(age, px + ox, py + oy, ARCANE[0 if t < 2 else 1 if t < 4 else 2], 1.0 if t < 5 else 0.6, np.sin(way) * far * TILE[1])
     return sheet
 
 

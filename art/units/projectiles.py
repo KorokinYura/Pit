@@ -1,8 +1,9 @@
 """Projectiles in flight: the plain arrow and the arcane arrow (Plan 06 M5), a staff's spark (M6), the
-healer's bolt of light (M7), the frost arrow (Plan 07 M1), each one sprite pointing right.
+healer's bolt of light (M7), the frost arrow (Plan 07 M1), the ice spike (M2), each one sprite pointing right; and the
+spark as lightning (M2), a clip of sprites that breaks anew in each frame.
 
-The game turns a projectile toward where it flies, so every sprite is the same above and below its middle row and
-nothing on it is lit from one side; its pivot is the middle of the canvas.
+The game turns a projectile toward where it flies, so every sprite but the lightning's is the same above and below
+its middle row and nothing is lit from one side; its pivot is the middle of the canvas.
 
 Usage: python3 -I projectiles.py <art root>   writes <art root>/Projectiles/*.png and projectiles.manifest.json
 """
@@ -13,6 +14,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).parents[1] / "field"))
+from spells import Brush, jagged, lightning
+from hit_effects import Sheet
+
+LIGHTNING = ("spark_bolt", 4, 24)      # its name, frames, frames a second
 PIXELS_PER_UNIT = 64   # the map tiles' grid: a projectile's pixels are as big as a unit's
 COLORS = {
     "o": (26, 20, 18, 255),        # the units' outline
@@ -77,6 +83,13 @@ aeRRRAAAYYYYYYYHHHHHHHHYYARE
 .kcc...kbPPPPPbc
 c..kkbbbbPPPPPPb
 """,
+    "ice_spike": """
+.......................qqqqq........
+......n........m.....qqJIIiqqqq.....
+..m.......J......m.qqJJIIIIIiiiqqqq.
+......m......nnnnJqJJIIIIIIIIIIiiiiq
+.n..m...nnnJJJJJJWWWWWWWWWWWWWWWJJJJ
+""",
     "holy_bolt": """
 ...............5......
 .............554......
@@ -100,15 +113,29 @@ def draw(name):
     return Image.fromarray(rgba, "RGBA")
 
 
+def bolt(count):
+    """Lightning in flight, its point ahead and two forks behind it."""
+    sheet = Sheet(count, 48, 32, (24, 16))
+    for i in range(count):
+        b, rng = Brush(sheet, i), np.random.default_rng(1200 + i)
+        for side in (-1, 1):
+            fork = np.array((18 - rng.uniform(8, 13), 0))
+            lightning(b, jagged(rng, fork, fork + (-rng.uniform(5, 10), side * rng.uniform(6, 10)), 2.4))
+        lightning(b, jagged(rng, (-14, 0), (18, 0), 4.4), True)
+    return [Image.fromarray(frame.round().astype(np.uint8), "RGBA") for frame in sheet.frames]
+
+
 def write(art_root):
     out = Path(art_root) / "Projectiles"
     out.mkdir(parents=True, exist_ok=True)
+    name, count, rate = LIGHTNING
+    images = {**{name: draw(name) for name in HALVES}, **{f"{name}_{i}": image for i, image in enumerate(bolt(count))}}
     sprites = {}
-    for name in HALVES:
-        image = draw(name)
+    for name, image in images.items():
         image.save(out / f"{name}.png")
         sprites[name] = {"file": f"Projectiles/{name}.png", "size": list(image.size), "pivot": [0.5, 0.5]}
-    manifest = {"pixelsPerUnit": PIXELS_PER_UNIT, "filter": "point", "pointsTo": "right", "sprites": sprites}
+    manifest = {"pixelsPerUnit": PIXELS_PER_UNIT, "filter": "point", "pointsTo": "right", "sprites": sprites,
+                "clips": {LIGHTNING[0]: {"framesPerSecond": rate, "frames": [f"{LIGHTNING[0]}_{i}" for i in range(count)]}}}
     (out / "projectiles.manifest.json").write_text(json.dumps(manifest, indent=1), newline="\n")
 
 
