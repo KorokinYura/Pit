@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3177d6cecb202842ae08a03c209b652, type: 3}
+  m_Name: ice_spikes_fx
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
+  DisplayName: Ice spikes
+  Description: Spikes of ice over the head fly at enemies by themselves.
+  Icon: {fileID: 21300000, guid: e0d27c7f13d97184f85a6f6dd025e882, type: 3}
+  TickClip:
+    Frames: []
+    FramesPerSecond: 8
+  Mark: {fileID: 0}
+  MarkClip:
+    Frames: []
+    FramesPerSecond: 8
+  HolderTint: {r: 1, g: 1, b: 1, a: 1}
+  WaitingShots:
+  - Clip:
+      Frames:
+      - {fileID: -448420587, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      - {fileID: 1201684369, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      - {fileID: 375119278, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      - {fileID: -347070825, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      - {fileID: -1605890472, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      - {fileID: 1647598130, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      - {fileID: -1540896616, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      - {fileID: -1036997571, guid: ea63d543424381a47b25797a6194df4d, type: 3}
+      FramesPerSecond: 20
+    Offset: {x: -0.234375, y: 1.234375}
+  - Clip:
+      Frames:
+      - {fileID: 667958865, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      - {fileID: -822267180, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      - {fileID: 64120618, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      - {fileID: -1954968333, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      - {fileID: 32086686, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      - {fileID: 1522052462, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      - {fileID: -1919243128, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      - {fileID: 230368160, guid: 84bd10873760ecc4eb8d00dbf10d8aff, type: 3}
+      FramesPerSecond: 20
+    Offset: {x: 0.015625, y: 1.34375}
+  - Clip:
+      Frames:
+      - {fileID: 1970366125, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      - {fileID: 1989677568, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      - {fileID: 1951430600, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      - {fileID: -1265607653, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      - {fileID: -2018066217, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      - {fileID: -475340922, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      - {fileID: -1026491098, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      - {fileID: 806156668, guid: 1144fb2168cac00429a7eb0ebb909263, type: 3}
+      FramesPerSecond: 20
+    Offset: {x: 0.265625, y: 1.234375}
+  IsDebuff: 0
+  DurationTicks: 300
+  Modifiers: []
+  HitAttackPercent: 0
+  HitMagicAttackPercent: 0
+  HitIntervalTicks: 10
+  ExclusiveGroup: 
+  IsTaunt: 0
+  IsStun: 0
+  LaunchedSkill: {fileID: 11400000, guid: 6cbcdd051d7fe254a8f029beb4fea962, type: 2}

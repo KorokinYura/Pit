@@ -30,8 +30,9 @@ namespace Pit.Sim.AI
         /// Defend: the nearest enemy attacking a member of the group (its EnemyTarget is that member), else the nearest.
         /// Focus: the leader's target while it is a reachable candidate and the character keeps to that leader
         /// (<paramref name="keepsToLeader"/>), else as defend. Spread: the nearest enemy no earlier member of the group
-        /// picked this tick (or a manual member of it is ordered to attack), else the nearest; the pick is claimed for the
-        /// group.
+        /// claimed this tick (or a manual member of it is ordered to attack), else the nearest claimed one that no member's shots
+        /// in flight are sure to kill, else the nearest; whether the pick is claimed too
+        /// is the caller's to say (GroupLeaders.Claim).
         /// </summary>
         public Entity Pick(GroupTargetMode mode, Entity group, bool keepsToLeader, NativeList<TargetCandidate> candidates, in TargetReach reach, ref GroupLeaders leaders)
         {
@@ -110,30 +111,32 @@ namespace Pit.Sim.AI
 
         private Entity Spread(Entity group, NativeList<TargetCandidate> candidates, in TargetReach reach, ref GroupLeaders leaders)
         {
-            var nearest = Entity.Null;
+            var picked = Entity.Null;
+            var pickedClaim = SpreadClaimKind.None;
             for (int i = 0; i < candidates.Length; i++)
             {
                 var enemy = candidates[i].Enemy.Unit;
-                bool isClaimed = leaders.IsClaimed(group, enemy);
-                if ((isClaimed && nearest != Entity.Null) || !reach.CanReach(candidates[i]))
+                var claim = leaders.ClaimOn(group, enemy);
+                // Once one is known, only a weaker claim can still win, so reach is checked for nothing else.
+                if ((picked != Entity.Null && claim >= pickedClaim) || !reach.CanReach(candidates[i]))
                 {
                     continue;
                 }
 
-                if (!isClaimed)
+                if (claim == SpreadClaimKind.None)
                 {
-                    leaders.Claim(group, enemy);
                     return enemy;
                 }
 
-                nearest = enemy;
+                (picked, pickedClaim) = (enemy, claim);
             }
 
-            // Every reachable candidate is taken already: the nearest one.
-            return nearest;
+            // Every reachable candidate is taken already.
+            return picked;
         }
 
-        private bool IsAttackingGroup(Entity enemy, Entity group)
+        /// <summary>Whether the enemy's target is a member of the group.</summary>
+        public bool IsAttackingGroup(Entity enemy, Entity group)
         {
             var target = _enemyTargets[enemy].Value;
             return target != Entity.Null && _groupMembers.HasComponent(target) && _groupMembers[target].Group == group;
@@ -162,7 +165,7 @@ namespace Pit.Sim.AI
 
     /// <summary>
     /// Whether a character can reach a candidate: its cell can be walked to, or the attack reach covers it from where the
-    /// character stands. CanReach asks the cells first: a shot's line costs a ray. PickNearest needs to know whom the attack covers,
+    /// character stands. CanReach asks the cells first: a line costs a ray. PickNearest needs to know whom the attack covers,
     /// so it asks for the lines first. Either asks only as far as it needs.
     /// </summary>
     public readonly struct TargetReach
@@ -196,7 +199,7 @@ namespace Pit.Sim.AI
             return !candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(BodyOf(candidate).Position));
         }
 
-        /// <summary>For a shot in range this costs a ray.</summary>
+        /// <summary>In range this costs a ray when the reach needs a line.</summary>
         public bool CoversFromHere(in TargetCandidate candidate)
         {
             return _attackReach.Covers(_body, BodyOf(candidate), _line);

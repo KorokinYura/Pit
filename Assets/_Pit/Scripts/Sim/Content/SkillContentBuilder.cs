@@ -39,6 +39,7 @@ namespace Pit.Sim.Content
                 entry.HitCount = definition.HitCount;
                 entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.ProjectileSpeed = definition.ProjectileSpeed;
+                entry.NeedsLine = definition.ProjectileSpeed > 0f || definition.NeedsClearLine;
                 entry.AreaRadius = definition.AreaRadius;
                 entry.ConeAngle = definition.ConeAngle;
                 entry.MaxTargets = definition.MaxTargets;
@@ -53,6 +54,8 @@ namespace Pit.Sim.Content
                 entry.UpgradedSkillId = _keys.ResolveOptional(definition.UpgradedSkill, ids.Skills, "skill", definition.Key);
                 entry.ExtraHits = definition.ExtraHits;
                 entry.ExtraAreaRadius = definition.ExtraAreaRadius;
+                entry.ExtraEffectId = _keys.ResolveOptional(definition.ExtraEffect, ids.Effects, "effect", definition.Key);
+                entry.StrikesWhoComesNear = definition.StrikesWhoComesNear;
                 entry.PushDistance = definition.PushDistance;
                 entry.ChargeSpeed = definition.ChargeSpeed;
                 entry.Weapons = definition.Weapons;
@@ -99,6 +102,7 @@ namespace Pit.Sim.Content
                 }
 
                 RejectBadProjectileSpeed(definition);
+                RejectBadClearLine(definition);
                 RejectBadArea(definition, entry.IsBasicAttack);
                 RejectBadHits(definition, entry.IsBasicAttack);
                 RejectBadPush(definition);
@@ -147,9 +151,24 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
+        /// Only an active skill used on an enemy that is no toggle asks for a clear line, and only where that adds something: a shot
+        /// needs one anyway, and a charge a way for its whole body.
+        /// </summary>
+        private void RejectBadClearLine(SkillDefinition definition)
+        {
+            bool isUsedOnEnemy = definition.Target == SkillTarget.Enemy && !definition.IsPassive && !definition.IsToggle;
+            bool hasOwnRule = definition.ProjectileSpeed > 0f || definition.ChargeSpeed > 0f;
+            if (definition.NeedsClearLine && (!isUsedOnEnemy || hasOwnRule))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has NeedsClearLine; it does nothing on a passive skill, a toggle, a skill whose Target isn't Enemy, a shot (it always needs the line) and a charge (its body needs the way).");
+            }
+        }
+
+        /// <summary>
         /// An area radius is finite and ≥ 0, and above 0 only on a skill used on one enemy, around which it reaches; a cap
         /// needs an area to cap. A skill on every enemy around or in a cone reaches them within its Range, so it needs one, and
-        /// a cone alone has an angle, a half circle at most. A basic attack has no area, and a passive is never used.
+        /// a cone alone has an angle, a half circle at most. A basic attack has no area, and a passive is never used. Only a
+        /// skill on every enemy around its user is for whoever comes near.
         /// </summary>
         private void RejectBadArea(SkillDefinition definition, bool isBasicAttack)
         {
@@ -170,6 +189,11 @@ namespace Pit.Sim.Content
             if (definition.Target == SkillTarget.EnemiesInCone ? !isConeAngle : angle != 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ConeAngle {angle}; it must be {ContentBlobBuilder.MinConeAngle}…{ContentBlobBuilder.MaxConeAngle} on an EnemiesInCone skill, and 0 on any other.");
+            }
+
+            if (definition.StrikesWhoComesNear && definition.Target != SkillTarget.EnemiesAround)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has target {definition.Target}, so it can't be for whoever comes near (StrikesWhoComesNear); only an EnemiesAround skill is.");
             }
 
             if (definition.MaxTargets < 0 || (definition.MaxTargets > 0 && !definition.IsAreaFromUser && radius <= 0f))
@@ -528,20 +552,20 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// An upgrade (Plan 06 M6) is a passive of one level that names the skill it upgrades and gives it extra hits, extra area
-        /// or both, never less than nothing; any other skill gives neither. Runs after the skills are resolved, so every key is
-        /// known.
+        /// An upgrade (Plan 06 M6) is a passive of one level that names the skill it upgrades and gives it at least one of extra
+        /// hits, extra area, never less than nothing, and an extra effect (EffectContentBuilder.RejectBadExtraEffects); any other
+        /// skill gives none. Runs after the skills are resolved, so every key is known.
         /// </summary>
         public void RejectBadUpgrades(ContentDefinitions definitions, KnownIds ids)
         {
             foreach (var skill in definitions.Skills)
             {
-                bool givesAnything = skill.ExtraHits != 0 || skill.ExtraAreaRadius != 0f;
+                bool givesAnything = skill.ExtraHits != 0 || skill.ExtraAreaRadius != 0f || !string.IsNullOrEmpty(skill.ExtraEffect);
                 if (string.IsNullOrEmpty(skill.UpgradedSkill))
                 {
                     if (givesAnything)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' upgrades no skill, so it has no ExtraHits and no ExtraAreaRadius.");
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' upgrades no skill, so it has no ExtraHits, no ExtraAreaRadius and no ExtraEffect.");
                     }
 
                     continue;
@@ -551,7 +575,7 @@ namespace Pit.Sim.Content
                 bool badArea = !float.IsFinite(skill.ExtraAreaRadius) || skill.ExtraAreaRadius < 0f;
                 if (!skill.IsPassive || skill.Raises.Count > 0 || !givesAnything || badHits || badArea)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' upgrades '{skill.UpgradedSkill}' with ExtraHits {skill.ExtraHits} and ExtraAreaRadius {skill.ExtraAreaRadius.ToString(CultureInfo.InvariantCulture)}; an upgrade is a passive without raises, its hits are 0…{ContentBlobBuilder.MaxHitCount}, its area is finite and ≥ 0, and one of them is above 0.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' upgrades '{skill.UpgradedSkill}' with ExtraHits {skill.ExtraHits} and ExtraAreaRadius {skill.ExtraAreaRadius.ToString(CultureInfo.InvariantCulture)}; an upgrade is a passive without raises, its hits are 0…{ContentBlobBuilder.MaxHitCount}, its area is finite and ≥ 0, and one of them is above 0 or it has an ExtraEffect.");
                 }
 
                 RejectBadUpgradedSkill(skill, definitions.Skills.Find(definition => definition.Key == skill.UpgradedSkill), definitions.Skills, ids);
@@ -561,7 +585,8 @@ namespace Pit.Sim.Content
         /// <summary>
         /// Only an active skill used on enemies that is no toggle and nobody's basic attack is upgraded: with extra hits only one
         /// that has a time between them, and with every upgrade it has it lands at most MaxHitCount; with extra area only one
-        /// used on one enemy, since the size of an area from the user is the skill's Range. A charge ends in one blow at one enemy,
+        /// used on one enemy, since the size of an area from the user is the skill's Range; with an extra effect only one that no
+        /// other upgrade gives one, since a use carries one (Swing.EffectUpgradeId). A charge ends in one blow at one enemy,
         /// so nothing upgrades it.
         /// </summary>
         private void RejectBadUpgradedSkill(SkillDefinition upgrade, SkillDefinition upgraded, List<SkillDefinition> skills, KnownIds ids)
@@ -586,10 +611,16 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' gives '{upgraded.Key}' extra area, but its Target is {upgraded.Target}; only an Enemy skill has an area around its target.");
             }
 
-            long hits = upgraded.HitCount;
-            foreach (var other in skills)
+            var other = string.IsNullOrEmpty(upgrade.ExtraEffect) ? null : skills.Find(skill => skill != upgrade && skill.UpgradedSkill == upgraded.Key && !string.IsNullOrEmpty(skill.ExtraEffect));
+            if (other != null)
             {
-                hits += other.UpgradedSkill == upgraded.Key ? other.ExtraHits : 0;
+                throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skills '{upgrade.Key}' and '{other.Key}' both give '{upgraded.Key}' an ExtraEffect; only one upgrade of a skill has one.");
+            }
+
+            long hits = upgraded.HitCount;
+            foreach (var skill in skills)
+            {
+                hits += skill.UpgradedSkill == upgraded.Key ? skill.ExtraHits : 0;
             }
 
             if (hits > ContentBlobBuilder.MaxHitCount)

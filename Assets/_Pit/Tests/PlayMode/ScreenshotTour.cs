@@ -14,6 +14,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
+using Pit.Presentation.Spells;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.AI;
@@ -78,11 +79,17 @@ namespace Pit.Tests.PlayMode
         private const float AreaSeconds = 0.08f;
         // Into a bleeding's clip: drops still fall, the first are on the ground.
         private const float DripSeconds = 0.37f;
+        // On from there until the spikes of the ring of frost all stand.
+        private const float SpikesSeconds = 0.4f;
+        // From a meteor's impact until its flames stand highest.
+        private const float MeteorSeconds = 0.25f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
         // Into a rise: half up, the light still over the body.
         private const float RisingSeconds = 0.7f;
         private const int SwingTicks = 6;
+        // The canvas is 360 units high then.
+        private const float LowCanvasScale = 3f;
         // The wind's frames, for a GIF of four seconds at each zoom.
         private const int WindFrames = 60;
         private const float WindFrameSeconds = 1f / 15f;
@@ -1248,8 +1255,58 @@ namespace Pit.Tests.PlayMode
             Shoot("99-mage-casts");
         }
 
+        /// <summary>The same mage half way through its cast, the spell grown in front of it.</summary>
+        [UnityTest]
+        public IEnumerator MageInMidCast()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            yield return SwingUpToImpact(hero, BurstOf(hero), SwingTicks / 2);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().CastClip(BurstOf(hero))), Is.True, "the spell");
+            Shoot("119-mage-mid-cast");
+        }
+
         /// <summary>
-        /// Beside the hero one enemy with the content's first effect that drips at each of its hits, the drops of one falling, and
+        /// The hero as a character of the class of <see cref="BurstingArrow"/>: its shot that chills on its way to an enemy, staged as
+        /// <see cref="ArcherInFullDraw"/>. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FrostArrow()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsBurst, "a class that can learn a shot that bursts");
+            var frost = TintingShot();
+            yield return StageFight(hero);
+            yield return SwingUpToImpact(hero, frost);
+            for (int i = 0; i < SwingTicks && !IsInTheAir(hero, frost); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            // On from the hands, where a shot is first drawn.
+            yield return Step(BlowSeconds);
+            Assert.That(_game.Container.Resolve<ProjectileViews>().Count, Is.EqualTo(1), "the arrow is drawn");
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().ProjectileClip(frost)), Is.True, "as its own");
+            Shoot("120-frost-arrow");
+        }
+
+        /// <summary>The skills window of the archer of <see cref="FrostArrow"/>. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator ArcaneArcherSkills()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsBurst, "a class that can learn a shot that bursts");
+            yield return OpenSkills(hero);
+            AssertDimmed(SlotOf(ShownSkills(), TintingShot()), false, "the shot its bow allows");
+            Shoot("121-arcane-archer-skills");
+        }
+
+        /// <summary>
+        /// Beside the hero one enemy that bleeds (<see cref="Bleeding"/>), the drops of one hit falling, and
         /// one with the first effect that tints its holder; staged as <see cref="ArcherInFullDraw"/>.
         /// </summary>
         [UnityTest]
@@ -1261,7 +1318,7 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             ZoomIn();
             var assets = _game.Container.Resolve<ContentAssetIndex>();
-            var bleeding = FirstEffect(id => assets.TickClip(id) != null, "an effect with a clip at each hit");
+            var bleeding = Bleeding();
             var frost = FirstEffect(id => assets.HolderTint(id) != Color.white, "an effect that tints its holder");
             int kind = KindWithTrail();
             var enemies = SpawnSturdyEnemies(hero, new[] { (kind, OnScreen(1.3f, 0f)), (kind, OnScreen(-1.3f, 0f)) });
@@ -1328,6 +1385,180 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             yield return LandBurst(hero, new Swing { SkillId = FirstSkill(IsBowRain, "an area for a physical bow without a projectile") });
             Shoot("101-rain-of-arrows");
+        }
+
+        /// <summary>
+        /// The mage of <see cref="MageFireball"/>: its skill for whoever comes near (Ring of frost, Plan 07 M2) just landed among
+        /// enemies on all sides, which are tinted by its frost. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RingOfFrost()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            ZoomIn();
+            var skill = FirstSkill((ref SkillBlob candidate) => candidate.StrikesWhoComesNear, "a skill for whoever comes near");
+            var ring = SpawnSturdyEnemies(hero, RingOfEnemies(1.35f));
+            yield return LandArea(hero, new Swing { SkillId = skill, Target = ring[0] });
+            yield return Step(SpikesSeconds);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(skill)), Is.True, "the ring");
+            Shoot("122-ring-of-frost");
+        }
+
+        /// <summary>
+        /// The mage of <see cref="MageFireball"/>, with the staff it takes, casting the content's first area that a staff brings down
+        /// from above (Meteor, Plan 07 M2) at an enemy with others around it: half way through the cast with the circle on the
+        /// ground, in the last tick before the impact with the rock over it, and the burst among them. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Meteor()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var skill = FirstSkill(IsStaffRain, "an area for a staff without a projectile");
+            ArmFor(hero, skill);
+            yield return StageFight(hero);
+            var pack = SpawnPack(hero);
+            // The new ones are drawn, and the physics knows them.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            int castTicks = CastAt(hero, skill, pack[0]);
+            var spells = _game.Container.Resolve<FallingSpells>();
+            for (int i = 0; i < castTicks / 2; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(spells.TryGetView(hero, out var view) && view.Circle.enabled && !view.Fall.enabled, Is.True, "the circle alone");
+            Shoot("124-meteor-cast");
+
+            for (int i = castTicks / 2; i < castTicks; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(spells.TryGetView(hero, out view) && view.Circle.enabled && view.Fall.enabled, Is.True, "the rock over the circle");
+            Shoot("125-meteor-falls");
+
+            yield return _game.NextTick();
+            Assert.That(spells.Count, Is.Zero, "both gone at the impact");
+            yield return Step(MeteorSeconds);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(skill)), Is.True, "the burst");
+            Assert.That(pack.All(_game.World.EntityManager.Exists), Is.True, "nobody died");
+            Shoot("126-meteor-burst");
+        }
+
+        /// <summary>
+        /// The mage of <see cref="MageFireball"/> with the content's first buff that launches by itself (Ice spikes, Plan 07 M2): its
+        /// shots waiting over the head of the hurt mage, one on its way to an enemy that fights it, and its hit. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator IceSpikes()
+        {
+            const int MostTicks = 20;
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var (_, buff, shot) = LaunchingBuff();
+            yield return StageFight(hero);
+            ZoomIn();
+            var entityManager = _game.World.EntityManager;
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, Source = hero, EffectId = buff, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            // It outlasts the stop, and has no modifiers to take away with it.
+            _restore += () => Drop(hero, buff);
+            // Hurt, so that its health bar is there with them.
+            _restore += () => entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
+            entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) / 2 });
+            yield return _game.NextTick();
+            yield return Step(ClearSeconds);
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var waiting = assets.WaitingShots(buff)!;
+            Assert.That(waiting.Select(one => IsDrawn(one.Clip)), Is.All.True, "each waits over the head");
+            Shoot("127-ice-spikes-wait");
+
+            var enemy = SpawnSturdyEnemies(hero, new[] { (KindWithTrail(), OnScreen(2.6f, 0f)) })[0];
+            yield return _game.NextTick();
+            entityManager.SetComponentData(enemy, new EnemyTarget { Value = hero });
+            for (int i = 0; i < MostTicks && !IsInTheAir(hero, shot); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            // On from over the head, where it is first drawn.
+            yield return Step(BlowSeconds);
+            Assert.That(IsDrawn(assets.ProjectileClip(shot)), Is.True, "one flies");
+            Shoot("128-ice-spike-flies");
+
+            for (int i = 0; i < MostTicks && !IsDrawn(assets.HitClip(shot)); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(IsDrawn(assets.HitClip(shot)), Is.True, "the hit");
+            Shoot("129-ice-spike-hits");
+        }
+
+        /// <summary>
+        /// The skills window of the same mage: the tooltip of that buff, then that of its shot that bursts, which has room neither above
+        /// nor below its icon and stands beside it. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator IceSpikesTip()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var (skill, _, _) = LaunchingBuff();
+            yield return OpenSkills(hero);
+            var grid = ShownSkills();
+            yield return ShootSkillTip(grid, skill, "at enemies within", "130-ice-spikes-tip");
+
+            // On a low canvas, its icon half way up, the tallest text fits on neither side of it.
+            _screen!.Show(LowCanvasScale);
+            var slot = SlotOf(grid, BurstOf(hero));
+            var window = (RectTransform)_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<WindowView>().transform;
+            var place = window.anchoredPosition;
+            _restore += () => window.anchoredPosition = place;
+            yield return Frames(2);
+            window.anchoredPosition -= new Vector2(0f, OnCanvas((RectTransform)slot.transform).center.y);
+            yield return Hover(slot);
+            var tip = OnCanvas((RectTransform)_game.Container.Resolve<Tooltip>().transform);
+            var icon = OnCanvas((RectTransform)slot.transform);
+            Assert.That(tip.xMin, Is.GreaterThan(icon.xMax), $"the tooltip {tip} beside its icon {icon}");
+            Shoot("131-tip-beside-its-icon");
+            Leave(slot);
+        }
+
+        /// <summary>
+        /// Beside the hero an enemy that burns, the flames of one hit on it: the effect an upgrade adds to its skill (Ignite, Plan 07
+        /// M2); staged as <see cref="BleedingAndFrozen"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Burning()
+        {
+            const int MostTicks = 30;
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var burning = ExtraEffect();
+            var enemy = SpawnSturdyEnemies(hero, new[] { (KindWithTrail(), OnScreen(1.3f, 0f)) })[0];
+            yield return _game.NextTick();
+            var entityManager = _game.World.EntityManager;
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = enemy, Source = hero, EffectId = burning, ChancePermille = 1000, Level = 1, PowerPercent = 100, Attack = 100, MagicAttack = 100 });
+            yield return _game.NextTick();
+            var flames = _game.Container.Resolve<ContentAssetIndex>().TickClip(burning);
+            for (int i = 0; i < MostTicks && !IsDrawn(flames); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(DripSeconds);
+            Assert.That(IsDrawn(flames), Is.True, "the flames");
+            Shoot("123-burning");
         }
 
         /// <summary>
@@ -3174,6 +3405,8 @@ namespace Pit.Tests.PlayMode
         private IEnumerator ShootOnItsWay(Entity hero, ContentId skill, Entity target, string name)
         {
             SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            _game.World.EntityManager.GetBuffer<SkillCooldown>(hero).Clear();
             var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             int place = Array.FindIndex(bar, slot => slot.SkillId == skill);
             _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default, new SkillAim { Kind = AimKind.Unit, Unit = target });
@@ -4065,10 +4298,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The unit's swing of a skill at an enemy to its right, stopped in the tick before its impact, the camera as close as it
-        /// goes.
+        /// The unit's swing of a skill at an enemy to its right, stopped in the tick before its impact, or after so many of its ticks,
+        /// the camera as close as it goes.
         /// </summary>
-        private IEnumerator SwingUpToImpact(Entity user, ContentId skill)
+        private IEnumerator SwingUpToImpact(Entity user, ContentId skill, int ticks = SwingTicks)
         {
             ZoomIn();
             var entityManager = _game.World.EntityManager;
@@ -4080,7 +4313,7 @@ namespace Pit.Tests.PlayMode
             uint start = clock.GetSingleton<SimClock>().Tick + 1;
             entityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, Level = 1, StartTick = start, ImpactTick = start + SwingTicks });
             entityManager.SetComponentEnabled<Swing>(user, true);
-            for (int i = 0; i < SwingTicks; i++)
+            for (int i = 0; i < ticks; i++)
             {
                 yield return _game.NextTick();
             }
@@ -4125,6 +4358,14 @@ namespace Pit.Tests.PlayMode
         /// <summary>The user's shot, or its area without one, lands on an enemy to its right with others around it, and its clip is drawn.</summary>
         private IEnumerator LandBurst(Entity user, Swing swing)
         {
+            swing.Target = SpawnPack(user)[0];
+            yield return LandArea(user, swing);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(swing.SkillId)), Is.True, "the burst");
+        }
+
+        /// <summary>An enemy to the unit's right with others around it; the one in the middle comes first.</summary>
+        private List<Entity> SpawnPack(Entity beside)
+        {
             var middle = OnScreen(2.2f, 0f);
             var places = new List<(int Kind, float2 Offset)> { (0, middle) };
             foreach (var (kind, offset) in RingOfEnemies(1.1f))
@@ -4132,18 +4373,37 @@ namespace Pit.Tests.PlayMode
                 places.Add((kind, middle + offset));
             }
 
-            swing.Target = SpawnSturdyEnemies(user, places)[0];
-            yield return LandArea(user, swing);
-            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(swing.SkillId)), Is.True, "the burst");
+            return SpawnSturdyEnemies(beside, places);
+        }
+
+        /// <summary>The unit's cast of an area at an enemy, which it follows, starts with the next tick, as long as the content says; returns its ticks.</summary>
+        private int CastAt(Entity user, ContentId skill, Entity target)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            using var database = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref database.GetSingleton<ContentDatabase>().Blob.Value;
+            int castTicks = content.Skills[content.FindSkill(skill)].ImpactTicks;
+            uint start = clock.GetSingleton<SimClock>().Tick + 1;
+            var aim = new SkillAim { Place = entityManager.GetComponentData<LocalTransform>(target).Position.xy };
+            entityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, Aim = aim, FollowsTarget = true, Level = 1, StartTick = start, ImpactTick = start + (uint)castTicks });
+            entityManager.SetComponentEnabled<Swing>(user, true);
+            return castTicks;
         }
 
         /// <summary>As <see cref="SpawnEnemies"/>, with so much health that no blow kills one.</summary>
         private List<Entity> SpawnSturdyEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
         {
+            const int MaxHp = 1_000_000;
             var enemies = SpawnEnemies(beside, places);
+            var entityManager = _game.World.EntityManager;
             foreach (var enemy in enemies)
             {
-                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 * StatRules.Point });
+                // The maximum too: the first calculation of its stats cuts the health to it.
+                var stats = entityManager.GetComponentData<BaseStats>(enemy);
+                stats.Value.MaxHp = MaxHp;
+                entityManager.SetComponentData(enemy, stats);
+                entityManager.SetComponentData(enemy, new Health { Current = MaxHp * StatRules.Point });
             }
 
             return enemies;
@@ -4201,6 +4461,71 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        /// <summary>Takes an effect without modifiers off a unit; nothing for one that isn't there any more.</summary>
+        private void Drop(Entity unit, ContentId effect)
+        {
+            var entityManager = _game.World.EntityManager;
+            if (!entityManager.HasBuffer<ActiveEffect>(unit))
+            {
+                return;
+            }
+
+            var held = entityManager.GetBuffer<ActiveEffect>(unit);
+            for (int i = held.Length - 1; i >= 0; i--)
+            {
+                if (held[i].EffectId == effect)
+                {
+                    held.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>A rect in the canvas's own units.</summary>
+        private Rect OnCanvas(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var canvas = _game.Container.Resolve<Canvas>().transform;
+            var min = canvas.InverseTransformPoint(corners[0]);
+            return new Rect(min, canvas.InverseTransformPoint(corners[2]) - min);
+        }
+
+        /// <summary>The content's first skill whose effect launches a shot by itself, that effect and that shot.</summary>
+        private (ContentId Skill, ContentId Effect, ContentId Shot) LaunchingBuff()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                int effect = content.Skills[i].EffectId.IsNone ? -1 : content.FindEffect(content.Skills[i].EffectId);
+                if (effect >= 0 && !content.Effects[effect].LaunchedSkillId.IsNone)
+                {
+                    return (content.Skills[i].Id, content.Skills[i].EffectId, content.Effects[effect].LaunchedSkillId);
+                }
+            }
+
+            Assert.Fail("a buff that launches by itself");
+            return default;
+        }
+
+        /// <summary>The content's first shot whose effect tints its holder.</summary>
+        private ContentId TintingShot()
+        {
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var skills = ref query.GetSingleton<ContentDatabase>().Blob.Value.Skills;
+            for (int i = 0; i < skills.Length; i++)
+            {
+                if (skills[i].IsShot && assets.HolderTint(skills[i].EffectId) != Color.white)
+                {
+                    return skills[i].Id;
+                }
+            }
+
+            Assert.Fail("a shot that tints whom it hits");
+            return default;
+        }
+
         /// <summary>The content's first effect that is such a one.</summary>
         private ContentId FirstEffect(Func<ContentId, bool> isWanted, string wanted)
         {
@@ -4228,10 +4553,21 @@ namespace Pit.Tests.PlayMode
             return skill.Target == SkillTarget.EnemiesAround && skill.PushDistance > 0f;
         }
 
-        /// <summary>For a physical bow, an area around its target that lands at the impact.</summary>
         private bool IsBowRain(ref SkillBlob skill)
         {
-            return skill.Weapons == WeaponType.PhysicalBow && skill.Target == SkillTarget.Enemy && !skill.IsShot && skill.AreaRadius > 0f;
+            return skill.Weapons == WeaponType.PhysicalBow && IsRain(ref skill);
+        }
+
+        private bool IsStaffRain(ref SkillBlob skill)
+        {
+            const WeaponType staffs = WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff;
+            return (skill.Weapons & staffs) != 0 && IsRain(ref skill);
+        }
+
+        /// <summary>An area around its target that lands at the impact.</summary>
+        private bool IsRain(ref SkillBlob skill)
+        {
+            return skill.Target == SkillTarget.Enemy && !skill.IsShot && skill.AreaRadius > 0f;
         }
 
         /// <summary>The content's first stun, and the kinds of enemies, by their index, that it lands on.</summary>
@@ -4367,13 +4703,55 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        /// <summary>
+        /// The physical damage over time that a class's skill lands: burning counts from the magic attack, and poison comes from
+        /// enemies alone.
+        /// </summary>
+        private ContentId Bleeding()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Classes.Length; i++)
+            {
+                for (int j = 0; j < content.Classes[i].Learnable.Length; j++)
+                {
+                    int effect = content.FindEffect(content.Skills[content.FindSkill(content.Classes[i].Learnable[j].SkillId)].EffectId);
+                    if (effect >= 0 && content.Effects[effect].HitAttackPercent > 0 && content.Effects[effect].HitMagicAttackPercent == 0)
+                    {
+                        return content.Effects[effect].Id;
+                    }
+                }
+            }
+
+            Assert.Fail("a class learns a skill that makes its target bleed");
+            return default;
+        }
+
+        /// <summary>The effect that the content's first upgrade with one adds to its skill.</summary>
+        private ContentId ExtraEffect()
+        {
+            var upgrade = FirstSkill((ref SkillBlob candidate) => !candidate.ExtraEffectId.IsNone, "an upgrade that adds an effect");
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            return content.Skills[content.FindSkill(upgrade)].ExtraEffectId;
+        }
+
         /// <summary>Whether an effect shows a frame of the clip now.</summary>
-        private bool IsDrawn(SpriteClip? clip)
+        private bool IsDrawn(SpriteClip? clip) => IsDrawn(clip?.Frames);
+
+        /// <summary>Whether an area shows a frame of any of its parts now.</summary>
+        private bool IsDrawn(AreaClip? clip)
         {
             Assert.That(clip, Is.Not.Null, "the skill has a clip");
+            return IsDrawn(clip!.Strips.SelectMany(strip => strip.Frames).Concat(clip.Ground).ToArray());
+        }
+
+        private bool IsDrawn(Sprite[]? frames)
+        {
+            Assert.That(frames, Is.Not.Null, "the skill has a clip");
             foreach (var renderer in _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<SpriteRenderer>())
             {
-                if (Array.IndexOf(clip!.Frames, renderer.sprite) >= 0)
+                if (Array.IndexOf(frames!, renderer.sprite) >= 0)
                 {
                     return true;
                 }

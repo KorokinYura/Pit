@@ -1,0 +1,502 @@
+fileFormatVersion: 2
+guid: 1fdc571a959ec714386351e9ba5b72aa
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1178173161515830776
+    second: cast_ice_0
+  - first:
+      213: 4342972809824391299
+    second: cast_ice_1
+  - first:
+      213: -3466748571711101995
+    second: cast_ice_2
+  - first:
+      213: 7556207437310247077
+    second: cast_ice_3
+  - first:
+      213: -4635678161484394172
+    second: cast_ice_4
+  - first:
+      213: -7173069900399233508
+    second: cast_ice_5
+  - first:
+      213: -6877143685947645733
+    second: cast_ice_6
+  - first:
+      213: -2362759986851153765
+    second: cast_ice_7
+  - first:
+      213: 8343760874142902306
+    second: cast_ice_8
+  - first:
+      213: -3696531831882551396
+    second: cast_ice_9
+  - first:
+      213: 3977655999117201117
+    second: cast_ice_10
+  - first:
+      213: 3257352075608889073
+    second: cast_ice_11
+  - first:
+      213: -3007393945256215962
+    second: cast_ice_12
+  - first:
+      213: -6717792016521595568
+    second: cast_ice_13
+  - first:
+      213: 8409153673213153416
+    second: cast_ice_14
+  - first:
+      213: -6647412385753513756
+    second: cast_ice_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cast_ice_0_0
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 3
+        width: 35
+        height: 31
+      alignment: 9
+      pivot: {x: 0.2857143, y: 0.41935483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41aceb719eb19d8468d59fced2665854
+      internalID: -1460501138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_1
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 10
+        width: 29
+        height: 24
+      alignment: 9
+      pivot: {x: 0.27586207, y: 0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d74c18973502863478ad3d88cf97c74a
+      internalID: -2093867331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_2
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 15
+        width: 25
+        height: 19
+      alignment: 9
+      pivot: {x: 0.32, y: 0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87586d8c7f8807347810755c3ba25e43
+      internalID: 1106998631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_3
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 8
+        width: 31
+        height: 26
+      alignment: 9
+      pivot: {x: 0.58064514, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd253db3c77651e438cad181060e0de7
+      internalID: -1905974406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_4
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 2
+        width: 47
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5106383, y: 0.53125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 298c1d7f27fe95146833116162b08001
+      internalID: 405249152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_5
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 7
+        width: 34
+        height: 27
+      alignment: 9
+      pivot: {x: 0.44117647, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46cc4563978fdd046b2103ea27e87b3b
+      internalID: -1629716415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_6
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 9
+        width: 31
+        height: 25
+      alignment: 9
+      pivot: {x: 0.32258064, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c0e6009d6efe314d9855ea58ab8ccc8
+      internalID: 1702665009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_7
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 10
+        width: 29
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3448276, y: 0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51a69bf248cf21c40b2f1d05c9e4e61b
+      internalID: -169518671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_8
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 9
+        width: 28
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: 0.56}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aa0765a995708f49b9a556c3dbed81a
+      internalID: 696136263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: 0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 373d0dcf2b8cbdd42b411a3cc355824c
+      internalID: -685587765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_10
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 5
+        width: 41
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4878049, y: 0.51724136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e4924e2980f8fd49a3ee891b835ee2f
+      internalID: 1227775142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_11
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 2
+        width: 39
+        height: 32
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e058258703c91045bff546cbf364579
+      internalID: -970993816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_12
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 7
+        width: 35
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aef88d78f3b3daa4ba690349a865a99f
+      internalID: -345652384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_ice_0_13
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 5
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ef5908f096d17e49b9ffa9090238963
+      internalID: 1053206682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 12ae3a1e0373f3e40bf894039020067a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cast_ice_0_0: -1460501138
+      cast_ice_0_1: -2093867331
+      cast_ice_0_10: 1227775142
+      cast_ice_0_11: -970993816
+      cast_ice_0_12: -345652384
+      cast_ice_0_13: 1053206682
+      cast_ice_0_2: 1106998631
+      cast_ice_0_3: -1905974406
+      cast_ice_0_4: 405249152
+      cast_ice_0_5: -1629716415
+      cast_ice_0_6: 1702665009
+      cast_ice_0_7: -169518671
+      cast_ice_0_8: 696136263
+      cast_ice_0_9: -685587765
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

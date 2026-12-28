@@ -14,7 +14,7 @@ using Unity.Mathematics;
 namespace Pit.Tests.AI
 {
     /// <summary>
-    /// What a character under manual control does without an order (AutoAttack). A warrior stands at the arena entry (1.5, 1.5),
+    /// What a character under manual control does without an order (AutoAttack; on autobattle: AutoAttackAutobattleTests). A warrior stands at the arena entry (1.5, 1.5),
     /// its basic attack is slash (range 0.5); bodies are 0.3 in radius, the auto-attack radius is 5; the rats have 100 000 health
     /// and stand still.
     /// </summary>
@@ -648,29 +648,17 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// Holding back the basic attack is autobattle's: here it is all the character does by itself, looped skills or not.
+        /// The looped skills are autobattle's: here the basic attack is all the character does by itself.
         /// </summary>
         [Test]
-        public void BasicAttackHeldBack_UsesOnlyIt()
+        public void LoopedSkills_NotUsed()
         {
             using var sim = NewSim();
             var hero = Solo(sim);
             sim.PutOnBar(hero, 1, Whirlwind, isLooped: true);
-            sim.SetBasicAttackUse(hero, true);
             sim.SpawnEnemy("rat", Arena, _near);
 
             Assert.That(sim.SkillsSwung(hero, Ticks), Is.Not.Empty.And.All.EqualTo(Id(Slash)));
-        }
-
-        [Test]
-        public void Autobattle_IgnoresIt()
-        {
-            using var sim = NewSim();
-            var hero = Solo(sim, isOn: false);
-            sim.SetControlMode(hero, ControlMode.Auto);
-            sim.SpawnEnemy("rat", Arena, _near);
-
-            Assert.That(sim.SkillsSwung(hero, Ticks), Does.Contain(Id(Slash)));
         }
 
         /// <summary>The member has a rat of its own beside it, yet goes for the one the manual leader attacks by itself.</summary>

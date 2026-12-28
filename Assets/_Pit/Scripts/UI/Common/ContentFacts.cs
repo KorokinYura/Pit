@@ -32,6 +32,9 @@ namespace Pit.UI.Common
         // Kept whole on a line, in a text that reads markup.
         private const string NoBreak = "<nobr>";
         private const string NoBreakEnd = "</nobr>";
+        // The field font has its glyph.
+        private const char NoBreakSpace = '\u00A0';
+
         // The damage types, by the attack a part scales with.
         private const string PhysicalDamage = "Physical damage ";
         private const string MagicDamage = "Magic damage ";
@@ -139,7 +142,7 @@ namespace Pit.UI.Common
         /// <summary>The colors of a skill's and an item's lines.</summary>
         public LineMarkup Markup { get; }
 
-        /// <summary>How a regeneration's number ends, by the regeneration step's length: " / 5 s".</summary>
+        /// <summary>How a character's regeneration ends, by the regeneration step's length: " / 5 s", for the stats window.</summary>
         public string PerInterval { get; private set; } = "";
 
         /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana", in <see cref="Markup"/>'s color.</summary>
@@ -340,7 +343,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun, ShotsOf(ref blob, effect.LaunchedSkillId));
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -471,7 +474,7 @@ namespace Pit.UI.Common
         /// <param name="place">Where the text stands (<see cref="TextPlace"/>).</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
-        /// <param name="bonus">Added to the skill's hits and area.</param>
+        /// <param name="bonus">What its working upgrades add: hits, area, an effect.</param>
         private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, TextPlace place, bool lacksMana = false, int shotRange = 0, SkillBonus bonus = default)
         {
             var number = default(NumberText);
@@ -490,7 +493,7 @@ namespace Pit.UI.Common
 
             if (!skill.UpgradedSkillId.IsNone)
             {
-                AppendUpgrade(ref skill, ref blob.Skills[blob.FindSkill(skill.UpgradedSkillId)]);
+                AppendUpgrade(ref blob, ref skill, ref blob.Skills[blob.FindSkill(skill.UpgradedSkillId)]);
             }
 
             Paint(start, Markup.Gain);
@@ -499,14 +502,14 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What a level gives, a line each: whom an area hits, damage (with how many hits deal it), how far it pushes, heal, mana
-        /// restore, resurrection, effect (at the level's strength) and how long it lasts, reach, what a toggle drains or a use
+        /// restore, resurrection, effect (at the level's strength; then an upgrade's) and how long it lasts, reach, what a toggle drains or a use
         /// costs, its cooldown, then a passive's modifiers. That it shoots or is aimed (Yura, 2026-12-26), rushes or
         /// stays on is not said. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
         /// <param name="place">Where the text stands (<see cref="TextPlace"/>).</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
-        /// <param name="bonus">Added to the skill's hits and area.</param>
+        /// <param name="bonus">What its working upgrades add: hits, area, an effect.</param>
         private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, TextPlace place, bool lacksMana, int shotRange, SkillBonus bonus)
         {
             ref var level = ref skill.AtLevel(levelNumber);
@@ -538,16 +541,15 @@ namespace Pit.UI.Common
                 default(NumberText).AppendWhole(NewLine().Append("Raises a dead member of the group with "), level.RevivePercent).Append("% of health and mana");
             }
 
-            int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
-            bool isEffectSaid = effect >= 0 && TryAppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent);
             Paint(start, Markup.Gain);
-            start = _text.Length;
-            if (isEffectSaid && blob.Effects[effect].DurationTicks > 0)
+            AppendEffectAndDuration(ref blob, skill.EffectId, skill.EffectChancePermille, level.EffectPowerPercent);
+            int upgrade = bonus.EffectUpgradeId.IsNone ? -1 : blob.FindSkill(bonus.EffectUpgradeId);
+            if (upgrade >= 0)
             {
-                AppendSeconds(NewLine().Append("Duration "), blob.Effects[effect].DurationTicks);
+                ref var adding = ref blob.Skills[upgrade];
+                AppendEffectAndDuration(ref blob, adding.ExtraEffectId, adding.EffectChancePermille, adding.AtLevel(1).EffectPowerPercent);
             }
 
-            Paint(start, Markup.Duration);
             start = _text.Length;
             // An item names it where it matters: a bow's shot, and what raises the dead, whose user goes to the body.
             if (place == TextPlace.Skill || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
@@ -582,6 +584,40 @@ namespace Pit.UI.Common
             }
 
             Paint(start, Markup.Gain);
+        }
+
+        /// <summary>What the shots an effect launches do; none for an effect that launches nothing.</summary>
+        private ShotValues ShotsOf(ref ContentBlob blob, ContentId launchedSkill)
+        {
+            int index = launchedSkill.IsNone ? -1 : blob.FindSkill(launchedSkill);
+            if (index < 0)
+            {
+                return default;
+            }
+
+            ref var skill = ref blob.Skills[index];
+            ref var level = ref skill.AtLevel(1);
+            return new ShotValues(skill.HitCount, level.DamagePercent, level.MagicDamagePercent, level.CooldownTicks, level.Range);
+        }
+
+        /// <summary>What an effect does and, below, how long it lasts, each in its color; nothing for none, or for one that does nothing a line could say.</summary>
+        private void AppendEffectAndDuration(ref ContentBlob blob, ContentId effectId, int chancePermille, int powerPercent)
+        {
+            int index = effectId.IsNone ? -1 : blob.FindEffect(effectId);
+            int start = _text.Length;
+            if (index < 0 || !TryAppendEffectLine(ref blob.Effects[index], chancePermille, powerPercent))
+            {
+                return;
+            }
+
+            Paint(start, Markup.Gain);
+            start = _text.Length;
+            if (blob.Effects[index].DurationTicks > 0)
+            {
+                AppendSeconds(NewLine().Append("Duration "), blob.Effects[index].DurationTicks);
+            }
+
+            Paint(start, Markup.Duration);
         }
 
         /// <summary>Colors the lines written from a place on, each inside its own tag.</summary>
@@ -642,10 +678,11 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// "Blade storm: 1 more hit", "Power shot: also hits enemies within 1 of the target" or, for a skill with an area of its
-        /// own, "Fireball: its area reaches 0.5 farther", then "Blade storm: becomes Double blade storm" for one that renames it, a
-        /// line each; the skill by its own name, whoever reads it, since the lines say what is changed.
+        /// own, "Fireball: its area reaches 0.5 farther", then the effect it adds, "Fireball: Magic damage 20% per second for 5 s",
+        /// and "Blade storm: becomes Double blade storm" for one that renames it, a line each; the skill by its own name, whoever
+        /// reads it, since the lines say what is changed.
         /// </summary>
-        private void AppendUpgrade(ref SkillBlob upgrade, ref SkillBlob upgraded)
+        private void AppendUpgrade(ref ContentBlob blob, ref SkillBlob upgrade, ref SkillBlob upgraded)
         {
             string name = _assets.SkillName(upgraded.Id);
             var raw = default(RawText);
@@ -660,6 +697,15 @@ namespace Pit.UI.Common
                 bool hasArea = upgraded.AreaRadius > 0f;
                 raw.AppendName(NewLine(), name).Append(hasArea ? ": its area reaches " : ": also hits enemies within ");
                 number.AppendTenths(_text, (long)math.round(upgrade.ExtraAreaRadius * 10f)).Append(hasArea ? " farther" : " of the target");
+            }
+
+            if (!upgrade.ExtraEffectId.IsNone)
+            {
+                ref var effect = ref blob.Effects[blob.FindEffect(upgrade.ExtraEffectId)];
+                if (TryAppendEffectLine(ref effect, upgrade.EffectChancePermille, upgrade.AtLevel(1).EffectPowerPercent, name) && effect.DurationTicks > 0)
+                {
+                    AppendSeconds(_text.Append(" for "), effect.DurationTicks, NoBreakSpace);
+                }
             }
 
             string newName = _assets.UpgradedName(upgrade.Id);
@@ -704,10 +750,16 @@ namespace Pit.UI.Common
         /// "Physical defense -2 (50% chance)": what the effect does on one line, and a debuff's base chance below 100% (before the
         /// target's resist; a buff always lands). False, with no line, for one that does nothing a line could say.
         /// </summary>
-        private bool TryAppendEffectLine(ref EffectBlob effect, int chancePermille, int powerPercent)
+        /// <param name="ofSkill">Whose effect it is, before the rest as "Fireball: "; none where the text is that skill's own.</param>
+        private bool TryAppendEffectLine(ref EffectBlob effect, int chancePermille, int powerPercent, string? ofSkill = null)
         {
             int start = _text.Length;
             NewLine();
+            if (ofSkill != null)
+            {
+                default(RawText).AppendName(_text, ofSkill).Append(": ");
+            }
+
             int parts = _text.Length;
             AppendEffect(_effectValues[effect.Id], ", ", powerPercent);
             if (_text.Length == parts)
@@ -725,8 +777,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it stuns or taunts, each modifier and the damage over time ("Physical damage 40% per second", "Magic
-        /// damage 50% every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
+        /// That it stuns or taunts, each modifier, what its shots deal ("Magic damage 3 x 50% every 3 s at enemies within 5") and the
+        /// damage over time ("Physical damage 40% per second", "Magic damage 50% every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
         /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("Physical damage 6 per second"); 0 elsewhere.</param>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent, int hitDamage = 0)
@@ -747,6 +799,8 @@ namespace Pit.UI.Common
                 AppendModifier(rules.ScaleModifier(effect.Modifiers[i], powerPercent), separator, start);
             }
 
+            AppendShots(PhysicalDamage, effect.Shots, effect.Shots.AttackPercent, separator, start, powerPercent);
+            AppendShots(MagicDamage, effect.Shots, effect.Shots.MagicAttackPercent, separator, start, powerPercent);
             if (!effect.HasHits)
             {
                 return;
@@ -788,6 +842,18 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>One attack's part of what the effect's shots deal, how often each is back and how far they reach; nothing for a part of 0.</summary>
+        private void AppendShots(string type, in ShotValues shots, int percent, string separator, int start, int powerPercent)
+        {
+            if (percent > 0)
+            {
+                Separate(separator, start);
+                AppendDamage(type, HitPercentAt(percent, powerPercent), shots.Count);
+                AppendInterval(shots.BackTicks);
+                default(NumberText).AppendTenths(_text.Append(" at enemies within "), (long)math.round(shots.Range * 10f));
+            }
+        }
+
         private void AppendInterval(int ticks)
         {
             if (ticks == _ticksPerSecond)
@@ -796,7 +862,7 @@ namespace Pit.UI.Common
             }
             else
             {
-                AppendSeconds(_text.Append(" every "), ticks);
+                AppendSeconds(_text.Append(" every "), ticks, NoBreakSpace);
             }
         }
 
@@ -814,14 +880,14 @@ namespace Pit.UI.Common
             if (modifier.Flat != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false, PerInterval);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
 
             if (modifier.Percent != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true, PerInterval);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
         }
@@ -876,10 +942,11 @@ namespace Pit.UI.Common
         }
 
         /// <summary>Ticks as seconds with at most one decimal: "15 s", "2.5 s".</summary>
-        private void AppendSeconds(StringBuilder text, int ticks)
+        /// <param name="space">Before the unit: <see cref="NoBreakSpace"/> inside a sentence, which may wrap there.</param>
+        private void AppendSeconds(StringBuilder text, int ticks, char space = ' ')
         {
             long perSecond = math.max(1, _ticksPerSecond);
-            default(NumberText).AppendTenths(text, (ticks * 10L + perSecond / 2) / perSecond).Append(" s");
+            default(NumberText).AppendTenths(text, (ticks * 10L + perSecond / 2) / perSecond).Append(space).Append('s');
         }
 
         /// <summary>The stats window's line of a stat; one named by the stat itself when it has none.</summary>
@@ -943,8 +1010,9 @@ namespace Pit.UI.Common
             public readonly int HitIntervalTicks;
             public readonly bool IsTaunt;
             public readonly bool IsStun;
+            public readonly ShotValues Shots;
 
-            public EffectValues(StatModifier[] modifiers, int hitAttackPercent, int hitMagicAttackPercent, int hitIntervalTicks, bool isTaunt, bool isStun)
+            public EffectValues(StatModifier[] modifiers, int hitAttackPercent, int hitMagicAttackPercent, int hitIntervalTicks, bool isTaunt, bool isStun, ShotValues shots)
             {
                 Modifiers = modifiers;
                 HitAttackPercent = hitAttackPercent;
@@ -952,9 +1020,29 @@ namespace Pit.UI.Common
                 HitIntervalTicks = hitIntervalTicks;
                 IsTaunt = isTaunt;
                 IsStun = isStun;
+                Shots = shots;
             }
 
             public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
+        }
+
+        /// <summary>The shots an effect launches (EffectBlob.LaunchedSkillId): how many, what each deals, when it is back and how far it flies.</summary>
+        private readonly struct ShotValues
+        {
+            public readonly int Count;
+            public readonly int AttackPercent;
+            public readonly int MagicAttackPercent;
+            public readonly int BackTicks;
+            public readonly float Range;
+
+            public ShotValues(int count, int attackPercent, int magicAttackPercent, int backTicks, float range)
+            {
+                Count = count;
+                AttackPercent = attackPercent;
+                MagicAttackPercent = magicAttackPercent;
+                BackTicks = backTicks;
+                Range = range;
+            }
         }
 
         /// <summary>A skill's required types and its requirement lines, indexed by the unmet bits.</summary>

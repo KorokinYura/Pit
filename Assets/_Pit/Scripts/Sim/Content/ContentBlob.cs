@@ -112,8 +112,6 @@ namespace Pit.Sim.Content
         public BaseStatBlock CharacterStats;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
-        /// <summary>What a new character's BasicAttackUse starts with.</summary>
-        public bool HoldsBackBasicAttack;
         /// <summary>What a new character's AutoAttack starts with.</summary>
         public bool AutoAttacks;
         public BlobArray<ContentId> SkillIds;
@@ -360,6 +358,11 @@ namespace Pit.Sim.Content
         public int HitIntervalTicks;
         /// <summary>Tiles a second its projectile flies at; 0: none, the hit lands at the impact.</summary>
         public float ProjectileSpeed;
+        /// <summary>
+        /// A use starts only when nothing tall stands between the user and its target or place (ShotLine.IsClear): every shot, and
+        /// a skill that asks for it (SkillDefinition.NeedsClearLine). A charge needs a way for its body instead (<see cref="IsCharge"/>).
+        /// </summary>
+        public bool NeedsLine;
         /// <summary>On an Enemy skill: tiles from the point of the hit to a body's edge within which every enemy is hit; 0: no area.</summary>
         public float AreaRadius;
         /// <summary>On an EnemiesInCone skill: the whole opening of its cone, in degrees; else 0.</summary>
@@ -387,6 +390,10 @@ namespace Pit.Sim.Content
         public int ExtraHits;
         /// <summary>An upgrade: tiles added to the upgraded skill's <see cref="AreaRadius"/>.</summary>
         public float ExtraAreaRadius;
+        /// <summary>An upgrade: the effect each hit of the upgraded skill applies too, by the upgrade's own chance; none for no effect.</summary>
+        public ContentId ExtraEffectId;
+        /// <summary>For whoever comes near: autobattle never walks up for it and wakes nobody calm with it alone (LoopedSkills).</summary>
+        public bool StrikesWhoComesNear;
         /// <summary>Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none (PushRequest).</summary>
         public float PushDistance;
         /// <summary>Tiles a second its user runs at the target before the blow; 0: the blow starts at once (<see cref="IsCharge"/>).</summary>
@@ -426,6 +433,15 @@ namespace Pit.Sim.Content
         public float RadiusAtImpact(float extraAreaRadius)
         {
             return IsShot ? 0f : AreaRadiusWith(extraAreaRadius);
+        }
+
+        /// <summary>
+        /// Used on one enemy it goes on without it (Swing.FollowsTarget): a skill's shot leaves and an area falls although the target
+        /// died, left or walked out of range since the start. Not a basic attack, nor a blow at that enemy alone.
+        /// </summary>
+        public bool OutlivesTarget(float extraAreaRadius)
+        {
+            return Target == SkillTarget.Enemy && !IsBasicAttack && (IsShot || AreaRadiusWith(extraAreaRadius) > 0f);
         }
 
         /// <summary>An attack: its hit lands on enemies of the user, on one it names, on every one around it or in front of it.</summary>
@@ -588,6 +604,11 @@ namespace Pit.Sim.Content
         public bool IsTaunt;
         /// <summary>Who has it can do nothing (Stunned).</summary>
         public bool IsStun;
+        /// <summary>
+        /// The skill whose shots leave its holder by themselves (EffectLaunchSystem): its HitCount of them, its HitIntervalTicks
+        /// apart, each back its CooldownTicks after it left. None: the effect launches nothing.
+        /// </summary>
+        public ContentId LaunchedSkillId;
 
         /// <summary>Whether it deals damage over time.</summary>
         public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;

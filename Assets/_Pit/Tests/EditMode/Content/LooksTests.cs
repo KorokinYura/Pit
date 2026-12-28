@@ -656,7 +656,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// A character's projectile leaves a bow in one of its two motions, the strike or the longer shot (the bow's own attack, a
-        /// skill tied to bows), and any other weapon in a cast. An enemy's strikes.
+        /// skill tied to bows), and any other weapon in a cast. An enemy's strikes. What an effect launches nobody uses.
         /// </summary>
         [Test]
         public void EverySkillThatFlies_NamesItsMotion()
@@ -665,7 +665,8 @@ namespace Pit.Tests.Content
             var assets = new ShippedContent().LoadCatalog().Assets;
             var ofEnemies = assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack)).ToHashSet();
             var ofBows = assets.OfType<ItemAsset>().Where(IsBow).Select(item => item.BasicAttack).ToHashSet();
-            var flying = assets.OfType<SkillAsset>().Where(skill => skill.ProjectileSpeed > 0f).ToList();
+            var launched = assets.OfType<EffectAsset>().Select(effect => effect.LaunchedSkill).ToHashSet();
+            var flying = assets.OfType<SkillAsset>().Where(skill => skill.ProjectileSpeed > 0f && !launched.Contains(skill)).ToList();
             Assert.That(flying, Is.Not.Empty);
             foreach (var skill in flying)
             {
@@ -702,6 +703,9 @@ namespace Pit.Tests.Content
         [TestCase("rain_of_arrows", SwingMotion.Strike)]
         [TestCase("hobbling_shot", SwingMotion.Strike)]
         [TestCase("force_wave", SwingMotion.Cast)]
+        [TestCase("ring_of_frost", SwingMotion.Cast)]
+        [TestCase("meteor", SwingMotion.Cast)]
+        [TestCase("ice_spikes", SwingMotion.Shout)]
         [TestCase("heal", SwingMotion.Cast)]
         [TestCase("resurrection", SwingMotion.Cast)]
         [TestCase("slash", SwingMotion.Strike)]

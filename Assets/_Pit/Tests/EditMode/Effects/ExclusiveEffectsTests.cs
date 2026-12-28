@@ -43,6 +43,26 @@ namespace Pit.Tests.Effects
             Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(13), "10 + 30%");
         }
 
+        /// <summary>An effect that changes no stat takes the place of one that does: that one's bonus ends with it.</summary>
+        [Test]
+        public void WithoutModifiers_ReplacesOneWithThem_StatsRecalculated()
+        {
+            var content = new ExclusiveContent().Create();
+            content.Effects.Find(effect => effect.Key == Rage).Modifiers.Clear();
+            using var sim = new SimTestWorld(content);
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, BattleCry, level: 1);
+            sim.Tick();
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(12), "precondition: 10 + 20%");
+
+            RequestEffect(sim, target, Rage, level: 3);
+            sim.Tick();
+
+            Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (Rage, 3) }));
+            Assert.That(ModifiersOf(sim, target, BattleCry), Is.Empty);
+            Assert.That(sim.EntityManager.StatsInPoints(target).Attack, Is.EqualTo(10));
+        }
+
         /// <summary>
         /// An equal level lasting at least as long replaces: a level 3 Battle cry at power 150 (+30%, 100 ticks) takes the
         /// place of a rage potion's with 50 ticks left.

@@ -196,53 +196,9 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// Checked while the basic attack is used between the skills. A click asks for the other state, shown at once, and
-        /// takes no second one before a tick; then the box follows the world.
+        /// Checked while the auto-attack is on. A click asks for the other state, shown at once, and takes no second one before a tick;
+        /// then the box follows the world.
         /// </summary>
-        [Test]
-        public void BasicAttackBox_ShowsAndSends()
-        {
-            var holding = Sim.Hire("Ada", "warrior");
-            Sim.SetBasicAttackUse(holding, true);
-            var view = Open(_hero);
-            var sent = _stage.CharacterOrders.BasicAttackUses;
-            Assert.That(view.BasicAttackName.text, Is.EqualTo("Basic attack between skills"));
-            AssertBox(view.BasicAttack, true);
-            _stage.Hover(view.BasicAttack);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Basic attack between skills"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used."));
-            Assert.That(sent, Is.Empty);
-
-            _stage.Click(view.BasicAttack);
-            _stage.Click(view.BasicAttack);
-            Assert.That(sent, Is.EqualTo(new[] { (_hero, true) }), "one a tick");
-            AssertBox(view.BasicAttack, false);
-            _stage.Refresh();
-            AssertBox(view.BasicAttack, false);
-
-            Sim.SetBasicAttackUse(_hero, true);
-            _stage.Refresh();
-            AssertBox(view.BasicAttack, false);
-            _stage.Click(view.BasicAttack);
-            Assert.That(sent, Is.EqualTo(new[] { (_hero, true), (_hero, false) }));
-            AssertBox(view.BasicAttack, true);
-
-            // Nothing carried the order out: the box shows the world again.
-            Sim.Tick();
-            _stage.Refresh();
-            AssertBox(view.BasicAttack, false);
-
-            Sim.SetBasicAttackUse(_hero, false);
-            _stage.Windows.TryCloseFocused();
-            var reopened = Open(holding);
-            Assert.That(reopened, Is.SameAs(view), "precondition: the pooled view");
-            AssertBox(reopened.BasicAttack, false);
-            _stage.Click(reopened.BasicAttack);
-            Assert.That(sent.Last(), Is.EqualTo((holding, false)));
-            Assert.That(sent, Has.Count.EqualTo(3), "the closed window's click is gone");
-        }
-
-        /// <summary>The same for the auto-attack, a box and an order of its own.</summary>
         [Test]
         public void AutoAttackBox_ShowsAndSends()
         {
@@ -250,18 +206,17 @@ namespace Pit.Tests.UI
             Sim.SetAutoAttack(peaceful, false);
             var view = Open(_hero);
             var sent = _stage.CharacterOrders.AutoAttacks;
-            Assert.That(view.AutoAttackName.text, Is.EqualTo("Auto-attack without autobattle"));
+            Assert.That(view.AutoAttackName.text, Is.EqualTo("Auto-attack"));
             AssertBox(view.AutoAttack, true);
             _stage.Hover(view.AutoAttack);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-attack without autobattle"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. After a move order holds its place until an attack order or a skill; there, and beside an ally it follows, attacks only those in reach. Off: doesn't attack by itself."));
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-attack"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move or follow order only on those in reach). Off: only on your attack order; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none."));
             Assert.That(sent, Is.Empty);
 
             _stage.Click(view.AutoAttack);
             _stage.Click(view.AutoAttack);
             Assert.That(sent, Is.EqualTo(new[] { (_hero, false) }), "one a tick");
             AssertBox(view.AutoAttack, false);
-            AssertBox(view.BasicAttack, true);
             _stage.Refresh();
             AssertBox(view.AutoAttack, false);
 
@@ -272,7 +227,6 @@ namespace Pit.Tests.UI
             Sim.SetAutoAttack(_hero, false);
             _stage.Refresh();
             AssertBox(view.AutoAttack, false);
-            Assert.That(_stage.CharacterOrders.BasicAttackUses, Is.Empty);
 
             Sim.SetAutoAttack(_hero, true);
             _stage.Windows.TryCloseFocused();
@@ -281,21 +235,6 @@ namespace Pit.Tests.UI
             AssertBox(reopened.AutoAttack, false);
             _stage.Click(reopened.AutoAttack);
             Assert.That(sent, Is.EqualTo(new[] { (_hero, false), (peaceful, true) }), "the closed window's click is gone");
-        }
-
-        /// <summary>Each box waits only for its own order.</summary>
-        [Test]
-        public void BothBoxes_ClickedInOneTick_BothSent()
-        {
-            var view = Open(_hero);
-
-            _stage.Click(view.BasicAttack);
-            _stage.Click(view.AutoAttack);
-
-            Assert.That(_stage.CharacterOrders.BasicAttackUses, Is.EqualTo(new[] { (_hero, true) }));
-            Assert.That(_stage.CharacterOrders.AutoAttacks, Is.EqualTo(new[] { (_hero, false) }));
-            AssertBox(view.BasicAttack, false);
-            AssertBox(view.AutoAttack, false);
         }
 
         /// <summary>"Mana restore at", beside the heal threshold's: a slider and an order of its own.</summary>

@@ -35,13 +35,13 @@ docs/design/characters-and-progression.md 36788 21
 docs/design/classes.md 25600 1
 docs/design/combat.md 31803 0
 docs/design/economy.md 25600 5
-docs/design/interface-and-graphics.md 69413 31
+docs/design/interface-and-graphics.md 69376 29
 docs/design/interface-bars-and-panels.md 35351 18
 docs/design/interface-character-windows.md 25600 4
 docs/design/interface-settings-and-debug.md 25600 11
 docs/design/interface-village-windows.md 33741 23
 docs/design/items-and-enhancement.md 29753 14
 docs/design/quests.md 25600 1
-docs/design/skills.md 56065 36
+docs/design/skills.md 55394 34
 docs/design/world-and-locations.md 50309 22
 docs/process.md 25600 3

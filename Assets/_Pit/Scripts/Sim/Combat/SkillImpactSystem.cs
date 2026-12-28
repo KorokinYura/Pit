@@ -1,4 +1,3 @@
-using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -19,20 +18,23 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// Lands every due swing (enabled Swing with ImpactTick at or before this tick) of a living unit, by PersistentId:
     /// collects the skill's targets again with the same rules SkillExecutionSystem checked at the start (alive in the user's
-    /// location, on the side the skill wants, in range, a shot's clear line not asked for again; a Group skill reaches the
+    /// location, on the side the skill wants, in range, a clear line not asked for again; a Group skill reaches the
     /// members alive in the location; a target the player named by hand, Swing.Aim, not asked for its range) and requests
     /// damage, heals, mana restores and effects for each, then disables the Swing, or, with hits left and this one having
     /// reached somebody, restarts it for the next (NextHit). A target that died, left or, unless named by hand, walked out of
     /// range meanwhile takes nothing, and neither does a dead one that got up and died again or a named one that died and is
-    /// back (SkillHits.HasFallenSinceStart); the cooldown stays spent. Damage, crits and heals use the user's stats now, at the
+    /// back (SkillHits.HasFallenSinceStart); the cooldown stays spent. A skill's shot and an area around a target come all the
+    /// same (Swing.FollowsTarget): in every tick up to the impact the system looks where the target is; one out of range is shot
+    /// at and takes the area's first hit, and with one lost the swing goes on as a use at the place it was last seen at
+    /// (FollowTarget). Damage, crits and heals use the user's stats now, at the
     /// impact, a mana restore its target's maximum; a crit is rolled per damaged target with the user's crit stats
     /// for the attack (the basic attack pair for a basic attack, else the pair of the skill's Kind). The level's values are the
     /// swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next swing. A swing of a dead or
     /// removed unit never lands: Dead units are skipped and Swing leaves with the unit.
     /// An area hit (EnemiesAround, EnemiesInCone along Swing.Direction, or a radius around the target, the skill's
     /// AreaRadius and Swing.ExtraAreaRadius) lands on each of its enemies with rolls of its own, in the order SkillHits gives
-    /// them, and raises one AreaHitEvent; one that starts at the user, or lands at a place the player aimed at (Swing.Aim), also
-    /// when nobody is there.
+    /// them, and raises one AreaHitEvent; one that starts at the user, or lands at a place (Swing.Aim), also when nobody is
+    /// there.
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
     /// position with its stats, crit and side of now and that same radius, and ProjectileFlightSystem lands the hit, or the
     /// burst, when it arrives; at a place one leaves for each hit, whoever is there.
@@ -48,7 +50,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<Team> _teams;
         private ComponentLookup<Swing> _swings;
-        private EntityArchetype _projectileArchetype;
+        private ProjectileLauncher _launcher;
         private SkillHits _hits;
 
         [BurstCompile]
@@ -73,16 +75,7 @@ namespace Pit.Sim.Combat
             _transforms = state.GetComponentLookup<LocalTransform>(true);
             _teams = state.GetComponentLookup<Team>(true);
             _swings = state.GetComponentLookup<Swing>();
-            // No collider and no mass: physics moves the body by its velocity and nothing touches it.
-            Span<ComponentType> projectile = stackalloc ComponentType[]
-            {
-                ComponentType.ReadWrite<Projectile>(),
-                ComponentType.ReadWrite<LocalTransform>(),
-                ComponentType.ReadWrite<PhysicsVelocity>(),
-                ComponentType.ReadWrite<PhysicsWorldIndex>(),
-                ComponentType.ReadWrite<LocationId>(),
-            };
-            _projectileArchetype = state.EntityManager.CreateArchetype(projectile);
+            _launcher = new ProjectileLauncher(state.EntityManager);
             _hits = new SkillHits(ref state);
         }
 
@@ -114,12 +107,19 @@ namespace Pit.Sim.Combat
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var targets = new NativeList<Entity>(8, Allocator.Temp);
 
-            // Only the due swings are sorted: most swinging units are still before their impact.
+            // In any order, since a look draws nothing. Only the due swings are sorted: most swinging units are still before their
+            // impact.
             var swingers = _swingers.ToEntityArray(Allocator.Temp);
             var due = new NativeList<Entity>(swingers.Length, Allocator.Temp);
             for (int i = 0; i < swingers.Length; i++)
             {
-                if (_swings[swingers[i]].ImpactTick <= tick)
+                ref readonly var swing = ref _swings.GetRefRO(swingers[i]).ValueRO;
+                if (swing.FollowsTarget)
+                {
+                    FollowTarget(swingers[i], ref _swings.GetRefRW(swingers[i]).ValueRW);
+                }
+
+                if (swing.ImpactTick <= tick)
                 {
                     due.Add(swingers[i]);
                 }
@@ -138,7 +138,7 @@ namespace Pit.Sim.Combat
                 }
 
                 ref var skill = ref content.Skills[skillIndex];
-                bool hasReached = Land(user, swing, ref skill, tick, rules, statRules, sensor, ref random, ref targets, ref commands);
+                bool hasReached = Land(user, swing, ref skill, ref content, tick, rules, statRules, sensor, ref random, ref targets, ref commands);
                 if (hasReached && swing.HitsLeft > 0)
                 {
                     _swings[user] = NextHit(user, swing, ref skill, tick, rules, statRules);
@@ -157,8 +157,26 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
+        /// Looks where the swing's target is now. One that is lost is lost for good, though it comes back: the first hit goes to the
+        /// place it was last seen at and is the only one, a later hit reaches nobody.
+        /// </summary>
+        private void FollowTarget(Entity user, ref Swing swing)
+        {
+            if (!_hits.IsTargetLost(user, swing))
+            {
+                swing.Aim.Place = _transforms[swing.Target].Position.xy;
+                return;
+            }
+
+            swing.Aim = swing.HitIndex == 0 ? new SkillAim { Kind = AimKind.Place, Place = swing.Aim.Place } : default;
+            swing.Target = Entity.Null;
+            swing.HitsLeft = 0;
+            swing.FollowsTarget = false;
+        }
+
+        /// <summary>
         /// The swing of the hit after the one that landed in this tick: it starts now, at the speed the user has now, and keeps
-        /// everything the use started with (the target or the place, the level, a cone's direction, the extra area).
+        /// everything the use started with (the target or the place, the level, a cone's direction, what its upgrades add).
         /// </summary>
         private Swing NextHit(Entity user, Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, in StatRules statRules)
         {
@@ -172,7 +190,7 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>Lands one hit of the swing; whether it reached anybody (a shot: whether one was launched).</summary>
-        private bool Land(Entity user, in Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, in StatRules statRules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
+        private bool Land(Entity user, in Swing swing, ref SkillBlob skill, ref ContentBlob content, uint tick, in CombatRules rules, in StatRules statRules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
             if (swing.Aim.IsPlace && skill.IsShot)
             {
@@ -186,7 +204,9 @@ namespace Pit.Sim.Combat
                 return false;
             }
 
-            var result = _hits.CollectTargets(user, swing.Target, swing.Aim, swing.Direction, swing.ExtraAreaRadius, ref skill, swing.Level, rules, sensor, ref targets);
+            // Of an area around the target only the first hit falls on one out of range; every shot flies after it.
+            bool isAnyDistance = swing.Aim.NamedUnit != Entity.Null || (swing.FollowsTarget && (skill.IsShot || swing.HitIndex == 0));
+            var result = _hits.CollectTargets(user, swing.Target, swing.Aim, isAnyDistance, swing.Direction, swing.ExtraAreaRadius, ref skill, swing.Level, rules, sensor, ref targets);
             if (skill.IsAreaFromUser)
             {
                 RaiseArea(user, _transforms[user].Position.xy, swing.Direction, skill.Id, ref commands);
@@ -215,7 +235,7 @@ namespace Pit.Sim.Combat
                 }
                 else
                 {
-                    _hits.Request(origin, targets[i], ref skill, rules, ref random, ref commands);
+                    _hits.Request(origin, targets[i], ref skill, ref content, rules, ref random, ref commands);
                 }
             }
 
@@ -228,7 +248,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         private HitOrigin OriginOf(Entity user, in Swing swing, ref SkillBlob skill, in CombatRules rules, in StatRules statRules)
         {
-            var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, Stats = _finalStats[user].Value };
+            var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, EffectUpgradeId = swing.EffectUpgradeId, Stats = _finalStats[user].Value };
             origin.AttackShare = statRules.ShareOfBlow(swing.MainHandShare, swing.HitIndex);
             origin.Crit = rules.CritOf(origin.Stats, skill.IsBasicAttack, skill.Kind);
             return origin;
@@ -257,8 +277,7 @@ namespace Pit.Sim.Combat
         /// <param name="areaRadius">How far its burst reaches; 0 for one that doesn't burst.</param>
         private void Launch(in HitOrigin origin, Entity target, float2 place, float areaRadius, ref SkillBlob skill, uint tick, ref EntityCommandBuffer commands)
         {
-            var projectile = commands.CreateEntity(_projectileArchetype);
-            commands.SetComponent(projectile, new Projectile
+            var projectile = new Projectile
             {
                 Target = target,
                 TargetId = target == Entity.Null ? 0 : _persistentIds[target].Value,
@@ -267,14 +286,15 @@ namespace Pit.Sim.Combat
                 SourceTeam = _teams[origin.User].Value,
                 SkillId = skill.Id,
                 Level = origin.Level,
+                EffectUpgradeId = origin.EffectUpgradeId,
                 SourceStats = origin.Stats,
                 Crit = origin.Crit,
+                AttackShare = origin.AttackShare,
                 AreaRadius = areaRadius,
                 LaunchTick = tick,
                 SourceId = _persistentIds[origin.User].Value,
-            });
-            commands.SetComponent(projectile, LocalTransform.FromPosition(_transforms[origin.User].Position));
-            commands.SetSharedComponent(projectile, new LocationId { Index = _hits.LocationOf(origin.User) });
+            };
+            _launcher.Launch(projectile, _transforms[origin.User].Position, new LocationId { Index = _hits.LocationOf(origin.User) }, ref commands);
         }
     }
 }

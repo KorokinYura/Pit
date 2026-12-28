@@ -29,6 +29,8 @@ namespace Pit.Tests.UI
         private const int RowPitch = 58;
         private const int VisibleRows = 6;
         private const float Pitch = 38f;
+        // Of a book's name cut in a needs line: "Rare" and the ellipsis.
+        private const float ReadableName = 30f;
         private const string LongName = "A hero with a name far too long for any title it is in";
 
         private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
@@ -413,7 +415,7 @@ namespace Pit.Tests.UI
             Sim.Gold = 12;
             _stage.Refresh();
 
-            Assert.That(view.Rows[Whirlwind].BookCount.text, Is.EqualTo(" 1, stash 0"));
+            Assert.That(view.Rows[Whirlwind].BookCount.text, Is.EqualTo(" 1/1, stash 0"));
             Assert.That(view.Frame.Title.text, Is.EqualTo("?"));
             Assert.That(view.Rows[0].Name.text, Is.EqualTo("?"));
             Assert.That(view.Rows[0].Slot.Icon.sprite == null, Is.True);
@@ -570,13 +572,69 @@ namespace Pit.Tests.UI
 
             Assert.That(book.Book.rectTransform.rect.width, Is.GreaterThanOrEqualTo(book.Book.preferredWidth), "there is room");
             // In a thin row there isn't.
-            ((RectTransform)book.Learn.transform).anchoredPosition -= new Vector2(100f, 0f);
+            ((RectTransform)book.Learn.transform).anchoredPosition -= new Vector2(80f, 0f);
             Sim.Give(Sim.Stash, "rare_spellbook", 1);
             _stage.Refresh();
             _layout.LayOut();
             Assert.That(book.Book.rectTransform.rect.width, Is.LessThan(book.Book.preferredWidth));
             Assert.That(book.Book.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
             Assert.That(_layout.BoundsOf(book.BookCount).xMax, Is.LessThan(_layout.BoundsOf(book.Learn).xMin));
+        }
+
+        /// <summary>
+        /// The longest book line with a full stash: whole in a row that takes the level and the book; in one that takes gold
+        /// too, the name is cut and the count stays clear of the button.
+        /// </summary>
+        [Test]
+        public void Needs_FullStash_BookNameWholeWithoutGold()
+        {
+            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            Sim.Give(Sim.Stash, "rare_spellbook", 99);
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            var row = view.Rows[Whirlwind];
+
+            _layout.LayOut();
+
+            Assert.That(row.Gold.gameObject.activeSelf, Is.False, "precondition: no gold");
+            Assert.That(row.BookCount.text, Is.EqualTo(" 1/1, stash 99"));
+            Assert.That(row.Book.rectTransform.rect.width, Is.GreaterThanOrEqualTo(row.Book.preferredWidth), "the name whole");
+            Assert.That(_layout.BoundsOf(row.BookCount).xMax, Is.LessThan(_layout.BoundsOf(row.Learn).xMin));
+        }
+
+        [Test]
+        public void Needs_GoldAndBook_NameCutOnlyWithStash()
+        {
+            var content = new LevelledContent().Create();
+            // As the dearest shipped raise: a level of two figures, four figures of gold and the book.
+            var raise = content.Skills.Find(skill => skill.Key == "battle_cry").Raises[1];
+            (raise.Level, raise.GoldCost, raise.Book) = (13, 3000, "rare_spellbook");
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new InventoryStage(content: content);
+            _layout = new UiLayout(_stage.Panel.Ui.Canvas);
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            var group = Sim.CreateGroup(_stage.Hero);
+            Sim.Give(Sim.Stash, "rare_spellbook", 99);
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            var row = ShownRows(view).Single(shown => shown.Drawn.IsRaisable && shown.Drawn.Skill == Id("battle_cry"));
+
+            _layout.LayOut();
+
+            Assert.That(row.Gold.gameObject.activeSelf, Is.True, "precondition: gold too");
+            Assert.That(row.Book.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(row.Book.rectTransform.rect.width, Is.LessThan(row.Book.preferredWidth), "the name cut");
+            Assert.That(row.Book.rectTransform.rect.width, Is.GreaterThanOrEqualTo(ReadableName), "still readable");
+            Assert.That(_layout.BoundsOf(row.BookCount).xMax, Is.LessThan(_layout.BoundsOf(row.Learn).xMin));
+
+            // Out in a location the stash isn't counted.
+            Sim.SendGroup(group, "arena");
+            _stage.Refresh();
+            _layout.LayOut();
+
+            Assert.That(row.BookCount.text, Is.EqualTo(" 0/1"));
+            Assert.That(row.Book.rectTransform.rect.width, Is.GreaterThanOrEqualTo(row.Book.preferredWidth), "the name whole");
         }
 
         [Test]

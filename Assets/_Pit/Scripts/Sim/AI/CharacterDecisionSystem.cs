@@ -24,22 +24,27 @@ namespace Pit.Sim.AI
     /// Writes intents for living characters, per location in registry order; in a location the groups' leaders decide
     /// first, then the other characters, each by PersistentId, so a group shares its leader's pick and its spread claims
     /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
-    /// claimed for their spread groups (ManualOrders.ReserveManualTarget).
+    /// claimed for their spread groups (ManualOrders.ReserveManualTarget), and so are the enemies that the shots in flight of those
+    /// on autobattle are sure to kill (ReserveSureKills).
     /// A manually controlled character carries out its orders (ManualOrders) and without one, or standing by the ally it follows,
     /// attacks enemies by itself (AttackByItself), whether the player watches its group or not; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
-    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
+    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo), then ground loot, from which a calm
+    /// passive enemy near doesn't keep it (EnemyTemper), then a reachable
     /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
     /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back
     /// to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
     /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
     /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk toward a
-    /// new target waits for the failed search's RepathTick (DecisionContext.IsWalkHeld). A character that holds back its basic
-    /// attack (BasicAttackUse) fights at the reach of its looped attack skills instead and only waits there between them, as long
-    /// as one of them could strike once ready (LoopedSkills.TryFindAttackReach). Autobattle looks for enemies and loot only
-    /// within the character's own SearchRadius (edge distance from its body); a remembered enemy may be farther.
-    /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
-    /// a clear line.
+    /// new target waits for the failed search's RepathTick (DecisionContext.IsWalkHeld). A character whose AutoAttack is off
+    /// never uses its basic attack by itself: it fights at the reach of its looped attack skills and only waits there between them,
+    /// as long as waiting would let one of them strike (LoopedSkills.TryFindAttackReach); without any it goes for nobody and keeps
+    /// to its leader, in spread too, still picking a target for its other looped skills and, in focus, for its group. Autobattle
+    /// looks for enemies and loot only within the character's own SearchRadius (edge distance from its body); a remembered enemy
+    /// may be farther. An enemy the character's own shots in flight are sure to kill (SureKills) is left out of all it does by
+    /// itself, remembered or not.
+    /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a skill
+    /// that needs a line (SkillBlob.NeedsLine) only with a clear one.
     /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
@@ -51,6 +56,7 @@ namespace Pit.Sim.AI
         private EntityQuery _bodies;
         private EntityQuery _groundItems;
         private EntityQuery _groups;
+        private EntityQuery _projectiles;
         private SkillUsability _usability;
         private SkillLevels _levels;
         private SkillHits _hits;
@@ -72,7 +78,7 @@ namespace Pit.Sim.AI
         {
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control>()
-                .WithAll<SearchRadius, BasicAttackUse, AutoAttack>()
+                .WithAll<SearchRadius, AutoAttack>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
                 .WithAllRW<ChasedTarget, ChosenStand>()
@@ -87,6 +93,7 @@ namespace Pit.Sim.AI
             _bodies = SystemAPI.QueryBuilder().WithAll<FallenBody, LocationId>().Build();
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
             _groups = SystemAPI.QueryBuilder().WithAll<Group, GroupMemberEntry>().Build();
+            _projectiles = SystemAPI.QueryBuilder().WithAll<Projectile>().Build();
             _usability = new SkillUsability(ref state);
             _levels = new SkillLevels(ref state);
             _hits = new SkillHits(ref state);
@@ -144,6 +151,8 @@ namespace Pit.Sim.AI
             var living = new LivingUnits(teams, dead, state.EntityManager);
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var fallenReach = new FallenReach(fallen, SystemAPI.GetComponentLookup<FallenBody>(true), transforms, state.EntityManager);
+            var enemyTargets = SystemAPI.GetComponentLookup<EnemyTarget>(true);
+            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
@@ -153,7 +162,7 @@ namespace Pit.Sim.AI
                 RetargetDistance = movement.RetargetDistance,
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
-                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                Content = content,
                 Sensor = sensor,
                 Usability = _usability,
                 Levels = _levels,
@@ -184,7 +193,6 @@ namespace Pit.Sim.AI
                 Manas = SystemAPI.GetComponentLookup<Mana>(true),
                 ManaThresholds = SystemAPI.GetComponentLookup<ManaThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
-                BasicAttackUses = SystemAPI.GetComponentLookup<BasicAttackUse>(true),
                 AutoAttacks = SystemAPI.GetComponentLookup<AutoAttack>(true),
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
@@ -196,7 +204,8 @@ namespace Pit.Sim.AI
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Busy = _busy,
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
-                Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
+                Picks = new TargetPick(enemyTargets, groupMembers),
+                Temper = new EnemyTemper(SystemAPI.GetComponentLookup<EnemyUnit>(true), enemyTargets, SystemAPI.GetComponentLookup<LastAttacker>(true), content, rules, tick),
                 HandTargets = new HandUseTarget(sensor, line, combat, transforms, radii, stats),
                 Candidates = new NativeList<TargetCandidate>(16, Allocator.Temp),
                 HitTargets = new NativeList<Entity>(8, Allocator.Temp),
@@ -204,6 +213,10 @@ namespace Pit.Sim.AI
             var groups = _groups.ToEntityArray(Allocator.Temp);
             var groupData = SystemAPI.GetComponentLookup<Group>(true);
             context.Leaders = new GroupLeaders(groups.Length, Allocator.Temp);
+            if (!_projectiles.IsEmpty)
+            {
+                CollectSureKills(ref state, ref context);
+            }
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
@@ -231,10 +244,12 @@ namespace Pit.Sim.AI
                 context.LocationIndex = location.Index;
                 context.Stands.BeginLocation(filter);
                 context.HasBodies = !_bodies.IsEmpty;
+                context.HasGroundItems = items.Length > 0;
                 context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living, context.Rejoining);
                 for (int i = 0; i < characters.Length; i++)
                 {
                     _manualOrders.ReserveManualTarget(characters[i], ref context);
+                    ReserveSureKills(characters[i], ref context);
                 }
 
                 // Two passes over the PersistentId order: the groups' leaders, then everyone else.
@@ -268,12 +283,61 @@ namespace Pit.Sim.AI
             context.Candidates.Dispose();
             context.HitTargets.Dispose();
             context.Leaders.Dispose();
+            context.SureKills.Dispose();
             groups.Dispose();
             if (context.Refusals.IsCreated)
             {
                 context.Refusals.Playback(state.EntityManager);
                 context.Refusals.Dispose();
             }
+        }
+
+        /// <summary>The one look of a tick at the shots in flight, in every location.</summary>
+        private void CollectSureKills(ref SystemState state, ref DecisionContext context)
+        {
+            foreach (var projectile in SystemAPI.Query<RefRO<Projectile>>())
+            {
+                ref readonly var shot = ref projectile.ValueRO;
+                // Enemies' shots leave nobody out.
+                if (shot.SourceTeam == TeamKind.Players)
+                {
+                    context.SureKills.Add(shot, ref context.Hits, ref context.Content.Value, context.Combat);
+                }
+            }
+
+            context.SureKills.Settle(context.Healths, SystemAPI.GetComponentLookup<LedOut>(true));
+        }
+
+        /// <summary>
+        /// Spread: a character on autobattle claims the enemies its own shots are sure to kill before anyone decides, so it doesn't
+        /// swap targets with a member that has another one. One under manual control claims only whom it is ordered to attack.
+        /// </summary>
+        private void ReserveSureKills(Entity character, ref DecisionContext context)
+        {
+            var kills = context.SureKills.Of(character);
+            if (kills.Length == 0 || context.IsUnderOrders(character))
+            {
+                return;
+            }
+
+            var group = context.GroupMembers[character].Group;
+            if (ModeOf(character, group, ref context) != GroupTargetMode.Spread)
+            {
+                return;
+            }
+
+            for (int i = 0; i < kills.Length; i++)
+            {
+                context.Leaders.Claim(group, kills[i], SpreadClaimKind.SureKill);
+            }
+        }
+
+        /// <summary>The group's mode; on its way back to its group a character fights near the leader and walks to it, whatever that is.</summary>
+        private GroupTargetMode ModeOf(Entity character, Entity group, ref DecisionContext context)
+        {
+            return !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
+                ? tactics.Mode
+                : GroupTargetMode.Defend;
         }
 
         private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
@@ -298,23 +362,19 @@ namespace Pit.Sim.AI
             }
 
             var group = context.GroupMembers[character].Group;
-            // On its way back to its group it fights near the leader and walks to it, whatever the group's mode.
-            var mode = !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
-                ? tactics.Mode
-                : GroupTargetMode.Defend;
+            var mode = ModeOf(character, group, ref context);
             // Spread searches only from the character itself and, idle, stands: it keeps to no leader.
             var leader = mode == GroupTargetMode.Spread ? Entity.Null : ReachableLeader(character, group, map, ref context);
+            bool usesBasicAttack = context.AutoAttacks[character].IsOn;
             var attackReach = default(SkillReach);
-            // Without an enemy there is nobody to wait for, so the bar is not read for it.
-            bool isHoldingBack = enemies.Length > 0
-                && context.BasicAttackUses[character].IsHeldBack
-                && _loopedSkills.TryFindAttackReach(character, ref context, out attackReach);
-            if (!isHoldingBack)
+            bool waitsForSkills = !usesBasicAttack && _loopedSkills.TryFindAttackReach(character, ref context, out attackReach);
+            if (!waitsForSkills)
             {
                 attackReach = context.ReachOf(character, ref basicAttack, 1);
             }
 
-            var target = FindTarget(character, group, mode, leader, map, enemies, attackReach, ref context, out bool isRemembered);
+            bool attacksByItself = usesBasicAttack || waitsForSkills;
+            var target = FindTarget(character, group, mode, leader, map, enemies, attackReach, attacksByItself, ref context, out bool isRemembered);
             if (context.Leaders.IsLeader(character, group))
             {
                 context.Leaders.SetLeaderTarget(group, target);
@@ -350,6 +410,16 @@ namespace Pit.Sim.AI
                 return;
             }
 
+            if (!attacksByItself)
+            {
+                // It has nothing to attack with by itself, so whom it picked is no reason to leave its group, spread or not.
+                context.Memory.Forget(character);
+                context.Stands.Forget(character);
+                var followed = mode == GroupTargetMode.Spread ? ReachableLeader(character, group, map, ref context) : leader;
+                context.KeepTo(character, followed, context.Rules.RegroupDistance, context.Rules.RegroupStopDistance);
+                return;
+            }
+
             if (target == Entity.Null)
             {
                 context.Stands.Forget(character);
@@ -358,7 +428,7 @@ namespace Pit.Sim.AI
             }
 
             bool mayWalk = !context.IsWalkHeld(character);
-            bool isCovered = isHoldingBack
+            bool isCovered = waitsForSkills
                 ? context.WalkIntoReach(character, target, context.Body(target), attackReach, map, mayWalk)
                 : context.Engage(character, target, ref basicAttack, map, mayWalk);
             KeepMemory(character, target, isCovered, isRemembered, ref context);
@@ -421,16 +491,16 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The enemy the group's mode picks (AutobattleTargets.FindReachableTarget), else the one the character remembers
-        /// (TryFindRemembered), which from there on counts as a picked one: in spread it is claimed too. Entity.Null without
-        /// either.
+        /// (TryFindRemembered), which from there on counts as a picked one. In spread it is claimed for the group, but not by a
+        /// character that attacks nobody by itself: the others would leave that enemy alone. Entity.Null without either.
         /// </summary>
-        private Entity FindTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context, out bool isRemembered)
+        private Entity FindTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, bool attacksByItself, ref DecisionContext context, out bool isRemembered)
         {
             var picked = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
             var target = PickedOrRemembered(character, picked, leader, map, attackReach, ref context, out isRemembered);
-            if (isRemembered && mode == GroupTargetMode.Spread)
+            if (mode == GroupTargetMode.Spread && attacksByItself && target != Entity.Null && context.Leaders.ClaimOn(group, target) == SpreadClaimKind.None)
             {
-                context.Leaders.Claim(group, target);
+                context.Leaders.Claim(group, target, SpreadClaimKind.Attacked);
             }
 
             return target;
@@ -476,15 +546,15 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The nearest reachable ground item (ties by PersistentId) within the character's search radius (edge distance
-        /// from its body to the item) that its inventory can take, but only while no living enemy of the location, within
-        /// the search radius or not, is within LootSafeRadius (DecisionContext.IsEnemyNear).
+        /// from its body to the item) that its inventory can take, but only while no living enemy of the location but calm passive
+        /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsLootGuarded).
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, ref DecisionContext context, out Entity loot)
         {
             loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            if (items.Length == 0 || context.IsEnemyNear)
+            if (!context.HasGroundItems || context.IsLootGuarded)
             {
                 return false;
             }

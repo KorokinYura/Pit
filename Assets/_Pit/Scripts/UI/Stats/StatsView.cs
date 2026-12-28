@@ -16,13 +16,12 @@ namespace Pit.UI.Stats
     /// <summary>
     /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config but those for
     /// tooltips only (StatLine.IsInTooltipsOnly), in groups, the six base stats in two columns above the others, the three
-    /// sliders and the two check boxes. It tells <see cref="StatsController"/> what the player did; it decides nothing.
+    /// sliders and the check box. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
-        private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
-        private const string AutoAttackDescription = "Without autobattle and with no order, walks up to enemies nearby and attacks them with the weapon. After a move order holds its place until an attack order or a skill; there, and beside an ally it follows, attacks only those in reach. Off: doesn't attack by itself.";
+        private const string AutoAttackDescription = "Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move or follow order only on those in reach). Off: only on your attack order; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -49,11 +48,7 @@ namespace Pit.UI.Stats
         public PixelSlider Mana = null!;
         public TMP_Text SearchName = null!;
         public PixelSlider Search = null!;
-        [Tooltip("Checked: autobattle uses the basic attack while the looped attack skills cool down. Its label is its child.")]
-        public CheckBox BasicAttack = null!;
-        public TMP_Text BasicAttackName = null!;
-        public HoverTip BasicAttackTip = null!;
-        [Tooltip("Checked: under manual control and without an order the character attacks enemies nearby. Its label is its child.")]
+        [Tooltip("Checked: the character uses its basic attack without an attack order, on autobattle and under manual control. Its label is its child.")]
         public CheckBox AutoAttack = null!;
         public TMP_Text AutoAttackName = null!;
         public HoverTip AutoAttackTip = null!;
@@ -66,8 +61,6 @@ namespace Pit.UI.Stats
 
         /// <summary>One per stat line of the config that is not for tooltips only, in its order.</summary>
         public IReadOnlyList<StatRowView> Rows => _rows;
-
-        public Action? BasicAttackClicked { get; set; }
 
         public Action? AutoAttackClicked { get; set; }
 
@@ -86,15 +79,11 @@ namespace Pit.UI.Stats
             HealName.color = config.TextColor;
             ManaName.color = config.TextColor;
             SearchName.color = config.TextColor;
-            BasicAttackName.color = config.TextColor;
             AutoAttackName.color = config.TextColor;
-            BasicAttackTip.Attach(tooltip, BasicAttackName.text, BasicAttackDescription);
             AutoAttackTip.Attach(tooltip, AutoAttackName.text, AutoAttackDescription);
-            // Their looks and their state agree from here on: ShowCheckBoxes draws only a change.
-            BasicAttack.Set(true);
+            // Its look and its state agree from here on: ShowAutoAttack draws only a change.
             AutoAttack.Set(true);
             AutoAttack.onClick.AddListener(() => AutoAttackClicked?.Invoke());
-            BasicAttack.onClick.AddListener(() => BasicAttackClicked?.Invoke());
             TitleTip.Attach(tooltip);
             Heal.Step = config.ThresholdStep;
             Mana.Step = config.ThresholdStep;
@@ -139,20 +128,19 @@ namespace Pit.UI.Stats
             Heal.Forget();
             Mana.Forget();
             Search.Forget();
-            BasicAttackClicked = null;
             AutoAttackClicked = null;
         }
 
-        /// <summary>
-        /// The check boxes: whether the basic attack is used between the skills, and whether the auto-attack is on.
-        /// </summary>
-        public void ShowCheckBoxes(bool isBasicAttackUsed, bool isAutoAttackOn)
+        /// <summary>The check box: whether the auto-attack is on.</summary>
+        public void ShowAutoAttack(bool isOn)
         {
-            Show(BasicAttack, isBasicAttackUsed);
-            Show(AutoAttack, isAutoAttackOn);
+            if (isOn != AutoAttack.IsOn)
+            {
+                AutoAttack.Set(isOn);
+            }
         }
 
-        /// <summary>Draws what changed since the last draw; not the sliders and the check boxes.</summary>
+        /// <summary>Draws what changed since the last draw; not the sliders and the check box.</summary>
         public void Draw(ObservableData<StatsSnapshot> data)
         {
             foreach (var row in _rows)
@@ -173,14 +161,6 @@ namespace Pit.UI.Stats
             foreach (var row in _rows)
             {
                 row.Show(stats.Stats, _text, _facts.PerInterval);
-            }
-        }
-
-        private void Show(CheckBox box, bool isOn)
-        {
-            if (isOn != box.IsOn)
-            {
-                box.Set(isOn);
             }
         }
 

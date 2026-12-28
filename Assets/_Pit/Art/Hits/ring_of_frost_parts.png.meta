@@ -1,0 +1,5534 @@
+fileFormatVersion: 2
+guid: 0c8138124d914ae40ba007553822c54f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5962483448486596011
+    second: ring_of_frost_parts_0
+  - first:
+      213: 4176642995788939859
+    second: ring_of_frost_parts_1
+  - first:
+      213: 2387341411040861073
+    second: ring_of_frost_parts_2
+  - first:
+      213: 2574186660215401810
+    second: ring_of_frost_parts_3
+  - first:
+      213: -6689915038181594050
+    second: ring_of_frost_parts_4
+  - first:
+      213: 2641989502432358701
+    second: ring_of_frost_parts_5
+  - first:
+      213: -3909950504397744392
+    second: ring_of_frost_parts_6
+  - first:
+      213: -1675048947741050845
+    second: ring_of_frost_parts_7
+  - first:
+      213: 1177221793215489507
+    second: ring_of_frost_parts_8
+  - first:
+      213: 8441135893741257293
+    second: ring_of_frost_parts_9
+  - first:
+      213: 885954182469468487
+    second: ring_of_frost_parts_10
+  - first:
+      213: -6143575116067266377
+    second: ring_of_frost_parts_11
+  - first:
+      213: 5983187057939398640
+    second: ring_of_frost_parts_12
+  - first:
+      213: 7555007341931146451
+    second: ring_of_frost_parts_13
+  - first:
+      213: -5717352597237048138
+    second: ring_of_frost_parts_14
+  - first:
+      213: -9092570046567429120
+    second: ring_of_frost_parts_15
+  - first:
+      213: 8732257240469592116
+    second: ring_of_frost_parts_16
+  - first:
+      213: 4768679452510242822
+    second: ring_of_frost_parts_17
+  - first:
+      213: 3422522703636855098
+    second: ring_of_frost_parts_18
+  - first:
+      213: 8657278173349538644
+    second: ring_of_frost_parts_19
+  - first:
+      213: -8347315804012269410
+    second: ring_of_frost_parts_20
+  - first:
+      213: 517841789849111201
+    second: ring_of_frost_parts_21
+  - first:
+      213: -5328448619871783004
+    second: ring_of_frost_parts_22
+  - first:
+      213: 8569297879590205556
+    second: ring_of_frost_parts_23
+  - first:
+      213: -7926358413459471440
+    second: ring_of_frost_parts_24
+  - first:
+      213: 271061027818340535
+    second: ring_of_frost_parts_25
+  - first:
+      213: 1630425055126711939
+    second: ring_of_frost_parts_26
+  - first:
+      213: 1618008405676401446
+    second: ring_of_frost_parts_27
+  - first:
+      213: -3354899056020921577
+    second: ring_of_frost_parts_28
+  - first:
+      213: 2924851274789646929
+    second: ring_of_frost_parts_29
+  - first:
+      213: 3409668170781664606
+    second: ring_of_frost_parts_30
+  - first:
+      213: 2849115265432541304
+    second: ring_of_frost_parts_31
+  - first:
+      213: -7078089212381435016
+    second: ring_of_frost_parts_32
+  - first:
+      213: -4610124529281445058
+    second: ring_of_frost_parts_33
+  - first:
+      213: 2499863043001669810
+    second: ring_of_frost_parts_34
+  - first:
+      213: 7482493028972134271
+    second: ring_of_frost_parts_35
+  - first:
+      213: -435214233817801461
+    second: ring_of_frost_parts_36
+  - first:
+      213: 844080262714502116
+    second: ring_of_frost_parts_37
+  - first:
+      213: 9014380620832448146
+    second: ring_of_frost_parts_38
+  - first:
+      213: 4187542923221536760
+    second: ring_of_frost_parts_39
+  - first:
+      213: -2735078181487685997
+    second: ring_of_frost_parts_40
+  - first:
+      213: -7598842829173421285
+    second: ring_of_frost_parts_41
+  - first:
+      213: -6941561208506532402
+    second: ring_of_frost_parts_42
+  - first:
+      213: 6574062190007808672
+    second: ring_of_frost_parts_43
+  - first:
+      213: -3166542212456906800
+    second: ring_of_frost_parts_44
+  - first:
+      213: -8786054355911035399
+    second: ring_of_frost_parts_45
+  - first:
+      213: -2134150501071335251
+    second: ring_of_frost_parts_46
+  - first:
+      213: 5508416198709740153
+    second: ring_of_frost_parts_47
+  - first:
+      213: -4436458417855602766
+    second: ring_of_frost_parts_48
+  - first:
+      213: 9030970235729705648
+    second: ring_of_frost_parts_49
+  - first:
+      213: -5021621636831383777
+    second: ring_of_frost_parts_50
+  - first:
+      213: -3514205437240820578
+    second: ring_of_frost_parts_51
+  - first:
+      213: -5135153096044915697
+    second: ring_of_frost_parts_52
+  - first:
+      213: -5371750891115975226
+    second: ring_of_frost_parts_53
+  - first:
+      213: 309379152897490581
+    second: ring_of_frost_parts_54
+  - first:
+      213: -5251192152254688819
+    second: ring_of_frost_parts_55
+  - first:
+      213: 1991920641538847008
+    second: ring_of_frost_parts_56
+  - first:
+      213: 1930702675604758033
+    second: ring_of_frost_parts_57
+  - first:
+      213: 5210157721510313087
+    second: ring_of_frost_parts_58
+  - first:
+      213: 7335285291932894599
+    second: ring_of_frost_parts_59
+  - first:
+      213: -725626896522183051
+    second: ring_of_frost_parts_60
+  - first:
+      213: 5732127411317111421
+    second: ring_of_frost_parts_61
+  - first:
+      213: -6201064577035803995
+    second: ring_of_frost_parts_62
+  - first:
+      213: -6132169321040992071
+    second: ring_of_frost_parts_63
+  - first:
+      213: 3044540155650265980
+    second: ring_of_frost_parts_64
+  - first:
+      213: 5603966571258726488
+    second: ring_of_frost_parts_65
+  - first:
+      213: -6794729009228183119
+    second: ring_of_frost_parts_66
+  - first:
+      213: 250558522004635141
+    second: ring_of_frost_parts_67
+  - first:
+      213: 3681733236443184818
+    second: ring_of_frost_parts_68
+  - first:
+      213: 3582578074445987568
+    second: ring_of_frost_parts_69
+  - first:
+      213: -2214382657182105694
+    second: ring_of_frost_parts_70
+  - first:
+      213: -8622137490726883529
+    second: ring_of_frost_parts_71
+  - first:
+      213: -8889319091839408013
+    second: ring_of_frost_parts_72
+  - first:
+      213: 7797314241894341300
+    second: ring_of_frost_parts_73
+  - first:
+      213: 8894301131345354523
+    second: ring_of_frost_parts_74
+  - first:
+      213: -1825644724404966784
+    second: ring_of_frost_parts_75
+  - first:
+      213: 649961307304149450
+    second: ring_of_frost_parts_76
+  - first:
+      213: -3422092362752859662
+    second: ring_of_frost_parts_77
+  - first:
+      213: 4744067975482970092
+    second: ring_of_frost_parts_78
+  - first:
+      213: -1277026945069718121
+    second: ring_of_frost_parts_79
+  - first:
+      213: -9150100054541867335
+    second: ring_of_frost_parts_80
+  - first:
+      213: -1505155953498257145
+    second: ring_of_frost_parts_81
+  - first:
+      213: -3049594828261108423
+    second: ring_of_frost_parts_82
+  - first:
+      213: -5540734128436013553
+    second: ring_of_frost_parts_83
+  - first:
+      213: -631419375936975304
+    second: ring_of_frost_parts_84
+  - first:
+      213: -7219548401443374251
+    second: ring_of_frost_parts_85
+  - first:
+      213: -3151305249780598654
+    second: ring_of_frost_parts_86
+  - first:
+      213: -6386105698940325879
+    second: ring_of_frost_parts_87
+  - first:
+      213: 757246262681002194
+    second: ring_of_frost_parts_88
+  - first:
+      213: 6464184213752928110
+    second: ring_of_frost_parts_89
+  - first:
+      213: 4222276861240902672
+    second: ring_of_frost_parts_90
+  - first:
+      213: 7663280868974811330
+    second: ring_of_frost_parts_91
+  - first:
+      213: -5881490598605487004
+    second: ring_of_frost_parts_92
+  - first:
+      213: -5369511120515284638
+    second: ring_of_frost_parts_93
+  - first:
+      213: -4213986161844594588
+    second: ring_of_frost_parts_94
+  - first:
+      213: 4303860974292051453
+    second: ring_of_frost_parts_95
+  - first:
+      213: -7175516425377796831
+    second: ring_of_frost_parts_96
+  - first:
+      213: -3031656656493631874
+    second: ring_of_frost_parts_97
+  - first:
+      213: -6559636565291636426
+    second: ring_of_frost_parts_98
+  - first:
+      213: 7935234608080551402
+    second: ring_of_frost_parts_99
+  - first:
+      213: -5030021449955876380
+    second: ring_of_frost_parts_100
+  - first:
+      213: 2657506034518834529
+    second: ring_of_frost_parts_101
+  - first:
+      213: 6729799215936143268
+    second: ring_of_frost_parts_102
+  - first:
+      213: 2334213033572996706
+    second: ring_of_frost_parts_103
+  - first:
+      213: -758982726526181022
+    second: ring_of_frost_parts_104
+  - first:
+      213: -261810786009244536
+    second: ring_of_frost_parts_105
+  - first:
+      213: 5270534333535035749
+    second: ring_of_frost_parts_106
+  - first:
+      213: 6779372673942401797
+    second: ring_of_frost_parts_107
+  - first:
+      213: -6785679006517647819
+    second: ring_of_frost_parts_108
+  - first:
+      213: -915696757224830320
+    second: ring_of_frost_parts_109
+  - first:
+      213: 5952929681462009392
+    second: ring_of_frost_parts_110
+  - first:
+      213: -2735975116487211048
+    second: ring_of_frost_parts_111
+  - first:
+      213: 3430350002004509775
+    second: ring_of_frost_parts_112
+  - first:
+      213: -8136989070863229640
+    second: ring_of_frost_parts_113
+  - first:
+      213: 6174775482129084243
+    second: ring_of_frost_parts_114
+  - first:
+      213: -3125206891289461909
+    second: ring_of_frost_parts_115
+  - first:
+      213: 8725711081028124870
+    second: ring_of_frost_parts_116
+  - first:
+      213: 650620863096828368
+    second: ring_of_frost_parts_117
+  - first:
+      213: 6049423516825201460
+    second: ring_of_frost_parts_118
+  - first:
+      213: -2354455571071501954
+    second: ring_of_frost_parts_119
+  - first:
+      213: -281222157165878153
+    second: ring_of_frost_parts_120
+  - first:
+      213: 8818396951281590132
+    second: ring_of_frost_parts_121
+  - first:
+      213: -2848921188497701531
+    second: ring_of_frost_parts_122
+  - first:
+      213: -1748481597732693206
+    second: ring_of_frost_parts_123
+  - first:
+      213: 881979091798962043
+    second: ring_of_frost_parts_124
+  - first:
+      213: -4459290509886324435
+    second: ring_of_frost_parts_125
+  - first:
+      213: -7261243212131641742
+    second: ring_of_frost_parts_126
+  - first:
+      213: -1470455185462248853
+    second: ring_of_frost_parts_127
+  - first:
+      213: -1805450765614862794
+    second: ring_of_frost_parts_128
+  - first:
+      213: -5656777959868076329
+    second: ring_of_frost_parts_129
+  - first:
+      213: -7486263506062189010
+    second: ring_of_frost_parts_130
+  - first:
+      213: -684318449437815423
+    second: ring_of_frost_parts_131
+  - first:
+      213: -272884346118365598
+    second: ring_of_frost_parts_132
+  - first:
+      213: 5787888211547883858
+    second: ring_of_frost_parts_133
+  - first:
+      213: 6539144536468958352
+    second: ring_of_frost_parts_134
+  - first:
+      213: 7603075629135331262
+    second: ring_of_frost_parts_135
+  - first:
+      213: -7148915587994327198
+    second: ring_of_frost_parts_136
+  - first:
+      213: 7173692878436085832
+    second: ring_of_frost_parts_137
+  - first:
+      213: -4715502921938552756
+    second: ring_of_frost_parts_138
+  - first:
+      213: 2321087503795930186
+    second: ring_of_frost_parts_139
+  - first:
+      213: -7229115400756666679
+    second: ring_of_frost_parts_140
+  - first:
+      213: 1467669046849559635
+    second: ring_of_frost_parts_141
+  - first:
+      213: 8860604886983414616
+    second: ring_of_frost_parts_142
+  - first:
+      213: 8621782406909824796
+    second: ring_of_frost_parts_143
+  - first:
+      213: 1542485278196175131
+    second: ring_of_frost_parts_144
+  - first:
+      213: -4071446233388888271
+    second: ring_of_frost_parts_145
+  - first:
+      213: 2697022242773415528
+    second: ring_of_frost_parts_146
+  - first:
+      213: 2933947543707122854
+    second: ring_of_frost_parts_147
+  - first:
+      213: -3471847356256126493
+    second: ring_of_frost_parts_148
+  - first:
+      213: -6910145434245828188
+    second: ring_of_frost_parts_149
+  - first:
+      213: -7152236313107592128
+    second: ring_of_frost_parts_150
+  - first:
+      213: -1071843713691381571
+    second: ring_of_frost_parts_151
+  - first:
+      213: -6312603477368873810
+    second: ring_of_frost_parts_152
+  - first:
+      213: -5389895905132459474
+    second: ring_of_frost_parts_153
+  - first:
+      213: 4400689000686810854
+    second: ring_of_frost_parts_154
+  - first:
+      213: -8576125389620396892
+    second: ring_of_frost_parts_155
+  - first:
+      213: 2327923717008622714
+    second: ring_of_frost_parts_156
+  - first:
+      213: 3567404749240145331
+    second: ring_of_frost_parts_157
+  - first:
+      213: 8808720301441173130
+    second: ring_of_frost_parts_158
+  - first:
+      213: -6733143056271876046
+    second: ring_of_frost_parts_159
+  - first:
+      213: 4938101647514436709
+    second: ring_of_frost_parts_160
+  - first:
+      213: 2598782122584362105
+    second: ring_of_frost_parts_161
+  - first:
+      213: -6830984585228362388
+    second: ring_of_frost_parts_162
+  - first:
+      213: -6979470348004208696
+    second: ring_of_frost_parts_163
+  - first:
+      213: -383340716376118908
+    second: ring_of_frost_parts_164
+  - first:
+      213: -1862989597642209107
+    second: ring_of_frost_parts_165
+  - first:
+      213: -4224817403745157359
+    second: ring_of_frost_parts_166
+  - first:
+      213: -5835709445393191587
+    second: ring_of_frost_parts_167
+  - first:
+      213: -6285988604396003082
+    second: ring_of_frost_parts_168
+  - first:
+      213: -7870912119364789412
+    second: ring_of_frost_parts_169
+  - first:
+      213: -7511513835106434784
+    second: ring_of_frost_parts_170
+  - first:
+      213: 6578569011528844587
+    second: ring_of_frost_parts_171
+  - first:
+      213: 4818412662731235877
+    second: ring_of_frost_parts_172
+  - first:
+      213: -7986124286815111793
+    second: ring_of_frost_parts_173
+  - first:
+      213: 7643170330638689443
+    second: ring_of_frost_parts_174
+  - first:
+      213: 2205610376661474108
+    second: ring_of_frost_parts_175
+  - first:
+      213: -4450278433035036030
+    second: ring_of_frost_parts_176
+  - first:
+      213: 7557440352522348879
+    second: ring_of_frost_parts_177
+  - first:
+      213: 2652782864008831094
+    second: ring_of_frost_parts_178
+  - first:
+      213: 3798326988482197976
+    second: ring_of_frost_parts_179
+  - first:
+      213: 9106331243332418538
+    second: ring_of_frost_parts_180
+  - first:
+      213: 5726880284881515572
+    second: ring_of_frost_parts_181
+  - first:
+      213: -4923904388385168269
+    second: ring_of_frost_parts_182
+  - first:
+      213: -8634704983119489952
+    second: ring_of_frost_parts_183
+  - first:
+      213: 7780038400390722251
+    second: ring_of_frost_parts_184
+  - first:
+      213: -4776315092886512576
+    second: ring_of_frost_parts_185
+  - first:
+      213: 7070347569699244531
+    second: ring_of_frost_parts_186
+  - first:
+      213: -749862779895533692
+    second: ring_of_frost_parts_187
+  - first:
+      213: -2058653254887363503
+    second: ring_of_frost_parts_188
+  - first:
+      213: -826852591179332638
+    second: ring_of_frost_parts_189
+  - first:
+      213: -6292187971639047760
+    second: ring_of_frost_parts_190
+  - first:
+      213: -3285574288037308022
+    second: ring_of_frost_parts_191
+  - first:
+      213: 4569566744946187009
+    second: ring_of_frost_parts_192
+  - first:
+      213: -7827920839786184571
+    second: ring_of_frost_parts_193
+  - first:
+      213: -8121935689891933613
+    second: ring_of_frost_parts_194
+  - first:
+      213: 5304281452850867518
+    second: ring_of_frost_parts_195
+  - first:
+      213: -5171183917874803012
+    second: ring_of_frost_parts_196
+  - first:
+      213: -5444660432425634427
+    second: ring_of_frost_parts_197
+  - first:
+      213: 175736752728053957
+    second: ring_of_frost_parts_198
+  - first:
+      213: -7652329056908424961
+    second: ring_of_frost_parts_199
+  - first:
+      213: 8297491669300526135
+    second: ring_of_frost_parts_200
+  - first:
+      213: -2658543631570939709
+    second: ring_of_frost_parts_201
+  - first:
+      213: -845154994076249254
+    second: ring_of_frost_parts_202
+  - first:
+      213: 4861140389490572782
+    second: ring_of_frost_parts_203
+  - first:
+      213: -4186143994158490613
+    second: ring_of_frost_parts_204
+  - first:
+      213: -5667382055172208268
+    second: ring_of_frost_parts_205
+  - first:
+      213: 9184384433995475425
+    second: ring_of_frost_parts_206
+  - first:
+      213: 5215457712960796228
+    second: ring_of_frost_parts_207
+  - first:
+      213: -9120233741391216411
+    second: ring_of_frost_parts_208
+  - first:
+      213: 6452261991208896149
+    second: ring_of_frost_parts_209
+  - first:
+      213: -6827839342696517325
+    second: ring_of_frost_parts_210
+  - first:
+      213: 182199785174150074
+    second: ring_of_frost_parts_211
+  - first:
+      213: -8068183792341394337
+    second: ring_of_frost_parts_212
+  - first:
+      213: -1066332831277905885
+    second: ring_of_frost_parts_213
+  - first:
+      213: 6285820388916243028
+    second: ring_of_frost_parts_214
+  - first:
+      213: 3051278793469345963
+    second: ring_of_frost_parts_215
+  - first:
+      213: 6947270834186970980
+    second: ring_of_frost_parts_216
+  - first:
+      213: 90370551033007901
+    second: ring_of_frost_parts_217
+  - first:
+      213: 2143564325453993655
+    second: ring_of_frost_parts_218
+  - first:
+      213: -2475570068935784638
+    second: ring_of_frost_parts_219
+  - first:
+      213: 4877395315846428380
+    second: ring_of_frost_parts_220
+  - first:
+      213: -9168667428693352950
+    second: ring_of_frost_parts_221
+  - first:
+      213: -9185744883793809395
+    second: ring_of_frost_parts_222
+  - first:
+      213: 6824063256687387697
+    second: ring_of_frost_parts_223
+  - first:
+      213: 6690835706736795977
+    second: ring_of_frost_parts_224
+  - first:
+      213: 5509537479387029420
+    second: ring_of_frost_parts_225
+  - first:
+      213: 1260928691416649695
+    second: ring_of_frost_parts_226
+  - first:
+      213: -7350209768501280944
+    second: ring_of_frost_parts_227
+  - first:
+      213: 6526078514433999024
+    second: ring_of_frost_parts_228
+  - first:
+      213: 1108008130337969279
+    second: ring_of_frost_parts_229
+  - first:
+      213: 541451582519792165
+    second: ring_of_frost_parts_230
+  - first:
+      213: 4728184450860616091
+    second: ring_of_frost_parts_231
+  - first:
+      213: -5877455535415709222
+    second: ring_of_frost_parts_232
+  - first:
+      213: -8790704583998823763
+    second: ring_of_frost_parts_233
+  - first:
+      213: 3847240458479342969
+    second: ring_of_frost_parts_234
+  - first:
+      213: 6721177851901682967
+    second: ring_of_frost_parts_235
+  - first:
+      213: -1802033039108089452
+    second: ring_of_frost_parts_236
+  - first:
+      213: -1546421528971869558
+    second: ring_of_frost_parts_237
+  - first:
+      213: -7113567152513505698
+    second: ring_of_frost_parts_238
+  - first:
+      213: -5934499971199438922
+    second: ring_of_frost_parts_239
+  - first:
+      213: 4948837659328122214
+    second: ring_of_frost_parts_240
+  - first:
+      213: -7770865015958139729
+    second: ring_of_frost_parts_241
+  - first:
+      213: -866279461496754493
+    second: ring_of_frost_parts_242
+  - first:
+      213: 6391974788211049983
+    second: ring_of_frost_parts_243
+  - first:
+      213: -8995216326071716531
+    second: ring_of_frost_parts_244
+  - first:
+      213: 6881592755287770114
+    second: ring_of_frost_parts_245
+  - first:
+      213: -8934480121715710793
+    second: ring_of_frost_parts_246
+  - first:
+      213: -3259710488932117813
+    second: ring_of_frost_parts_247
+  - first:
+      213: 4824805811384038796
+    second: ring_of_frost_parts_248
+  - first:
+      213: -1223326213865918018
+    second: ring_of_frost_parts_249
+  - first:
+      213: 7813281686165948750
+    second: ring_of_frost_parts_250
+  - first:
+      213: -1237765177851145911
+    second: ring_of_frost_parts_251
+  - first:
+      213: 4544891387218501915
+    second: ring_of_frost_parts_252
+  - first:
+      213: 4774170184804084620
+    second: ring_of_frost_parts_253
+  - first:
+      213: -6781397667623057409
+    second: ring_of_frost_parts_254
+  - first:
+      213: 8334410585954742490
+    second: ring_of_frost_parts_255
+  - first:
+      213: -6277218093727070023
+    second: ring_of_frost_parts_256
+  - first:
+      213: -7690636939662873939
+    second: ring_of_frost_parts_257
+  - first:
+      213: 6997448225969577298
+    second: ring_of_frost_parts_258
+  - first:
+      213: -5565938132964446531
+    second: ring_of_frost_parts_259
+  - first:
+      213: 1907442491451457722
+    second: ring_of_frost_parts_260
+  - first:
+      213: -8408604194499561814
+    second: ring_of_frost_parts_261
+  - first:
+      213: 6008515633991363918
+    second: ring_of_frost_parts_262
+  - first:
+      213: -6918964870371871675
+    second: ring_of_frost_parts_263
+  - first:
+      213: -2204386029497980500
+    second: ring_of_frost_parts_264
+  - first:
+      213: -8292427543209580194
+    second: ring_of_frost_parts_265
+  - first:
+      213: -8322506911294907309
+    second: ring_of_frost_parts_266
+  - first:
+      213: -4835363048305558434
+    second: ring_of_frost_parts_267
+  - first:
+      213: -1272232333429406094
+    second: ring_of_frost_parts_268
+  - first:
+      213: -3096943178306131627
+    second: ring_of_frost_parts_269
+  - first:
+      213: 4505961875173798288
+    second: ring_of_frost_parts_270
+  - first:
+      213: -3395035867879038275
+    second: ring_of_frost_parts_271
+  - first:
+      213: 558583282105379900
+    second: ring_of_frost_parts_272
+  - first:
+      213: 8810273994984516748
+    second: ring_of_frost_parts_273
+  - first:
+      213: -8017448316887608031
+    second: ring_of_frost_parts_274
+  - first:
+      213: 2626377713365042278
+    second: ring_of_frost_parts_275
+  - first:
+      213: -7727921531478061300
+    second: ring_of_frost_parts_276
+  - first:
+      213: -5028933193252888733
+    second: ring_of_frost_parts_277
+  - first:
+      213: -8117494113251955486
+    second: ring_of_frost_parts_278
+  - first:
+      213: -291206301718203964
+    second: ring_of_frost_parts_279
+  - first:
+      213: -7714113918436374468
+    second: ring_of_frost_parts_280
+  - first:
+      213: 7541502337054060799
+    second: ring_of_frost_parts_281
+  - first:
+      213: 5036514094232062059
+    second: ring_of_frost_parts_282
+  - first:
+      213: 3512825257472372355
+    second: ring_of_frost_parts_283
+  - first:
+      213: 4974053316389883743
+    second: ring_of_frost_parts_284
+  - first:
+      213: 1519685169539639913
+    second: ring_of_frost_parts_285
+  - first:
+      213: -497085709187331523
+    second: ring_of_frost_parts_286
+  - first:
+      213: -2992854753926613748
+    second: ring_of_frost_parts_287
+  - first:
+      213: 3760708815192178065
+    second: ring_of_frost_parts_288
+  - first:
+      213: 1922153397850555058
+    second: ring_of_frost_parts_289
+  - first:
+      213: 4133630037400081083
+    second: ring_of_frost_parts_290
+  - first:
+      213: 9129899179807528429
+    second: ring_of_frost_parts_291
+  - first:
+      213: 4437574073307631039
+    second: ring_of_frost_parts_292
+  - first:
+      213: 2110385105544045609
+    second: ring_of_frost_parts_293
+  - first:
+      213: 3184277851656608896
+    second: ring_of_frost_parts_294
+  - first:
+      213: 4487993211293769764
+    second: ring_of_frost_parts_295
+  - first:
+      213: 6484432845545963817
+    second: ring_of_frost_parts_296
+  - first:
+      213: 5172141835824645901
+    second: ring_of_frost_parts_297
+  - first:
+      213: -6615867328475841265
+    second: ring_of_frost_parts_298
+  - first:
+      213: -8716645885052017792
+    second: ring_of_frost_parts_299
+  - first:
+      213: -7454947441924390805
+    second: ring_of_frost_parts_300
+  - first:
+      213: 3489860753235492011
+    second: ring_of_frost_parts_301
+  - first:
+      213: -4865755206047906598
+    second: ring_of_frost_parts_302
+  - first:
+      213: -2292973382313093544
+    second: ring_of_frost_parts_303
+  - first:
+      213: 3351584897041618746
+    second: ring_of_frost_parts_304
+  - first:
+      213: 4297874011869363577
+    second: ring_of_frost_parts_305
+  - first:
+      213: 1401114073218481282
+    second: ring_of_frost_parts_306
+  - first:
+      213: 5257473845406526124
+    second: ring_of_frost_parts_307
+  - first:
+      213: -746621117076771058
+    second: ring_of_frost_parts_308
+  - first:
+      213: 135713540656108290
+    second: ring_of_frost_parts_309
+  - first:
+      213: -316412839937066895
+    second: ring_of_frost_parts_310
+  - first:
+      213: 7267308813051423231
+    second: ring_of_frost_parts_311
+  - first:
+      213: -4942303252444056745
+    second: ring_of_frost_parts_312
+  - first:
+      213: -5287819002628484644
+    second: ring_of_frost_parts_313
+  - first:
+      213: -8036817494085479621
+    second: ring_of_frost_parts_314
+  - first:
+      213: 6513690184173164145
+    second: ring_of_frost_parts_315
+  - first:
+      213: 73475857822287234
+    second: ring_of_frost_parts_316
+  - first:
+      213: -3981195321061664723
+    second: ring_of_frost_parts_317
+  - first:
+      213: 5951987988764272726
+    second: ring_of_frost_parts_318
+  - first:
+      213: 8176932415076626315
+    second: ring_of_frost_parts_319
+  - first:
+      213: -1661372367128628906
+    second: ring_of_frost_parts_320
+  - first:
+      213: -186075738341664623
+    second: ring_of_frost_parts_321
+  - first:
+      213: 5449237292088030408
+    second: ring_of_frost_parts_322
+  - first:
+      213: 7338079985699978739
+    second: ring_of_frost_parts_323
+  - first:
+      213: -5864250721521844528
+    second: ring_of_frost_parts_324
+  - first:
+      213: 9059066295564627391
+    second: ring_of_frost_parts_325
+  - first:
+      213: 3106343204568841228
+    second: ring_of_frost_parts_326
+  - first:
+      213: 6098565980433021235
+    second: ring_of_frost_parts_327
+  - first:
+      213: -183290014059675374
+    second: ring_of_frost_parts_328
+  - first:
+      213: 7874585949212275754
+    second: ring_of_frost_parts_329
+  - first:
+      213: -1962505967815295439
+    second: ring_of_frost_parts_330
+  - first:
+      213: 7543391928567184777
+    second: ring_of_frost_parts_331
+  - first:
+      213: 1237223517126604555
+    second: ring_of_frost_parts_332
+  - first:
+      213: -6354132598011450486
+    second: ring_of_frost_parts_333
+  - first:
+      213: -755124076729687210
+    second: ring_of_frost_parts_334
+  - first:
+      213: -5738795092157069417
+    second: ring_of_frost_parts_335
+  - first:
+      213: -6878116627808359609
+    second: ring_of_frost_parts_336
+  - first:
+      213: -7059308024143533512
+    second: ring_of_frost_parts_337
+  - first:
+      213: -4740694285049012904
+    second: ring_of_frost_parts_338
+  - first:
+      213: 72790774622792345
+    second: ring_of_frost_parts_339
+  - first:
+      213: 8658273964358574339
+    second: ring_of_frost_parts_340
+  - first:
+      213: 8621493398762556257
+    second: ring_of_frost_parts_341
+  - first:
+      213: -8446590005792729700
+    second: ring_of_frost_parts_342
+  - first:
+      213: -7523031558052627255
+    second: ring_of_frost_parts_343
+  - first:
+      213: 7313594625658150031
+    second: ring_of_frost_parts_344
+  - first:
+      213: 980283927389637333
+    second: ring_of_frost_parts_345
+  - first:
+      213: 1284087232003981171
+    second: ring_of_frost_parts_346
+  - first:
+      213: 3295307905627887670
+    second: ring_of_frost_parts_347
+  - first:
+      213: -3518515264003793434
+    second: ring_of_frost_parts_348
+  - first:
+      213: 4445690315212893504
+    second: ring_of_frost_parts_349
+  - first:
+      213: 6939213119999402225
+    second: ring_of_frost_parts_350
+  - first:
+      213: -9195784291789639803
+    second: ring_of_frost_parts_351
+  - first:
+      213: 3437589002381351350
+    second: ring_of_frost_parts_352
+  - first:
+      213: 183748782074599990
+    second: ring_of_frost_parts_353
+  - first:
+      213: -9035080084782042636
+    second: ring_of_frost_parts_354
+  - first:
+      213: 1928973019533490925
+    second: ring_of_frost_parts_355
+  - first:
+      213: -4746633016736149243
+    second: ring_of_frost_parts_356
+  - first:
+      213: 1428599105735874952
+    second: ring_of_frost_parts_357
+  - first:
+      213: -5188176052390856077
+    second: ring_of_frost_parts_358
+  - first:
+      213: 1846709838263342863
+    second: ring_of_frost_parts_359
+  - first:
+      213: -8165896704214833992
+    second: ring_of_frost_parts_360
+  - first:
+      213: 4783660746075442682
+    second: ring_of_frost_parts_361
+  - first:
+      213: 885513374955317066
+    second: ring_of_frost_parts_362
+  - first:
+      213: 1845302844883158263
+    second: ring_of_frost_parts_363
+  - first:
+      213: 1128734634625060290
+    second: ring_of_frost_parts_364
+  - first:
+      213: -2214791068422967506
+    second: ring_of_frost_parts_365
+  - first:
+      213: -2342423102543012752
+    second: ring_of_frost_parts_366
+  - first:
+      213: -3398499135190023784
+    second: ring_of_frost_parts_367
+  - first:
+      213: 9220209156534221223
+    second: ring_of_frost_parts_368
+  - first:
+      213: -7643455906540220948
+    second: ring_of_frost_parts_369
+  - first:
+      213: 7877512519550844449
+    second: ring_of_frost_parts_370
+  - first:
+      213: -4898033987485865845
+    second: ring_of_frost_parts_371
+  - first:
+      213: -9161443117846385125
+    second: ring_of_frost_parts_372
+  - first:
+      213: -5396723658805881725
+    second: ring_of_frost_parts_373
+  - first:
+      213: 2819671373318944568
+    second: ring_of_frost_parts_374
+  - first:
+      213: 7737031553007571092
+    second: ring_of_frost_parts_375
+  - first:
+      213: -8652259422355530786
+    second: ring_of_frost_parts_376
+  - first:
+      213: -380948743896434174
+    second: ring_of_frost_parts_377
+  - first:
+      213: 2691552946320380628
+    second: ring_of_frost_parts_378
+  - first:
+      213: -5003774997290517124
+    second: ring_of_frost_parts_379
+  - first:
+      213: -6934311286026139699
+    second: ring_of_frost_parts_380
+  - first:
+      213: 1343396148040485416
+    second: ring_of_frost_parts_381
+  - first:
+      213: -3163880078178272822
+    second: ring_of_frost_parts_382
+  - first:
+      213: 1643564980158313426
+    second: ring_of_frost_parts_383
+  - first:
+      213: -2312974438639647530
+    second: ring_of_frost_parts_384
+  - first:
+      213: 572956364248655650
+    second: ring_of_frost_parts_385
+  - first:
+      213: -4781491111578135593
+    second: ring_of_frost_parts_386
+  - first:
+      213: 8235354829722765444
+    second: ring_of_frost_parts_387
+  - first:
+      213: 5276190166533757214
+    second: ring_of_frost_parts_388
+  - first:
+      213: 7700521240675994190
+    second: ring_of_frost_parts_389
+  - first:
+      213: -853120225787895064
+    second: ring_of_frost_parts_390
+  - first:
+      213: -5076332493159135785
+    second: ring_of_frost_parts_391
+  - first:
+      213: -5125584886674560355
+    second: ring_of_frost_parts_392
+  - first:
+      213: 5502073542799970548
+    second: ring_of_frost_parts_393
+  - first:
+      213: 2823918250848208643
+    second: ring_of_frost_parts_394
+  - first:
+      213: 1270349156860197696
+    second: ring_of_frost_parts_395
+  - first:
+      213: -1270298962348615155
+    second: ring_of_frost_parts_396
+  - first:
+      213: 3065026305334412626
+    second: ring_of_frost_parts_397
+  - first:
+      213: -5202456617047539856
+    second: ring_of_frost_parts_398
+  - first:
+      213: 6852687135580044415
+    second: ring_of_frost_parts_399
+  - first:
+      213: 8331718755917022235
+    second: ring_of_frost_parts_400
+  - first:
+      213: -3865367761716161647
+    second: ring_of_frost_parts_401
+  - first:
+      213: 7223278176003682019
+    second: ring_of_frost_parts_402
+  - first:
+      213: -2825585460865033525
+    second: ring_of_frost_parts_403
+  - first:
+      213: 8179749665177831207
+    second: ring_of_frost_parts_404
+  - first:
+      213: -7657460796005603808
+    second: ring_of_frost_parts_405
+  - first:
+      213: 5004719591773093881
+    second: ring_of_frost_parts_406
+  - first:
+      213: -1843044289159662246
+    second: ring_of_frost_parts_407
+  - first:
+      213: 1987650914786059312
+    second: ring_of_frost_parts_408
+  - first:
+      213: -3290893591120454263
+    second: ring_of_frost_parts_409
+  - first:
+      213: -1145221485081631
+    second: ring_of_frost_parts_410
+  - first:
+      213: -2282240882305561880
+    second: ring_of_frost_parts_411
+  - first:
+      213: 9170963561943907934
+    second: ring_of_frost_parts_412
+  - first:
+      213: 4557756298134104383
+    second: ring_of_frost_parts_413
+  - first:
+      213: -5387766664072480971
+    second: ring_of_frost_parts_414
+  - first:
+      213: 7902290440690712564
+    second: ring_of_frost_parts_415
+  - first:
+      213: 3253486180033778551
+    second: ring_of_frost_parts_416
+  - first:
+      213: 3494631326789477546
+    second: ring_of_frost_parts_417
+  - first:
+      213: 6573507485771328457
+    second: ring_of_frost_parts_418
+  - first:
+      213: -2475043971422466139
+    second: ring_of_frost_parts_419
+  - first:
+      213: 1304956607914640889
+    second: ring_of_frost_parts_420
+  - first:
+      213: -6879265324048176710
+    second: ring_of_frost_parts_421
+  - first:
+      213: 4492699439922828834
+    second: ring_of_frost_parts_422
+  - first:
+      213: -6534245651701961456
+    second: ring_of_frost_parts_423
+  - first:
+      213: 868280777628086209
+    second: ring_of_frost_parts_424
+  - first:
+      213: -3150736350300914834
+    second: ring_of_frost_parts_425
+  - first:
+      213: 7769016658365535530
+    second: ring_of_frost_parts_426
+  - first:
+      213: 6162625437278617331
+    second: ring_of_frost_parts_427
+  - first:
+      213: -3982513477922162507
+    second: ring_of_frost_parts_428
+  - first:
+      213: 2055205537165621086
+    second: ring_of_frost_parts_429
+  - first:
+      213: 4110093376464351975
+    second: ring_of_frost_parts_430
+  - first:
+      213: -4674256839514303874
+    second: ring_of_frost_parts_431
+  - first:
+      213: 8576224536758045563
+    second: ring_of_frost_parts_432
+  - first:
+      213: 4308940487308223117
+    second: ring_of_frost_parts_433
+  - first:
+      213: -4225570512275724838
+    second: ring_of_frost_parts_434
+  - first:
+      213: 653670417225208073
+    second: ring_of_frost_parts_435
+  - first:
+      213: -7786399947022042662
+    second: ring_of_frost_parts_436
+  - first:
+      213: -1289531622110501088
+    second: ring_of_frost_parts_437
+  - first:
+      213: 3926000572526156023
+    second: ring_of_frost_parts_438
+  - first:
+      213: -9000318407778854315
+    second: ring_of_frost_parts_439
+  - first:
+      213: -7118071585903530874
+    second: ring_of_frost_parts_440
+  - first:
+      213: 8986077569376356239
+    second: ring_of_frost_parts_441
+  - first:
+      213: 9036246533821816487
+    second: ring_of_frost_parts_442
+  - first:
+      213: -2690844778113282201
+    second: ring_of_frost_parts_443
+  - first:
+      213: -276387580235487680
+    second: ring_of_frost_parts_444
+  - first:
+      213: -8937047265110618277
+    second: ring_of_frost_parts_445
+  - first:
+      213: -3848095171274334405
+    second: ring_of_frost_parts_446
+  - first:
+      213: -8095220599377668179
+    second: ring_of_frost_parts_447
+  - first:
+      213: -8559226993116481795
+    second: ring_of_frost_parts_448
+  - first:
+      213: 4875839016600406406
+    second: ring_of_frost_parts_449
+  - first:
+      213: 2417614560642114509
+    second: ring_of_frost_parts_450
+  - first:
+      213: -8580803611870931336
+    second: ring_of_frost_parts_451
+  - first:
+      213: -8886930275298999877
+    second: ring_of_frost_parts_452
+  - first:
+      213: -3939081183313458687
+    second: ring_of_frost_parts_453
+  - first:
+      213: -7391874829011270972
+    second: ring_of_frost_parts_454
+  - first:
+      213: 5727205861280111971
+    second: ring_of_frost_parts_455
+  - first:
+      213: 2624872485837184097
+    second: ring_of_frost_parts_456
+  - first:
+      213: 3138886518824227448
+    second: ring_of_frost_parts_457
+  - first:
+      213: 4665732591046802093
+    second: ring_of_frost_parts_458
+  - first:
+      213: -3125864425805455920
+    second: ring_of_frost_parts_459
+  - first:
+      213: -1500689426773248607
+    second: ring_of_frost_parts_460
+  - first:
+      213: 7345293252860740846
+    second: ring_of_frost_parts_461
+  - first:
+      213: -6520196888222537356
+    second: ring_of_frost_parts_462
+  - first:
+      213: 1684023331911751726
+    second: ring_of_frost_parts_463
+  - first:
+      213: 649512613074486937
+    second: ring_of_frost_parts_464
+  - first:
+      213: 264393906452301210
+    second: ring_of_frost_parts_465
+  - first:
+      213: -335334314355415147
+    second: ring_of_frost_parts_466
+  - first:
+      213: -1027182586943446975
+    second: ring_of_frost_parts_467
+  - first:
+      213: 504880756483646714
+    second: ring_of_frost_parts_468
+  - first:
+      213: 5671713903925636518
+    second: ring_of_frost_parts_469
+  - first:
+      213: 437932495117819190
+    second: ring_of_frost_parts_470
+  - first:
+      213: 1062868924127017880
+    second: ring_of_frost_parts_471
+  - first:
+      213: 5141336951139977435
+    second: ring_of_frost_parts_472
+  - first:
+      213: 1520254987943030249
+    second: ring_of_frost_parts_473
+  - first:
+      213: -6273897865555390208
+    second: ring_of_frost_parts_474
+  - first:
+      213: -7611175539325816243
+    second: ring_of_frost_parts_475
+  - first:
+      213: -6848523060087089618
+    second: ring_of_frost_parts_476
+  - first:
+      213: 3413828400374889452
+    second: ring_of_frost_parts_477
+  - first:
+      213: 3771393858384337897
+    second: ring_of_frost_parts_478
+  - first:
+      213: 4312542530335486242
+    second: ring_of_frost_parts_479
+  - first:
+      213: -3467387846959636851
+    second: ring_of_frost_parts_480
+  - first:
+      213: -8446495832415689952
+    second: ring_of_frost_parts_481
+  - first:
+      213: -8113874174290755138
+    second: ring_of_frost_parts_482
+  - first:
+      213: 1303643336523912154
+    second: ring_of_frost_parts_483
+  - first:
+      213: 5046658642232860793
+    second: ring_of_frost_parts_484
+  - first:
+      213: -8759061389006579259
+    second: ring_of_frost_parts_485
+  - first:
+      213: 2725635587228114701
+    second: ring_of_frost_parts_486
+  - first:
+      213: 4793363523717970190
+    second: ring_of_frost_parts_487
+  - first:
+      213: -5093947918178202970
+    second: ring_of_frost_parts_488
+  - first:
+      213: 5658425857651556948
+    second: ring_of_frost_parts_489
+  - first:
+      213: -1689664228776379338
+    second: ring_of_frost_parts_490
+  - first:
+      213: 4295459027380460168
+    second: ring_of_frost_parts_491
+  - first:
+      213: -7684827965206694406
+    second: ring_of_frost_parts_492
+  - first:
+      213: -8067840907528098688
+    second: ring_of_frost_parts_493
+  - first:
+      213: -6638513737008199024
+    second: ring_of_frost_parts_494
+  - first:
+      213: -2518355988745256012
+    second: ring_of_frost_parts_495
+  - first:
+      213: -893721570318997529
+    second: ring_of_frost_parts_496
+  - first:
+      213: -2938057223683496907
+    second: ring_of_frost_parts_497
+  - first:
+      213: 957480002901408025
+    second: ring_of_frost_parts_498
+  - first:
+      213: 9058732316674097850
+    second: ring_of_frost_parts_499
+  - first:
+      213: 7429077559320404655
+    second: ring_of_frost_parts_500
+  - first:
+      213: -389423140744265079
+    second: ring_of_frost_parts_501
+  - first:
+      213: 6784931220037247174
+    second: ring_of_frost_parts_502
+  - first:
+      213: -177696779299214281
+    second: ring_of_frost_parts_503
+  - first:
+      213: -6224817208099101041
+    second: ring_of_frost_parts_504
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 260
+        width: 53
+        height: 28
+      alignment: 9
+      pivot: {x: 0.49056605, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7cc35beefd87ad479cd9fbda83c4f93
+      internalID: 1079295606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 417
+        width: 86
+        height: 44
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24bc6467817c78048981b06b034462db
+      internalID: -1894387478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 403
+        width: 115
+        height: 58
+      alignment: 9
+      pivot: {x: 0.49565217, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f39f2a408ae19d4ebfe16c643d434c9
+      internalID: 1379363094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 389
+        width: 141
+        height: 72
+      alignment: 9
+      pivot: {x: 0.4964539, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80a370ff3578ce346abd51fbb83974a5
+      internalID: -1136231410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 473
+        width: 167
+        height: 84
+      alignment: 9
+      pivot: {x: 0.497006, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2db6c943a597f344bdeeb60b119ce27
+      internalID: -882474400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 751
+        width: 192
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e3d45e487228624ba4645e1a47b852c
+      internalID: 346647708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 751
+        width: 192
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdf4aca4899712040b89f83f66b5f15f
+      internalID: 1104752405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 751
+        width: 192
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec147464610c55042b4c07c4a45141ce
+      internalID: 1813329504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 753
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f8697f982403b14a88702ef0f8ff1bc
+      internalID: -747526631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_18
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 753
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe7a1140ac162164f93cc2f23806522a
+      internalID: -197940415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 655
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2d62690a1131634aaf04c67b42bf190
+      internalID: -445082062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_20
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 655
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cab85ffe3314e047aa83eb5834ea7f3
+      internalID: -1798456650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_21
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 655
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd0940002ee2778468ac6609639b57a0
+      internalID: 62620553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_22
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 655
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 848b4938eed8c62409f2cdee6a74a8ad
+      internalID: 1930165280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_23
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 655
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba9eca5994dabb7448de0ca5a6a187cb
+      internalID: -972118584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 559
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81150f679bc55494f86fc97afb89e2a9
+      internalID: -374720219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_25
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 559
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db3270ffe6e576d4d9ca05cf493aa4c7
+      internalID: -1738630262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_26
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 559
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9eaf5b9ae4763104493daea2212a1a76
+      internalID: -1586413475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_27
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 559
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9589fa953938f5c40aeb8a953235bb1c
+      internalID: 1604369413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_28
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 559
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c7ad38e4233091479f3f774bcaf4603
+      internalID: 632701942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_29
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 463
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 798173d33119e584f9a60586363ea599
+      internalID: 1090726520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_30
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 463
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b9b8328196300c43accedba84f981d3
+      internalID: 1273823215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_31
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 463
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae18bceffff65de46b2f576fdb5ed35e
+      internalID: -417989314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_33
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 463
+        width: 187
+        height: 94
+      alignment: 9
+      pivot: {x: 0.4973262, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94293bdd8cac32540ae1a8b3b108100f
+      internalID: -1946140354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_ground_35
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 5
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62e5895492b4e724aa2bfa15c105158f
+      internalID: -1009051423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 8
+        width: 63
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15f035d0f0b95b543ad13e52406aa7b0
+      internalID: 527959473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 151
+        width: 63
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27a95040cb119724eb33b7c4f3f81ce1
+      internalID: 397338239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_7
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 429
+        width: 65
+        height: 32
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.15625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6448acf300e19204281c15311d9f55a1
+      internalID: 1088456693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 355
+        width: 65
+        height: 32
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.15625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2738a01b1b0d98e4585def4bdaec39f6
+      internalID: -745473185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_21
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 322
+        width: 64
+        height: 31
+      alignment: 9
+      pivot: {x: 0.390625, y: 0.12903225}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31bb6d014d448cc4ab07c3f4abee4998
+      internalID: 1329273699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_22
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 260
+        width: 63
+        height: 28
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2972ee17ed2a21f459a372e1db07fcb1
+      internalID: 917992128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 150
+        width: 63
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1506ab3d3ccb654494437828d8f573a
+      internalID: 833565752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_24
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 59
+        width: 63
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b8e16c282d98a4eb75d412a3743524
+      internalID: -1338987411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 22
+        width: 35
+        height: 15
+      alignment: 9
+      pivot: {x: -0.057142857, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 562be815eaadd5341b32ff6b494ea36a
+      internalID: 1053971422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_1_26
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 12
+        width: 9
+        height: 8
+      alignment: 9
+      pivot: {x: -0.22222222, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8053a2745c4f05c42b3ce9455089f309
+      internalID: -1957624006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 14
+        width: 35
+        height: 6
+      alignment: 9
+      pivot: {x: 0.45714286, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f617090f13113d43b27119e549860cd
+      internalID: 867727240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 8
+        width: 37
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45945945, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d390beccb26e7f47b2e3240e6f739dc
+      internalID: 1830880009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 80
+        width: 130
+        height: 21
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b9d1c687e7db3741a0abf18f5c68b31
+      internalID: -868580344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 176
+        width: 134
+        height: 24
+      alignment: 9
+      pivot: {x: 0.54477614, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c65cbd71db5a1d4b8102c5ce28e8a94
+      internalID: 610775638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 323
+        width: 139
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5467626, y: 0.23333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c3e54450c251604c999c2689bd43a64
+      internalID: 96330337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_18
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 323
+        width: 138
+        height: 30
+      alignment: 9
+      pivot: {x: 0.54347825, y: 0.23333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ec0a910aa129f04b9f3efd5a1cfac25
+      internalID: 864245908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_19
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 291
+        width: 136
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5367647, y: 0.20689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fe701e99c608c5488a5679e2c1121f5
+      internalID: 538733139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_20
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 291
+        width: 134
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53731346, y: 0.20689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd5caa3d48f4d334d9714309b00254d1
+      internalID: -1168521574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_21
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 291
+        width: 131
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53435117, y: 0.20689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 024e2f53a2110f84888a46949c22192f
+      internalID: 1853571787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_22
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 259
+        width: 131
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53435117, y: 0.20689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0966520da59b36e4380c7926e3f734aa
+      internalID: -517036109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_23
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 202
+        width: 111
+        height: 26
+      alignment: 9
+      pivot: {x: 0.45945945, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 031f4236ba36acb42b06fe8d6bd35569
+      internalID: 951524735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_24
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 176
+        width: 108
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4722222, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b85ac7efdf499254381319fdbdb200d7
+      internalID: 389743086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_25
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 126
+        width: 41
+        height: 22
+      alignment: 9
+      pivot: {x: 1.2195122, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c76d7ed09481ec74ea6f7f5ec86bd02d
+      internalID: -2097134161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_26
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 60
+        width: 41
+        height: 18
+      alignment: 9
+      pivot: {x: 1.2195122, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 159634a2eff027148b97d7dcbc978535
+      internalID: -1367152264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_27
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 41
+        width: 41
+        height: 15
+      alignment: 9
+      pivot: {x: 1.2195122, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: effc7ce6d6bdb374fa3de0f7257556a8
+      internalID: -872621582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_28
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 8
+        width: 42
+        height: 12
+      alignment: 9
+      pivot: {x: 1.1904762, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2f63b934ba8e68438c18850bd943221
+      internalID: 1046935038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_2_29
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 1
+        width: 8
+        height: 5
+      alignment: 9
+      pivot: {x: 2.125, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1de331d46d00fe4baaff2fd64b7f1b4
+      internalID: -17761577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 5
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 3, y: 2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41a3af1f718014d49a26f097ff3b35e8
+      internalID: -1491833927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 9
+        width: 7
+        height: 11
+      alignment: 9
+      pivot: {x: 0.85714287, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f2e5a2ba5a99db418391a0d96f5b419
+      internalID: 1138293906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 60
+        width: 86
+        height: 18
+      alignment: 9
+      pivot: {x: 0.4883721, y: 0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 405addee066e2e74e8a453d3bb1c3646
+      internalID: 779811833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 126
+        width: 88
+        height: 22
+      alignment: 9
+      pivot: {x: 0.48863637, y: 0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8e94bf058946d74eb8242f032fdc01f
+      internalID: -1950582270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_5
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 259
+        width: 123
+        height: 29
+      alignment: 9
+      pivot: {x: 0.37398374, y: 0.1724138}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74af0f8e9da5da64e9d374bc9f3ede5b
+      internalID: 1281364877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_6
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 290
+        width: 125
+        height: 30
+      alignment: 9
+      pivot: {x: 0.368, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca034b3b89066aa4c9c61f426a41d060
+      internalID: -292387826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_7
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 323
+        width: 127
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36220473, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 279f4b960d907c84dbabb0fa9cb36924
+      internalID: -424561814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_19
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 323
+        width: 127
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36220473, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b1102f3e279e714282eb3814ead0b6c
+      internalID: -1523491143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 290
+        width: 127
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36220473, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: faa157151b0bef443bf2b4974fede398
+      internalID: 174018865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_21
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 202
+        width: 126
+        height: 26
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a2bc4a05e10fd94bac70a69dfec7021
+      internalID: 2100164514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_22
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 151
+        width: 125
+        height: 23
+      alignment: 9
+      pivot: {x: 0.352, y: 0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d829aa233a680ff49a9bd9daf4986009
+      internalID: 1249565664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_23
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 126
+        width: 124
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3467742, y: 0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b7bcb51d959cc646b94bcce50f363a4
+      internalID: 930491260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_24
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 126
+        width: 123
+        height: 22
+      alignment: 9
+      pivot: {x: 0.34146342, y: 0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6438fe226df0c7a45bf4555ab187f966
+      internalID: -129055502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_25
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 126
+        width: 123
+        height: 22
+      alignment: 9
+      pivot: {x: 0.34146342, y: 0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f8a98392a21bce41804b17ff1ccf386
+      internalID: -722494309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_26
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 59
+        width: 86
+        height: 19
+      alignment: 9
+      pivot: {x: 0.069767445, y: 0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70d853b7cc051074bb0f30555c6b84a0
+      internalID: -2005427179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_27
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 41
+        width: 85
+        height: 15
+      alignment: 9
+      pivot: {x: 0.08235294, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efa31eb928c49e84cb59dfc0af2c228a
+      internalID: 503617906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_28
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 24
+        width: 84
+        height: 13
+      alignment: 9
+      pivot: {x: 0.071428575, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d56a16e0700ffa4479ffb3967a6dae29
+      internalID: 738767322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_29
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 9
+        width: 83
+        height: 11
+      alignment: 9
+      pivot: {x: 0.072289154, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41cccc1665d8a2f428ee7da1ef1e0539
+      internalID: 729717366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_3_30
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 13
+        width: 82
+        height: 7
+      alignment: 9
+      pivot: {x: 0.07317073, y: 0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 583be81147bdee145a18c2e984a4d457
+      internalID: -1563049780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 3
+        width: 55
+        height: 3
+      alignment: 9
+      pivot: {x: 0.5272727, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 760a391e7cecac94c8170e127d0f0f97
+      internalID: -704989929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 24
+        width: 61
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52459013, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f34d83c227aaa84439fd5ed4b15171c6
+      internalID: -1090371491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 58
+        width: 118
+        height: 20
+      alignment: 9
+      pivot: {x: 0.4915254, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adf0202559af91a4baaf2fe285610295
+      internalID: -821281688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 126
+        width: 122
+        height: 22
+      alignment: 9
+      pivot: {x: 0.48360655, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e276bc652c6a984c82762472c724ad0
+      internalID: 1913268118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 176
+        width: 169
+        height: 24
+      alignment: 9
+      pivot: {x: 0.49112427, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71df7058c943ecc4d8415d4f45842469
+      internalID: 624017498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_6
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 231
+        width: 177
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4858757, y: 0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f678e95617bef2b4d81cb6e69f72313d
+      internalID: -619162878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_7
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 427
+        width: 184
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48369566, y: 0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2f2b1719ee62744aab0388e76b59994
+      internalID: -1747649338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_18
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 323
+        width: 182
+        height: 30
+      alignment: 9
+      pivot: {x: 0.47802198, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e56d194177acf1d4b84f21c87d673d22
+      internalID: 1864052393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_19
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 261
+        width: 181
+        height: 27
+      alignment: 9
+      pivot: {x: 0.47513813, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cac9e180ff5f6d4a935e763ed47452a
+      internalID: -1493151098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_20
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 231
+        width: 179
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46927375, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bb5c4095b737b942bd348a2c7861cb6
+      internalID: -439743930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_21
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 231
+        width: 178
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46629214, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3408a20e5c0d1c4daff12e5a6e59848
+      internalID: -991831874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_22
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 176
+        width: 175
+        height: 24
+      alignment: 9
+      pivot: {x: 0.46857142, y: 0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d91e4c1f2e68c4c40b84d377103b8e0e
+      internalID: 814703522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 80
+        width: 151
+        height: 21
+      alignment: 9
+      pivot: {x: 0.397351, y: 0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08d01c4012f2c4e48975bf889c94bf37
+      internalID: -819846664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_24
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 60
+        width: 147
+        height: 18
+      alignment: 9
+      pivot: {x: 0.40136054, y: 0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22723a8a914ffc94fb36c38839132818
+      internalID: -1659182197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_25
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 23
+        width: 145
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40689656, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 759314838cabff547932a370db1e46dc
+      internalID: -297626835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_26
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 25
+        width: 144
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4097222, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbcd1c1e3f254be419e071b20390c6e7
+      internalID: 580529069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_4_27
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 4
+        width: 81
+        height: 2
+      alignment: 9
+      pivot: {x: 0.67901236, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c09b261adc619d41805ee7437151d8c
+      internalID: -76031535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_1
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 5
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: -33, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6555a73df3034434e8af334272fb4e19
+      internalID: 333723936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 11
+        width: 7
+        height: 9
+      alignment: 9
+      pivot: {x: -4.428571, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b23918590ca17b04b917db83583472ec
+      internalID: -11995939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 41
+        width: 125
+        height: 15
+      alignment: 9
+      pivot: {x: 0.504, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af75bc6f765c1a74b8af3787e325ed08
+      internalID: 1926572844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 60
+        width: 128
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1c08fc86d76c364ab8768c9dc49ca20
+      internalID: -61188664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 103
+        width: 155
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5612903, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0479f18376acaad4f80308c9f05b9e19
+      internalID: -597536917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 103
+        width: 157
+        height: 21
+      alignment: 9
+      pivot: {x: 0.566879, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca4c6491030443840bdccc2e044c6aaf
+      internalID: 697356540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 202
+        width: 160
+        height: 26
+      alignment: 9
+      pivot: {x: 0.575, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed59777506e987d48ad12ee7dfa44e9a
+      internalID: -991908237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_18
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 203
+        width: 160
+        height: 25
+      alignment: 9
+      pivot: {x: 0.575, y: 0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 445f3a18d99b1c14fb9e497f5f43a1c9
+      internalID: -267674857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 126
+        width: 158
+        height: 22
+      alignment: 9
+      pivot: {x: 0.56962025, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 073a186a2a68270418ad9768f631054c
+      internalID: -84489344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_20
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 103
+        width: 157
+        height: 21
+      alignment: 9
+      pivot: {x: 0.566879, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6684f2b66a2cd6b4b9182b6b91df50e9
+      internalID: 1876783182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_21
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 103
+        width: 156
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5641026, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5df4f7425bb1ea4b90413620b6443a6
+      internalID: 1311021230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_22
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 103
+        width: 155
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5612903, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da18da45aceadad41bde250674fd93f2
+      internalID: 830568665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_23
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 103
+        width: 155
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5612903, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0cfe6e9a60a5c14a9c87cad6961e279
+      internalID: 889742927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_24
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 80
+        width: 134
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fee775616bbba494098633103020550d
+      internalID: 1273169550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_25
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 81
+        width: 131
+        height: 20
+      alignment: 9
+      pivot: {x: 0.5038168, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bce26a85d6ca4f64391353ae59e6b3d4
+      internalID: -54089088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 39
+        width: 129
+        height: 17
+      alignment: 9
+      pivot: {x: 0.503876, y: 0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13c7a40ac82e1f743b0314351b582743
+      internalID: 2106009991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_27
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 24
+        width: 127
+        height: 13
+      alignment: 9
+      pivot: {x: 0.503937, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb13dc4d89de01c42b4f5cbb8507a050
+      internalID: -728234975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_28
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 9
+        width: 125
+        height: 11
+      alignment: 9
+      pivot: {x: 0.504, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6d3ae6f0894d9842a960667ee11b649
+      internalID: -324908977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_29
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 8
+        height: 6
+      alignment: 9
+      pivot: {x: 7.875, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be245a3c81bb4974a92d07b2cbb8d949
+      internalID: -1342993695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_5_30
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 5
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 59, y: 2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d5b1ceaea4bced42af9bae0eed28657
+      internalID: 896093530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_1
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 9
+        width: 51
+        height: 11
+      alignment: 9
+      pivot: {x: 0.64705884, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eb44ae6adf917b4288efabb6196bf67
+      internalID: -723442891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_2
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 60
+        width: 58
+        height: 18
+      alignment: 9
+      pivot: {x: 0.63793105, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58bbfd3cfc864a94390a362b0a44b04f
+      internalID: -1172784063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_3
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 151
+        width: 62
+        height: 23
+      alignment: 9
+      pivot: {x: 0.62903225, y: 0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfe6cdcff1a5940429264413d9fc0474
+      internalID: -1124862441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_4
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 176
+        width: 64
+        height: 24
+      alignment: 9
+      pivot: {x: 0.625, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8772a1f8971d134f895d8696f2baaa1
+      internalID: 2050862323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_5
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 176
+        width: 169
+        height: 24
+      alignment: 9
+      pivot: {x: 0.49112427, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f18079be31fedb5469516d98f996ea44
+      internalID: 870287105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_6
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 176
+        width: 170
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4882353, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e387ffb7e60f7f045b5f85a6a83207f1
+      internalID: 711214451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_7
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 356
+        width: 174
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea9919c67828b664eb06fe0b5cf4ea3c
+      internalID: -496275326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_19
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 356
+        width: 174
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2c271e16587479449c9f22fc7a74131
+      internalID: 380510119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_20
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 356
+        width: 174
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40ed0a0dcaadf1a4c9fa9907f84420c1
+      internalID: -170499749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_21
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 356
+        width: 174
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b48ea1630366c074baf92bbc9452662e
+      internalID: -1707730895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_22
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 291
+        width: 173
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48554912, y: 0.20689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdd14db5229c1fb40a13beb66842a803
+      internalID: 646655331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_23
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 231
+        width: 172
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4883721, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 201c662863113814183b08597c82f198
+      internalID: 2048423902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_24
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 151
+        width: 170
+        height: 23
+      alignment: 9
+      pivot: {x: 0.4882353, y: 0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57c77a8e250668b43a7743d1034a3963
+      internalID: -1991933532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_25
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 81
+        width: 169
+        height: 20
+      alignment: 9
+      pivot: {x: 0.49112427, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbe55767b8759a442ada458ccfcd3ad5
+      internalID: 1312440788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_26
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 40
+        width: 169
+        height: 16
+      alignment: 9
+      pivot: {x: 0.49112427, y: 0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33bb10537d7702c4a86e56dd2b7c220e
+      internalID: -1201373840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_27
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 24
+        width: 168
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48809522, y: 0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83bd733d53a3116488d01676e74dbef8
+      internalID: -550297357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_28
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 13
+        width: 103
+        height: 7
+      alignment: 9
+      pivot: {x: 0.79611653, y: 0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69c04ea5973c1e340a2da00b8f42c4ef
+      internalID: -2050980953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_6_29
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 2
+        width: 6
+        height: 4
+      alignment: 9
+      pivot: {x: -2.3333333, y: 1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e8a753a21b68554e985dd245ad825b7
+      internalID: 1093969894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_1
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 5
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 13, y: -5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1db4ddcc2ce80c64d83c7a82976d78b4
+      internalID: 1768929471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_2
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 12
+        width: 7
+        height: 8
+      alignment: 9
+      pivot: {x: 2.2857144, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3d5da233b2088840a70950421b89780
+      internalID: 54792584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_3
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 23
+        width: 105
+        height: 14
+      alignment: 9
+      pivot: {x: 0.51428574, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8cfb3ccde8fc924489a13734c892a40
+      internalID: 1946164671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_4
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 39
+        width: 108
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01151f291c5e0814a9ce58d01b748bfe
+      internalID: -2003106518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_5
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 202
+        width: 134
+        height: 26
+      alignment: 9
+      pivot: {x: 0.42537314, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38592ec8aa362734a81e4e84849bfadc
+      internalID: -582120689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 230
+        width: 136
+        height: 27
+      alignment: 9
+      pivot: {x: 0.41911766, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4595d2d32c155554ba0b5850c38f6aab
+      internalID: 266759581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_7
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 261
+        width: 139
+        height: 27
+      alignment: 9
+      pivot: {x: 0.41007194, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed671bcd0f86e0647907787fac250bd1
+      internalID: -1229576993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_18
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 261
+        width: 139
+        height: 27
+      alignment: 9
+      pivot: {x: 0.41007194, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa30dbd7d41b1d647990bebac1436be1
+      internalID: -98936648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_19
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 203
+        width: 137
+        height: 25
+      alignment: 9
+      pivot: {x: 0.40875912, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67cd1c34aaad316418ea3ecf070b535d
+      internalID: -1124915727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_20
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 126
+        width: 134
+        height: 22
+      alignment: 9
+      pivot: {x: 0.41044775, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f71298c18866584e83e346020773525
+      internalID: -1938030385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_21
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 59
+        width: 132
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4ef83968c5664c43add153fd931d295
+      internalID: -1486121467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_22
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 41
+        width: 131
+        height: 15
+      alignment: 9
+      pivot: {x: 0.41221374, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13fe0a44d87182142a54959aed8cbcab
+      internalID: -872903116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_7_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 8
+        width: 131
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41221374, y: 0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63b2d839ecdd40a4eae3de030b6b7aa9
+      internalID: 1083073078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_3
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 11
+        width: 62
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5322581, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a135bbbca51c3b24b81d01311483927d
+      internalID: 2014478150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_4
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 40
+        width: 63
+        height: 16
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3037d0d68071333488b6c18df9c3c105
+      internalID: -476196624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_5
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 230
+        width: 130
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5307692, y: 0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fee0932828f83f4ab025387b4068559
+      internalID: 1450866533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_6
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 260
+        width: 132
+        height: 28
+      alignment: 9
+      pivot: {x: 0.530303, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1f9304583776354d808cf2aff22ba26
+      internalID: 1992085596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_7
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 429
+        width: 135
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.21875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85b986a5911ef7646b38494d38f17bcf
+      internalID: -249163492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_20
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 429
+        width: 135
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.21875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ff5ed297eb64264da0673641a6eefde
+      internalID: -1320584650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_21
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 429
+        width: 135
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.21875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2db0c868e35503847883df2e58ae472b
+      internalID: 2123836450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_22
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 356
+        width: 135
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db805abc8ae0a1e4d97cf5567dec66d0
+      internalID: -1094152265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 322
+        width: 135
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1be02ba26aca31f4e996700088039d5d
+      internalID: -1361017083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_24
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 291
+        width: 133
+        height: 29
+      alignment: 9
+      pivot: {x: 0.518797, y: 0.20689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fb847c6e6edd6c408168cde01a2395c
+      internalID: -444893933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_25
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 203
+        width: 132
+        height: 25
+      alignment: 9
+      pivot: {x: 0.52272725, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdc6bcbc435ed90478982587349ea430
+      internalID: -1951344693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_26
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 80
+        width: 111
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44144145, y: 0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bf3ba8fb560f78448ba5580aa527a84
+      internalID: 1277563780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_27
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 23
+        width: 66
+        height: 14
+      alignment: 9
+      pivot: {x: 0.07575758, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ae48c14aaafda3488ccb3e743594666
+      internalID: 1774413487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_28
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 11
+        width: 9
+        height: 9
+      alignment: 9
+      pivot: {x: -5.7777777, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a3d1bd363c7db64aa4d71e1204dafcf
+      internalID: 2001280591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_8_29
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 1
+        width: 8
+        height: 5
+      alignment: 9
+      pivot: {x: -6.5, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 181fdd82b3e16e4469f54c57416e3114
+      internalID: 2110726428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_5
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 9
+        width: 62
+        height: 11
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a45737ae95285064786804ab1a89ed24
+      internalID: -227642023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_6
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 39
+        width: 63
+        height: 17
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df8f5d2444fd26d48909711d0072a6a8
+      internalID: -750715283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_7
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 150
+        width: 63
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 514c2ea791af25f47a4e5f0f86e56737
+      internalID: 766068971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_18
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 150
+        width: 63
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fb73b391f8e65d4c843252982def53f
+      internalID: -1362860373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_19
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 150
+        width: 63
+        height: 24
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55e5dcbc10878da49bb2e1cce8a6b664
+      internalID: -1781913317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_20
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 151
+        width: 63
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9005e54f55802e468e52dbae4df39ca
+      internalID: 171624028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_21
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 151
+        width: 63
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c1dd6f003ac31148a088eb3cf6006b4
+      internalID: 1971439532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_22
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 151
+        width: 63
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cdb6a34e2abcdb4c850b4eb7ba6d56e
+      internalID: -1218688174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_23
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 80
+        width: 63
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebba3a76ca2f9c6489bcc9df6a3fbfa2
+      internalID: -337803532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_24
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 80
+        width: 63
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8601e421fbb96e4da69a7894bf1e11b
+      internalID: -2051659386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_25
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 59
+        width: 63
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8e317e7fc16b88478f2ad79af4abcf1
+      internalID: 433998700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_26
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 41
+        width: 63
+        height: 15
+      alignment: 9
+      pivot: {x: 0.3968254, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 423d2c6a15b3d7449b78ad9843f118a9
+      internalID: -1148606548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_27
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 8
+        width: 62
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4032258, y: 0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfcbb5cf012285f469adac58ce0ff70a
+      internalID: -2022325346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_28
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 11
+        width: 9
+        height: 9
+      alignment: 9
+      pivot: {x: 2.7777777, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28f393da0ee813b44bdac4c2b8eb0f0e
+      internalID: 495636293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ring_of_frost_parts_9_29
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 1
+        width: 9
+        height: 5
+      alignment: 9
+      pivot: {x: 2.7777777, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc0d3a10233b8be46bb04bb80d8bbdd7
+      internalID: 947681136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 057241e99cd83e341a68258f73d01336
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ring_of_frost_parts_1_20: -745473185
+      ring_of_frost_parts_1_21: 1329273699
+      ring_of_frost_parts_1_22: 917992128
+      ring_of_frost_parts_1_23: 833565752
+      ring_of_frost_parts_1_24: -1338987411
+      ring_of_frost_parts_1_25: 1053971422
+      ring_of_frost_parts_1_26: -1957624006
+      ring_of_frost_parts_1_5: 527959473
+      ring_of_frost_parts_1_6: 397338239
+      ring_of_frost_parts_1_7: 1088456693
+      ring_of_frost_parts_2_18: 864245908
+      ring_of_frost_parts_2_19: 538733139
+      ring_of_frost_parts_2_20: -1168521574
+      ring_of_frost_parts_2_21: 1853571787
+      ring_of_frost_parts_2_22: -517036109
+      ring_of_frost_parts_2_23: 951524735
+      ring_of_frost_parts_2_24: 389743086
+      ring_of_frost_parts_2_25: -2097134161
+      ring_of_frost_parts_2_26: -1367152264
+      ring_of_frost_parts_2_27: -872621582
+      ring_of_frost_parts_2_28: 1046935038
+      ring_of_frost_parts_2_29: -17761577
+      ring_of_frost_parts_2_3: 867727240
+      ring_of_frost_parts_2_4: 1830880009
+      ring_of_frost_parts_2_5: -868580344
+      ring_of_frost_parts_2_6: 610775638
+      ring_of_frost_parts_2_7: 96330337
+      ring_of_frost_parts_3_1: -1491833927
+      ring_of_frost_parts_3_19: -1523491143
+      ring_of_frost_parts_3_2: 1138293906
+      ring_of_frost_parts_3_20: 174018865
+      ring_of_frost_parts_3_21: 2100164514
+      ring_of_frost_parts_3_22: 1249565664
+      ring_of_frost_parts_3_23: 930491260
+      ring_of_frost_parts_3_24: -129055502
+      ring_of_frost_parts_3_25: -722494309
+      ring_of_frost_parts_3_26: -2005427179
+      ring_of_frost_parts_3_27: 503617906
+      ring_of_frost_parts_3_28: 738767322
+      ring_of_frost_parts_3_29: 729717366
+      ring_of_frost_parts_3_3: 779811833
+      ring_of_frost_parts_3_30: -1563049780
+      ring_of_frost_parts_3_4: -1950582270
+      ring_of_frost_parts_3_5: 1281364877
+      ring_of_frost_parts_3_6: -292387826
+      ring_of_frost_parts_3_7: -424561814
+      ring_of_frost_parts_4_1: -704989929
+      ring_of_frost_parts_4_18: 1864052393
+      ring_of_frost_parts_4_19: -1493151098
+      ring_of_frost_parts_4_2: -1090371491
+      ring_of_frost_parts_4_20: -439743930
+      ring_of_frost_parts_4_21: -991831874
+      ring_of_frost_parts_4_22: 814703522
+      ring_of_frost_parts_4_23: -819846664
+      ring_of_frost_parts_4_24: -1659182197
+      ring_of_frost_parts_4_25: -297626835
+      ring_of_frost_parts_4_26: 580529069
+      ring_of_frost_parts_4_27: -76031535
+      ring_of_frost_parts_4_3: -821281688
+      ring_of_frost_parts_4_4: 1913268118
+      ring_of_frost_parts_4_5: 624017498
+      ring_of_frost_parts_4_6: -619162878
+      ring_of_frost_parts_4_7: -1747649338
+      ring_of_frost_parts_5_1: 333723936
+      ring_of_frost_parts_5_18: -267674857
+      ring_of_frost_parts_5_19: -84489344
+      ring_of_frost_parts_5_2: -11995939
+      ring_of_frost_parts_5_20: 1876783182
+      ring_of_frost_parts_5_21: 1311021230
+      ring_of_frost_parts_5_22: 830568665
+      ring_of_frost_parts_5_23: 889742927
+      ring_of_frost_parts_5_24: 1273169550
+      ring_of_frost_parts_5_25: -54089088
+      ring_of_frost_parts_5_26: 2106009991
+      ring_of_frost_parts_5_27: -728234975
+      ring_of_frost_parts_5_28: -324908977
+      ring_of_frost_parts_5_29: -1342993695
+      ring_of_frost_parts_5_3: 1926572844
+      ring_of_frost_parts_5_30: 896093530
+      ring_of_frost_parts_5_4: -61188664
+      ring_of_frost_parts_5_5: -597536917
+      ring_of_frost_parts_5_6: 697356540
+      ring_of_frost_parts_5_7: -991908237
+      ring_of_frost_parts_6_1: -723442891
+      ring_of_frost_parts_6_19: 380510119
+      ring_of_frost_parts_6_2: -1172784063
+      ring_of_frost_parts_6_20: -170499749
+      ring_of_frost_parts_6_21: -1707730895
+      ring_of_frost_parts_6_22: 646655331
+      ring_of_frost_parts_6_23: 2048423902
+      ring_of_frost_parts_6_24: -1991933532
+      ring_of_frost_parts_6_25: 1312440788
+      ring_of_frost_parts_6_26: -1201373840
+      ring_of_frost_parts_6_27: -550297357
+      ring_of_frost_parts_6_28: -2050980953
+      ring_of_frost_parts_6_29: 1093969894
+      ring_of_frost_parts_6_3: -1124862441
+      ring_of_frost_parts_6_4: 2050862323
+      ring_of_frost_parts_6_5: 870287105
+      ring_of_frost_parts_6_6: 711214451
+      ring_of_frost_parts_6_7: -496275326
+      ring_of_frost_parts_7_1: 1768929471
+      ring_of_frost_parts_7_18: -98936648
+      ring_of_frost_parts_7_19: -1124915727
+      ring_of_frost_parts_7_2: 54792584
+      ring_of_frost_parts_7_20: -1938030385
+      ring_of_frost_parts_7_21: -1486121467
+      ring_of_frost_parts_7_22: -872903116
+      ring_of_frost_parts_7_23: 1083073078
+      ring_of_frost_parts_7_3: 1946164671
+      ring_of_frost_parts_7_4: -2003106518
+      ring_of_frost_parts_7_5: -582120689
+      ring_of_frost_parts_7_6: 266759581
+      ring_of_frost_parts_7_7: -1229576993
+      ring_of_frost_parts_8_20: -1320584650
+      ring_of_frost_parts_8_21: 2123836450
+      ring_of_frost_parts_8_22: -1094152265
+      ring_of_frost_parts_8_23: -1361017083
+      ring_of_frost_parts_8_24: -444893933
+      ring_of_frost_parts_8_25: -1951344693
+      ring_of_frost_parts_8_26: 1277563780
+      ring_of_frost_parts_8_27: 1774413487
+      ring_of_frost_parts_8_28: 2001280591
+      ring_of_frost_parts_8_29: 2110726428
+      ring_of_frost_parts_8_3: 2014478150
+      ring_of_frost_parts_8_4: -476196624
+      ring_of_frost_parts_8_5: 1450866533
+      ring_of_frost_parts_8_6: 1992085596
+      ring_of_frost_parts_8_7: -249163492
+      ring_of_frost_parts_9_18: -1362860373
+      ring_of_frost_parts_9_19: -1781913317
+      ring_of_frost_parts_9_20: 171624028
+      ring_of_frost_parts_9_21: 1971439532
+      ring_of_frost_parts_9_22: -1218688174
+      ring_of_frost_parts_9_23: -337803532
+      ring_of_frost_parts_9_24: -2051659386
+      ring_of_frost_parts_9_25: 433998700
+      ring_of_frost_parts_9_26: -1148606548
+      ring_of_frost_parts_9_27: -2022325346
+      ring_of_frost_parts_9_28: 495636293
+      ring_of_frost_parts_9_29: 947681136
+      ring_of_frost_parts_9_5: -227642023
+      ring_of_frost_parts_9_6: -750715283
+      ring_of_frost_parts_9_7: 766068971
+      ring_of_frost_parts_ground_0: 1079295606
+      ring_of_frost_parts_ground_1: -1894387478
+      ring_of_frost_parts_ground_18: -197940415
+      ring_of_frost_parts_ground_19: -445082062
+      ring_of_frost_parts_ground_2: 1379363094
+      ring_of_frost_parts_ground_20: -1798456650
+      ring_of_frost_parts_ground_21: 62620553
+      ring_of_frost_parts_ground_22: 1930165280
+      ring_of_frost_parts_ground_23: -972118584
+      ring_of_frost_parts_ground_24: -374720219
+      ring_of_frost_parts_ground_25: -1738630262
+      ring_of_frost_parts_ground_26: -1586413475
+      ring_of_frost_parts_ground_27: 1604369413
+      ring_of_frost_parts_ground_28: 632701942
+      ring_of_frost_parts_ground_29: 1090726520
+      ring_of_frost_parts_ground_3: -1136231410
+      ring_of_frost_parts_ground_30: 1273823215
+      ring_of_frost_parts_ground_31: -417989314
+      ring_of_frost_parts_ground_33: -1946140354
+      ring_of_frost_parts_ground_35: -1009051423
+      ring_of_frost_parts_ground_4: -882474400
+      ring_of_frost_parts_ground_5: 346647708
+      ring_of_frost_parts_ground_6: 1104752405
+      ring_of_frost_parts_ground_7: 1813329504
+      ring_of_frost_parts_ground_9: -747526631
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Pit.Presentation;
+using Pit.Sim.Skills;
 using Pit.UI.Common;
 
 namespace Pit.UI.Skills
@@ -86,10 +87,11 @@ namespace Pit.UI.Skills
             return _text.Length > 0 ? _text.Remove(0, 2).Insert(0, "Missing: ").ToString() : string.Empty;
         }
 
-        /// <summary>"1", or "1, stash 2" while the stash is in reach: the row's count after the book's name.</summary>
+        /// <summary>"0/1" (had of needed), or "0/1, stash 2" while the stash is in reach: the row's count after the book's name.</summary>
         public string CountOf(in SkillRow row)
         {
-            return row.StashCount == SkillRow.NoStash ? $"{row.BookCount}" : $"{row.BookCount}, stash {row.StashCount}";
+            string had = $"{row.BookCount}/{SkillPurchase.BooksNeeded}";
+            return row.StashCount == SkillRow.NoStash ? had : $"{had}, stash {row.StashCount}";
         }
 
         private void Open(bool isMet)

@@ -26,8 +26,8 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 | Location | Size | Enemies | Boss | What the siege needs there |
 |---|---|---|---|---|
-| Outpost | small | rats | none | the training |
-| Rat burrow | tiny | big rats | the rat king, in the open | the camp's stores kept from the rats |
+| Outpost | medium | rats, vipers, foxes, big rats | none | the training |
+| Rat cellar | tiny | big rats | the rat king, in the open | the camp's stores kept from the rats |
 | Fields | large | boars, wild dogs | none | food |
 | Old forest | medium | wolves, spiders, bears | the pack leader | timber for siege engines |
 | Abandoned mine | medium | zombie miners, bats | the foreman | iron |
@@ -37,7 +37,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 - A location's size, its enemies' numbers and its zones are content. The fields get a new map, much smaller than the shipped `field`; the shipped one stays in the project for the speed tests and is not in the demo. **[Yura]**
 - Its spots differ: in some the enemies stand close together, in others they are spread over a clearing, so that social ones come in crowds or one by one. **[Yura]**
-- The rat burrow is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
+- The rat cellar is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
 - The main chain opens the locations; the swamp opens by a passage found in the old forest. **[Yura]** ([Opening locations](world-and-locations.md#opening-locations))
 - Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#temperament))
 
@@ -45,8 +45,8 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 - A location doesn't need a boss: one is rather an exception. **[Yura]** The demo has four, of which the pack leader and the foreman have lairs, small locations of their own ([world](world-and-locations.md#boss-locations)).
 - A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
-- The rat king is the exception, since one new character has to beat it: about 25 times a rat's health and a weak attack. Yura tests it himself. **[Yura]**
-- Every boss drops a part of its own, which recipes for better gear take.
+- The rat king is the exception, since one new character has to beat it: about 30 times a rat's health and a weak attack, for a character of level 5 with potions. Yura tests it himself. **[Yura]**
+- Every boss drops a part of its own, which recipes for better gear take. The Rare spellbook is a rare drop of the pack leader, no longer of the rat king. **[Yura]**
 
 ## Items
 

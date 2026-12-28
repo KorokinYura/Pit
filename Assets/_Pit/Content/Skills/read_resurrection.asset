@@ -16,8 +16,11 @@ MonoBehaviour:
   Description: 
   Icon: {fileID: 0}
   Category: 0
+  Motion: 0
+  CastClip: []
   Target: 60
   Range: 2
+  MinRange: 0
   CooldownTicks: 600
   ManaCost: 0
   DamagePercent: 0
@@ -27,18 +30,27 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
-  ProjectileSprite: {fileID: 0}
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
   AreaClip:
-    Frames: []
+    Ground: []
+    Strips: []
     FramesPerSecond: 8
   ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
   RevivePercent: 30
   IsPassive: 0

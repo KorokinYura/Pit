@@ -24,7 +24,7 @@ namespace Pit.Presentation.Input
         /// <summary>From a cone's direction to each side, in radians; 0 for a circle.</summary>
         public readonly float HalfAngle;
         /// <summary>
-        /// The place is within the range and a wall stands in a shot's way there: a click on it is refused (AimedStrike). Never
+        /// The place is within the range and a wall closes the line the skill needs there: a click on it is refused (AimedStrike). Never
         /// past the range, where the user walks up to where its line is clear.
         /// </summary>
         public readonly bool IsBlocked;

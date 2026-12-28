@@ -1,9 +1,13 @@
+using System;
 using Pit.ContentAssets;
 using UnityEngine;
 
 namespace Pit.Presentation.Hits
 {
-    /// <summary>One drawn effect of a hit or a heal and the clip it plays; <see cref="HitEffects"/> plays it.</summary>
+    /// <summary>
+    /// One drawn effect of a hit or a heal, or one part of an area's (<see cref="AreaClip"/>), and the frames it plays;
+    /// <see cref="HitEffects"/> plays it.
+    /// </summary>
     public sealed class HitEffectView : IView
     {
         public HitEffectView(GameObject root, SpriteRenderer renderer)
@@ -17,16 +21,22 @@ namespace Pit.Presentation.Hits
 
         public SpriteRenderer Renderer { get; }
 
-        /// <summary>The material the renderer came with, for every effect but an area on the ground.</summary>
+        /// <summary>The material the renderer came with, for every effect over the units.</summary>
         public Material OwnMaterial { get; }
 
-        /// <summary>The clip it plays, or played last in the pool; null until it is first shown.</summary>
-        public SpriteClip? Clip { get; set; }
+        /// <summary>The frames it plays, or played last in the pool; empty until it is first shown.</summary>
+        public Sprite[] Frames { get; set; } = Array.Empty<Sprite>();
 
-        /// <summary>When the clip started, in the presentation's (scaled) seconds.</summary>
+        /// <summary>How fast it plays them.</summary>
+        public float FramesPerSecond { get; set; }
+
+        /// <summary>Whether it stands for its effect in the count: of an area's parts one does.</summary>
+        public bool IsCounted { get; set; }
+
+        /// <summary>When the frames started, in the presentation's (scaled) seconds.</summary>
         public float StartTime { get; set; }
 
-        /// <summary>The frame of the clip last written to the renderer.</summary>
+        /// <summary>Which of the frames was last written to the renderer.</summary>
         public int Frame { get; set; }
     }
 }

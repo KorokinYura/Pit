@@ -73,7 +73,6 @@ namespace Pit.Sim.Roster
             _commands.AddComponent(character, new HealThreshold { Percent = config.DefaultHealThresholdPercent });
             _commands.AddComponent(character, new ManaThreshold { Percent = config.DefaultManaThresholdPercent });
             _commands.AddComponent(character, new SearchRadius { Value = decisions.DefaultSearchRadius });
-            _commands.AddComponent(character, new BasicAttackUse { IsHeldBack = characterClass.HoldsBackBasicAttack });
             _commands.AddComponent(character, new AutoAttack { IsOn = characterClass.AutoAttacks });
             // Ready ticks of used skills; kept across trips into and out of locations (Yura, 2026-12-06).
             _commands.AddBuffer<SkillCooldown>(character);

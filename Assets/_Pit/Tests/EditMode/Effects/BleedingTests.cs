@@ -192,22 +192,39 @@ namespace Pit.Tests.Effects
             Assert.That(RandomState(sim), Is.EqualTo(random));
         }
 
-        /// <summary>One that lands at another strength has the stats recalculated; a refused one doesn't.</summary>
+        /// <summary>One with modifiers that lands at another strength has the stats recalculated; a refused one doesn't.</summary>
         [Test]
         public void Weaker_Refused_StatsNotDirty()
+        {
+            using var sim = NewSim(Weakens());
+            var archer = Archers(sim, BleedingContent.LightBow).Single();
+            var rat = Rats(sim, At(0f, 2f)).Single();
+            LandBleeding(sim, rat, archer, attack: 15);
+            HoldRecalculation(sim, rat);
+
+            LandBleeding(sim, rat, archer, attack: 10, level: 3, powerPercent: 120);
+            Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(rat), Is.False, "refused");
+
+            LandBleeding(sim, rat, archer, attack: 15, level: 3, powerPercent: 120);
+            Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(rat), Is.True, "stronger");
+        }
+
+        /// <summary>Damage alone changes no stat, whether it is the first, takes another one's place or starts anew.</summary>
+        [Test]
+        public void WithoutModifiers_Lands_StatsNotDirty()
         {
             using var sim = NewSim(Bleeds());
             var archer = Archers(sim, BleedingContent.LightBow).Single();
             var rat = Rats(sim, At(0f, 2f)).Single();
-            LandBleeding(sim, rat, archer, attack: 15);
-            sim.Tick();
-            // Held, the system leaves the mark for the test to see.
-            sim.DisableSystem<RecalculateStatsSystem>();
-            Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(rat), Is.False, "precondition");
+            HoldRecalculation(sim, rat);
 
-            LandBleeding(sim, rat, archer, attack: 10, level: 3, powerPercent: 120);
+            foreach (int powerPercent in new[] { 100, 120, 120 })
+            {
+                LandBleeding(sim, rat, archer, attack: 15, powerPercent: powerPercent);
 
-            Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(rat), Is.False);
+                Assert.That(EffectOn(sim, rat, Bleeding).PowerPercent, Is.EqualTo(powerPercent), "precondition: it landed");
+                Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(rat), Is.False);
+            }
         }
 
         /// <summary>40% of 15 at 120% is 7, of 25 it is 10.</summary>
@@ -416,6 +433,14 @@ namespace Pit.Tests.Effects
             return new BleedingContent().Add(StunningContent());
         }
 
+        /// <summary>The same with a bleeding that slows too.</summary>
+        private ContentDefinitions Weakens()
+        {
+            var content = Bleeds();
+            content.Effects.Find(effect => effect.Key == Bleeding).Modifiers.Add(new StatModifier { Stat = StatType.MoveSpeed, Percent = -10 });
+            return content;
+        }
+
         /// <summary>Warriors of one group side by side in the middle of the arena, each with its bow in the hands.</summary>
         private Entity[] Archers(SimTestWorld sim, params string[] bows)
         {
@@ -434,6 +459,14 @@ namespace Pit.Tests.Effects
         private void Hold(SimTestWorld sim, Entity archer, string bow)
         {
             sim.Equip(archer, bow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+        }
+
+        /// <summary>From here on a mark on the unit's stats stays for the test to see; there is none when this returns.</summary>
+        private void HoldRecalculation(SimTestWorld sim, Entity unit)
+        {
+            sim.Tick();
+            sim.DisableSystem<RecalculateStatsSystem>();
+            Assert.That(sim.EntityManager.IsComponentEnabled<StatsDirty>(unit), Is.False, "precondition");
         }
 
         private int AttackOf(SimTestWorld sim, Entity unit)

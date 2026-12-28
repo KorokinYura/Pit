@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -16,12 +17,15 @@ namespace Pit.Sim.Combat
         public Entity Credited;
         /// <summary>The skill's level the use counts at (Swing.Level).</summary>
         public int Level;
+        /// <summary>The upgrade whose effect the hit applies beside the skill's own (SkillBonus.EffectUpgradeId); none for no effect.</summary>
+        public ContentId EffectUpgradeId;
         public StatBlock Stats;
         /// <summary>The crit chance (x) and power (y) of the attack (CombatRules.CritOf).</summary>
         public int2 Crit;
         /// <summary>
         /// The part of the attack that the damage counts, of StatRules.WholeAttack: a blow of a pair's basic attack has its
-        /// hand's (StatRules.ShareOfBlow), every other hit the whole. Effects and heals always count the whole attack.
+        /// hand's (StatRules.ShareOfBlow), a shot that an effect launched the effect's strength (above the whole at a raised level),
+        /// every other hit the whole. Effects and heals always count the whole attack.
         /// </summary>
         public int AttackShare;
         /// <summary>A projectile lands it (HitEvent.IsShot), not a swing.</summary>

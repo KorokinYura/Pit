@@ -30,7 +30,7 @@ namespace Pit.Tests.Support
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
-    /// direction, hits left, hit index, extra area and main hand share, its manual order with the use that waits and its aim.
+    /// direction, hits left, hit index, extra area, main hand share and whether it follows its target, its manual order with the use that waits and its aim.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -96,7 +96,6 @@ namespace Pit.Tests.Support
                 Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
                 Add(sim.EntityManager.GetComponentData<ManaThreshold>(character).Percent);
                 Add((ulong)math.asuint(sim.EntityManager.GetComponentData<SearchRadius>(character).Value));
-                Add(sim.EntityManager.GetComponentData<BasicAttackUse>(character).IsHeldBack ? 1 : 0);
                 Add(sim.EntityManager.GetComponentData<AutoAttack>(character).IsOn ? 1 : 0);
                 var look = sim.EntityManager.GetComponentData<Appearance>(character);
                 Add((int)look.Body);
@@ -271,7 +270,7 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// The projectiles in flight, in the order the simulation handles them (launch tick, the shooter's id, the target's): where
+        /// The projectiles in flight, in the order the simulation handles them (launch tick, the shooter's id, the target's, the skill's): where
         /// each is and everything it carries. A projectile has no PersistentId; its number is hashed first.
         /// </summary>
         private void AddProjectiles(SimTestWorld sim)
@@ -280,7 +279,7 @@ namespace Pit.Tests.Support
             using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
             using var flying = query.ToEntityArray(Allocator.Temp);
             Add(flying.Length);
-            foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => entities.GetComponentData<Projectile>(e).TargetId))
+            foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => entities.GetComponentData<Projectile>(e).TargetId).ThenBy(e => entities.GetComponentData<Projectile>(e).SkillId.Value))
             {
                 var projectile = entities.GetComponentData<Projectile>(entity);
                 Add((ulong)projectile.LaunchTick);
@@ -292,6 +291,7 @@ namespace Pit.Tests.Support
                 AddPosition(projectile.TargetPlace);
                 Add(projectile.SkillId.Value);
                 Add(projectile.Level);
+                Add(projectile.AttackShare);
                 foreach (StatType stat in Enum.GetValues(typeof(StatType)))
                 {
                     // Only modifiers name a base stat; the block holds none.
@@ -306,6 +306,7 @@ namespace Pit.Tests.Support
                 Add(projectile.Crit.x);
                 Add(projectile.Crit.y);
                 Add((ulong)math.asuint(projectile.AreaRadius));
+                Add(projectile.EffectUpgradeId.Value);
                 Add(projectile.LastStep ? 1 : 0);
                 Add(entities.GetSharedComponent<LocationId>(entity).Index);
                 AddPosition(entities.GetComponentData<LocalTransform>(entity).Position.xy);
@@ -344,8 +345,8 @@ namespace Pit.Tests.Support
 
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
-        /// with its fraction, exact position, effects (with their level, strength and source), stun, push (enabled, velocity, end tick), swing (enabled, skill, target's PersistentId, start and impact
-        /// ticks, level, direction, hits left, hit index, extra area, a pair's main hand share, aim) and manual order, with the aim of its waiting use, of
+        /// with its fraction, exact position, effects (with their level, strength and source), a character's launched shots that are away, stun, push (enabled, velocity, end tick), swing (enabled, skill, target's PersistentId, start and impact
+        /// ticks, level, direction, hits left, hit index, extra area, a pair's main hand share, whether it follows its target, aim) and manual order, with the aim of its waiting use, of
         /// a unit in a location.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
@@ -389,6 +390,18 @@ namespace Pit.Tests.Support
                 Add((ulong)effect.AppliedTick);
             }
 
+            // Only a character has it.
+            if (entities.HasBuffer<AwayShot>(unit))
+            {
+                foreach (var away in entities.GetBuffer<AwayShot>(unit))
+                {
+                    Add(away.EffectId.Value);
+                    Add(away.Place);
+                    Add((ulong)away.LaunchTick);
+                    Add((ulong)away.BackTick);
+                }
+            }
+
             Add(entities.IsComponentEnabled<Stunned>(unit) ? 1 : 0);
             var push = entities.GetComponentData<Push>(unit);
             Add(entities.IsComponentEnabled<Push>(unit) ? 1 : 0);
@@ -406,7 +419,9 @@ namespace Pit.Tests.Support
             Add(swing.HitsLeft);
             Add(swing.HitIndex);
             Add((ulong)math.asuint(swing.ExtraAreaRadius));
+            Add(swing.EffectUpgradeId.Value);
             Add(swing.MainHandShare);
+            Add(swing.FollowsTarget ? 1 : 0);
             var chased = entities.GetComponentData<ChasedTarget>(unit);
             Add(IdOf(sim, chased.Unit));
             Add((ulong)math.asuint(chased.WalkLeft));

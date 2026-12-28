@@ -90,8 +90,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Each skill the known upgrades add to, once, in the order they were learned. The list holds 31: with more of a
-        /// character's skills upgraded, those past the 31st show their own values and names, while the simulation still counts
+        /// Each skill the known upgrades add to, once, in the order they were learned. The list holds 25: with more of a
+        /// character's skills upgraded, those past the 25th show their own values and names, while the simulation still counts
         /// the upgrade. Content that comes near that needs a bigger list here.
         /// </summary>
         private void AddUpgraded(DynamicBuffer<KnownSkill> known, GearTypes gear, int classIndex, ContentAssetIndex assets, ref ContentBlob content, ref FixedList512Bytes<UpgradedSkill> upgraded)

@@ -132,14 +132,14 @@ namespace Pit.Tests.PlayMode
             for (int tick = 0; tick < 3 * SwingTicks && wave == null; tick++)
             {
                 yield return _game.NextTick();
-                wave = _scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(renderer => Array.IndexOf(clip.Frames, renderer.sprite) >= 0);
+                wave = _scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(renderer => Array.IndexOf(clip.Ground, renderer.sprite) >= 0);
             }
 
             Assert.That(wave, Is.Not.Null, "precondition: it landed");
             var shown = wave!.sprite;
-            foreach (int frame in new[] { clip.Frames.Length / 2, clip.Frames.Length - 1 })
+            foreach (int frame in new[] { clip.Ground.Length / 2, clip.Ground.Length - 1 })
             {
-                wave.sprite = clip.Frames[frame];
+                wave.sprite = clip.Ground[frame];
 
                 AssertAreaSeen(wave, $"frame {frame}");
             }
@@ -242,7 +242,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The content's first skill whose area lies on the ground.</summary>
+        /// <summary>The content's first skill whose whole area lies on the ground.</summary>
         private ContentId AreaOnGround()
         {
             var assets = _game.Container.Resolve<ContentAssetIndex>();
@@ -250,7 +250,7 @@ namespace Pit.Tests.PlayMode
             ref var skills = ref query.GetSingleton<ContentDatabase>().Blob.Value.Skills;
             for (int i = 0; i < skills.Length; i++)
             {
-                if (assets.IsAreaOnGround(skills[i].Id) && assets.AreaClip(skills[i].Id) != null)
+                if (assets.AreaClip(skills[i].Id) is { Strips: { Length: 0 } })
                 {
                     return skills[i].Id;
                 }

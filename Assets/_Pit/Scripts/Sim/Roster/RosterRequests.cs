@@ -175,13 +175,6 @@ namespace Pit.Sim.Roster
         public float Value;
     }
 
-    /// <summary>Sets a character's BasicAttackUse, anywhere.</summary>
-    public struct SetBasicAttackUseRequest : IComponentData
-    {
-        public Entity Character;
-        public bool IsHeldBack;
-    }
-
     /// <summary>Sets a character's AutoAttack, anywhere.</summary>
     public struct SetAutoAttackRequest : IComponentData
     {

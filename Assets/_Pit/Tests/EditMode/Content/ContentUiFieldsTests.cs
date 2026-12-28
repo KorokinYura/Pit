@@ -174,7 +174,7 @@ namespace Pit.Tests.Content
                 .Where(skill => skill.UpgradedSkill != null || skill.UpgradedName.Length > 0)
                 .Select(skill => (skill.name, skill.UpgradedName));
 
-            Assert.That(names, Is.EquivalentTo(new[] { ("second_spin", "Double blade storm"), ("bursting_shot", "Bursting power shot") }));
+            Assert.That(names, Is.EquivalentTo(new[] { ("second_spin", "Double blade storm"), ("bursting_shot", "Bursting power shot"), ("ignite", "") }));
         }
 
         /// <summary>The skills window lists a class's skills but its basic attack under their category's header, in the tab of their kind.</summary>
@@ -399,9 +399,12 @@ namespace Pit.Tests.Content
                 skill.Icon = null;
                 skill.Category = SkillCategory.None;
                 skill.UpgradedName = "";
-                skill.AreaClip = new SpriteClip();
-                skill.ConeClips = Array.Empty<SpriteClip>();
-                skill.IsAreaOnGround = false;
+                skill.CastClip = Array.Empty<Sprite>();
+                skill.CastCircle = Array.Empty<Sprite>();
+                skill.FallClip = new SpriteClip();
+                skill.HitClip = new SpriteClip();
+                skill.AreaClip = new AreaClip();
+                skill.ConeClips = Array.Empty<AreaClip>();
                 skill.Motion = SwingMotion.Strike;
             }
 

@@ -1,0 +1,655 @@
+fileFormatVersion: 2
+guid: a2fd81440cdd61349be1b8d8d20116d9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8752691693656474981
+    second: cast_fireball_0
+  - first:
+      213: -3802754799165762984
+    second: cast_fireball_1
+  - first:
+      213: -1480056653219087847
+    second: cast_fireball_2
+  - first:
+      213: -7802525073224368158
+    second: cast_fireball_3
+  - first:
+      213: 2268164987306936437
+    second: cast_fireball_4
+  - first:
+      213: 2497395550708203172
+    second: cast_fireball_5
+  - first:
+      213: 5734261141526741180
+    second: cast_fireball_6
+  - first:
+      213: -6443282152320481577
+    second: cast_fireball_7
+  - first:
+      213: -5238842422414730750
+    second: cast_fireball_8
+  - first:
+      213: -3930798277517700558
+    second: cast_fireball_9
+  - first:
+      213: 1600363494963936072
+    second: cast_fireball_10
+  - first:
+      213: -1319086206379568826
+    second: cast_fireball_11
+  - first:
+      213: -5256111954955927864
+    second: cast_fireball_12
+  - first:
+      213: -3673464089030872214
+    second: cast_fireball_13
+  - first:
+      213: -4293216523296202977
+    second: cast_fireball_14
+  - first:
+      213: -6603616594418508992
+    second: cast_fireball_15
+  - first:
+      213: -129365968522914958
+    second: cast_fireball_16
+  - first:
+      213: -7328587507305500390
+    second: cast_fireball_17
+  - first:
+      213: -1494294021267452041
+    second: cast_fireball_18
+  - first:
+      213: 7181326483134213963
+    second: cast_fireball_19
+  - first:
+      213: 6086448898206535860
+    second: cast_fireball_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cast_fireball_0_0
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 16
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4, y: 0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abe2644076a21b4448240fb5180c4a8b
+      internalID: -94005744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_1
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 9
+        width: 38
+        height: 36
+      alignment: 9
+      pivot: {x: 0.65789473, y: 0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bbc7ee86a0f2024b8453e67d2b21be8
+      internalID: -1171627951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 8
+        width: 31
+        height: 37
+      alignment: 9
+      pivot: {x: 0.58064514, y: 0.5405405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4866c8fd309db9e4cbe4004cf248f04a
+      internalID: -732467036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_3
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 12
+        width: 31
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6451613, y: 0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fff5c5f0746944d4a9632a6d09f0a10c
+      internalID: 1171708342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_4
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 15
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6060606, y: 0.56666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 093407d5eb9448a4abd5a0d7904406ac
+      internalID: 1938856885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_5
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 14
+        width: 35
+        height: 31
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cee72bff15eb0524aada29cd56b6ca22
+      internalID: -176893086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_6
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 7
+        width: 42
+        height: 38
+      alignment: 9
+      pivot: {x: 0.61904764, y: 0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa5c979cde51ab04882eb1f9528a3bf3
+      internalID: -1421856381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_7
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 13
+        width: 35
+        height: 32
+      alignment: 9
+      pivot: {x: 0.62857145, y: 0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e43cf11df8896e44bbfb5014119ab213
+      internalID: -1389057385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_8
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 7
+        width: 26
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a4c8b9e9d89c8a44a5a87b7df99a662
+      internalID: -979932776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_9
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 12
+        width: 33
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6060606, y: 0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1b08646147dbe14bb5dc912e41c2df4
+      internalID: -1819509431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_10
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 9
+        width: 33
+        height: 36
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.4722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3866e83d98136f349a5620d42258e51e
+      internalID: 872913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_11
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 12
+        width: 32
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01b626e21d7bd614d86cf1f10c359a46
+      internalID: 1873418432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_12
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 9
+        width: 40
+        height: 36
+      alignment: 9
+      pivot: {x: 0.625, y: 0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83bde7c200c0ac944967186f73d3df47
+      internalID: 1742361931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_13
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 4
+        width: 35
+        height: 41
+      alignment: 9
+      pivot: {x: 0.51428574, y: 0.4878049}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f2d7f37f5290f34388a87ad0cf4c6a3
+      internalID: -260536741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_14
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 6
+        width: 37
+        height: 39
+      alignment: 9
+      pivot: {x: 0.5405405, y: 0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8c717ecc02cbcc43878b4dcd8b8b610
+      internalID: 1401436889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_15
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 5
+        width: 37
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5405405, y: 0.425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f27fe1c2f68789b4384978e729541775
+      internalID: 2094671617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_16
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 6
+        width: 38
+        height: 39
+      alignment: 9
+      pivot: {x: 0.47368422, y: 0.41025642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66ddbf844f478d54295cc911e02280b5
+      internalID: -486256498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_17
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 4
+        width: 45
+        height: 41
+      alignment: 9
+      pivot: {x: 0.5777778, y: 0.4390244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1717ac56eeb29a4ca0adce302f60429
+      internalID: 931882515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_18
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 2
+        width: 41
+        height: 43
+      alignment: 9
+      pivot: {x: 0.5365854, y: 0.41860464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8617e94d1406a94489926167ad1fa4d7
+      internalID: -12023085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_fireball_0_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 39
+        height: 45
+      alignment: 9
+      pivot: {x: 0.51282054, y: 0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ffa129f3efa01146b1b81ba6ea71ff1
+      internalID: -299995103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ec461f80e79150a4bb01beb45ee55b7c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cast_fireball_0_0: -94005744
+      cast_fireball_0_1: -1171627951
+      cast_fireball_0_10: 872913
+      cast_fireball_0_11: 1873418432
+      cast_fireball_0_12: 1742361931
+      cast_fireball_0_13: -260536741
+      cast_fireball_0_14: 1401436889
+      cast_fireball_0_15: 2094671617
+      cast_fireball_0_16: -486256498
+      cast_fireball_0_17: 931882515
+      cast_fireball_0_18: -12023085
+      cast_fireball_0_19: -299995103
+      cast_fireball_0_2: -732467036
+      cast_fireball_0_3: 1171708342
+      cast_fireball_0_4: 1938856885
+      cast_fireball_0_5: -176893086
+      cast_fireball_0_6: -1421856381
+      cast_fireball_0_7: -1389057385
+      cast_fireball_0_8: -979932776
+      cast_fireball_0_9: -1819509431
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

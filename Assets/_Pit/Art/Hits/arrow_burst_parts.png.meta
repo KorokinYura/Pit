@@ -1,0 +1,1053 @@
+fileFormatVersion: 2
+guid: 9d75aa1deacdcc14485df692bc578523
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8807114709464417418
+    second: arrow_burst_parts_0
+  - first:
+      213: -2884518143713254042
+    second: arrow_burst_parts_1
+  - first:
+      213: 8261948335044378967
+    second: arrow_burst_parts_2
+  - first:
+      213: 4712219997450273872
+    second: arrow_burst_parts_3
+  - first:
+      213: -3795627271962312959
+    second: arrow_burst_parts_4
+  - first:
+      213: 2136817796419315571
+    second: arrow_burst_parts_5
+  - first:
+      213: 6172569389339425993
+    second: arrow_burst_parts_6
+  - first:
+      213: -3432900916563089759
+    second: arrow_burst_parts_7
+  - first:
+      213: -4852222284667629069
+    second: arrow_burst_parts_8
+  - first:
+      213: -5601886507253848958
+    second: arrow_burst_parts_9
+  - first:
+      213: -8407109166981774615
+    second: arrow_burst_parts_10
+  - first:
+      213: 7893232511176406604
+    second: arrow_burst_parts_11
+  - first:
+      213: -5129642586698316675
+    second: arrow_burst_parts_12
+  - first:
+      213: -6719366168715847289
+    second: arrow_burst_parts_13
+  - first:
+      213: -2681544776894828906
+    second: arrow_burst_parts_14
+  - first:
+      213: -6918418841005816161
+    second: arrow_burst_parts_15
+  - first:
+      213: -4873686496611335258
+    second: arrow_burst_parts_16
+  - first:
+      213: -3611217811438181982
+    second: arrow_burst_parts_17
+  - first:
+      213: 8310619998581847847
+    second: arrow_burst_parts_18
+  - first:
+      213: -69004964279536447
+    second: arrow_burst_parts_19
+  - first:
+      213: 2115657629232366968
+    second: arrow_burst_parts_20
+  - first:
+      213: 7391888179881351630
+    second: arrow_burst_parts_21
+  - first:
+      213: -169569551791714770
+    second: arrow_burst_parts_22
+  - first:
+      213: -866268898365399676
+    second: arrow_burst_parts_23
+  - first:
+      213: -5141806585680630007
+    second: arrow_burst_parts_24
+  - first:
+      213: 4058452843008017408
+    second: arrow_burst_parts_25
+  - first:
+      213: 6896895300338101438
+    second: arrow_burst_parts_26
+  - first:
+      213: -6267013797833525513
+    second: arrow_burst_parts_27
+  - first:
+      213: 3078311327839472520
+    second: arrow_burst_parts_28
+  - first:
+      213: -5868060468880957828
+    second: arrow_burst_parts_29
+  - first:
+      213: 4116201354065859887
+    second: arrow_burst_parts_30
+  - first:
+      213: 6352247456496088090
+    second: arrow_burst_parts_31
+  - first:
+      213: -5354518046314717933
+    second: arrow_burst_parts_32
+  - first:
+      213: -610379974047707397
+    second: arrow_burst_parts_33
+  - first:
+      213: 276897907266561580
+    second: arrow_burst_parts_34
+  - first:
+      213: -9213745788421310345
+    second: arrow_burst_parts_35
+  - first:
+      213: 1574662882465924405
+    second: arrow_burst_parts_36
+  - first:
+      213: 5620789770627347490
+    second: arrow_burst_parts_37
+  - first:
+      213: 964036719689238810
+    second: arrow_burst_parts_38
+  - first:
+      213: 8534540194009836285
+    second: arrow_burst_parts_39
+  - first:
+      213: 8862586693953382388
+    second: arrow_burst_parts_40
+  - first:
+      213: 8467001908595392782
+    second: arrow_burst_parts_41
+  - first:
+      213: -144926357928015430
+    second: arrow_burst_parts_42
+  - first:
+      213: 1471593079122200270
+    second: arrow_burst_parts_43
+  - first:
+      213: 3464455057928733448
+    second: arrow_burst_parts_44
+  - first:
+      213: 7332939282669468996
+    second: arrow_burst_parts_45
+  - first:
+      213: -3592180637639648030
+    second: arrow_burst_parts_46
+  - first:
+      213: 3332902834037535779
+    second: arrow_burst_parts_47
+  - first:
+      213: -3509642294383633506
+    second: arrow_burst_parts_48
+  - first:
+      213: -2867241306956573629
+    second: arrow_burst_parts_49
+  - first:
+      213: 4575281827835397778
+    second: arrow_burst_parts_50
+  - first:
+      213: 5558658679272179532
+    second: arrow_burst_parts_51
+  - first:
+      213: 8743923276117883560
+    second: arrow_burst_parts_52
+  - first:
+      213: 7341525550316469439
+    second: arrow_burst_parts_53
+  - first:
+      213: 8663185415184783931
+    second: arrow_burst_parts_54
+  - first:
+      213: -216349844765948529
+    second: arrow_burst_parts_55
+  - first:
+      213: 4588030150952006742
+    second: arrow_burst_parts_56
+  - first:
+      213: -7776784163666566059
+    second: arrow_burst_parts_57
+  - first:
+      213: -1459867228731533546
+    second: arrow_burst_parts_58
+  - first:
+      213: 4866702556178911830
+    second: arrow_burst_parts_59
+  - first:
+      213: 5270242069565228533
+    second: arrow_burst_parts_60
+  - first:
+      213: 5845031202421317794
+    second: arrow_burst_parts_61
+  - first:
+      213: -3726239629974827782
+    second: arrow_burst_parts_62
+  - first:
+      213: 8283978791395614431
+    second: arrow_burst_parts_63
+  - first:
+      213: 2840632005558859271
+    second: arrow_burst_parts_64
+  - first:
+      213: 125031012235422516
+    second: arrow_burst_parts_65
+  - first:
+      213: 8020039543055683004
+    second: arrow_burst_parts_66
+  - first:
+      213: 5208981689203418355
+    second: arrow_burst_parts_67
+  - first:
+      213: -3794596561724666783
+    second: arrow_burst_parts_68
+  - first:
+      213: 1089813741216365242
+    second: arrow_burst_parts_69
+  - first:
+      213: 8593722987491826158
+    second: arrow_burst_parts_70
+  - first:
+      213: 549712943664832182
+    second: arrow_burst_parts_71
+  - first:
+      213: 5063173432017248714
+    second: arrow_burst_parts_72
+  - first:
+      213: -1847443912624308603
+    second: arrow_burst_parts_73
+  - first:
+      213: -5247309564451102633
+    second: arrow_burst_parts_74
+  - first:
+      213: 4301003554366814653
+    second: arrow_burst_parts_75
+  - first:
+      213: -2988496627845357373
+    second: arrow_burst_parts_76
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: arrow_burst_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 32
+        width: 49
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48979592, y: 0.48}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f4ea4b9f70f8fb4cb43a17bc6283003
+      internalID: -1251829013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 18
+        width: 77
+        height: 39
+      alignment: 9
+      pivot: {x: 0.4935065, y: 0.4871795}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 878f6c9c7721fc343b55ec501f1183ea
+      internalID: 68212129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 12
+        width: 91
+        height: 45
+      alignment: 9
+      pivot: {x: 0.4945055, y: 0.4888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c628b477f7f0704db3aec03dc6ee974
+      internalID: 440782751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 12
+        width: 91
+        height: 45
+      alignment: 9
+      pivot: {x: 0.4945055, y: 0.4888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ecdcc5811428ff47bcf11fb0cb8d881
+      internalID: 740756391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 12
+        width: 91
+        height: 45
+      alignment: 9
+      pivot: {x: 0.4945055, y: 0.4888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 531517a686bdffb4798fd94a0639d3ad
+      internalID: -1653452022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 9
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af1cede83459baa4a9bb41dff917cb45
+      internalID: -186428188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 15
+        height: 10
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b6921ccfcc7eb444b6c3fda530be9ad
+      internalID: -849690432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 47
+        width: 29
+        height: 10
+      alignment: 9
+      pivot: {x: 0.37931034, y: -1.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88730eb63f0e57e4cb726db8a28b2066
+      internalID: 1197982381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 1
+        width: 32
+        height: 9
+      alignment: 9
+      pivot: {x: 0.375, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10c84a42e9633c54e9b514b9e252f90a
+      internalID: 187675003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 3
+        width: 34
+        height: 7
+      alignment: 9
+      pivot: {x: 0.38235295, y: 0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e63627637a92d447bc076b0af08419d
+      internalID: 2020036922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_2_0
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 1
+        width: 12
+        height: 9
+      alignment: 9
+      pivot: {x: 0.33333334, y: -1.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4e880b7923d8c74993e324a640eae5f
+      internalID: 301625220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 47
+        width: 39
+        height: 10
+      alignment: 9
+      pivot: {x: 0.35897437, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0541a6018727ae84f8fe32eaa37a963c
+      internalID: -1486762079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 5
+        width: 52
+        height: 5
+      alignment: 9
+      pivot: {x: 0.3653846, y: -4.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 746513dc1a6655147a393dd2d7eb2834
+      internalID: 1209817388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 3
+        width: 60
+        height: 7
+      alignment: 9
+      pivot: {x: 0.36666667, y: -3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09d33018535b61d469dd2c32ba5cad01
+      internalID: 574490848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 4
+        width: 67
+        height: 6
+      alignment: 9
+      pivot: {x: 0.35820895, y: -2.3333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef99705ef995fc24690287fc9ab51746
+      internalID: -486406466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 4
+        width: 69
+        height: 6
+      alignment: 9
+      pivot: {x: 0.36231884, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9b7dae0871d2ed4480570ea72f2b7d4
+      internalID: -1298934968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_3_0
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 34
+        width: 30
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00036eac7a49d11469a7f7605eee3068
+      internalID: 1262046188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 43
+        width: 52
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5, y: -1.0714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d2419a7c297bd44da9240395b833033
+      internalID: -1833426817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 3
+        width: 70
+        height: 7
+      alignment: 9
+      pivot: {x: 0.5, y: -3.2857144}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 190ba8d435c25b648aaa99b88030e7f5
+      internalID: 436079630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 47
+        width: 83
+        height: 10
+      alignment: 9
+      pivot: {x: 0.4939759, y: -1.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a7b4ac77280b2d40bf478822f883551
+      internalID: -1599638841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 45
+        width: 91
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4945055, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b522d64ff55cfa469bd05b3c74005f6
+      internalID: -2008568695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_4_0
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 6
+        width: 11
+        height: 4
+      alignment: 9
+      pivot: {x: 0.54545456, y: -6.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f092961f428c96642819d5fb5ce31973
+      internalID: -1252316000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 46
+        width: 39
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cd4f2648e639664189ff68835bc9892
+      internalID: 1648145943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 40
+        width: 59
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5254237, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca67206707eb0564787c9b979d5a3aea
+      internalID: 1365363014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 1
+        width: 70
+        height: 9
+      alignment: 9
+      pivot: {x: 0.51428574, y: -2.2222223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a59744c44875ab6438a76434c17c2260
+      internalID: 2115774821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 47
+        width: 76
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5131579, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63a9ec9ed53529542885fe82fd852c38
+      internalID: 1015301278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 2
+        width: 12
+        height: 8
+      alignment: 9
+      pivot: {x: 3.3333333, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34be0a63e2d89dd48aa7f406e019a1b9
+      internalID: -334562825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 42
+        width: 39
+        height: 15
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.2666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a97ddfdc47ab73e4189adcdfe253854a
+      internalID: -1172362611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 44
+        width: 43
+        height: 13
+      alignment: 9
+      pivot: {x: 0.37209302, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df6086137f0e3a94cb757a9f77f0bbf0
+      internalID: 1552654101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_burst_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 2
+        width: 22
+        height: 8
+      alignment: 9
+      pivot: {x: -0.22727273, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 859f4c8fbd51055428c7e14cd2a27822
+      internalID: 716134700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 23f0a8f29a48d394bbb240e78b09cd1b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      arrow_burst_parts_1_2: -849690432
+      arrow_burst_parts_1_3: 1197982381
+      arrow_burst_parts_1_4: 187675003
+      arrow_burst_parts_1_5: 2020036922
+      arrow_burst_parts_2_0: 301625220
+      arrow_burst_parts_2_1: -1486762079
+      arrow_burst_parts_2_2: 1209817388
+      arrow_burst_parts_2_3: 574490848
+      arrow_burst_parts_2_4: -486406466
+      arrow_burst_parts_2_5: -1298934968
+      arrow_burst_parts_3_0: 1262046188
+      arrow_burst_parts_3_1: -1833426817
+      arrow_burst_parts_3_2: 436079630
+      arrow_burst_parts_3_3: -1599638841
+      arrow_burst_parts_3_4: -2008568695
+      arrow_burst_parts_4_0: -1252316000
+      arrow_burst_parts_4_1: 1648145943
+      arrow_burst_parts_4_2: 1365363014
+      arrow_burst_parts_4_3: 2115774821
+      arrow_burst_parts_4_4: 1015301278
+      arrow_burst_parts_4_5: -334562825
+      arrow_burst_parts_5_3: -1172362611
+      arrow_burst_parts_5_4: 1552654101
+      arrow_burst_parts_5_5: 716134700
+      arrow_burst_parts_ground_0: -1251829013
+      arrow_burst_parts_ground_1: 68212129
+      arrow_burst_parts_ground_2: 440782751
+      arrow_burst_parts_ground_3: 740756391
+      arrow_burst_parts_ground_4: -1653452022
+      arrow_burst_parts_ground_5: -186428188
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

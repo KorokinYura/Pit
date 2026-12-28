@@ -151,7 +151,7 @@ namespace Pit.Sim.Units
         /// <summary>The skill is a toggle: it is switched on and off (SwitchToggleRequest), never used.</summary>
         IsToggle = 100,
         /// <summary>
-        /// A shot or a charge at a target in range, but something is in the way (ShotLine): a wall, a tree or whatever else is on the
+        /// A skill that needs a clear line, or a charge, at a target in range, but something is in the way (ShotLine): a wall, a tree or whatever else is on the
         /// wall layer, for a charge what is low too.
         /// </summary>
         NoClearLine = 110,

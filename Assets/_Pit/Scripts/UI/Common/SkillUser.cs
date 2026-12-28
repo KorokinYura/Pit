@@ -13,7 +13,7 @@ namespace Pit.UI.Common
         public readonly GearTypes Gear;
         /// <summary>Its final ShotRange, in tenths of a tile: on top of the range of every skill that flies.</summary>
         public readonly int ShotRange;
-        // Only the skills some working upgrade adds to, 31 at most (SkillUseCheck.UserOf).
+        // Only the skills some working upgrade adds to, 25 at most (SkillUseCheck.UserOf).
         private readonly FixedList512Bytes<UpgradedSkill> _upgraded;
 
         /// <param name="upgraded">Every skill the character's working upgrades add to, once each.</param>

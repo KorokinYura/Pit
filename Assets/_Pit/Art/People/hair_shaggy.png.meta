@@ -1003,7 +1003,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 725
+        x: 753
         y: 1
         width: 28
         height: 26
@@ -1113,7 +1113,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 785
+        x: 813
         y: 1
         width: 26
         height: 26
@@ -1179,7 +1179,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 644
+        x: 672
         y: 0
         width: 25
         height: 27
@@ -1201,7 +1201,7 @@ TextureImporter:
       name: hair_shaggy_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 671
+        x: 699
         y: 0
         width: 25
         height: 27
@@ -1619,7 +1619,7 @@ TextureImporter:
       name: hair_shaggy_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 813
+        x: 841
         y: 1
         width: 26
         height: 26
@@ -1993,7 +1993,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 755
+        x: 783
         y: 1
         width: 28
         height: 26
@@ -2125,7 +2125,7 @@ TextureImporter:
       name: hair_shaggy_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 698
+        x: 726
         y: 0
         width: 25
         height: 27
@@ -2649,6 +2649,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hair_shaggy_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 647787bf8e0afba4690840f7148620d6
+      internalID: 1961327129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -2736,6 +2758,7 @@ TextureImporter:
       hair_shaggy_one_handed_sweep_4: 827482803
       hair_shaggy_one_handed_sweep_7: -2052757337
       hair_shaggy_one_handed_walk_4: 915662337
+      hair_shaggy_staff_attack_1: 1961327129
       hair_shaggy_two_handed_attack_0: 2050098038
       hair_shaggy_two_handed_attack_1: -428759165
       hair_shaggy_two_handed_cast_1: 1073893141

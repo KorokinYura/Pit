@@ -71,7 +71,6 @@ namespace Pit.Save
                     HealThresholdPercent = entities.GetComponentData<HealThreshold>(character).Percent,
                     ManaThresholdPercent = entities.GetComponentData<ManaThreshold>(character).Percent,
                     SearchRadius = entities.GetComponentData<SearchRadius>(character).Value,
-                    HoldsBackBasicAttack = entities.GetComponentData<BasicAttackUse>(character).IsHeldBack,
                     AutoAttacks = entities.GetComponentData<AutoAttack>(character).IsOn,
                     IsFallen = entities.IsComponentEnabled<Fallen>(character),
                 };

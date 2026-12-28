@@ -110,7 +110,7 @@ namespace Pit.Sim.Content
                 ref var root = ref builder.ConstructRoot<ContentBlob>();
                 _classes.BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, ids);
                 _skills.BuildSkills(ref builder, ref root, definitions.Skills, ids);
-                _effects.BuildEffects(ref builder, ref root, definitions.Effects);
+                _effects.BuildEffects(ref builder, ref root, definitions.Effects, ids);
                 _effects.RejectBadChances(definitions);
                 _effects.RejectChancyBuffs(definitions);
                 _effects.RejectChancyStuns(definitions);
@@ -120,8 +120,10 @@ namespace Pit.Sim.Content
                 _skills.RejectBadToggles(definitions);
                 _effects.RejectDebuffsOnFriends(definitions);
                 _effects.RejectBuffsWithHits(definitions);
+                _effects.RejectBadLaunches(definitions);
                 _skills.RejectBadFixedSkills(definitions);
                 _skills.RejectBadUpgrades(definitions, ids);
+                _effects.RejectBadExtraEffects(definitions);
                 _skills.RejectRaiseBelowLearning(definitions);
                 _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 var setOfItem = _sets.CollectSetPieces(definitions.Sets, definitions.Items, ids);

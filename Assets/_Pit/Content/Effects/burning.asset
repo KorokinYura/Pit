@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3177d6cecb202842ae08a03c209b652, type: 3}
+  m_Name: burning
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
+  DisplayName: Burning
+  Description: Fire that takes health every second.
+  Icon: {fileID: 21300000, guid: 6e477fa2016901242a4907594ed8e1f6, type: 3}
+  TickClip:
+    Frames:
+    - {fileID: 390059659, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -945018811, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -1049536628, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: 364949751, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -204051483, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -572198962, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -1521699945, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: 978502275, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -1317943247, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: 2132682249, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: 2036716055, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -772676493, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: 595295276, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    - {fileID: -436642596, guid: dcc24b4ff3073dd4aaee016a65a3b20f, type: 3}
+    FramesPerSecond: 20
+  Mark: {fileID: 0}
+  MarkClip:
+    Frames: []
+    FramesPerSecond: 8
+  HolderTint: {r: 1, g: 1, b: 1, a: 1}
+  IsDebuff: 1
+  DurationTicks: 50
+  Modifiers: []
+  HitAttackPercent: 0
+  HitMagicAttackPercent: 20
+  HitIntervalTicks: 10
+  ExclusiveGroup: 
+  IsTaunt: 0
+  IsStun: 0

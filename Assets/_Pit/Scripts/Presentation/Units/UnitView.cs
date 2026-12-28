@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Sim.Roster;
 using Unity.Mathematics;
@@ -151,6 +152,33 @@ namespace Pit.Presentation.Units
 
         /// <summary>Seconds from that swing's start to its impact, when the clip shows its hit frame.</summary>
         public float SecondsToImpact { get; set; }
+
+        /// <summary>
+        /// The spell that grows in front of it, under <see cref="Layers"/>, so it mirrors and recoils with them; made when the view
+        /// first casts one, null until then.
+        /// </summary>
+        public SpriteRenderer? CastRenderer { get; set; }
+
+        /// <summary>The frame of that spell it shows, as last written; null for none.</summary>
+        public Sprite? CastSprite { get; set; }
+
+        /// <summary>The frames that spell plays by the share of the cast that has passed; null while none grows.</summary>
+        public Sprite[]? CastClip { get; set; }
+
+        /// <summary>When that cast started, in the presentation's (scaled) seconds.</summary>
+        public float CastStart { get; set; }
+
+        /// <summary>Seconds from that cast's start until the spell leaves.</summary>
+        public float CastSeconds { get; set; }
+
+        /// <summary>The shots an effect has wait over its head, as the content draws them; null for none.</summary>
+        public WaitingShot[]? WaitingShots { get; set; }
+
+        /// <summary>
+        /// What draws them, by their place, beside <see cref="Layers"/> in their sorting group, so they never mirror; made when the
+        /// view first has some. Longer than <see cref="WaitingShots"/> after an effect with more.
+        /// </summary>
+        public List<OverheadShot> OverheadShots { get; } = new List<OverheadShot>();
 
         /// <summary>
         /// Until when it stands ready, in the presentation's (scaled) seconds: <see cref="PresentationConfig.ReadySeconds"/> after the

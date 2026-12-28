@@ -524,7 +524,7 @@ TextureImporter:
       name: iron_helmet_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 336
+        x: 364
         y: 1
         width: 27
         height: 26
@@ -546,7 +546,7 @@ TextureImporter:
       name: iron_helmet_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 365
+        x: 393
         y: 1
         width: 26
         height: 26
@@ -898,7 +898,7 @@ TextureImporter:
       name: iron_helmet_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 421
+        x: 449
         y: 2
         width: 26
         height: 25
@@ -1008,7 +1008,7 @@ TextureImporter:
       name: iron_helmet_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 393
+        x: 421
         y: 1
         width: 26
         height: 26
@@ -2302,6 +2302,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: iron_helmet_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbe7d74284a49b24bbc67961aa1951c5
+      internalID: 140172702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -2376,6 +2398,7 @@ TextureImporter:
       iron_helmet_one_handed_sweep_5: -318124155
       iron_helmet_one_handed_sweep_6: 1957725434
       iron_helmet_one_handed_sweep_7: 177587497
+      iron_helmet_staff_attack_1: 140172702
       iron_helmet_two_handed_attack_0: -255889286
       iron_helmet_two_handed_attack_1: -539612604
       iron_helmet_two_handed_attack_4: 2117123503

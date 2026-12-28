@@ -19,9 +19,10 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Flies every projectile after its target, those launched this tick included. A target that died, left the location or
-    /// was raised by a Rejoin since is lost for good: a projectile without an area is destroyed and hurts nobody, one with an
-    /// area flies on to where the flight last saw the target (Projectile.TargetPlace). All in flight are handled by launch
-    /// tick, then the shooter's PersistentId, then the target's (so the rolls of one tick's arrivals are deterministic). One
+    /// was raised by a Rejoin since is lost for good: a basic attack's projectile is destroyed and hurts nobody, a skill's flies on
+    /// to where the flight last saw the target (Projectile.TargetPlace) and ends there, hurting nobody unless it has an area. All
+    /// in flight are handled by launch
+    /// tick, then the shooter's PersistentId, the target's and the skill's id (so the rolls of one tick's arrivals are deterministic). One
     /// that is over its target's body (within its BodyRadius of its center) or has flown its last step lands: it requests the
     /// skill's hit (SkillHits.Request) with the shooter's stats, crit and level from the launch and is destroyed. One with an
     /// area bursts: it hits the target and the enemies of the shooter's side around its center, or those around a lost
@@ -99,7 +100,7 @@ namespace Pit.Sim.Combat
                     projectile.Target = Entity.Null;
                 }
 
-                if (skillIndex < 0 || (projectile.Target == Entity.Null && projectile.AreaRadius <= 0f))
+                if (skillIndex < 0 || (projectile.Target == Entity.Null && content.Value.Skills[skillIndex].IsBasicAttack))
                 {
                     commands.DestroyEntity(entities[i]);
                     continue;
@@ -110,6 +111,7 @@ namespace Pit.Sim.Combat
                     LaunchTick = projectile.LaunchTick,
                     SourceId = projectile.SourceId,
                     TargetId = projectile.TargetId,
+                    SkillId = projectile.SkillId.Value,
                     Index = i,
                     LocationIndex = locationIndex,
                     SkillIndex = skillIndex,
@@ -136,7 +138,7 @@ namespace Pit.Sim.Combat
                 // Its last step; one that lands in the tick it left in has flown none and is over the target's body.
                 var flightWay = math.normalizesafe(velocities[entity].Linear.xy, math.normalizesafe(way));
                 CollectTargets(projectile, flights[i].LocationIndex, skill.MaxTargets, sensor, ref targets, ref commands);
-                Land(projectile, flightWay, targets, ref skill, rules, living, transforms, ref random, ref commands);
+                Land(projectile, flightWay, targets, ref skill, ref content.Value, rules, living, transforms, ref random, ref commands);
                 commands.DestroyEntity(entity);
             }
 
@@ -148,15 +150,19 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Whom a projectile that landed hits: its target alone, or whoever its burst reaches, whose event it raises. Clears
-        /// <paramref name="targets"/> first.
+        /// Whom a projectile that landed hits: its target alone, nobody once that is lost, or whoever its burst reaches, whose
+        /// event it raises. Clears <paramref name="targets"/> first.
         /// </summary>
         private void CollectTargets(in Projectile projectile, int locationIndex, int maxTargets, UnitSensor sensor, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
             if (projectile.AreaRadius <= 0f)
             {
                 targets.Clear();
-                targets.Add(projectile.Target);
+                if (projectile.Target != Entity.Null)
+                {
+                    targets.Add(projectile.Target);
+                }
+
                 return;
             }
 
@@ -169,20 +175,20 @@ namespace Pit.Sim.Combat
         /// Requests the hit of a projectile that landed for each of its targets, in their order: its own is driven the way the
         /// projectile flew, whoever a burst hits beside it away from the burst's middle.
         /// </summary>
-        private void Land(in Projectile projectile, float2 flightWay, in NativeList<Entity> targets, ref SkillBlob skill, in CombatRules rules, LivingUnits living, ComponentLookup<LocalTransform> transforms, ref SimRandom random, ref EntityCommandBuffer commands)
+        private void Land(in Projectile projectile, float2 flightWay, in NativeList<Entity> targets, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, LivingUnits living, ComponentLookup<LocalTransform> transforms, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = StatRules.WholeAttack, IsShot = true };
+            var origin = _hits.OriginOf(projectile);
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];
                 origin.Credited = living.CreditedSource(projectile.Source, target);
                 origin.ShotWay = target == projectile.Target ? flightWay : math.normalizesafe(transforms[target].Position.xy - projectile.TargetPlace, flightWay);
-                _hits.Request(origin, target, ref skill, rules, ref random, ref commands);
+                _hits.Request(origin, target, ref skill, ref content, rules, ref random, ref commands);
             }
         }
 
         /// <summary>
-        /// A flying projectile's place in the order: by launch tick, then the shooter's id, then the target's. The indexes
+        /// A flying projectile's place in the order: by launch tick, then the shooter's id, the target's and the skill's. The indexes
         /// say which projectile it is, which skill it carries and which location it flies in.
         /// </summary>
         private struct FlightKey : IComparable<FlightKey>
@@ -190,6 +196,7 @@ namespace Pit.Sim.Combat
             public uint LaunchTick;
             public ulong SourceId;
             public ulong TargetId;
+            public int SkillId;
             public int Index;
             public int LocationIndex;
             public int SkillIndex;
@@ -203,7 +210,13 @@ namespace Pit.Sim.Combat
                 }
 
                 order = SourceId.CompareTo(other.SourceId);
-                return order != 0 ? order : TargetId.CompareTo(other.TargetId);
+                if (order != 0)
+                {
+                    return order;
+                }
+
+                order = TargetId.CompareTo(other.TargetId);
+                return order != 0 ? order : SkillId.CompareTo(other.SkillId);
             }
         }
     }

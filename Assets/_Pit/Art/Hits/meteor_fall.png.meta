@@ -1,0 +1,418 @@
+fileFormatVersion: 2
+guid: 23c3d64011025a04ca39616eaaa30d41
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3507765473816095734
+    second: meteor_fall_0
+  - first:
+      213: -391286774803012616
+    second: meteor_fall_1
+  - first:
+      213: 4551202535820698764
+    second: meteor_fall_2
+  - first:
+      213: 3145398044240262835
+    second: meteor_fall_3
+  - first:
+      213: 4733660462484128577
+    second: meteor_fall_4
+  - first:
+      213: -8143059412543798442
+    second: meteor_fall_5
+  - first:
+      213: -6007877344041640493
+    second: meteor_fall_6
+  - first:
+      213: 7918470855191072921
+    second: meteor_fall_7
+  - first:
+      213: 4149950745097044548
+    second: meteor_fall_8
+  - first:
+      213: -1632851018616502070
+    second: meteor_fall_9
+  - first:
+      213: -1918431644027038043
+    second: meteor_fall_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: meteor_fall_0_0
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 4
+        width: 81
+        height: 119
+      alignment: 9
+      pivot: {x: 2.0493827, y: -1.882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b2afd9a8cb7caa438a9fceab6405e1b
+      internalID: -145493057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_1
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 4
+        width: 79
+        height: 119
+      alignment: 9
+      pivot: {x: 1.949367, y: -1.697479}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12dce5b88e260d84c8a4492c7e1cf911
+      internalID: 274533582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 83
+        height: 123
+      alignment: 9
+      pivot: {x: 1.7590362, y: -1.4471545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f53dd2c3f2ed184498087f6a85fc59b
+      internalID: 749503159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_3
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 6
+        width: 81
+        height: 117
+      alignment: 9
+      pivot: {x: 1.654321, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 903c9e79af6ae5f4083d06c7437caba7
+      internalID: -57024685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_4
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 4
+        width: 79
+        height: 119
+      alignment: 9
+      pivot: {x: 1.5189873, y: -1.1092438}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08ea7f292707f6040a49231bffa604cb
+      internalID: -1074082019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_5
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 4
+        width: 81
+        height: 119
+      alignment: 9
+      pivot: {x: 1.3827161, y: -0.92436975}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0536d214fe6d3a6469ff71c163bae925
+      internalID: -650313449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_6
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 2
+        width: 81
+        height: 121
+      alignment: 9
+      pivot: {x: 1.2345679, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83241f69f6491f341a90f5763feb70bd
+      internalID: -897979247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_7
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 4
+        width: 81
+        height: 119
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.53781515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caa33eeffc29031469901baeede3e979
+      internalID: -1911241069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_8
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 4
+        width: 83
+        height: 119
+      alignment: 9
+      pivot: {x: 0.96385545, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ee0beaa1bc3fb54ba4b6dc83ca449c4
+      internalID: 1831117820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_9
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 2
+        width: 81
+        height: 121
+      alignment: 9
+      pivot: {x: 0.83950615, y: -0.16528925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2a2015a2311da74f85e2609e915665b
+      internalID: -837821472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meteor_fall_0_10
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 4
+        width: 81
+        height: 119
+      alignment: 9
+      pivot: {x: 0.7160494, y: 0.033613447}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3ba10765b4cf874ea427aa82a3fb201
+      internalID: -1293840546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 8cb8031682802d54e9ca3be7e691bb85
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      meteor_fall_0_0: -145493057
+      meteor_fall_0_1: 274533582
+      meteor_fall_0_10: -1293840546
+      meteor_fall_0_2: 749503159
+      meteor_fall_0_3: -57024685
+      meteor_fall_0_4: -1074082019
+      meteor_fall_0_5: -650313449
+      meteor_fall_0_6: -897979247
+      meteor_fall_0_7: -1911241069
+      meteor_fall_0_8: 1831117820
+      meteor_fall_0_9: -837821472
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

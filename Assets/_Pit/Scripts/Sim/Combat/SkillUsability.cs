@@ -81,13 +81,18 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Check of a plain skill as if it were ready and the user free: None when nothing but its cooldown or a stun can refuse it
-        /// now. Both pass by themselves, so a user that waits will get to use it; whether it can now, Check alone says.
+        /// The refusals of a plain skill that waiting doesn't cure: IsToggle, then RequirementsNotMet. None says that only its
+        /// mana, its cooldown or a stun can refuse it, not that the user will ever have the mana: a cost above its whole mana is
+        /// not told apart. Whether it can be used now, Check alone says.
         /// </summary>
-        public SkillUseResult CheckBesidesCooldown(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
+        public SkillUseResult CheckLasting(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
         {
-            var lasting = CheckLasting(user, ref skill, content);
-            return lasting != SkillUseResult.None ? lasting : CheckPassing(user, ref skill);
+            if (skill.IsToggle)
+            {
+                return SkillUseResult.IsToggle;
+            }
+
+            return AreRequirementsMet(user, ref skill, content) ? SkillUseResult.None : SkillUseResult.RequirementsNotMet;
         }
 
         /// <summary>
@@ -126,17 +131,6 @@ namespace Pit.Sim.Combat
 
             var gear = _equipment.TryGetBuffer(user, out var equipment) ? requirements.GearOf(equipment, ref content.Value) : default;
             return requirements.AreMet(ref skill, gear);
-        }
-
-        /// <summary>The refusals waiting doesn't cure: IsToggle, then RequirementsNotMet.</summary>
-        private SkillUseResult CheckLasting(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
-        {
-            if (skill.IsToggle)
-            {
-                return SkillUseResult.IsToggle;
-            }
-
-            return AreRequirementsMet(user, ref skill, content) ? SkillUseResult.None : SkillUseResult.RequirementsNotMet;
         }
 
         /// <summary>

@@ -5,12 +5,14 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
+using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Tests.Combat
 {
@@ -101,6 +103,64 @@ namespace Pit.Tests.Combat
             }
 
             Assert.That(Series(5), Is.EqualTo(Series(5)));
+        }
+
+        /// <summary>
+        /// Shots that land with everything a hit counts but a crit: the least of them does exactly SkillHits.LeastDamage. A step
+        /// added to SkillHits.Request alone parts the two.
+        /// </summary>
+        [Test]
+        public void LandedShots_TheLeastIsLeastDamage()
+        {
+            var content = new ShootContent().Add(StrongWarrior());
+            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
+            (warrior.BasicAttackSkill, warrior.Skills) = (ShootContent.Shoot, new List<string> { ShootContent.Shoot });
+            using var sim = NewSim(content, seed: 3);
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+            var place = sim.EntityManager.GetComponentData<LocalTransform>(king).Position;
+            var shot = new Projectile
+            {
+                Target = king,
+                TargetId = sim.EntityManager.GetComponentData<PersistentId>(king).Value,
+                TargetPlace = place.xy,
+                Source = hero,
+                SourceTeam = sim.EntityManager.GetComponentData<Team>(hero).Value,
+                SourceId = sim.EntityManager.GetComponentData<PersistentId>(hero).Value,
+                SkillId = new ContentId(ShootContent.Shoot),
+                Level = 1,
+                SourceStats = sim.EntityManager.GetComponentData<FinalStats>(hero).Value,
+                Crit = new int2(0, 300),
+                AttackShare = StatRules.WholeAttack * 70 / 100,
+                LaunchTick = sim.CurrentTick,
+            };
+            (shot.SourceStats.Attack, shot.SourceStats.MagicAttack, shot.SourceStats.ShotMagic, shot.SourceStats.DamageDealt) = (5000, 3000, 40, -25);
+            int least = LeastDamage(sim, shot, king);
+            var shots = new HandMadeShots(sim.EntityManager);
+            for (int i = 0; i < 200; i++)
+            {
+                shots.Launch(shot, place + new float3(0f, 1f, 0f), sim.EntityManager.GetSharedComponent<LocationId>(hero));
+            }
+
+            var landed = new List<int>();
+            for (int tick = 0; tick < 5; tick++)
+            {
+                sim.Tick();
+                landed.AddRange(sim.Events<HitEvent>().Select(hit => hit.Amount));
+            }
+
+            Assert.That(landed, Has.Count.EqualTo(200), "precondition");
+            Assert.That(landed.Distinct().Count(), Is.GreaterThan(10), "precondition: they spread");
+            Assert.That(landed.Min(), Is.EqualTo(least));
+        }
+
+        private int LeastDamage(SimTestWorld sim, in Projectile shot, Entity target)
+        {
+            ref var state = ref sim.World.Unmanaged.ResolveSystemStateRef(sim.World.GetExistingSystem<LookupSourceSystem>());
+            var hits = new SkillHits(ref state);
+            hits.Update(ref state);
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            return hits.LeastDamage(hits.OriginOf(shot), target, ref content.Value.Skills[content.Value.FindSkill(shot.SkillId)], sim.GetSingleton<CombatRules>());
         }
 
         /// <summary>Orders the basic attack count times and returns the damage of each hit.</summary>

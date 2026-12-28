@@ -1,0 +1,1529 @@
+fileFormatVersion: 2
+guid: 7e2735c8b0a1fc54fbb5c0fb99eef862
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -9004817439157497307
+    second: fire_burst_parts_0
+  - first:
+      213: 1905026684250114217
+    second: fire_burst_parts_1
+  - first:
+      213: -694704505627391431
+    second: fire_burst_parts_2
+  - first:
+      213: 4276027836904195568
+    second: fire_burst_parts_3
+  - first:
+      213: 1735293988477376218
+    second: fire_burst_parts_4
+  - first:
+      213: 6466489980079165286
+    second: fire_burst_parts_5
+  - first:
+      213: 8247745261678683719
+    second: fire_burst_parts_6
+  - first:
+      213: 1170168929523255802
+    second: fire_burst_parts_7
+  - first:
+      213: -2595164324921448808
+    second: fire_burst_parts_8
+  - first:
+      213: -2477669447939523936
+    second: fire_burst_parts_9
+  - first:
+      213: 4653789786213251356
+    second: fire_burst_parts_10
+  - first:
+      213: -7692688990513435229
+    second: fire_burst_parts_11
+  - first:
+      213: 4428943997676643471
+    second: fire_burst_parts_12
+  - first:
+      213: 815669472017014467
+    second: fire_burst_parts_13
+  - first:
+      213: 4721674278452287538
+    second: fire_burst_parts_14
+  - first:
+      213: -2361072249271621466
+    second: fire_burst_parts_15
+  - first:
+      213: 8445150894842276581
+    second: fire_burst_parts_16
+  - first:
+      213: -4281938915593166423
+    second: fire_burst_parts_17
+  - first:
+      213: -6320531599707918519
+    second: fire_burst_parts_18
+  - first:
+      213: -1904777167195750302
+    second: fire_burst_parts_19
+  - first:
+      213: 591294926981219293
+    second: fire_burst_parts_20
+  - first:
+      213: -4620699757775912619
+    second: fire_burst_parts_21
+  - first:
+      213: 9047566949832389332
+    second: fire_burst_parts_22
+  - first:
+      213: 1745021802765132554
+    second: fire_burst_parts_23
+  - first:
+      213: 3886815456442501258
+    second: fire_burst_parts_24
+  - first:
+      213: -6903681847364735137
+    second: fire_burst_parts_25
+  - first:
+      213: 7207345676048808007
+    second: fire_burst_parts_26
+  - first:
+      213: 8525844387932506233
+    second: fire_burst_parts_27
+  - first:
+      213: -4383169890913055330
+    second: fire_burst_parts_28
+  - first:
+      213: 4951132606260116747
+    second: fire_burst_parts_29
+  - first:
+      213: -3509760509964904055
+    second: fire_burst_parts_30
+  - first:
+      213: 4751066501212330056
+    second: fire_burst_parts_31
+  - first:
+      213: 712799986722932239
+    second: fire_burst_parts_32
+  - first:
+      213: 5988826682965286478
+    second: fire_burst_parts_33
+  - first:
+      213: 8547369274001627567
+    second: fire_burst_parts_34
+  - first:
+      213: 6526231874187908819
+    second: fire_burst_parts_35
+  - first:
+      213: 5018177590806491332
+    second: fire_burst_parts_36
+  - first:
+      213: 1591020566796359855
+    second: fire_burst_parts_37
+  - first:
+      213: 953221307967800765
+    second: fire_burst_parts_38
+  - first:
+      213: -927064378607119488
+    second: fire_burst_parts_39
+  - first:
+      213: 8410207025910991119
+    second: fire_burst_parts_40
+  - first:
+      213: 8401748722500815999
+    second: fire_burst_parts_41
+  - first:
+      213: -1508512624278706249
+    second: fire_burst_parts_42
+  - first:
+      213: 5649937279090374249
+    second: fire_burst_parts_43
+  - first:
+      213: -1819009387660965700
+    second: fire_burst_parts_44
+  - first:
+      213: 194164944912081767
+    second: fire_burst_parts_45
+  - first:
+      213: 311894626367533842
+    second: fire_burst_parts_46
+  - first:
+      213: -3286199059408058129
+    second: fire_burst_parts_47
+  - first:
+      213: 3281700559903651923
+    second: fire_burst_parts_48
+  - first:
+      213: -4906683079719042860
+    second: fire_burst_parts_49
+  - first:
+      213: -6155060672205901722
+    second: fire_burst_parts_50
+  - first:
+      213: 6879390099491006267
+    second: fire_burst_parts_51
+  - first:
+      213: -8185608334851873408
+    second: fire_burst_parts_52
+  - first:
+      213: 7648601831085327266
+    second: fire_burst_parts_53
+  - first:
+      213: 3377025169110059668
+    second: fire_burst_parts_54
+  - first:
+      213: -1246139772421341833
+    second: fire_burst_parts_55
+  - first:
+      213: -1268370338575736050
+    second: fire_burst_parts_56
+  - first:
+      213: -802472320167073955
+    second: fire_burst_parts_57
+  - first:
+      213: -3002099981804458731
+    second: fire_burst_parts_58
+  - first:
+      213: -1923540725186332183
+    second: fire_burst_parts_59
+  - first:
+      213: -5304859561379234850
+    second: fire_burst_parts_60
+  - first:
+      213: 661441310163459396
+    second: fire_burst_parts_61
+  - first:
+      213: 6480229669809302264
+    second: fire_burst_parts_62
+  - first:
+      213: 3781865714628086924
+    second: fire_burst_parts_63
+  - first:
+      213: -6994209106012422986
+    second: fire_burst_parts_64
+  - first:
+      213: 776718463388444679
+    second: fire_burst_parts_65
+  - first:
+      213: -5916471976213916382
+    second: fire_burst_parts_66
+  - first:
+      213: 836655121654139334
+    second: fire_burst_parts_67
+  - first:
+      213: 6058493557601080742
+    second: fire_burst_parts_68
+  - first:
+      213: -1606365959860593537
+    second: fire_burst_parts_69
+  - first:
+      213: 519637375851256609
+    second: fire_burst_parts_70
+  - first:
+      213: 5591497580729206344
+    second: fire_burst_parts_71
+  - first:
+      213: 377990646242153861
+    second: fire_burst_parts_72
+  - first:
+      213: 541863227334401931
+    second: fire_burst_parts_73
+  - first:
+      213: -8858096520600247484
+    second: fire_burst_parts_74
+  - first:
+      213: 4217666731770496115
+    second: fire_burst_parts_75
+  - first:
+      213: 4851575393800252757
+    second: fire_burst_parts_76
+  - first:
+      213: -4952048408238975597
+    second: fire_burst_parts_77
+  - first:
+      213: 3947500228355078838
+    second: fire_burst_parts_78
+  - first:
+      213: 6270140167690418408
+    second: fire_burst_parts_79
+  - first:
+      213: 5892955079856591328
+    second: fire_burst_parts_80
+  - first:
+      213: 6444338883402123094
+    second: fire_burst_parts_81
+  - first:
+      213: 5014694006713264098
+    second: fire_burst_parts_82
+  - first:
+      213: -528983740039532781
+    second: fire_burst_parts_83
+  - first:
+      213: -4691740310898419240
+    second: fire_burst_parts_84
+  - first:
+      213: 7123308881041412528
+    second: fire_burst_parts_85
+  - first:
+      213: -5776860180471570922
+    second: fire_burst_parts_86
+  - first:
+      213: 1966714664987755339
+    second: fire_burst_parts_87
+  - first:
+      213: 5575910438425600739
+    second: fire_burst_parts_88
+  - first:
+      213: -4002025241082088083
+    second: fire_burst_parts_89
+  - first:
+      213: -678144149213312450
+    second: fire_burst_parts_90
+  - first:
+      213: -2200277285379209376
+    second: fire_burst_parts_91
+  - first:
+      213: 7230364603606311862
+    second: fire_burst_parts_92
+  - first:
+      213: -4848032772835622511
+    second: fire_burst_parts_93
+  - first:
+      213: -8502350469308137837
+    second: fire_burst_parts_94
+  - first:
+      213: 6433873790855708402
+    second: fire_burst_parts_95
+  - first:
+      213: 507950921647871067
+    second: fire_burst_parts_96
+  - first:
+      213: -1626847105060660207
+    second: fire_burst_parts_97
+  - first:
+      213: -2610970338282090072
+    second: fire_burst_parts_98
+  - first:
+      213: -6143349477007704481
+    second: fire_burst_parts_99
+  - first:
+      213: 6416633951051464772
+    second: fire_burst_parts_100
+  - first:
+      213: -7242022770415989855
+    second: fire_burst_parts_101
+  - first:
+      213: 8283078908853264721
+    second: fire_burst_parts_102
+  - first:
+      213: 7341402595816169472
+    second: fire_burst_parts_103
+  - first:
+      213: 187373063931993846
+    second: fire_burst_parts_104
+  - first:
+      213: 2197949193308174540
+    second: fire_burst_parts_105
+  - first:
+      213: 5282352216884816683
+    second: fire_burst_parts_106
+  - first:
+      213: -3411454406407434677
+    second: fire_burst_parts_107
+  - first:
+      213: 2895687421469912881
+    second: fire_burst_parts_108
+  - first:
+      213: 6087307878909173106
+    second: fire_burst_parts_109
+  - first:
+      213: 3637843438304552172
+    second: fire_burst_parts_110
+  - first:
+      213: 2794044397656918932
+    second: fire_burst_parts_111
+  - first:
+      213: 195765061994575914
+    second: fire_burst_parts_112
+  - first:
+      213: -5627148767665729357
+    second: fire_burst_parts_113
+  - first:
+      213: -6996904409554449605
+    second: fire_burst_parts_114
+  - first:
+      213: 3414744898885971723
+    second: fire_burst_parts_115
+  - first:
+      213: 1193389626137391870
+    second: fire_burst_parts_116
+  - first:
+      213: 7801432088348733011
+    second: fire_burst_parts_117
+  - first:
+      213: 9080898757819816790
+    second: fire_burst_parts_118
+  - first:
+      213: -9138376332245677880
+    second: fire_burst_parts_119
+  - first:
+      213: 3787185611236144282
+    second: fire_burst_parts_120
+  - first:
+      213: 5425156582209366016
+    second: fire_burst_parts_121
+  - first:
+      213: -1726495169287615679
+    second: fire_burst_parts_122
+  - first:
+      213: 834122304179454468
+    second: fire_burst_parts_123
+  - first:
+      213: 7231046552260235298
+    second: fire_burst_parts_124
+  - first:
+      213: 2658062765406423348
+    second: fire_burst_parts_125
+  - first:
+      213: 6581831421402749401
+    second: fire_burst_parts_126
+  - first:
+      213: 2365740260738929941
+    second: fire_burst_parts_127
+  - first:
+      213: -6935299108579360585
+    second: fire_burst_parts_128
+  - first:
+      213: -7915039084757308302
+    second: fire_burst_parts_129
+  - first:
+      213: 3436461652334471368
+    second: fire_burst_parts_130
+  - first:
+      213: 7202606882650214457
+    second: fire_burst_parts_131
+  - first:
+      213: 6144791470163218208
+    second: fire_burst_parts_132
+  - first:
+      213: -7068222060420411456
+    second: fire_burst_parts_133
+  - first:
+      213: 1928330813564733811
+    second: fire_burst_parts_134
+  - first:
+      213: -6111576790808196934
+    second: fire_burst_parts_135
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fire_burst_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 37
+        width: 72
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: 0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 431bfeae49c200841894b9099cc1f983
+      internalID: 910870388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 132
+        width: 132
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: 0.58928573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa07370c7b8be494eb94800a1c55646f
+      internalID: 1318141730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 134
+        width: 139
+        height: 54
+      alignment: 9
+      pivot: {x: 0.50359714, y: 0.6481481}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdf84c808d8b293409ea77f03e90e47a
+      internalID: -1802908560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 119
+        width: 149
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5033557, y: 0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca6881d92afe63d418b69546b2b99c8a
+      internalID: 1646030832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 118
+        width: 149
+        height: 70
+      alignment: 9
+      pivot: {x: 0.5033557, y: 0.51428574}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0534a3d3d751219418cefb3ff128df9c
+      internalID: 1898488823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 118
+        width: 149
+        height: 70
+      alignment: 9
+      pivot: {x: 0.5033557, y: 0.51428574}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3834ef3f09a3cff409d9222d58d95dee
+      internalID: 823398042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 31
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32c5a8823fdeedc479b7e97879754f97
+      internalID: -1972366080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 9
+        width: 33
+        height: 23
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3527b442f47f0c04699becc97fc64bc3
+      internalID: 1502468417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 11
+        width: 51
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5294118, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6bd3b3fd64a97546b1cb42c59894370
+      internalID: -28720721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 8
+        width: 48
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5208333, y: 0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 407c9ed45c4860c45a7134125e7a27df
+      internalID: 967038429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 5
+        width: 45
+        height: 27
+      alignment: 9
+      pivot: {x: 0.51111114, y: 0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6068931a2273c624fb0d779dcae83d9a
+      internalID: 2076579787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 12
+        width: 58
+        height: 20
+      alignment: 9
+      pivot: {x: 0.5862069, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 730e6227d86a8e8419444f0ab0aaaa52
+      internalID: -1013995880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 37
+        width: 96
+        height: 33
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d5b5b8c467d47a49baddcfc8bc8a4f7
+      internalID: -1850434992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 37
+        width: 101
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5247525, y: 0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4af51373f3c52bb4091382966a1d38a9
+      internalID: 1482745429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 78
+        width: 102
+        height: 38
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad5fe5999b880634ab1a9b7a1caa881f
+      internalID: -1464654128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 74
+        width: 102
+        height: 42
+      alignment: 9
+      pivot: {x: 0.51960784, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 735d353901e267e49bd4b4f27bc1f75f
+      internalID: 983025113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_3_0
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 30
+        width: 14
+        height: 2
+      alignment: 9
+      pivot: {x: 0.42857143, y: -5.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb0f53bcfb1e4aa41bf5257becd9a284
+      internalID: -1746725846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 1
+        width: 90
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4888889, y: 0.12903225}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45338d4169a56454f9667c9740beee4d
+      internalID: 269909813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 37
+        width: 113
+        height: 33
+      alignment: 9
+      pivot: {x: 0.49557522, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f634ae5ba7ddc084286b653e8c065d1f
+      internalID: 1445261203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 4
+        width: 113
+        height: 28
+      alignment: 9
+      pivot: {x: 0.50442475, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31b3cccfb5f12a848b1e920a091fab2d
+      internalID: -771932380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 36
+        width: 113
+        height: 34
+      alignment: 9
+      pivot: {x: 0.50442475, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f7216b3230cf8a448b58832c62db7af
+      internalID: 1619877495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_3_5
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 79
+        width: 111
+        height: 37
+      alignment: 9
+      pivot: {x: 0.5045045, y: 0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1ce51d6bb82d8944961ae415f41c708
+      internalID: 72990428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_4_0
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 35
+        width: 44
+        height: 35
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e70173ffd4bd3e14b95d56df85f704ba
+      internalID: -1517978372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 75
+        width: 103
+        height: 41
+      alignment: 9
+      pivot: {x: 0.5048544, y: 0.17073171}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d08e0bd96d0ed646837900cca7369da
+      internalID: 785615425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 143
+        width: 127
+        height: 45
+      alignment: 9
+      pivot: {x: 0.503937, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea5d38c5f7dbd9b4aa9e7363b113d7f7
+      internalID: 369397032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 34
+        width: 110
+        height: 36
+      alignment: 9
+      pivot: {x: 0.57272726, y: 0.1388889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d3c717b8a5f9454fa5d856819188250
+      internalID: 1538732044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 74
+        width: 120
+        height: 42
+      alignment: 9
+      pivot: {x: 0.525, y: 0.11904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd16599cf648b34439784b18c7cf86c3
+      internalID: -1727193489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 72
+        width: 119
+        height: 44
+      alignment: 9
+      pivot: {x: 0.52100843, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2586e122a2f2ba141b94f2854272f8e6
+      internalID: -1828046759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_5_0
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 12
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 781ef17593359b248abe1b1735cf5796
+      internalID: 1976218233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_5_1
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 36
+        width: 93
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d5e63379ba570544a81833be3a0fe7c
+      internalID: -1275380947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 8
+        width: 112
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b01ab5ae2748f04a934e46f5d474186
+      internalID: 1141564707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 78
+        width: 120
+        height: 38
+      alignment: 9
+      pivot: {x: 0.49166667, y: 0.13157895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d9147cfd62ec4f4cba60054a6578eab
+      internalID: 1781405823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 75
+        width: 122
+        height: 41
+      alignment: 9
+      pivot: {x: 0.5081967, y: 0.09756097}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39045638edee8b4489f6cff38548ce8f
+      internalID: -1234064527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 142
+        width: 121
+        height: 46
+      alignment: 9
+      pivot: {x: 0.5123967, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0f041610ff0fd42bc7a5f4d2866b4a
+      internalID: -1879392977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_6_1
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 5
+        width: 53
+        height: 27
+      alignment: 9
+      pivot: {x: 0.41509435, y: 0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ee9184933b0b934ab3758ad5c6a6cf1
+      internalID: 1771224582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_6_2
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 35
+        width: 100
+        height: 35
+      alignment: 9
+      pivot: {x: 0.55, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 770eb04e38e0cf74ebb51987f5cbf575
+      internalID: -276614015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_6_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 94
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5425532, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1b2c7686ac48ac488a876963520df40
+      internalID: 1729076022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_6_4
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 34
+        width: 96
+        height: 36
+      alignment: 9
+      pivot: {x: 0.5520833, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c86945843ede5544b1f13ebcce8c0d4
+      internalID: 415321652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_6_5
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 76
+        width: 91
+        height: 40
+      alignment: 9
+      pivot: {x: 0.52747256, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd0c02d7a78ac6d4092ccc327fd55b33
+      internalID: -1718958410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_7_2
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 11
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.23529412, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7e9b5d78f34dcb4d868a631e38883d4
+      internalID: 405750180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_7_3
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 8
+        width: 55
+        height: 24
+      alignment: 9
+      pivot: {x: 0.38181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56c20fea407d9174383c48b6aee2a177
+      internalID: -1833727472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_7_4
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 4
+        width: 53
+        height: 28
+      alignment: 9
+      pivot: {x: 0.3773585, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87ee83746609c444d82b9f96ee477423
+      internalID: 2054724993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fire_burst_parts_7_5
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 36
+        width: 53
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3773585, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f33acfa21ce72a046895dc1bd42cbaed
+      internalID: 24421009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 73f99b7b1e4e76c46b243afb7fd9afe1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fire_burst_parts_1_0: -1972366080
+      fire_burst_parts_1_2: 1502468417
+      fire_burst_parts_1_3: -28720721
+      fire_burst_parts_1_4: 967038429
+      fire_burst_parts_1_5: 2076579787
+      fire_burst_parts_2_1: -1013995880
+      fire_burst_parts_2_2: -1850434992
+      fire_burst_parts_2_3: 1482745429
+      fire_burst_parts_2_4: -1464654128
+      fire_burst_parts_2_5: 983025113
+      fire_burst_parts_3_0: -1746725846
+      fire_burst_parts_3_1: 269909813
+      fire_burst_parts_3_2: 1445261203
+      fire_burst_parts_3_3: -771932380
+      fire_burst_parts_3_4: 1619877495
+      fire_burst_parts_3_5: 72990428
+      fire_burst_parts_4_0: -1517978372
+      fire_burst_parts_4_1: 785615425
+      fire_burst_parts_4_2: 369397032
+      fire_burst_parts_4_3: 1538732044
+      fire_burst_parts_4_4: -1727193489
+      fire_burst_parts_4_5: -1828046759
+      fire_burst_parts_5_0: 1976218233
+      fire_burst_parts_5_1: -1275380947
+      fire_burst_parts_5_2: 1141564707
+      fire_burst_parts_5_3: 1781405823
+      fire_burst_parts_5_4: -1234064527
+      fire_burst_parts_5_5: -1879392977
+      fire_burst_parts_6_1: 1771224582
+      fire_burst_parts_6_2: -276614015
+      fire_burst_parts_6_3: 1729076022
+      fire_burst_parts_6_4: 415321652
+      fire_burst_parts_6_5: -1718958410
+      fire_burst_parts_7_2: 405750180
+      fire_burst_parts_7_3: -1833727472
+      fire_burst_parts_7_4: 2054724993
+      fire_burst_parts_7_5: 24421009
+      fire_burst_parts_ground_0: 910870388
+      fire_burst_parts_ground_1: 1318141730
+      fire_burst_parts_ground_2: -1802908560
+      fire_burst_parts_ground_3: 1646030832
+      fire_burst_parts_ground_4: 1898488823
+      fire_burst_parts_ground_5: 823398042
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
