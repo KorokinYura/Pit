@@ -191,6 +191,7 @@ namespace Pit.Authoring
                 HitCount = asset.HitCount,
                 HitIntervalTicks = asset.HitIntervalTicks,
                 ProjectileSpeed = asset.ProjectileSpeed,
+                NeedsClearLine = asset.NeedsClearLine,
                 AreaRadius = asset.AreaRadius,
                 ConeAngle = asset.ConeAngle,
                 MaxTargets = asset.MaxTargets,

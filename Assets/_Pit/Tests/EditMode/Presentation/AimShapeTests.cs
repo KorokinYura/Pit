@@ -147,7 +147,22 @@ namespace Pit.Tests.Presentation
             Assert.That(Colors(EdgeStart, 2 * Segments), Is.All.EqualTo((Color32)(isRed ? config.AimBlockedColor : config.AimEdgeColor)));
         }
 
-        /// <summary>Only a shot flies: a wall before any other place doesn't matter.</summary>
+        /// <summary>A circle that doesn't fly but asks for a clear line is red as a shot's.</summary>
+        [Test]
+        public void NeedsClearLine_BehindWall_Red()
+        {
+            _made = new AimingStage(content => content.Skills.Find(skill => skill.Key == AreaContent.Blast).NeedsClearLine = true, hasWall: true);
+            var config = Stage.Rig.Config;
+
+            Stage.Aim(AimingStage.Circle, Stage.Center + new float2(2.9f, 0f));
+            Assert.That(Colors(EdgeStart, 2 * Segments), Is.All.EqualTo((Color32)config.AimBlockedColor), "behind the wall");
+
+            Stage.PointAt(Stage.Center + new float2(0f, 2.9f));
+            Stage.Draw();
+            Assert.That(Colors(EdgeStart, 2 * Segments), Is.All.EqualTo((Color32)config.AimEdgeColor), "an open way");
+        }
+
+        /// <summary>A wall before a place doesn't matter to a skill that asks for no line.</summary>
         [Test]
         public void NoShot_BehindWall_NotRed()
         {

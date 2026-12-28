@@ -171,7 +171,7 @@ What a character does, the first that applies:
 
 When a looped slot is needed:
 
-- An attack skill: on its target, in range and with a clear line for a shot, no nearer than `MinRange`, with a clear way for a charge. The force wave: on any enemy near. Ring of frost: see [skills.md](skills.md).
+- An attack skill: on its target, in range and with a clear line if needed, no nearer than `MinRange`, with a clear way for a charge. The force wave: on any enemy near. Ring of frost: see [skills.md](skills.md).
 - A buff: when a unit it reaches holds neither the effect nor one of its exclusive group at that level or higher. One that costs mana and gives nothing but a buff also needs a target or an enemy near.
 - Heals and mana: see Heals.
 - A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]** Walking to a body reserves nothing.
@@ -188,7 +188,7 @@ When a looped slot is needed:
 
 - **Whoever can reach its target from its own side of water, a fence or a grove does so and doesn't go round**, enemies too. **[Yura]**
 - It counts when the way there is longer than the straight line by `DetourPercent`, or there is none. With no way at all only an order or a use by hand looks for a place; an enemy, autobattle and auto-attack leave such a target.
-- The place is the nearest by the way walked: in range, with a clear line for a shot, nobody on it or on the way. Who finds no room goes round instead of waiting.
+- The place is the nearest by the way walked: in range, with a clear line if needed, nobody on it or on the way. Who finds no room goes round instead of waiting.
 - For attack orders, skills by hand (a heal and a raise too), autobattle, its walk to a body to raise, auto-attack, and enemies whose basic attack is a shot. Not for a charge or a skill with a range below `MinStandRange`: these have to be beside their target.
 - A place that still reaches the target is kept. A unit turns back from its way round only once, later only when the target has stood still for a while.
 - The searches of one tick have limits (`StandCellsPerTick` for enemies and as much again for characters, `StandSearchCells` for one search); whoever has to wait goes on as before.
@@ -220,7 +220,7 @@ When a looped slot is needed:
 ### Unreachable target
 
 - When the way to a target fails, the character drops it, picks another and doesn't try it again for `UnreachableRetryTicks`; it remembers up to `DroppedTarget.Capacity` of them, the oldest replaced. **[Yura]** The bodies it walks to are dropped the same way. Leaving the location forgets them.
-- A dropped enemy within the character's own basic attack range is still fought **[Yura]**; with its auto-attack off, one within the range it waits at. For a shot it takes a clear line too. The enemy dropped is the one nearest the point the failed walk aimed at, within `RetargetDistance`, also when the walk was toward loot or the leader.
+- A dropped enemy within the character's own basic attack range is still fought **[Yura]**; with its auto-attack off, one within the range it waits at. A needed clear line counts too. The enemy dropped is the one nearest the point the failed walk aimed at, within `RetargetDistance`, also when the walk was toward loot or the leader.
 - With more unreachable ones than it can remember it stands until `RepathIntervalTicks` have passed, also with a reachable one behind them: one failed search per interval instead of one every tick. **[Yura]**
 
 ### Group target mode
@@ -246,7 +246,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - All basic attacks of a unit share one cooldown, the one the last attack started, so swapping weapons never gives an extra blow. A swing already begun ends as the attack it was.
 - **A shot against a blow.** A bow hits harder than a melee weapon and shoots less often; attack speed speeds it up. **[Yura]** Both shipped bows shoot `bow_shot`.
 - **Range.** The skill's `Range` plus the stat `ShotRange` (tenths of a tile), which passives raise **[Yura]** (Eagle eye); for everything that flies, never for melee.
-- **A clear line.** A shot needs a straight line between the two centers that crosses nothing tall: no wall, tree or rock; what is low blocks feet, not the line. **[Yura]** Low is: deep water, fences, stumps, fallen logs. Units never block a shot. Otherwise the shooter walks until the line opens.
+- **A clear line.** A shot needs a straight line between the two centers that crosses nothing tall: no wall, tree or rock; what is low blocks feet, not the line. **[Yura]** Low is: deep water, fences, stumps, fallen logs. Units never block a shot. Else the shooter walks until it opens. Meteor needs it too. **[Yura, 2026-12-28]**
 - The line is asked for only at the swing's start, so a target that steps behind a tree is still hit.
 - A shot by hand goes to the enemy the player picks, walks to it when needed and never takes another one. **[Yura]**
 - **The arrow [Yura].** It leaves at the impact and flies after its target at `ProjectileSpeed`, much faster than anyone walks, through every other unit: nobody walks out of its way. When the target dies or leaves, a basic attack's vanishes, so several archers on one weak enemy waste arrows; a skill's flies on (see Hit timing).

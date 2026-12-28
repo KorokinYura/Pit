@@ -1029,6 +1029,45 @@ namespace Pit.Tests.Content
             Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
         }
 
+        /// <summary>A shot needs a clear line by nature, any other skill on an enemy only when it asks for one.</summary>
+        [Test]
+        public void Build_NeedsLine_AShotOrWhatAsks()
+        {
+            var definitions = Areas();
+            Skill(definitions, "slash").ProjectileSpeed = 12f;
+            Skill(definitions, AreaContent.Blast).NeedsClearLine = true;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            bool NeedsLine(string key) => content.Value.Skills[content.Value.FindSkill(new ContentId(key))].NeedsLine;
+            Assert.That((NeedsLine("slash"), NeedsLine(AreaContent.Blast), NeedsLine("bite"), NeedsLine(AreaContent.Spin)), Is.EqualTo((true, true, false, false)));
+        }
+
+        /// <summary>
+        /// Asking for a clear line is refused where it would do nothing: on a shot, which needs one anyway, on a charge, whose body
+        /// needs its way, and on what isn't used on one enemy or at a place.
+        /// </summary>
+        [Test]
+        public void Build_NeedsClearLine_WhereItDoesNothing_Throws()
+        {
+            foreach (string key in new[] { AreaContent.Spin, AreaContent.Sweep, "battle_cry", "second_wind", "toughness" })
+            {
+                AssertRefused(key, skill => { });
+            }
+
+            AssertRefused("whirlwind", skill => skill.ProjectileSpeed = 12f);
+            AssertRefused("whirlwind", skill => skill.ChargeSpeed = 10f);
+            AssertRefused("whirlwind", skill => skill.IsToggle = true);
+
+            void AssertRefused(string key, Action<SkillDefinition> change)
+            {
+                var broken = Areas();
+                var skill = Skill(broken, key);
+                skill.NeedsClearLine = true;
+                change(skill);
+                Assert.That(() => new ContentBlobBuilder().Build(broken), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}' has NeedsClearLine"), key);
+            }
+        }
+
         /// <summary>How far a skill knocks back (Plan 06 M8), one that damages too.</summary>
         [Test]
         public void Build_PushDistance_Copied()

@@ -18,7 +18,7 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// Lands every due swing (enabled Swing with ImpactTick at or before this tick) of a living unit, by PersistentId:
     /// collects the skill's targets again with the same rules SkillExecutionSystem checked at the start (alive in the user's
-    /// location, on the side the skill wants, in range, a shot's clear line not asked for again; a Group skill reaches the
+    /// location, on the side the skill wants, in range, a clear line not asked for again; a Group skill reaches the
     /// members alive in the location; a target the player named by hand, Swing.Aim, not asked for its range) and requests
     /// damage, heals, mana restores and effects for each, then disables the Swing, or, with hits left and this one having
     /// reached somebody, restarts it for the next (NextHit). A target that died, left or, unless named by hand, walked out of

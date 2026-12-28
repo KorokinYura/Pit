@@ -17,6 +17,8 @@ using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
 
 namespace Pit.Tests.Integration
 {
@@ -386,13 +388,62 @@ namespace Pit.Tests.Integration
             Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(mage).Value, Is.EqualTo(SkillUseResult.RequirementsNotMet));
         }
 
-        /// <summary>It falls where its target went, or was when it died, on whoever stands there; what is behind a wall is no safer.</summary>
+        /// <summary>A wall between stops the cast at its start, and nothing is spent.</summary>
+        [Test]
+        public void Meteor_WallBetween_NotCast()
+        {
+            using var sim = new SimTestWorld(Walled(new int2(3, 1), new int2(3, 2)), decisions: false);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            int mana = ManaOf(sim, mage);
+
+            sim.OrderSkill(mage, MageContent.Meteor, rat);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(mage).Value, Is.EqualTo(SkillUseResult.NoClearLine));
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), ManaOf(sim, mage)), Is.EqualTo((false, mana)));
+        }
+
+        /// <summary>On autobattle the mage, in range but behind a wall, walks round it and casts once its line is clear.</summary>
+        [Test]
+        public void MeteorLooped_WallBetween_WalksRoundThenCasts()
+        {
+            using var sim = new SimTestWorld(Walled(new int2(3, 0), new int2(3, 1), new int2(3, 2)), enemyDecisions: false);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            for (int slot = 0; slot < sim.BarOf(mage).Length; slot++)
+            {
+                sim.PutOnBar(mage, slot);
+            }
+
+            sim.PutOnBar(mage, 0, MageContent.Meteor, isLooped: true);
+            // The walls join the physics world in the second tick.
+            sim.Tick(2);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick();
+            var start = sim.LocalPosition(mage);
+            Assert.That(EdgeDistance(sim, mage, rat), Is.LessThan(6f), "precondition: in range");
+            Assert.That(IsLineClear(sim, mage, rat), Is.False, "precondition: the wall is between");
+
+            for (int i = 0; i < 100 && !sim.EntityManager.IsComponentEnabled<Swing>(mage); i++)
+            {
+                sim.Tick();
+            }
+
+            var swing = sim.EntityManager.GetComponentData<Swing>(mage);
+            Assert.That((swing.SkillId, swing.Target), Is.EqualTo((Id(MageContent.Meteor), rat)));
+            Assert.That(IsLineClear(sim, mage, rat), Is.True);
+            Assert.That(math.distance(sim.LocalPosition(mage), start), Is.GreaterThan(0.5f), "it walked");
+        }
+
+        /// <summary>It falls where its target went, or was when it died, on whoever stands there; what hides behind a wall during the cast is no safer.</summary>
         [Test]
         public void Meteor_TargetLost_FallsWhereItWas([Values] bool isDead)
         {
-            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
-            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(new[] { new int2(3, 1), new int2(3, 2) });
-            using var sim = new SimTestWorld(content, decisions: false);
+            using var sim = new SimTestWorld(Walled(new int2(5, 5)), decisions: false);
             var mage = SendMage(sim);
             sim.Equip(mage, MageContent.TallStaff, MainHand);
             var target = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
@@ -403,9 +454,10 @@ namespace Pit.Tests.Integration
 
             sim.OrderSkill(mage, MageContent.Meteor, target);
             sim.Tick(10);
-            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "precondition: it casts over the wall");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "precondition: it casts");
             sim.Teleport(target, last);
             sim.Tick(2);
+            Assert.That(IsLineClear(sim, mage, target), Is.False, "precondition: behind the wall");
             if (isDead)
             {
                 sim.RequestDamage(target, 10 * RatHealth);
@@ -748,6 +800,20 @@ namespace Pit.Tests.Integration
         private SimTestWorld NewSim(bool decisions)
         {
             return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), decisions: decisions, enemyDecisions: false);
+        }
+
+        /// <summary>The shipped content on the test maps with these cells of the arena blocked by walls.</summary>
+        private ContentDefinitions Walled(params int2[] cells)
+        {
+            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(cells);
+            return content;
+        }
+
+        private bool IsLineClear(SimTestWorld sim, Entity from, Entity to)
+        {
+            var line = new ShotLine(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld);
+            return line.IsClear(sim.EntityManager.GetComponentData<LocalTransform>(from).Position.xy, sim.EntityManager.GetComponentData<LocalTransform>(to).Position.xy);
         }
 
         /// <summary>The shipped content with the mage as it was before Plan 07 M2.</summary>

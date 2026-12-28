@@ -66,6 +66,8 @@ namespace Pit.ContentAssets
         [Min(0f)]
         [Tooltip("Tiles a second its projectile flies at: the hit leaves at the impact, flies after the target and lands when it reaches it. Keep it well above walking speed, or a target that walks away is never hit. 0: no projectile, the hit lands at the impact. Only on an active skill whose Target is Enemy, never a toggle.")]
         public float ProjectileSpeed;
+        [Tooltip("A use starts only when nothing tall stands between the user and its target or the aimed place, as for a shot; else the user walks until the line is clear. Asked only at the start: a target that hides later is still hit. Only on an active skill whose Target is Enemy, never a toggle, one with a Projectile Speed (a shot always needs the line) or one with a Charge Speed.")]
+        public bool NeedsClearLine;
         [Tooltip("The flying projectile, a loop (of one frame, if it doesn't change as it flies) drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
         public SpriteClip ProjectileClip = new SpriteClip();
         [Tooltip("Played once on the body its projectile hits, beside the star, the blood and the dust of every hit; pivot in the middle of the body. Presentation only. Empty: the hit looks like any other.")]

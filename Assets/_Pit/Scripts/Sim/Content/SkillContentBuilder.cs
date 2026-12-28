@@ -39,6 +39,7 @@ namespace Pit.Sim.Content
                 entry.HitCount = definition.HitCount;
                 entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.ProjectileSpeed = definition.ProjectileSpeed;
+                entry.NeedsLine = definition.ProjectileSpeed > 0f || definition.NeedsClearLine;
                 entry.AreaRadius = definition.AreaRadius;
                 entry.ConeAngle = definition.ConeAngle;
                 entry.MaxTargets = definition.MaxTargets;
@@ -101,6 +102,7 @@ namespace Pit.Sim.Content
                 }
 
                 RejectBadProjectileSpeed(definition);
+                RejectBadClearLine(definition);
                 RejectBadArea(definition, entry.IsBasicAttack);
                 RejectBadHits(definition, entry.IsBasicAttack);
                 RejectBadPush(definition);
@@ -145,6 +147,20 @@ namespace Pit.Sim.Content
             if (!float.IsFinite(speed) || speed < 0f || (speed > 0f && !isUsedOnEnemy))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ProjectileSpeed {speed.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle and a skill whose Target is not Enemy.");
+            }
+        }
+
+        /// <summary>
+        /// Only an active skill used on an enemy that is no toggle asks for a clear line, and only where that adds something: a shot
+        /// needs one anyway, and a charge a way for its whole body.
+        /// </summary>
+        private void RejectBadClearLine(SkillDefinition definition)
+        {
+            bool isUsedOnEnemy = definition.Target == SkillTarget.Enemy && !definition.IsPassive && !definition.IsToggle;
+            bool hasOwnRule = definition.ProjectileSpeed > 0f || definition.ChargeSpeed > 0f;
+            if (definition.NeedsClearLine && (!isUsedOnEnemy || hasOwnRule))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has NeedsClearLine; it does nothing on a passive skill, a toggle, a skill whose Target isn't Enemy, a shot (it always needs the line) and a charge (its body needs the way).");
             }
         }
 

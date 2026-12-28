@@ -206,6 +206,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_NeedsClearLine()
+        {
+            var meteor = Create<SkillAsset>("meteor");
+            meteor.NeedsClearLine = true;
+            var rain = Create<SkillAsset>("rain");
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { meteor, rain });
+
+            Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.NeedsClearLine)), Is.EquivalentTo(new[] { ("meteor", true), ("rain", false) }));
+        }
+
+        [Test]
         public void Convert_ExtraEffect_AndNearSkill()
         {
             var ring = Create<SkillAsset>("ring");

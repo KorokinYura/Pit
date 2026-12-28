@@ -1320,7 +1320,7 @@ namespace Pit.Tests.Content
             AssertEffect(ref content, "hunters_zeal_fx", false, 100, (StatType.AttackSpeed, 0, 30));
 
             ref var rain = ref content.Skills[content.FindSkill(new ContentId("rain_of_arrows"))];
-            Assert.That((rain.Target, rain.Kind, rain.AtLevel(1).Range, rain.AreaRadius, rain.IsShot, rain.ImpactTicks), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 1.5f, false, 4)));
+            Assert.That((rain.Target, rain.Kind, rain.AtLevel(1).Range, rain.AreaRadius, rain.IsShot, rain.NeedsLine, rain.ImpactTicks), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 1.5f, false, false, 4)));
             Assert.That((rain.Weapons, rain.EffectId.IsNone, rain.MaxTargets), Is.EqualTo((WeaponType.PhysicalBow, true, 0)));
             AssertLevels(ref rain, new[] { 60, 66, 72 }, new[] { 100, 100, 100 }, 15, 120);
             Assert.That((NeedsOf(rain.AtLevel(2).Needs), NeedsOf(rain.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
@@ -1569,7 +1569,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Meteor (Plan 07 M2): with a two-handed staff only, cast for three seconds, it falls on a target up to 6 away and hurts
-        /// everyone within 2 tiles. It is no shot, so it needs no clear line and no Eagle eye lengthens it.
+        /// everyone within 2 tiles. It starts only on a clear line, but is no shot, so no Eagle eye lengthens it.
         /// </summary>
         [Test]
         public void Meteor_ShippedValues()
@@ -1580,7 +1580,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "meteor ships");
             ref var meteor = ref content.Skills[index];
             Assert.That((meteor.Target, meteor.AtLevel(1).Range, meteor.AreaRadius, meteor.MaxTargets, meteor.Kind, meteor.ImpactTicks, meteor.HitCount), Is.EqualTo((SkillTarget.Enemy, 6f, 2f, 0, SkillKind.Magic, 30, 1)));
-            Assert.That((meteor.Weapons, meteor.EffectId.IsNone, meteor.IsShot, meteor.IsAimed), Is.EqualTo((WeaponType.TwoHandedStaff, true, false, true)));
+            Assert.That((meteor.Weapons, meteor.EffectId.IsNone, meteor.IsShot, meteor.NeedsLine, meteor.IsAimed), Is.EqualTo((WeaponType.TwoHandedStaff, true, false, true, true)));
             AssertLevels(ref meteor, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 50, 200, new[] { 800, 920, 1040 });
             Assert.That((NeedsOf(meteor.AtLevel(2).Needs), NeedsOf(meteor.AtLevel(3).Needs)), Is.EqualTo(((9, 400, true), (12, 1000, true))));
             Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "meteor").Category, Is.EqualTo(SkillCategory.Magic));

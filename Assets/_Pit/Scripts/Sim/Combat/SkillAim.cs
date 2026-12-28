@@ -51,10 +51,10 @@ namespace Pit.Sim.Combat
             return math.normalizesafe(Place - user, skill.Target == SkillTarget.EnemiesInCone ? new float2(1f, 0f) : float2.zero);
         }
 
-        /// <summary>Nothing stands in the skill's way to the place: only a shot needs a clear line there.</summary>
+        /// <summary>Nothing stands in the skill's way to the place: asked only for one that needs a clear line there.</summary>
         public readonly bool IsLineClear(float2 user, ref SkillBlob skill, in ShotLine line)
         {
-            return !skill.IsShot || line.IsClear(user, Place);
+            return !skill.NeedsLine || line.IsClear(user, Place);
         }
     }
 }

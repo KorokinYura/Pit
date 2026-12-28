@@ -24,7 +24,7 @@ namespace Pit.Sim.AI
         /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
         /// (RaiseTargets), one that pushes around its user when it would hit anybody now, the target or not
         /// (TryFindAnyoneAround), one for whoever comes near when it would hit the target or an enemy that fights the group
-        /// (TryFindFighterAround), or another skill used on enemies on the target its reach covers, a shot's line included; one
+        /// (TryFindFighterAround), or another skill used on enemies on the target its reach covers, the line it may need included; one
         /// that hits every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped

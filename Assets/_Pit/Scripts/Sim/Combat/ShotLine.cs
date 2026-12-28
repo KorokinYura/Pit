@@ -6,9 +6,9 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// What stands between a user and its target, two questions with a filter of their own each: whether a shot can fly there
-    /// (<see cref="IsClear"/>), which only the static bodies on the wall layer stop (walls, trees, rocks), and whether a body can
+    /// (<see cref="IsClear"/>; a skill that only asks for a clear line, SkillBlob.NeedsLine, goes by it too), which only the static bodies on the wall layer stop (walls, trees, rocks), and whether a body can
     /// run there (<see cref="IsWayClear"/>), which what is low stops too (deep water, fences, stumps); units never stop either. Asked through
-    /// <see cref="SkillReach.HasClearLine"/>, and for a shot at a place through <see cref="SkillAim.IsLineClear"/>. The collision world
+    /// <see cref="SkillReach.HasClearLine"/>, and for a place through <see cref="SkillAim.IsLineClear"/>. The collision world
     /// is the previous tick's, which for what never moves matters only in the world's first tick: they are not in it yet, and every
     /// line is clear.
     /// </summary>

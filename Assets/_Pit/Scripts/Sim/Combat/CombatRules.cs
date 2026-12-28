@@ -175,12 +175,12 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// How far a skill used at <paramref name="level"/> (SkillLevels.LevelOfUse, Swing.Level; 1 for an enemy and a basic
         /// attack) reaches in this user's hands: from its MinRange to the level's Range, for a shot with the user's ShotRange
-        /// (tenths of a tile) on top and a clear line, and for a charge with a clear way for its body.
+        /// (tenths of a tile) on top; with a clear line for a skill that needs one, and for a charge with a clear way for its body.
         /// </summary>
         public SkillReach ReachOf(ref SkillBlob skill, int level, in StatBlock userStats)
         {
             float range = skill.AtLevel(level).Range + (skill.IsShot ? userStats.ShotRange / 10f : 0f);
-            return new SkillReach(range, skill.MinRange, needsLine: skill.IsShot || skill.IsCharge, isBodyWide: skill.IsCharge);
+            return new SkillReach(range, skill.MinRange, needsLine: skill.NeedsLine || skill.IsCharge, isBodyWide: skill.IsCharge);
         }
 
         /// <summary>

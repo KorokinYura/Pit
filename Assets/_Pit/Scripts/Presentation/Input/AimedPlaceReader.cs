@@ -110,15 +110,15 @@ namespace Pit.Presentation.Input
             return default(KnownUpgrades).BonusOf(_aiming.SkillId, known, gear, ref content).AreaRadius;
         }
 
-        /// <summary>Whether a wall stops the shot on its way to the local place; the walls as of the newest tick.</summary>
+        /// <summary>Whether a wall closes the line the skill needs to the local place; the walls as of the newest tick.</summary>
         private bool IsBlocked(float2 user, in SkillAim aim, ref SkillBlob skill)
         {
-            if (!skill.IsShot)
+            if (!skill.NeedsLine)
             {
                 return false;
             }
 
-            // The physics world is built in jobs: only a shot waits for them.
+            // The physics world is built in jobs: only a skill that needs a line waits for them.
             _physicsQuery.CompleteDependency();
             if (!_physicsQuery.TryGetSingleton<PhysicsWorldSingleton>(out var physics))
             {

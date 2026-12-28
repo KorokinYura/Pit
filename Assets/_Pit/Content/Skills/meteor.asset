@@ -85,6 +85,7 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
+  NeedsClearLine: 1
   ProjectileClip:
     Frames: []
     FramesPerSecond: 8

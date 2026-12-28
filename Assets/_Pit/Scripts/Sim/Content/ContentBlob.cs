@@ -358,6 +358,11 @@ namespace Pit.Sim.Content
         public int HitIntervalTicks;
         /// <summary>Tiles a second its projectile flies at; 0: none, the hit lands at the impact.</summary>
         public float ProjectileSpeed;
+        /// <summary>
+        /// A use starts only when nothing tall stands between the user and its target or place (ShotLine.IsClear): every shot, and
+        /// a skill that asks for it (SkillDefinition.NeedsClearLine). A charge needs a way for its body instead (<see cref="IsCharge"/>).
+        /// </summary>
+        public bool NeedsLine;
         /// <summary>On an Enemy skill: tiles from the point of the hit to a body's edge within which every enemy is hit; 0: no area.</summary>
         public float AreaRadius;
         /// <summary>On an EnemiesInCone skill: the whole opening of its cone, in degrees; else 0.</summary>

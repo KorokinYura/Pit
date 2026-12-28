@@ -139,6 +139,12 @@ namespace Pit.Sim.Content
         /// </summary>
         public float ProjectileSpeed;
         /// <summary>
+        /// A use starts only on a clear line, as a shot's does, though nothing flies; the impact never asks for it. Only on an
+        /// active Enemy skill without a <see cref="ProjectileSpeed"/> or a <see cref="ChargeSpeed"/>, which have a rule of their
+        /// own, that is no toggle.
+        /// </summary>
+        public bool NeedsClearLine;
+        /// <summary>
         /// Tiles from the point of the hit to a body's edge: the hit lands on every enemy of the user around its target, the
         /// target included; 0: no area. Finite and ≥ 0; above 0 only on an active Enemy skill that is no toggle and nobody's
         /// basic attack.

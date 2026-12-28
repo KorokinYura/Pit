@@ -156,9 +156,9 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// The targets of a use that starts now, the one check the swing start and hand use share. At a place
-        /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a shot whose line there is blocked, else
+        /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a skill that needs a line and whose line there is blocked, else
         /// Used, and <paramref name="targets"/> stays empty. On a target: InvalidTarget for a cone without a living enemy here to
-        /// point at, then CollectTargets, then TooClose for a target nearer than the skill's MinRange, then NoClearLine for a shot
+        /// point at, then CollectTargets, then TooClose for a target nearer than the skill's MinRange, then NoClearLine for such a skill
         /// whose line to its target is blocked or a charge whose body doesn't fit through to it, then StrongerEffectActive when
         /// the use at <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets
         /// would take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
