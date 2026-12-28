@@ -516,6 +516,53 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>
+        /// Two move orders in the middle of the cast: the meteor falls all the same, paid for once, and only then the mage walks, to
+        /// the last place, and holds it.
+        /// </summary>
+        [Test]
+        public void Meteor_MoveOrdersDuringCast_FallsThenWalksToTheLast()
+        {
+            const int Slot = 0;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, Slot, MageContent.Meteor, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            int mana = ManaOf(sim, mage);
+            var place = sim.LocalPosition(mage);
+            var goal = new float2(1.5f, 6.5f);
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
+            sim.Tick();
+            int spent = ManaOf(sim, mage);
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            sim.Tick(10);
+            sim.OrderManualMove(mage, new float2(8.5f, 8.5f));
+            sim.OrderManualMove(mage, goal);
+
+            int waited = 0;
+            for (; waited < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); waited++)
+            {
+                Assert.That(math.distance(sim.LocalPosition(mage), place), Is.LessThan(0.01f), "it stands");
+                sim.Tick();
+            }
+
+            Assert.That(waited, Is.GreaterThan(5), "precondition: ordered in the middle");
+            Assert.That(sim.Events<AreaHitEvent>().Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (mage, Id(MageContent.Meteor)) }));
+            sim.Tick();
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(ManaOf(sim, mage), Is.InRange(spent, spent + 10), "paid once; some came back");
+            sim.Tick(40);
+            Assert.That(math.distance(sim.LocalPosition(mage), goal), Is.LessThan(0.15f));
+            var order = sim.EntityManager.GetComponentData<ManualOrder>(mage);
+            Assert.That((order.Kind, order.IsHoldingPlace), Is.EqualTo((ManualOrderKind.None, true)), "it holds the place");
+        }
+
+        /// <summary>
         /// The two-handed staff changed for a one-handed one during the cast, with both focuses: it lands no sooner, for the cast's
         /// length was settled at its start, and hits by the weaker staff.
         /// </summary>

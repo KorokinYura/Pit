@@ -290,9 +290,8 @@ namespace Pit.Tests.Combat
             Assert.That(CollidesWithUnits(sim, hero), Is.True);
         }
 
-        /// <summary>It walks where it was sent from the order's own tick on, at its own pace.</summary>
         [Test]
-        public void MoveOrder_Ends_CooldownSpent()
+        public void MoveOrder_RunsOnAndStrikes_ThenWalks()
         {
             using var sim = OrdersSim(ChargingContent());
             var hero = OrderedRunner(sim);
@@ -300,18 +299,23 @@ namespace Pit.Tests.Combat
             sim.Tick();
             ChargeByHand(sim, hero, rat);
             Assert.That(IsCharging(sim, hero), Is.True, "precondition");
+            uint ready = ReadyTick(sim, hero);
             sim.Tick(2);
             var place = sim.LocalPosition(hero);
             var point = new float2(2.5f, 2.5f);
 
             sim.OrderManualMove(hero, point);
 
-            Assert.That((IsCharging(sim, hero), IsSwinging(sim, hero), IsCoolingDown(sim, hero, Charge)), Is.EqualTo((false, false, true)));
-            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.InRange(0.2f, 0.3f), "a step of its walk");
+            Assert.That(IsCharging(sim, hero), Is.True);
+            Assert.That(sim.LocalPosition(hero).x - place.x, Is.EqualTo(1f).Within(0.02f), "a step of its run");
+            TicksUntilSwing(sim, hero);
+            sim.OrderManualMove(hero, point);
+            Assert.That(IsSwinging(sim, hero), Is.True, "nor does an order break the blow");
+            sim.Tick(ChargeContent.ImpactTicks);
+            Assert.That((Lost(sim, rat), IsStunned(sim, rat), ReadyTick(sim, hero)), Is.EqualTo((Damage, true, ready)));
             Assert.That(CollidesWithUnits(sim, hero), Is.True);
-            sim.Tick(40);
+            sim.Tick(60);
             Assert.That(math.distance(sim.LocalPosition(hero), point), Is.LessThan(0.15f), "it arrived");
-            Assert.That(Lost(sim, rat), Is.Zero);
         }
 
         [Test]
@@ -502,9 +506,9 @@ namespace Pit.Tests.Combat
             Assert.That((OrderOf(sim, hero).HasUse, sim.CountOf(hero, Potion)), Is.EqualTo((false, 0)), "it goes");
         }
 
-        /// <summary>The order breaks the charge off, so the potion waits no more: it is drunk in the order's own tick.</summary>
+        /// <summary>The potion waits through the charge and its blow, and goes before the walk.</summary>
         [Test]
-        public void PotionWaits_MoveOrder_DrunkAtOnce()
+        public void PotionWaits_MoveOrder_DrunkAfterTheBlow_ThenWalks()
         {
             using var sim = OrdersSim(ChargingContent());
             var hero = OrderedRunner(sim);
@@ -519,12 +523,17 @@ namespace Pit.Tests.Combat
 
             sim.OrderManualMove(hero, new float2(2.5f, 2.5f));
 
+            Assert.That((IsCharging(sim, hero), OrderOf(sim, hero).HasUse), Is.EqualTo((true, true)), "it still waits");
+            TicksUntilSwing(sim, hero);
+            sim.Tick(ChargeContent.ImpactTicks);
+            Assert.That((Lost(sim, rat), sim.CountOf(hero, Potion)), Is.EqualTo((Damage, 1)), "the blow landed first");
+            var place = sim.LocalPosition(hero);
+            sim.Tick();
             var swing = sim.EntityManager.GetComponentData<Swing>(hero);
             Assert.That((swing.ItemId, swing.StartTick), Is.EqualTo((new ContentId(Potion), sim.CurrentTick)), "its swing started now");
             Assert.That((OrderOf(sim, hero).HasUse, sim.CountOf(hero, Potion)), Is.EqualTo((false, 0)));
-            Assert.That((IsCharging(sim, hero), CollidesWithUnits(sim, hero)), Is.EqualTo((false, true)), "the charge is over");
             sim.Tick(LongEnough);
-            Assert.That(Lost(sim, rat), Is.Zero, "without a blow");
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.GreaterThan(1f), "then it walks");
         }
 
         [Test]

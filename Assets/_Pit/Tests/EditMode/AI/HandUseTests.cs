@@ -734,22 +734,38 @@ namespace Pit.Tests.AI
             AssertRefused(sim, hero, "None left.");
         }
 
-        /// <summary>The move order cancels the swing the use waits for.</summary>
+        /// <summary>The move order breaks off the basic attack the use waits for, and leaves a skill alone; either way the use goes before the walk.</summary>
         [Test]
-        public void UseSlot_WhileSwinging_MoveOrder_UsedAndWalks()
+        public void UseSlot_WhileSwinging_MoveOrder_UsedAndWalks([Values] bool isBasicAttack)
         {
             using var sim = HandUseWorld(SlowContent());
             var hero = Hero(sim);
             PutSkill(sim, hero, Slot, "drink_rage");
-            StartSwing(sim, hero);
+            uint landed = StartSwing(sim, hero);
+            if (isBasicAttack)
+            {
+                var swing = SwingOf(sim, hero);
+                swing.SkillId = new ContentId("slash");
+                sim.EntityManager.SetComponentData(hero, swing);
+            }
+
             Click(sim, hero, Slot);
             sim.Tick();
             Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+            Assert.That(sim.CurrentTick + 1, Is.LessThan(landed), "precondition: the swing doesn't end by itself");
 
             sim.OrderManualMove(hero, new float2(1.5f, 2.5f));
 
+            if (!isBasicAttack)
+            {
+                Assert.That((IsWaiting(sim, hero), sim.EntityManager.IsComponentEnabled<Swing>(hero)), Is.EqualTo((true, true)), "the skill goes on");
+                TickUntil(sim, landed);
+            }
+
             AssertUsedNow(sim, hero, "drink_rage");
             Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+            sim.Tick(20);
+            Assert.That(sim.LocalPosition(hero).y, Is.GreaterThan(2.3f), "then it walks");
         }
 
         /// <summary>
@@ -810,20 +826,24 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void UseSlot_SwingingSkill_MoveOrder_SwingCancelled()
+        public void UseSlot_SwingingSkill_MoveOrder_LandsThenWalks()
         {
             using var sim = HandUseWorld(SlowContent());
             var hero = Hero(sim);
             uint landed = StartSwing(sim, hero);
             uint ready = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).GetReadyTick(new ContentId("battle_cry"));
 
+            var place = sim.LocalPosition(hero);
             sim.OrderManualMove(hero, new float2(1.5f, 2.5f));
-            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False);
-            TickUntil(sim, landed + 1);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True);
+            TickUntil(sim, landed - 1);
+            Assert.That(sim.LocalPosition(hero), Is.EqualTo(place), "it stands until the impact");
+            sim.Tick(2);
 
-            Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.False, "no effect");
-            Assert.That(ready, Is.GreaterThan(sim.CurrentTick), "the cooldown stays spent");
+            Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True, "the effect");
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).GetReadyTick(new ContentId("battle_cry")), Is.EqualTo(ready).And.GreaterThan(sim.CurrentTick), "the cooldown is spent once");
             Assert.That(IsWaiting(sim, hero), Is.False, "and it is not tried again");
+            Assert.That(sim.LocalPosition(hero).y, Is.GreaterThan(place.y), "on its way");
         }
 
         /// <summary>Only clicks of one tick count as a double click; a second one in the next tick is a use of its own.</summary>

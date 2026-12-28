@@ -755,7 +755,7 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void MoveOrderDuringWindUp_NothingLands([Values(Sweep, Blast, Fireball)] string skill)
+        public void MoveOrderDuringWindUp_LandsThenWalks([Values(Sweep, Blast, Fireball)] string skill)
         {
             using var sim = AimWorld(WindUp(skill));
             var hero = Aimer(sim, skill);
@@ -764,12 +764,12 @@ namespace Pit.Tests.AI
             sim.Tick();
             AssertUsedNow(sim, hero, skill);
             sim.OrderManualMove(hero, At(180f, 2f));
-            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "called off");
-            for (int i = 0; i < 2 * WindUpTicks; i++)
-            {
-                Assert.That((Areas(sim).Length, sim.Projectiles().Length), Is.EqualTo((0, 0)), $"{i} ticks after the order");
-                sim.Tick();
-            }
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "it goes on");
+            TickUntilLanded(sim);
+
+            Assert.That(Areas(sim).Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (hero, new ContentId(skill)) }));
+            sim.Tick(30);
+            Assert.That(math.distance(sim.LocalPosition(hero), At(180f, 2f)), Is.LessThan(0.15f), "then it went there");
         }
 
         [Test]
@@ -1438,7 +1438,7 @@ namespace Pit.Tests.AI
             Assert.That(OrderOf(sim, hero).Target, Is.EqualTo(ordered), "the order stays");
         }
 
-        /// <summary>A move order cancels the swing the use waits for: out of reach the use is refused in that tick, and the hero moves.</summary>
+        /// <summary>A move order leaves the cast the use waits for alone: after it the use, out of reach by then, is refused, and the hero moves.</summary>
         [Test]
         public void Unit_OutOfReachWhileWaiting_MoveOrder_Refused()
         {
@@ -1447,6 +1447,8 @@ namespace Pit.Tests.AI
             Lose(sim, named, "walks off");
 
             sim.OrderManualMove(hero, At(180f, 1f));
+            Assert.That(OrderOf(sim, hero).HasUse, Is.True, "it still waits");
+            TickUntilUseEnds(sim, hero);
 
             AssertNamedRefused(sim, hero, Fireball, mana, "Out of range.");
             Assert.That((OrderOf(sim, hero).Kind, IsWalking(sim, hero)), Is.EqualTo((ManualOrderKind.Move, true)));

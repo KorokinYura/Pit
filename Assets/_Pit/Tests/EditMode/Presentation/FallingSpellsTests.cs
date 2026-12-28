@@ -237,6 +237,22 @@ namespace Pit.Tests.Presentation
             AssertGone(view);
         }
 
+        [Test]
+        public void MoveOrder_FallsOn()
+        {
+            CastAt(_rat);
+            _sim.Tick(CastTicks - 3);
+            _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(-5f, 0f));
+            Draw(Hair);
+            var view = Shown();
+            Assert.That(view.Fall.enabled, Is.True);
+
+            _sim.Tick();
+            Draw(TickSeconds - Hair);
+
+            Assert.That((view.Circle.enabled, view.Fall.sprite), Is.EqualTo((true, FallClip.Frames[^1])), "to its end");
+        }
+
         /// <summary>The next cast takes the pooled view, which shows nothing of the last one's fall.</summary>
         [Test]
         public void NextCast_StartsAnew([Values] bool isEndSeen)

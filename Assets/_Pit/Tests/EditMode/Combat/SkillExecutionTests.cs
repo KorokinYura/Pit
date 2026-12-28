@@ -3,6 +3,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -480,20 +481,19 @@ namespace Pit.Tests.Combat
             Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(92));
         }
 
-        /// <summary>A move order cancels the swing: the mana is gone, as the cooldown is.</summary>
+        /// <summary>A push breaks the swing off: the mana is gone, as the cooldown is.</summary>
         [Test]
         public void Swing_Cancelled_ManaStaysSpent()
         {
             using var sim = NewSim(CostlyContent());
             var hero = Solo(sim);
-            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
-            sim.SetControlMode(hero, ControlMode.Manual);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
 
             sim.OrderSkill(hero, "whirlwind", rat);
             sim.Tick();
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "precondition: swinging");
-            sim.OrderManualMove(hero, new float2(1.5f, 4.5f));
+            sim.Queue(new PushRequest { Target = hero, Direction = new float2(0f, 1f), Distance = 1f });
+            sim.Tick();
 
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: cancelled");
             Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(92));

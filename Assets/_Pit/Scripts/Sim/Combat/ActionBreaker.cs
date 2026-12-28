@@ -1,10 +1,12 @@
+using Pit.Sim.Content;
 using Unity.Entities;
 
 namespace Pit.Sim.Combat
 {
     /// <summary>
-    /// Breaks off what a unit is doing, a swing or a charge, whose cooldown and mana stay spent: a move or follow order does
-    /// (ManualCommandSystem), a stun (ApplyEffectSystem) and a push (ApplyPushSystem). Made in OnUpdate from up-to-date lookups.
+    /// Breaks off what a unit is doing, a swing or a charge, whose cooldown and mana stay spent: a stun (ApplyEffectSystem) and a
+    /// push (ApplyPushSystem) whatever it is, a move or follow order (ManualCommandSystem) only a basic attack. Made in OnUpdate
+    /// from up-to-date lookups.
     /// </summary>
     public struct ActionBreaker
     {
@@ -15,6 +17,24 @@ namespace Pit.Sim.Combat
         {
             _swings = swings;
             _charges = charges;
+        }
+
+        /// <summary>
+        /// Breaks off the swing of a basic attack, a pair's second blow included. A skill's cast, its later hits and a charge go on,
+        /// so a stray click costs no spell.
+        /// </summary>
+        public void BreakBasicAttack(Entity unit, ref ContentBlob content)
+        {
+            if (!_swings.IsComponentEnabled(unit))
+            {
+                return;
+            }
+
+            int skill = content.FindSkill(_swings[unit].SkillId);
+            if (skill >= 0 && content.Skills[skill].IsBasicAttack)
+            {
+                _swings.SetComponentEnabled(unit, false);
+            }
         }
 
         /// <summary>The unit must be one in a location; an enemy has no charge.</summary>

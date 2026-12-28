@@ -163,22 +163,27 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
-        public void MoveOrderBetweenHits_CancelsRest()
+        public void MoveOrderBetweenHits_LandsTheRest_ThenWalks()
         {
-            using var sim = NewSim(TwinStrikes());
+            using var sim = NewSim(TwinStrikes(hits: 3));
             var hero = Hero(sim);
             sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
             sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SetAutoAttack(hero, false);
             var rat = Rats(sim, At(0f, 1.1f))[0];
 
             Use(sim, hero, Twin, rat);
             uint ready = ReadyTick(sim, hero, Twin);
+            sim.EnableSystem<CharacterDecisionSystem>();
             sim.OrderManualMove(hero, At(180f, 1f));
-            Assert.That(IsSwinging(sim, hero), Is.False);
-            sim.Tick(Interval);
+            Assert.That(IsSwinging(sim, hero), Is.True);
+            sim.Tick(2 * Interval - 1);
 
-            Assert.That(Lost(sim, rat), Is.EqualTo(Damage));
-            Assert.That(ReadyTick(sim, hero, Twin), Is.EqualTo(ready), "the cooldown stays spent");
+            Assert.That((Lost(sim, rat), IsSwinging(sim, hero)), Is.EqualTo((3 * Damage, false)));
+            Assert.That(ReadyTick(sim, hero, Twin), Is.EqualTo(ready), "the cooldown is spent once");
+            Assert.That(math.distance(sim.LocalPosition(hero), Center), Is.LessThan(0.01f), "it stood");
+            sim.Tick(20);
+            Assert.That(math.distance(sim.LocalPosition(hero), At(180f, 1f)), Is.LessThan(0.15f), "then it walked");
         }
 
         [Test]

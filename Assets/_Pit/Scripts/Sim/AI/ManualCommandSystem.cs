@@ -18,8 +18,8 @@ namespace Pit.Sim.AI
     /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a
     /// waiting hand use), skill-bar slots used by hand and move, follow and attack orders only for a manually controlled
     /// character of the observed group that is in a location; anything else is rejected. An order goes on when the player watches
-    /// another group. An accepted move or follow order breaks off the character's swing or charge (ActionBreaker; its cooldown
-    /// stays spent); an attack order or a mode change does not. A slot use is kept
+    /// another group. An accepted move or follow order breaks off a basic attack (ActionBreaker; its cooldown stays spent), and
+    /// waits for a skill or a charge to end; an attack order or a mode change breaks nothing. A slot use is kept
     /// in the ManualOrder beside the order until CharacterDecisionSystem uses it: in the same tick, for a busy
     /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
     /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then slot uses, then move, follow and attack
@@ -215,9 +215,10 @@ namespace Pit.Sim.AI
             ordered.Dispose();
         }
 
-        /// <summary>Move orders, each breaking off what the character does.</summary>
+        /// <summary>Move orders, each breaking off a basic attack.</summary>
         private void ApplyMoves(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref ActionBreaker actions, ref CommandRejections rejections)
         {
+            ref var content = ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value;
             var moves = _moveRequests.ToComponentDataArray<ManualMoveRequest>(Allocator.Temp);
             var keys = new NativeList<OrderKey>(moves.Length, Allocator.Temp);
             for (int i = 0; i < moves.Length; i++)
@@ -235,7 +236,7 @@ namespace Pit.Sim.AI
                 }
 
                 SetOrder(ref state, request.Character, ManualOrderKind.Move, StandablePlace(ref state, request.Character, request.Position), Entity.Null);
-                actions.Break(request.Character);
+                actions.BreakBasicAttack(request.Character, ref content);
             }
 
             moves.Dispose();
@@ -245,6 +246,7 @@ namespace Pit.Sim.AI
         /// <summary>Follow orders, breaking off the same.</summary>
         private void ApplyFollows(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, in LivingUnits living, ref ActionBreaker actions, ref CommandRejections rejections)
         {
+            ref var content = ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value;
             var follows = _followRequests.ToComponentDataArray<ManualFollowRequest>(Allocator.Temp);
             var keys = new NativeList<OrderKey>(follows.Length, Allocator.Temp);
             for (int i = 0; i < follows.Length; i++)
@@ -268,7 +270,7 @@ namespace Pit.Sim.AI
                 }
 
                 SetOrder(ref state, request.Character, ManualOrderKind.Follow, default, request.Ally);
-                actions.Break(request.Character);
+                actions.BreakBasicAttack(request.Character, ref content);
             }
 
             follows.Dispose();
