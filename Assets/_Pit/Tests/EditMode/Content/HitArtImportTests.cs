@@ -218,26 +218,43 @@ namespace Pit.Tests.Content
             Assert.That(areas.Where(skill => skill.ConeClips.Append(skill.AreaClip).All(clip => clip.Strips.Length == 0)).Select(skill => skill.name), Is.EquivalentTo(new[] { "taunt", "force_wave" }));
         }
 
-        /// <summary>Every spell of the mage is born in front of it, where the art says; Spark breaks up on whom it hits.</summary>
+        /// <summary>Every spell of the mage is born in front of it, where the art says; Spark and an ice spike break up on whom they hit.</summary>
         [Test]
         public void Spells_CastAndHitClips()
         {
             var manifest = SpellsManifest();
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToList();
             var casts = skills.Where(skill => skill.CastClip.Length > 0).ToDictionary(skill => skill.name, skill => skill.CastClip);
-            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave", "ring_of_frost", "meteor" }));
-            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force"), ("ring_of_frost", "cast_ice"), ("meteor", "cast_meteor") })
+            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave", "ring_of_frost", "meteor", "ice_spikes" }));
+            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force"), ("ring_of_frost", "cast_ice"), ("ice_spikes", "cast_ice"), ("meteor", "cast_meteor") })
             {
                 Assert.That(casts[skill], Is.EqualTo(FramesOf(sheet, Spells(manifest)[sheet]["strips"]!.Single()["frames"]!)), skill);
                 Assert.That(manifest["byCast"]!.Select(name => (string?)name), Has.Member(sheet), "made to be shown by the share of the cast");
             }
 
-            var hit = skills.Single(skill => skill.HitClip.Frames.Length > 0);
-            Assert.That(hit.name, Is.EqualTo("spark"));
-            AssertPlaysSpell(hit.HitClip, "spark_hit");
+            var hits = skills.Where(skill => skill.HitClip.Frames.Length > 0).ToDictionary(skill => skill.name, skill => skill.HitClip);
+            Assert.That(hits.Keys, Is.EquivalentTo(new[] { "spark", "ice_spike" }));
+            AssertPlaysSpell(hits["spark"], "spark_hit");
+            AssertPlaysSpell(hits["ice_spike"], "ice_spike_hit");
 
             var castAt = new Vector2((float)manifest["castAt"]![0]!, (float)manifest["castAt"]![1]!) / (float)manifest["pixelsPerUnit"]!;
             Assert.That(Vector2.Distance(new ShippedPresentation().LoadConfig().CastOffset, castAt), Is.LessThan(1e-4f));
+        }
+
+        /// <summary>The ice spikes alone wait over a head, where the art says, and grow there.</summary>
+        [Test]
+        public void IceSpikes_WaitingShots()
+        {
+            var manifest = SpellsManifest();
+            var effect = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().Single(asset => asset.WaitingShots.Length > 0);
+            Assert.That(effect.name, Is.EqualTo("ice_spikes_fx"));
+            var places = manifest["spikesAt"]!.Select(place => new Vector2((float)place[0]!, (float)place[1]!) / (float)manifest["pixelsPerUnit"]!).ToArray();
+            Assert.That(effect.WaitingShots, Has.Length.EqualTo(places.Length));
+            for (int i = 0; i < places.Length; i++)
+            {
+                AssertPlaysSpell(effect.WaitingShots[i].Clip, $"ice_spike_{i}");
+                Assert.That(Vector2.Distance(effect.WaitingShots[i].Offset, places[i]), Is.LessThan(1e-4f), $"spike {i}");
+            }
         }
 
         /// <summary>Meteor alone falls from above, onto the circle its cast draws.</summary>

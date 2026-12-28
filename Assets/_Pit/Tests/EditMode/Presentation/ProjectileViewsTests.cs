@@ -429,11 +429,8 @@ namespace Pit.Tests.Presentation
         private Entity Spawn(string skillKey, float2 localPosition)
         {
             var entityManager = _stage.Sim.EntityManager;
-            var projectile = entityManager.CreateEntity(typeof(Projectile), typeof(LocalTransform), typeof(PhysicsVelocity));
-            entityManager.SetComponentData(projectile, new Projectile { SkillId = new ContentId(skillKey), LaunchTick = _stage.Sim.CurrentTick });
-            entityManager.SetComponentData(projectile, LocalTransform.FromPosition(new float3(_stage.Sim.ToWorld("field", localPosition), 0f)));
-            entityManager.AddSharedComponent(projectile, entityManager.GetSharedComponent<LocationId>(_stage.Hero));
-            return projectile;
+            var projectile = new Projectile { SkillId = new ContentId(skillKey), LaunchTick = _stage.Sim.CurrentTick };
+            return new HandMadeShots(entityManager).Launch(projectile, new float3(_stage.Sim.ToWorld("field", localPosition), 0f), entityManager.GetSharedComponent<LocationId>(_stage.Hero));
         }
 
         private Entity GroupInCellar()

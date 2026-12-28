@@ -196,7 +196,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `StressTests.PropFade_250UnitsAmongWalls_UnderCeiling` | `PropFadeCeilingMs` 0.5 | 0.028 / 0.080; 8669 writes | 2026-12-25, fd695254 | 19 to 22 units on the screen, 173 cells faded at rest, two `L2.bin` windows open |
+| `StressTests.PropFade_250UnitsAmongWalls_UnderCeiling` | `PropFadeCeilingMs` 0.5 | 0.028 / 0.080; 8669 writes | 2026-12-25, fd695254 | 19 to 22 units on the screen, 173 cells faded at rest, two `L2.bin` open |
 | `StressTests.PropFade_250UnitsOnOneScreenByTheEdge_UnderCeiling` | `PropFadeCeilingMs` 0.5 | 0.238 (0.495) / 0.295 (0.439) | 2026-12-23, 88cc206a | 250 packed by the field's low side, 373 cells faded, no game or other Unity |
 | `PropFade_UnitsSpreadOverOneScreen_UnderCeiling(250)` | `PropFadeCeilingMs` 0.5 | 0.165 / 0.246; 640 faded, 10,832 writes | 2026-12-24, d899e7fc | screen (10, 120), 70 places, 633 props, one ordinary run |
 | `PropFade_UnitsSpreadOverOneScreen_UnderCeiling(120)` | `PropFadeCeilingMs` 0.5 | 0.120 / 0.195; 637 faded, 11,009 writes | 2026-12-24, d899e7fc | the same run |
@@ -224,7 +224,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | full suite 3.874 / 12.532 / 17.912; four runs in turn with `main` 3.664 / 12.503 / 15.833 on average, highest worst 16.597, `main` (2cac26ca) 4.098 / 12.313 / 17.550, highest 18.708: a lighter load, not faster code, since strayed animals go home (its tick 500 closes 32 818 cells, before 38 472) | 2026-12-28, 97ccc814 | camp walled; `L2.bin` open |
 | `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.245 average, worst 4.492, run system by system; 2.98 requests a tick. Long orders (2026-12-23, a996467b): 1149 and 1147 ticks for 274 cells, 1005 and 1012 for 250, all arrived | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.327 / 2.445 / 5.163, 1787 requests closing 40 984 cells; stance 1.295 / 2.388 / 4.782, 1651 closing 39 033 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
-| `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 (2026-12-25, the run with the stands) | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` windows open |
+| `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 (2026-12-25, the run with the stands) | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` open |
 | `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
 
 **What it means for later work:**
@@ -248,36 +248,38 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `ManyLocations_500Units_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 1.983 average | 2026-12-23, 74924837 | 12 open locations; not quiet |
-| `WalledLocations_500Units_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 2.589 / 3.969 / 4.567, spawn tick 5.394 | 2026-12-28, - | one run |
-| `WalledLocations_500Units_WithBows_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10; p99 printed | 4.170 / 11.534 / 14.284 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `WalledLocations_ArchersAgainstMelee_BySystem_Printed` | printed | melee 6.629 / 10.408 / 14.629; 5.799 / 10.223 / 13.156. With bows 7.618 / 10.687 / 11.169; 6.901 / 10.059 / 10.563. Every rat provoked 5.047 / 11.754 / 14.539; 4.571 / 11.087 / 22.171 | 2026-12-26, caaf83e8 | jobs completed after each system; two `L2.bin` windows open, CPU 20 to 42 % |
+| `WalledLocations_500Units_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 2.739 / 4.838 / 5.247, spawn tick 4.732 | 2026-12-28, - | one run |
+| `WalledLocations_500Units_WithBows_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10; p99 printed | 4.170 / 11.534 / 14.284 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
+| `WalledLocations_ArchersAgainstMelee_BySystem_Printed` | printed | melee 6.629 / 10.408 / 14.629; 5.799 / 10.223 / 13.156. With bows 7.618 / 10.687 / 11.169; 6.901 / 10.059 / 10.563. Every rat provoked 5.047 / 11.754 / 14.539; 4.571 / 11.087 / 22.171 | 2026-12-26, caaf83e8 | jobs completed after each system; two `L2.bin` open, CPU 20 to 42 % |
 | `AutoAttackCrowds_BySystem_Printed` | printed | melee: autobattle 6.663 / 11.387 / 14.203; 5.844 / 10.219 / 17.508, auto-attack 6.686 / 11.074 / 17.561; 5.924 / 10.030 / 11.675. Bows: autobattle 7.609 / 10.744 / 12.445; 6.856 / 10.538 / 13.079, auto-attack 6.306 / 9.678 / 10.720; 5.506 / 8.965 / 12.862, holding the place 3.589 / 4.909 / 5.105; 2.822 / 4.231 / 10.718 | 2026-12-26, caaf83e8 | the same runs |
-| `WalledLocations_500Units_AreaSkills_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 2.339 / 3.574 / 4.105 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `WalledLocations_500Units_BurstingShots_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 3.846 / 7.064 / 8.339 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 5.850 / 10.055 / 13.322 | 2026-12-28, - | one run |
-| `WalledLocations_500Units_DamageOverTime_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 4.444 / 8.477 / 17.482, 4.525 / 8.714 / 10.816; ticks with hits 5.167 and 5.254, others 4.364 and 4.444 | 2026-12-28, - | up to 1308 hits in one, 182 effects refused and 182 renewed a tick; a source stays 80 ticks |
+| `WalledLocations_500Units_AreaSkills_TickUnderCeiling` | both 10 | 2.339 / 3.574 / 4.105 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
+| `WalledLocations_500Units_BurstingShots_TickUnderCeiling` | both 10 | 3.846 / 7.064 / 8.339 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
+| `WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling` | both 10 | 5.795 / 10.034 / 10.964 | 2026-12-28, - | one run |
+| `WalledLocations_500Units_Mages_TickUnderCeiling` | both 10 | 5.339 / 7.894 / 8.945; 12353 spikes, 5903 areas | 2026-12-28, - | |
+| `MageCrowd_BySystem_Printed` | printed | 5.703 / 9.161 / 17.244; `EffectLaunchSystem` 0.225 | 2026-12-28, - | |
+| `WalledLocations_500Units_DamageOverTime_TickUnderCeiling` | both 10 | 4.444 / 8.477 / 17.482, 4.525 / 8.714 / 10.816; ticks with hits 5.167 and 5.254, others 4.364 and 4.444 | 2026-12-28, - | up to 1308 hits in one, 182 effects refused and 182 renewed a tick; a source stays 80 ticks |
 | `HeldBackCrowds_BySystem_Printed` | printed | basic attack used, then held back: area skills 6.170 / 9.803 / 13.603 and 5.859 / 8.968 / 11.663; bursting shots 9.827 / 15.618 / 18.453 and 8.788 / 17.007 / 20.851 | 2026-12-23, 25f6a2e2 | 720 units, 20 tanks a location |
 | `AreaSkillCrowds_BySystem_Printed` | printed | bursting crowd's `UnitMovementSystem` 5.075, 12.952 in the six slowest ticks | 2026-12-23, 25f6a2e2 | average tick |
-| `WalledLocations_500Units_Raisers_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 3.344 / 4.948 / 5.379 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `WalledLocations_500Units_Taunters_TickUnderCeiling` | `TickCeilingMs` 10, `SpawnTickCeilingMs` 10 | 4.574 / 8.531 / 10.482 (p99 and worst are the approach) | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
+| `WalledLocations_500Units_Raisers_TickUnderCeiling` | both 10 | 3.344 / 4.948 / 5.379 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
+| `WalledLocations_500Units_Taunters_TickUnderCeiling` | both 10 | 4.574 / 8.531 / 10.482 (p99 and worst are the approach) | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
 | `RaisersAndTaunters_BySystem_Printed` | printed | raisers `CharacterDecisionSystem` 1.046 (0.594 without raising), `ReviveSystem` 0.079; group of 50 2.311 / 4.382 / 6.197 | 2026-12-23, 74924837 | not quiet |
 | `OneCrowdedLocation_200Units_TickUnderCeiling` | `TickCeilingMs` 10 | 1.07 / 1.40 / 1.61 to 1.92 | 2026-12-24, - | per-tick medians of 3 runs, mean of 3 seeds, worst = seeds' range |
-| `OneCrowdedLocation_200Units_TwoSwords_TickUnderCeiling` | `TickCeilingMs` 10 | 1.443 / 2.377 / 4.150 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `OneCrowdedLocation_200Units_AreaSkills_TickUnderCeiling` | `TickCeilingMs` 10 | 1.343 / 2.143 / 2.644 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
+| `OneCrowdedLocation_200Units_TwoSwords_TickUnderCeiling` | `TickCeilingMs` 10 | 1.443 / 2.377 / 4.150 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
+| `OneCrowdedLocation_200Units_AreaSkills_TickUnderCeiling` | `TickCeilingMs` 10 | 1.343 / 2.143 / 2.644 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
 | `OneCrowdedLocation_200Units_OneClan_TickUnderCeiling` | `TickCeilingMs` 10 | 1.241 / 1.904 / 2.259; `CallForHelpSystem` 0.017 | 2026-12-27, 7ddd27bb | `L2.bin` open |
-| `OneCrowdedLocation_200Units_ForceWaves` | `TickCeilingMs` 10 | 1.875 / 2.725 / 3.277 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `OneCrowdedLocation_200Units_Charges` | `TickCeilingMs` 10 | 1.288 / 1.999 / 2.230 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
-| `WalledLocation_OneGroupOf50Chargers_TickUnderCeiling` | `TickCeilingMs` 10 | 1.850 / 7.044 / 8.096 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
+| `OneCrowdedLocation_200Units_ForceWaves` | `TickCeilingMs` 10 | 1.875 / 2.725 / 3.277 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
+| `OneCrowdedLocation_200Units_Charges` | `TickCeilingMs` 10 | 1.288 / 1.999 / 2.230 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
+| `WalledLocation_OneGroupOf50Chargers_TickUnderCeiling` | `TickCeilingMs` 10 | 1.850 / 7.044 / 8.096 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
 | `Scaling_Printed` | printed | 3/6/12 locations, average: 0.754 / 1.118 / 1.543; 0.805 / 1.093 / 1.563 | 2026-12-22, 4f89a515 | game running |
-| `SyncViews_250_WithLayersAndAnimation_UnderCeiling` | `ViewSyncCeilingMs` 2, `ViewSyncWorstCeilingMs` 15 | 0.916 / 1.796 | 2026-12-28, - | |
+| `SyncViews_250_WithLayersAndAnimation_UnderCeiling` | `ViewSyncCeilingMs` 2, `ViewSyncWorstCeilingMs` 15 | 0.999 / 1.872; frame first drawing 150 ice spikes 5.033 | 2026-12-28, - | |
 | `SyncViews_FightingCrowd_UnderCeiling` | 2, worst 15 | 0.255 / 0.792 | 2026-12-28, - | |
-| `SyncViews_FightingCrowd_AllTaunted_UnderCeiling` | 2, worst 15 | 0.283 / 0.914. Frame first showing 237 signs 9.532 | 2026-12-28, - | |
+| `SyncViews_FightingCrowd_AllTaunted_UnderCeiling` | 2, worst 15 | 0.298 / 1.124. Frame first showing 237 signs 8.105, second view set 7.140 | 2026-12-28, - | with `HitEffects_*` |
 | `SyncViews_FightingCrowd_AllTinted_UnderCeiling` | 2, worst 15 | 0.264 / 0.862. Frame first tinting 237 enemies 0.841 | 2026-12-28, - | |
 | `MoveTrails_50PushedAnd50Charging_SyncUnderCeiling` | `ViewSyncCeilingMs` 2, worst 15 | 0.462 / 1.759 | 2026-12-28, - | with `UnitViews.Sync` |
 | `HitEffects_50Fighting_SyncUnderCeiling` | 2, worst 15 | 0.129 / 0.808, new tick 0.481 | 2026-12-28, - | |
 | `HitEffects_50Areas_SyncUnderCeiling` | 2, worst 15 | 1.381 / 6.595, new tick 3.826 | 2026-12-28, - | |
 | `HitEffects_BurstsInACrowd_SyncUnderCeiling` | 2, worst 15 | 0.830 / 4.479, new tick 2.091; first past the prewarm 6.437, 220 objects | 2026-12-28, - | 1406 parts, with Meteor |
-| `HitNumbers_150Active_SyncUnderCeiling` | 2 | 0.887 / 1.466 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
+| `HitNumbers_150Active_SyncUnderCeiling` | 2 | 0.887 / 1.466 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
 | `ProjectileViews_100Flying_SyncUnderCeiling` | 2, worst 15 | 0.050 average | 2026-12-28, - | |
 | `FallingSpells_50Casting_SyncUnderCeiling` | 2, worst 15 | 0.050 / 0.227, new tick 0.141 | 2026-12-28, - | 250 units |
 | `AimShape_ShotWhileWalking_SyncUnderCeiling` | 2 (average) | 0.073 / 0.120 | 2026-12-23, 075bb616 | |
@@ -293,7 +295,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 - In the built game's brawl (`WallDenseMap_50Hitting`) that change gave tick frames 7.50 → 7.25 ms, under the 0.3 ms bar, so no gain there; it stays for the crowd with bows, which was not timed in a player.
 - Don't bring back the repeated search while two or more waypoints are left (29 440 requests, 7.18 million cells, nearly the whole saving lost by these counts, never timed), and don't drop the sweep of a passed corner (a shoved unit then needs 66 ticks instead of 48).
 - A ceiling on the p99 of the crowd with bows is only proposed (single runs of 2026-12-24: 9.21 to 11.15 ms); its slow ticks are path searches in `UnitMovementSystem`.
-- A first-run cost dominates the frame that first shows 220 signs (13.205 ms in a short run, 6.294 in the suite, ceiling 15; red at 21.759 and 16.507 alone, also on the commit before that task), so a red on a loaded PC or alone doesn't prove a regression.
+- A first-run cost dominates the frame that first shows 220 signs: 6.3 to 9.5 ms after `HitEffects_*` in the same run, 13 to 39 without (ceiling 15). Run it together with `HitEffects_*`; a red without them doesn't prove a regression.
 - Run timed tests with `--burst-force-sync-compilation`: without it a run soon after a `Pit.Sim` change measured the managed fallback, 8.2 ms a tick against 1.38 with the flag.
 - Another PC load alone moves results: the walled averages read 17 to 29 % higher the same day, and a busy first run was 30 to 50 % above the next; compare against `main` in turn on one PC.
 - The walled tick's spread between runs of one commit is 0.123 to 0.255 ms. Three pairs of a branch and `main` read 4 to 6 % apart in four crowds, six more mostly didn't: a gap is the code's only when a second series repeats it.

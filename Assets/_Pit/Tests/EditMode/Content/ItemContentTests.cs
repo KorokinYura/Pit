@@ -570,8 +570,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
-        /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack and the
-        /// others listed here, each checked by its class's own test (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues,
+        /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack nor one an
+        /// effect launches and the others listed here, each checked by its class's own test (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues,
         /// Mage_LearnsForceWave, RingOfFrost_ShippedValues, Meteor_ShippedValues, MagePassives_ShippedValues, HealerContent; Resurrection_ShippedValues).
         /// </summary>
         [Test]
@@ -602,7 +602,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || Array.IndexOf(others, skill.Id) >= 0 || (skill.IsShot && !skill.IsBasicAttack)), $"{keys[skill.Id]} is bound");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || Array.IndexOf(others, skill.Id) >= 0 || (skill.IsShot && !skill.IsBasicAttack && skill.Id != new ContentId("ice_spike"))), $"{keys[skill.Id]} is bound");
             }
         }
 
@@ -1445,6 +1445,7 @@ namespace Pit.Tests.Content
                 (new ContentId("two_handed_focus"), (4, 600, true)),
                 (new ContentId("one_handed_focus"), (4, 600, true)),
                 (new ContentId("ignite"), (4, 600, true)),
+                (new ContentId("ice_spikes"), (5, 0, false)),
                 (new ContentId("meteor"), (6, 1000, true)),
             };
             Assert.That(mage.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(learned));
@@ -1583,6 +1584,34 @@ namespace Pit.Tests.Content
             AssertLevels(ref meteor, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 50, 200, new[] { 800, 920, 1040 });
             Assert.That((NeedsOf(meteor.AtLevel(2).Needs), NeedsOf(meteor.AtLevel(3).Needs)), Is.EqualTo(((9, 400, true), (12, 1000, true))));
             Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "meteor").Category, Is.EqualTo(SkillCategory.Magic));
+        }
+
+        /// <summary>
+        /// Ice spikes (Plan 07 M2): learned with the Rare spellbook, a buff of 30 s that launches three spikes of half the magic
+        /// attack, 0.3 s apart, each back after 3 s; a level makes them stronger. It needs no weapon.
+        /// </summary>
+        [Test]
+        public void IceSpikes_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindSkill(new ContentId("ice_spikes"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "ice_spikes ships");
+            ref var spikes = ref content.Skills[index];
+            Assert.That((spikes.Target, spikes.Kind, spikes.ImpactTicks, spikes.Weapons, spikes.EffectId, spikes.EffectChancePermille), Is.EqualTo((SkillTarget.Self, SkillKind.Magic, 10, WeaponType.None, new ContentId("ice_spikes_fx"), 1000)));
+            AssertLevels(ref spikes, new[] { 0, 0, 0 }, new[] { 100, 115, 130 }, 20, 600);
+            Assert.That((NeedsOf(spikes.AtLevel(2).Needs), NeedsOf(spikes.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
+            AssertEffect(ref content, "ice_spikes_fx", false, 300);
+            ref var spike = ref content.Skills[content.FindSkill(content.Effects[content.FindEffect(new ContentId("ice_spikes_fx"))].LaunchedSkillId)];
+            Assert.That((spike.IsShot, spike.Kind, spike.HitCount, spike.HitIntervalTicks, spike.AreaRadius, spike.EffectId.IsNone), Is.EqualTo((true, SkillKind.Magic, 3, 3, 0f, true)));
+            Assert.That((spike.AtLevel(1).Range, spike.AtLevel(1).MagicDamagePercent, spike.AtLevel(1).DamagePercent, spike.AtLevel(1).CooldownTicks), Is.EqualTo((5f, 50, 0, 30)));
+            foreach (string classKey in new[] { "elemental_mage", "warrior" })
+            {
+                var learned = content.Classes[content.FindClass(new ContentId(classKey))].Learnable.ToArray();
+                Assert.That(learned.Count(learnable => learnable.Needs.BookItemId == new ContentId("rare_spellbook")), Is.EqualTo(1), $"one book teaches skills of two classes, {classKey}'s too");
+            }
+
+            Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "ice_spikes").Category, Is.EqualTo(SkillCategory.Buff));
         }
 
         /// <summary>

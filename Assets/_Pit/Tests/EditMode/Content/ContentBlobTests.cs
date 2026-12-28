@@ -476,6 +476,76 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'poison'"));
         }
 
+        [Test]
+        public void Build_LaunchingEffect_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(LaunchingContent());
+
+            ref var content = ref blob.Value;
+            Assert.That(content.Effects[content.FindEffect(new ContentId("battle_cry_fx"))].LaunchedSkillId, Is.EqualTo(new ContentId("spike")));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].LaunchedSkillId.IsNone, Is.True);
+        }
+
+        /// <summary>
+        /// What leaves by itself is a plain shot at one enemy that nobody uses by itself, back before the next in turn leaves, and
+        /// only characters launch: anything more would silently do nothing.
+        /// </summary>
+        [Test]
+        public void Build_BadLaunches_Throw()
+        {
+            var flaws = new (Action<ContentDefinitions> Break, string Message)[]
+            {
+                (d => Launching(d).LaunchedSkill = "no_such", "'no_such'"),
+                (d => Launching(d).IsDebuff = true, "'battle_cry_fx'"),
+                (d => Skill(d, "spike").ProjectileSpeed = 0f, "'spike'"),
+                (d => Skill(d, "spike").CooldownTicks = 2, "'spike'"),
+                (d => (Skill(d, "spike").HitCount, Skill(d, "spike").HitIntervalTicks, Skill(d, "spike").CooldownTicks) = (1, 0, 0), "'spike'"),
+                (d => Skill(d, "spike").ManaCost = 1, "'spike'"),
+                (d => Skill(d, "spike").Weapons = WeaponType.OneHandedStaff, "'spike'"),
+                (d => Skill(d, "spike").MinRange = 1f, "'spike'"),
+                (d => Skill(d, "spike").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 10, MagicDamagePercent = 60 }), "'spike'"),
+                (d => d.Classes.Find(c => c.Key == "warrior").Skills.Add("spike"), "'spike'"),
+                (d => d.Enemies.Find(e => e.Key == "rat").Skills.Add("spike"), "'spike'"),
+                (d => d.Enemies.Find(e => e.Key == "rat").Skills.Add("self_cry"), "'self_cry'"),
+                (d => Skill(d, "slash").Effect = "battle_cry_fx", "'slash'"),
+                (d => d.Effects.Add(new EffectDefinition { Key = "second_fx", DurationTicks = 10, LaunchedSkill = "spike" }), "'second_fx'"),
+                (d => Skill(d, "spike").ImpactTicks = 1, "'spike'"),
+                (d => d.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = "spike", ExtraHits = 1 }), "'upgrade'"),
+            };
+            Assert.That(() => new ContentBlobBuilder().Build(LaunchingContent()).Dispose(), Throws.Nothing, "precondition");
+            var missed = new List<string>();
+            for (int i = 0; i < flaws.Length; i++)
+            {
+                var definitions = LaunchingContent();
+                flaws[i].Break(definitions);
+                try
+                {
+                    new ContentBlobBuilder().Build(definitions).Dispose();
+                    missed.Add($"flaw {i} built");
+                }
+                catch (Exception refusal) when (refusal.Message.Contains(flaws[i].Message))
+                {
+                }
+            }
+
+            Assert.That(missed, Is.Empty);
+        }
+
+        /// <summary>The test content whose Battle cry launches two spikes, and self_cry, which lands it on its user alone.</summary>
+        private ContentDefinitions LaunchingContent()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Skills.Add(new SkillDefinition { Key = "spike", Target = SkillTarget.Enemy, Range = 5f, CooldownTicks = 10, HitCount = 2, HitIntervalTicks = 3, MagicDamagePercent = 50, Kind = SkillKind.Magic, ProjectileSpeed = 12f });
+            definitions.Skills.Add(new SkillDefinition { Key = "self_cry", Target = SkillTarget.Self, CooldownTicks = 10, Effect = "battle_cry_fx" });
+            Launching(definitions).LaunchedSkill = "spike";
+            return definitions;
+        }
+
+        private EffectDefinition Launching(ContentDefinitions definitions)
+        {
+            return Effect(definitions, "battle_cry_fx");
+        }
+
         /// <summary>Only a debuff deals damage over time: a use that is a buff and nothing more is refused by level, not by damage.</summary>
         [TestCase(40, 0)]
         [TestCase(0, 40)]

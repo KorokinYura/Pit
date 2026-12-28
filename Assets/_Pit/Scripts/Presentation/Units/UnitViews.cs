@@ -28,8 +28,8 @@ namespace Pit.Presentation.Units
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, a clip per swing in the motion its
     /// skill names (<see cref="SkillAsset.Motion"/>; facing its target), a shadow at its feet and, when
     /// <see cref="GameSettings.HealthBars"/> (with <see cref="FieldDetails.IsShown"/>) asks for it, a health bar, and the sign and
-    /// the tint of an effect it holds (<see cref="UnitMarks"/>, <see cref="EffectAsset.HolderTint"/>), and the spell it casts
-    /// (<see cref="UnitCasts"/>). A stunned unit's body
+    /// the tint of an effect it holds (<see cref="UnitMarks"/>, <see cref="EffectAsset.HolderTint"/>), the spell it casts
+    /// (<see cref="UnitCasts"/>) and the shots that wait over its head (<see cref="OverheadShots"/>). A stunned unit's body
     /// stands still, and so does that of one a knockback carries (<see cref="UnitAnimator.Freeze"/>); a charging one faces its
     /// target and runs (<see cref="UnitAnimator.Charge"/>).
     /// A unit gets a view when it appears and loses it when it leaves the query (dead, destroyed, moved away, or the watched
@@ -56,6 +56,7 @@ namespace Pit.Presentation.Units
         private readonly UnitAnimator _animator;
         private readonly UnitMarks _marks;
         private readonly UnitCasts _casts;
+        private readonly OverheadShots _overheadShots;
         private readonly ContentAssetIndex _assets;
         private readonly Corpses _corpses;
         private readonly Bodies _bodies;
@@ -74,7 +75,7 @@ namespace Pit.Presentation.Units
         // The helmet setting the characters were styled under.
         private bool _showsHelmets;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, UnitMarks marks, UnitCasts casts, ContentAssetIndex assets, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, UnitMarks marks, UnitCasts casts, OverheadShots overheadShots, ContentAssetIndex assets, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -86,6 +87,7 @@ namespace Pit.Presentation.Units
             _animator = animator;
             _marks = marks;
             _casts = casts;
+            _overheadShots = overheadShots;
             _assets = assets;
             _corpses = corpses;
             _bodies = bodies;
@@ -231,6 +233,7 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<EquipmentSlot>();
             _entityManager.CompleteDependencyBeforeRO<Appearance>();
             _entityManager.CompleteDependencyBeforeRO<ActiveEffect>();
+            _entityManager.CompleteDependencyBeforeRO<AwayShot>();
             _entityManager.CompleteDependencyBeforeRO<Stunned>();
             _entityManager.CompleteDependencyBeforeRO<Push>();
             _entityManager.CompleteDependencyBeforeRO<Charge>();
@@ -247,6 +250,7 @@ namespace Pit.Presentation.Units
             var equipmentHandle = _entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             var appearanceHandle = _entityManager.GetComponentTypeHandle<Appearance>(true);
             var effectHandle = _entityManager.GetBufferTypeHandle<ActiveEffect>(true);
+            var awayHandle = _entityManager.GetBufferTypeHandle<AwayShot>(true);
             var stunnedHandle = _entityManager.GetComponentTypeHandle<Stunned>(true);
             var pushHandle = _entityManager.GetComponentTypeHandle<Push>(true);
             var chargeHandle = _entityManager.GetComponentTypeHandle<Charge>(true);
@@ -287,6 +291,8 @@ namespace Pit.Presentation.Units
                 var appearances = hasAppearance ? chunk.GetNativeArray(ref appearanceHandle) : default;
                 bool hasEffects = chunk.Has(ref effectHandle);
                 var effects = hasEffects ? chunk.GetBufferAccessorRO(ref effectHandle) : default;
+                bool hasAwayShots = chunk.Has(ref awayHandle);
+                var awayShots = hasAwayShots ? chunk.GetBufferAccessorRO(ref awayHandle) : default;
                 bool hasCharge = isAnyCharging && chunk.Has(ref chargeHandle);
                 var charges = hasCharge ? chunk.GetNativeArray(ref chargeHandle) : default;
                 bool isLookChanged = isEquipmentChanged || isAppearanceChanged || (isCharacter && isHelmetSwitched);
@@ -400,9 +406,11 @@ namespace Pit.Presentation.Units
                         var held = hasEffects ? effects[i] : default;
                         _marks.Show(view, held);
                         _factory.ShowHolderTint(view, HolderTintOf(held));
+                        _overheadShots.Show(view, held, hasAwayShots ? awayShots[i] : default, now);
                     }
 
                     _marks.Play(view, now);
+                    _overheadShots.Play(view, now);
 
                     var group = hasGroup ? groups[i].Group : Entity.Null;
                     _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));

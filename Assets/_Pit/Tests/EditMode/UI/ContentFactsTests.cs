@@ -184,8 +184,8 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("second_spin")), "Physical attack +2", "Blade storm: 1 more hit", "Blade storm: becomes Double blade storm");
             AssertLines(_facts.Skill(Id("bursting_shot")), "Basic crit chance +2.0%", "Physical crit chance +2.0%", "Magic crit chance +2.0%", "Power shot: also hits enemies within 1 of the target", "Power shot: becomes Bursting power shot");
             AssertLines(_facts.Skill(Id("great_upgrade")), "Double strike: 2 more hits", "Double strike: its area reaches 0.5 farther");
-            AssertLines(_facts.Skill(Id("fire_shot")), "Power shot: Physical damage 30% per second for 5 s");
-            AssertLines(_facts.Skill(Id("fire_spin")), "Blade storm: Physical damage 30% per second (50% chance) for 5 s");
+            AssertLines(_facts.Skill(Id("fire_shot")), "Power shot: Physical damage 30% per second for 5\u00A0s");
+            AssertLines(_facts.Skill(Id("fire_spin")), "Blade storm: Physical damage 30% per second (50% chance) for 5\u00A0s");
         }
 
         /// <summary>
@@ -616,8 +616,8 @@ namespace Pit.Tests.UI
         [Test]
         public void Effect_HitsEveryThreeSeconds_SaysSo()
         {
-            AssertLines(_facts.Effect(Id("venom")), "Magic damage 50% every 3 s");
-            AssertLines(_facts.Effect(Id("venom"), 100, 12), "Magic damage 12 every 3 s");
+            AssertLines(_facts.Effect(Id("venom")), "Magic damage 50% every 3\u00A0s");
+            AssertLines(_facts.Effect(Id("venom"), 100, 12), "Magic damage 12 every 3\u00A0s");
         }
 
         /// <summary>Damage over time from both attacks (Plan 07 M1) names both parts, as a hit does; on a unit it is one number.</summary>
@@ -626,6 +626,15 @@ namespace Pit.Tests.UI
         {
             AssertLines(_facts.Effect(Id("acid")), "Physical damage 30% per second", "Magic damage 20% per second");
             AssertLines(_facts.Effect(Id("acid"), 100, 7), "7 damage per second");
+        }
+
+        /// <summary>A buff that launches says what its shots deal at its strength, how many come how often and how far they reach; a time never breaks between its number and its unit.</summary>
+        [Test]
+        public void Effect_ThatLaunches_SaysWhatItsShotsDeal()
+        {
+            AssertLines(_facts.Skill(Id("orbs"), 1), "Magic damage 3 x 50% every 3\u00A0s at enemies within 5", "Duration 30 s", "Cooldown 60 s");
+            AssertLines(_facts.Skill(Id("orbs"), 2), "Magic damage 3 x 65% every 3\u00A0s at enemies within 5", "Duration 30 s", "Cooldown 60 s");
+            AssertLines(_facts.Effect(Id("orbs_fx"), 130, 0), "Magic damage 3 x 65% every 3\u00A0s at enemies within 5");
         }
 
         /// <summary>A level's strength is in the percent its skill's lines name (Plan 07 M1).</summary>
@@ -950,6 +959,9 @@ namespace Pit.Tests.UI
                 ProjectileSpeed = 12f,
                 Raises = { new SkillLevelDefinition { Range = 8f, CooldownTicks = 80, DamagePercent = 100 } },
             });
+            content.Skills.Add(new SkillDefinition { Key = "orb", Target = SkillTarget.Enemy, Range = 5f, HitCount = 3, HitIntervalTicks = 3, CooldownTicks = 30, MagicDamagePercent = 50, Kind = SkillKind.Magic, ProjectileSpeed = 12f });
+            content.Effects.Add(new EffectDefinition { Key = "orbs_fx", DurationTicks = 300, LaunchedSkill = "orb" });
+            content.Skills.Add(new SkillDefinition { Key = "orbs", Target = SkillTarget.Self, CooldownTicks = 600, Effect = "orbs_fx", Raises = { new SkillLevelDefinition { CooldownTicks = 600, EffectPowerPercent = 130 } } });
             new AreaContent().Add(content);
             new TauntContent().Add(content);
             new StunContent().Add(content);

@@ -1,4 +1,3 @@
-using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -51,7 +50,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<Team> _teams;
         private ComponentLookup<Swing> _swings;
-        private EntityArchetype _projectileArchetype;
+        private ProjectileLauncher _launcher;
         private SkillHits _hits;
 
         [BurstCompile]
@@ -76,16 +75,7 @@ namespace Pit.Sim.Combat
             _transforms = state.GetComponentLookup<LocalTransform>(true);
             _teams = state.GetComponentLookup<Team>(true);
             _swings = state.GetComponentLookup<Swing>();
-            // No collider and no mass: physics moves the body by its velocity and nothing touches it.
-            Span<ComponentType> projectile = stackalloc ComponentType[]
-            {
-                ComponentType.ReadWrite<Projectile>(),
-                ComponentType.ReadWrite<LocalTransform>(),
-                ComponentType.ReadWrite<PhysicsVelocity>(),
-                ComponentType.ReadWrite<PhysicsWorldIndex>(),
-                ComponentType.ReadWrite<LocationId>(),
-            };
-            _projectileArchetype = state.EntityManager.CreateArchetype(projectile);
+            _launcher = new ProjectileLauncher(state.EntityManager);
             _hits = new SkillHits(ref state);
         }
 
@@ -287,8 +277,7 @@ namespace Pit.Sim.Combat
         /// <param name="areaRadius">How far its burst reaches; 0 for one that doesn't burst.</param>
         private void Launch(in HitOrigin origin, Entity target, float2 place, float areaRadius, ref SkillBlob skill, uint tick, ref EntityCommandBuffer commands)
         {
-            var projectile = commands.CreateEntity(_projectileArchetype);
-            commands.SetComponent(projectile, new Projectile
+            var projectile = new Projectile
             {
                 Target = target,
                 TargetId = target == Entity.Null ? 0 : _persistentIds[target].Value,
@@ -300,12 +289,12 @@ namespace Pit.Sim.Combat
                 EffectUpgradeId = origin.EffectUpgradeId,
                 SourceStats = origin.Stats,
                 Crit = origin.Crit,
+                AttackShare = origin.AttackShare,
                 AreaRadius = areaRadius,
                 LaunchTick = tick,
                 SourceId = _persistentIds[origin.User].Value,
-            });
-            commands.SetComponent(projectile, LocalTransform.FromPosition(_transforms[origin.User].Position));
-            commands.SetSharedComponent(projectile, new LocationId { Index = _hits.LocationOf(origin.User) });
+            };
+            _launcher.Launch(projectile, _transforms[origin.User].Position, new LocationId { Index = _hits.LocationOf(origin.User) }, ref commands);
         }
     }
 }

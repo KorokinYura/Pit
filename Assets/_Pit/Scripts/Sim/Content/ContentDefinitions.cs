@@ -334,6 +334,11 @@ namespace Pit.Sim.Content
         public bool IsTaunt;
         /// <summary>Who has it can do nothing (Stunned). A debuff that lands without a roll, never a taunt too.</summary>
         public bool IsStun;
+        /// <summary>
+        /// The skill whose shots leave its holder by themselves (EffectLaunchSystem); none: it launches nothing. A character's
+        /// buff only, and a plain shot that nobody uses by itself (EffectContentBuilder.RejectBadLaunches).
+        /// </summary>
+        public string? LaunchedSkill;
 
         /// <summary>Whether it deals damage over time.</summary>
         public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;

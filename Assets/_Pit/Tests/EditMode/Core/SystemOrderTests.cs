@@ -197,6 +197,8 @@ namespace Pit.Tests.Core
         [TestCase(typeof(EffectTickSystem), typeof(SkillImpactSystem))]
         // A projectile starts to fly in the tick it leaves; its hit joins the tick's other hits.
         [TestCase(typeof(ProjectileFlightSystem), typeof(SkillImpactSystem))]
+        [TestCase(typeof(EffectLaunchSystem), typeof(SkillImpactSystem))]
+        [TestCase(typeof(ProjectileFlightSystem), typeof(EffectLaunchSystem))]
         [TestCase(typeof(EffectTickSystem), typeof(ProjectileFlightSystem))]
         // Toggles after the tick's uses took their mana, before the effects tick and the mana regenerates.
         [TestCase(typeof(ToggleUpkeepSystem), typeof(SkillImpactSystem))]

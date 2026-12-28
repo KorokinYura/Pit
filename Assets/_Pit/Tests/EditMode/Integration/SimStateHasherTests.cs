@@ -238,6 +238,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "effect hit damage", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.HitDamage = 3));
             AssertChangesHash(sim, "effect source", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Source = other));
             AssertChangesHash(sim, "effect's landing", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.AppliedTick = 1));
+            AssertChangesHash(sim, "a shot away", () => entities.GetBuffer<AwayShot>(hero).Add(new AwayShot { EffectId = new ContentId("rage_fx"), Place = 1, LaunchTick = 1 }));
             AssertChangesHash(sim, "stunned", () => entities.SetComponentEnabled<Stunned>(hero, true));
             AssertChangesHash(sim, "pushed", () => entities.SetComponentEnabled<Push>(hero, true));
             AssertChangesHash(sim, "push velocity", () => entities.SetComponentData(hero, new Push { Velocity = new float2(1f, 0f) }));
@@ -340,6 +341,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "launch tick", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LaunchTick = 1));
             AssertChangesHash(sim, "skill", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SkillId = new ContentId("slash")));
             AssertChangesHash(sim, "level", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Level = 2));
+            AssertChangesHash(sim, "attack share", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.AttackShare = 5));
             AssertChangesHash(sim, "stats", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceStats.Attack = 12));
             AssertChangesHash(sim, "crit", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Crit = new int2(100, 200)));
             AssertChangesHash(sim, "last step", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LastStep = true));

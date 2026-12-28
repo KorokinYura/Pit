@@ -29,7 +29,7 @@ SCORCH = ((34, 26, 20), (26, 18, 14), (22, 14, 12))
 STRIP = 10             # pixels of ground, up the screen, in one strip
 NEARER = 1             # a strip stands this much nearer than its middle: fire covers whom it burns
 HAND = (27, 33)        # where a spell is born: pixels from the caster's feet, to the side it faces and up
-OVERHEAD = ((-15, 72), (1, 79), (17, 72))     # where the spikes wait, pixels from the mage's feet
+OVERHEAD = ((-15, 79), (1, 86), (17, 79))     # where the spikes wait, over the health bar, pixels from the mage's feet
 LEANS = (112, 90, 68)  # where each of them points, degrees: 90 is up
 
 

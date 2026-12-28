@@ -49,7 +49,7 @@ namespace Pit.Sim.Combat
         /// <see cref="Target"/> then: every hit lands on it though it left the reach. None for every other use (a basic attack,
         /// autobattle, a resurrection). While the swing <see cref="FollowsTarget"/> its Place is where that one stood when
         /// SkillImpactSystem last looked, whatever its kind; with the target lost before the first hit it becomes a use at that
-        /// place.
+        /// place, and lost after it the aim is None and the next hit reaches nobody.
         /// </summary>
         public SkillAim Aim;
         /// <summary>The consumable used up at the start; none for a plain skill.</summary>

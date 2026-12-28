@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Sim.Roster;
 using Unity.Mathematics;
@@ -169,6 +170,15 @@ namespace Pit.Presentation.Units
 
         /// <summary>Seconds from that cast's start until the spell leaves.</summary>
         public float CastSeconds { get; set; }
+
+        /// <summary>The shots an effect has wait over its head, as the content draws them; null for none.</summary>
+        public WaitingShot[]? WaitingShots { get; set; }
+
+        /// <summary>
+        /// What draws them, by their place, beside <see cref="Layers"/> in their sorting group, so they never mirror; made when the
+        /// view first has some. Longer than <see cref="WaitingShots"/> after an effect with more.
+        /// </summary>
+        public List<OverheadShot> OverheadShots { get; } = new List<OverheadShot>();
 
         /// <summary>
         /// Until when it stands ready, in the presentation's (scaled) seconds: <see cref="PresentationConfig.ReadySeconds"/> after the

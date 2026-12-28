@@ -630,6 +630,22 @@ namespace Pit.Tests.AI
             Assert.That(IsAfter(sim, member, other), Is.True);
         }
 
+        /// <summary>With its auto-attack off and no skill to attack with the leader keeps no enemy from the member, one it remembers neither.</summary>
+        [Test]
+        public void Spread_RememberedByWhoAttacksNobody_NotClaimed()
+        {
+            using var sim = NewSimWithStandingRats(WithWall());
+            var (leader, member) = Pair(sim, GroupTargetMode.Spread, SearchDistance, memberDistance: 15f);
+            var rat = sim.TickUntilEnemyIn(Field);
+            TickUntilOnlyRemembered(sim, leader, rat);
+
+            sim.Teleport(member, new float2(14.5f, 10.5f));
+            sim.SpawnEnemy("rat", Field, new float2(14.5f, 16.5f));
+            sim.SetAutoAttack(leader, false);
+
+            Assert.That(IsAfter(sim, member, rat), Is.True);
+        }
+
         /// <summary>
         /// A world in which the enemies stand, after its first tick. The warriors start without Battle cry on their bars: a test that
         /// wants a buff puts it there.

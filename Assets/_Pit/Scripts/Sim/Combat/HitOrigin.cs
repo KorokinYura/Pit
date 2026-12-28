@@ -24,7 +24,8 @@ namespace Pit.Sim.Combat
         public int2 Crit;
         /// <summary>
         /// The part of the attack that the damage counts, of StatRules.WholeAttack: a blow of a pair's basic attack has its
-        /// hand's (StatRules.ShareOfBlow), every other hit the whole. Effects and heals always count the whole attack.
+        /// hand's (StatRules.ShareOfBlow), a shot that an effect launched the effect's strength (above the whole at a raised level),
+        /// every other hit the whole. Effects and heals always count the whole attack.
         /// </summary>
         public int AttackShare;
         /// <summary>A projectile lands it (HitEvent.IsShot), not a swing.</summary>

@@ -168,6 +168,9 @@ namespace Pit.Tests.Performance
         /// <summary>What the tanks' charges did in the measured ticks (all empty without them).</summary>
         public ChargeCounts Charges { get; } = new ChargeCounts();
 
+        /// <summary>How many shots left the tanks' buffs by themselves in the measured ticks.</summary>
+        public int Spikes { get; private set; }
+
         /// <summary>How many swings of a basic attack the tanks started in the measured ticks.</summary>
         public int BasicAttacks { get; private set; }
 
@@ -462,6 +465,11 @@ namespace Pit.Tests.Performance
                     Charges.Look(sim, isCounted: true);
                 }
 
+                if (_arms.IsSpiking)
+                {
+                    Spikes += CountSpikes(sim);
+                }
+
                 if (_arms.AreRatsOneClan)
                 {
                     ClanCalls.Look(sim);
@@ -564,7 +572,12 @@ namespace Pit.Tests.Performance
                 content.Skills.Add(skill);
                 if (!string.IsNullOrEmpty(skill.Effect) && !content.Effects.Exists(effect => effect.Key == skill.Effect))
                 {
-                    content.Effects.Add(shipped.Effects.Find(effect => effect.Key == skill.Effect));
+                    var added = shipped.Effects.Find(effect => effect.Key == skill.Effect);
+                    content.Effects.Add(added);
+                    if (added.LaunchedSkill != null)
+                    {
+                        content.Skills.Add(shipped.Skills.Find(candidate => candidate.Key == added.LaunchedSkill));
+                    }
                 }
 
                 if (_arms.LoopedCooldownTicks > 0 && !skill.IsPassive)
@@ -672,6 +685,26 @@ namespace Pit.Tests.Performance
                 if (swing.StartTick == sim.CurrentTick && skill >= 0 && content.Skills[skill].IsBasicAttack)
                 {
                     count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>The shots the tanks' buffs launched in the last tick.</summary>
+        private int CountSpikes(SimTestWorld sim)
+        {
+            int count = 0;
+            foreach (var tank in _tanks)
+            {
+                if (!sim.EntityManager.HasBuffer<AwayShot>(tank))
+                {
+                    continue;
+                }
+
+                foreach (var shot in sim.EntityManager.GetBuffer<AwayShot>(tank, true))
+                {
+                    count += shot.LaunchTick == sim.CurrentTick ? 1 : 0;
                 }
             }
 

@@ -33,6 +33,9 @@ namespace Pit.UI.Common
         private const string NoBreak = "<nobr>";
         private const string NoBreakEnd = "</nobr>";
         // The damage types, by the attack a part scales with.
+        // The field font has its glyph.
+        private const char NoBreakSpace = '\u00A0';
+
         private const string PhysicalDamage = "Physical damage ";
         private const string MagicDamage = "Magic damage ";
 
@@ -340,7 +343,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun, ShotsOf(ref blob, effect.LaunchedSkillId));
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -583,6 +586,20 @@ namespace Pit.UI.Common
             Paint(start, Markup.Gain);
         }
 
+        /// <summary>What the shots an effect launches do; none for an effect that launches nothing.</summary>
+        private ShotValues ShotsOf(ref ContentBlob blob, ContentId launchedSkill)
+        {
+            int index = launchedSkill.IsNone ? -1 : blob.FindSkill(launchedSkill);
+            if (index < 0)
+            {
+                return default;
+            }
+
+            ref var skill = ref blob.Skills[index];
+            ref var level = ref skill.AtLevel(1);
+            return new ShotValues(skill.HitCount, level.DamagePercent, level.MagicDamagePercent, level.CooldownTicks, level.Range);
+        }
+
         /// <summary>What an effect does and, below, how long it lasts, each in its color; nothing for none, or for one that does nothing a line could say.</summary>
         private void AppendEffectAndDuration(ref ContentBlob blob, ContentId effectId, int chancePermille, int powerPercent)
         {
@@ -687,7 +704,7 @@ namespace Pit.UI.Common
                 ref var effect = ref blob.Effects[blob.FindEffect(upgrade.ExtraEffectId)];
                 if (TryAppendEffectLine(ref effect, upgrade.EffectChancePermille, upgrade.AtLevel(1).EffectPowerPercent, name) && effect.DurationTicks > 0)
                 {
-                    AppendSeconds(_text.Append(" for "), effect.DurationTicks);
+                    AppendSeconds(_text.Append(" for "), effect.DurationTicks, NoBreakSpace);
                 }
             }
 
@@ -760,8 +777,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it stuns or taunts, each modifier and the damage over time ("Physical damage 40% per second", "Magic
-        /// damage 50% every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
+        /// That it stuns or taunts, each modifier, what its shots deal ("Magic damage 3 x 50% every 3 s at enemies within 5") and the
+        /// damage over time ("Physical damage 40% per second", "Magic damage 50% every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
         /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("Physical damage 6 per second"); 0 elsewhere.</param>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent, int hitDamage = 0)
@@ -782,6 +799,8 @@ namespace Pit.UI.Common
                 AppendModifier(rules.ScaleModifier(effect.Modifiers[i], powerPercent), separator, start);
             }
 
+            AppendShots(PhysicalDamage, effect.Shots, effect.Shots.AttackPercent, separator, start, powerPercent);
+            AppendShots(MagicDamage, effect.Shots, effect.Shots.MagicAttackPercent, separator, start, powerPercent);
             if (!effect.HasHits)
             {
                 return;
@@ -823,6 +842,18 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>One attack's part of what the effect's shots deal, how often each is back and how far they reach; nothing for a part of 0.</summary>
+        private void AppendShots(string type, in ShotValues shots, int percent, string separator, int start, int powerPercent)
+        {
+            if (percent > 0)
+            {
+                Separate(separator, start);
+                AppendDamage(type, HitPercentAt(percent, powerPercent), shots.Count);
+                AppendInterval(shots.BackTicks);
+                default(NumberText).AppendTenths(_text.Append(" at enemies within "), (long)math.round(shots.Range * 10f));
+            }
+        }
+
         private void AppendInterval(int ticks)
         {
             if (ticks == _ticksPerSecond)
@@ -831,7 +862,7 @@ namespace Pit.UI.Common
             }
             else
             {
-                AppendSeconds(_text.Append(" every "), ticks);
+                AppendSeconds(_text.Append(" every "), ticks, NoBreakSpace);
             }
         }
 
@@ -911,10 +942,11 @@ namespace Pit.UI.Common
         }
 
         /// <summary>Ticks as seconds with at most one decimal: "15 s", "2.5 s".</summary>
-        private void AppendSeconds(StringBuilder text, int ticks)
+        /// <param name="space">Before the unit: <see cref="NoBreakSpace"/> inside a sentence, which may wrap there.</param>
+        private void AppendSeconds(StringBuilder text, int ticks, char space = ' ')
         {
             long perSecond = math.max(1, _ticksPerSecond);
-            default(NumberText).AppendTenths(text, (ticks * 10L + perSecond / 2) / perSecond).Append(" s");
+            default(NumberText).AppendTenths(text, (ticks * 10L + perSecond / 2) / perSecond).Append(space).Append('s');
         }
 
         /// <summary>The stats window's line of a stat; one named by the stat itself when it has none.</summary>
@@ -978,8 +1010,9 @@ namespace Pit.UI.Common
             public readonly int HitIntervalTicks;
             public readonly bool IsTaunt;
             public readonly bool IsStun;
+            public readonly ShotValues Shots;
 
-            public EffectValues(StatModifier[] modifiers, int hitAttackPercent, int hitMagicAttackPercent, int hitIntervalTicks, bool isTaunt, bool isStun)
+            public EffectValues(StatModifier[] modifiers, int hitAttackPercent, int hitMagicAttackPercent, int hitIntervalTicks, bool isTaunt, bool isStun, ShotValues shots)
             {
                 Modifiers = modifiers;
                 HitAttackPercent = hitAttackPercent;
@@ -987,9 +1020,29 @@ namespace Pit.UI.Common
                 HitIntervalTicks = hitIntervalTicks;
                 IsTaunt = isTaunt;
                 IsStun = isStun;
+                Shots = shots;
             }
 
             public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
+        }
+
+        /// <summary>The shots an effect launches (EffectBlob.LaunchedSkillId): how many, what each deals, when it is back and how far it flies.</summary>
+        private readonly struct ShotValues
+        {
+            public readonly int Count;
+            public readonly int AttackPercent;
+            public readonly int MagicAttackPercent;
+            public readonly int BackTicks;
+            public readonly float Range;
+
+            public ShotValues(int count, int attackPercent, int magicAttackPercent, int backTicks, float range)
+            {
+                Count = count;
+                AttackPercent = attackPercent;
+                MagicAttackPercent = magicAttackPercent;
+                BackTicks = backTicks;
+                Range = range;
+            }
         }
 
         /// <summary>A skill's required types and its requirement lines, indexed by the unmet bits.</summary>

@@ -22,7 +22,7 @@ namespace Pit.Sim.Combat
     /// was raised by a Rejoin since is lost for good: a basic attack's projectile is destroyed and hurts nobody, a skill's flies on
     /// to where the flight last saw the target (Projectile.TargetPlace) and ends there, hurting nobody unless it has an area. All
     /// in flight are handled by launch
-    /// tick, then the shooter's PersistentId, then the target's (so the rolls of one tick's arrivals are deterministic). One
+    /// tick, then the shooter's PersistentId, the target's and the skill's id (so the rolls of one tick's arrivals are deterministic). One
     /// that is over its target's body (within its BodyRadius of its center) or has flown its last step lands: it requests the
     /// skill's hit (SkillHits.Request) with the shooter's stats, crit and level from the launch and is destroyed. One with an
     /// area bursts: it hits the target and the enemies of the shooter's side around its center, or those around a lost
@@ -111,6 +111,7 @@ namespace Pit.Sim.Combat
                     LaunchTick = projectile.LaunchTick,
                     SourceId = projectile.SourceId,
                     TargetId = projectile.TargetId,
+                    SkillId = projectile.SkillId.Value,
                     Index = i,
                     LocationIndex = locationIndex,
                     SkillIndex = skillIndex,
@@ -176,7 +177,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         private void Land(in Projectile projectile, float2 flightWay, in NativeList<Entity> targets, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, LivingUnits living, ComponentLookup<LocalTransform> transforms, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = StatRules.WholeAttack, IsShot = true };
+            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = projectile.AttackShare, IsShot = true };
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];
@@ -187,7 +188,7 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// A flying projectile's place in the order: by launch tick, then the shooter's id, then the target's. The indexes
+        /// A flying projectile's place in the order: by launch tick, then the shooter's id, the target's and the skill's. The indexes
         /// say which projectile it is, which skill it carries and which location it flies in.
         /// </summary>
         private struct FlightKey : IComparable<FlightKey>
@@ -195,6 +196,7 @@ namespace Pit.Sim.Combat
             public uint LaunchTick;
             public ulong SourceId;
             public ulong TargetId;
+            public int SkillId;
             public int Index;
             public int LocationIndex;
             public int SkillIndex;
@@ -208,7 +210,13 @@ namespace Pit.Sim.Combat
                 }
 
                 order = SourceId.CompareTo(other.SourceId);
-                return order != 0 ? order : TargetId.CompareTo(other.TargetId);
+                if (order != 0)
+                {
+                    return order;
+                }
+
+                order = TargetId.CompareTo(other.TargetId);
+                return order != 0 ? order : SkillId.CompareTo(other.SkillId);
             }
         }
     }

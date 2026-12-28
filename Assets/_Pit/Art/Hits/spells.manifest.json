@@ -2,7 +2,7 @@
  "pixelsPerUnit": 64,
  "filter": "point",
  "castAt": [27, 33],
- "spikesAt": [[-15, 72], [1, 79], [17, 72]],
+ "spikesAt": [[-15, 79], [1, 86], [17, 79]],
  "byCast": ["cast_spark", "cast_fireball", "cast_ice", "cast_meteor", "cast_force", "meteor_circle"],
  "effects": {
   "blade_storm_ring_parts": {

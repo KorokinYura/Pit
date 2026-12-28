@@ -1,13 +1,7 @@
 fileFormatVersion: 2
 guid: daf9536f99756724cbadca1d2613c2bb
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: -8895857839013833513
-    second: ice_spike_hit_0
-  - first:
-      213: -8200850628147502025
-    second: ice_spike_hit_1
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 13
   mipmaps:

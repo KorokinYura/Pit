@@ -270,7 +270,7 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// The projectiles in flight, in the order the simulation handles them (launch tick, the shooter's id, the target's): where
+        /// The projectiles in flight, in the order the simulation handles them (launch tick, the shooter's id, the target's, the skill's): where
         /// each is and everything it carries. A projectile has no PersistentId; its number is hashed first.
         /// </summary>
         private void AddProjectiles(SimTestWorld sim)
@@ -279,7 +279,7 @@ namespace Pit.Tests.Support
             using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
             using var flying = query.ToEntityArray(Allocator.Temp);
             Add(flying.Length);
-            foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => entities.GetComponentData<Projectile>(e).TargetId))
+            foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => entities.GetComponentData<Projectile>(e).TargetId).ThenBy(e => entities.GetComponentData<Projectile>(e).SkillId.Value))
             {
                 var projectile = entities.GetComponentData<Projectile>(entity);
                 Add((ulong)projectile.LaunchTick);
@@ -291,6 +291,7 @@ namespace Pit.Tests.Support
                 AddPosition(projectile.TargetPlace);
                 Add(projectile.SkillId.Value);
                 Add(projectile.Level);
+                Add(projectile.AttackShare);
                 foreach (StatType stat in Enum.GetValues(typeof(StatType)))
                 {
                     // Only modifiers name a base stat; the block holds none.
@@ -344,7 +345,7 @@ namespace Pit.Tests.Support
 
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
-        /// with its fraction, exact position, effects (with their level, strength and source), stun, push (enabled, velocity, end tick), swing (enabled, skill, target's PersistentId, start and impact
+        /// with its fraction, exact position, effects (with their level, strength and source), a character's launched shots that are away, stun, push (enabled, velocity, end tick), swing (enabled, skill, target's PersistentId, start and impact
         /// ticks, level, direction, hits left, hit index, extra area, a pair's main hand share, whether it follows its target, aim) and manual order, with the aim of its waiting use, of
         /// a unit in a location.
         /// </summary>
@@ -387,6 +388,18 @@ namespace Pit.Tests.Support
                 Add(effect.HitDamage);
                 Add(IdOf(sim, effect.Source));
                 Add((ulong)effect.AppliedTick);
+            }
+
+            // Only a character has it.
+            if (entities.HasBuffer<AwayShot>(unit))
+            {
+                foreach (var away in entities.GetBuffer<AwayShot>(unit))
+                {
+                    Add(away.EffectId.Value);
+                    Add(away.Place);
+                    Add((ulong)away.LaunchTick);
+                    Add((ulong)away.BackTick);
+                }
             }
 
             Add(entities.IsComponentEnabled<Stunned>(unit) ? 1 : 0);

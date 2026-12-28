@@ -21,7 +21,7 @@ namespace Pit.Tests.Performance
         public string[] LoopedByEverySecond = Array.Empty<string>();
         /// <summary>Shipped passives every tank knows that upgrade those skills.</summary>
         public string[] Upgrades = Array.Empty<string>();
-        /// <summary>Every tank waits between those skills without its basic attack.</summary>
+        /// <summary>Every tank's auto-attack is off: it waits between those skills.</summary>
         public bool IsAutoAttackOff;
         /// <summary>The looped skills' cooldown; 0: as shipped. A shooting crowd's looped shots have their own.</summary>
         public int LoopedCooldownTicks;
@@ -63,6 +63,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>The tanks loop the shipped force wave.</summary>
         public bool IsPushing => Looped.Contains(PushContent.Wave);
+
+        /// <summary>The tanks loop the shipped Ice spikes.</summary>
+        public bool IsSpiking => Looped.Contains(MageContent.IceSpikes);
 
         /// <summary>The tanks loop the shipped charge.</summary>
         public bool IsCharging => Looped.Contains(ChargeContent.Charge);

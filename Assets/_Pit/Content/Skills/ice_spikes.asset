@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: ice_spikes
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Ice spikes
+  Description: Spikes of ice over the head fly at the mage's target or whoever fights its group.
+  Icon: {fileID: 21300000, guid: cd10e2c8a1a730e41b44c01417883b19, type: 3}
+  Category: 30
+  Motion: 80
+  CastClip:
+  - {fileID: -1460501138, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -2093867331, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1106998631, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -1905974406, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 405249152, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -1629716415, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1702665009, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -169518671, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 696136263, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -685587765, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1227775142, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -970993816, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -345652384, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1053206682, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
+  Target: 0
+  Range: 0
+  MinRange: 0
+  CooldownTicks: 600
+  ManaCost: 20
+  DamagePercent: 0
+  MagicDamagePercent: 0
+  Kind: 10
+  ImpactTicks: 10
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
+  Effect: {fileID: 11400000, guid: f592829ef75fed74d812930ae41d008f, type: 2}
+  EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
+  PushDistance: 0
+  ChargeSpeed: 0
+  HealPercent: 0
+  HealAmount: 0
+  HealMagicPercent: 0
+  ManaPercent: 0
+  RevivePercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 0
+  Armors: 0
+  Raises:
+  - Level: 8
+    GoldCost: 400
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 600
+    ManaCost: 20
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
+    EffectPowerPercent: 115
+    PassiveModifiers: []
+  - Level: 11
+    GoldCost: 1000
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 600
+    ManaCost: 20
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
+    EffectPowerPercent: 130
+    PassiveModifiers: []

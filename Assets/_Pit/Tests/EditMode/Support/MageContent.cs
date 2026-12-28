@@ -10,6 +10,11 @@ namespace Pit.Tests.Support
         public const string RingOfFrost = "ring_of_frost";
         public const string Ignite = "ignite";
         public const string Meteor = "meteor";
+        /// <summary>The buff's skill.</summary>
+        public const string IceSpikes = "ice_spikes";
+        public const string IceSpikesEffect = "ice_spikes_fx";
+        /// <summary>The shot its effect launches.</summary>
+        public const string IceSpike = "ice_spike";
         /// <summary>Ignite's effect.</summary>
         public const string Burning = "burning";
         /// <summary>Ring of frost's effect, Frost arrow's too.</summary>

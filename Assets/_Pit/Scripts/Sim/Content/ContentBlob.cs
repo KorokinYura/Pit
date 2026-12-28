@@ -599,6 +599,11 @@ namespace Pit.Sim.Content
         public bool IsTaunt;
         /// <summary>Who has it can do nothing (Stunned).</summary>
         public bool IsStun;
+        /// <summary>
+        /// The skill whose shots leave its holder by themselves (EffectLaunchSystem): its HitCount of them, its HitIntervalTicks
+        /// apart, each back its CooldownTicks after it left. None: the effect launches nothing.
+        /// </summary>
+        public ContentId LaunchedSkillId;
 
         /// <summary>Whether it deals damage over time.</summary>
         public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;

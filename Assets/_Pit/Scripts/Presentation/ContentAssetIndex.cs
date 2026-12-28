@@ -192,6 +192,28 @@ namespace Pit.Presentation
         public SpriteClip? EffectMarkClip(ContentId id) => _effects.TryGetValue(id, out var effect) ? Filled(id, effect, nameof(EffectAsset.MarkClip), effect.MarkClip, "no sign shows over a head") : null;
 
         /// <summary>
+        /// The effect's shots as they wait over its holder; null for an effect without them, an unknown id and, with one warning per
+        /// effect, when a clip of theirs is only half filled in.
+        /// </summary>
+        public WaitingShot[]? WaitingShots(ContentId id)
+        {
+            if (!_effects.TryGetValue(id, out var effect) || effect.WaitingShots.Length == 0)
+            {
+                return null;
+            }
+
+            foreach (var shot in effect.WaitingShots)
+            {
+                if (Filled(id, effect, nameof(EffectAsset.WaitingShots), shot.Clip, "no shot waits over a head") == null)
+                {
+                    return null;
+                }
+            }
+
+            return effect.WaitingShots;
+        }
+
+        /// <summary>
         /// The frames of the skill's spell as it grows in front of its caster; null for a skill without them, an unknown id and,
         /// with one warning per skill, a clip that lacks a frame.
         /// </summary>

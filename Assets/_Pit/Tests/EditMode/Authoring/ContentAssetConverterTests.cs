@@ -332,10 +332,46 @@ namespace Pit.Tests.Authoring
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned }), Throws.ArgumentException.With.Message.Contains("'stunned'").And.Message.Contains("MarkClip"));
         }
 
+        /// <summary>A shot without a clip would wait over the head unseen, and one too many would never fly.</summary>
+        [Test]
+        public void Convert_WaitingShots_AsManyAsTheEffectLaunches([Values("missing", "too many", "without a skill", "incomplete")] string flaw)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var spike = Create<SkillAsset>("spike");
+            (spike.ProjectileSpeed, spike.ProjectileClip.Frames, spike.HitCount, spike.HitIntervalTicks) = (12f, new[] { sprite }, 2, 1);
+            var spikes = Create<EffectAsset>("spikes");
+            spikes.LaunchedSkill = spike;
+            spikes.WaitingShots = new[] { Waiting(sprite), Waiting(sprite) };
+            Assert.That(new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spike, spikes }).Effects.Single().LaunchedSkill, Is.EqualTo("spike"));
+
+            switch (flaw)
+            {
+                case "missing":
+                    spikes.WaitingShots = new[] { Waiting(sprite) };
+                    break;
+                case "too many":
+                    spikes.WaitingShots = new[] { Waiting(sprite), Waiting(sprite), Waiting(sprite) };
+                    break;
+                case "without a skill":
+                    spikes.LaunchedSkill = null;
+                    break;
+                default:
+                    spikes.WaitingShots[1].Clip.Frames = new Sprite[0];
+                    break;
+            }
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spike, spikes }), Throws.ArgumentException.With.Message.Contains("'spikes'").And.Message.Contains("WaitingShots"));
+        }
+
+        private WaitingShot Waiting(Sprite sprite)
+        {
+            return new WaitingShot { Clip = new SpriteClip { Frames = new[] { sprite } } };
+        }
+
         [Test]
         public void ShippedSkills_KeepTheirKind()
         {
-            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus", "ignite" };
+            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus", "ignite", "ice_spikes" };
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {
@@ -343,7 +379,7 @@ namespace Pit.Tests.Authoring
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
                 // A skill with a magic damage part is a magic skill (Plan 06 M2 Task 4), the arcane archer's shots with both parts
                 // too (Plan 07 M1), and so is one that raises the dead or heals by magic attack (Plan 06 M7), and those listed,
-                // which deal nothing themselves: the mage's push (M8) and the passives of the mage and the arcane archer; every other shipped one is physical.
+                // which deal nothing themselves: the mage's push (M8), its buff that launches the shots and the passives of the mage and the arcane archer; every other shipped one is physical.
                 bool isMagic = skill.MagicDamagePercent > 0 || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || harmless.Contains(skill.name);
                 Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;

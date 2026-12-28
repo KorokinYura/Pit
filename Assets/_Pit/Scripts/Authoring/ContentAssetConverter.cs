@@ -243,6 +243,12 @@ namespace Pit.Authoring
                 throw new ArgumentException($"Effect '{asset.name}' has both a Mark and a MarkClip: one sign stands over a head.", nameof(asset));
             }
 
+            int waiting = asset.LaunchedSkill == null ? 0 : asset.LaunchedSkill.HitCount;
+            if (asset.WaitingShots.Length != waiting || !Array.TrueForAll(asset.WaitingShots, shot => shot.Clip.IsComplete))
+            {
+                throw new ArgumentException($"Effect '{asset.name}' has {asset.WaitingShots.Length} WaitingShots; it needs a complete clip for each of the {waiting} shots it launches, or one would wait unseen.", nameof(asset));
+            }
+
             return new EffectDefinition
             {
                 Key = asset.name,
@@ -255,6 +261,7 @@ namespace Pit.Authoring
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
                 IsTaunt = asset.IsTaunt,
                 IsStun = asset.IsStun,
+                LaunchedSkill = asset.LaunchedSkill != null ? asset.LaunchedSkill.name : null,
             };
         }
 

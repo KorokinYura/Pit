@@ -108,7 +108,7 @@ namespace Pit.Tests.Performance
         private const int FewestDenseSecondStrikes = 8;
         // Of the crowd with two swords, about half of the 167 counted.
         private const int FewestSecondBlows = 80;
-        // The bursting crowd of many tanks that hold their basic attack back.
+        // The bursting crowd of many tanks whose auto-attack is off.
         private const int FewestHeldBackBursts = 2550;
         private const int FewestHeldBackHitsBeyondOne = 970;
         private const double FewestHeldBackArrows = 27.0;
@@ -119,6 +119,9 @@ namespace Pit.Tests.Performance
         private const int FewestHitsBeyondOne = 190;
         private const int FewestBurstHitsBeyondOne = 610;
         private const int FewestDenseHitsBeyondOne = 235;
+        // What makes the crowd of mages the case it is, about half of what was counted.
+        private const int FewestSpikes = 6000;
+        private const int FewestMageAreas = 2900;
         // Of the crowd of one clan, about half of the 732 counted.
         private const int FewestToldRats = 360;
         // Two of the three effects on each of the 480 rats of the wounded crowd.
@@ -364,8 +367,8 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// The bursting crowd with as many units, nearly half of them tanks, that all hold their basic attack back (Plan 06 M6
-        /// Task 7): each of their decisions also looks for the reach they wait at, and with bows for a clear line. Few tanks
+        /// The bursting crowd with as many units, nearly half of them tanks, whose auto-attack is off (Plan 07 M2
+        /// Task 1): each of their decisions also looks for the reach they wait at, and with bows for a clear line. Few tanks
         /// would hide that cost behind the rats'.
         /// </summary>
         [Test]
@@ -375,7 +378,7 @@ namespace Pit.Tests.Performance
 
             double millisecondsPerTick = run.Measure();
 
-            Print($"12 walled locations with bursting shots, {ArchersPerLocation} tanks each, basic attacks held back", run, millisecondsPerTick);
+            Print($"12 walled locations with bursting shots, {ArchersPerLocation} tanks each, auto-attack off", run, millisecondsPerTick);
             PrintAreaHits(run);
             PrintRequests(run);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
@@ -389,7 +392,7 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// What holding the basic attack back costs, system by system, with <see cref="ManyTanks"/> tanks a location: the swords
+        /// What the auto-attack off costs, system by system, with <see cref="ManyTanks"/> tanks a location: the swords
         /// and the bursting bows, whose reach needs a line to check, each with the setting on and off.
         /// </summary>
         [Test]
@@ -404,12 +407,47 @@ namespace Pit.Tests.Performance
                     double millisecondsPerTick = run.Measure(splits);
                     var average = Sum(splits);
 
-                    Print($"by system: 12 walled locations, {ManyTanks} tanks each, {name}, basic attacks {(holdsBack ? "held back" : "used")} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                    Print($"by system: 12 walled locations, {ManyTanks} tanks each, {name}, auto-attack {(holdsBack ? "off" : "on")} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
                     TestContext.WriteLine($"[Stress]   {run.BasicAttacks} basic attacks; average ms per tick: {Split(average, MeasuredTicks)}; of it {Striking(average, MeasuredTicks)}");
                     Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(0), "areas landed");
                     Assert.That(run.BasicAttacks > 0, Is.EqualTo(!holdsBack), name);
                 }
             }
+        }
+
+        /// <summary>
+        /// Many mages (Plan 07 M2): with a two-handed staff every tank loops Ice spikes, Ring of frost and the long casts,
+        /// Fireball and Meteor, each as soon as it can, so spikes fly and areas land all the time.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_Mages_TickUnderCeiling()
+        {
+            var run = MageCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print($"12 walled locations of mages, {ManyTanks} each", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            TestContext.WriteLine($"[Stress]   {run.Spikes} ice spikes launched, projectiles in the air {run.Flying.Average():F2} (most {run.Flying.Max()})");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.Spikes, Is.GreaterThan(FewestSpikes), "ice spikes launched");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestMageAreas), "areas landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>The same crowd system by system: what the mages' skills cost.</summary>
+        [Test]
+        public void MageCrowd_BySystem_Printed()
+        {
+            var run = MageCrowd();
+            var splits = new List<Dictionary<string, double>>();
+
+            double millisecondsPerTick = run.Measure(splits);
+
+            Print($"by system: 12 walled locations of mages, {ManyTanks} each (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   average ms per tick: {Split(Sum(splits), MeasuredTicks)}; of it {TimesOf(new[] { nameof(EffectLaunchSystem), nameof(ProjectileFlightSystem), nameof(SkillImpactSystem) }, Sum(splits), MeasuredTicks)}");
+            Assert.That(run.Spikes, Is.GreaterThan(0), "ice spikes launched");
         }
 
         /// <summary>
@@ -1103,7 +1141,12 @@ namespace Pit.Tests.Performance
         {
             const int characterCount = 250;
             const int otherEnemyCount = 249;
+            const int mageCount = 50;
             var content = new CrowdedContent().Create(2, otherEnemyCount, _locationSize);
+            var shipped = new ShippedContent().Create();
+            var spikes = shipped.Effects.Find(effect => effect.Key == MageContent.IceSpikesEffect);
+            content.Effects.Add(spikes);
+            content.Skills.Add(shipped.Skills.Find(skill => skill.Key == spikes.LaunchedSkill));
             // crowd0 holds only the measured characters; crowd1 keeps its rats for the location switch.
             content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
             using var sim = new SimTestWorld(content);
@@ -1238,9 +1281,20 @@ namespace Pit.Tests.Performance
             watched.Refresh();
             double freshMs = MeasureMs(() => freshViews.Sync(now + frameSeconds));
 
+            // Ice spikes land on many in one tick: its first frame makes and draws everything that waits over their heads.
+            var mages = characters.Take(mageCount).ToArray();
+            foreach (var mage in mages)
+            {
+                sim.Queue(new ApplyEffectRequest { Target = mage, EffectId = new ContentId(MageContent.IceSpikesEffect), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            }
+
+            sim.Tick();
+            double spikesMs = SyncAt(watched, clock, freshViews, now + 2f * frameSeconds);
+            int waiting = mages.Sum(mage => freshViews.TryGetView(mage, out var view) ? view.OverheadShots.Count(shot => shot.Renderer.enabled) : 0);
+
             // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x mirrors every view at
             // once. Since units are drawn from the front only (New look Task 6) a turn only mirrors and writes no sprites.
-            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded, and {barsMeasured} health bars; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms, a frame that hides every health bar {hideBarsMs:F3} ms, one that shows them again {showBarsMs:F3} ms, a frame that takes off the {helmetsWorn} helmets {hideHelmetsMs:F3} ms, one that puts them on again {showHelmetsMs:F3} ms");
+            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded, and {barsMeasured} health bars; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms, a frame that hides every health bar {hideBarsMs:F3} ms, one that shows them again {showBarsMs:F3} ms, a frame that takes off the {helmetsWorn} helmets {hideHelmetsMs:F3} ms, one that puts them on again {showHelmetsMs:F3} ms, a frame that first draws {waiting} waiting ice spikes {spikesMs:F3} ms");
             Assert.That(barsMeasured, Is.EqualTo(characterCount), "the measured frames draw every health bar");
             Assert.That((barsLeft, barsShown), Is.EqualTo((0, characterCount)), "every health bar hidden, then shown again");
             Assert.That(helmetsWorn, Is.GreaterThan(0), "the crowd wears helmets");
@@ -1257,6 +1311,8 @@ namespace Pit.Tests.Performance
             Assert.That(showBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that shows them again");
             Assert.That(hideHelmetsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that takes the helmets off");
             Assert.That(showHelmetsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that puts them on again");
+            Assert.That(waiting, Is.EqualTo(3 * mageCount), "every mage's three spikes drawn");
+            Assert.That(spikesMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that first draws the waiting spikes");
         }
 
         /// <summary>
@@ -1834,17 +1890,14 @@ namespace Pit.Tests.Performance
             sim.Observe(group);
             // The flight would lose the shots without a target; physics moves them on.
             sim.DisableSystem<ProjectileFlightSystem>();
-            var archetype = sim.EntityManager.CreateArchetype(typeof(Projectile), typeof(LocalTransform), typeof(Unity.Physics.PhysicsVelocity), typeof(Unity.Physics.PhysicsWorldIndex), typeof(LocationId));
+            var shots = new HandMadeShots(sim.EntityManager);
             var location = sim.EntityManager.GetSharedComponent<LocationId>(hero);
             var flying = new Queue<Entity>();
             int launched = 0;
             void Launch()
             {
-                var arrow = sim.EntityManager.CreateEntity(archetype);
-                sim.EntityManager.SetComponentData(arrow, new Projectile { SkillId = new ContentId(BowContent.Shot), LaunchTick = sim.CurrentTick });
-                sim.EntityManager.SetComponentData(arrow, LocalTransform.FromPosition(new float3(sim.ToWorld("field", new float2(5f + launched % 10, 5f + launched / 10 % 10)), 0f)));
-                sim.EntityManager.SetSharedComponent(arrow, location);
-                flying.Enqueue(arrow);
+                var from = new float3(sim.ToWorld("field", new float2(5f + launched % 10, 5f + launched / 10 % 10)), 0f);
+                flying.Enqueue(shots.Launch(new Projectile { SkillId = new ContentId(BowContent.Shot), LaunchTick = sim.CurrentTick }, from, location));
                 launched++;
             }
 
@@ -3402,6 +3455,23 @@ namespace Pit.Tests.Performance
         private CrowdArms Staffs()
         {
             return new CrowdArms { Weapon = "wooden_staff", Looped = new[] { PushContent.Wave }, LoopedCooldownTicks = 20, RatMaxHp = 300 };
+        }
+
+        private CrowdRun MageCrowd()
+        {
+            return new CrowdRun(12, EnemiesPerArcherLocation, ManyTanks, _locationSize, walled: true, provoked: true, arms: Mages());
+        }
+
+        /// <summary>The shipped mage's skills every 40 ticks, the buff among them, so that it always holds; the rats survive several bursts.</summary>
+        private CrowdArms Mages()
+        {
+            return new CrowdArms
+            {
+                Weapon = MageContent.TallStaff,
+                Looped = new[] { MageContent.IceSpikes, MageContent.RingOfFrost, MageContent.Fireball, MageContent.Meteor },
+                LoopedCooldownTicks = 40,
+                RatMaxHp = 2500,
+            };
         }
 
         /// <summary>The shipped charge every 20 ticks, six times as often as shipped, at rats that die of a few blows.</summary>

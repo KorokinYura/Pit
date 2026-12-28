@@ -88,6 +88,8 @@ namespace Pit.Tests.PlayMode
         // Into a rise: half up, the light still over the body.
         private const float RisingSeconds = 0.7f;
         private const int SwingTicks = 6;
+        // The canvas is 360 units high then.
+        private const float LowCanvasScale = 3f;
         // The wind's frames, for a GIF of four seconds at each zoom.
         private const int WindFrames = 60;
         private const float WindFrameSeconds = 1f / 15f;
@@ -1441,14 +1443,93 @@ namespace Pit.Tests.PlayMode
             Assert.That(spells.TryGetView(hero, out view) && view.Circle.enabled && view.Fall.enabled, Is.True, "the rock over the circle");
             Shoot("125-meteor-falls");
 
-            // Their stats, calculated since they were spawned, cut it to their own.
-            MakeSturdy(pack);
             yield return _game.NextTick();
             Assert.That(spells.Count, Is.Zero, "both gone at the impact");
             yield return Step(MeteorSeconds);
             Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(skill)), Is.True, "the burst");
             Assert.That(pack.All(_game.World.EntityManager.Exists), Is.True, "nobody died");
             Shoot("126-meteor-burst");
+        }
+
+        /// <summary>
+        /// The mage of <see cref="MageFireball"/> with the content's first buff that launches by itself (Ice spikes, Plan 07 M2): its
+        /// shots waiting over the head of the hurt mage, one on its way to an enemy that fights it, and its hit. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator IceSpikes()
+        {
+            const int MostTicks = 20;
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var (_, buff, shot) = LaunchingBuff();
+            yield return StageFight(hero);
+            ZoomIn();
+            var entityManager = _game.World.EntityManager;
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, Source = hero, EffectId = buff, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            // It outlasts the stop, and has no modifiers to take away with it.
+            _restore += () => Drop(hero, buff);
+            // Hurt, so that its health bar is there with them.
+            _restore += () => entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
+            entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) / 2 });
+            yield return _game.NextTick();
+            yield return Step(ClearSeconds);
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var waiting = assets.WaitingShots(buff)!;
+            Assert.That(waiting.Select(one => IsDrawn(one.Clip)), Is.All.True, "each waits over the head");
+            Shoot("127-ice-spikes-wait");
+
+            var enemy = SpawnSturdyEnemies(hero, new[] { (KindWithTrail(), OnScreen(2.6f, 0f)) })[0];
+            yield return _game.NextTick();
+            entityManager.SetComponentData(enemy, new EnemyTarget { Value = hero });
+            for (int i = 0; i < MostTicks && !IsInTheAir(hero, shot); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            // On from the hands, where a shot is first drawn.
+            yield return Step(BlowSeconds);
+            Assert.That(IsDrawn(assets.ProjectileClip(shot)), Is.True, "one flies");
+            Shoot("128-ice-spike-flies");
+
+            for (int i = 0; i < MostTicks && !IsDrawn(assets.HitClip(shot)); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(IsDrawn(assets.HitClip(shot)), Is.True, "the hit");
+            Shoot("129-ice-spike-hits");
+        }
+
+        /// <summary>
+        /// The skills window of the same mage: the tooltip of that buff, then that of its shot that bursts, which has room neither above
+        /// nor below its icon and stands beside it. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator IceSpikesTip()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var (skill, _, _) = LaunchingBuff();
+            yield return OpenSkills(hero);
+            var grid = ShownSkills();
+            yield return ShootSkillTip(grid, skill, "at enemies within", "130-ice-spikes-tip");
+
+            // On a low canvas, its icon half way up, the tallest text fits on neither side of it.
+            _screen!.Show(LowCanvasScale);
+            var slot = SlotOf(grid, BurstOf(hero));
+            var window = (RectTransform)_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<WindowView>().transform;
+            var place = window.anchoredPosition;
+            _restore += () => window.anchoredPosition = place;
+            yield return Frames(2);
+            window.anchoredPosition -= new Vector2(0f, OnCanvas((RectTransform)slot.transform).center.y);
+            yield return Hover(slot);
+            var tip = OnCanvas((RectTransform)_game.Container.Resolve<Tooltip>().transform);
+            var icon = OnCanvas((RectTransform)slot.transform);
+            Assert.That(tip.xMin, Is.GreaterThan(icon.xMax), $"the tooltip {tip} beside its icon {icon}");
+            Shoot("131-tip-beside-its-icon");
+            Leave(slot);
         }
 
         /// <summary>
@@ -4311,17 +4392,19 @@ namespace Pit.Tests.PlayMode
         /// <summary>As <see cref="SpawnEnemies"/>, with so much health that no blow kills one.</summary>
         private List<Entity> SpawnSturdyEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
         {
+            const int MaxHp = 1_000_000;
             var enemies = SpawnEnemies(beside, places);
-            MakeSturdy(enemies);
-            return enemies;
-        }
-
-        private void MakeSturdy(List<Entity> enemies)
-        {
+            var entityManager = _game.World.EntityManager;
             foreach (var enemy in enemies)
             {
-                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 * StatRules.Point });
+                // The maximum too: the first calculation of its stats cuts the health to it.
+                var stats = entityManager.GetComponentData<BaseStats>(enemy);
+                stats.Value.MaxHp = MaxHp;
+                entityManager.SetComponentData(enemy, stats);
+                entityManager.SetComponentData(enemy, new Health { Current = MaxHp * StatRules.Point });
             }
+
+            return enemies;
         }
 
         /// <summary>The content's first skill of this target.</summary>
@@ -4373,6 +4456,53 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.Fail(wanted);
+            return default;
+        }
+
+        /// <summary>Takes an effect without modifiers off a unit; nothing for one that isn't there any more.</summary>
+        private void Drop(Entity unit, ContentId effect)
+        {
+            var entityManager = _game.World.EntityManager;
+            if (!entityManager.HasBuffer<ActiveEffect>(unit))
+            {
+                return;
+            }
+
+            var held = entityManager.GetBuffer<ActiveEffect>(unit);
+            for (int i = held.Length - 1; i >= 0; i--)
+            {
+                if (held[i].EffectId == effect)
+                {
+                    held.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>A rect in the canvas's own units.</summary>
+        private Rect OnCanvas(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var canvas = _game.Container.Resolve<Canvas>().transform;
+            var min = canvas.InverseTransformPoint(corners[0]);
+            return new Rect(min, canvas.InverseTransformPoint(corners[2]) - min);
+        }
+
+        /// <summary>The content's first skill whose effect launches a shot by itself, that effect and that shot.</summary>
+        private (ContentId Skill, ContentId Effect, ContentId Shot) LaunchingBuff()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                int effect = content.Skills[i].EffectId.IsNone ? -1 : content.FindEffect(content.Skills[i].EffectId);
+                if (effect >= 0 && !content.Effects[effect].LaunchedSkillId.IsNone)
+                {
+                    return (content.Skills[i].Id, content.Skills[i].EffectId, content.Effects[effect].LaunchedSkillId);
+                }
+            }
+
+            Assert.Fail("a buff that launches by itself");
             return default;
         }
 
