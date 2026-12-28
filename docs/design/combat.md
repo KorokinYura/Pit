@@ -63,7 +63,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ### Temperament
 
-- **Aggressive:** attacks any character that comes within its aggro range. **Passive:** never attacks first; in all else but loot (Autobattle, 3), also for autobattle, the auto-attack and the skills, it is an enemy like any other. **[Yura]** Content: `Temperament`.
+- **Aggressive:** attacks any character that comes within its aggro range. **Passive:** never attacks first; in all else (but Autobattle, 2 and 3), also for autobattle, the auto-attack and the skills, it is an enemy like any other. **[Yura]** Content: `Temperament`.
 - **An attacked passive enemy fights the attacker's whole group**, the nearest one first, so a warrior in front protects the archer behind. **[Yura]** While angry it picks targets as an aggressive one does.
 - An attack is a hit (damage over time too), a push or a debuff attempt that reaches the enemy, landed or not, while its source is alive in the enemy's location. A taunt is none, but a passive enemy is still angry when it ends.
 - It calms down once it has no target and nobody attacked it for `RetaliationTicks`.
@@ -163,7 +163,7 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 What a character does, the first that applies:
 
 1. Uses a looped slot of its skill bar that is ready, usable and needed (below).
-2. Walks to a dead member's body it can raise, while no enemy is near **[Yura]**, within its search distance and only while the skill or scroll can be used.
+2. Walks to a dead member's body it can raise, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**, within its search distance and only while the skill or scroll can be used.
 3. Picks up loot within its search distance while no living enemy but a calm passive one **[Yura, 2026-12-28]** is within `LootSafeRadius` (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
@@ -175,7 +175,7 @@ When a looped slot is needed:
 - An attack skill: on its target, in range and with a clear line if needed, no nearer than `MinRange`, with a clear way for a charge. The force wave: on any enemy near. Ring of frost: see [skills.md](skills.md).
 - A buff: when a unit it reaches holds neither the effect nor one of its exclusive group at that level or higher. One that costs mana and gives nothing but a buff also needs a target or an enemy near.
 - Heals, mana: see Heals.
-- A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]** Walking to a body reserves nothing.
+- A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]**
 
 ### Search distance
 

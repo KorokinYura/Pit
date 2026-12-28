@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Loot;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -39,6 +40,9 @@ namespace Pit.Tests.AI
         private static readonly float2 Grave = new float2(5.5f, 4.5f);
         /// <summary>9.6 from the edge of who stands at the entry.</summary>
         private static readonly float2 FarGrave = new float2(8.5f, 8.5f);
+        private static readonly float2 Entry = new float2(1.5f, 1.5f);
+        /// <summary>2.4 from the edge of who stands at the entry: near, and out of the basic attack's reach.</summary>
+        private static readonly float2 NearEntry = new float2(1.5f, 4.5f);
 
         [Test]
         public void Autobattle_BodyInRange_RaisedInFight()
@@ -204,20 +208,37 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>Calm or not: only loot doesn't mind a calm passive enemy.</summary>
+        /// <summary>By the skill and by the scroll; nothing lies on the ground. Angry is a passive one that has a target.</summary>
         [Test]
-        public void Autobattle_FarBody_EnemyNear_Fights([Values] Temperament temperament)
+        public void Autobattle_FarBody_AggressiveOrAngryNear_Fights([Values] bool isAngry, [Values] bool isScroll)
         {
-            var content = Content();
-            content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
-            using var sim = NewSim(content);
-            var (raiser, _) = LoopedRaiserAndDead(sim, new float2(1.5f, 1.5f), FarGrave);
-            // Edge distance 2.4: near, and out of the basic attack's reach.
-            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4.5f));
+            using var sim = NewSim(TemperedContent(isAngry ? Temperament.Passive : Temperament.Aggressive));
+            var (raiser, _) = isScroll ? LoopedReaderAndDead(sim, Entry, FarGrave, scrolls: 1) : LoopedRaiserAndDead(sim, Entry, FarGrave);
+            var rat = sim.SpawnEnemy("rat", Arena, NearEntry);
+            sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = isAngry ? raiser : Entity.Null });
 
             Decide(sim);
 
             Assert.That(MoveTarget(sim, raiser), Is.EqualTo(PositionOf(sim, rat)));
+        }
+
+        /// <summary>As with loot (Yura, 2026-12-28), and with nothing on the ground.</summary>
+        [Test]
+        public void Autobattle_FarBody_CalmPassiveNear_WalksAndRaises([Values] bool isScroll)
+        {
+            using var sim = NewSim(TemperedContent(Temperament.Passive));
+            var (raiser, dead) = isScroll ? LoopedReaderAndDead(sim, Entry, FarGrave, scrolls: 1) : LoopedRaiserAndDead(sim, Entry, FarGrave);
+            sim.SpawnEnemy("rat", Arena, NearEntry);
+
+            Decide(sim);
+            Assert.That(math.distance(MoveTarget(sim, raiser), PlaceOf(sim, dead)), Is.LessThan(0.001f), "it walks to the body");
+            Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.Zero, "precondition: no loot");
+            for (int tick = 0; tick < 100 && IsFallen(sim, dead); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(IsFallen(sim, dead), Is.False, "it stands");
         }
 
         [Test]
@@ -501,6 +522,14 @@ namespace Pit.Tests.AI
         private ContentDefinitions Content()
         {
             return new ReviveContent().Add(new TestContent().Create());
+        }
+
+        /// <summary>The same with rats of this temperament.</summary>
+        private ContentDefinitions TemperedContent(Temperament temperament)
+        {
+            var content = Content();
+            content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
+            return content;
         }
 
         /// <summary>The same with a second level of the resurrection that reaches <see cref="LongReach"/>.</summary>

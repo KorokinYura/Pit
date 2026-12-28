@@ -28,9 +28,9 @@ namespace Pit.Sim.AI
     /// on autobattle are sure to kill (ReserveSureKills).
     /// A manually controlled character carries out its orders (ManualOrders) and without one, or standing by the ally it follows,
     /// attacks enemies by itself (AttackByItself), whether the player watches its group or not; every other character runs
-    /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
-    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo), then ground loot, from which a calm
-    /// passive enemy near doesn't keep it (EnemyTemper), then a reachable
+    /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy but a
+    /// calm passive one (EnemyTemper) is near, the walk to a dead member of its group it could raise
+    /// (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
     /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
     /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back
     /// to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
@@ -397,7 +397,7 @@ namespace Pit.Sim.AI
             }
 
             // The two walks elsewhere leave the memory as it is: the character follows nobody meanwhile.
-            if (context.HasBodies && !context.IsEnemyNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var member, out var lying, out var raiseReach))
+            if (context.HasBodies && !context.IsThreatNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var member, out var lying, out var raiseReach))
             {
                 context.WalkIntoReach(character, member, lying, raiseReach, map, true);
                 return;
@@ -547,14 +547,14 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The nearest reachable ground item (ties by PersistentId) within the character's search radius (edge distance
         /// from its body to the item) that its inventory can take, but only while no living enemy of the location but calm passive
-        /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsLootGuarded).
+        /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsThreatNear).
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, ref DecisionContext context, out Entity loot)
         {
             loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            if (!context.HasGroundItems || context.IsLootGuarded)
+            if (!context.HasGroundItems || context.IsThreatNear)
             {
                 return false;
             }

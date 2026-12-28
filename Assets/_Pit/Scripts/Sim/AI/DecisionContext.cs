@@ -55,9 +55,9 @@ namespace Pit.Sim.AI
         /// <summary>Whether a dead member's body can be raised, and where it lies.</summary>
         public FallenReach FallenReach;
         public ComponentLookup<Fallen> Fallen;
-        /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise.</summary>
+        /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise, nor, without HasGroundItems too, for a threat (IsThreatNear).</summary>
         public bool HasBodies;
-        /// <summary>Whether any item lies on the ground in the location: without one nobody asks who guards it (IsLootGuarded).</summary>
+        /// <summary>Whether any item lies on the ground in the location: without one nobody looks for loot.</summary>
         public bool HasGroundItems;
         public ComponentLookup<Team> Teams;
         public ComponentLookup<Character> Characters;
@@ -107,15 +107,15 @@ namespace Pit.Sim.AI
         public float NearestEnemyDistance;
         /// <summary>
         /// A living enemy of the location, a target or not, that is no calm passive one (EnemyTemper) is within LootSafeRadius: the
-        /// character picks up no loot. Kept with NearestEnemyDistance, but only for a character on autobattle while HasGroundItems;
-        /// false for any other.
+        /// character walks neither to a body nor to loot. Kept with NearestEnemyDistance, but only for a character on autobattle while
+        /// HasBodies or HasGroundItems; false for any other.
         /// </summary>
-        public bool IsLootGuarded;
+        public bool IsThreatNear;
 
         /// <summary>
         /// A living enemy of the location, a target or not, is within LootSafeRadius of the character being decided on
-        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets), calm or not; loot
-        /// asks IsLootGuarded instead.
+        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets), calm or not; the
+        /// walks to a body and to loot ask IsThreatNear instead.
         /// </summary>
         public bool IsEnemyNear => NearestEnemyDistance <= LootSafeRadius;
 

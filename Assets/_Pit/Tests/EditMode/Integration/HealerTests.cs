@@ -249,6 +249,28 @@ namespace Pit.Tests.Integration
             Assert.That(sim.SkillsSwung(warrior, 50), Is.Not.Empty, "it fights on");
         }
 
+        /// <summary>
+        /// A calm rat beside it doesn't keep it from a dead member out of its reach (Yura, 2026-12-28), an angry one does. Holy bolt is off
+        /// its bar: it would strike the rat first, and make it angry.
+        /// </summary>
+        [Test]
+        public void Healer_FarBody_WalksPastACalmRat([Values] bool isAngry)
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = HireHealer(sim);
+            var warrior = sim.FindCharacter("starter");
+            sim.PutOnBar(healer, 2);
+            sim.SendGroup(sim.CreateGroup(healer, warrior), Arena);
+            sim.Teleport(warrior, new float2(8.5f, 8.5f));
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4.5f));
+            sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = isAngry ? healer : Entity.Null });
+            sim.RequestDamage(warrior, 100_000);
+
+            sim.Tick(100);
+
+            Assert.That(IsFallen(sim, warrior), Is.EqualTo(isAngry));
+        }
+
         /// <summary>What autobattle does with a healer and a scroll carrier, twice from one seed.</summary>
         [Test]
         public void SameSeed_SameResult()

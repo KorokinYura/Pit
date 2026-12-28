@@ -99,15 +99,15 @@ namespace Pit.Sim.AI
         /// within the attack reach's range is still a candidate, but only to attack from here (TargetCandidate.OnlyFromHere). Reach,
         /// the line included, is left to the pick (TargetReach), which checks it only as far as it walks the sorted
         /// list, so no ray is cast here. Also keeps, over every living enemy of the location, the skipped ones included, the nearest
-        /// distance and, for a character that may loot, whether one within LootSafeRadius guards the loot (IsLootGuarded).
+        /// distance and, for a character that may walk to a body or to loot, whether one within LootSafeRadius is a threat (IsThreatNear).
         /// </summary>
         private void CollectCandidates(Entity character, in UnitBody body, NativeArray<Entity> enemies, float searchRadius, in SkillReach attackReach, Entity leader, ref DecisionContext context)
         {
             context.Candidates.Clear();
             var dropped = context.DroppedTargets[character].Entries;
             context.NearestEnemyDistance = float.MaxValue;
-            context.IsLootGuarded = false;
-            bool mayLoot = context.HasGroundItems && !context.IsUnderOrders(character);
+            context.IsThreatNear = false;
+            bool mindsThreats = (context.HasBodies || context.HasGroundItems) && !context.IsUnderOrders(character);
             var leash = LeashOf(character, leader, ref context);
             var sureKills = context.SureKills.Of(character);
             for (int i = 0; i < enemies.Length; i++)
@@ -116,9 +116,9 @@ namespace Pit.Sim.AI
                 float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
                 // The first one found is enough, so in a fight hardly anybody's temper is looked up.
-                if (mayLoot && !context.IsLootGuarded && distance <= context.LootSafeRadius)
+                if (mindsThreats && !context.IsThreatNear && distance <= context.LootSafeRadius)
                 {
-                    context.IsLootGuarded = !context.Temper.IsCalmPassive(enemies[i]);
+                    context.IsThreatNear = !context.Temper.IsCalmPassive(enemies[i]);
                 }
 
                 bool isOnlyFromHere = distance > searchRadius || leash.IsBeyond(enemyBody) || context.IsDropped(dropped, enemies[i]);
