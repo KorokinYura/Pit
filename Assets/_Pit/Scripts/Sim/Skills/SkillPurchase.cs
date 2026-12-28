@@ -14,6 +14,9 @@ namespace Pit.Sim.Skills
     /// </summary>
     public struct SkillPurchase
     {
+        /// <summary>How many skill books needs that name one take.</summary>
+        public const int BooksNeeded = 1;
+
         private ItemContainers _seen;
         private ItemContainers _containers;
         private readonly ItemContainerRef _stash;
@@ -64,7 +67,7 @@ namespace Pit.Sim.Skills
             wallet.Gold -= needs.GoldCost;
             if (!needs.BookItemId.IsNone && TryFindBook(character, needs.BookItemId, out var source))
             {
-                _containers.GetInventory(source, _content).TryRemove(needs.BookItemId, 1);
+                _containers.GetInventory(source, _content).TryRemove(needs.BookItemId, BooksNeeded);
             }
         }
 
@@ -72,13 +75,13 @@ namespace Pit.Sim.Skills
         private bool TryFindBook(Entity character, ContentId book, out ItemContainerRef source)
         {
             source = new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory };
-            if (_seen.GetInventory(source, _content).CountOf(book) > 0)
+            if (_seen.GetInventory(source, _content).CountOf(book) >= BooksNeeded)
             {
                 return true;
             }
 
             source = _stash;
-            return _seen.IsReachable(_stash, character) && _seen.GetInventory(_stash, _content).CountOf(book) > 0;
+            return _seen.IsReachable(_stash, character) && _seen.GetInventory(_stash, _content).CountOf(book) >= BooksNeeded;
         }
     }
 }

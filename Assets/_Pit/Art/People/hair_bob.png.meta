@@ -712,7 +712,7 @@ TextureImporter:
       name: hair_bob_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 162
+        x: 189
         y: 0
         width: 24
         height: 26
@@ -888,7 +888,7 @@ TextureImporter:
       name: hair_bob_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 370
+        x: 397
         y: 1
         width: 26
         height: 25
@@ -1042,7 +1042,7 @@ TextureImporter:
       name: hair_bob_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 188
+        x: 215
         y: 0
         width: 24
         height: 26
@@ -1064,7 +1064,7 @@ TextureImporter:
       name: hair_bob_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 214
+        x: 241
         y: 0
         width: 24
         height: 26
@@ -1196,7 +1196,7 @@ TextureImporter:
       name: hair_bob_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 240
+        x: 267
         y: 0
         width: 24
         height: 26
@@ -1438,7 +1438,7 @@ TextureImporter:
       name: hair_bob_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 266
+        x: 293
         y: 0
         width: 24
         height: 26
@@ -1460,7 +1460,7 @@ TextureImporter:
       name: hair_bob_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 292
+        x: 319
         y: 0
         width: 24
         height: 26
@@ -1592,7 +1592,7 @@ TextureImporter:
       name: hair_bob_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 318
+        x: 345
         y: 0
         width: 24
         height: 26
@@ -1900,7 +1900,7 @@ TextureImporter:
       name: hair_bob_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 344
+        x: 371
         y: 0
         width: 24
         height: 26
@@ -2358,6 +2358,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hair_bob_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 0
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.56, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbfdd5f040957c843ac5b85ab510790b
+      internalID: -308556343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -2432,6 +2454,7 @@ TextureImporter:
       hair_bob_one_handed_sweep_4: -777999861
       hair_bob_one_handed_sweep_7: -1349671316
       hair_bob_one_handed_walk_4: -1453502532
+      hair_bob_staff_attack_1: -308556343
       hair_bob_two_handed_attack_0: 1518850298
       hair_bob_two_handed_attack_1: 550979633
       hair_bob_two_handed_cast_1: 1863619961

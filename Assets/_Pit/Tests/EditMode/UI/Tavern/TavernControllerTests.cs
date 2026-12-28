@@ -174,7 +174,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
         }
 
-        /// <summary>The elemental mage's row with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
+        /// <summary>The elemental mage's row, a starter's, with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
         [Test]
         public void Tavern_ListsMage()
         {
@@ -186,18 +186,16 @@ namespace Pit.Tests.UI.Tavern
             var mage = Row(view, new ContentId(MageContent.Mage));
 
             Assert.That((mage.Name.text, mage.Icon.sprite.name), Is.EqualTo(("Elemental mage", MageContent.Mage)));
-            Assert.That(mage.Starter.gameObject.activeSelf, Is.False);
-            Assert.That(mage.Name.color, Is.EqualTo(Config.DisabledTextColor), "not the first to hire");
+            Assert.That(mage.Starter.gameObject.activeSelf, Is.True);
+            Assert.That(mage.Name.color, Is.Not.EqualTo(Config.DisabledTextColor));
 
-            Sim.Hire("Mira", "warrior");
-            Frame();
             _stage.Click(mage.Button);
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Elemental mage, level 1"));
             Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "23", "28", "26", "38", "35", "30", "66", "4", "20", "72", "70" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(MageContent.WoodenStaff), Item(MageContent.ClothArmor) }));
-            Assert.That(view.Hire.interactable, Is.True);
+            Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
         }
 
         /// <summary>
@@ -277,21 +275,23 @@ namespace Pit.Tests.UI.Tavern
             _stage = new GroupPanelStage(hasWindows: true, content: new ShippedContent().Create());
             Frame();
             var view = Open();
-            var hovered = Row(view, new ContentId(MageContent.Mage));
-            _stage.Hover(hovered.NameTip);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Elemental mage"), "precondition: its name's tooltip, for the reason");
-
             view.ClassScroll.content.anchoredPosition = new Vector2(0f, view.ClassPitch);
             Frame();
+            var hovered = Row(view, new ContentId(HealerContent.Healer));
+            _stage.Hover(hovered.NameTip);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Healer"), "precondition: its name's tooltip, for the reason");
 
-            Assert.That(hovered.Class, Is.EqualTo(new ContentId(HealerContent.Healer)), "precondition: another refused class under the pointer");
+            view.ClassScroll.content.anchoredPosition = new Vector2(0f, 2f * view.ClassPitch);
+            Frame();
+
+            Assert.That(hovered.Class, Is.EqualTo(new ContentId(ArcaneArcherContent.ArcaneArcher)), "precondition: another refused class under the pointer");
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(hovered.Name.text), "the name's tooltip follows");
             _stage.Leave(hovered.NameTip);
 
             var rows = view.ClassRows.Where(row => row.gameObject.activeSelf).ToArray();
-            Assert.That(rows[^1].Class, Is.EqualTo(new ContentId(HealerContent.Healer)), "precondition: moved by one row");
+            Assert.That(rows[^1].Class, Is.EqualTo(new ContentId(ArcaneArcherContent.ArcaneArcher)), "precondition: moved by one row more");
             var refused = rows.Where(row => !row.Starter.gameObject.activeSelf).ToArray();
-            Assert.That(refused, Has.Length.EqualTo(2), "precondition: the mage and the healer");
+            Assert.That(refused, Has.Length.EqualTo(2), "precondition: the healer and the arcane archer");
             foreach (var row in refused)
             {
                 _stage.Hover(row.Tip);

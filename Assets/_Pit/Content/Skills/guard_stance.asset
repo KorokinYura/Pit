@@ -16,23 +16,51 @@ MonoBehaviour:
   Description: Raises physical defense and lowers physical attack while it is on and the mana lasts.
   Icon: {fileID: 21300000, guid: 03f6464c597d444692addf4852b0faac, type: 3}
   Category: 50
+  Motion: 0
+  CastClip: []
   Target: 0
   Range: 0
+  MinRange: 0
   CooldownTicks: 0
   ManaCost: 0
   DamagePercent: 0
   MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 0
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
   Effect: {fileID: 11400000, guid: fb575a5e97804cb0942d31c0f16f95b4, type: 2}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 1
   ToggleGroup: stance
   ManaDrain: 50
@@ -42,6 +70,7 @@ MonoBehaviour:
   - Level: 6
     GoldCost: 600
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 0
     ManaCost: 0
     ManaDrain: 50
@@ -49,12 +78,15 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 120
     PassiveModifiers: []
   - Level: 9
     GoldCost: 1500
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 0
     ManaCost: 0
     ManaDrain: 50
@@ -62,6 +94,8 @@ MonoBehaviour:
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 140
     PassiveModifiers: []

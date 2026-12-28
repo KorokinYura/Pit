@@ -16,16 +16,43 @@ MonoBehaviour:
   Description: Passively raises maximum health while heavy armor is worn.
   Icon: {fileID: 21300000, guid: c9b6741618cacbe40b6b3f964706e0e1, type: 3}
   Category: 110
+  Motion: 0
+  CastClip: []
   Target: 0
   Range: 0
+  MinRange: 0
   CooldownTicks: 0
+  ManaCost: 0
   DamagePercent: 0
+  MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 0
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
+  ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 1
   PassiveModifiers:
   - Stat: 0
@@ -33,17 +60,30 @@ MonoBehaviour:
     Percent: 10
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
   Weapons: 0
   Armors: 4
   Raises:
   - Level: 5
     GoldCost: 400
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 0
+    ManaCost: 0
+    ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers:
     - Stat: 0
@@ -52,11 +92,17 @@ MonoBehaviour:
   - Level: 8
     GoldCost: 1200
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 0
+    ManaCost: 0
+    ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers:
     - Stat: 0

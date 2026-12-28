@@ -147,6 +147,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<DroppedTarget>(),
                 ComponentType.ReadWrite<Mana>(),
                 ComponentType.ReadWrite<Charge>(),
+                ComponentType.ReadWrite<AwayShot>(),
             };
         }
 

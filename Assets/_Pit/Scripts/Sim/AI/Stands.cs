@@ -166,8 +166,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The unit stands when the reach covers the target, and then this answers true; otherwise it walks into range, and for a shot in
-        /// range with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false. The
+        /// The unit stands when the reach covers the target, and then this answers true; otherwise it walks into range, and in
+        /// range with the line it needs blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false. The
         /// caller rules out SkillReach.IsTooClose first: a target nearer than the minimum is not covered, so the unit would walk nearer
         /// still. The target may be no unit: a dead member's body is a point (FallenReach.TryFindPlace, radius 0).
         /// </summary>

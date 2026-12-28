@@ -12,8 +12,8 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order, and the target
-    /// its skill is used on; for one that raises the dead, the body to walk to; and, for a character that holds back its basic
-    /// attack, the reach it waits for them at.
+    /// its skill is used on; for one that raises the dead, the body to walk to; and, for a character whose auto-attack
+    /// is off, the reach it waits for them at.
     /// </summary>
     internal struct LoopedSkills
     {
@@ -23,7 +23,8 @@ namespace Pit.Sim.AI
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
         /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
         /// (RaiseTargets), one that pushes around its user when it would hit anybody now, the target or not
-        /// (TryFindAnyoneAround), or another skill used on enemies on the target its reach covers, a shot's line included; one
+        /// (TryFindAnyoneAround), one for whoever comes near when it would hit the target or an enemy that fights the group
+        /// (TryFindFighterAround), or another skill used on enemies on the target its reach covers, the line it may need included; one
         /// that hits every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
@@ -115,11 +116,12 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their
-        /// cooldown or a stun (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear
-        /// line when any of them needs one (SkillReach.With). A stunned character so keeps the reach it picks its target at. A
-        /// skill with a MinRange is left out: beside its target it would never strike. False when there is none, so waiting
-        /// would bring no strike.
+        /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their mana,
+        /// their cooldown or a stun, which waiting cures (SkillUsability.CheckLasting), can strike from: the shortest of their
+        /// ranges, with a clear line when any of them needs one (SkillReach.With). A stunned character so keeps the reach it picks
+        /// its target at. A skill with a MinRange is left out: beside its target it would never strike. So is one for whoever
+        /// comes near (SkillBlob.StrikesWhoComesNear), which is no reason to come near anybody. False when there is none, so
+        /// waiting would bring no strike.
         /// </summary>
         public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
         {
@@ -141,8 +143,8 @@ namespace Pit.Sim.AI
 
                 ref var skill = ref context.Content.Value.Skills[skillIndex];
                 int level = context.Levels.LevelOf(character, ref skill);
-                bool isAttack = skill.IsUsedOnEnemies && skill.AtLevel(level).Damages;
-                if (!isAttack || skill.MinRange > 0f || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
+                bool isAttack = skill.IsUsedOnEnemies && !skill.StrikesWhoComesNear && skill.AtLevel(level).Damages;
+                if (!isAttack || skill.MinRange > 0f || context.Usability.CheckLasting(character, ref skill, context.Content) != SkillUseResult.None)
                 {
                     continue;
                 }
@@ -237,6 +239,9 @@ namespace Pit.Sim.AI
                 case SkillTarget.Ally:
                     return TryFindAllyInNeed(character, ref skill, context.Levels.LevelOf(character, ref skill), ref context, out skillTarget);
 
+                case SkillTarget.EnemiesAround when skill.StrikesWhoComesNear:
+                    return TryFindFighterAround(character, target, ref skill, ref context, out skillTarget);
+
                 case SkillTarget.EnemiesAround when skill.PushesAround:
                     return TryFindAnyoneAround(character, target, ref skill, ref context, out skillTarget);
 
@@ -255,28 +260,77 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Whether the skill, which strikes all around its user, would hit anybody if it started now, as the swing start asks it
-        /// later in the tick (SkillHits.CollectStartTargets). It is used on the character's target when that is among them, else
-        /// on the nearest one: the character only turns to it.
+        /// Whether the skill, which strikes all around its user, would hit anybody. It is used on the character's target when that
+        /// is among them, else on the nearest one: the character only turns to it.
         /// </summary>
         private bool TryFindAnyoneAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
         {
             skillTarget = Entity.Null;
-            int level = context.Levels.LevelOf(character, ref skill);
-            // Just measured over every living enemy here (AutobattleTargets): with nobody that near the query would find nobody.
-            if (context.NearestEnemyDistance > context.ReachOf(character, ref skill, level).Range)
-            {
-                return false;
-            }
-
-            var result = context.Hits.CollectStartTargets(character, target, default, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
-            if (result != SkillUseResult.Used)
+            if (!TryCollectAround(character, target, ref skill, ref context))
             {
                 return false;
             }
 
             skillTarget = context.HitTargets.Contains(target) ? target : context.HitTargets[0];
             return true;
+        }
+
+        /// <summary>
+        /// Whether the skill would hit the character's target or, else, an enemy whose own target is a member of its group, and
+        /// which: those who are there for the group, so the skill alone never wakes a calm pack the character walks past.
+        /// </summary>
+        private bool TryFindFighterAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
+        {
+            skillTarget = Entity.Null;
+            if (!TryCollectAround(character, target, ref skill, ref context))
+            {
+                return false;
+            }
+
+            if (context.HitTargets.Contains(target))
+            {
+                skillTarget = target;
+                return true;
+            }
+
+            var group = context.GroupMembers[character].Group;
+            foreach (var enemy in context.HitTargets)
+            {
+                if (context.Picks.IsAttackingGroup(enemy, group))
+                {
+                    skillTarget = enemy;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Fills HitTargets with whom a skill that strikes all around its user would hit if it started now, as the swing start
+        /// asks it later in the tick (SkillHits.CollectStartTargets), but for those its own shots are sure to kill (SureKills); false
+        /// for nobody.
+        /// </summary>
+        private bool TryCollectAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
+        {
+            int level = context.Levels.LevelOf(character, ref skill);
+            // Just measured over every living enemy here (AutobattleTargets): with nobody that near the query would find nobody.
+            if (context.NearestEnemyDistance > context.ReachOf(character, ref skill, level).Range
+                || context.Hits.CollectStartTargets(character, target, default, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets) != SkillUseResult.Used)
+            {
+                return false;
+            }
+
+            var sureKills = context.SureKills.Of(character);
+            for (int i = context.HitTargets.Length - 1; i >= 0 && sureKills.Length > 0; i--)
+            {
+                if (sureKills.Contains(context.HitTargets[i]))
+                {
+                    context.HitTargets.RemoveAt(i);
+                }
+            }
+
+            return context.HitTargets.Length > 0;
         }
 
         /// <summary>

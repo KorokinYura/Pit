@@ -197,6 +197,8 @@ namespace Pit.Tests.Core
         [TestCase(typeof(EffectTickSystem), typeof(SkillImpactSystem))]
         // A projectile starts to fly in the tick it leaves; its hit joins the tick's other hits.
         [TestCase(typeof(ProjectileFlightSystem), typeof(SkillImpactSystem))]
+        [TestCase(typeof(EffectLaunchSystem), typeof(SkillImpactSystem))]
+        [TestCase(typeof(ProjectileFlightSystem), typeof(EffectLaunchSystem))]
         [TestCase(typeof(EffectTickSystem), typeof(ProjectileFlightSystem))]
         // Toggles after the tick's uses took their mana, before the effects tick and the mana regenerates.
         [TestCase(typeof(ToggleUpkeepSystem), typeof(SkillImpactSystem))]
@@ -252,8 +254,7 @@ namespace Pit.Tests.Core
         [TestCase(typeof(ApplyDamageSystem), typeof(RestoreManaSystem))]
         [TestCase(typeof(SetThresholdSystem), typeof(Pit.Sim.Crafting.CraftItemSystem))]
         [TestCase(typeof(SetSearchRadiusSystem), typeof(SetThresholdSystem))]
-        [TestCase(typeof(SetBasicAttackUseSystem), typeof(SetSearchRadiusSystem))]
-        [TestCase(typeof(SetAutoAttackSystem), typeof(SetBasicAttackUseSystem))]
+        [TestCase(typeof(SetAutoAttackSystem), typeof(SetSearchRadiusSystem))]
         [TestCase(typeof(SetGroupTacticsSystem), typeof(SetAutoAttackSystem))]
         public void ManaRestoreAndThresholds_HaveFixedSlots(Type later, Type earlier)
         {

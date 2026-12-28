@@ -156,7 +156,7 @@ namespace Pit.Tests.AI
             new TestContent().AddLow(FieldOf(content), Enumerable.Range(1, size - 1).SelectMany(y => Enumerable.Range(7 + bends[y % bends.Length], width).Select(x => new int2(x, y))).ToArray());
             using var sim = NewSim(content);
             var hero = Heroes(sim, GroupTargetMode.Defend, new float2(5.5f, 1.5f))[0];
-            sim.SetBasicAttackUse(hero, true);
+            sim.SetAutoAttack(hero, false);
             sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
             var near = new float2(13f, 10.5f);
             var rat = sim.SpawnEnemy("rat", Field, near);
@@ -347,7 +347,7 @@ namespace Pit.Tests.AI
         {
             using var sim = NewSim(WithStream());
             var hero = Heroes(sim, GroupTargetMode.Defend, Bank)[0];
-            sim.SetBasicAttackUse(hero, true);
+            sim.SetAutoAttack(hero, false);
             sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
             Rat(sim, Across);
             sim.Tick(3);
@@ -553,7 +553,7 @@ namespace Pit.Tests.AI
             (mend.Target, mend.HealAmount, mend.DamagePercent, mend.Range) = (SkillTarget.Enemy, 0, 1, 3f);
             using var sim = NewSim(content);
             var hero = Heroes(sim, GroupTargetMode.Defend, new float2(0.5f, 10.5f))[0];
-            sim.SetBasicAttackUse(hero, true);
+            sim.SetAutoAttack(hero, false);
             sim.PutOnBar(hero, 0, first, isLooped: true);
             Rat(sim, Across);
             sim.Tick(3);
@@ -583,7 +583,7 @@ namespace Pit.Tests.AI
         {
             using var sim = NewSim(WithStream());
             var hero = Heroes(sim, GroupTargetMode.Defend, new float2(0.5f, 10.5f))[0];
-            sim.SetBasicAttackUse(hero, true);
+            sim.SetAutoAttack(hero, false);
             sim.PutOnBar(hero, 0, first, isLooped: true);
             Rat(sim, Across);
             sim.Tick(3);
@@ -611,11 +611,11 @@ namespace Pit.Tests.AI
 
         /// <summary>One with a sword that waits for its looped shot goes where that one reaches from.</summary>
         [Test]
-        public void HoldsBackItsBasicAttack_StandForItsLoopedReach()
+        public void AutoAttackOff_StandForItsLoopedReach()
         {
             using var sim = NewSim(WithStream());
             var hero = Heroes(sim, GroupTargetMode.Defend, Bank)[0];
-            sim.SetBasicAttackUse(hero, true);
+            sim.SetAutoAttack(hero, false);
             sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
             Rat(sim, Across);
 
@@ -755,7 +755,7 @@ namespace Pit.Tests.AI
             using var sim = NewSim(content);
             SetStandBudget(sim, rhythm.Budget);
             var hero = Heroes(sim, GroupTargetMode.Defend, Bank)[0];
-            sim.SetBasicAttackUse(hero, true);
+            sim.SetAutoAttack(hero, false);
             sim.PutOnBar(hero, 0, ShootContent.Shoot, isLooped: true);
             var rat = Rat(sim, new float2(rhythm.Near, Bank.y));
             uint before = SwingOf(sim, hero).StartTick;

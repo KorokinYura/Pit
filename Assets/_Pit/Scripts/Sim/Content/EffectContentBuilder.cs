@@ -3,12 +3,13 @@ using System;
 using System.Collections.Generic;
 using Pit.Sim.Stats;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Content
 {
     /// <summary>
     /// Bakes the effects and checks the skills that apply them: the effect's chance, a debuff's and a taunt's target, who
-    /// taunts, and a raised shot range.
+    /// taunts, a raised shot range, the effect an upgrade adds and the shots an effect launches.
     /// </summary>
     internal sealed class EffectContentBuilder
     {
@@ -26,7 +27,7 @@ namespace Pit.Sim.Content
         /// Damage over time has an interval of at least a tick and a duration that is a multiple of it: its hits come by the
         /// clock (EffectRules.IsHitTick), and only so does every application make the same number of them.
         /// </summary>
-        public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
+        public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions, KnownIds ids)
         {
             var sorted = _keys.SortById(definitions, effect => effect.Key);
             var array = builder.Allocate(ref root.Effects, sorted.Count);
@@ -69,6 +70,7 @@ namespace Pit.Sim.Content
                 entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.IsTaunt = definition.IsTaunt;
                 entry.IsStun = definition.IsStun;
+                entry.LaunchedSkillId = _keys.ResolveOptional(definition.LaunchedSkill, ids.Skills, "skill", definition.Key);
                 entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
@@ -148,7 +150,7 @@ namespace Pit.Sim.Content
                 }
 
                 var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
-                if (effect.Modifiers.Exists(modifier => modifier.Stat == StatType.ShotRange && (modifier.Flat > 0 || modifier.Percent > 0)))
+                if (RaisesShotRange(effect))
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is used on enemies and its effect '{effect.Key}' raises ShotRange: the enemy would shoot from beyond the reach the bake checks.");
                 }
@@ -171,7 +173,7 @@ namespace Pit.Sim.Content
                     continue;
                 }
 
-                bool isEnemys = definitions.Enemies.Exists(enemy => enemy.BasicAttackSkill == skill.Key || enemy.Skills.Contains(skill.Key));
+                bool isEnemys = IsEnemys(skill.Key, definitions);
                 bool landsOnEnemies = skill.IsUsedOnEnemies ? !isEnemys || IsCharacters(skill.Key, definitions) : isEnemys;
                 if (landsOnEnemies)
                 {
@@ -240,6 +242,88 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{hitting.Key}' deals damage over time, so it must be a debuff.");
             }
+        }
+
+        /// <summary>
+        /// An effect that launches shots (EffectDefinition.LaunchedSkill) is a buff that no enemy gets: EffectLaunchSystem asks
+        /// characters alone. What it launches is a plain shot that nobody uses by itself, with nothing that only a use of a skill
+        /// asks for (a cast, an upgrade) or that several levels would hold, and a shot is away for at least the time between two
+        /// launches, by which the system knows the last one. One effect launches it, so that a shot tells whose it is. Runs after the
+        /// effects are resolved, so every key is known.
+        /// </summary>
+        public void RejectBadLaunches(ContentDefinitions definitions)
+        {
+            foreach (var effect in definitions.Effects)
+            {
+                if (string.IsNullOrEmpty(effect.LaunchedSkill))
+                {
+                    continue;
+                }
+
+                if (effect.IsDebuff)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{effect.Key}' launches '{effect.LaunchedSkill}', so it must be a buff.");
+                }
+
+                var shot = definitions.Skills.Find(skill => skill.Key == effect.LaunchedSkill);
+                bool isPlain = shot.ProjectileSpeed > 0f && shot.AreaRadius == 0f && shot.MinRange == 0f && shot.ImpactTicks == 0 && shot.ManaCost == 0 && shot.Weapons == WeaponType.None && shot.Raises.Count == 0;
+                bool isUsed = IsCharacters(shot.Key, definitions) || IsEnemys(shot.Key, definitions);
+                if (!isPlain || isUsed || shot.CooldownTicks < math.max(1, shot.HitIntervalTicks))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{shot.Key}' is launched by the effect '{effect.Key}'; it must be a shot that nobody has, without AreaRadius, MinRange, ImpactTicks, mana, weapons or raises, and with CooldownTicks {shot.CooldownTicks} at least 1 and its HitIntervalTicks {shot.HitIntervalTicks}.");
+                }
+
+                var other = definitions.Effects.Find(candidate => candidate != effect && candidate.LaunchedSkill == shot.Key);
+                if (other != null)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effects '{effect.Key}' and '{other.Key}' both launch '{shot.Key}'; a shot has one effect that launches it.");
+                }
+
+                var upgrade = definitions.Skills.Find(skill => skill.UpgradedSkill == shot.Key);
+                if (upgrade != null)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{upgrade.Key}' upgrades '{shot.Key}', which the effect '{effect.Key}' launches; nobody knows that skill, so it has no upgrade.");
+                }
+
+                var onEnemies = definitions.Skills.Find(skill => skill.Effect == effect.Key && (skill.IsUsedOnEnemies || IsEnemys(skill.Key, definitions)));
+                if (onEnemies != null)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{onEnemies.Key}' puts its effect '{effect.Key}' on enemies, and it launches '{shot.Key}': only a character's effect does.");
+                }
+            }
+        }
+
+        private bool IsEnemys(string skillKey, ContentDefinitions definitions)
+        {
+            return definitions.Enemies.Exists(enemy => enemy.BasicAttackSkill == skillKey || enemy.Skills.Contains(skillKey));
+        }
+
+        /// <summary>
+        /// The effect an upgrade adds to its skill lands on enemies whatever the upgrade's own target, so it is held to what the
+        /// effect of a skill used on enemies is: a debuff, for sure if it stuns, that raises no shot range and changes no base stat.
+        /// Runs after <see cref="SkillContentBuilder.RejectBadUpgrades"/>, so only an upgrade has one.
+        /// </summary>
+        public void RejectBadExtraEffects(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (string.IsNullOrEmpty(skill.ExtraEffect))
+                {
+                    continue;
+                }
+
+                var effect = definitions.Effects.Find(definition => definition.Key == skill.ExtraEffect);
+                bool isChancyStun = effect.IsStun && skill.EffectChancePermille < 1000;
+                if (!effect.IsDebuff || isChancyStun || RaisesShotRange(effect) || effect.Modifiers.Exists(modifier => default(BaseStatBlock).Holds(modifier.Stat)))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' adds the effect '{effect.Key}' with EffectChancePermille {skill.EffectChancePermille} to '{skill.UpgradedSkill}'; it lands on enemies, so it must be a debuff that raises no ShotRange and changes no base stat, and a stun's chance must be 1000.");
+                }
+            }
+        }
+
+        private bool RaisesShotRange(EffectDefinition effect)
+        {
+            return effect.Modifiers.Exists(modifier => modifier.Stat == StatType.ShotRange && (modifier.Flat > 0 || modifier.Percent > 0));
         }
 
         private bool IsTaunting(SkillDefinition skill, List<EffectDefinition> effects)

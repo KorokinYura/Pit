@@ -957,39 +957,6 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
         }
 
-        /// <summary>A saved value is the player's: it comes back as it was, whatever the class starts with.</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void BasicAttackUse_RoundTrip(bool isHeldBack)
-        {
-            var content = HoldingWarriors(!isHeldBack);
-            var save = SaveOf(world => world.SetBasicAttackUse(world.Hire("a", "warrior"), isHeldBack), content);
-            Assert.That(save.Characters.Single().HoldsBackBasicAttack, Is.EqualTo(isHeldBack));
-
-            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
-
-            Assert.That(report.Warnings, Is.Empty);
-            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(sim.FindCharacter("a")).IsHeldBack, Is.EqualTo(isHeldBack));
-        }
-
-        /// <summary>A save from before the setting (Plan 06 M6).</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void OldSave_TakesItsClassValue(bool classHoldsBack)
-        {
-            var save = SaveOf(world => world.SetBasicAttackUse(world.Hire("a", "warrior"), !classHoldsBack));
-            var olderJson = JObject.Parse(_serializer.Serialize(save));
-            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
-            {
-                Assert.That(character.Remove(nameof(CharacterRecord.HoldsBackBasicAttack)), Is.True);
-            }
-
-            using var sim = LoadedWorld(olderJson.ToString(), HoldingWarriors(classHoldsBack), out var report);
-
-            Assert.That(report.Warnings, Is.Empty);
-            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(sim.FindCharacter("a")).IsHeldBack, Is.EqualTo(classHoldsBack));
-        }
-
         /// <summary>A saved value is the player's; a save from before the setting takes the class's.</summary>
         [Test]
         public void AutoAttack_RoundTrip_OldSaveTakesItsClassValue([Values] bool isOn, [Values] bool isOldSave)
@@ -1008,6 +975,31 @@ namespace Pit.Tests.Save
 
             Assert.That(report.Warnings, Is.Empty);
             Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("a")).IsOn, Is.EqualTo(isOn));
+        }
+
+        /// <summary>
+        /// A save from before one check box served both control modes (Plan 07 M2): where the two differ, or only the older one, the
+        /// autobattle's, was kept, that one counts.
+        /// </summary>
+        [Test]
+        public void OldSave_BasicAttackHeldBack_DecidesAutoAttack([Values] bool isHeldBack, [Values(true, false, null)] bool? autoAttacks)
+        {
+            var content = new TestContent().Create();
+            content.Classes.Find(definition => definition.Key == "warrior").AutoAttacks = isHeldBack;
+            var json = JObject.Parse(_serializer.Serialize(SaveOf(world => world.Hire("a", "warrior"), content)));
+            var character = (JObject)json[nameof(SaveGame.Characters)]!.Single();
+            Assert.That(character.ContainsKey("HoldsBackBasicAttack"), Is.False, "written no more");
+            character["HoldsBackBasicAttack"] = isHeldBack;
+            character.Remove(nameof(CharacterRecord.AutoAttacks));
+            if (autoAttacks.HasValue)
+            {
+                character[nameof(CharacterRecord.AutoAttacks)] = autoAttacks.Value;
+            }
+
+            using var sim = LoadedWorld(json.ToString(), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("a")).IsOn, Is.EqualTo(!isHeldBack));
         }
 
         /// <summary>0 is a value of its own ("never"), so it comes back as 0, not as the default.</summary>
@@ -2169,14 +2161,6 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld(content);
             setup(sim);
             return _writer.Write(sim.World);
-        }
-
-        /// <summary>The test content whose warrior starts with its basic attack held back, or not.</summary>
-        private ContentDefinitions HoldingWarriors(bool holdsBack)
-        {
-            var content = new TestContent().Create();
-            content.Classes.Find(definition => definition.Key == "warrior").HoldsBackBasicAttack = holdsBack;
-            return content;
         }
 
         private ulong[] AllPersistentIds(SimTestWorld sim)

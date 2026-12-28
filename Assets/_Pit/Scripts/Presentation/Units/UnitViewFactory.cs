@@ -212,6 +212,90 @@ namespace Pit.Presentation.Units
             }
         }
 
+        /// <summary>
+        /// Shows a frame of the spell that grows in front of the view (<see cref="UnitCasts"/>), written only when it changes. The
+        /// object is made at the view's first spell, so a unit that never casts costs nothing.
+        /// </summary>
+        public void ShowCast(UnitView view, Sprite frame)
+        {
+            if (ReferenceEquals(view.CastSprite, frame))
+            {
+                return;
+            }
+
+            bool isShown = view.CastSprite != null;
+            view.CastSprite = frame;
+            if (view.CastRenderer == null)
+            {
+                view.CastRenderer = CreateCast(view.Layers);
+            }
+
+            var renderer = view.CastRenderer;
+            renderer.sprite = frame;
+            if (!isShown)
+            {
+                renderer.enabled = true;
+            }
+        }
+
+        /// <summary>Nothing grows in front of the view any more; does nothing when nothing did.</summary>
+        public void HideCast(UnitView view)
+        {
+            view.CastClip = null;
+            if (view.CastSprite == null)
+            {
+                return;
+            }
+
+            view.CastSprite = null;
+            view.CastRenderer!.enabled = false;
+        }
+
+        /// <summary>What draws the shot at this place over the view's head, put where it waits; made at the view's first one there.</summary>
+        /// <param name="offset">Its middle from the feet, in the view's space.</param>
+        public OverheadShot OverheadShotOf(UnitView view, int place, Vector2 offset)
+        {
+            while (view.OverheadShots.Count <= place)
+            {
+                view.OverheadShots.Add(new OverheadShot(CreateOverheadShot(view.Layers.parent)));
+            }
+
+            var shot = view.OverheadShots[place];
+            shot.Renderer.transform.localPosition = offset;
+            return shot;
+        }
+
+        /// <summary>Shows a frame of a shot over the head (<see cref="OverheadShots"/>), or nothing for null; written only when it changes.</summary>
+        public void ShowOverheadShot(OverheadShot shot, Sprite? frame)
+        {
+            if (ReferenceEquals(shot.Sprite, frame))
+            {
+                return;
+            }
+
+            if (frame != null)
+            {
+                shot.Renderer.sprite = frame;
+            }
+
+            if (shot.Sprite == null || frame == null)
+            {
+                shot.Renderer.enabled = frame != null;
+            }
+
+            shot.Sprite = frame;
+        }
+
+        /// <summary>Nothing waits over the view's head any more.</summary>
+        public void HideOverheadShots(UnitView view)
+        {
+            view.WaitingShots = null;
+            foreach (var shot in view.OverheadShots)
+            {
+                ShowOverheadShot(shot, null);
+            }
+        }
+
         /// <summary>Draws every layer with a material, the hidden ones too (gear may come during a flash); written only when it changes.</summary>
         public void ShowMaterial(UnitView view, Material material)
         {
@@ -268,8 +352,8 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline, the tint of an effect and the water
-        /// around its feet. The one place that does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next
+        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline, the tint of an effect, its spell,
+        /// the shots over its head and the water around its feet. The one place that does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next
         /// starts clean.
         /// </summary>
         public void ResetReaction(UnitView view)
@@ -281,6 +365,8 @@ namespace Pit.Presentation.Units
             ShowOffset(view, Vector2.zero);
             ShowHolderTint(view, Color.white);
             view.Outline?.Hide();
+            HideCast(view);
+            HideOverheadShots(view);
             LeaveWater(view);
         }
 
@@ -371,6 +457,28 @@ namespace Pit.Presentation.Units
                 renderer.sharedMaterial = _sortedMaterial.Material;
                 return renderer;
             }
+        }
+
+        /// <summary>Among the layers, so it mirrors and recoils with them, above all of them and the water around the feet.</summary>
+        private SpriteRenderer CreateCast(Transform layers)
+        {
+            var renderer = CreateRenderer("Cast", layers, null, Color.white);
+            renderer.transform.localPosition = _config.CastOffset;
+            renderer.sortingLayerName = _config.UnitLayer;
+            renderer.sortingOrder = _kinds.Length + 2;
+            renderer.sharedMaterial = _sortedMaterial.Material;
+            return renderer;
+        }
+
+        /// <summary>Beside the layers in their sorting group, above all of them, so what stands in front of the unit hides it too.</summary>
+        private SpriteRenderer CreateOverheadShot(Transform sorted)
+        {
+            var renderer = CreateRenderer("OverheadShot", sorted, null, Color.white);
+            renderer.enabled = false;
+            renderer.sortingLayerName = _config.UnitLayer;
+            renderer.sortingOrder = _kinds.Length + 3;
+            renderer.sharedMaterial = _sortedMaterial.Material;
+            return renderer;
         }
 
         private SpriteRenderer CreateMark(Transform root)

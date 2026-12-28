@@ -17,6 +17,7 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: b072a5afa4b0ca641b785d528cf3d171, type: 3}
   Category: 40
   Motion: 80
+  CastClip: []
   Target: 40
   Range: 4
   MinRange: 0
@@ -29,12 +30,17 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
-  ProjectileSprite: {fileID: 0}
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
   AreaClip:
-    Frames:
+    Ground:
     - {fileID: 796766532905436861, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
     - {fileID: -7958400749975926469, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
     - {fileID: -7270395682152722075, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
@@ -43,9 +49,9 @@ MonoBehaviour:
     - {fileID: -2237432543484138017, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
     - {fileID: -5653619459012616295, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
     - {fileID: 2625971845111044573, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    Strips: []
     FramesPerSecond: 20
   ConeClips: []
-  IsAreaOnGround: 1
   Effect: {fileID: 11400000, guid: 623e661b37f2a7545928944e0e1a05f3, type: 2}
   EffectChancePermille: 1000
   PushDistance: 0

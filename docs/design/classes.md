@@ -5,11 +5,13 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 ## Shared rules
 
 - **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
+- **Each class has a peculiarity of its own**, so that playing another one feels different. **[Yura]** The mage's is below; the others get theirs as their milestones are detailed.
+- A skill's shot, or an area cast at a target, comes whatever the target does meanwhile (built): [combat](combat.md#hit-timing).
 - **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so the healer's Heal and Resurrection lose the wand they need today, and a wand only makes the heal stronger through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
 - **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Shooting and casting). **[Yura, 2026-12-24; built, Plan 07 M1]**
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. The demo has six: the shaman and the Runekeeper come after it ([demo](demo.md)). **[Yura]**
-- **New items**, only what the classes lack, all sold in the general store: a one-handed axe, a two-handed sword, a spear, a two-handed staff and a plain heavy body armor. **[builder]** All of the starting rank, since the shaman and the Guardian start with theirs. No magic bow of the starting rank: the lowest one, the shipped `rune_bow`, is a rank higher. **[Yura, 2026-12-24]**
+- **New items**, only what the classes lack, all sold in the general store: a one-handed axe, a two-handed sword, a spear, a two-handed staff (built) and a plain heavy body armor. **[builder]** All of the starting rank, since the shaman and the Guardian start with theirs. No magic bow of the starting rank: the lowest one, the shipped `rune_bow`, is a rank higher. **[Yura, 2026-12-24]**
 - **Keys.** **[builder]** Shipped class and skill keys never change. New class keys: `arcane_archer`, `shaman`, `runekeeper`, `guardian`.
 - A character that already knows a skill its class no longer teaches keeps it. **[Yura, 2026-12-24]** (Arcane arrow of an archer, the taunt of a warrior.) **[builder; built]** It keeps it on its bar, sees it in the skills window after its class's skills and can still raise it. This holds for a learned skill only: a save leaves out the skills the class gives at the hire, so one that a class later drops from its hire skills is lost with the next load, unless the save is migrated. A skill its class now gives at the hire it knows after the load, but its bar stays as it was.
 
@@ -39,11 +41,28 @@ Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (
 
 ### Elemental mage (`elemental_mage`)
 
-Magic; a one- or two-handed staff; a robe; a starter class.
+Magic; a one- or two-handed staff; a robe; a starter class. **Built**, with all it knows and learns below.
 
-- Active: Fireball, Spark and Force wave (built), **Ring of frost** (damage and a slow around the mage), **Meteor** (a long cast, only with a two-handed staff), **Ice spikes**.
-- Passive: **Ignite** (Fireball sets its targets on fire), **Robe mastery**.
-- **Ice spikes** (what they are: skills, Planned: new skills): three spikes, 50% of magic attack each, back above the head after 3 s; the buff lasts 30 s, its cooldown is 60 s; learned with the Rare spellbook, the book the warrior's Whirlwind takes. So one book teaches skills of two classes.
+- **A glass cannon** **[Yura]**: much damage in a short time, badly protected. Its peculiarity is to be the only one in a group who deals damage, the others being supports. **[Yura]** So nothing of its own raises its defense. **[builder]**
+- **It eats mana**, for its weakest spell too: to cast without a pause it needs a support that gives mana, or many mana potions. **[Yura]**
+- From the hire: Fireball and Spark, nothing more. **[Yura]**
+- Learned, active: **Ring of frost** (`ring_of_frost`), Force wave, **Ice spikes** (`ice_spikes`), **Meteor** (`meteor`).
+- Learned, passive: **Robe mastery** (`robe_mastery`), **Ignite** (`ignite`), and one for each staff **[Yura]**: `two_handed_focus` and `one_handed_focus` (working names).
+
+**Casting:**
+
+- Its spells take 1 to 3 s to cast **[Yura]**, Force wave 0.3 s, since it is the way out when an enemy has come near. **[Yura]**
+- While it casts, the spell is born in front of it and grows until it leaves. **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
+- Without mana it stands at its distance and gathers mana ([combat](combat.md#auto-attack-on-autobattle)). **[Yura]**
+
+**The skills:**
+
+- **Spark** costs mana, or the mage would do too well without help. **[Yura]** It looks like blue lightning. **[Yura]**
+- **Ring of frost** and **Ignite**: see [skills.md](skills.md), Weapon skills and Skill upgrades.
+- **The two staffs** ([their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
+- **Ice spikes**: the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Whirlwind takes, so one book teaches skills of two classes.
+- **Meteor**: only with a two-handed staff. It falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The rest: [skills.md](skills.md), Weapon skills; how it looks: [interface-and-graphics.md](interface-and-graphics.md), Hit effects.
+- Fire and frost work on bosses in full, landing by the debuff chance. **[Yura]**
 
 ### Shaman (`shaman`)
 

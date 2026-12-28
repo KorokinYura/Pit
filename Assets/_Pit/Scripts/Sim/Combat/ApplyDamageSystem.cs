@@ -117,6 +117,7 @@ namespace Pit.Sim.Combat
                     Amount = damage.Amount,
                     IsCritical = damage.IsCritical,
                     EffectId = damage.EffectId,
+                    SkillId = damage.SkillId,
                     IsShot = damage.IsShot,
                     ShotWay = damage.ShotWay,
                     TargetTeam = targetTeam.Value,
@@ -156,7 +157,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, requests[i].EffectId, requests[i].IsShot, requests[i].ShotWay, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, requests[i].EffectId, requests[i].SkillId, requests[i].IsShot, requests[i].ShotWay, persistentIds);
             }
 
             requests.Dispose();
@@ -171,7 +172,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, effectId: default, isShot: false, shotWay: default, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, effectId: default, skillId: default, isShot: false, shotWay: default, persistentIds);
             }
 
             requests.Dispose();
@@ -183,7 +184,7 @@ namespace Pit.Sim.Combat
         /// A damage or heal request with the PersistentIds it is ordered by. Heals share the damage order, so sourceless
         /// heals sort last too; heals commute under the MaxHp clamp, so their order never changes the result. Of requests
         /// equal in all that, a crit sorts after what is no crit (a plain hit or damage over time), and damage over time after
-        /// a plain hit and by its effect's id, then a shot after a blow and by its way, so even their events come in a
+        /// a plain hit and by its effect's id, then a shot after a blow and by its way, last by its skill's id, so even their events come in a
         /// content-derived order.
         /// </summary>
         private struct HealthChange : IComparable<HealthChange>
@@ -198,11 +199,12 @@ namespace Pit.Sim.Combat
             public int Amount;
             public bool IsCritical;
             public ContentId EffectId;
+            public ContentId SkillId;
             public bool IsShot;
-            /// <summary>Last in the order: only the drawing reads it, and the last of equal shots picks the recoil's way.</summary>
+            /// <summary>Late in the order: only the drawing reads it, and the last of equal shots picks the recoil's way.</summary>
             public float2 ShotWay;
 
-            public HealthChange(Entity target, Entity source, int amount, bool isCritical, ContentId effectId, bool isShot, float2 shotWay, ComponentLookup<PersistentId> persistentIds)
+            public HealthChange(Entity target, Entity source, int amount, bool isCritical, ContentId effectId, ContentId skillId, bool isShot, float2 shotWay, ComponentLookup<PersistentId> persistentIds)
             {
                 TargetId = persistentIds.HasComponent(target) ? persistentIds[target].Value : 0;
                 SourceId = persistentIds.HasComponent(source) ? persistentIds[source].Value : SourcelessId;
@@ -211,6 +213,7 @@ namespace Pit.Sim.Combat
                 Amount = amount;
                 IsCritical = isCritical;
                 EffectId = effectId;
+                SkillId = skillId;
                 IsShot = isShot;
                 ShotWay = shotWay;
             }
@@ -249,7 +252,12 @@ namespace Pit.Sim.Combat
                     order = ShotWay.x.CompareTo(other.ShotWay.x);
                 }
 
-                return order != 0 ? order : ShotWay.y.CompareTo(other.ShotWay.y);
+                if (order == 0)
+                {
+                    order = ShotWay.y.CompareTo(other.ShotWay.y);
+                }
+
+                return order != 0 ? order : SkillId.Value.CompareTo(other.SkillId.Value);
             }
         }
     }

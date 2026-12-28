@@ -11,10 +11,10 @@ namespace Pit.Sim.Skills
     /// <summary>
     /// Sets a character's AutoAttack, anywhere. A non-character is rejected. Requests are ordered by character
     /// PersistentId, then value, and only a character's last one counts, so of several in one tick switching it on wins. Switched
-    /// off, a character forgets at once whom it attacked by itself and went round something after.
+    /// off under manual control, a character forgets at once whom it attacked by itself and went round something after.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(SetBasicAttackUseSystem))]
+    [UpdateAfter(typeof(SetSearchRadiusSystem))]
     public partial struct SetAutoAttackSystem : ISystem
     {
         private EntityQuery _requests;
@@ -54,7 +54,7 @@ namespace Pit.Sim.Skills
                 }
 
                 settings[request.Character] = new AutoAttack { IsOn = request.IsOn };
-                // On autobattle the chase isn't the auto-attack's; in the hub, or dead, the character is no unit and attacks nobody.
+                // On autobattle the chase may be for the looped attack skills, so the next decision sees to it; in the hub, or dead, the character is no unit and attacks nobody.
                 if (!request.IsOn && controls[request.Character].Mode == ControlMode.Manual && orders.HasComponent(request.Character))
                 {
                     var order = orders[request.Character];

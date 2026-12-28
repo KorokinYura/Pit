@@ -155,6 +155,13 @@ namespace Pit.Sim.Effects
                     activeEffects.Add(applied);
                 }
 
+                // An effect without modifiers (damage over time) changes no stat, so it costs no recalculation, unless the one
+                // it replaced had some.
+                if (effect.Modifiers.Length == 0 && !HasModifiers(replacedId, ref content.Value))
+                {
+                    continue;
+                }
+
                 // Written only now, so a refresh at the same power moves no change version of the modifiers.
                 var targetModifiers = modifiers[target];
                 if (rival >= 0)
@@ -178,6 +185,12 @@ namespace Pit.Sim.Effects
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        private bool HasModifiers(ContentId effectId, ref ContentBlob content)
+        {
+            int index = effectId.IsNone ? -1 : content.FindEffect(effectId);
+            return index >= 0 && content.Effects[index].Modifiers.Length > 0;
         }
 
         /// <summary>The time a debuff gets on a unit of this resistance.</summary>

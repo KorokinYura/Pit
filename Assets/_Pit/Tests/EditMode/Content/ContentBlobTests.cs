@@ -476,6 +476,77 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'poison'"));
         }
 
+        [Test]
+        public void Build_LaunchingEffect_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(LaunchingContent());
+
+            ref var content = ref blob.Value;
+            Assert.That(content.Effects[content.FindEffect(new ContentId("battle_cry_fx"))].LaunchedSkillId, Is.EqualTo(new ContentId("spike")));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].LaunchedSkillId.IsNone, Is.True);
+        }
+
+        /// <summary>
+        /// What leaves by itself is a plain shot at one enemy that nobody uses by itself, back before the next in turn leaves, and
+        /// only characters launch: anything more would silently do nothing.
+        /// </summary>
+        [Test]
+        public void Build_BadLaunches_Throw()
+        {
+            var flaws = new (Action<ContentDefinitions> Break, string Message)[]
+            {
+                (d => Launching(d).LaunchedSkill = "no_such", "'no_such'"),
+                (d => Launching(d).IsDebuff = true, "'battle_cry_fx'"),
+                (d => Skill(d, "spike").ProjectileSpeed = 0f, "'spike'"),
+                (d => Skill(d, "spike").CooldownTicks = 2, "'spike'"),
+                (d => (Skill(d, "spike").HitCount, Skill(d, "spike").HitIntervalTicks, Skill(d, "spike").CooldownTicks) = (1, 0, 0), "'spike'"),
+                (d => Skill(d, "spike").ManaCost = 1, "'spike'"),
+                (d => Skill(d, "spike").Weapons = WeaponType.OneHandedStaff, "'spike'"),
+                (d => Skill(d, "spike").MinRange = 1f, "'spike'"),
+                (d => Skill(d, "spike").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 10, MagicDamagePercent = 60 }), "'spike'"),
+                (d => d.Classes.Find(c => c.Key == "warrior").Skills.Add("spike"), "'spike'"),
+                (d => d.Enemies.Find(e => e.Key == "rat").Skills.Add("spike"), "'spike'"),
+                (d => d.Enemies.Find(e => e.Key == "rat").Skills.Add("self_cry"), "'self_cry'"),
+                (d => Skill(d, "slash").Effect = "battle_cry_fx", "'slash'"),
+                (d => d.Effects.Add(new EffectDefinition { Key = "second_fx", DurationTicks = 10, LaunchedSkill = "spike" }), "'second_fx'"),
+                (d => Skill(d, "spike").ImpactTicks = 1, "'spike'"),
+                (d => Skill(d, "spike").AreaRadius = 1f, "'spike'"),
+                (d => d.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = "spike", ExtraHits = 1 }), "'upgrade'"),
+            };
+            Assert.That(() => new ContentBlobBuilder().Build(LaunchingContent()).Dispose(), Throws.Nothing, "precondition");
+            var missed = new List<string>();
+            for (int i = 0; i < flaws.Length; i++)
+            {
+                var definitions = LaunchingContent();
+                flaws[i].Break(definitions);
+                try
+                {
+                    new ContentBlobBuilder().Build(definitions).Dispose();
+                    missed.Add($"flaw {i} built");
+                }
+                catch (Exception refusal) when (refusal.Message.Contains(flaws[i].Message))
+                {
+                }
+            }
+
+            Assert.That(missed, Is.Empty);
+        }
+
+        /// <summary>The test content whose Battle cry launches two spikes, and self_cry, which lands it on its user alone.</summary>
+        private ContentDefinitions LaunchingContent()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Skills.Add(new SkillDefinition { Key = "spike", Target = SkillTarget.Enemy, Range = 5f, CooldownTicks = 10, HitCount = 2, HitIntervalTicks = 3, MagicDamagePercent = 50, Kind = SkillKind.Magic, ProjectileSpeed = 12f });
+            definitions.Skills.Add(new SkillDefinition { Key = "self_cry", Target = SkillTarget.Self, CooldownTicks = 10, Effect = "battle_cry_fx" });
+            Launching(definitions).LaunchedSkill = "spike";
+            return definitions;
+        }
+
+        private EffectDefinition Launching(ContentDefinitions definitions)
+        {
+            return Effect(definitions, "battle_cry_fx");
+        }
+
         /// <summary>Only a debuff deals damage over time: a use that is a buff and nothing more is refused by level, not by damage.</summary>
         [TestCase(40, 0)]
         [TestCase(0, 40)]
@@ -958,6 +1029,45 @@ namespace Pit.Tests.Content
             Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
         }
 
+        /// <summary>A shot needs a clear line by nature, any other skill on an enemy only when it asks for one.</summary>
+        [Test]
+        public void Build_NeedsLine_AShotOrWhatAsks()
+        {
+            var definitions = Areas();
+            Skill(definitions, "slash").ProjectileSpeed = 12f;
+            Skill(definitions, AreaContent.Blast).NeedsClearLine = true;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            bool NeedsLine(string key) => content.Value.Skills[content.Value.FindSkill(new ContentId(key))].NeedsLine;
+            Assert.That((NeedsLine("slash"), NeedsLine(AreaContent.Blast), NeedsLine("bite"), NeedsLine(AreaContent.Spin)), Is.EqualTo((true, true, false, false)));
+        }
+
+        /// <summary>
+        /// Asking for a clear line is refused where it would do nothing: on a shot, which needs one anyway, on a charge, whose body
+        /// needs its way, and on what isn't used on one enemy or at a place.
+        /// </summary>
+        [Test]
+        public void Build_NeedsClearLine_WhereItDoesNothing_Throws()
+        {
+            foreach (string key in new[] { AreaContent.Spin, AreaContent.Sweep, "battle_cry", "second_wind", "toughness" })
+            {
+                AssertRefused(key, skill => { });
+            }
+
+            AssertRefused("whirlwind", skill => skill.ProjectileSpeed = 12f);
+            AssertRefused("whirlwind", skill => skill.ChargeSpeed = 10f);
+            AssertRefused("whirlwind", skill => skill.IsToggle = true);
+
+            void AssertRefused(string key, Action<SkillDefinition> change)
+            {
+                var broken = Areas();
+                var skill = Skill(broken, key);
+                skill.NeedsClearLine = true;
+                change(skill);
+                Assert.That(() => new ContentBlobBuilder().Build(broken), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}' has NeedsClearLine"), key);
+            }
+        }
+
         /// <summary>How far a skill knocks back (Plan 06 M8), one that damages too.</summary>
         [Test]
         public void Build_PushDistance_Copied()
@@ -1262,6 +1372,83 @@ namespace Pit.Tests.Content
             Assert.That((upgrade.UpgradedSkillId, upgrade.ExtraHits, upgrade.ExtraAreaRadius), Is.EqualTo((new ContentId("whirlwind"), 2, 1.5f)));
             ref var toughness = ref content.Value.Skills[content.Value.FindSkill(new ContentId("toughness"))];
             Assert.That((toughness.UpgradedSkillId.IsNone, toughness.ExtraHits, toughness.ExtraAreaRadius), Is.EqualTo((true, 0, 0f)));
+            Assert.That((upgrade.ExtraEffectId.IsNone, toughness.ExtraEffectId.IsNone), Is.EqualTo((true, true)));
+        }
+
+        /// <summary>An effect alone is enough for an upgrade, on an area around the user or a cone too.</summary>
+        [Test]
+        public void Build_UpgradeWithEffect_Copied()
+        {
+            foreach (string area in new[] { AreaContent.Spin, AreaContent.Blast, AreaContent.Sweep })
+            {
+                var definitions = Areas();
+                definitions.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = area, ExtraEffect = "poison", EffectChancePermille = 700 });
+                using var content = new ContentBlobBuilder().Build(definitions);
+
+                ref var upgrade = ref content.Value.Skills[content.Value.FindSkill(new ContentId("upgrade"))];
+                Assert.That((upgrade.UpgradedSkillId, upgrade.ExtraEffectId, upgrade.EffectChancePermille, upgrade.EffectId.IsNone), Is.EqualTo((new ContentId(area), new ContentId("poison"), 700, true)), area);
+            }
+        }
+
+        /// <summary>
+        /// The effect of an upgrade lands on enemies, so it is a debuff that breaks none of the rules of one; only an upgrade has
+        /// one, and of a skill's upgrades only one.
+        /// </summary>
+        [Test]
+        public void Build_BadUpgradeEffect_Throws()
+        {
+            const string Bad = "'upgrade'";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "toughness").ExtraEffect = "poison", "'toughness'"),
+                (definitions => Skill(definitions, "whirlwind").ExtraEffect = "poison", "'whirlwind'"),
+                (definitions => Skill(definitions, "upgrade").ExtraEffect = definitions.Effects.Find(effect => !effect.IsDebuff).Key, Bad),
+                (definitions => Poison(definitions).Modifiers.Add(new StatModifier { Stat = StatType.ShotRange, Flat = 1 }), Bad),
+                (definitions => Poison(definitions).Modifiers.Add(new StatModifier { Stat = StatType.Strength, Flat = -1 }), Bad),
+                (definitions => (Poison(definitions).IsStun, Skill(definitions, "upgrade").EffectChancePermille) = (true, 999), Bad),
+                (definitions => definitions.Skills.Add(new SkillDefinition { Key = "another", IsPassive = true, UpgradedSkill = "whirlwind", ExtraEffect = "stunned" }), "'whirlwind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, Poisoning);
+
+            var unknown = Poisoning();
+            Skill(unknown, "upgrade").ExtraEffect = "nothing";
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.InstanceOf<KeyNotFoundException>().With.Message.Contains("'nothing'"));
+
+            // The skills that poison by themselves are gone, so only the upgrade's rules can refuse.
+            ContentDefinitions Poisoning()
+            {
+                var definitions = new StunContent().Add(Upgraded(hits: 0, area: 0f));
+                foreach (var skill in definitions.Skills.Where(skill => skill.Effect == "poison"))
+                {
+                    skill.Effect = null;
+                }
+
+                Skill(definitions, "upgrade").ExtraEffect = "poison";
+                return definitions;
+            }
+
+            EffectDefinition Poison(ContentDefinitions definitions) => definitions.Effects.Find(effect => effect.Key == "poison");
+        }
+
+        /// <summary>For whoever comes near is a skill that strikes everyone around its user.</summary>
+        [Test]
+        public void Build_StrikesWhoComesNear_OnlyAroundTheUser()
+        {
+            var definitions = Areas();
+            Skill(definitions, AreaContent.Spin).StrikesWhoComesNear = true;
+            using (var content = new ContentBlobBuilder().Build(definitions))
+            {
+                Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Spin))].StrikesWhoComesNear, Is.True);
+                Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Blast))].StrikesWhoComesNear, Is.False);
+            }
+
+            foreach (string key in new[] { AreaContent.Blast, AreaContent.Sweep, "battle_cry", "toughness" })
+            {
+                var broken = Areas();
+                Skill(broken, key).StrikesWhoComesNear = true;
+                Assert.That(() => new ContentBlobBuilder().Build(broken), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+            }
         }
 
         /// <summary>

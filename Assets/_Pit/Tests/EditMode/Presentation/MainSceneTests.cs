@@ -405,7 +405,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HitEffectOrder + 2, Is.LessThan(0), "the stars, the topmost, too are below the health bars");
             Assert.That(config.HitHeightShare, Is.GreaterThan(0f).And.LessThan(1f), "on the body");
             Assert.That(config.HitDebrisMax, Is.GreaterThan(0).And.LessThan(config.HitEffectMax), "the trails and stars are the last to go missing");
-            Assert.That(config.HitEffectPrewarm, Is.InRange(1, config.HitEffectMax), "no more are ever drawn");
+            Assert.That(config.HitEffectPrewarm, Is.GreaterThanOrEqualTo(config.HitEffectMax), "an effect takes at least one, an area one for each part");
             Assert.That(config.ChargeClipSpeed, Is.GreaterThan(1f), "a charge runs faster than a walk");
             Assert.That(config.SplashStride, Is.GreaterThan(0f).And.LessThan(config.SnapDistance), "a longer way in one frame is a jump");
             Assert.That(config.SplashMax, Is.GreaterThan(0));

@@ -63,7 +63,7 @@ namespace Pit.Tests.Integration
                 Assert.That((sim.KnownLevel(healer, skill), sim.AreRequirementsMet(healer, skill)), Is.EqualTo((1, true)), skill);
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(healer).IsHeldBack, Is.True, "as the mage");
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(healer).IsOn, Is.False, "as the mage");
         }
 
         /// <summary>A wounded member and a dead one, both in reach: the living first, by the order on its bar.</summary>
@@ -101,21 +101,119 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>Its wand in the bag, none of the three can be used, so it neither waits nor heals itself: it walks up and strikes.</summary>
+        /// <summary>
+        /// Only Heal looped: it keeps to the warrior through its fight, in spread too, heals it, and strikes nobody, not even the rat
+        /// beside it.
+        /// </summary>
         [Test]
-        public void Healer_WithoutWand_AttacksByHand()
+        public void Healer_OnlyHealLooped_FollowsItsLeader_StrikesNobody([Values] GroupTargetMode mode)
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = HireHealer(sim);
+            LoopOnlyHeal(sim, healer);
+            var warrior = sim.FindCharacter("starter");
+            var group = sim.CreateGroup(warrior, healer);
+            sim.SetGroupTargetMode(group, mode);
+            sim.SendGroup(group, Arena);
+            var fought = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            Assert.That(sim.SkillsSwung(healer, 80), Is.Empty);
+            var rules = sim.GetSingleton<DecisionRules>();
+            Assert.That(EdgeDistance(sim, warrior, fought), Is.LessThanOrEqualTo(0.5f), "precondition: the warrior fights");
+            Assert.That(EdgeDistance(sim, healer, warrior), Is.LessThanOrEqualTo(rules.RegroupDistance), "it followed");
+
+            var beside = sim.SpawnEnemy("rat", Arena, sim.LocalPosition(healer) + new float2(0f, 0.9f));
+            sim.EntityManager.SetHealth(warrior, 10);
+            Assert.That(sim.SkillsSwung(healer, 40).Distinct(), Is.EqualTo(new[] { Id(HealerContent.Heal) }));
+            Assert.That(sim.EntityManager.Exists(beside), Is.True, "precondition");
+        }
+
+        /// <summary>Alone or leading it stands where it is.</summary>
+        [Test]
+        public void Healer_OnlyHealLooped_AloneOrLeading_Stands([Values] bool isLeading, [Values] GroupTargetMode mode)
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = HireHealer(sim);
+            LoopOnlyHeal(sim, healer);
+            var group = isLeading ? sim.CreateGroup(healer, sim.FindCharacter("starter")) : sim.CreateGroup(healer);
+            sim.SetGroupTargetMode(group, mode);
+            sim.SendGroup(group, Arena);
+            sim.Tick();
+            var start = sim.LocalPosition(healer);
+            sim.SpawnEnemy("rat", Arena, start + new float2(0f, 0.9f));
+            // Not beyond the healer, which the warrior would push along on its way there.
+            sim.SpawnEnemy("rat", Arena, new float2(1.5f, 8.5f));
+
+            Assert.That(sim.SkillsSwung(healer, 60), Is.Empty);
+            // The warrior may brush it.
+            Assert.That(math.distance(sim.LocalPosition(healer), start), Is.LessThan(0.3f));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(healer), Is.False);
+        }
+
+        /// <summary>It attacks nobody, so it takes no enemy away from the others: the warrior goes for the nearest one, the healer's pick.</summary>
+        [Test]
+        public void Healer_OnlyHealLooped_LeadsInSpread_ClaimsNobody()
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = HireHealer(sim);
+            LoopOnlyHeal(sim, healer);
+            var warrior = sim.FindCharacter("starter");
+            var group = sim.CreateGroup(healer, warrior);
+            sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
+            sim.SendGroup(group, Arena);
+            sim.Teleport(warrior, new float2(1.5f, 4.5f));
+            var near = sim.SpawnEnemy("rat", Arena, new float2(4.5f, 4.5f));
+            var far = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 8.5f));
+
+            sim.Tick(80);
+
+            Assert.That(HealthOf(sim, near), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, far), Is.EqualTo(PointReads.Hundredths(RatHealth)));
+        }
+
+        /// <summary>In spread with nobody to fight the others stand; it goes to its leader all the same.</summary>
+        [Test]
+        public void Healer_OnlyHealLooped_SpreadWithoutEnemies_FollowsItsLeader()
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = HireHealer(sim);
+            LoopOnlyHeal(sim, healer);
+            var warrior = sim.FindCharacter("starter");
+            var group = sim.CreateGroup(warrior, healer);
+            sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
+            sim.SendGroup(group, Arena);
+            sim.Teleport(warrior, new float2(8.5f, 8.5f));
+
+            sim.Tick(100);
+
+            Assert.That(EdgeDistance(sim, healer, warrior), Is.LessThanOrEqualTo(sim.GetSingleton<DecisionRules>().RegroupDistance));
+        }
+
+        /// <summary>With its auto-attack on the healer that has nothing else to attack with walks up and strikes.</summary>
+        [Test]
+        public void Healer_OnlyHealLooped_AutoAttackOn_Strikes()
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = SendHealer(sim);
+            LoopOnlyHeal(sim, healer);
+            sim.SetAutoAttack(healer, true);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+
+            Assert.That(sim.SkillsSwung(healer, 100).Distinct(), Is.EqualTo(new[] { Id("slash") }));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+        }
+
+        /// <summary>Its wand in the bag, none of the three can be used: it neither heals itself nor strikes.</summary>
+        [Test]
+        public void Healer_WithoutWand_StrikesNobody()
         {
             using var sim = NewSim(decisions: true);
             var healer = SendHealer(sim);
             sim.MoveItem(sim.EquipmentOf(healer), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(healer), 0);
             sim.EntityManager.SetHealth(healer, 10);
-            var rat = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(2.4f, 1.5f));
 
-            var swings = sim.SkillsSwung(healer, 100);
-
-            Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
-            Assert.That(EdgeDistance(sim, healer, rat), Is.LessThan(0.6f), "at melee range");
-            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(sim.SkillsSwung(healer, 100), Is.Empty);
         }
 
         /// <summary>
@@ -225,6 +323,13 @@ namespace Pit.Tests.Integration
             var healer = HireHealer(sim);
             sim.SendGroup(sim.CreateGroup(healer), Arena);
             return healer;
+        }
+
+        /// <summary>Its bar holds nothing but Heal.</summary>
+        private void LoopOnlyHeal(SimTestWorld sim, Entity healer)
+        {
+            sim.PutOnBar(healer, 1);
+            sim.PutOnBar(healer, 2);
         }
 
         private void Kill(SimTestWorld sim, Entity character)

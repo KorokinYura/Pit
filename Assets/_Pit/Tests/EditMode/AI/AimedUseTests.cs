@@ -274,23 +274,27 @@ namespace Pit.Tests.AI
             AssertLandedAt(sim, hero, skill, OnPond);
         }
 
-        /// <summary>Three trees stand between the pond and the shore cells in range nearest to the hero.</summary>
+        /// <summary>
+        /// Three trees stand between the pond and the shore cells in range nearest to the hero: for a shot, and for a blast that
+        /// asks for a clear line.
+        /// </summary>
         [Test]
-        public void NearestShoreBehindTree_TakesClearOne()
+        public void NearestShoreBehindTree_TakesClearOne([Values(Fireball, Blast)] string skill)
         {
             var content = Pond();
+            (Skill(content, Blast).NeedsClearLine, Skill(content, Blast).Range) = (true, FireballRange);
             Block(content, new int2(5, 4), new int2(5, 5), new int2(5, 6));
             using var sim = AimWorld(content);
-            var hero = ShoreAimer(sim, Fireball);
+            var hero = ShoreAimer(sim, skill);
             var place = new float2(7.7f, 5.5f);
 
             Press(sim, hero, PlaceAim(sim, place));
             sim.Tick();
             AssertStand(sim, hero, new float2(5.5f, 7.5f));
-            WalkUntilUsed(sim, hero, Fireball);
+            WalkUntilUsed(sim, hero, skill);
             TickUntilLanded(sim);
 
-            AssertLandedAt(sim, hero, Fireball, place);
+            AssertLandedAt(sim, hero, skill, place);
         }
 
         /// <summary>The nearest shore cell lies in a pocket between walls and the water.</summary>
@@ -584,6 +588,44 @@ namespace Pit.Tests.AI
             TickUntilLanded(sim);
 
             AssertLandedAt(sim, hero, Fireball, At(0f, distance));
+        }
+
+        /// <summary>An area that doesn't fly but asks for a clear line, in range and past it: the hero walks round as for a shot.</summary>
+        [TestCase(2.9f)]
+        [TestCase(3.4f)]
+        public void LinedBlast_BehindWall_WalksToClearLine(float distance)
+        {
+            var content = Walled();
+            Skill(content, Blast).NeedsClearLine = true;
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Blast);
+            // The walls join the physics world in the second tick.
+            sim.Tick(3);
+
+            Press(sim, hero, PlaceAim(sim, At(0f, distance)));
+            WalkUntilUsed(sim, hero, Blast);
+
+            var line = new ShotLine(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld);
+            Assert.That(line.IsClear(sim.ToWorld(Arena, sim.LocalPosition(hero)), sim.ToWorld(Arena, At(0f, distance))), Is.True);
+            TickUntilLanded(sim);
+            AssertLandedAt(sim, hero, Blast, At(0f, distance));
+        }
+
+        /// <summary>What is low, deep water and fences alike, stops no line.</summary>
+        [Test]
+        public void LinedBlast_OverLowCells_UsedAtOnce()
+        {
+            var content = AimSkills();
+            Skill(content, Blast).NeedsClearLine = true;
+            new TestContent().AddLow(content.Locations.Find(location => location.Key == Arena), new int2(6, 5), new int2(7, 5));
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Blast);
+            sim.Tick(3);
+
+            Press(sim, hero, PlaceAim(sim, At(0f, 2.9f)));
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, Blast);
         }
 
         [Test]
@@ -1344,6 +1386,22 @@ namespace Pit.Tests.AI
             WalkUntilUsedOn(sim, hero, Fireball, rats[1]);
 
             Assert.That(OnlyProjectile(sim).Target, Is.EqualTo(rats[1]));
+        }
+
+        /// <summary>The same for a skill that doesn't fly but asks for a clear line.</summary>
+        [Test]
+        public void LinedBolt_UnitBehindWall_WalksToClearLine()
+        {
+            var content = Walled();
+            Skill(content, Bolt).NeedsClearLine = true;
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Bolt);
+            var rat = Rats(sim, At(0f, 3f))[0];
+            sim.Tick();
+
+            Press(sim, hero, UnitAim(rat));
+
+            WalkUntilUsedOn(sim, hero, Bolt, rat);
         }
 
         /// <summary>The use waits for a swing and the named enemy walks off or steps behind a wall: the hero walks after it.</summary>

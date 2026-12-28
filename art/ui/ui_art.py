@@ -19,6 +19,7 @@ import icons_p06m6  # noqa: E402
 import icons_p06m7  # noqa: E402
 import icons_p06m8  # noqa: E402
 import icons_p07m1  # noqa: E402
+import icons_p07m2  # noqa: E402
 import kit  # noqa: E402
 import kit_m2  # noqa: E402
 import kit_m3  # noqa: E402
@@ -57,7 +58,9 @@ SKILL_ROLES = {"slash": "attack", "battle_cry": "buff", "second_wind": "buff", "
                "charge": "attack", "force_wave": "attack",
                "hobbling_shot": "attack", "hunters_zeal": "buff", "serrated_arrow": "attack", "rain_of_arrows": "attack",
                "light_step": "passive", "frost_arrow": "attack", "bursting_arrow": "attack", "enchanted_arrows": "buff",
-               "arcane_string": "passive", "clear_mind": "passive"}
+               "arcane_string": "passive", "clear_mind": "passive",
+               "ring_of_frost": "attack", "robe_mastery": "passive", "ignite": "passive", "two_handed_focus": "passive",
+               "one_handed_focus": "passive", "ice_spikes": "buff", "meteor": "attack"}
 # EquipmentSlotKind -> its empty slot's silhouette (the two ring and the two earring slots share theirs).
 EQUIP_SLOTS = {"MainHand": "slot_equip_main_hand", "OffHand": "slot_equip_off_hand", "Helmet": "slot_equip_helmet",
                "Armor": "slot_equip_armor", "Gloves": "slot_equip_gloves", "Boots": "slot_equip_boots",
@@ -322,7 +325,7 @@ SKILLS = {'w': 380,
          'needs': {'x': 44, 'y': 40, 'h': 12, 'gap': 8, 'color': 'disabled',
                    'note': "a learnable skill's needs, in this order, gap px apart: 'Level N'; the gold as icon_gold "
                            "(at y +2) and the amount; the book as its name and the character's count of it ('Rare "
-                           "spellbook 0'), in the hub with the stash's after it ('Rare spellbook 0, stash 2'); a part "
+                           "spellbook 0/1'), in the hub with the stash's after it ('Rare spellbook 0/1, stash 2'); a part "
                            "not met in colors.text.warning; it ends 4 px before the Learn button, and when too long "
                            "the book's name is cut with an ellipsis (the row's tooltip lists every need in full)"},
          'state': {'right': 4, 'y': 4, 'h': 12,
@@ -332,11 +335,11 @@ SKILLS = {'w': 380,
                    'note': 'a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, '
                            'disabled until all is met'}}}
 STATS = {'w': 260,
- 'h': 442,
+ 'h': 426,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
  'note': "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and "
          "the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room "
-         "under the last check box",
+         "under the check box",
  'level': {'x': 0, 'y': 0, 'h': 12, 'note': "'Level N' left (colors.text.title), the class's name right"},
  'xp': {'x': 0, 'y': 14, 'w': 117, 'h': 12, 'name': {'x': 6, 'text': 'XP'},
         'note': "bar_back with bar_xp inside (2 px inset), its name at the left inside, the value centered ('45/600')"},
@@ -363,14 +366,12 @@ STATS = {'w': 260,
                                               'slider_thumb_disabled']}},
              'note': 'the heal threshold and the mana threshold in the two columns, then the search distance over the whole '
                      'width; each a label row and, 14 below it, the slider'},
- 'basicAttack': {'y': 374, 'h': 12, 'box': 12, 'label': {'x': 18},
-                 'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
-                             'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],
-                 'note': "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its "
-                         'label; checked while autobattle uses the basic attack between the looped skills'},
- 'autoAttack': {'y': 390,
-                'note': 'a check box like basicAttack under it; checked while the character attacks enemies nearby by '
-                        'itself, under manual control and without an order'}}
+ 'autoAttack': {'y': 374, 'h': 12, 'box': 12, 'label': {'x': 18},
+                'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
+                            'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],
+                'note': "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its "
+                        'label; checked while the character uses its basic attack without an attack order, on autobattle '
+                        'and under manual control'}}
 ENHANCEMENT = {'w': 260,
  'h': 282,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
@@ -848,7 +849,8 @@ def write(out):
     effects = {**dict.fromkeys(kit_m2.EFFECTS, kit_m2.effect_icon), **dict.fromkeys(kit_p06m4.EFFECTS, kit_p06m4.effect_icon),
                **dict.fromkeys(icons_p06m7.EFFECTS, icons_p06m7.effect_icon),
                **dict.fromkeys(icons_p06m8.EFFECTS, icons_p06m8.effect_icon),
-               **dict.fromkeys(icons_p07m1.EFFECTS, icons_p07m1.effect_icon)}
+               **dict.fromkeys(icons_p07m1.EFFECTS, icons_p07m1.effect_icon),
+               **dict.fromkeys(icons_p07m2.EFFECTS, icons_p07m2.effect_icon)}
     for key, draw in effects.items():
         path = f"Icons/Effects/{key}.png"
         draw(key).image().save(f"{out}/{path}")
@@ -859,8 +861,8 @@ def write(out):
         path = f"Icons/Classes/{key}.png"
         draw().image().save(f"{out}/{path}")
         icon_map["classes"][key] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
-    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS}, "Items"),
-                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS}, "Skills")):
+    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS}, "Items"),
+                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS, **icons_p07m2.SKILLS}, "Skills")):
         for key, draw in table.items():
             path = f"Icons/{folder}/{key}.png"
             draw().image().save(f"{out}/{path}")
@@ -869,9 +871,9 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 26,
+        "version": 27,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1)",
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2)",
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,

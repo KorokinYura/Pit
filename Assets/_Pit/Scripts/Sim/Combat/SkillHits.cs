@@ -104,13 +104,13 @@ namespace Pit.Sim.Combat
         /// EnemiesAround and EnemiesInCone ignore the chosen target and are OutOfRange with nobody around or in the cone, which
         /// points along <paramref name="direction"/> (DirectionOf at the swing's start). An area around the
         /// target is wider by <paramref name="extraAreaRadius"/>, what the use's upgrades add; the target itself must be in the
-        /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives. A use at a
+        /// skill's own range unless <paramref name="isAnyDistance"/>: the use lands on it wherever in the location it went. A shot
+        /// is launched at its target alone: who its burst hits is asked when it arrives. A use at a
         /// place (<paramref name="aim"/>) has no target: an area around it is collected there, OutOfRange with nobody in it, its
         /// range not asked for again; a cone needs only its direction; a shot at a place is launched without asking here. A
-        /// FallenAlly skill's target is the dead character, not its body. A target the player named by hand
-        /// (<paramref name="aim"/> names a unit) is not asked for its range: the use lands on it wherever in the location it went.
+        /// FallenAlly skill's target is the dead character, not its body.
         /// </summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, int level, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, bool isAnyDistance, float2 direction, float extraAreaRadius, ref SkillBlob skill, int level, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -129,7 +129,7 @@ namespace Pit.Sim.Combat
 
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
-                    var result = CollectChosenTarget(user, chosenTarget, aim.NamedUnit != Entity.Null, ref skill, rules.ReachOf(ref skill, level, _finalStats[user].Value), ref targets);
+                    var result = CollectChosenTarget(user, chosenTarget, isAnyDistance, ref skill, rules.ReachOf(ref skill, level, _finalStats[user].Value), ref targets);
                     float areaRadius = skill.RadiusAtImpact(extraAreaRadius);
                     if (result == SkillUseResult.Used && areaRadius > 0f)
                     {
@@ -156,9 +156,9 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// The targets of a use that starts now, the one check the swing start and hand use share. At a place
-        /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a shot whose line there is blocked, else
+        /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a skill that needs a line and whose line there is blocked, else
         /// Used, and <paramref name="targets"/> stays empty. On a target: InvalidTarget for a cone without a living enemy here to
-        /// point at, then CollectTargets, then TooClose for a target nearer than the skill's MinRange, then NoClearLine for a shot
+        /// point at, then CollectTargets, then TooClose for a target nearer than the skill's MinRange, then NoClearLine for such a skill
         /// whose line to its target is blocked or a charge whose body doesn't fit through to it, then StrongerEffectActive when
         /// the use at <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets
         /// would take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
@@ -178,9 +178,9 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.InvalidTarget;
             }
 
-            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range. Without
-            // the aim, since one the player named must be in range at the start too.
-            var result = CollectTargets(user, chosenTarget, default, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, level, rules, sensor, ref targets);
+            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range. One the
+            // player named must be in range at the start too.
+            var result = CollectTargets(user, chosenTarget, aim, isAnyDistance: false, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, level, rules, sensor, ref targets);
             var reach = rules.ReachOf(ref skill, level, _finalStats[user].Value);
             if (result == SkillUseResult.Used && (reach.NeedsLine || reach.MinRange > 0f))
             {
@@ -304,17 +304,12 @@ namespace Pit.Sim.Combat
         /// magic percent; a blow and a skill's shot don't. A push goes the way PushWay says. A raised target is no unit:
         /// nothing of it but its fall is read.
         /// </summary>
-        public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
+        public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
             ref var level = ref skill.AtLevel(origin.Level);
             if (level.Damages)
             {
-                // Read in place: the indexer would copy the whole StatBlock.
-                ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
-                int magicPercent = level.MagicDamagePercent + (skill.IsBasicAttack && skill.IsShot ? origin.Stats.ShotMagic : 0);
-                int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, targetStats.Defense, origin.Stats.MagicAttack, magicPercent, targetStats.MagicDefense);
-                amount = rules.TakeShare(amount, origin.AttackShare);
-                amount = rules.ApplySpread(ref random, amount);
+                int amount = rules.ApplySpread(ref random, DamageBeforeSpread(origin, target, ref skill, rules));
                 bool isCritical = rules.RollCrit(ref random, origin.Crit.x);
                 if (isCritical)
                 {
@@ -324,7 +319,7 @@ namespace Pit.Sim.Combat
                 amount = rules.ApplyDamageDealt(amount, origin.Stats.DamageDealt);
 
                 var damage = commands.CreateEntity(_damageArchetype);
-                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, IsShot = origin.IsShot, ShotWay = origin.ShotWay });
+                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, SkillId = skill.Id, IsShot = origin.IsShot, ShotWay = origin.ShotWay });
             }
 
             if (level.Heals)
@@ -349,18 +344,14 @@ namespace Pit.Sim.Combat
 
             if (!skill.EffectId.IsNone)
             {
-                var effect = commands.CreateEntity(_effectArchetype);
-                commands.SetComponent(effect, new ApplyEffectRequest
-                {
-                    Target = target,
-                    Source = origin.User,
-                    EffectId = skill.EffectId,
-                    ChancePermille = skill.EffectChancePermille,
-                    Level = origin.Level,
-                    PowerPercent = level.EffectPowerPercent,
-                    Attack = origin.Stats.Attack,
-                    MagicAttack = origin.Stats.MagicAttack,
-                });
+                RequestEffect(origin, target, skill.EffectId, skill.EffectChancePermille, level.EffectPowerPercent, ref commands);
+            }
+
+            int upgradeIndex = origin.EffectUpgradeId.IsNone ? -1 : content.FindSkill(origin.EffectUpgradeId);
+            if (upgradeIndex >= 0)
+            {
+                ref var upgrade = ref content.Skills[upgradeIndex];
+                RequestEffect(origin, target, upgrade.ExtraEffectId, upgrade.EffectChancePermille, upgrade.AtLevel(1).EffectPowerPercent, ref commands);
             }
 
             if (skill.PushDistance > 0f)
@@ -368,6 +359,50 @@ namespace Pit.Sim.Combat
                 var push = commands.CreateEntity(_pushArchetype);
                 commands.SetComponent(push, new PushRequest { Target = target, Source = origin.User, Direction = PushWay(origin, target), Distance = skill.PushDistance });
             }
+        }
+
+        /// <summary>
+        /// The least the skill's hit takes from this target as both are now, whatever is rolled: the lowest spread and no crit. 0 for a
+        /// skill that does no damage and for a target that is no unit.
+        /// </summary>
+        public int LeastDamage(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules)
+        {
+            return skill.AtLevel(origin.Level).Damages && _finalStats.HasComponent(target)
+                ? rules.ApplyDamageDealt(rules.LeastSpread(DamageBeforeSpread(origin, target, ref skill, rules)), origin.Stats.DamageDealt)
+                : 0;
+        }
+
+        /// <summary>What a projectile's hit counts with: its shooter as it was at the launch. Whom it is credited to and its way are the landing's to say.</summary>
+        public HitOrigin OriginOf(in Projectile projectile)
+        {
+            return new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = projectile.AttackShare, IsShot = true };
+        }
+
+        /// <summary>A damaging hit's two parts against the target's defenses of now, and the share of them the hit takes.</summary>
+        private int DamageBeforeSpread(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules)
+        {
+            ref var level = ref skill.AtLevel(origin.Level);
+            // Read in place: the indexer would copy the whole StatBlock.
+            ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
+            int magicPercent = level.MagicDamagePercent + (skill.IsBasicAttack && skill.IsShot ? origin.Stats.ShotMagic : 0);
+            int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, targetStats.Defense, origin.Stats.MagicAttack, magicPercent, targetStats.MagicDefense);
+            return rules.TakeShare(amount, origin.AttackShare);
+        }
+
+        private void RequestEffect(in HitOrigin origin, Entity target, ContentId effectId, int chancePermille, int powerPercent, ref EntityCommandBuffer commands)
+        {
+            var effect = commands.CreateEntity(_effectArchetype);
+            commands.SetComponent(effect, new ApplyEffectRequest
+            {
+                Target = target,
+                Source = origin.User,
+                EffectId = effectId,
+                ChancePermille = chancePermille,
+                Level = origin.Level,
+                PowerPercent = powerPercent,
+                Attack = origin.Stats.Attack,
+                MagicAttack = origin.Stats.MagicAttack,
+            });
         }
 
         /// <summary>
@@ -476,6 +511,15 @@ namespace Pit.Sim.Combat
         public bool HasFallenSinceStart(in Swing swing)
         {
             return _fallen.TryGetComponent(swing.Target, out var fall) && fall.HasFallenSince(swing.StartTick);
+        }
+
+        /// <summary>
+        /// The swing's target is dead, has left the user's location or has fallen since the swing's start, although a Rejoin may have
+        /// raised it since.
+        /// </summary>
+        public bool IsTargetLost(Entity user, in Swing swing)
+        {
+            return !Living.IsStillAliveInLocationOf(swing.Target, user, swing.StartTick, _fallen);
         }
 
         /// <summary>The index of the location a unit is in.</summary>

@@ -1,0 +1,444 @@
+fileFormatVersion: 2
+guid: 2b280d011f996b046ac223596807ff6f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1785068306106125341
+    second: cast_spark_0
+  - first:
+      213: 3837282755620699090
+    second: cast_spark_1
+  - first:
+      213: -4173449155303974091
+    second: cast_spark_2
+  - first:
+      213: 7608289257044758124
+    second: cast_spark_3
+  - first:
+      213: 9031281093307293310
+    second: cast_spark_4
+  - first:
+      213: 6378612690718822519
+    second: cast_spark_5
+  - first:
+      213: 4835853281521942630
+    second: cast_spark_6
+  - first:
+      213: 906022547573993889
+    second: cast_spark_7
+  - first:
+      213: -3921024314695033235
+    second: cast_spark_8
+  - first:
+      213: 5959962544189478845
+    second: cast_spark_9
+  - first:
+      213: 4659942030962600077
+    second: cast_spark_10
+  - first:
+      213: -2748602772696761499
+    second: cast_spark_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cast_spark_0_0
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 20
+        width: 12
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 265f78efe1c21d34bbd3224e1cd58bf9
+      internalID: 1783524642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_1
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 20
+        width: 14
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9e57b94369196742a2b7a45ea2cde2c
+      internalID: 345954825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_2
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 18
+        width: 15
+        height: 14
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd91d706bb89f474fa811acc04afa3db
+      internalID: 1129188219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_3
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 15
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9b946f0f02b46a4cb55845d7121e444
+      internalID: -1880739065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_4
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 18
+        width: 18
+        height: 14
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfc57661b068d0e4e982ee21582e5c78
+      internalID: -1106041183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_5
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 12
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec7acd75669398941a562e7f79a18c23
+      internalID: 2108283818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_6
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 13
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31f4f23a487acdb44a82e87b97487af7
+      internalID: -2058488530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_7
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 9
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.59090906, y: 0.5652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abbb3985caf1d2141bc636d53fe3f3ca
+      internalID: -1727390216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_8
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 8
+        width: 24
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc58c1f74f20c0c48ba27e93584e0818
+      internalID: -1812239800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_9
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 2
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.52, y: 0.56666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3462f0fab12e27542a57a7d0110fa774
+      internalID: -1159360889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_10
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 0
+        width: 28
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.46875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e6d3c7d94e054c48abb11d332219969
+      internalID: 1776365584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_spark_0_11
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d70ef52f2a7ad04ebdeec838b17ded1
+      internalID: -1719450165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5fb584abca04dcc4caedddca12fdf0dc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cast_spark_0_0: 1783524642
+      cast_spark_0_1: 345954825
+      cast_spark_0_10: 1776365584
+      cast_spark_0_11: -1719450165
+      cast_spark_0_2: 1129188219
+      cast_spark_0_3: -1880739065
+      cast_spark_0_4: -1106041183
+      cast_spark_0_5: 2108283818
+      cast_spark_0_6: -2058488530
+      cast_spark_0_7: -1727390216
+      cast_spark_0_8: -1812239800
+      cast_spark_0_9: -1159360889
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

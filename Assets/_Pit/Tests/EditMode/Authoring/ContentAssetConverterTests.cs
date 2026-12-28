@@ -44,7 +44,6 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
             warrior.BasicAttack = slash;
-            warrior.HoldsBackBasicAttack = true;
             warrior.AutoAttacks = false;
             warrior.Skills.Add(slash);
 
@@ -54,7 +53,6 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
             Assert.That(content.Classes[0].IsStarter, Is.True);
             Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
-            Assert.That(content.Classes[0].HoldsBackBasicAttack, Is.True);
             Assert.That(content.Classes[0].AutoAttacks, Is.False);
             Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
         }
@@ -207,6 +205,32 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.UpgradedSkill, skill.ExtraHits, skill.ExtraAreaRadius)), Is.EquivalentTo(new[] { ("spin", (string?)null, 0, 0f), ("second_spin", "spin", 1, 0.5f) }));
         }
 
+        [Test]
+        public void Convert_NeedsClearLine()
+        {
+            var meteor = Create<SkillAsset>("meteor");
+            meteor.NeedsClearLine = true;
+            var rain = Create<SkillAsset>("rain");
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { meteor, rain });
+
+            Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.NeedsClearLine)), Is.EquivalentTo(new[] { ("meteor", true), ("rain", false) }));
+        }
+
+        [Test]
+        public void Convert_ExtraEffect_AndNearSkill()
+        {
+            var ring = Create<SkillAsset>("ring");
+            var ignite = Create<SkillAsset>("ignite");
+            var burning = Create<EffectAsset>("burning");
+            ring.StrikesWhoComesNear = true;
+            (ignite.IsPassive, ignite.UpgradedSkill, ignite.ExtraEffect) = (true, ring, burning);
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { ring, ignite, burning });
+
+            Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.ExtraEffect, skill.StrikesWhoComesNear)), Is.EquivalentTo(new[] { ("ring", (string?)null, true), ("ignite", "burning", false) }));
+        }
+
         /// <summary>It would name nothing.</summary>
         [Test]
         public void Convert_UpgradedNameWithoutUpgradedSkill_Throws()
@@ -222,7 +246,7 @@ namespace Pit.Tests.Authoring
         {
             var shot = Create<SkillAsset>("shoot");
             shot.ProjectileSpeed = 12f;
-            shot.ProjectileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            shot.ProjectileClip.Frames = new[] { AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png") };
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot });
 
@@ -264,12 +288,46 @@ namespace Pit.Tests.Authoring
 
         /// <summary>It would fly unseen.</summary>
         [Test]
-        public void Convert_ShotWithoutASprite_Throws()
+        public void Convert_ShotWithoutAClip_Throws()
         {
             var shot = Create<SkillAsset>("shoot");
             shot.ProjectileSpeed = 12f;
 
-            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileSprite"));
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileClip"));
+        }
+
+        /// <summary>Only a projectile's hit plays it.</summary>
+        [Test]
+        public void Convert_HitClipWithoutProjectileSpeed_Throws()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var jab = Create<SkillAsset>("jab");
+            (jab.ProjectileSpeed, jab.ProjectileClip.Frames, jab.HitClip.Frames) = (12f, new[] { sprite }, new[] { sprite });
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.Nothing, "precondition: a shot may have one");
+
+            jab.ProjectileSpeed = 0f;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.ArgumentException.With.Message.Contains("'jab'").And.Message.Contains("HitClip"));
+        }
+
+        /// <summary>Only an area that lands at the impact around a target falls anywhere: a shot's bursts later, and one around the user goes with it.</summary>
+        [Test]
+        public void Convert_FallingClipsWithoutAnAreaThatFalls_Throws([Values] bool isCircle, [Values("no area", "a shot", "around the user")] string flaw)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var rock = Create<SkillAsset>("rock");
+            (rock.AreaRadius, rock.ProjectileClip.Frames) = (2f, new[] { sprite });
+            (rock.CastCircle, rock.FallClip.Frames) = isCircle ? (new[] { sprite }, new Sprite[0]) : (new Sprite[0], new[] { sprite });
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rock }), Throws.Nothing, "precondition: an area around a target may");
+
+            (rock.AreaRadius, rock.ProjectileSpeed, rock.Target) = flaw switch
+            {
+                "no area" => (0f, 0f, SkillTarget.Enemy),
+                "a shot" => (2f, 12f, SkillTarget.Enemy),
+                _ => (2f, 0f, SkillTarget.EnemiesAround),
+            };
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rock }), Throws.ArgumentException.With.Message.Contains("'rock'").And.Message.Contains(isCircle ? "CastCircle" : "FallClip"));
         }
 
         /// <summary>One of the two would never show.</summary>
@@ -286,10 +344,46 @@ namespace Pit.Tests.Authoring
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned }), Throws.ArgumentException.With.Message.Contains("'stunned'").And.Message.Contains("MarkClip"));
         }
 
+        /// <summary>A shot without a clip would wait over the head unseen, and one too many would never fly.</summary>
+        [Test]
+        public void Convert_WaitingShots_AsManyAsTheEffectLaunches([Values("missing", "too many", "without a skill", "incomplete")] string flaw)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var spike = Create<SkillAsset>("spike");
+            (spike.ProjectileSpeed, spike.ProjectileClip.Frames, spike.HitCount, spike.HitIntervalTicks) = (12f, new[] { sprite }, 2, 1);
+            var spikes = Create<EffectAsset>("spikes");
+            spikes.LaunchedSkill = spike;
+            spikes.WaitingShots = new[] { Waiting(sprite), Waiting(sprite) };
+            Assert.That(new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spike, spikes }).Effects.Single().LaunchedSkill, Is.EqualTo("spike"));
+
+            switch (flaw)
+            {
+                case "missing":
+                    spikes.WaitingShots = new[] { Waiting(sprite) };
+                    break;
+                case "too many":
+                    spikes.WaitingShots = new[] { Waiting(sprite), Waiting(sprite), Waiting(sprite) };
+                    break;
+                case "without a skill":
+                    spikes.LaunchedSkill = null;
+                    break;
+                default:
+                    spikes.WaitingShots[1].Clip.Frames = new Sprite[0];
+                    break;
+            }
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spike, spikes }), Throws.ArgumentException.With.Message.Contains("'spikes'").And.Message.Contains("WaitingShots"));
+        }
+
+        private WaitingShot Waiting(Sprite sprite)
+        {
+            return new WaitingShot { Clip = new SpriteClip { Frames = new[] { sprite } } };
+        }
+
         [Test]
         public void ShippedSkills_KeepTheirKind()
         {
-            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind" };
+            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus", "ignite", "ice_spikes" };
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {
@@ -297,7 +391,7 @@ namespace Pit.Tests.Authoring
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
                 // A skill with a magic damage part is a magic skill (Plan 06 M2 Task 4), the arcane archer's shots with both parts
                 // too (Plan 07 M1), and so is one that raises the dead or heals by magic attack (Plan 06 M7), and those listed,
-                // which deal nothing themselves: the mage's push (M8) and the arcane archer's own; every other shipped one is physical.
+                // which deal nothing themselves: the mage's push (M8), its buff that launches the shots and the passives of the mage and the arcane archer; every other shipped one is physical.
                 bool isMagic = skill.MagicDamagePercent > 0 || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || harmless.Contains(skill.name);
                 Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;

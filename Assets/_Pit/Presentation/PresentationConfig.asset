@@ -586,10 +586,11 @@ MonoBehaviour:
       - {fileID: 7085756698603549186, guid: c4ff7dcb4ea36e7488631d5880747579, type: 3}
       FramesPerSecond: 20
   HitEffectOrder: -3
+  CastOffset: {x: 0.421875, y: 0.515625}
   HitHeightShare: 0.45
   HitDebrisMax: 100
   HitEffectMax: 150
-  HitEffectPrewarm: 150
+  HitEffectPrewarm: 300
   HitPipelines: {fileID: -6766982352335285333, guid: 52e17df0d50a35a499872d8e8093e339, type: 3}
   InCombatSeconds: 3
   DefaultZoom: 6

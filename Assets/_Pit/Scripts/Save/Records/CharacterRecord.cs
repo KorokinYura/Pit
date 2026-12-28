@@ -26,7 +26,10 @@ namespace Pit.Save.Records
         public int? ManaThresholdPercent;
         /// <summary>Autobattle search distance; a save written before it was kept reads as 0 and loads as the default.</summary>
         public float SearchRadius;
-        /// <summary>BasicAttackUse; null in a save written before it was kept: it loads as the class's value.</summary>
+        /// <summary>
+        /// Only read, from a save of the time autobattle had a setting of its own: whether it held the basic attack back. It
+        /// decides AutoAttack over <see cref="AutoAttacks"/>. Null in every other save, and never written.
+        /// </summary>
         public bool? HoldsBackBasicAttack;
         /// <summary>AutoAttack; null in a save written before it was kept: it loads as the class's value.</summary>
         public bool? AutoAttacks;

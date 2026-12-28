@@ -89,14 +89,14 @@ FixedStepSimulationSystemGroup
                      test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
                      then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
                      buy → enhance → instance attach → dismantle → craft → heal and mana thresholds → search distance →
-                     basic attack use → auto-attack → group tactics → group name → skill learning → skill raise → toggle switch → buyback →
+                     auto-attack → group tactics → group name → skill learning → skill raise → toggle switch → buyback →
                      take quest → abandon → turn in → set appearance (last: a look changes no rule). Rejoin runs before
                      every other hub command, so a rejoining character arrives on up-to-date stats.
   SimInputGroup      enemy spawn (first) → enemy decisions → rejoin arrivals → character decisions (intents from AI and
                      manual orders)
   SimActionGroup     movement (velocities, first) → skill execution (starts swings and charges) → charges (end, start
-                     their blow) → skill impact (lands due swings, launches shots) → projectile flight → effect ticks →
-                     regeneration, with toggle upkeep between skill impact and effect ticks; loot pickup last
+                     their blow) → skill impact (lands due swings, launches shots) → effect launches (the shots
+                     an effect sends by itself) → projectile flight → effect ticks → regeneration, with toggle upkeep between skill impact and effect ticks; loot pickup last
   PhysicsSystemGroup Unity Physics step
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) and pushes → stat recalculation →
                      mana restores → damage (heals first) → calls for help → death → health of enemies led out

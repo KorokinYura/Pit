@@ -38,6 +38,8 @@ namespace Pit.Sim.AI
         public Entity ObservedGroup;
         public BlobAssetReference<ContentBlob> Content;
         public UnitSensor Sensor;
+        /// <summary>Whom each character's own shots in flight are sure to kill: it doesn't go for them by itself.</summary>
+        public SureKills SureKills;
         public SkillUsability Usability;
         /// <summary>The level a use counts at, so the level its buff would land at.</summary>
         public SkillLevels Levels;
@@ -55,6 +57,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<Fallen> Fallen;
         /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise.</summary>
         public bool HasBodies;
+        /// <summary>Whether any item lies on the ground in the location: without one nobody asks who guards it (IsLootGuarded).</summary>
+        public bool HasGroundItems;
         public ComponentLookup<Team> Teams;
         public ComponentLookup<Character> Characters;
         public ComponentLookup<Control> Controls;
@@ -75,7 +79,6 @@ namespace Pit.Sim.AI
         public ComponentLookup<HealThreshold> HealThresholds;
         public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
-        public ComponentLookup<BasicAttackUse> BasicAttackUses;
         public ComponentLookup<AutoAttack> AutoAttacks;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
@@ -91,6 +94,7 @@ namespace Pit.Sim.AI
         public BusyUnits Busy;
         public ComponentLookup<GroupTactics> Tactics;
         public TargetPick Picks;
+        public EnemyTemper Temper;
         public HandUseTarget HandTargets;
         /// <summary>This tick's refused hand uses, played back at the end of OnUpdate; created by the first one.</summary>
         public EntityCommandBuffer Refusals;
@@ -101,10 +105,17 @@ namespace Pit.Sim.AI
         public NativeList<Entity> HitTargets;
         /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
         public float NearestEnemyDistance;
+        /// <summary>
+        /// A living enemy of the location, a target or not, that is no calm passive one (EnemyTemper) is within LootSafeRadius: the
+        /// character picks up no loot. Kept with NearestEnemyDistance, but only for a character on autobattle while HasGroundItems;
+        /// false for any other.
+        /// </summary>
+        public bool IsLootGuarded;
 
         /// <summary>
         /// A living enemy of the location, a target or not, is within LootSafeRadius of the character being decided on
-        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets).
+        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets), calm or not; loot
+        /// asks IsLootGuarded instead.
         /// </summary>
         public bool IsEnemyNear => NearestEnemyDistance <= LootSafeRadius;
 

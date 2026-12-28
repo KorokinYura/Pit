@@ -179,11 +179,14 @@ namespace Pit.Tests.Combat
             Assert.That(math.distance(sim.LocalPosition(between), new float2(4.5f, 1.5f)), Is.LessThan(1e-3f), "nothing pushed it");
         }
 
-        /// <summary>At 100 a second the first step is the last one: a target that dies during it isn't hit either.</summary>
+        /// <summary>
+        /// A basic attack's shot vanishes with its target, a skill's flies on to where that one last was; neither hits anybody. At
+        /// 100 a second the first step is the last one: a target that dies during it isn't hit either.
+        /// </summary>
         [Test]
-        public void TargetDies_ProjectileGone_NoHit([Values(12f, 100f)] float projectileSpeed)
+        public void TargetDies_BasicShotGone_SkillsFliesOn_NoHit([Values(12f, 100f)] float projectileSpeed, [Values] bool isBasic)
         {
-            var content = ShotContent();
+            var content = ShotContent(isBasic);
             Skill(content, Shoot).ProjectileSpeed = projectileSpeed;
             using var sim = NewSim(content);
             var hero = Solo(sim);
@@ -197,8 +200,35 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "precondition: dead");
             sim.Tick();
 
+            // At 100 a second it is over the place by now.
+            AssertLost(sim, isGone: isBasic || projectileSpeed > 12f);
+            Assert.That(Hp(sim, near), Is.EqualTo(30));
+        }
+
+        /// <summary>It flies on to where the flight last saw the target and ends there, though a neighbour stands at that very place.</summary>
+        [Test]
+        public void TargetDies_SkillsShot_EndsWhereItLastWas()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, Far);
+            var last = Far + new float2(0f, 2f);
+
+            Fire(sim, hero, rat);
+            sim.Teleport(rat, last);
+            sim.RequestDamage(rat, 1000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "precondition: dead");
+            var near = sim.SpawnEnemy("rat", Arena, last);
+            var place = float2.zero;
+            for (int i = 0; i < 10 && sim.Projectiles().Length > 0; i++)
+            {
+                place = sim.LocalPosition(sim.Projectiles().Single());
+                sim.Tick();
+            }
+
             Assert.That(sim.Projectiles(), Is.Empty);
-            AssertNoHits(sim, 6);
+            Assert.That(math.distance(place, last), Is.LessThan(0.01f));
             Assert.That(Hp(sim, near), Is.EqualTo(30));
         }
 
@@ -207,9 +237,9 @@ namespace Pit.Tests.Combat
         /// time the flight looks, but the shot was at its last life.
         /// </summary>
         [Test]
-        public void TargetDiesAndRejoins_ProjectileGone_NoHit()
+        public void TargetDiesAndRejoins_NoHit([Values] bool isBasic)
         {
-            using var sim = NewSim();
+            using var sim = NewSim(ShotContent(isBasic));
             var hero = sim.Hire("hero", "warrior");
             var group = sim.CreateGroup(hero, sim.Hire("other", "warrior"));
             sim.SendGroup(group, Arena);
@@ -223,8 +253,8 @@ namespace Pit.Tests.Combat
             sim.Rejoin(group);
 
             Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(hero), Is.False, "precondition: back in the tick after");
-            Assert.That(sim.Projectiles(), Is.Empty);
-            AssertNoHits(sim, 10);
+            AssertLost(sim, isBasic);
+            sim.Tick(4);
 
             Fire(sim, rat, hero);
             sim.Tick(7);
@@ -232,9 +262,9 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
-        public void TargetRecalled_ProjectileGone_NoHit()
+        public void TargetRecalled_NoHit([Values] bool isBasic)
         {
-            using var sim = NewSim();
+            using var sim = NewSim(ShotContent(isBasic));
             var hero = sim.Hire("hero", "warrior");
             var group = sim.CreateGroup(hero);
             sim.SendGroup(group, Arena);
@@ -243,17 +273,19 @@ namespace Pit.Tests.Combat
             Fire(sim, rat, hero);
             AssertInFlight(sim);
             sim.Recall(group);
-            Assert.That(sim.Projectiles(), Is.Empty);
+            Assert.That(sim.Projectiles().Length, Is.EqualTo(isBasic ? 0 : 1));
             sim.SendGroup(group, Arena);
+            sim.Teleport(hero, Entry + new float2(0f, 4f));
 
             AssertNoHits(sim, 6);
+            Assert.That(sim.Projectiles(), Is.Empty);
             Assert.That(Hp(sim, hero), Is.EqualTo(100));
         }
 
         [Test]
-        public void TargetInAnotherLocation_ProjectileGone_NoHit()
+        public void TargetInAnotherLocation_NoHit([Values] bool isBasic)
         {
-            using var sim = NewSim();
+            using var sim = NewSim(ShotContent(isBasic));
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, Far);
 
@@ -263,8 +295,7 @@ namespace Pit.Tests.Combat
             sim.EntityManager.SetSharedComponent(rat, new LocationId { Index = elsewhere.Index });
             sim.Tick();
 
-            Assert.That(sim.Projectiles(), Is.Empty);
-            AssertNoHits(sim, 6);
+            AssertLost(sim, isBasic);
         }
 
         /// <summary>Both hits are requested in one tick; ApplyDamageSystem's order gives the kill to the lower source id.</summary>
@@ -498,6 +529,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(hits, Has.Count.EqualTo(1));
             Assert.That(hits[0].IsShot, Is.True);
+            Assert.That(hits[0].SkillId, Is.EqualTo(new ContentId(Shoot)));
             Assert.That(math.distance(hits[0].ShotWay, new float2(0f, -1f)), Is.LessThan(1e-3f), $"{hits[0].ShotWay}");
         }
 
@@ -687,9 +719,16 @@ namespace Pit.Tests.Combat
             return new SimTestWorld(content ?? ShotContent(), decisions: false);
         }
 
-        private ContentDefinitions ShotContent()
+        /// <param name="isBasic">Some bow shoots it, which makes it a basic attack in everyone's hands.</param>
+        private ContentDefinitions ShotContent(bool isBasic = false)
         {
-            return new ShootContent().Add(new TestContent().Create());
+            var content = new ShootContent().Add(new TestContent().Create());
+            if (isBasic)
+            {
+                content.Items.Add(new ItemDefinition { Key = "bow", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Weapon = WeaponType.PhysicalBow, AttackSpeed = 100, BasicAttackSkill = Shoot, Modifiers = { new StatModifier { Stat = StatType.Attack, Flat = 1 }, new StatModifier { Stat = StatType.MagicAttack, Flat = 1 } } });
+            }
+
+            return content;
         }
 
         private void Poison(ContentDefinitions content, string skillKey)
@@ -743,6 +782,14 @@ namespace Pit.Tests.Combat
         private void AssertInFlight(SimTestWorld sim)
         {
             Assert.That(sim.Projectiles().Length, Is.EqualTo(1), "precondition: the shot is in the air");
+        }
+
+        /// <summary>The shot whose target was lost is gone now, or flies on and is gone within 6 ticks; it hits nobody.</summary>
+        private void AssertLost(SimTestWorld sim, bool isGone)
+        {
+            Assert.That(sim.Projectiles().Length, Is.EqualTo(isGone ? 0 : 1));
+            AssertNoHits(sim, 6);
+            Assert.That(sim.Projectiles(), Is.Empty);
         }
 
         private void AssertNoHits(SimTestWorld sim, int ticks)

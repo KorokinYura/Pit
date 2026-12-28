@@ -57,7 +57,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _clips = _rig.Config.HitEffects;
             _frame = new PresentationFrame(_sim, _rig);
-            _effects = new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.Destroyer);
+            _effects = new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.SortedSpriteMaterial, _rig.Destroyer);
             _trails = new MoveTrails(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _effects, _rig.Waters, _rig.Config);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);

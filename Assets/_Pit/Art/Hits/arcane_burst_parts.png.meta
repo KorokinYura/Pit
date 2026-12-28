@@ -1,0 +1,1154 @@
+fileFormatVersion: 2
+guid: 970ee2cfa7ab29644be96815fd6eae66
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1731959641956127299
+    second: arcane_burst_parts_0
+  - first:
+      213: -4997664150050639478
+    second: arcane_burst_parts_1
+  - first:
+      213: 2346664239368164139
+    second: arcane_burst_parts_2
+  - first:
+      213: 386136389812568752
+    second: arcane_burst_parts_3
+  - first:
+      213: 7772366751988659811
+    second: arcane_burst_parts_4
+  - first:
+      213: -7879704880675490413
+    second: arcane_burst_parts_5
+  - first:
+      213: -8804879865367601227
+    second: arcane_burst_parts_6
+  - first:
+      213: 2155470887460910248
+    second: arcane_burst_parts_7
+  - first:
+      213: -565149894644879526
+    second: arcane_burst_parts_8
+  - first:
+      213: 6877862382897558761
+    second: arcane_burst_parts_9
+  - first:
+      213: -6352027238996255549
+    second: arcane_burst_parts_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 20
+        width: 50
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bbacb17110896b4bbab054f86e86f04
+      internalID: 1344693866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 69
+        width: 91
+        height: 46
+      alignment: 9
+      pivot: {x: 0.4945055, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6b18d171d4b1924195f39892d8a9305
+      internalID: 1159760080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 56
+        width: 118
+        height: 59
+      alignment: 9
+      pivot: {x: 0.5, y: 0.4915254}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c9781309e18404438c48afb3a928491
+      internalID: 904131346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 49
+        width: 131
+        height: 66
+      alignment: 9
+      pivot: {x: 0.49618322, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03dcff0a73b75864fb8c3dd58b77f746
+      internalID: -1349831700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 47
+        width: 136
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f16a0d9d6890f1b4fb28052ca99cad5a
+      internalID: 466064460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 47
+        width: 136
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 018bfd8260d8d1f45a44f1efa62937ef
+      internalID: -134837035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 47
+        width: 136
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebe4236bb2de0fd409b8e26f71ffd350
+      internalID: -1515046030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 47
+        width: 136
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c23a7fee9ad13d047ae15f8d1d276f87
+      internalID: -763130897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 12
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 729cd6cc7ce923844968365bce4a1a7a
+      internalID: -1383317036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 10
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -7.6666665, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94ec37d0c4d4a4e45ba9334ddd409e35
+      internalID: 1139193613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 10
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -7.6666665, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff20392146a54a24185583877296a5d8
+      internalID: -981024507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 10
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -7.6666665, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93d9f5a90ea4eb447bc55a9306ee2fab
+      internalID: -467774434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 10
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -7.6666665, y: -3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b36fdbc9d3a0e64b8ce9de7815159fa
+      internalID: 1657338179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 11
+        width: 1
+        height: 2
+      alignment: 9
+      pivot: {x: -24, y: -6.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e8df9c0a77fada41a412870f22a2911
+      internalID: 365201463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 11
+        width: 1
+        height: 2
+      alignment: 9
+      pivot: {x: -24, y: -8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c6756a5391f31b4aaa517e87c0ca175
+      internalID: -363396835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_1_7
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 11
+        width: 1
+        height: 2
+      alignment: 9
+      pivot: {x: -24, y: -9.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac890114578d6004ba829181ff96c2b3
+      internalID: -1734714209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 5
+        width: 57
+        height: 8
+      alignment: 9
+      pivot: {x: 0.5614035, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21ec74838201e8f498a00d466d55c779
+      internalID: 1995752033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 4
+        width: 64
+        height: 9
+      alignment: 9
+      pivot: {x: 0.609375, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc65134085fd675428de2b12c278115b
+      internalID: -972863175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 0
+        width: 71
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5492958, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e95a71d9a9adb3c46b2b4577681b2601
+      internalID: -187724012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 31
+        width: 71
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5492958, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc3fcea653ab38a4abdd5f516a2e64d4
+      internalID: 888794245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 31
+        width: 71
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5492958, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 481ff63dfae58ed429e460eab19d0096
+      internalID: -1603383182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 30
+        width: 71
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5492958, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7ec920b55cab9e4299d84997f7394d8
+      internalID: 327810753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 29
+        width: 71
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5492958, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02cc5274b24f6f843bac1ba3f53640fc
+      internalID: -982976429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_0
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 83
+        width: 32
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: -0.15625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ff73579b878f15498e5db6deca78d40
+      internalID: 365438504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 114
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5350877, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c65849ccd931a543ba9e37115603c6b
+      internalID: 915827399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 21
+        width: 114
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5350877, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e89dcd316d6315444b96e9b77a68dbcf
+      internalID: -1721651869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 3
+        width: 114
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5350877, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb2c8362818a5f24385abd6a5fdf6c8b
+      internalID: -1344213815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 114
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5350877, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a93e0fcf0fbceb4390fa06a5a763634
+      internalID: 215566820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_5
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 30
+        width: 114
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5350877, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cadba7b34f2da0943918c974778c3738
+      internalID: 644574216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_6
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 28
+        width: 114
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5350877, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0d30a5ac93f9cd41923955d1d130575
+      internalID: 1307181451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_3_7
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 26
+        width: 114
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5350877, y: -0.84210527}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c5d7a3e62299f94b80bbcb454e84465
+      internalID: -47167134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 10
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: 14.333333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54a45591af079cd4796f1cd2881c0fb7
+      internalID: 1147104512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 10
+        width: 22
+        height: 3
+      alignment: 9
+      pivot: {x: 1.9545455, y: -2.3333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03def48186f7adf4eb6653525e6fc335
+      internalID: -1066279893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 10
+        width: 22
+        height: 3
+      alignment: 9
+      pivot: {x: 1.9545455, y: -3.3333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e9b680e0b265724a9c8754ba6544abe
+      internalID: 147611309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 10
+        width: 22
+        height: 3
+      alignment: 9
+      pivot: {x: 1.9545455, y: -4.3333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 620cf89ac5461114eb6bf1718c48ed61
+      internalID: 667244524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_4_6
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 10
+        width: 21
+        height: 3
+      alignment: 9
+      pivot: {x: 2, y: -5.3333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe0f11d76eea9e6408e3ee7174a02f1b
+      internalID: 995567434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_4_7
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 10
+        width: 21
+        height: 3
+      alignment: 9
+      pivot: {x: 2, y: -6.3333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30b3305046eb5204b84dd19b36649c60
+      internalID: -848256353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 11
+        width: 1
+        height: 2
+      alignment: 9
+      pivot: {x: 19, y: -3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46ac0b6b9367c80428f80b065d5ccb25
+      internalID: 799766170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 4
+        width: 37
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5135135, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d877b21feb28954cb15a379f84a07f2
+      internalID: -375845155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 4
+        width: 37
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5135135, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23e0d0d096873f6408b5bfdecea52dba
+      internalID: 1752637367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 3
+        width: 37
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5135135, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bb6079d8b1d55a4f9a678c0defbf469
+      internalID: -982681232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_5_6
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 2
+        width: 37
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5135135, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bc9e3bdcbef6c149a51dfe2f9258da7
+      internalID: 642404614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arcane_burst_parts_5_7
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 2
+        width: 36
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5277778, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33cb5aa7feab9bf47a5380d15503a364
+      internalID: -593663514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4785efe69a5e1d14099fffe67fd540e8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      arcane_burst_parts_1_0: -1383317036
+      arcane_burst_parts_1_1: 1139193613
+      arcane_burst_parts_1_2: -981024507
+      arcane_burst_parts_1_3: -467774434
+      arcane_burst_parts_1_4: 1657338179
+      arcane_burst_parts_1_5: 365201463
+      arcane_burst_parts_1_6: -363396835
+      arcane_burst_parts_1_7: -1734714209
+      arcane_burst_parts_2_1: 1995752033
+      arcane_burst_parts_2_2: -972863175
+      arcane_burst_parts_2_3: -187724012
+      arcane_burst_parts_2_4: 888794245
+      arcane_burst_parts_2_5: -1603383182
+      arcane_burst_parts_2_6: 327810753
+      arcane_burst_parts_2_7: -982976429
+      arcane_burst_parts_3_0: 365438504
+      arcane_burst_parts_3_1: 915827399
+      arcane_burst_parts_3_2: -1721651869
+      arcane_burst_parts_3_3: -1344213815
+      arcane_burst_parts_3_4: 215566820
+      arcane_burst_parts_3_5: 644574216
+      arcane_burst_parts_3_6: 1307181451
+      arcane_burst_parts_3_7: -47167134
+      arcane_burst_parts_4_2: 1147104512
+      arcane_burst_parts_4_3: -1066279893
+      arcane_burst_parts_4_4: 147611309
+      arcane_burst_parts_4_5: 667244524
+      arcane_burst_parts_4_6: 995567434
+      arcane_burst_parts_4_7: -848256353
+      arcane_burst_parts_5_2: 799766170
+      arcane_burst_parts_5_3: -375845155
+      arcane_burst_parts_5_4: 1752637367
+      arcane_burst_parts_5_5: -982681232
+      arcane_burst_parts_5_6: 642404614
+      arcane_burst_parts_5_7: -593663514
+      arcane_burst_parts_ground_0: 1344693866
+      arcane_burst_parts_ground_1: 1159760080
+      arcane_burst_parts_ground_2: 904131346
+      arcane_burst_parts_ground_3: -1349831700
+      arcane_burst_parts_ground_4: 466064460
+      arcane_burst_parts_ground_5: -134837035
+      arcane_burst_parts_ground_6: -1515046030
+      arcane_burst_parts_ground_7: -763130897
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

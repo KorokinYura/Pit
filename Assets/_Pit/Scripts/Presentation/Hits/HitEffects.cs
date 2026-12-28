@@ -17,7 +17,8 @@ namespace Pit.Presentation.Hits
     /// hit: a star and blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at
     /// its feet, all the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
     /// (<see cref="UnitView.Trail"/>) at its own feet, as it faces, one for all it hit in the tick, but none for a
-    /// projectile's hit, which no swing landed, nor for a hit of one drawn as it casts or shouts. An area that landed, also one
+    /// projectile's hit, which no swing landed, nor for a hit of one drawn as it casts or shouts; with a projectile's its skill's
+    /// own clip (<see cref="SkillAsset.HitClip"/>) where the star is. An area that landed, also one
     /// that hurt nobody: its skill's clip in its middle on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a
     /// cone's for the way it points on the screen (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that
     /// landed it, so that attacker has no other. A crit has its own star and blood, and one crit makes the whole trail a
@@ -25,15 +26,16 @@ namespace Pit.Presentation.Hits
     /// isn't regeneration: its light at the feet of the living unit; one that fell in the same tick has none. One who is hit and
     /// isn't drawn has the hit's where the event says, on a body of the fallback look's height. A dead member that starts to get
     /// up: a light where its body lies.
-    /// All but an area that lies on the ground are on the overlay layer below the health bars: the debris (blood, dust, damage
-    /// over time) undermost, over it the trails, areas, heals and rises, over them the stars, so a trail never hides where the
-    /// blow lands. An area whose skill says so (<see cref="SkillAsset.IsAreaOnGround"/>) is on the ground layer at
+    /// All but the areas are on the overlay layer below the health bars: the debris (blood, dust, damage
+    /// over time) undermost, over it the trails, shots' own hits, heals and rises, over them the stars, so a trail never hides where the
+    /// blow lands. An area's strips (<see cref="AreaClip.Strips"/>) stand among the units, each sorted at its own place as a
+    /// unit is at its feet and drawn with the units' material; its ground part is on the ground layer at
     /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies, and drawn with
     /// <see cref="PresentationConfig.GroundAreaMaterial"/>, so no tall grass covers its edge; so is what <see cref="MoveTrails"/>
     /// leaves on the ground (<see cref="LeaveOnGround"/>), which counts as debris. A clip that isn't filled in, checked
     /// once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/> effects in the
-    /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>.
-    /// The objects are pooled; a change of the watched location releases all.
+    /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>; an area is one
+    /// effect, however many parts it has. The objects are pooled; a change of the watched location releases all.
     /// </summary>
     public sealed class HitEffects : IDisposable
     {
@@ -53,6 +55,7 @@ namespace Pit.Presentation.Hits
         private readonly WaterSurface _waters;
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
+        private readonly SortedSpriteMaterial _sortedMaterial;
         private readonly ClipPlayer _player = default;
         private readonly FacingRules _facing = default;
         private readonly ScreenWays _screenWays = default;
@@ -78,10 +81,13 @@ namespace Pit.Presentation.Hits
         // The config's sorting layers by id: a renderer's layer name is a new string at every read.
         private readonly int _overlayLayer;
         private readonly int _groundLayer;
+        private readonly int _unitLayer;
+        // Fewer than the drawn objects: an area has one for each of its parts.
+        private int _count;
         // Which blood clip the last hit showed.
         private int _bloodTurn;
 
-        public HitEffects(CombatEvents events, WatchedLocation watched, UnitViews units, HitWays ways, UnitLooks looks, ContentAssetIndex assets, IsoProjection projection, WaterSurface waters, PresentationScene scene, PresentationConfig config, ViewDestroyer destroyer)
+        public HitEffects(CombatEvents events, WatchedLocation watched, UnitViews units, HitWays ways, UnitLooks looks, ContentAssetIndex assets, IsoProjection projection, WaterSurface waters, PresentationScene scene, PresentationConfig config, SortedSpriteMaterial sortedMaterial, ViewDestroyer destroyer)
         {
             _events = events;
             _watched = watched;
@@ -93,6 +99,7 @@ namespace Pit.Presentation.Hits
             _waters = waters;
             _scene = scene;
             _config = config;
+            _sortedMaterial = sortedMaterial;
             _pool = new ViewPool<HitEffectView>(Create, destroyer);
             var clips = config.HitEffects;
             _trail = Filled(clips.Trail);
@@ -108,12 +115,13 @@ namespace Pit.Presentation.Hits
             _blood = Array.FindAll(clips.Blood, blood => blood.IsComplete);
             _overlayLayer = SortingLayer.NameToID(config.OverlayLayer);
             _groundLayer = SortingLayer.NameToID(config.GroundLayer);
+            _unitLayer = SortingLayer.NameToID(config.UnitLayer);
         }
 
         /// <summary>The effects drawn now in the watched location, on the screen or not (for tests).</summary>
-        public int ActiveCount => _active.Count;
+        public int ActiveCount => _count;
 
-        /// <summary>Makes <see cref="PresentationConfig.HitEffectPrewarm"/> hidden effects, so the first hits make none (<see cref="HitPrewarm"/>).</summary>
+        /// <summary>Makes <see cref="PresentationConfig.HitEffectPrewarm"/> hidden objects, so the first hits make none (<see cref="HitPrewarm"/>).</summary>
         public void Prewarm()
         {
             _pool.Prewarm(_config.HitEffectPrewarm);
@@ -153,6 +161,7 @@ namespace Pit.Presentation.Hits
         public void Dispose()
         {
             _active.Clear();
+            _count = 0;
             _pool.Dispose();
         }
 
@@ -170,15 +179,7 @@ namespace Pit.Presentation.Hits
                 }
 
                 var place = _projection.ToView(area.Position - _watched.Origin);
-                if (_assets.IsAreaOnGround(area.SkillId))
-                {
-                    Show(clip, place, isMirrored, _groundLayer, _config.AimOrder, _config.HitEffectMax, now);
-                }
-                else
-                {
-                    ShowLight(clip, place, isMirrored, LightStep, now);
-                }
-
+                ShowArea(clip, place, isMirrored, now);
                 // A shot bursts far from its shooter, who may land a blow in the same tick.
                 if (!area.IsShot)
                 {
@@ -187,11 +188,33 @@ namespace Pit.Presentation.Hits
             }
         }
 
+        private void ShowArea(AreaClip clip, Vector3 place, bool isMirrored, float now)
+        {
+            if (_count >= _config.HitEffectMax)
+            {
+                return;
+            }
+
+            bool isCounted = true;
+            if (clip.Ground.Length > 0)
+            {
+                Start(clip.Ground, clip.FramesPerSecond, place, isMirrored, _groundLayer, _config.AimOrder, isCounted, now);
+                isCounted = false;
+            }
+
+            foreach (var strip in clip.Strips)
+            {
+                // The order of the units' own groups, so only the places decide.
+                Start(strip.Frames, clip.FramesPerSecond, place + new Vector3(0f, strip.Place, 0f), isMirrored, _unitLayer, 0, isCounted, now);
+                isCounted = false;
+            }
+        }
+
         /// <summary>
         /// The clip drawn for the way nearest to the cone's on the screen: the projection turns it away from the one on the
         /// ground.
         /// </summary>
-        private SpriteClip? ConeClipOf(in AreaHitEvent area, out bool isMirrored)
+        private AreaClip? ConeClipOf(in AreaHitEvent area, out bool isMirrored)
         {
             int way = _screenWays.Nearest(_projection.Axes().ToView(area.Direction), out isMirrored);
             return _assets.ConeClip(area.SkillId, way);
@@ -244,7 +267,13 @@ namespace Pit.Presentation.Hits
                 if (!hit.IsOverTime)
                 {
                     var feet = FeetOf(hit.Target, hit.Position, out var look);
-                    ShowLight(hit.IsCritical ? _impactCrit : _impact, StruckPoint(feet, look), IsBlownLeft(hit, feet), StarStep, now);
+                    var struck = StruckPoint(feet, look);
+                    bool isMirrored = IsBlownLeft(hit, feet);
+                    ShowLight(hit.IsCritical ? _impactCrit : _impact, struck, isMirrored, StarStep, now);
+                    if (hit.IsShot)
+                    {
+                        ShowLight(_assets.HitClip(hit.SkillId), struck, isMirrored, LightStep, now);
+                    }
                 }
             }
         }
@@ -353,23 +382,29 @@ namespace Pit.Presentation.Hits
         /// <summary>Starts a clip, unless there is none or as many effects as <paramref name="limit"/> are drawn.</summary>
         private void Show(SpriteClip? clip, Vector3 place, bool isMirrored, int layer, int order, int limit, float now)
         {
-            if (_active.Count >= limit || clip == null)
+            if (_count < limit && clip != null)
             {
-                return;
+                Start(clip.Frames, clip.FramesPerSecond, place, isMirrored, layer, order, true, now);
             }
+        }
 
+        /// <param name="isCounted">False for a part of an effect that another object already counts for.</param>
+        private void Start(Sprite[] frames, float framesPerSecond, Vector3 place, bool isMirrored, int layer, int order, bool isCounted, float now)
+        {
             var view = _pool.Get();
-            view.Clip = clip;
+            view.Frames = frames;
+            view.FramesPerSecond = framesPerSecond;
+            view.IsCounted = isCounted;
             view.StartTime = now;
             view.Frame = 0;
             view.Root.transform.localPosition = place;
-            view.Renderer.sprite = clip.Frames[0];
+            view.Renderer.sprite = frames[0];
             if (view.Renderer.flipX != isMirrored)
             {
                 view.Renderer.flipX = isMirrored;
             }
 
-            // The view may have shown an effect of the other layer before.
+            // The view may have shown an effect of another layer before.
             if (view.Renderer.sortingLayerID != layer)
             {
                 view.Renderer.sortingLayerID = layer;
@@ -380,38 +415,44 @@ namespace Pit.Presentation.Hits
                 view.Renderer.sortingOrder = order;
             }
 
-            var material = layer == _groundLayer ? _config.GroundAreaMaterial : view.OwnMaterial;
+            var material = layer == _groundLayer ? _config.GroundAreaMaterial : layer == _unitLayer ? _sortedMaterial.Material : view.OwnMaterial;
             if (view.Renderer.sharedMaterial != material)
             {
                 view.Renderer.sharedMaterial = material;
             }
 
             _active.Add(view);
+            _count += isCounted ? 1 : 0;
         }
 
-        /// <summary>Shows each effect's frame of now and releases the ones that are over.</summary>
+        /// <summary>Shows each object's frame of now and releases the ones that are over.</summary>
         private void Animate(float now)
         {
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 var view = _active[i];
-                var clip = view.Clip!;
-                int frame = _player.PassingFrame(clip.Frames.Length, clip.FramesPerSecond, now - view.StartTime);
+                int frame = _player.PassingFrame(view.Frames.Length, view.FramesPerSecond, now - view.StartTime);
                 if (frame < 0)
                 {
                     ReleaseAt(i);
                 }
                 else if (frame != view.Frame)
                 {
-                    view.Renderer.sprite = clip.Frames[frame];
+                    // A strip holds the same empty sprite for as long as nothing of the effect is on it.
+                    if (!ReferenceEquals(view.Frames[frame], view.Frames[view.Frame]))
+                    {
+                        view.Renderer.sprite = view.Frames[frame];
+                    }
+
                     view.Frame = frame;
                 }
             }
         }
 
-        /// <summary>Releases the active effect at <paramref name="index"/>; the last one takes its place (order doesn't matter).</summary>
+        /// <summary>Releases the active object at <paramref name="index"/>; the last one takes its place (order doesn't matter).</summary>
         private void ReleaseAt(int index)
         {
+            _count -= _active[index].IsCounted ? 1 : 0;
             _pool.Release(_active[index]);
             int last = _active.Count - 1;
             _active[index] = _active[last];
@@ -426,6 +467,7 @@ namespace Pit.Presentation.Hits
             }
 
             _active.Clear();
+            _count = 0;
         }
 
         private SpriteClip? Filled(SpriteClip clip)
@@ -439,6 +481,8 @@ namespace Pit.Presentation.Hits
             root.transform.SetParent(_scene.ViewRoot, false);
             var renderer = root.AddComponent<SpriteRenderer>();
             renderer.sortingLayerID = _overlayLayer;
+            // Of a strip it says where it stands among the units.
+            renderer.spriteSortPoint = SpriteSortPoint.Pivot;
             return new HitEffectView(root, renderer);
         }
     }

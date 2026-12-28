@@ -533,6 +533,60 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
+        /// A skill for whoever comes near (Ring of frost, Plan 07 M2) leaves a calm enemy within its circle alone: the hero goes on
+        /// to its target.
+        /// </summary>
+        [Test]
+        public void Autobattle_NearSkill_CalmEnemyNear_WalksOn()
+        {
+            using var sim = new SimTestWorld(NearSkillContent(), decisions: false);
+            var (hero, _, far) = BesideOneAttackedByAnother(sim, "rat", 1.5f, TargetFar, AreaContent.Spin);
+
+            sim.Tick();
+
+            AssertTried(sim, hero, null);
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, far)));
+        }
+
+        [Test]
+        public void Autobattle_NearSkill_TargetWithin_TurnsToTheTarget()
+        {
+            using var sim = new SimTestWorld(NearSkillContent(), decisions: false);
+            var (hero, _, target) = BesideOneAttackedByAnother(sim, "rat", 1.5f, 2.2f, AreaContent.Spin);
+
+            sim.Tick();
+
+            AssertTried(sim, hero, AreaContent.Spin);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(hero).Target, Is.EqualTo(target));
+        }
+
+        /// <summary>
+        /// The one near is walled in, so it is nobody's target: it is used while that one is after a member of the hero's group,
+        /// the hero or another, and neither while it is calm nor while it is after a stranger.
+        /// </summary>
+        [TestCase("hero", true)]
+        [TestCase("friend", true)]
+        [TestCase("stranger", false)]
+        [TestCase(null, false)]
+        public void Autobattle_NearSkill_EnemyNearIsNotTheTarget_UsedIfItFightsTheGroup(string? isAfter, bool isUsed)
+        {
+            using var sim = new SimTestWorld(WithWalledInCell(NearSkillContent()), decisions: false);
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero, sim.Hire("friend", "warrior")), "arena");
+            sim.SendGroup(sim.CreateGroup(sim.Hire("stranger", "warrior")), "arena");
+            LoopOnly(sim, hero, AreaContent.Spin);
+            sim.Teleport(hero, new float2(1.5f, 5.5f));
+            var king = sim.SpawnEnemy("rat_king", "arena", new float2(3.5f, 5.5f));
+            sim.EntityManager.SetComponentData(king, new EnemyTarget { Value = isAfter == null ? Entity.Null : sim.FindCharacter(isAfter) });
+            sim.Tick();
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            sim.Tick();
+
+            AssertTried(sim, hero, isUsed ? AreaContent.Spin : null);
+        }
+
+        /// <summary>
         /// The same for a skill tied to a kind of bow (M5): with the Rune bow in its hands the archer passes over Power shot, looped
         /// before Arcane arrow, which any bow shoots, and shoots on; with the Short bow it uses both.
         /// </summary>
@@ -1184,6 +1238,19 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(PointReads.Hundredths(30)));
         }
 
+        [Test]
+        public void Autobattle_DroppedTargetInReach_AutoAttackOff_LeftAlone()
+        {
+            using var sim = new SimTestWorld();
+            DropOnlyRat(sim, out var hero, out var rat, retryTicks: 100);
+            sim.SetAutoAttack(hero, false);
+
+            sim.Teleport(rat, sim.LocalPosition(hero) + new float2(0f, 0.9f));
+            sim.Tick(10);
+
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.EqualTo(PointReads.Hundredths(30)));
+        }
+
         /// <summary>
         /// Only an enemy within RetargetDistance of the failed search's goal is dropped: a rat that moved farther from
         /// that point is picked again (and its new spot is searched for).
@@ -1378,6 +1445,15 @@ namespace Pit.Tests.AI
         {
             var content = new PushContent().Add(new TestContent().Create());
             content.Enemies.Find(enemy => enemy.Key == "rat_king").IsControlImmune = true;
+            return content;
+        }
+
+        /// <summary>The wave's content with spin, two tiles wide and for whoever comes near.</summary>
+        private ContentDefinitions NearSkillContent()
+        {
+            var content = new AreaContent().Add(WaveContent());
+            var spin = content.Skills.Find(skill => skill.Key == AreaContent.Spin);
+            (spin.Range, spin.StrikesWhoComesNear) = (2f, true);
             return content;
         }
 

@@ -18,7 +18,7 @@ namespace Pit.Sim.Skills
             return upgrade.UpgradedSkillId == skillId && default(SkillRequirements).AreMet(ref upgrade, gear);
         }
 
-        /// <summary>The sum over every known upgrade of the skill that works (<see cref="IsWorking"/>).</summary>
+        /// <summary>The sum over every known upgrade of the skill that works (<see cref="IsWorking"/>), with the one that adds an effect.</summary>
         public SkillBonus BonusOf(ContentId skillId, DynamicBuffer<KnownSkill> known, GearTypes gear, ref ContentBlob content)
         {
             var bonus = default(SkillBonus);
@@ -35,6 +35,7 @@ namespace Pit.Sim.Skills
                 {
                     bonus.Hits += upgrade.ExtraHits;
                     bonus.AreaRadius += upgrade.ExtraAreaRadius;
+                    bonus.EffectUpgradeId = upgrade.ExtraEffectId.IsNone ? bonus.EffectUpgradeId : upgrade.Id;
                 }
             }
 

@@ -12,7 +12,7 @@ namespace Pit.Sim.AI
     /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
     /// of the words for the swing start's refusals (those for unmet requirements are SkillRequirements.NotMet, which a
     /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
-    /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
+    /// those for a blocked line are ShotLine.NotClear, which a strike with an aimed skill says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
     /// <see cref="Stunned"/> is said for a stunned character's toggles too, by their switch and by a bar change that would switch one
     /// off (SwitchToggleSystem, SetSkillBarSlotSystem), and by the bottom bar when an aiming ends.

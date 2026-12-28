@@ -204,10 +204,13 @@ namespace Pit.Tests.AI
             }
         }
 
+        /// <summary>Calm or not: only loot doesn't mind a calm passive enemy.</summary>
         [Test]
-        public void Autobattle_FarBody_EnemyNear_Fights()
+        public void Autobattle_FarBody_EnemyNear_Fights([Values] Temperament temperament)
         {
-            using var sim = NewSim();
+            var content = Content();
+            content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
+            using var sim = NewSim(content);
             var (raiser, _) = LoopedRaiserAndDead(sim, new float2(1.5f, 1.5f), FarGrave);
             // Edge distance 2.4: near, and out of the basic attack's reach.
             var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4.5f));

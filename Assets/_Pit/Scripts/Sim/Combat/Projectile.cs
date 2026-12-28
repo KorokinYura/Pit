@@ -8,19 +8,20 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// A shot in flight: SkillImpactSystem launches one per target of a skill with a ProjectileSpeed instead of its hit,
-    /// ProjectileFlightSystem steers it after its target and lands the hit, or bursts, when it gets there. Its entity has
-    /// LocalTransform, PhysicsVelocity, PhysicsWorldIndex and the shooter's LocationId, but no collider and no mass: physics
-    /// moves it by its velocity and nothing touches it. It is no unit (no PersistentId, Team or Health) and is not saved.
+    /// EffectLaunchSystem the shots of an effect, both through <see cref="ProjectileLauncher"/>; ProjectileFlightSystem steers it
+    /// after its target and lands the hit, or bursts, when it gets there. Its entity has LocalTransform, PhysicsVelocity,
+    /// PhysicsWorldIndex and the shooter's LocationId, but no collider and no mass: physics moves it by its velocity and nothing
+    /// touches it. It is no unit (no PersistentId, Team or Health) and is not saved.
     /// </summary>
     public struct Projectile : IComponentData
     {
         /// <summary>
         /// The unit it flies to, the only one it hits without an area. Entity.Null for a shot at a place, and once the unit is lost
-        /// (dead, gone, or fallen since the launch): a projectile with an area then flies on to <see cref="TargetPlace"/> and never
-        /// turns back to it.
+        /// (dead, gone, or fallen since the launch), before the launch too (Swing.FollowsTarget): a skill's projectile then flies on
+        /// to <see cref="TargetPlace"/> and never turns back to it.
         /// </summary>
         public Entity Target;
-        /// <summary>The target's PersistentId, taken at the launch: a lost target has none any more; 0 for a shot at a place.</summary>
+        /// <summary>The target's PersistentId, taken at the launch: a lost target has none any more; 0 for a shot that left for a place.</summary>
         public ulong TargetId;
         /// <summary>World position of the target's center when the flight last looked at it, or the place it was shot at.</summary>
         public float2 TargetPlace;
@@ -35,16 +36,21 @@ namespace Pit.Sim.Combat
         public StatBlock SourceStats;
         /// <summary>The shooter's crit chance (x) and power (y) for this attack when it left (CombatRules.CritOf).</summary>
         public int2 Crit;
+        /// <summary>The part of the shooter's attack its damage counts (HitOrigin.AttackShare).</summary>
+        public int AttackShare;
         /// <summary>
         /// It bursts where it lands and hits every opponent of <see cref="SourceTeam"/> whose edge is within this distance of
         /// there, in tiles; 0: it hits its target alone. Fixed at the launch.
         /// </summary>
         public float AreaRadius;
+        /// <summary>Swing.EffectUpgradeId of the use.</summary>
+        public ContentId EffectUpgradeId;
         public uint LaunchTick;
         /// <summary>
         /// The shooter's PersistentId, kept because the shooter may be destroyed: after <see cref="LaunchTick"/> and before
-        /// <see cref="TargetId"/> the order projectiles are handled in. No two in flight share all three: one hit
-        /// of a swing launches at most one projectile at a target, and two hits of a unit never land in one tick.
+        /// <see cref="TargetId"/> and <see cref="SkillId"/> the order projectiles are handled in. No two in flight share all four:
+        /// one hit of a swing launches at most one projectile at a target, two hits of a unit never land in one tick, and what an
+        /// effect launches is a skill that nobody uses by itself, one shot a tick.
         /// </summary>
         public ulong SourceId;
         /// <summary>

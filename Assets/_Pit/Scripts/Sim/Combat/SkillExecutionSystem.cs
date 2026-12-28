@@ -19,9 +19,9 @@ namespace Pit.Sim.Combat
     /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging, charging or pushed (BusyUnits)
     /// gets Swinging; otherwise SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
     /// SkillHits whether the skill reaches a target now (self, an enemy or ally in range, no nearer than the skill's MinRange
-    /// (TooClose) and with a clear line there for a shot, any enemy around or in the cone toward the intent's target, whose
-    /// direction the swing keeps, or the user's group in its location; a use at a place, ActionIntent.Aim, needs nobody, a shot
-    /// only a clear line there) and, for a buff and nothing more, whether any of them would take it (StrongerEffectActive when
+    /// (TooClose) and with a clear line there for a skill that needs one, any enemy around or in the cone toward the intent's target, whose
+    /// direction the swing keeps, or the user's group in its location; a use at a place, ActionIntent.Aim, needs nobody, only such a
+    /// clear line there) and, for a buff and nothing more, whether any of them would take it (StrongerEffectActive when
     /// none would: exclusive buffs), before any cooldown, mana or item is spent. A usable intent starts the cooldown, takes the
     /// skill's mana cost (not given back when the hit is wasted; a user without mana, an enemy, pays none), uses up one item and
     /// enables the user's Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed (basic attack,
@@ -232,7 +232,9 @@ namespace Pit.Sim.Combat
                 // The bake gives a basic attack one hit and no upgrades.
                 HitsLeft = isDual ? 1 : skill.HitCount + bonus.Hits - 1,
                 ExtraAreaRadius = bonus.AreaRadius,
+                EffectUpgradeId = bonus.EffectUpgradeId,
                 MainHandShare = mainHandShare,
+                FollowsTarget = !intent.Aim.IsPlace && skill.OutlivesTarget(bonus.AreaRadius),
             };
             _swings.SetComponentEnabled(user, true);
             return SkillUseResult.Used;
