@@ -191,10 +191,12 @@ namespace Pit.Sim.Movement
             bool isCharging = isHeld && _busy.TryGetCharge(unit, out charge);
             var path = _paths[unit];
             bool wasCarried = path.WasCarried || isPushed || isCharging;
-            if (path.IsHeld != isHeld || path.WasCarried != wasCarried)
+            bool isStuck = path.IsStuck && !isHeld && !isPushed && _moveIntents.IsComponentEnabled(unit);
+            if (path.IsHeld != isHeld || path.WasCarried != wasCarried || path.IsStuck != isStuck)
             {
                 path.IsHeld = isHeld;
                 path.WasCarried = wasCarried;
+                path.IsStuck = isStuck;
                 _paths[unit] = path;
             }
 
@@ -255,6 +257,7 @@ namespace Pit.Sim.Movement
                     PlannedTarget = intent.TargetPosition,
                     PathFailed = isFailed,
                     IsPartial = result == PathResult.Partial && !isFailed,
+                    IsStuck = path.IsStuck && math.distance(intent.TargetPosition, path.PlannedTarget) <= step.Rules.RetargetDistance,
                 };
                 Count(path, _scratch.LastClosedCount);
                 if (isFailed)
@@ -376,7 +379,8 @@ namespace Pit.Sim.Movement
         /// search (the leg's middle is passed, so the next search starts before a pocket at the leg's end).
         /// At RepathTick it drops, without a search, the next waypoint a wide body has passed (PathSmoother.HasPassed) and, on a
         /// complete path, the one before a waypoint the body has a clear way to (bodies shoved it past a corner). A unit that is
-        /// not due gets its next check (RepathTick, ProgressRemaining) set in <paramref name="path"/> for the caller to write.
+        /// not due gets its next check (RepathTick, ProgressRemaining) set in <paramref name="path"/> for the caller to write;
+        /// a progress check leaves its answer there too (IsStuck).
         /// </summary>
         private bool CheckPath(ref PathState path, in UnitBody body, float2 targetPosition, DynamicBuffer<PathWaypoint> waypoints,
             float reachDistance, in NavGridView map, in StepContext step)
@@ -417,7 +421,8 @@ namespace Pit.Sim.Movement
                 return false;
             }
 
-            if (step.Rules.IsStuck(path.ProgressRemaining, remaining))
+            path.IsStuck = step.Rules.IsStuck(path.ProgressRemaining, remaining);
+            if (path.IsStuck)
             {
                 return true;
             }

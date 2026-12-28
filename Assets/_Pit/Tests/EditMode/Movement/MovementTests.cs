@@ -731,18 +731,9 @@ namespace Pit.Tests.Movement
         [Test]
         public void CompletePath_BlockedByStandingUnit_KeepsSearching()
         {
-            // Wall row at y = 5 with a one-tile gap at x = 4: 0.2 is left on each side of the standing body.
-            var blocked = Cells(Enumerable.Range(0, 10).Where(x => x != 4).Select(x => new int2(x, 5)));
-            using var sim = NewSim(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWithDoorway());
             int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
-            var heroes = Party(sim, 2);
-            var (walker, standing) = (heroes[0], heroes[1]);
-            sim.Teleport(walker, new float2(4.5f, 1.5f));
-            sim.Teleport(standing, new float2(4.5f, 5.5f));
-            var mass = sim.EntityManager.GetComponentData<PhysicsMass>(standing);
-            mass.InverseMass = 0f;
-            sim.EntityManager.SetComponentData(standing, mass);
-            sim.OrderMove(walker, new float2(4.5f, 8.5f));
+            var (walker, _) = WalkerAndFilledDoorway(sim);
 
             // 14 ticks to the standing body, then two intervals to find out.
             int searches = 0;
@@ -756,6 +747,38 @@ namespace Pit.Tests.Movement
 
             Assert.That(sim.LocalPosition(walker).y, Is.InRange(4.5f, 5f), "precondition: held up before the doorway");
             Assert.That(searches, Is.EqualTo(4), "one search an interval");
+            Assert.That(IsStuck(sim, walker), Is.True);
+
+            sim.OrderMove(walker, new float2(4.5f, 1.5f));
+            sim.Tick();
+            Assert.That(IsStuck(sim, walker), Is.False, "on a way to another place");
+        }
+
+        /// <summary>One held up that is freed gets on, and isn't stuck from the next check on; nor is one that stands.</summary>
+        [Test]
+        public void Stuck_UntilItGetsOnOrStands([Values] bool isOrderEnded)
+        {
+            using var sim = NewSim(ArenaWithDoorway());
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            var (walker, standing) = WalkerAndFilledDoorway(sim);
+            sim.Tick(10);
+            Assert.That(IsStuck(sim, walker), Is.False, "it gets on");
+            sim.Tick(20 + interval);
+            Assert.That(IsStuck(sim, walker), Is.True, "precondition: held up");
+
+            if (isOrderEnded)
+            {
+                sim.EntityManager.SetComponentEnabled<MoveIntent>(walker, false);
+                sim.EntityManager.SetComponentData(walker, new ManualOrder());
+                sim.Tick();
+            }
+            else
+            {
+                sim.Teleport(standing, new float2(1.5f, 1.5f));
+                sim.Tick(2 * interval);
+            }
+
+            Assert.That(IsStuck(sim, walker), Is.False);
         }
 
         [Test]
@@ -1282,6 +1305,31 @@ namespace Pit.Tests.Movement
             Assert.That(counts.Searches, Is.EqualTo(1));
             Assert.That(counts.FailedPaths, Is.EqualTo(1));
             Assert.That(counts.PartialPaths, Is.Zero, "a partial search with no progress counts as failed");
+        }
+
+        /// <summary>A wall row at y = 5 with a one-tile gap at x = 4: 0.2 is left on each side of a body that stands in it.</summary>
+        private ContentDefinitions ArenaWithDoorway()
+        {
+            return ArenaWith(Cells(Enumerable.Range(0, 10).Where(x => x != 4).Select(x => new int2(x, 5))));
+        }
+
+        /// <summary>A hero ordered through the doorway, and one in it that nothing shoves aside.</summary>
+        private (Entity Walker, Entity Standing) WalkerAndFilledDoorway(SimTestWorld sim)
+        {
+            var heroes = Party(sim, 2);
+            var (walker, standing) = (heroes[0], heroes[1]);
+            sim.Teleport(walker, new float2(4.5f, 1.5f));
+            sim.Teleport(standing, new float2(4.5f, 5.5f));
+            var mass = sim.EntityManager.GetComponentData<PhysicsMass>(standing);
+            mass.InverseMass = 0f;
+            sim.EntityManager.SetComponentData(standing, mass);
+            sim.OrderMove(walker, new float2(4.5f, 8.5f));
+            return (walker, standing);
+        }
+
+        private bool IsStuck(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<PathState>(unit).IsStuck;
         }
 
         private uint SearchTick(SimTestWorld sim, Entity unit)

@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -12,6 +13,7 @@ using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Tests.Integration
 {
@@ -250,25 +252,69 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>
-        /// A calm rat beside it doesn't keep it from a dead member out of its reach (Yura, 2026-12-28), an angry one does. Holy bolt is off
-        /// its bar: it would strike the rat first, and make it angry.
+        /// A calm rat beside it doesn't keep it from a dead member out of its reach (Yura, 2026-12-28), and Holy bolt spares that rat until
+        /// the resurrection has landed; an angry one it fights.
         /// </summary>
         [Test]
         public void Healer_FarBody_WalksPastACalmRat([Values] bool isAngry)
         {
             using var sim = NewSim(decisions: true);
-            var healer = HireHealer(sim);
-            var warrior = sim.FindCharacter("starter");
-            sim.PutOnBar(healer, 2);
-            sim.SendGroup(sim.CreateGroup(healer, warrior), Arena);
-            sim.Teleport(warrior, new float2(8.5f, 8.5f));
-            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4.5f));
+            var (healer, warrior, rat) = HealerFarBodyAndRat(sim);
             sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = isAngry ? healer : Entity.Null });
-            sim.RequestDamage(warrior, 100_000);
+            int health = HealthOf(sim, rat);
 
-            sim.Tick(100);
+            for (int tick = 0; tick < 100 && !IsRaising(sim, healer); tick++)
+            {
+                sim.Tick();
+            }
 
+            Assert.That((IsRaising(sim, healer), HealthOf(sim, rat) < health), Is.EqualTo((!isAngry, isAngry)));
+            sim.Tick(UntilStands);
             Assert.That(IsFallen(sim, warrior), Is.EqualTo(isAngry));
+        }
+
+        /// <summary>A resurrection it can't use now is no reason to spare the rat.</summary>
+        [Test]
+        public void Healer_FarBody_NoManaToRaise_StrikesTheCalmRat()
+        {
+            using var sim = NewSim(decisions: true);
+            var (healer, _, rat) = HealerFarBodyAndRat(sim);
+            sim.EntityManager.SetComponentData(healer, new Mana { Current = 0 });
+
+            sim.Tick();
+
+            AssertSwings(sim, healer, HealerContent.HolyBolt, rat);
+        }
+
+        [Test]
+        public void Healer_FarBody_WoundedMember_HealedFirst()
+        {
+            using var sim = NewSim(decisions: true);
+            var (healer, _, _) = HealerFarBodyAndRat(sim, out var other);
+            sim.EntityManager.SetHealth(other, 1);
+
+            sim.Tick();
+
+            AssertSwings(sim, healer, HealerContent.Heal, other);
+        }
+
+        /// <summary>Only who goes to raise spares the calm rat.</summary>
+        [Test]
+        public void Healer_FarBody_TheOtherMemberAttacksTheCalmRat()
+        {
+            using var sim = NewSim(decisions: true);
+            var (healer, warrior, rat) = HealerFarBodyAndRat(sim, out var other);
+
+            sim.Tick();
+
+            var body = sim.EntityManager.GetComponentData<Fallen>(warrior).Body;
+            Assert.That(MoveTarget(sim, healer), Is.EqualTo(sim.EntityManager.GetComponentData<LocalTransform>(body).Position.xy));
+            for (int tick = 0; tick < 100 && LastAttackerOf(sim, rat) == Entity.Null; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(LastAttackerOf(sim, rat), Is.EqualTo(other));
         }
 
         /// <summary>What autobattle does with a healer and a scroll carrier, twice from one seed.</summary>
@@ -345,6 +391,59 @@ namespace Pit.Tests.Integration
             var healer = HireHealer(sim);
             sim.SendGroup(sim.CreateGroup(healer), Arena);
             return healer;
+        }
+
+        /// <summary>
+        /// A healer with the bar it comes with at the entry, a dead warrior 9.6 from its edge, and a calm rat 2.4 from it, within
+        /// Holy bolt's reach. The characters have decided nothing yet.
+        /// </summary>
+        private (Entity Healer, Entity Dead, Entity Rat) HealerFarBodyAndRat(SimTestWorld sim)
+        {
+            var healer = HireHealer(sim);
+            return FarBodyAndRat(sim, healer, sim.CreateGroup(healer, sim.FindCharacter("starter")));
+        }
+
+        /// <summary>The same with a second warrior beside the healer.</summary>
+        private (Entity Healer, Entity Dead, Entity Rat) HealerFarBodyAndRat(SimTestWorld sim, out Entity other)
+        {
+            var healer = HireHealer(sim);
+            other = sim.Hire("other", "warrior");
+            return FarBodyAndRat(sim, healer, sim.CreateGroup(healer, sim.FindCharacter("starter"), other));
+        }
+
+        private (Entity Healer, Entity Dead, Entity Rat) FarBodyAndRat(SimTestWorld sim, Entity healer, Entity group)
+        {
+            var warrior = sim.FindCharacter("starter");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.SendGroup(group, Arena);
+            sim.Teleport(warrior, new float2(8.5f, 8.5f));
+            Kill(sim, warrior);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4.5f));
+            sim.EnableSystem<CharacterDecisionSystem>();
+            return (healer, warrior, rat);
+        }
+
+        private void AssertSwings(SimTestWorld sim, Entity unit, string skill, Entity target)
+        {
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(unit), Is.True, "it swings");
+            var swing = sim.EntityManager.GetComponentData<Swing>(unit);
+            Assert.That((swing.SkillId, swing.Target), Is.EqualTo((Id(skill), target)));
+        }
+
+        private bool IsRaising(SimTestWorld sim, Entity healer)
+        {
+            return sim.EntityManager.IsComponentEnabled<Swing>(healer) && sim.EntityManager.GetComponentData<Swing>(healer).SkillId == Id(HealerContent.Resurrection);
+        }
+
+        private Entity LastAttackerOf(SimTestWorld sim, Entity enemy)
+        {
+            return sim.EntityManager.GetComponentData<LastAttacker>(enemy).Unit;
+        }
+
+        private float2 MoveTarget(SimTestWorld sim, Entity unit)
+        {
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(unit), Is.True, "it walks");
+            return sim.EntityManager.GetComponentData<MoveIntent>(unit).TargetPosition;
         }
 
         /// <summary>Its bar holds nothing but Heal.</summary>

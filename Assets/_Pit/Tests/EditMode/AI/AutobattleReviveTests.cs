@@ -241,6 +241,54 @@ namespace Pit.Tests.AI
             Assert.That(IsFallen(sim, dead), Is.False, "it stands");
         }
 
+        /// <summary>One calm rat and one that is angry with the raiser, the nearer of them either: the angry one counts.</summary>
+        [Test]
+        public void Autobattle_FarBody_CalmAndAngryNear_Fights([Values] bool isAngryNearer)
+        {
+            using var sim = NewSim(TemperedContent(Temperament.Passive));
+            var (raiser, dead) = LoopedRaiserAndDead(sim, Entry, FarGrave);
+            var nearer = sim.SpawnEnemy("rat", Arena, NearEntry);
+            var farther = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.EntityManager.SetComponentData(isAngryNearer ? nearer : farther, new EnemyTarget { Value = raiser });
+
+            Decide(sim);
+
+            Assert.That(math.distance(MoveTarget(sim, raiser), PlaceOf(sim, dead)), Is.GreaterThan(1f), "not to the body");
+        }
+
+        /// <summary>
+        /// A calm rat in a one-cell way with a bend, the only one to the body: it can't be pushed out of it, so the raiser, once it gets no
+        /// farther, fights it as if there were no body, and then raises.
+        /// </summary>
+        [Test]
+        public void Autobattle_FarBody_CalmPassiveBlocksTheOnlyWay_FoughtThenRaised()
+        {
+            var content = TemperedContent(Temperament.Passive);
+            var walls = content.Locations.Find(location => location.Key == Arena).BlockedCells;
+            // The way: (5, 5), (6, 5), (6, 6), (6, 7), (7, 7).
+            for (int y = 0; y < 10; y++)
+            {
+                walls.AddRange(new[] { new int2(5, y), new int2(6, y), new int2(7, y) });
+            }
+
+            walls.RemoveAll(cell => (cell.y == 5 && cell.x <= 6) || (cell.x == 6 && (cell.y == 6 || cell.y == 7)) || (cell.y == 7 && cell.x == 7));
+            using var sim = NewSim(content);
+            var (_, dead) = LoopedReaderAndDead(sim, new float2(1.5f, 5.5f), new float2(8.5f, 5.5f), scrolls: 1);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 5.5f));
+
+            // It goes back to its place whenever it can.
+            sim.EnableSystem<EnemyDecisionSystem>();
+            Decide(sim);
+            sim.Tick(15);
+            Assert.That(HealthOf(sim, rat), Is.EqualTo(30), "spared while the walk gets on");
+            for (int tick = 0; tick < 300 && IsFallen(sim, dead); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(IsFallen(sim, dead), Is.False, "it stands");
+        }
+
         [Test]
         public void Autobattle_FarBody_BeyondSearchRadius_NotWalkedTo()
         {
@@ -269,6 +317,26 @@ namespace Pit.Tests.AI
             Decide(sim);
 
             Assert.That(MoveTarget(sim, heroes[0]), Is.EqualTo(PositionOf(sim, rat)));
+        }
+
+        /// <summary>A body it can't walk to is no reason to spare a calm rat: nobody stands idle beside one.</summary>
+        [Test]
+        public void Autobattle_WalkToBodyFails_CalmPassiveNear_Fights()
+        {
+            using var sim = NewSim(TemperedContent(Temperament.Passive));
+            var (raiser, _) = LoopedRaiserAndDead(sim, Entry, FarGrave);
+            var rat = sim.SpawnEnemy("rat", Arena, NearEntry);
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+            Decide(sim);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(raiser).PathFailed, Is.True, "precondition: the walk failed");
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+            Assert.That(MoveTarget(sim, raiser), Is.EqualTo(PositionOf(sim, rat)));
+            sim.Tick(30);
+
+            Assert.That(!sim.EntityManager.Exists(rat) || HealthOf(sim, rat) < 30, Is.True, "it was hit");
         }
 
         /// <summary>

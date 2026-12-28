@@ -29,12 +29,19 @@ namespace Pit.Sim.Movement
         /// stuck, and flying or running over its target it has not arrived. Still true in the decisions of the first tick after, whose velocity is
         /// that step's.
         /// </summary>
-        public bool IsHeld;
+        public bool IsHeld
+        {
+            readonly get => (_marks & HeldMark) != 0;
+            set => _marks = (byte)(value ? _marks | HeldMark : _marks & ~HeldMark);
+        }
+
         /// <summary>
         /// A push or a charge has moved the unit since its last search, so its next waypoint may be behind a wall: with a path
         /// left it searches in its first free step, also when a stun or a swing follows first.
         /// </summary>
         public bool WasCarried;
+        /// <summary>IsHeld and IsStuck share a byte: with a fifth bool a chunk would hold too few enemies (TauntTests.Enemy_ChunkHoldsSixteen).</summary>
+        private byte _marks;
         /// <summary>
         /// Partial path only: half the leg's length along its waypoints, from where it was planned. Once the way left is
         /// at most this (and MovementRules.RepathIntervalTicks have passed since <see cref="SearchTick"/>), the leg's middle
@@ -49,5 +56,17 @@ namespace Pit.Sim.Movement
         /// <see cref="RepathTick"/>). Less than MovementRules.StuckDistance shorter at the next check means no progress.
         /// </summary>
         public float ProgressRemaining;
+        /// <summary>
+        /// The last progress check of this walk found none: something, mostly other bodies, holds the unit up. False again once it gets on,
+        /// stands, is held or pushed, or plans a way to another place.
+        /// </summary>
+        public bool IsStuck
+        {
+            readonly get => (_marks & StuckMark) != 0;
+            set => _marks = (byte)(value ? _marks | StuckMark : _marks & ~StuckMark);
+        }
+
+        private const byte HeldMark = 1;
+        private const byte StuckMark = 2;
     }
 }

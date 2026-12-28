@@ -102,11 +102,48 @@ namespace Pit.Tests.AI
             Assert.That(!sim.EntityManager.Exists(rat) || sim.EntityManager.HealthOf(rat) < 30, Is.True, "attacked after");
         }
 
+        /// <summary>
+        /// Two calm rats before the tail in a dead end one cell wide: they can't be pushed out of the way, so the hero, once it gets no
+        /// farther, fights them as if nothing lay there.
+        /// </summary>
+        [Test]
+        public void CalmPassiveBlocksTheOnlyWay_FoughtThenPickedUp()
+        {
+            var content = Content(Temperament.Passive);
+            var walls = content.Locations.Find(location => location.Key == Arena).BlockedCells;
+            for (int x = 5; x < 9; x++)
+            {
+                walls.Add(new int2(x, 4));
+                walls.Add(new int2(x, 6));
+            }
+
+            walls.Add(new int2(9, 5));
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Send(sim);
+            sim.SetSearchRadius(hero, 12f);
+            sim.Teleport(hero, new float2(3.5f, 5.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(6.5f, 5.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(7.5f, 5.5f));
+            sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, 5.5f));
+
+            for (int tick = 0; tick < 300 && sim.CountOf(hero, "rat_tail") == 0; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.CountOf(hero, "rat_tail"), Is.GreaterThan(0));
+        }
+
         private SimTestWorld NewSim(Temperament temperament)
+        {
+            return new SimTestWorld(Content(temperament), enemyDecisions: false);
+        }
+
+        private ContentDefinitions Content(Temperament temperament)
         {
             var content = new TestContent().Create();
             content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
-            return new SimTestWorld(content, enemyDecisions: false);
+            return content;
         }
 
         private Entity Send(SimTestWorld sim)

@@ -78,8 +78,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The dead member the character walks to so as to raise it (RaiseTargets.TryFindToWalkTo), the place its body lies at, and the
         /// reach it is raised from: that of the first looped skill or consumable that raises the dead and can be used now
-        /// (SkillUsability), so nobody walks to a body it could then do nothing with. False without such a slot or body. Asked after
-        /// TryUseLoopedSkill, which has used the slot if a body to raise lies in its range.
+        /// (SkillUsability), so nobody walks to a body it could then do nothing with. False without such a slot or body. The body may
+        /// lie in range already: TryUseLoopedSkill then uses the slot.
         /// </summary>
         public bool TryFindBodyToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out Entity member, out UnitBody body, out SkillReach reach)
         {

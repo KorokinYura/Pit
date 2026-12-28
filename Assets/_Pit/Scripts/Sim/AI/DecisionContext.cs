@@ -55,7 +55,7 @@ namespace Pit.Sim.AI
         /// <summary>Whether a dead member's body can be raised, and where it lies.</summary>
         public FallenReach FallenReach;
         public ComponentLookup<Fallen> Fallen;
-        /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise, nor, without HasGroundItems too, for a threat (IsThreatNear).</summary>
+        /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise.</summary>
         public bool HasBodies;
         /// <summary>Whether any item lies on the ground in the location: without one nobody looks for loot.</summary>
         public bool HasGroundItems;
@@ -201,6 +201,13 @@ namespace Pit.Sim.AI
             var path = Paths[character];
             searchedFor = path.PlannedTarget;
             return path.PathFailed && path.SearchTick + 1 == Tick;
+        }
+
+        /// <summary>The character's walk to this place gets no farther (PathState.IsStuck).</summary>
+        public bool IsStuckOnWayTo(Entity character, float2 place)
+        {
+            ref readonly var path = ref Paths.GetRefRO(character).ValueRO;
+            return path.IsStuck && math.distance(path.PlannedTarget, place) <= RetargetDistance;
         }
 
         /// <summary>
