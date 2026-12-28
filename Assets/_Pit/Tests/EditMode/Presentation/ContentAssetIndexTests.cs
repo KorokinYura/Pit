@@ -519,6 +519,30 @@ namespace Pit.Tests.Presentation
             Assert.That((index.AreaClip(id), index.ConeClip(id, 1)), Is.EqualTo((nova.AreaClip, nova.ConeClips[1])));
         }
 
+        /// <summary>The same for the clips asked for of every cast and every holder.</summary>
+        [Test]
+        public void SpellAndWaitingClips_LookedThroughOnce()
+        {
+            var falling = Create<SkillAsset>("falling");
+            falling.CastCircle = Frames(2);
+            falling.FallClip = new SpriteClip { Frames = Frames(2) };
+            var spikes = Create<EffectAsset>("spikes");
+            spikes.WaitingShots = Enumerable.Range(0, 2).Select(_ => new WaitingShot { Clip = new SpriteClip { Frames = Frames(2) } }).ToArray();
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(falling);
+            catalog.Assets.Add(spikes);
+            var index = new ContentAssetIndex(catalog);
+            var id = new ContentId("falling");
+            var effect = new ContentId("spikes");
+            Assert.That((index.CastCircle(id), index.FallClip(id), index.WaitingShots(effect)), Is.EqualTo((falling.CastCircle, falling.FallClip, spikes.WaitingShots)));
+
+            falling.CastCircle[1] = null!;
+            falling.FallClip.Frames[1] = null!;
+            spikes.WaitingShots[1].Clip.Frames[1] = null!;
+
+            Assert.That((index.CastCircle(id), index.FallClip(id), index.WaitingShots(effect)), Is.EqualTo((falling.CastCircle, falling.FallClip, spikes.WaitingShots)));
+        }
+
         private ContentAssetIndex IndexOf(SkillAsset skill)
         {
             var catalog = Create<ContentCatalog>("catalog");

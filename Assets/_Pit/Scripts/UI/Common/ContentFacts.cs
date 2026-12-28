@@ -32,10 +32,10 @@ namespace Pit.UI.Common
         // Kept whole on a line, in a text that reads markup.
         private const string NoBreak = "<nobr>";
         private const string NoBreakEnd = "</nobr>";
-        // The damage types, by the attack a part scales with.
         // The field font has its glyph.
         private const char NoBreakSpace = '\u00A0';
 
+        // The damage types, by the attack a part scales with.
         private const string PhysicalDamage = "Physical damage ";
         private const string MagicDamage = "Magic damage ";
 

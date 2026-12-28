@@ -46,7 +46,7 @@ How characters and enemies are drawn (the layered sprites, appearance, animation
 
 ## Arrows **[Yura, 2026-12-22, Plan 06 M5]**
 
-- An arrow is drawn in flight, turned along its way. **[Yura]** Built (Plan 06 M5 Task 5). **[builder]** Its loop, of one frame for an arrow, is the skill's (`ProjectileClip`, required with a `ProjectileSpeed`), drawn at `ProjectileHeight` above the ground (`PresentationConfig`), at the height of the shooter's hands. It leaves the shooter, follows a target that walks, turning with it, and reaches the target when the damage number appears; when the target is gone, so is the arrow. A shot with an area flies on instead and bursts (see combat, A shot that bursts).
+- An arrow is drawn in flight, turned along its way. **[Yura]** Built (Plan 06 M5 Task 5). **[builder]** Its loop, of one frame for an arrow, is the skill's (`ProjectileClip`, required with a `ProjectileSpeed`), drawn at `ProjectileHeight` above the ground (`PresentationConfig`), at the height of the shooter's hands. It leaves the shooter, follows a target that walks, turning with it, and reaches the target when the damage number appears; when the target is gone, a basic attack's arrow vanishes and a skill's shot flies on (see combat, Hit timing).
 - **[builder]** An arrow has no shadow, health bar or name. It is drawn over or under units and props by the ground beneath it, like a unit. A tree or a wall nearer to the viewer hides it and doesn't turn see-through for it: only units do that.
 - Every shot flies the plain arrow; Arcane arrow flies its own glowing one, so the skill is told apart at once. **[Yura]** Bursting arrow flies the same one, and Frost arrow an icy one.
 

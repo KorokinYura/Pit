@@ -195,7 +195,6 @@ namespace Pit.Sim.Combat
                 SourceStats = stats,
                 Crit = rules.CritOf(stats, isBasicAttack: false, skill.Kind),
                 AttackShare = SystemAPI.GetSingleton<EffectRules>().ScaleByPower(StatRules.WholeAttack, effect.PowerPercent),
-                AreaRadius = skill.AreaRadius,
                 LaunchTick = tick,
                 SourceId = SystemAPI.GetComponent<PersistentId>(holder).Value,
             };

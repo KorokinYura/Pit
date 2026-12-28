@@ -8,9 +8,10 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// A shot in flight: SkillImpactSystem launches one per target of a skill with a ProjectileSpeed instead of its hit,
-    /// EffectLaunchSystem the shots of an effect, both through <see cref="ProjectileLauncher"/>; ProjectileFlightSystem steers it after its target and lands the hit, or bursts, when it gets there. Its entity has
-    /// LocalTransform, PhysicsVelocity, PhysicsWorldIndex and the shooter's LocationId, but no collider and no mass: physics
-    /// moves it by its velocity and nothing touches it. It is no unit (no PersistentId, Team or Health) and is not saved.
+    /// EffectLaunchSystem the shots of an effect, both through <see cref="ProjectileLauncher"/>; ProjectileFlightSystem steers it
+    /// after its target and lands the hit, or bursts, when it gets there. Its entity has LocalTransform, PhysicsVelocity,
+    /// PhysicsWorldIndex and the shooter's LocationId, but no collider and no mass: physics moves it by its velocity and nothing
+    /// touches it. It is no unit (no PersistentId, Team or Health) and is not saved.
     /// </summary>
     public struct Projectile : IComponentData
     {

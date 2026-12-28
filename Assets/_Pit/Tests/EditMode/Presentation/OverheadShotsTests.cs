@@ -1,13 +1,16 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Locations;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
@@ -133,6 +136,68 @@ namespace Pit.Tests.Presentation
             Assert.That(Shown(), Is.EqualTo(_rig.Assets.WaitingShots(_spikes)!.Select(shot => shot.Clip.Frames[^1])));
         }
 
+        /// <summary>The spike in the air is the one that hung there: from its place over the head straight to where any shot arrives.</summary>
+        [Test]
+        public void Launched_FliesFromWhereItHung()
+        {
+            using var projectiles = NewProjectiles();
+            var resting = _rig.Assets.WaitingShots(_spikes)![0].Offset;
+            var hands = new Vector2(0f, _rig.Config.ProjectileHeight);
+            _sim.LandEffect(_hero, MageContent.IceSpikesEffect);
+            _sim.Tick(5);
+            Draw(1f);
+            _sim.EntityManager.SetComponentData(_rat, new EnemyTarget { Value = _hero });
+            _sim.Tick();
+            Draw(TickSeconds);
+            projectiles.Sync(_now);
+            var flying = OnlyFlying();
+            Assert.That(Vector2.Distance(flying.position, (Vector2)ViewOf(_hero).Root.transform.position + resting), Is.LessThan(1e-3f), "its first frame");
+
+            float lift = Vector2.Distance(resting, hands);
+            int frames = 0;
+            while (AreFlying())
+            {
+                // The tick's first frame stands where the last one ended.
+                Draw(0f);
+                Draw(TickSeconds / 2f);
+                projectiles.Sync(_now);
+                var way = (Vector2)flying.position;
+                float left = Vector2.Distance(flying.localPosition, hands);
+                Assert.That(left, Is.LessThan(lift), $"frame {++frames}: nearer to its own path");
+                Assert.That(frames, Is.LessThan(20), "it arrives");
+                lift = left;
+                Draw(TickSeconds / 2f);
+                projectiles.Sync(_now);
+                lift = Vector2.Distance(flying.localPosition, hands);
+                Assert.That(Vector2.Angle(flying.right, (Vector2)flying.position - way), Is.LessThan(1f), "it points where it goes");
+                // No second one leaves.
+                _sim.EntityManager.SetComponentData(_rat, default(EnemyTarget));
+                _sim.Tick();
+            }
+
+            Assert.That(frames, Is.GreaterThan(1), "precondition: a flight");
+            Assert.That(lift, Is.LessThan(0.05f), "it ends on the path of any shot");
+        }
+
+        /// <summary>A shot of the mage's own that leaves in the same tick, and any that takes the view after a spike, flies at the hands' height.</summary>
+        [Test]
+        public void OtherShot_OfTheTickOfASpike_AtTheHands()
+        {
+            using var projectiles = NewProjectiles();
+            _sim.LandEffect(_hero, MageContent.IceSpikesEffect);
+            _sim.EntityManager.GetBuffer<AwayShot>(_hero).Add(new AwayShot { EffectId = _spikes, LaunchTick = _sim.CurrentTick, BackTick = _sim.CurrentTick + 30 });
+            var spike = Launch(MageContent.IceSpike);
+            projectiles.Sync(_now);
+            Assert.That(OnlyFlying().localPosition.y, Is.GreaterThan(_rig.Config.ProjectileHeight), "precondition: a spike");
+            _sim.EntityManager.DestroyEntity(spike);
+            projectiles.Sync(_now);
+
+            Launch(MageContent.Spark);
+            projectiles.Sync(_now);
+
+            Assert.That(OnlyFlying().localPosition, Is.EqualTo(new Vector3(0f, _rig.Config.ProjectileHeight, 0f)));
+        }
+
         /// <summary>Cast anew, those that wait don't grow a second time.</summary>
         [Test]
         public void Refreshed_NoneGrowsAnew()
@@ -198,6 +263,31 @@ namespace Pit.Tests.Presentation
             Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
 
             Assert.That(Shown()[0], Is.Not.SameAs(before[0]), "precondition: they grew");
+        }
+
+        private ProjectileViews NewProjectiles()
+        {
+            return new ProjectileViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, _rig.Scene, _rig.Config, _rig.Assets, _rig.SortedSpriteMaterial, _rig.Destroyer);
+        }
+
+        /// <summary>A shot of the hero's at the rat that left in this tick.</summary>
+        private Entity Launch(string skill)
+        {
+            var entities = _sim.EntityManager;
+            var shot = new Projectile { SkillId = new ContentId(skill), Source = _hero, Target = _rat, TargetPlace = entities.GetComponentData<LocalTransform>(_rat).Position.xy, LaunchTick = _sim.CurrentTick };
+            return new HandMadeShots(entities).Launch(shot, entities.GetComponentData<LocalTransform>(_hero).Position, entities.GetSharedComponent<LocationId>(_hero));
+        }
+
+        private bool AreFlying()
+        {
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
+            return !query.IsEmpty;
+        }
+
+        /// <summary>The sprite of the one projectile drawn.</summary>
+        private Transform OnlyFlying()
+        {
+            return _rig.Scene.ViewRoot.Cast<Transform>().Single(child => child.name == "Projectile" && child.gameObject.activeSelf).GetComponentInChildren<SpriteRenderer>().transform;
         }
 
         /// <summary>What each place over the hero's head shows; null for none.</summary>

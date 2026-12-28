@@ -41,28 +41,28 @@ Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (
 
 ### Elemental mage (`elemental_mage`)
 
-Magic; a one- or two-handed staff; a robe; a starter class.
+Magic; a one- or two-handed staff; a robe; a starter class. **Built**, with all it knows and learns below.
 
 - **A glass cannon** **[Yura]**: much damage in a short time, badly protected. Its peculiarity is to be the only one in a group who deals damage, the others being supports. **[Yura]** So nothing of its own raises its defense. **[builder]**
 - **It eats mana**, for its weakest spell too: to cast without a pause it needs a support that gives mana, or many mana potions. **[Yura]**
-- From the hire: Fireball and Spark (built), nothing more. **[Yura]**
-- Learned, active: **Ring of frost** (`ring_of_frost`; built), Force wave (built), **Ice spikes** (`ice_spikes`; built), **Meteor** (`meteor`; built).
-- Learned, passive: **Robe mastery** (`robe_mastery`; built), **Ignite** (`ignite`; built), and one for each staff **[Yura]**: `two_handed_focus` and `one_handed_focus` (built; working names).
+- From the hire: Fireball and Spark, nothing more. **[Yura]**
+- Learned, active: **Ring of frost** (`ring_of_frost`), Force wave, **Ice spikes** (`ice_spikes`), **Meteor** (`meteor`).
+- Learned, passive: **Robe mastery** (`robe_mastery`), **Ignite** (`ignite`), and one for each staff **[Yura]**: `two_handed_focus` and `one_handed_focus` (working names).
 
 **Casting:**
 
-- Its spells take 1 to 3 s to cast **[Yura]** (built), Force wave 0.3 s (built), since it is the way out when an enemy has come near. **[Yura]**
-- While it casts, the spell is born in front of it and grows until it leaves (built). **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
+- Its spells take 1 to 3 s to cast **[Yura]**, Force wave 0.3 s, since it is the way out when an enemy has come near. **[Yura]**
+- While it casts, the spell is born in front of it and grows until it leaves. **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
 - Without mana it stands at its distance and gathers mana ([combat](combat.md#auto-attack-on-autobattle)). **[Yura]**
 
 **The skills:**
 
-- **Spark** costs mana (built), or the mage would do too well without help. **[Yura]** It looks like blue lightning (built). **[Yura]**
-- **Ring of frost** and **Ignite** (built): see [skills.md](skills.md), Weapon skills and Skill upgrades.
-- **The two staffs** (built; [their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
-- **Ice spikes** (built): the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Whirlwind takes, so one book teaches skills of two classes.
-- **Meteor** (built): only with a two-handed staff. It falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The rest: [skills.md](skills.md), Weapon skills; how it looks: [interface-and-graphics.md](interface-and-graphics.md), Hit effects.
-- Fire and frost work on bosses in full, landing by the debuff chance (built). **[Yura]**
+- **Spark** costs mana, or the mage would do too well without help. **[Yura]** It looks like blue lightning. **[Yura]**
+- **Ring of frost** and **Ignite**: see [skills.md](skills.md), Weapon skills and Skill upgrades.
+- **The two staffs** ([their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
+- **Ice spikes**: the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Whirlwind takes, so one book teaches skills of two classes.
+- **Meteor**: only with a two-handed staff. It falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The rest: [skills.md](skills.md), Weapon skills; how it looks: [interface-and-graphics.md](interface-and-graphics.md), Hit effects.
+- Fire and frost work on bosses in full, landing by the debuff chance. **[Yura]**
 
 ### Shaman (`shaman`)
 

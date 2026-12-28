@@ -510,6 +510,7 @@ namespace Pit.Tests.Content
                 (d => Skill(d, "slash").Effect = "battle_cry_fx", "'slash'"),
                 (d => d.Effects.Add(new EffectDefinition { Key = "second_fx", DurationTicks = 10, LaunchedSkill = "spike" }), "'second_fx'"),
                 (d => Skill(d, "spike").ImpactTicks = 1, "'spike'"),
+                (d => Skill(d, "spike").AreaRadius = 1f, "'spike'"),
                 (d => d.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = "spike", ExtraHits = 1 }), "'upgrade'"),
             };
             Assert.That(() => new ContentBlobBuilder().Build(LaunchingContent()).Dispose(), Throws.Nothing, "precondition");

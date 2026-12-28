@@ -26,8 +26,8 @@ namespace Pit.Presentation
         // The skills' areas and cones (by way) once looked through, null for what isn't shown: a clip may have hundreds of frames.
         private readonly Dictionary<ContentId, AreaClip?> _areaClips = new Dictionary<ContentId, AreaClip?>();
         private readonly Dictionary<ContentId, AreaClip?[]> _coneClips = new Dictionary<ContentId, AreaClip?[]>();
-        // The half-filled clips warned about, by their asset's id and their field's name.
-        private readonly HashSet<(ContentId Id, string Clip)> _brokenClips = new HashSet<(ContentId Id, string Clip)>();
+        // Whether the other clips can be shown, once looked through, by their asset's id and their field's name.
+        private readonly Dictionary<(ContentId Id, string Clip), bool> _shownClips = new Dictionary<(ContentId Id, string Clip), bool>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
@@ -197,20 +197,29 @@ namespace Pit.Presentation
         /// </summary>
         public WaitingShot[]? WaitingShots(ContentId id)
         {
-            if (!_effects.TryGetValue(id, out var effect) || effect.WaitingShots.Length == 0)
+            if (!_effects.TryGetValue(id, out var effect))
             {
                 return null;
             }
 
-            foreach (var shot in effect.WaitingShots)
+            const string Field = nameof(EffectAsset.WaitingShots);
+            var shots = effect.WaitingShots;
+            if (!_shownClips.TryGetValue((id, Field), out bool isShown))
             {
-                if (Filled(id, effect, nameof(EffectAsset.WaitingShots), shot.Clip, "no shot waits over a head") == null)
-                {
-                    return null;
-                }
+                isShown = LookThrough(id, effect, Field, shots.Length == 0, Array.TrueForAll(shots, shot => shot.Clip.IsComplete), "a missing frame or no frame rate", "no shot waits over a head");
             }
 
-            return effect.WaitingShots;
+            return isShown ? shots : null;
+        }
+
+        /// <summary>
+        /// Where a shot of the effect waited over its holder's head, in the view's space from the holder's feet; null as for
+        /// <see cref="WaitingShots"/>, and for a skill that the effect doesn't launch.
+        /// </summary>
+        public Vector2? RestingPlace(ContentId effectId, int place, ContentId launchedSkill)
+        {
+            return WaitingShots(effectId) is { } shots && place < shots.Length
+                && _skills.TryGetValue(launchedSkill, out var skill) && _effects[effectId].LaunchedSkill == skill ? shots[place].Offset : null;
         }
 
         /// <summary>
@@ -394,23 +403,36 @@ namespace Pit.Presentation
         /// <summary>The clip, or null for an empty one and, with one warning per asset, for one only half filled in.</summary>
         private SpriteClip? Filled(ContentId id, ScriptableObject asset, string field, SpriteClip clip, string shownInstead)
         {
-            return IsFilled(id, asset, field, clip.Frames, clip.IsComplete, "a missing frame or no frame rate", shownInstead) ? clip : null;
+            if (!_shownClips.TryGetValue((id, field), out bool isShown))
+            {
+                isShown = LookThrough(id, asset, field, clip.Frames.Length == 0, clip.IsComplete, "a missing frame or no frame rate", shownInstead);
+            }
+
+            return isShown ? clip : null;
         }
 
         /// <summary>As the other, for frames whose rate the cast sets.</summary>
         private Sprite[]? Filled(ContentId id, ScriptableObject asset, string field, Sprite[] frames, string shownInstead)
         {
-            return IsFilled(id, asset, field, frames, Array.TrueForAll(frames, frame => frame != null), "a missing frame", shownInstead) ? frames : null;
+            if (!_shownClips.TryGetValue((id, field), out bool isShown))
+            {
+                isShown = LookThrough(id, asset, field, frames.Length == 0, Array.TrueForAll(frames, frame => frame != null), "a missing frame", shownInstead);
+            }
+
+            return isShown ? frames : null;
         }
 
-        private bool IsFilled(ContentId id, ScriptableObject asset, string field, Sprite[] frames, bool isComplete, string lack, string shownInstead)
+        /// <summary>The answer kept for every later call, with a warning for a clip half filled in.</summary>
+        private bool LookThrough(ContentId id, ScriptableObject asset, string field, bool isEmpty, bool isComplete, string lack, string shownInstead)
         {
-            if (frames.Length > 0 && !isComplete && _brokenClips.Add((id, field)))
+            bool isShown = !isEmpty && isComplete;
+            _shownClips.Add((id, field), isShown);
+            if (!isEmpty && !isComplete)
             {
                 Debug.LogWarning($"{(asset is EffectAsset ? "Effect" : "Skill")} '{asset.name}' has an incomplete {field}: {lack}; {shownInstead}.");
             }
 
-            return frames.Length > 0 && isComplete;
+            return isShown;
         }
 
         private string NameOf(ContentId id, string? displayName, ScriptableObject? asset, Dictionary<ContentId, string> fallbackNames, string kind)

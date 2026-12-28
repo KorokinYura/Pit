@@ -171,6 +171,9 @@ namespace Pit.Tests.Performance
         /// <summary>How many shots left the tanks' buffs by themselves in the measured ticks.</summary>
         public int Spikes { get; private set; }
 
+        /// <summary>How many hits of damage over time landed in the measured ticks of a crowd of mages.</summary>
+        public int Burns { get; private set; }
+
         /// <summary>How many swings of a basic attack the tanks started in the measured ticks.</summary>
         public int BasicAttacks { get; private set; }
 
@@ -468,6 +471,7 @@ namespace Pit.Tests.Performance
                 if (_arms.IsSpiking)
                 {
                     Spikes += CountSpikes(sim);
+                    Burns += CountBurns(sim);
                 }
 
                 if (_arms.AreRatsOneClan)
@@ -570,9 +574,14 @@ namespace Pit.Tests.Performance
             {
                 var skill = shipped.Skills.Find(candidate => candidate.Key == key);
                 content.Skills.Add(skill);
-                if (!string.IsNullOrEmpty(skill.Effect) && !content.Effects.Exists(effect => effect.Key == skill.Effect))
+                foreach (string? applied in new[] { skill.Effect, skill.ExtraEffect })
                 {
-                    var added = shipped.Effects.Find(effect => effect.Key == skill.Effect);
+                    if (string.IsNullOrEmpty(applied) || content.Effects.Exists(effect => effect.Key == applied))
+                    {
+                        continue;
+                    }
+
+                    var added = shipped.Effects.Find(effect => effect.Key == applied);
                     content.Effects.Add(added);
                     if (added.LaunchedSkill != null)
                     {
@@ -686,6 +695,20 @@ namespace Pit.Tests.Performance
                 {
                     count++;
                 }
+            }
+
+            return count;
+        }
+
+        /// <summary>The hits of damage over time of the last tick.</summary>
+        private int CountBurns(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
+            using var hits = query.ToComponentDataArray<HitEvent>(Allocator.Temp);
+            int count = 0;
+            foreach (var hit in hits)
+            {
+                count += hit.IsOverTime ? 1 : 0;
             }
 
             return count;

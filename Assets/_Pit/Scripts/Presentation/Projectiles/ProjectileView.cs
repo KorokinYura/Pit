@@ -37,6 +37,21 @@ namespace Pit.Presentation.Projectiles
         /// <summary>The tick <see cref="Current"/> was read in.</summary>
         public uint Tick { get; set; }
 
+        /// <summary>From the height every shot flies at to where this one waited over its shooter's head; zero for one that waited nowhere.</summary>
+        public Vector2 Rest { get; set; }
+
+        /// <summary>From its launch to its target, in tiles; read only with a <see cref="Rest"/>.</summary>
+        public float WayLength { get; set; }
+
+        /// <summary>The share of <see cref="Rest"/> it was away from the usual height at <see cref="Previous"/>.</summary>
+        public float PreviousLift { get; set; }
+
+        /// <summary>The same at <see cref="Current"/>.</summary>
+        public float CurrentLift { get; set; }
+
+        /// <summary>The sprite's distance from the usual height last written.</summary>
+        public Vector2 Lift { get; set; }
+
         /// <summary>The root's place last written, in the view root's space.</summary>
         public Vector3 Position { get; set; }
     }

@@ -19,9 +19,10 @@ namespace Pit.Presentation.Projectiles
     /// Draws every projectile of the watched location with its skill's loop, from the pool: the sprite alone, without a
     /// shadow, a bar or a name, <see cref="PresentationConfig.ProjectileHeight"/> above the ground and turned along its way
     /// on the screen. It glides between the newest two ticks as the units do, so it is over its target at the end of its last
-    /// step; the next tick lands the hit and destroys it, and its view goes on the frame that shows the hit's number. It
-    /// sorts with the units by the ground under it, and a prop in front hides it: props fade for units only. Reads the world
-    /// only through read-only queries.
+    /// step. A shot of an effect starts where it waited over the head (<see cref="EffectAsset.WaitingShots"/>) and comes down to
+    /// that height on its way. The next tick lands the hit and destroys it, and its view goes on the frame that shows the hit's
+    /// number. It sorts with the units by the ground under it, and a prop in front hides it: props fade for units only. Reads
+    /// the world only through read-only queries.
     /// </summary>
     public sealed class ProjectileViews : IDisposable
     {
@@ -59,6 +60,9 @@ namespace Pit.Presentation.Projectiles
 
         /// <summary>The projectiles drawn now.</summary>
         public int Count => _views.Count;
+
+        /// <summary>Of every projectile's sprite over its root, in the view's space.</summary>
+        private Vector2 UsualHeight => new Vector2(0f, _config.ProjectileHeight * _scene.Grid.cellSize.x);
 
         /// <summary>Call after <see cref="WatchedLocation.Refresh"/> and <see cref="TickClock.Observe"/> of the same frame.</summary>
         public void Sync(float now)
@@ -103,11 +107,11 @@ namespace Pit.Presentation.Projectiles
                     var view = _views.Get(entities[i], out bool isNew);
                     if (isNew)
                     {
-                        Start(view, _assets.ProjectileClip(projectiles[i].SkillId), PlaceOf(transforms[i]), velocities[i].Linear.xy, axes, now);
+                        Start(view, projectiles[i], PlaceOf(transforms[i]), velocities[i].Linear.xy, axes, now);
                     }
                     else if (view.Tick != _clock.Tick)
                     {
-                        Follow(view, PlaceOf(transforms[i]), axes);
+                        Follow(view, projectiles[i], PlaceOf(transforms[i]), axes);
                     }
 
                     Play(view, now);
@@ -117,6 +121,8 @@ namespace Pit.Presentation.Projectiles
                         view.Root.transform.localPosition = viewPosition;
                         view.Position = viewPosition;
                     }
+
+                    ShowLift(view, view.Rest * math.lerp(view.PreviousLift, view.CurrentLift, alpha));
                 }
             }
         }
@@ -131,8 +137,9 @@ namespace Pit.Presentation.Projectiles
         /// started: its last step, taken back along its velocity, says where it was a tick ago, and the arrow leaves the bow
         /// instead of appearing a step away from it.
         /// </summary>
-        private void Start(ProjectileView view, SpriteClip? clip, float2 place, float2 velocity, ViewAxes axes, float now)
+        private void Start(ProjectileView view, in Projectile projectile, float2 place, float2 velocity, ViewAxes axes, float now)
         {
+            var clip = _assets.ProjectileClip(projectile.SkillId);
             view.Clip = clip;
             view.ClipStart = now;
             view.Frame = 0;
@@ -142,7 +149,51 @@ namespace Pit.Presentation.Projectiles
             view.Previous = place - velocity * _clock.SecondsOf(1);
             view.Current = place;
             view.Tick = _clock.Tick;
+            view.Rest = RestOf(projectile);
+            // It may have flown for some ticks before it was drawn, in a frame of several or in a location just watched.
+            view.WayLength = WayLeft(view.Previous, projectile) + math.length(velocity) * _clock.SecondsOf(_clock.Tick - projectile.LaunchTick);
+            view.PreviousLift = LiftAt(view, view.Previous, projectile);
+            view.CurrentLift = LiftAt(view, place, projectile);
             Turn(view, axes);
+        }
+
+        /// <summary>Where the shot waited over its shooter's head, from the usual height; zero for one that no effect launched.</summary>
+        private Vector2 RestOf(in Projectile projectile)
+        {
+            if (!_entityManager.HasBuffer<AwayShot>(projectile.Source))
+            {
+                return Vector2.zero;
+            }
+
+            foreach (var shot in _entityManager.GetBuffer<AwayShot>(projectile.Source, true))
+            {
+                if (shot.LaunchTick == projectile.LaunchTick && _assets.RestingPlace(shot.EffectId, shot.Place, projectile.SkillId) is { } place)
+                {
+                    return place - UsualHeight;
+                }
+            }
+
+            return Vector2.zero;
+        }
+
+        /// <summary>The lift falls with the way left, so on the screen the shot flies straight at its target.</summary>
+        private float LiftAt(ProjectileView view, float2 place, in Projectile projectile)
+        {
+            return view.Rest == Vector2.zero || view.WayLength <= 0f ? 0f : math.saturate(WayLeft(place, projectile) / view.WayLength);
+        }
+
+        private float WayLeft(float2 place, in Projectile projectile)
+        {
+            return math.distance(place, projectile.TargetPlace - _watched.Origin);
+        }
+
+        private void ShowLift(ProjectileView view, Vector2 lift)
+        {
+            if (!lift.Equals(view.Lift))
+            {
+                view.Sprite.transform.localPosition = UsualHeight + lift;
+                view.Lift = lift;
+            }
         }
 
         /// <summary>The loop's frame of now, written only when it changed; an arrow's one frame never does.</summary>
@@ -165,10 +216,13 @@ namespace Pit.Presentation.Projectiles
         /// On a new tick the newest place becomes Current and the old one Previous, however far apart: a projectile never jumps,
         /// it is only fast, so several ticks in one frame are glided over too.
         /// </summary>
-        private void Follow(ProjectileView view, float2 place, ViewAxes axes)
+        private void Follow(ProjectileView view, in Projectile projectile, float2 place, ViewAxes axes)
         {
             view.Previous = view.Current;
             view.Current = place;
+            view.PreviousLift = view.CurrentLift;
+            // Never up again, however far its target runs.
+            view.CurrentLift = math.min(view.PreviousLift, LiftAt(view, place, projectile));
             view.Tick = _clock.Tick;
             Turn(view, axes);
         }
@@ -176,7 +230,7 @@ namespace Pit.Presentation.Projectiles
         /// <summary>Along the drawn move of the tick, which the projection turns away from the move on the ground; one that didn't move keeps its turn.</summary>
         private void Turn(ProjectileView view, ViewAxes axes)
         {
-            var way = axes.ToView(view.Current - view.Previous);
+            var way = axes.ToView(view.Current - view.Previous) + view.Rest * (view.CurrentLift - view.PreviousLift);
             if (way == Vector2.zero)
             {
                 return;
@@ -193,7 +247,7 @@ namespace Pit.Presentation.Projectiles
             root.AddComponent<SortingGroup>().sortingLayerName = _config.UnitLayer;
             var sprite = new GameObject("Sprite").AddComponent<SpriteRenderer>();
             sprite.transform.SetParent(root.transform, false);
-            sprite.transform.localPosition = new Vector3(0f, _config.ProjectileHeight * _scene.Grid.cellSize.x, 0f);
+            sprite.transform.localPosition = UsualHeight;
             sprite.sortingLayerName = _config.UnitLayer;
             sprite.sharedMaterial = _sortedMaterial.Material;
             return new ProjectileView(root, sprite);

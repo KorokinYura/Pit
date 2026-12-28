@@ -1306,7 +1306,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Beside the hero one enemy with the content's first effect that drips at each of its hits, the drops of one falling, and
+        /// Beside the hero one enemy that bleeds (<see cref="Bleeding"/>), the drops of one hit falling, and
         /// one with the first effect that tints its holder; staged as <see cref="ArcherInFullDraw"/>.
         /// </summary>
         [UnityTest]
@@ -1318,7 +1318,7 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             ZoomIn();
             var assets = _game.Container.Resolve<ContentAssetIndex>();
-            var bleeding = FirstEffect(id => assets.TickClip(id) != null, "an effect with a clip at each hit");
+            var bleeding = Bleeding();
             var frost = FirstEffect(id => assets.HolderTint(id) != Color.white, "an effect that tints its holder");
             int kind = KindWithTrail();
             var enemies = SpawnSturdyEnemies(hero, new[] { (kind, OnScreen(1.3f, 0f)), (kind, OnScreen(-1.3f, 0f)) });
@@ -1487,7 +1487,7 @@ namespace Pit.Tests.PlayMode
                 yield return _game.NextTick();
             }
 
-            // On from the hands, where a shot is first drawn.
+            // On from over the head, where it is first drawn.
             yield return Step(BlowSeconds);
             Assert.That(IsDrawn(assets.ProjectileClip(shot)), Is.True, "one flies");
             Shoot("128-ice-spike-flies");
@@ -3405,6 +3405,8 @@ namespace Pit.Tests.PlayMode
         private IEnumerator ShootOnItsWay(Entity hero, ContentId skill, Entity target, string name)
         {
             SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            _game.World.EntityManager.GetBuffer<SkillCooldown>(hero).Clear();
             var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             int place = Array.FindIndex(bar, slot => slot.SkillId == skill);
             _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default, new SkillAim { Kind = AimKind.Unit, Unit = target });
@@ -4698,6 +4700,30 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.Fail("an upgrade that makes a shot burst");
+            return default;
+        }
+
+        /// <summary>
+        /// The physical damage over time that a class's skill lands: burning counts from the magic attack, and poison comes from
+        /// enemies alone.
+        /// </summary>
+        private ContentId Bleeding()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Classes.Length; i++)
+            {
+                for (int j = 0; j < content.Classes[i].Learnable.Length; j++)
+                {
+                    int effect = content.FindEffect(content.Skills[content.FindSkill(content.Classes[i].Learnable[j].SkillId)].EffectId);
+                    if (effect >= 0 && content.Effects[effect].HitAttackPercent > 0 && content.Effects[effect].HitMagicAttackPercent == 0)
+                    {
+                        return content.Effects[effect].Id;
+                    }
+                }
+            }
+
+            Assert.Fail("a class learns a skill that makes its target bleed");
             return default;
         }
 

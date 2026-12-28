@@ -122,6 +122,7 @@ namespace Pit.Tests.Performance
         // What makes the crowd of mages the case it is, about half of what was counted.
         private const int FewestSpikes = 6000;
         private const int FewestMageAreas = 2900;
+        private const int FewestBurns = 1300;
         // Of the crowd of one clan, about half of the 732 counted.
         private const int FewestToldRats = 360;
         // Two of the three effects on each of the 480 rats of the wounded crowd.
@@ -374,7 +375,7 @@ namespace Pit.Tests.Performance
         [Test]
         public void WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling()
         {
-            var run = BurstingCrowd(ArchersPerLocation, holdsBack: true, EnemiesPerArcherLocation);
+            var run = BurstingCrowd(ArchersPerLocation, isAutoAttackOff: true, EnemiesPerArcherLocation);
 
             double millisecondsPerTick = run.Measure();
 
@@ -398,26 +399,26 @@ namespace Pit.Tests.Performance
         [Test]
         public void HeldBackCrowds_BySystem_Printed()
         {
-            foreach (bool holdsBack in new[] { false, true })
+            foreach (bool isAutoAttackOff in new[] { false, true })
             {
-                foreach (var (name, run) in new[] { ("area skills", AreaCrowd(ManyTanks, holdsBack)), ("bursting shots", BurstingCrowd(ManyTanks, holdsBack)) })
+                foreach (var (name, run) in new[] { ("area skills", AreaCrowd(ManyTanks, isAutoAttackOff)), ("bursting shots", BurstingCrowd(ManyTanks, isAutoAttackOff)) })
                 {
                     var splits = new List<Dictionary<string, double>>();
 
                     double millisecondsPerTick = run.Measure(splits);
                     var average = Sum(splits);
 
-                    Print($"by system: 12 walled locations, {ManyTanks} tanks each, {name}, auto-attack {(holdsBack ? "off" : "on")} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                    Print($"by system: 12 walled locations, {ManyTanks} tanks each, {name}, auto-attack {(isAutoAttackOff ? "off" : "on")} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
                     TestContext.WriteLine($"[Stress]   {run.BasicAttacks} basic attacks; average ms per tick: {Split(average, MeasuredTicks)}; of it {Striking(average, MeasuredTicks)}");
                     Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(0), "areas landed");
-                    Assert.That(run.BasicAttacks > 0, Is.EqualTo(!holdsBack), name);
+                    Assert.That(run.BasicAttacks > 0, Is.EqualTo(!isAutoAttackOff), name);
                 }
             }
         }
 
         /// <summary>
         /// Many mages (Plan 07 M2): with a two-handed staff every tank loops Ice spikes, Ring of frost and the long casts,
-        /// Fireball and Meteor, each as soon as it can, so spikes fly and areas land all the time.
+        /// Fireball that sets on fire and Meteor, each as soon as it can, so spikes fly and areas land all the time.
         /// </summary>
         [Test]
         public void WalledLocations_500Units_Mages_TickUnderCeiling()
@@ -428,11 +429,12 @@ namespace Pit.Tests.Performance
 
             Print($"12 walled locations of mages, {ManyTanks} each", run, millisecondsPerTick);
             PrintAreaHits(run);
-            TestContext.WriteLine($"[Stress]   {run.Spikes} ice spikes launched, projectiles in the air {run.Flying.Average():F2} (most {run.Flying.Max()})");
+            TestContext.WriteLine($"[Stress]   {run.Spikes} ice spikes launched, {run.Burns} hits of burning, projectiles in the air {run.Flying.Average():F2} (most {run.Flying.Max()})");
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.Spikes, Is.GreaterThan(FewestSpikes), "ice spikes launched");
             Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestMageAreas), "areas landed");
+            Assert.That(run.Burns, Is.GreaterThan(FewestBurns), "Fireball set enemies on fire");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -3385,15 +3387,15 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The walled crowd whose tanks loop the area skills in melee.</summary>
-        private CrowdRun AreaCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false)
+        private CrowdRun AreaCrowd(int tanks = TanksPerSpreadLocation, bool isAutoAttackOff = false)
         {
-            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Swords(holdsBack));
+            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Swords(isAutoAttackOff));
         }
 
         /// <summary>The provoked shooting crowd whose tanks loop Power shot that bursts.</summary>
-        private CrowdRun BurstingCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false, int enemies = EnemiesPerSpreadLocation)
+        private CrowdRun BurstingCrowd(int tanks = TanksPerSpreadLocation, bool isAutoAttackOff = false, int enemies = EnemiesPerSpreadLocation)
         {
-            return new CrowdRun(12, enemies, tanks, _locationSize, walled: true, provoked: true, arms: BurstingBows(holdsBack));
+            return new CrowdRun(12, enemies, tanks, _locationSize, walled: true, provoked: true, arms: BurstingBows(isAutoAttackOff));
         }
 
         /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
@@ -3469,6 +3471,7 @@ namespace Pit.Tests.Performance
             {
                 Weapon = MageContent.TallStaff,
                 Looped = new[] { MageContent.IceSpikes, MageContent.RingOfFrost, MageContent.Fireball, MageContent.Meteor },
+                Upgrades = new[] { MageContent.Ignite },
                 LoopedCooldownTicks = 40,
                 RatMaxHp = 2500,
             };
@@ -3481,7 +3484,7 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
-        private CrowdArms Swords(bool holdsBack = false)
+        private CrowdArms Swords(bool isAutoAttackOff = false)
         {
             return new CrowdArms
             {
@@ -3489,7 +3492,7 @@ namespace Pit.Tests.Performance
                 Looped = new[] { "blade_storm", "cleave" },
                 LoopedByEverySecond = new[] { "double_strike" },
                 Upgrades = new[] { "second_spin" },
-                IsAutoAttackOff = holdsBack,
+                IsAutoAttackOff = isAutoAttackOff,
                 RatMaxHp = 300,
             };
         }
@@ -3501,14 +3504,14 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The bow with a Power shot that bursts; the rats survive so much longer that as many still chase as with plain bows.</summary>
-        private CrowdArms BurstingBows(bool holdsBack)
+        private CrowdArms BurstingBows(bool isAutoAttackOff)
         {
             return new CrowdArms
             {
                 Weapon = BowContent.ShortBow,
                 Looped = new[] { ArcherContent.PowerShot },
                 Upgrades = new[] { ArcherContent.BurstingShot },
-                IsAutoAttackOff = holdsBack,
+                IsAutoAttackOff = isAutoAttackOff,
                 RatMaxHp = 2500,
             };
         }
