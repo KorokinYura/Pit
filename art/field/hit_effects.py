@@ -385,6 +385,13 @@ BIG_FIRE = (2.0, 204, 150, (102, 56), (26.0, 22.0), ((9, 0.36, 18.0, 17.0), (15,
             ((42, 0.88, 16.0), (18, 0.5, 14.0)))
 
 
+def tongue(dx, up, tall, sway, cooled):
+    """A tongue of fire on its foot: where it burns, and the number of each pixel's color in FIRE. up: 0 at the foot, 1 at the tip."""
+    wide = (1.2 + tall * 0.3) * np.sin(np.pi * np.clip(up * 0.75 + 0.25, 0, 1)) ** 0.9 * (1 - np.clip(up, 0, 1) * 0.5)
+    side = np.abs(dx - np.sin(sway + up * 3.2) * tall * 0.16 * np.clip(up, 0, 1)) / np.maximum(wide, 0.1)
+    return (up >= -0.05) & (up <= 1) & (side <= 1), np.digitize(side * 1.2 + up * 2.2 + cooled, (0.7, 1.5, 2.4)) + 1
+
+
 def fire(measures=SMALL_FIRE):
     """A ball of fire bursting: a white-hot flash that rolls out to the edge of the circle in billows of flame, then breaks up
     at once into low tongues of fire on the ground, so the fighters show again, and a few puffs of smoke."""
@@ -442,10 +449,7 @@ def fire(measures=SMALL_FIRE):
         for x, y, tall, phase in tongues:
             tall = tall * left
             up = (ys - y) / tall
-            wide = (1.2 + tall * 0.3) * np.sin(np.pi * np.clip(up * 0.75 + 0.25, 0, 1)) ** 0.9 * (1 - np.clip(up, 0, 1) * 0.5)
-            side = np.abs(xs - x - np.sin(phase + up * 3.2 + i * 1.7) * tall * 0.16 * np.clip(up, 0, 1)) / np.maximum(wide, 0.1)
-            body = (up >= -0.05) & (up <= 1) & (side <= 1)
-            fill(i, body, np.digitize(side * 1.2 + up * 2.2 + (1 - left) * 1.4, (0.7, 1.5, 2.4)) + 1, FIRE, y)
+            fill(i, *tongue(xs - x, up, tall, phase + i * 1.7, (1 - left) * 1.4), FIRE, y)
 
     for k in range(6):   # smoke, behind and above where the billows were
         angle, far = (k + rng.uniform(0, 0.6)) * np.pi / 3, rng.uniform(0.3, 0.7)

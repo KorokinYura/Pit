@@ -128,14 +128,15 @@ def bolt(count):
 def write(art_root):
     out = Path(art_root) / "Projectiles"
     out.mkdir(parents=True, exist_ok=True)
-    name, count, rate = LIGHTNING
-    images = {**{name: draw(name) for name in HALVES}, **{f"{name}_{i}": image for i, image in enumerate(bolt(count))}}
+    lightning_name, count, rate = LIGHTNING
+    clip = {f"{lightning_name}_{i}": image for i, image in enumerate(bolt(count))}
+    images = {**{name: draw(name) for name in HALVES}, **clip}
     sprites = {}
     for name, image in images.items():
         image.save(out / f"{name}.png")
         sprites[name] = {"file": f"Projectiles/{name}.png", "size": list(image.size), "pivot": [0.5, 0.5]}
     manifest = {"pixelsPerUnit": PIXELS_PER_UNIT, "filter": "point", "pointsTo": "right", "sprites": sprites,
-                "clips": {LIGHTNING[0]: {"framesPerSecond": rate, "frames": [f"{LIGHTNING[0]}_{i}" for i in range(count)]}}}
+                "clips": {lightning_name: {"framesPerSecond": rate, "frames": list(clip)}}}
     (out / "projectiles.manifest.json").write_text(json.dumps(manifest, indent=1), newline="\n")
 
 

@@ -5,7 +5,8 @@ Usage: python3 -I spells.py <art root>   (writes into <art root>/Hits/ with spel
 
 A sheet is packed as the people's: its sprites are trimmed, alike ones stored once. An effect's `ground` lies under everybody;
 each of its `strips` stands on the ground at `place`, pixels up the screen from the effect's middle, and its sprites have
-their pivots there. Every part has all frames of the effect, a clear pixel where it shows nothing.
+their pivots there. Every part has all frames of the effect, a clear pixel where it shows nothing. What stays in one piece
+is a single strip at 0 whose pivot is the picture's middle (`burning`: the feet), so it takes its depth from its unit.
 
 The nascent spells (`cast_*`) go by the share of the cast that has passed, not by time; `meteor_circle` too. An ice spike's
 trail and shot are in projectiles.py.
@@ -227,7 +228,7 @@ def ring_of_frost():
     ragged = .05 * np.sin(11 * turn + 1) + .05 * np.sin(23 * turn) + .03 * np.sin(41 * turn + 2)
     rough = np.random.default_rng(8).random((64, 106)).repeat(2, 0).repeat(2, 1)
     for age in range(36):
-        b, fade, front = Brush(sheet, age), np.clip((36 - age) / 14, 0, 1), 2.0 * min(1, (age + 1) / 6) ** .8
+        b, fade, front = Brush(sheet, age), np.clip((36 - age) // 2 / 7, 0, 1), 2.0 * min(1, (age + 1) / 6) ** .8
         inside = r < front + ragged
         b.paint(inside, ICE[2], .3 * fade, GROUND)
         b.paint(inside & (rough > .55), ICE[1], .42 * fade, GROUND)
@@ -372,12 +373,9 @@ def burning():
             if not 0 <= t < 1:
                 continue
             high = tall * np.sin(np.pi * min(1, t * 1.15 + .12)) + 1
-            up = (b.y - y - 9 * t) / high
-            wide = (1.3 + high * .26) * np.sin(np.pi * np.clip(up * .75 + .25, 0, 1)) ** .9 * (1 - np.clip(up, 0, 1) * .5)
-            side = np.abs(b.x - x - np.sin(phase + up * 3 + i * 1.3) * high * .15 * np.clip(up, 0, 1)) / np.maximum(wide, .1)
-            level = np.digitize(side * 1.2 + up * 2.2 + t * 1.2, (.7, 1.5, 2.4)) + 1
+            body, level = hits.tongue(b.x - x, (b.y - y - 9 * t) / high, high, phase + i * 1.3, t * 1.2)
             for shade in range(1, 5):
-                b.paint((up >= -.05) & (up <= 1) & (side <= 1) & (level == shade), FIRE[shade])
+                b.paint(body & (level == shade), FIRE[shade])
         for k in range(5):       # embers
             t = i - 2 - k * 2
             if 0 <= t < 6:
@@ -402,14 +400,14 @@ def clips():
             "ice_spike_hit": spike_breaks(), "spark_hit": spark_strikes(), "burning": burning()}
 
 
-RATES = {"meteor_burst": 10}     # frames a second; the others go at the hits' rate
+RATES = {"meteor_burst_parts": 10}     # frames a second; the others go at the hits' rate
 BY_CAST = ("cast_spark", "cast_fireball", "cast_ice", "cast_meteor", "cast_force", "meteor_circle")
 
 
 def strips(sheet):
-    """{place of a strip, or GROUND: whether each pixel of each frame is in it}, the far ones first."""
+    """{a strip's place, or GROUND: whether each pixel of each frame is in it}, the far ones first."""
     lies = sheet.feet == GROUND
-    place = np.where(lies, GROUND, np.round(np.where(lies, 0, sheet.feet) / STRIP) * STRIP)
+    place = np.where(lies, GROUND, np.floor(np.where(lies, 0, sheet.feet) / STRIP + .5) * STRIP - NEARER)
     is_shown = sheet.frames[..., 3] > 0
     return {at: is_shown & (place == at) for at in np.unique(place[is_shown])[::-1]}
 
@@ -426,26 +424,26 @@ def trimmed(sheet, frame, mask, place):
 
 def packed(name, sheet, masks):
     """The packed picture and its entry in the manifest."""
-    frames = {}
+    frames, names = {}, {}
     for k, (at, mask) in enumerate(masks.items()):
-        for i in range(len(sheet.frames)):
-            place = 0 if at == GROUND else at - NEARER if len(masks) > 1 else at
-            frames[f"{name}_{'ground' if at == GROUND else k}_{i}"] = trimmed(sheet, i, mask[i], place)
+        names[at] = [f"{name}_{'ground' if at == GROUND else k}_{i}" for i in range(len(sheet.frames))]
+        for i, sprite in enumerate(names[at]):
+            frames[sprite] = trimmed(sheet, i, mask[i], 0 if at == GROUND else at)
     picture, sprites, index_of = sheets.packed(frames)
     picture = picture[:, :np.nonzero(picture[..., 3].any(0))[0][-1] + 1]
     entry = {} if name in BY_CAST else {"framesPerSecond": RATES.get(name, hits.FPS)}
     entry["sprites"] = sprites
-    for k, at in enumerate(masks):
-        shown = [index_of[f"{name}_{'ground' if at == GROUND else k}_{i}"] for i in range(len(sheet.frames))]
+    for at in masks:
+        shown = [index_of[sprite] for sprite in names[at]]
         if at == GROUND:
             entry["ground"] = shown
         else:
-            entry.setdefault("strips", []).append({"place": int(at) - (NEARER if len(masks) > 1 else 0), "frames": shown})
+            entry.setdefault("strips", []).append({"place": int(at), "frames": shown})
     return picture, entry
 
 
 def effects():
-    """{name: (sheet, its strips)} of everything here; the parts of an area skill of before are named after its whole sheet."""
+    """{name: (sheet, its strips)} of everything here. `_parts` keeps an area effect's name apart from its whole sheet's."""
     whole = lambda sheet: {GROUND if (sheet.feet[sheet.frames[..., 3] > 0] == GROUND).all() else 0: sheet.frames[..., 3] > 0}
     return {**{f"{name}_parts": (sheet, strips(sheet)) for name, sheet in areas().items()}, **{name: (sheet, whole(sheet)) for name, sheet in clips().items()}}
 

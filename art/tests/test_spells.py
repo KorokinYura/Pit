@@ -45,6 +45,9 @@ class SpellsTests(unittest.TestCase):
                 whole[whole[..., 3] == 0] = 0
                 np.testing.assert_array_equal(put_together(name, self.shipped[name], sheet, i), whole, f"{name} {i}")
 
+    def test_rates_and_casts_name_effects(self):
+        self.assertLessEqual({*spells.RATES, *spells.BY_CAST}, set(self.drawn))
+
     def test_the_strips_go_from_far_to_near(self):
         for name, entry in self.shipped.items():
             places = [strip["place"] for strip in entry.get("strips", [])]

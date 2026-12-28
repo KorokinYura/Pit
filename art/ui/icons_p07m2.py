@@ -195,7 +195,7 @@ def one_handed_focus():
     c = Canvas(N, N)
     hand = 8.5, 24.5
     at = lambda way, along, across: (hand[0] + along * math.cos(way) + across * math.sin(way), hand[1] - along * math.sin(way) + across * math.cos(way))
-    for degrees, dark, light in ((106, SAPPHIRE[3], SAPPHIRE[2]), (76, SAPPHIRE[2], SAPPHIRE[1])):
+    for degrees, dark, light in ((98, SAPPHIRE[2], SAPPHIRE[1]), (71, SAPPHIRE[1], SAPPHIRE[0])):
         way = math.radians(degrees)
         ghost = capsule(N, N, [at(way, 3, 0), at(way, 14, 0)], .9, 1.3) | polygon(N, N, [at(way, 12.5, 0), at(way, 16.5, -3.2), at(way, 23, 0), at(way, 16.5, 3.2)])
         over(c, ghost)
