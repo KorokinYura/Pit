@@ -1409,7 +1409,7 @@ namespace Pit.Tests.Content
             foreach (var (key, category, projectile) in new[] { ("arcane_arrow", SkillCategory.Magic, "arcane_arrow"), ("frost_arrow", SkillCategory.Magic, "frost_arrow"), ("bursting_arrow", SkillCategory.Magic, "arcane_arrow"), ("arcane_string", SkillCategory.Weapon, ""), ("enchanted_arrows", SkillCategory.Toggle, ""), ("clear_mind", SkillCategory.Class, "") })
             {
                 var skill = skills.Single(asset => asset.name == key);
-                Assert.That((skill.Category, skill.ProjectileSprite != null ? skill.ProjectileSprite.name : ""), Is.EqualTo((category, projectile)), key);
+                Assert.That((skill.Category, string.Join(" ", skill.ProjectileClip.Frames.Select(frame => frame.name))), Is.EqualTo((category, projectile)), key);
             }
         }
 

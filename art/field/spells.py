@@ -443,7 +443,7 @@ def packed(name, sheet, masks):
 
 
 def effects():
-    """{name: (sheet, its strips)} of everything here. `_parts` keeps an area effect's name apart from its whole sheet's."""
+    """{name: (sheet, its strips)} of everything here. `_parts` marks an area effect cut into strips."""
     whole = lambda sheet: {GROUND if (sheet.feet[sheet.frames[..., 3] > 0] == GROUND).all() else 0: sheet.frames[..., 3] > 0}
     return {**{f"{name}_parts": (sheet, strips(sheet)) for name, sheet in areas().items()}, **{name: (sheet, whole(sheet)) for name, sheet in clips().items()}}
 

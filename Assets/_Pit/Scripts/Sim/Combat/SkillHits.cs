@@ -324,7 +324,7 @@ namespace Pit.Sim.Combat
                 amount = rules.ApplyDamageDealt(amount, origin.Stats.DamageDealt);
 
                 var damage = commands.CreateEntity(_damageArchetype);
-                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, IsShot = origin.IsShot, ShotWay = origin.ShotWay });
+                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, SkillId = skill.Id, IsShot = origin.IsShot, ShotWay = origin.ShotWay });
             }
 
             if (level.Heals)

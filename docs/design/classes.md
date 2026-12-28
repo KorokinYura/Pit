@@ -52,12 +52,12 @@ Magic; a one- or two-handed staff; a robe; a starter class.
 **Casting:**
 
 - Its spells take 1 to 3 s to cast **[Yura]** (built: Spark, Fireball), Force wave 0.3 s (built), since it is the way out when an enemy has come near. **[Yura]**
-- While it casts, the spell is born in front of it and grows until it leaves. **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
+- While it casts, the spell is born in front of it and grows until it leaves (built: Spark, Fireball, Force wave). **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
 - Without mana it stands at its distance and gathers mana ([combat](combat.md#auto-attack-on-autobattle)). **[Yura]**
 
 **The skills:**
 
-- **Spark** costs mana (built), or the mage would do too well without help. **[Yura]** It looks like blue lightning. **[Yura]**
+- **Spark** costs mana (built), or the mage would do too well without help. **[Yura]** It looks like blue lightning (built). **[Yura]**
 - **Ring of frost** hurts every enemy around the mage and slows its walk and attacks, with the effect of Frost arrow (`chilled`), so the two don't add up. On autobattle the mage doesn't walk up for it: it is used when the mage's target or an enemy that fights its group is within it, so it wakes no peaceful pack. **[builder]**
 - **Ignite:** Fireball sets everyone it hits on fire. Units burn, not the ground. **[builder]**
 - **The two staffs** (built; [their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**

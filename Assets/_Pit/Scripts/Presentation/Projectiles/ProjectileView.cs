@@ -1,3 +1,4 @@
+using Pit.ContentAssets;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -17,6 +18,15 @@ namespace Pit.Presentation.Projectiles
 
         /// <summary>Lifted above the root and turned along the way; its picture points right.</summary>
         public SpriteRenderer Sprite { get; }
+
+        /// <summary>The loop it shows; null for a skill without one, or an unknown one.</summary>
+        public SpriteClip? Clip { get; set; }
+
+        /// <summary>When the loop started, in the presentation's (scaled) seconds.</summary>
+        public float ClipStart { get; set; }
+
+        /// <summary>The frame of the loop last written to <see cref="Sprite"/>.</summary>
+        public int Frame { get; set; }
 
         /// <summary>Where it was a tick before <see cref="Current"/>, local to the location.</summary>
         public float2 Previous { get; set; }

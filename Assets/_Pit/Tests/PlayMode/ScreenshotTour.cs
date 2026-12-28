@@ -1248,6 +1248,56 @@ namespace Pit.Tests.PlayMode
             Shoot("99-mage-casts");
         }
 
+        /// <summary>The same mage half way through its cast, the spell grown in front of it.</summary>
+        [UnityTest]
+        public IEnumerator MageInMidCast()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            yield return SwingUpToImpact(hero, BurstOf(hero), SwingTicks / 2);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().CastClip(BurstOf(hero))), Is.True, "the spell");
+            Shoot("119-mage-mid-cast");
+        }
+
+        /// <summary>
+        /// The hero as a character of the class of <see cref="BurstingArrow"/>: its shot that chills on its way to an enemy, staged as
+        /// <see cref="ArcherInFullDraw"/>. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FrostArrow()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsBurst, "a class that can learn a shot that bursts");
+            var frost = TintingShot();
+            yield return StageFight(hero);
+            yield return SwingUpToImpact(hero, frost);
+            for (int i = 0; i < SwingTicks && !IsInTheAir(hero, frost); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            // On from the hands, where a shot is first drawn.
+            yield return Step(BlowSeconds);
+            Assert.That(_game.Container.Resolve<ProjectileViews>().Count, Is.EqualTo(1), "the arrow is drawn");
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().ProjectileClip(frost)), Is.True, "as its own");
+            Shoot("120-frost-arrow");
+        }
+
+        /// <summary>The skills window of the archer of <see cref="FrostArrow"/>. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator ArcaneArcherSkills()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsBurst, "a class that can learn a shot that bursts");
+            yield return OpenSkills(hero);
+            AssertDimmed(SlotOf(ShownSkills(), TintingShot()), false, "the shot its bow allows");
+            Shoot("121-arcane-archer-skills");
+        }
+
         /// <summary>
         /// Beside the hero one enemy with the content's first effect that drips at each of its hits, the drops of one falling, and
         /// one with the first effect that tints its holder; staged as <see cref="ArcherInFullDraw"/>.
@@ -4065,10 +4115,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The unit's swing of a skill at an enemy to its right, stopped in the tick before its impact, the camera as close as it
-        /// goes.
+        /// The unit's swing of a skill at an enemy to its right, stopped in the tick before its impact, or after so many of its ticks,
+        /// the camera as close as it goes.
         /// </summary>
-        private IEnumerator SwingUpToImpact(Entity user, ContentId skill)
+        private IEnumerator SwingUpToImpact(Entity user, ContentId skill, int ticks = SwingTicks)
         {
             ZoomIn();
             var entityManager = _game.World.EntityManager;
@@ -4080,7 +4130,7 @@ namespace Pit.Tests.PlayMode
             uint start = clock.GetSingleton<SimClock>().Tick + 1;
             entityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, Level = 1, StartTick = start, ImpactTick = start + SwingTicks });
             entityManager.SetComponentEnabled<Swing>(user, true);
-            for (int i = 0; i < SwingTicks; i++)
+            for (int i = 0; i < ticks; i++)
             {
                 yield return _game.NextTick();
             }
@@ -4198,6 +4248,24 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.Fail(wanted);
+            return default;
+        }
+
+        /// <summary>The content's first shot whose effect tints its holder.</summary>
+        private ContentId TintingShot()
+        {
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var skills = ref query.GetSingleton<ContentDatabase>().Blob.Value.Skills;
+            for (int i = 0; i < skills.Length; i++)
+            {
+                if (skills[i].IsShot && assets.HolderTint(skills[i].EffectId) != Color.white)
+                {
+                    return skills[i].Id;
+                }
+            }
+
+            Assert.Fail("a shot that tints whom it hits");
             return default;
         }
 
@@ -4368,12 +4436,21 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>Whether an effect shows a frame of the clip now.</summary>
-        private bool IsDrawn(SpriteClip? clip)
+        private bool IsDrawn(SpriteClip? clip) => IsDrawn(clip?.Frames);
+
+        /// <summary>Whether an area shows a frame of any of its parts now.</summary>
+        private bool IsDrawn(AreaClip? clip)
         {
             Assert.That(clip, Is.Not.Null, "the skill has a clip");
+            return IsDrawn(clip!.Strips.SelectMany(strip => strip.Frames).Concat(clip.Ground).ToArray());
+        }
+
+        private bool IsDrawn(Sprite[]? frames)
+        {
+            Assert.That(frames, Is.Not.Null, "the skill has a clip");
             foreach (var renderer in _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<SpriteRenderer>())
             {
-                if (Array.IndexOf(clip!.Frames, renderer.sprite) >= 0)
+                if (Array.IndexOf(frames!, renderer.sprite) >= 0)
                 {
                     return true;
                 }

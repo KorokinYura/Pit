@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
+using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
@@ -1855,105 +1856,47 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The effects of 50 units in one brawl, harder than any fight: 25 geared warriors and 25 rats, each hitting and hit in
         /// every tick (a shipped swing takes ten), every seventh hit a crit, with a poison tick and a heal, and in every tick
-        /// one of the rats dies of it and another takes its place. At the game's cadence (60 frames a second, the unit views
-        /// synced untimed before it) <see cref="HitEffects.Sync"/> alone is timed; the most effects allowed are on screen.
-        /// Once warm it allocates nothing.
+        /// one of the rats dies of it and another takes its place. <see cref="HitEffects.Sync"/> alone is timed
+        /// (<see cref="EffectStage"/>); the most effects allowed are on screen.
         /// </summary>
         [Test]
         public void HitEffects_50Fighting_SyncUnderCeiling()
         {
             const int pairCount = 25;
-            const int warmUpTicks = 30;
-            const int measuredTicks = 100;
-            const int allocationTicks = 10;
             const int critEvery = 7;
             const int sturdyHealth = 10_000_000;
-            var content = new CrowdedContent().Create(1, 1, _locationSize);
-            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
-            using var sim = new SimTestWorld(content, decisions: false);
-            using var rig = new PresentationRig();
-            sim.Tick();
-            sim.ActiveCharacterLimit = pairCount;
-            var warriors = HireGeared(sim, pairCount);
-            var group = sim.CreateGroup(warriors);
-            sim.SendGroup(group, "crowd0");
-            sim.Observe(group);
-            TickUntilUnitCount(sim, "crowd0", pairCount);
+            using var stage = new EffectStage(this, pairCount, PlaceOf, sturdyHealth);
+            var sim = stage.Sim;
             var rats = new Entity[pairCount];
             for (int i = 0; i < pairCount; i++)
             {
-                sim.Teleport(warriors[i], PlaceOf(i));
-                sim.EntityManager.SetHealth(warriors[i], sturdyHealth);
                 rats[i] = SpawnRat(i);
             }
 
-            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
-            // No MapView: the crowd locations are not in the shipped catalog.
-            var watched = new WatchedLocation(sim.World);
-            var clock = new TickClock(sim.World);
-            var events = new CombatEvents(sim.World, watched, clock);
-            var projection = new IsoProjection(rig.Scene);
-            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
-            using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
-
-            var frameMs = new List<double>();
-            var tickFrameMs = new List<double>();
-            int frame = 0;
             int hit = 0;
             int fewestHits = int.MaxValue;
-            int fewestActive = int.MaxValue;
-            int mostActive = 0;
             int deaths = 0;
-            for (int tick = 0; tick < warmUpTicks + measuredTicks + allocationTicks; tick++)
+            var times = stage.Run(isReadTimed: false, Brawl, _ => { }, (_, isTickFrame) =>
             {
-                bool isMeasured = tick >= warmUpTicks && tick < warmUpTicks + measuredTicks;
-                bool isAllocationChecked = tick >= warmUpTicks + measuredTicks;
-                Brawl(tick);
-                sim.Tick();
-                bool isTickFrame = true;
-                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++, isTickFrame = false)
+                if (isTickFrame)
                 {
-                    float now = (float)frame / FramesPerSecond;
-                    watched.Refresh();
-                    clock.Observe(now);
-                    events.Sync();
-                    views.Sync(now);
-                    if (isAllocationChecked)
-                    {
-                        Assert.That(() => effects.Sync(now), Is.Not.AllocatingGCMemory(), $"tick {tick}, frame {frame}");
-                        continue;
-                    }
-
-                    double ms = MeasureMs(() => effects.Sync(now));
-                    if (isMeasured)
-                    {
-                        frameMs.Add(ms);
-                        fewestActive = Math.Min(fewestActive, effects.ActiveCount);
-                        mostActive = Math.Max(mostActive, effects.ActiveCount);
-                        if (isTickFrame)
-                        {
-                            tickFrameMs.Add(ms);
-                            fewestHits = Math.Min(fewestHits, events.Hits.Count);
-                            deaths += views.CorpseCount > 0 ? 1 : 0;
-                        }
-                    }
+                    fewestHits = Math.Min(fewestHits, stage.Events.Hits.Count);
+                    deaths += stage.Views.CorpseCount > 0 ? 1 : 0;
                 }
-            }
+            });
 
-            double average = frameMs.Average();
-            TestContext.WriteLine($"[Stress] hit effects of {2 * pairCount} units hitting and hit in every tick ({fewestHits}+ hits a tick, {fewestActive} to {mostActive} effects on screen, one death a tick), {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per sync, worst {frameMs.Max():F3} ms; the {tickFrameMs.Count} frames with a new tick: {tickFrameMs.Average():F3} ms");
+            TestContext.WriteLine($"[Stress] hit effects of {2 * pairCount} units hitting and hit in every tick ({fewestHits}+ hits a tick, {times.FewestActive} to {times.MostActive} effects on screen, one death a tick), {times.Describe()}");
             Assert.That(fewestHits, Is.GreaterThanOrEqualTo(2 * pairCount), "everyone is hit in every tick");
-            Assert.That(deaths, Is.EqualTo(measuredTicks), "corpses lie in every measured tick");
-            Assert.That(mostActive, Is.EqualTo(rig.Config.HitEffectMax), "the most effects allowed");
-            Assert.That(fewestActive, Is.GreaterThanOrEqualTo(2 * pairCount));
-            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+            Assert.That(deaths, Is.EqualTo(EffectStage.MeasuredTicks), "corpses lie in every measured tick");
+            Assert.That(times.MostActive, Is.EqualTo(stage.Rig.Config.HitEffectMax), "the most effects allowed");
+            Assert.That(times.FewestActive, Is.GreaterThanOrEqualTo(2 * pairCount));
+            times.AssertUnderCeilings();
 
             float2 PlaceOf(int pair) => new float2(4f + 4f * (pair % 5), 4f + 4f * (pair / 5));
 
             Entity SpawnRat(int pair)
             {
-                var rat = sim.SpawnEnemy("rat", "crowd0", PlaceOf(pair) + new float2(1f, 0f));
+                var rat = sim.SpawnEnemy("rat", EffectStage.LocationKey, PlaceOf(pair) + new float2(1f, 0f));
                 sim.EntityManager.SetHealth(rat, sturdyHealth);
                 return rat;
             }
@@ -1968,12 +1911,12 @@ namespace Pit.Tests.Performance
                         rats[i] = SpawnRat(i);
                     }
 
-                    sim.RequestDamage(warriors[i], 1, hit++ % critEvery == 0, rats[i]);
-                    sim.RequestDamage(rats[i], i == tick % pairCount ? 2 * sturdyHealth : 1, hit++ % critEvery == 0, warriors[i]);
+                    sim.RequestDamage(stage.Warriors[i], 1, hit++ % critEvery == 0, rats[i]);
+                    sim.RequestDamage(rats[i], i == tick % pairCount ? 2 * sturdyHealth : 1, hit++ % critEvery == 0, stage.Warriors[i]);
                 }
 
-                sim.RequestDamage(warriors[tick % pairCount], 1, effectId: new ContentId("poison"));
-                sim.RequestHeal(warriors[(tick + 1) % pairCount], 1);
+                sim.RequestDamage(stage.Warriors[tick % pairCount], 1, effectId: new ContentId("poison"));
+                sim.RequestHeal(stage.Warriors[(tick + 1) % pairCount], 1);
             }
         }
 
@@ -1981,132 +1924,135 @@ namespace Pit.Tests.Performance
         /// 50 areas landing in every tick, harder than any fight: 25 geared warriors, each with a shipped ring or a cone, the
         /// cones turning through every way, and a burst, among hits that would leave trails. The rig's limits are
         /// raised over the shipped ones, which a few ticks of this would fill, so every area and star really starts in every
-        /// tick; the shipped limit filled is <see cref="HitEffects_50Fighting_SyncUnderCeiling"/>'s. At the game's cadence
-        /// <see cref="CombatEvents.Sync"/> and <see cref="HitEffects.Sync"/> are timed together, nothing else. Once warm
-        /// neither allocates.
+        /// tick; the shipped limit filled is <see cref="HitEffects_50Fighting_SyncUnderCeiling"/>'s.
+        /// <see cref="CombatEvents.Sync"/> and <see cref="HitEffects.Sync"/> are timed together (<see cref="EffectStage"/>).
         /// </summary>
         [Test]
         public void HitEffects_50Areas_SyncUnderCeiling()
         {
             const int warriorCount = 25;
             const int areasPerTick = 2 * warriorCount;
-            const int warmUpTicks = 30;
-            const int measuredTicks = 100;
-            const int allocationTicks = 10;
             const int sturdyHealth = 10_000_000;
             const float turnPerArea = 0.4f;
             // Eight ticks of 50 areas and a star, blood and dust for each of 25 hits: more than any clip lasts.
             const int unreachedMax = 1000;
-            var content = new CrowdedContent().Create(1, 1, _locationSize);
-            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
-            using var sim = new SimTestWorld(content, decisions: false);
-            using var rig = new PresentationRig();
-            rig.Config.HitEffectMax = unreachedMax;
-            rig.Config.HitDebrisMax = unreachedMax;
-            sim.Tick();
-            sim.ActiveCharacterLimit = warriorCount;
-            var warriors = HireGeared(sim, warriorCount);
-            var group = sim.CreateGroup(warriors);
-            sim.SendGroup(group, "crowd0");
-            sim.Observe(group);
-            TickUntilUnitCount(sim, "crowd0", warriorCount);
-            for (int i = 0; i < warriorCount; i++)
-            {
-                sim.Teleport(warriors[i], new float2(4f + 4f * (i % 5), 4f + 4f * (i / 5)));
-                sim.EntityManager.SetHealth(warriors[i], sturdyHealth);
-            }
-
-            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
-            var area = sim.EntityManager.CreateArchetype(typeof(AreaHitEvent), typeof(SimEvent));
-            // No MapView: the crowd locations are not in the shipped catalog.
-            var watched = new WatchedLocation(sim.World);
-            var clock = new TickClock(sim.World);
-            var events = new CombatEvents(sim.World, watched, clock);
-            var projection = new IsoProjection(rig.Scene);
-            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
-            using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
-
-            var frameMs = new List<double>();
-            var tickFrameMs = new List<double>();
-            int frame = 0;
+            using var stage = new EffectStage(this, warriorCount, i => new float2(4f + 4f * (i % 5), 4f + 4f * (i / 5)), sturdyHealth, limit: unreachedMax);
+            var rig = stage.Rig;
             int landed = 0;
             // These clips leave their first frame within half a tick, so on a tick's frame whatever shows it has just started.
-            var areaStarts = Enumerable.Range(0, SkillAsset.DrawnConeWays).Select(way => rig.Assets.ConeClip(new ContentId("cleave"), way)!.Frames[0]).ToHashSet();
-            areaStarts.Add(rig.Assets.AreaClip(new ContentId("blade_storm"))!.Frames[0]);
-            areaStarts.Add(rig.Assets.AreaClip(new ContentId("power_shot"))!.Frames[0]);
+            var areaStarts = Enumerable.Range(0, SkillAsset.DrawnConeWays).Select(way => StartOf(rig.Assets.ConeClip(new ContentId("cleave"), way)!)).ToHashSet();
+            areaStarts.Add(StartOf(rig.Assets.AreaClip(new ContentId("blade_storm"))!));
+            areaStarts.Add(StartOf(rig.Assets.AreaClip(new ContentId("power_shot"))!));
             var starStarts = new HashSet<UnityEngine.Sprite> { rig.Config.HitEffects.Impact.Frames[0] };
-            int mostActive = 0;
-            for (int tick = 0; tick < warmUpTicks + measuredTicks + allocationTicks; tick++)
+            var times = stage.Run(isReadTimed: true, Hit, Land, (tick, isTickFrame) =>
             {
-                bool isMeasured = tick >= warmUpTicks && tick < warmUpTicks + measuredTicks;
-                bool isAllocationChecked = tick >= warmUpTicks + measuredTicks;
+                if (isTickFrame)
+                {
+                    Assert.That(CountDrawn(areaStarts), Is.EqualTo(areasPerTick), $"areas started in tick {tick}");
+                    Assert.That(CountDrawn(starStarts), Is.EqualTo(warriorCount), $"stars started in tick {tick}");
+                }
+            });
+
+            TestContext.WriteLine($"[Stress] hit effects of {areasPerTick} areas and {warriorCount} stars started every tick (up to {times.MostActive} effects on screen), {times.Describe()}");
+            Assert.That(times.MostActive, Is.LessThan(unreachedMax), "no effect was left out");
+            times.AssertUnderCeilings();
+
+            void Hit(int tick)
+            {
                 for (int i = 0; i < warriorCount; i++)
                 {
-                    sim.RequestDamage(warriors[i], 1, source: warriors[(i + 1) % warriorCount]);
-                }
-
-                sim.Tick();
-                // As the tick would have left them: the next one takes them away.
-                for (int i = 0; i < warriorCount; i++)
-                {
-                    Land(warriors[i], (i + tick) % 2 == 0 ? "blade_storm" : "cleave");
-                    Land(warriors[i], "power_shot");
-                }
-
-                bool isTickFrame = true;
-                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++, isTickFrame = false)
-                {
-                    float now = (float)frame / FramesPerSecond;
-                    watched.Refresh();
-                    clock.Observe(now);
-                    if (isAllocationChecked)
-                    {
-                        Assert.That(() => events.Sync(), Is.Not.AllocatingGCMemory(), $"the events' read, tick {tick}, frame {frame}");
-                        views.Sync(now);
-                        Assert.That(() => effects.Sync(now), Is.Not.AllocatingGCMemory(), $"tick {tick}, frame {frame}");
-                        continue;
-                    }
-
-                    double ms = MeasureMs(() => events.Sync());
-                    views.Sync(now);
-                    ms += MeasureMs(() => effects.Sync(now));
-                    if (isMeasured)
-                    {
-                        frameMs.Add(ms);
-                        mostActive = Math.Max(mostActive, effects.ActiveCount);
-                        if (isTickFrame)
-                        {
-                            tickFrameMs.Add(ms);
-                            Assert.That(CountDrawn(areaStarts), Is.EqualTo(areasPerTick), $"areas started in tick {tick}");
-                            Assert.That(CountDrawn(starStarts), Is.EqualTo(warriorCount), $"stars started in tick {tick}");
-                        }
-                    }
+                    stage.Sim.RequestDamage(stage.Warriors[i], 1, source: stage.Warriors[(i + 1) % warriorCount]);
                 }
             }
 
-            double average = frameMs.Average();
-            TestContext.WriteLine($"[Stress] hit effects of {areasPerTick} areas and {warriorCount} stars started every tick (up to {mostActive} effects on screen), {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per sync with the events' read, worst {frameMs.Max():F3} ms; the {tickFrameMs.Count} frames with a new tick: {tickFrameMs.Average():F3} ms");
-            Assert.That(mostActive, Is.LessThan(unreachedMax), "no effect was left out");
-            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+            void Land(int tick)
+            {
+                for (int i = 0; i < warriorCount; i++)
+                {
+                    bool isCone = (i + tick) % 2 != 0;
+                    math.sincos(turnPerArea * landed++, out float y, out float x);
+                    stage.Land(stage.Warriors[i], stage.Warriors[i], isCone ? "cleave" : "blade_storm", isCone ? new float2(x, y) : float2.zero);
+                    stage.Land(stage.Warriors[i], stage.Warriors[i], "power_shot", isShot: true);
+                }
+            }
+
+            // One part's first sprite; the empty one, which strips show again and again, is no sign of a start.
+            UnityEngine.Sprite StartOf(AreaClip clip)
+            {
+                var frames = clip.Strips.SelectMany(strip => strip.Frames).ToList();
+                return clip.Strips.Select(strip => strip.Frames[0]).First(start => frames.Count(sprite => sprite == start) == 1);
+            }
 
             int CountDrawn(HashSet<UnityEngine.Sprite> sprites)
             {
                 return rig.Scene.ViewRoot.GetComponentsInChildren<UnityEngine.SpriteRenderer>().Count(renderer => sprites.Contains(renderer.sprite));
             }
+        }
 
-            void Land(Entity warrior, string skill)
+        /// <summary>
+        /// 50 bursts landing in every tick among 250 units: the rain of arrows, the fireball and the arcane burst in turns at 25
+        /// warriors and as many rats, each drawn in six to eight parts among the crowd, and a shot's hit on each of the 50. The
+        /// limits and the prewarm are the shipped ones; the limit is filled, asserted, though rains alone would fill it with more
+        /// parts, eight each. Timed as <see cref="HitEffects_50Areas_SyncUnderCeiling"/>; the first frame that needs more objects
+        /// than the prewarm made is printed.
+        /// </summary>
+        [Test]
+        public void HitEffects_BurstsInACrowd_SyncUnderCeiling()
+        {
+            const int warriorCount = 25;
+            const int ratCount = 225;
+            const int sturdyHealth = 100_000;
+            const int columns = 25;
+            string[] bursts = { "rain_of_arrows", "fireball", "bursting_arrow" };
+            // Not only their health: healing cuts it to the maximum, and an enemy led out of its territory heals.
+            using var stage = new EffectStage(this, warriorCount, PlaceOf, sturdyHealth, ratMaxHp: sturdyHealth);
+            var sim = stage.Sim;
+            var units = new List<Entity>(stage.Warriors);
+            for (int i = 0; i < ratCount; i++)
             {
-                math.sincos(turnPerArea * landed++, out float y, out float x);
-                sim.EntityManager.SetComponentData(sim.EntityManager.CreateEntity(area), new AreaHitEvent
+                units.Add(sim.SpawnEnemy("rat", EffectStage.LocationKey, PlaceOf(warriorCount + i)));
+            }
+
+            int shippedPrewarm = UnityEditor.AssetDatabase.LoadAssetAtPath<PresentationConfig>(ShippedPresentation.ConfigPath).HitEffectPrewarm;
+            stage.Rig.Config.HitEffectPrewarm = shippedPrewarm;
+            stage.Effects.Prewarm();
+            int mostParts = 0;
+            var times = stage.Run(isReadTimed: true, Shoot, Land, (_, isTickFrame) => mostParts = isTickFrame ? Math.Max(mostParts, CountParts()) : mostParts);
+
+            TestContext.WriteLine($"[Stress] hit effects of {2 * warriorCount} bursts and as many shots' hits every tick among {units.Count} units (up to {times.MostActive} effects, {mostParts} parts of areas on screen), {times.Describe()}; the first frame past the {shippedPrewarm} objects of the prewarm made {times.MadeInFirstGrowth} in {times.FirstGrowthMs:F3} ms");
+            Assert.That(times.MostActive, Is.EqualTo(stage.Rig.Config.HitEffectMax), "the shipped limit is filled");
+            Assert.That(mostParts, Is.GreaterThan(3 * stage.Rig.Config.HitEffectMax), "with bursts in parts");
+            Assert.That(times.MadeInFirstGrowth, Is.GreaterThan(0), "more than the prewarm made");
+            times.AssertUnderCeilings();
+
+            float2 PlaceOf(int index) => new float2(3f + 0.9f * (index % columns), 3f + 1.5f * (index / columns));
+
+            void Shoot(int tick)
+            {
+                for (int i = 0; i < 2 * warriorCount; i++)
                 {
-                    Source = warrior,
-                    SkillId = new ContentId(skill),
-                    IsShot = skill == "power_shot",
-                    LocationIndex = watched.Index,
-                    Position = sim.EntityManager.GetComponentData<LocalTransform>(warrior).Position.xy,
-                    Direction = skill == "cleave" ? new float2(x, y) : float2.zero,
-                });
+                    sim.RequestDamage(units[i], 1, source: stage.Warriors[i % warriorCount], shotWay: new float2(1f, 0f), skillId: new ContentId("spark"));
+                }
+            }
+
+            void Land(int tick)
+            {
+                for (int i = 0; i < 2 * warriorCount; i++)
+                {
+                    stage.Land(units[i], stage.Warriors[i % warriorCount], bursts[(i + tick) % bursts.Length], isShot: true);
+                }
+            }
+
+            int CountParts()
+            {
+                int count = 0;
+                foreach (UnityEngine.Transform child in stage.Rig.Scene.ViewRoot)
+                {
+                    // Of the objects right under the root only an effect's has a sprite; those of a hit lie on the overlay.
+                    count += child.gameObject.activeSelf && child.TryGetComponent<UnityEngine.SpriteRenderer>(out var renderer) && renderer.sortingLayerName != stage.Rig.Config.OverlayLayer ? 1 : 0;
+                }
+
+                return count;
             }
         }
 
@@ -2157,7 +2103,7 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.SortedSpriteMaterial, rig.Destroyer);
             var trails = new MoveTrails(sim.World, watched, clock, views, projection, effects, rig.Waters, rig.Config);
 
             var frameMs = new List<double>();
@@ -3413,6 +3359,217 @@ namespace Pit.Tests.Performance
             query.SetSharedComponentFilter(new LocationId { Index = index });
             using var entities = query.ToEntityArray(Allocator.Temp);
             return entities.ToArray();
+        }
+
+        /// <summary>
+        /// The scene of the hit effects' cases: geared warriors in one crowd location without zones, the AI off, their views and
+        /// <see cref="HitEffects"/> over them. What a tick's hits and areas are is the case's own.
+        /// </summary>
+        private sealed class EffectStage : IDisposable
+        {
+            public const string LocationKey = "crowd0";
+            public const int MeasuredTicks = 100;
+            private const int WarmUpTicks = 30;
+            private const int AllocationTicks = 10;
+
+            private readonly StressTests _tests;
+            private readonly WatchedLocation _watched;
+            private readonly TickClock _clock;
+            private readonly Bodies _bodies;
+            private readonly EntityArchetype _area;
+
+            /// <param name="ratMaxHp">0: the content's.</param>
+            /// <param name="limit">Of the effects and of the debris; null: the rig's, which are the shipped ones.</param>
+            public EffectStage(StressTests tests, int warriorCount, Func<int, float2> placeOf, int health, int ratMaxHp = 0, int? limit = null)
+            {
+                _tests = tests;
+                var content = new CrowdedContent().Create(1, 1, tests._locationSize);
+                content.Locations.Find(location => location.Key == LocationKey).SpawnZones.Clear();
+                if (ratMaxHp > 0)
+                {
+                    content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratMaxHp;
+                }
+
+                Sim = new SimTestWorld(content, decisions: false);
+                Rig = new PresentationRig();
+                if (limit is { } max)
+                {
+                    (Rig.Config.HitEffectMax, Rig.Config.HitDebrisMax) = (max, max);
+                }
+
+                Sim.Tick();
+                Sim.ActiveCharacterLimit = warriorCount;
+                Warriors = tests.HireGeared(Sim, warriorCount);
+                var group = Sim.CreateGroup(Warriors);
+                Sim.SendGroup(group, LocationKey);
+                Sim.Observe(group);
+                tests.TickUntilUnitCount(Sim, LocationKey, warriorCount);
+                for (int i = 0; i < warriorCount; i++)
+                {
+                    Sim.Teleport(Warriors[i], placeOf(i));
+                    Sim.EntityManager.SetHealth(Warriors[i], health);
+                }
+
+                _area = Sim.EntityManager.CreateArchetype(typeof(AreaHitEvent), typeof(SimEvent));
+                // No MapView: the crowd locations are not in the shipped catalog.
+                _watched = new WatchedLocation(Sim.World);
+                _clock = new TickClock(Sim.World);
+                Events = new CombatEvents(Sim.World, _watched, _clock);
+                var projection = new IsoProjection(Rig.Scene);
+                Views = tests.CreateViews(Sim, Rig, _watched, _clock, projection, out _bodies);
+                Effects = new HitEffects(Events, _watched, Views, new HitWays(Views, projection), Rig.Looks, Rig.Assets, projection, Rig.Waters, Rig.Scene, Rig.Config, Rig.SortedSpriteMaterial, Rig.Destroyer);
+            }
+
+            public SimTestWorld Sim { get; }
+
+            public PresentationRig Rig { get; }
+
+            public Entity[] Warriors { get; }
+
+            public CombatEvents Events { get; }
+
+            public UnitViews Views { get; }
+
+            public HitEffects Effects { get; }
+
+            public void Dispose()
+            {
+                Effects.Dispose();
+                Views.Dispose();
+                _bodies.Dispose();
+                Rig.Dispose();
+                Sim.Dispose();
+            }
+
+            /// <summary>An area of a skill lands at a unit, as the tick just run would have left it: the next one takes it away.</summary>
+            public void Land(Entity at, Entity source, string skill, float2 direction = default, bool isShot = false)
+            {
+                Sim.EntityManager.SetComponentData(Sim.EntityManager.CreateEntity(_area), new AreaHitEvent
+                {
+                    Source = source,
+                    SkillId = new ContentId(skill),
+                    IsShot = isShot,
+                    LocationIndex = _watched.Index,
+                    Position = Sim.EntityManager.GetComponentData<LocalTransform>(at).Position.xy,
+                    Direction = direction,
+                });
+            }
+
+            /// <summary>
+            /// Runs the ticks at the game's cadence (60 frames a second, the unit views synced untimed) and times
+            /// <see cref="HitEffects.Sync"/>; after the measured ticks a few more, in which it may not allocate.
+            /// </summary>
+            /// <param name="isReadTimed">Times <see cref="CombatEvents.Sync"/> with it, which then may not allocate either.</param>
+            /// <param name="beforeTick">Asks for the tick's hits.</param>
+            /// <param name="afterTick">Lands the tick's areas.</param>
+            /// <param name="onMeasured">After each measured frame: its tick, and whether it is the tick's first.</param>
+            public EffectTimes Run(bool isReadTimed, Action<int> beforeTick, Action<int> afterTick, Action<int, bool> onMeasured)
+            {
+                int ticksPerSecond = Sim.GetSingleton<SimConfig>().TicksPerSecond;
+                var times = new EffectTimes(isReadTimed);
+                int frame = 0;
+                for (int tick = 0; tick < WarmUpTicks + MeasuredTicks + AllocationTicks; tick++)
+                {
+                    bool isMeasured = tick >= WarmUpTicks && tick < WarmUpTicks + MeasuredTicks;
+                    beforeTick(tick);
+                    Sim.Tick();
+                    afterTick(tick);
+                    bool isTickFrame = true;
+                    for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++, isTickFrame = false)
+                    {
+                        float now = (float)frame / FramesPerSecond;
+                        _watched.Refresh();
+                        _clock.Observe(now);
+                        if (tick >= WarmUpTicks + MeasuredTicks)
+                        {
+                            AssertNoAllocation(now, isReadTimed, $"tick {tick}, frame {frame}");
+                            continue;
+                        }
+
+                        double readMs = _tests.MeasureMs(() => Events.Sync());
+                        Views.Sync(now);
+                        int objects = Rig.Scene.ViewRoot.childCount;
+                        double ms = _tests.MeasureMs(() => Effects.Sync(now)) + (isReadTimed ? readMs : 0d);
+                        times.AddGrowth(Rig.Scene.ViewRoot.childCount - objects, ms);
+                        if (isMeasured)
+                        {
+                            times.Add(ms, isTickFrame, Effects.ActiveCount);
+                            onMeasured(tick, isTickFrame);
+                        }
+                    }
+                }
+
+                return times;
+            }
+
+            private void AssertNoAllocation(float now, bool isReadChecked, string when)
+            {
+                if (isReadChecked)
+                {
+                    Assert.That(() => Events.Sync(), Is.Not.AllocatingGCMemory(), $"the events' read, {when}");
+                }
+                else
+                {
+                    Events.Sync();
+                }
+
+                Views.Sync(now);
+                Assert.That(() => Effects.Sync(now), Is.Not.AllocatingGCMemory(), when);
+            }
+        }
+
+        /// <summary>What <see cref="EffectStage.Run"/> measured.</summary>
+        private sealed class EffectTimes
+        {
+            private readonly bool _isReadTimed;
+            private readonly List<double> _frameMs = new List<double>();
+            private readonly List<double> _tickFrameMs = new List<double>();
+
+            public EffectTimes(bool isReadTimed)
+            {
+                _isReadTimed = isReadTimed;
+            }
+
+            public int FewestActive { get; private set; } = int.MaxValue;
+
+            public int MostActive { get; private set; }
+
+            /// <summary>The first frame, the warm-up's too, that had to make objects.</summary>
+            public double FirstGrowthMs { get; private set; }
+
+            public int MadeInFirstGrowth { get; private set; }
+
+            public void Add(double ms, bool isTickFrame, int active)
+            {
+                _frameMs.Add(ms);
+                if (isTickFrame)
+                {
+                    _tickFrameMs.Add(ms);
+                }
+
+                FewestActive = Math.Min(FewestActive, active);
+                MostActive = Math.Max(MostActive, active);
+            }
+
+            public void AddGrowth(int made, double ms)
+            {
+                if (made > 0 && MadeInFirstGrowth == 0)
+                {
+                    (MadeInFirstGrowth, FirstGrowthMs) = (made, ms);
+                }
+            }
+
+            public string Describe()
+            {
+                return $"{_frameMs.Count} frames at {FramesPerSecond} a second: {_frameMs.Average():F3} ms per sync{(_isReadTimed ? " with the events' read" : string.Empty)}, worst {_frameMs.Max():F3} ms; the {_tickFrameMs.Count} frames with a new tick: {_tickFrameMs.Average():F3} ms";
+            }
+
+            public void AssertUnderCeilings()
+            {
+                Assert.That(_frameMs.Average(), Is.LessThan(ViewSyncCeilingMs), "the average");
+                // Only about one frame in six has a new tick, so the average alone could hide what those cost.
+                Assert.That(_frameMs.Max(), Is.LessThan(ViewSyncWorstCeilingMs), "the worst frame");
+            }
         }
 
         /// <summary>What <see cref="BigFieldRun.Measure"/> measured, tick by tick, and its summary.</summary>

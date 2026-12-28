@@ -529,6 +529,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(hits, Has.Count.EqualTo(1));
             Assert.That(hits[0].IsShot, Is.True);
+            Assert.That(hits[0].SkillId, Is.EqualTo(new ContentId(Shoot)));
             Assert.That(math.distance(hits[0].ShotWay, new float2(0f, -1f)), Is.LessThan(1e-3f), $"{hits[0].ShotWay}");
         }
 

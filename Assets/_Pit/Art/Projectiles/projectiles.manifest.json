@@ -47,17 +47,6 @@
     0.5
    ]
   },
-  "spark": {
-   "file": "Projectiles/spark.png",
-   "size": [
-    16,
-    9
-   ],
-   "pivot": [
-    0.5,
-    0.5
-   ]
-  },
   "ice_spike": {
    "file": "Projectiles/ice_spike.png",
    "size": [

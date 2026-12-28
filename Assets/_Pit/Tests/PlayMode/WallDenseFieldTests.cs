@@ -64,7 +64,7 @@ namespace Pit.Tests.PlayMode
     /// The brawl under the ceilings has a screen of its own, the fullest without water; by the pond, on the others' screen, it is
     /// printed only (Yura, 2026-12-24).
     /// Another has the brawl in tall grass, and frames with and without the grass in turn; one more has it in a ford, and frames in
-    /// which the same water is waded through and walked on in turn.
+    /// which the same water is waded through and walked on in turn, and one has areas bursting in it, in turn with none.
     /// While it is measured <see cref="ArrowCount"/> arrows fly among the units of every crowd, each on to another unit before
     /// it would land, so they hurt nobody; the hits of a brawl are requests of their own.
     /// After the measured frames the rats' and the plain humanoids' case strews the screen with items and holds left Alt
@@ -138,6 +138,9 @@ namespace Pit.Tests.PlayMode
         private const int InGrassTimeoutMs = 600000;
         // After the ford is drawn anew nothing is measured until the splashes of the turn before are over and so much longer (seconds).
         private const float FordSettleMargin = 0.3f;
+        // Far more area skills than a screen's 50 characters use: ten a tick is a hundred a second.
+        private const int BurstsPerTick = 10;
+        private const string BurstSkill = "fireball";
 
         private readonly GameScenes _game = new GameScenes();
         // Cells this close to the screen's edge (a share of its size) are left out of the spawn and walk cells, so a body
@@ -189,6 +192,10 @@ namespace Pit.Tests.PlayMode
         private Camera? _camera;
         private PlantedMeadows? _meadows;
         private PlantedFord? _ford;
+        private LandedBursts? _bursts;
+        // Where the hero stood before the crowd shoved it.
+        private Entity _hero;
+        private LocalTransform _heroPlace;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
         // The wind a test found, as the zoom.
@@ -249,9 +256,15 @@ namespace Pit.Tests.PlayMode
                 _settings = null;
             }
 
+            RemoveBursts();
             if (_locationIndex >= 0)
             {
                 RemoveSpawnedAndOrders(_game.World.EntityManager);
+                if (_game.World.EntityManager.Exists(_hero))
+                {
+                    _game.World.EntityManager.SetComponentData(_hero, _heroPlace);
+                }
+
                 _locationIndex = -1;
             }
 
@@ -351,6 +364,17 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The brawl of <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/> with <see cref="BurstsPerTick"/> bursts of the shipped
+        /// Fireball in every tick among its units (<see cref="LandedBursts"/>: the pictures alone, so the hits stay the brawl's) and
+        /// without them, in turns. The difference is what an area in parts costs, its sync and its drawing. Only printed.
+        /// </summary>
+        [UnityTest, Timeout(InGrassTimeoutMs)]
+        public IEnumerator WallDenseMap_50Hitting_WithBursts_Printed()
+        {
+            return Measure(Crowd.Humanoids, null, isBrawl: true, hasBursts: true);
+        }
+
+        /// <summary>
         /// The humanoid crowd by the field's border, over the cell whose screen shows the most Walls, Decor and props past the
         /// map, of all the camera may stand over (<see cref="BorderScenery.FullestCell"/>; visual pass M3;
         /// <see cref="BigFieldTests"/> has the same place as it is played). The <see cref="ArrowCount"/> arrows fly here too.
@@ -378,7 +402,8 @@ namespace Pit.Tests.PlayMode
         /// <param name="hasSigns">Of a brawl: every bandit is taunted, after a set of frames in which none is.</param>
         /// <param name="isInGrass">Of a brawl: it is in two planted meadows, after frames with all the grass and without any in turn.</param>
         /// <param name="isInFord">Of a brawl: water is all over the screen, after frames in which it is waded through and walked on in turn.</param>
-        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool isDry = false, bool hasSigns = false, bool isInGrass = false, bool isInFord = false)
+        /// <param name="hasBursts">Of a brawl: after frames in which areas burst among its units and frames without any in turn.</param>
+        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool isDry = false, bool hasSigns = false, bool isInGrass = false, bool isInFord = false, bool hasBursts = false)
         {
             if (!_game.UsesScratchSave())
             {
@@ -407,7 +432,9 @@ namespace Pit.Tests.PlayMode
             StopAll(entityManager);
             var grid = _game.NavGrid(location);
             var random = new Random(1);
-            var characterCell = grid.ToCell(entityManager.GetComponentData<LocalTransform>(FindCharacter(entityManager, watched.Index)).Position.xy);
+            _hero = FindCharacter(entityManager, watched.Index);
+            _heroPlace = entityManager.GetComponentData<LocalTransform>(_hero);
+            var characterCell = grid.ToCell(_heroPlace.Position.xy);
 
             // Zoomed out as far as a player can, then panned over the fixed cell among many props.
             _rig = container.Resolve<CameraRig>();
@@ -502,6 +529,11 @@ namespace Pit.Tests.PlayMode
             {
                 _ford = new PlantedFord(map, _game.PaintedMap(), middle, container.Resolve<WaterSurface>());
                 yield return PrintFordInTurns(cells, grid, _ford);
+            }
+
+            if (hasBursts)
+            {
+                yield return PrintBurstsInTurns(cells, grid, effects);
             }
 
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
@@ -710,6 +742,81 @@ namespace Pit.Tests.PlayMode
 
             TestContext.WriteLine($"[Perf] the brawl without signs at {_width}x{_height} pixels: {plain.TickSplit()}; {plain.Counters()}; {Parts(plain)}");
             Assert.That(CountSigns(units), Is.Zero, "nobody is taunted yet");
+        }
+
+        /// <summary>
+        /// The brawl with bursts landing among its units and without any, in turns of <see cref="GrassTurnFrames"/> frames; a turn is
+        /// measured from when the clips of the one before are over, or its own fill the screen.
+        /// </summary>
+        private IEnumerator PrintBurstsInTurns(List<int2> cells, NavGridView grid, HitEffects effects)
+        {
+            var entityManager = _game.World.EntityManager;
+            var random = new Random(6);
+            var skill = new ContentId(BurstSkill);
+            var clip = _game.Container.Resolve<ContentAssetIndex>().AreaClip(skill);
+            Assert.That(clip, Is.Not.Null, $"precondition: {BurstSkill} has a clip");
+            int partCount = clip!.Strips.Length + (clip.Ground.Length > 0 ? 1 : 0);
+            float settleSeconds = clip.Strips[0].Frames.Length / clip.FramesPerSecond + FordSettleMargin;
+            _bursts = _game.World.CreateSystemManaged<LandedBursts>();
+            (_bursts.Skill, _bursts.PerTick, _bursts.LocationIndex) = (skill, BurstsPerTick, _locationIndex);
+            _bursts.Units.AddRange(_brawlers);
+            _game.World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().AddSystemToUpdateList(_bursts);
+            using var with = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
+            using var without = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
+            var effectsWith = new List<int>();
+            var effectsWithout = new List<int>();
+            int turnFrames = 0;
+            // On the effects' own clock.
+            float settled = Time.time + settleSeconds;
+            for (int frame = 0; frame < WarmUpFrames || with.NeedsTickFrames() || without.NeedsTickFrames(); frame++)
+            {
+                if (frame % OrderFrames == 0)
+                {
+                    OrderWalks(entityManager, cells, grid, ref random);
+                }
+
+                if (turnFrames == GrassTurnFrames)
+                {
+                    _bursts.Enabled = !_bursts.Enabled;
+                    turnFrames = 0;
+                    settled = Time.time + settleSeconds;
+                }
+
+                bool isMeasured = frame >= WarmUpFrames && Time.time >= settled;
+                turnFrames += isMeasured ? 1 : 0;
+                KeepArrowsFlying(entityManager, ref random);
+                HitInTurns(entityManager);
+                yield return (_bursts.Enabled ? with : without).Next(isMeasured);
+                if (isMeasured)
+                {
+                    (_bursts.Enabled ? effectsWith : effectsWithout).Add(effects.ActiveCount);
+                }
+            }
+
+            RemoveBursts();
+            // The brawl's own frames follow without a burst.
+            for (float over = Time.time + settleSeconds; Time.time < over;)
+            {
+                KeepArrowsFlying(entityManager, ref random);
+                yield return with.Next(false);
+            }
+
+            TestContext.WriteLine($"[Perf] the brawl with {BurstsPerTick} bursts of {BurstSkill} a tick, each in {partCount} parts, at {_width}x{_height} pixels, {effectsWith.Average():F0} effects at once (most {effectsWith.Max()}): {with.TickSplit()}; {with.Counters()}; {Parts(with)}");
+            TestContext.WriteLine($"[Perf] and without, {effectsWithout.Average():F0} effects (most {effectsWithout.Max()}): {without.TickSplit()}; {without.Counters()}; {Parts(without)}");
+            TestContext.WriteLine($"[Perf] the bursts take {with.TickFrameMs().Average() - without.TickFrameMs().Average():F2} ms of a tick frame, {with.OtherFrameMs().Average() - without.OtherFrameMs().Average():F2} ms of another, {with.RenderReadings.Average - without.RenderReadings.Average:F2} ms of the camera render; draw calls {with.DrawCalls.Average():F0} with them and {without.DrawCalls.Average():F0} without, SetPass calls {with.SetPassCalls.Average():F0} and {without.SetPassCalls.Average():F0}");
+            Assert.That(effectsWith.Average() - effectsWithout.Average(), Is.GreaterThan(BurstsPerTick), "the bursts are drawn in the turns with them");
+        }
+
+        private void RemoveBursts()
+        {
+            if (_bursts == null)
+            {
+                return;
+            }
+
+            _game.World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().RemoveSystemFromUpdateList(_bursts);
+            _game.World.DestroySystemManaged(_bursts);
+            _bursts = null;
         }
 
         /// <summary>

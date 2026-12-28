@@ -364,9 +364,9 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order on the ground layer of the aimed skill's shape, of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave) and of the trails of charges and knockbacks: above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial, a landed area with GroundAreaMaterial, so tall grass covers neither those lines nor the area's edge.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape, of the part of a landed area that lies on the ground (AreaClip.Ground: a scorch, the taunt's wave) and of the trails of charges and knockbacks: above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial, a landed area with GroundAreaMaterial, so tall grass covers neither those lines nor the area's edge.")]
         public int AimOrder;
-        [Tooltip("Draws a landed area that lies on the ground. Tall grass, though it is drawn later and over it, never covers what is at least as opaque as the material's Cut: the area's edge. The fainter rest lies under the grass (GroundArea.shader).")]
+        [Tooltip("Draws the part of a landed area that lies on the ground. Tall grass, though it is drawn later and over it, never covers what is at least as opaque as the material's Cut: the area's edge. The fainter rest lies under the grass (GroundArea.shader).")]
         public Material GroundAreaMaterial = null!;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
@@ -452,18 +452,20 @@ namespace Pit.Presentation
         [Header("Hit effects")]
         [Tooltip("The trails, stars, blood, dust and the lights of a heal and a rise, and what a charge and a knockback leave on the ground.")]
         public HitEffectClips HitEffects = new HitEffectClips();
-        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, areas and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, a shot's own hit and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
+        [Tooltip("Where a spell grows in front of the one who casts it (SkillAsset.CastClip): from its feet, in the view's units, facing right; mirrored with it.")]
+        public Vector2 CastOffset;
         [Tooltip("Where on the one who is hit the star and the blood are: this share of the height its look is measured by (BodyLook.Frame), from its feet.")]
         [Range(0f, 1f)]
         public float HitHeightShare;
         [Tooltip("New blood, dust, damage over time's clips and the trails of charges and knockbacks are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]
         [Min(0)]
         public int HitDebrisMax;
-        [Tooltip("The most effects at once in the watched location, on the screen or not; a new one past it is not drawn.")]
+        [Tooltip("The most effects at once in the watched location, on the screen or not, an area's parts counted as one; a new one past it is not drawn.")]
         [Min(0)]
         public int HitEffectMax;
-        [Tooltip("Effects made at the game's start and kept hidden until the first hits; at most HitEffectMax, since no more are ever drawn.")]
+        [Tooltip("Sprites made at the game's start and kept hidden until the first hits: more than HitEffectMax, since an area takes one for each of its parts.")]
         [Min(0)]
         public int HitEffectPrewarm;
         [Tooltip("How NumberShader and FlashShader are drawn in the built game (vertex layout, render target, blending), recorded in it on Direct3D 12: the graphics card's programs for them are made from it at the game's start, not at the first hit.")]

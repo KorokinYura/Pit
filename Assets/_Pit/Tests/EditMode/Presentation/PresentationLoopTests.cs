@@ -579,8 +579,8 @@ namespace Pit.Tests.Presentation
             Assert.That(sim.CountEntitiesWith<Projectile>(), Is.EqualTo(1), "precondition: an arrow in the air");
             loop.LateTick();
 
-            var arrow = rig.Assets.ProjectileSprite(new ContentId(BowContent.Shot));
-            Assert.That(rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Count(sprite => arrow != null && sprite.sprite == arrow), Is.EqualTo(1));
+            var arrow = rig.Assets.ProjectileClip(new ContentId(BowContent.Shot))!.Frames[0];
+            Assert.That(rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Count(sprite => sprite.sprite == arrow), Is.EqualTo(1));
         }
 
         /// <summary>

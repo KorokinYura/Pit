@@ -16,25 +16,52 @@ MonoBehaviour:
   Description: 
   Icon: {fileID: 0}
   Category: 0
+  Motion: 0
+  CastClip: []
   Target: 10
   Range: 5
+  MinRange: 0
   CooldownTicks: 30
   ManaCost: 0
   DamagePercent: 250
   MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 0
   ProjectileSpeed: 18
-  ProjectileSprite: {fileID: 21300000, guid: d1954c70acc6422488a484371e1c1a4e, type: 3}
+  ProjectileClip:
+    Frames:
+    - {fileID: 21300000, guid: d1954c70acc6422488a484371e1c1a4e, type: 3}
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0

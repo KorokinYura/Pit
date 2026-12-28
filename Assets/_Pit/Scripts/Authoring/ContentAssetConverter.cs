@@ -151,9 +151,15 @@ namespace Pit.Authoring
         private SkillDefinition ToDefinition(SkillAsset asset)
         {
             // The content blob knows no sprites, so nothing after this could tell that the shot lacks one.
-            if (asset.ProjectileSpeed > 0f && asset.ProjectileSprite == null)
+            if (asset.ProjectileSpeed > 0f && !asset.ProjectileClip.IsComplete)
             {
-                throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ProjectileSprite: its projectile would fly unseen.", nameof(asset));
+                throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no complete ProjectileClip: its projectile would fly unseen.", nameof(asset));
+            }
+
+            // Nor that nothing plays its hit's clip: only a projectile's hit does.
+            if (asset.HitClip.Frames.Length > 0 && asset.ProjectileSpeed <= 0f)
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has a HitClip but no ProjectileSpeed: only a projectile's hit shows it.", nameof(asset));
             }
 
             if (asset.UpgradedSkill == null && !string.IsNullOrWhiteSpace(asset.UpgradedName))

@@ -28,6 +28,8 @@ namespace Pit.ContentAssets
         public SkillCategory Category;
         [Tooltip("How a character that uses it moves. Strike is the attack of whatever it holds, a shot for a bow; a figure whose body or any worn piece has no clip of the motion (an enemy's) strikes too. Presentation only: no rule reads it.")]
         public SwingMotion Motion;
+        [Tooltip("Its spell as it is born and grows in front of the one who casts it, from the start of the swing until it leaves: the frame goes by the share of the cast that has passed, so it fits every cast speed. Pivot in the middle, drawn facing right. Presentation only. Empty: nothing grows.")]
+        public Sprite[] CastClip = Array.Empty<Sprite>();
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
         [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0. With an AreaRadius at least 0.5: a use by hand at a point counts it from the user's center.")]
@@ -60,8 +62,10 @@ namespace Pit.ContentAssets
         [Min(0f)]
         [Tooltip("Tiles a second its projectile flies at: the hit leaves at the impact, flies after the target and lands when it reaches it. Keep it well above walking speed, or a target that walks away is never hit. 0: no projectile, the hit lands at the impact. Only on an active skill whose Target is Enemy, never a toggle.")]
         public float ProjectileSpeed;
-        [Tooltip("The flying projectile, drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
-        public Sprite? ProjectileSprite;
+        [Tooltip("The flying projectile, a loop (of one frame, if it doesn't change as it flies) drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
+        public SpriteClip ProjectileClip = new SpriteClip();
+        [Tooltip("Played once on the body its projectile hits, beside the star, the blood and the dust of every hit; pivot in the middle of the body. Presentation only. Empty: the hit looks like any other.")]
+        public SpriteClip HitClip = new SpriteClip();
         [Min(0f)]
         [Tooltip("The hit lands on every enemy of the user this close to its target, in tiles from the target's center to a body's edge, the target included; walls don't stop it. 0: only the target. Only on an active skill whose Target is Enemy, never a toggle or a basic attack.")]
         public float AreaRadius;
@@ -71,12 +75,10 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("The most enemies one area hits, the nearest first; 0: all of them. Only on a skill with an Area Radius or with Target Enemies Around or Enemies In Cone.")]
         public int MaxTargets;
-        [Tooltip("Played once on the ground at the middle of each round area that lands (around the user, around the target or a burst), pivot at that middle, drawn for the area's size. Presentation only. Empty: only its hits' own effects; every skill with an area, its own or from an upgrade, ships with one.")]
-        public SpriteClip AreaClip = new SpriteClip();
-        [Tooltip("The same for a cone, pivot at the user's feet, a clip for each of the nine ways on the screen: straight up first, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. Empty on any other skill.")]
-        public SpriteClip[] ConeClips = Array.Empty<SpriteClip>();
-        [Tooltip("Its area's clip lies on the ground, under loot, shadows, units and bodies, as a wave that runs over the floor does. Off: over the units, as a blow's trail. Presentation only.")]
-        public bool IsAreaOnGround;
+        [Tooltip("Played once at the middle of each round area that lands (around the user, around the target or a burst), drawn for the area's size: a part on the ground and strips that stand among the units. Presentation only. Empty: only its hits' own effects; every skill with an area, its own or from an upgrade, ships with one.")]
+        public AreaClip AreaClip = new AreaClip();
+        [Tooltip("The same for a cone, at the user's feet, a clip for each of the nine ways on the screen: straight up first, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. Empty on any other skill.")]
+        public AreaClip[] ConeClips = Array.Empty<AreaClip>();
         [Tooltip("The effect its hit applies to each target. A debuff only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
         public EffectAsset? Effect;
         [Range(0, 1000)]

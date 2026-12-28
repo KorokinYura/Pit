@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
@@ -8,6 +9,7 @@ using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
@@ -430,10 +432,39 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void AreaClip_HalfFilled_NoneWithOneWarning_EmptySilent()
+        public void CastClipAndHitClip_HalfFilled_NoneWithOneWarning_EmptySilent()
+        {
+            var broken = Create<SkillAsset>("bolt");
+            broken.CastClip = new Sprite[] { null! };
+            broken.HitClip = new SpriteClip { Frames = new Sprite[] { null! } };
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(broken);
+            catalog.Assets.Add(Create<SkillAsset>("jab"));
+            var index = new ContentAssetIndex(catalog);
+
+            foreach (string key in new[] { "jab", "no_such_skill" })
+            {
+                Assert.That((index.CastClip(new ContentId(key)), index.HitClip(new ContentId(key))), Is.EqualTo(((Sprite[]?)null, (SpriteClip?)null)), key);
+            }
+
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("'bolt'.*CastClip"));
+            LogAssert.Expect(LogType.Warning, new Regex("'bolt'.*HitClip"));
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(index.CastClip(new ContentId("bolt")), Is.Null);
+                Assert.That(index.HitClip(new ContentId("bolt")), Is.Null);
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void AreaClip_HalfFilled_NoneWithOneWarning_EmptySilent([Values] bool isGround)
         {
             var broken = Create<SkillAsset>("nova");
-            broken.AreaClip = new SpriteClip { Frames = new Sprite[] { null! } };
+            broken.AreaClip = isGround ? new AreaClip { Ground = new Sprite[] { null! } } : new AreaClip { Strips = new[] { new AreaStrip { Frames = new Sprite[] { null! } } } };
             var catalog = Create<ContentCatalog>("catalog");
             catalog.Assets.Add(broken);
             catalog.Assets.Add(Create<SkillAsset>("jab"));
@@ -449,16 +480,61 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>Its parts would run out of step.</summary>
+        [Test]
+        public void AreaClip_PartsOfDifferentLengths_NoneWithOneWarning([Values] bool isGroundLonger)
+        {
+            var nova = Create<SkillAsset>("nova");
+            nova.AreaClip = new AreaClip { Ground = Frames(isGroundLonger ? 3 : 2), Strips = new[] { new AreaStrip { Frames = Frames(isGroundLonger ? 2 : 3) } } };
+            var index = IndexOf(nova);
+
+            LogAssert.Expect(LogType.Warning, new Regex("'nova'.*different lengths"));
+            Assert.That(index.AreaClip(new ContentId("nova")), Is.Null);
+
+            nova.AreaClip.Ground = nova.AreaClip.Strips[0].Frames;
+            Assert.That(IndexOf(nova).AreaClip(new ContentId("nova")), Is.SameAs(nova.AreaClip), "as long as each other");
+        }
+
+        /// <summary>A clip has hundreds of frames, so they are looked through once, not at every landed area.</summary>
+        [Test]
+        public void AreaAndConeClips_LookedThroughOnce()
+        {
+            var nova = Create<SkillAsset>("nova");
+            nova.AreaClip = new AreaClip { Ground = Frames(2) };
+            nova.ConeClips = Enumerable.Range(0, SkillAsset.DrawnConeWays).Select(_ => new AreaClip { Ground = Frames(2) }).ToArray();
+            var index = IndexOf(nova);
+            var id = new ContentId("nova");
+            Assert.That((index.AreaClip(id), index.ConeClip(id, 1)), Is.EqualTo((nova.AreaClip, nova.ConeClips[1])));
+
+            nova.AreaClip.Ground[1] = null!;
+            nova.ConeClips[1].Ground[1] = null!;
+
+            Assert.That((index.AreaClip(id), index.ConeClip(id, 1)), Is.EqualTo((nova.AreaClip, nova.ConeClips[1])));
+        }
+
+        private ContentAssetIndex IndexOf(SkillAsset skill)
+        {
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(skill);
+            return new ContentAssetIndex(catalog);
+        }
+
+        private Sprite[] Frames(int count)
+        {
+            var arrow = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            return Enumerable.Repeat(arrow, count).ToArray();
+        }
+
         /// <summary>A cone needs every one of its drawn ways: fewer clips, or a half-filled one among them, show nothing and are told of once.</summary>
         [TestCase(SkillAsset.DrawnConeWays - 1)]
         [TestCase(SkillAsset.DrawnConeWays)]
         public void ConeClip_WaysMissingOrHalfFilled_NoneWithOneWarning_EmptySilent(int clips)
         {
             var broken = Create<SkillAsset>("arc");
-            broken.ConeClips = new SpriteClip[clips];
+            broken.ConeClips = new AreaClip[clips];
             for (int i = 0; i < clips; i++)
             {
-                broken.ConeClips[i] = new SpriteClip { Frames = new Sprite[] { null! } };
+                broken.ConeClips[i] = new AreaClip { Ground = new Sprite[] { null! } };
             }
 
             var catalog = Create<ContentCatalog>("catalog");

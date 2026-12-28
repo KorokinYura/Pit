@@ -25,7 +25,11 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
         private readonly HashSet<ContentId> _brokenTickClips = new HashSet<ContentId>();
         private readonly HashSet<ContentId> _brokenMarkClips = new HashSet<ContentId>();
-        private readonly HashSet<ContentId> _brokenAreaClips = new HashSet<ContentId>();
+        // The skills' areas and cones (by way) once looked through, null for what isn't shown: a clip may have hundreds of frames.
+        private readonly Dictionary<ContentId, AreaClip?> _areaClips = new Dictionary<ContentId, AreaClip?>();
+        private readonly Dictionary<ContentId, AreaClip?[]> _coneClips = new Dictionary<ContentId, AreaClip?[]>();
+        private readonly HashSet<ContentId> _brokenCastClips = new HashSet<ContentId>();
+        private readonly HashSet<ContentId> _brokenHitClips = new HashSet<ContentId>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
@@ -163,7 +167,7 @@ namespace Pit.Presentation
         public Sprite? SkillIcon(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.Icon) : null;
 
         /// <summary>What the skill's projectile looks like; null for a skill without one (it doesn't shoot) or an unknown id.</summary>
-        public Sprite? ProjectileSprite(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.ProjectileSprite) : null;
+        public SpriteClip? ProjectileClip(ContentId id) => TryGetSkill(id, out var skill) && skill.ProjectileClip.IsComplete ? skill.ProjectileClip : null;
 
         /// <summary>What an upgrade makes its upgraded skill be called; empty for one that leaves the name, a skill that is no upgrade or an unknown id.</summary>
         public string UpgradedName(ContentId upgrade) => TryGetSkill(upgrade, out var skill) && !string.IsNullOrWhiteSpace(skill.UpgradedName) ? skill.UpgradedName : string.Empty;
@@ -226,31 +230,71 @@ namespace Pit.Presentation
         }
 
         /// <summary>
-        /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per
-        /// skill, a clip that is only half filled in.
+        /// The frames of the skill's spell as it grows in front of its caster; null for a skill without them, an unknown id and,
+        /// with one warning per skill, a clip that lacks a frame.
         /// </summary>
-        public SpriteClip? AreaClip(ContentId id)
+        public Sprite[]? CastClip(ContentId id)
         {
-            if (!_skills.TryGetValue(id, out var skill) || skill.AreaClip.Frames.Length == 0)
+            if (!_skills.TryGetValue(id, out var skill) || skill.CastClip.Length == 0)
             {
                 return null;
             }
 
-            if (skill.AreaClip.IsComplete)
+            if (Array.TrueForAll(skill.CastClip, frame => frame != null))
             {
-                return skill.AreaClip;
+                return skill.CastClip;
             }
 
-            if (_brokenAreaClips.Add(id))
+            if (_brokenCastClips.Add(id))
             {
-                Debug.LogWarning($"Skill '{skill.name}' has an incomplete AreaClip: a missing frame or no frame rate; its area shows only its hits.");
+                Debug.LogWarning($"Skill '{skill.name}' has an incomplete CastClip: a missing frame; nothing grows while it is cast.");
             }
 
             return null;
         }
 
-        /// <summary>Whether the clip of the skill's area lies on the ground, under the units (<see cref="SkillAsset.IsAreaOnGround"/>); false for an unknown id.</summary>
-        public bool IsAreaOnGround(ContentId id) => _skills.TryGetValue(id, out var skill) && skill.IsAreaOnGround;
+        /// <summary>
+        /// The clip the skill's projectile plays on the body it hits; null for a skill without one, an unknown id and, with one
+        /// warning per skill, a clip that is only half filled in.
+        /// </summary>
+        public SpriteClip? HitClip(ContentId id)
+        {
+            if (!_skills.TryGetValue(id, out var skill) || skill.HitClip.Frames.Length == 0)
+            {
+                return null;
+            }
+
+            if (skill.HitClip.IsComplete)
+            {
+                return skill.HitClip;
+            }
+
+            if (_brokenHitClips.Add(id))
+            {
+                Debug.LogWarning($"Skill '{skill.name}' has an incomplete HitClip: a missing frame or no frame rate; its hits look like any other.");
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per
+        /// skill, a clip that is only half filled in. Looked through at the first call only.
+        /// </summary>
+        public AreaClip? AreaClip(ContentId id)
+        {
+            if (!_areaClips.TryGetValue(id, out var clip) && _skills.TryGetValue(id, out var skill))
+            {
+                clip = skill.AreaClip.IsComplete ? skill.AreaClip : null;
+                _areaClips.Add(id, clip);
+                if (clip == null && !skill.AreaClip.IsEmpty)
+                {
+                    Debug.LogWarning($"Skill '{skill.name}' has an incomplete AreaClip: a missing frame, parts of different lengths or no frame rate; its area shows only its hits.");
+                }
+            }
+
+            return clip;
+        }
 
         /// <summary>How a character that uses the skill moves (<see cref="SkillAsset.Motion"/>); a strike for an unknown id.</summary>
         public SwingMotion Motion(ContentId id) => _skills.TryGetValue(id, out var skill) ? skill.Motion : SwingMotion.Strike;
@@ -260,24 +304,24 @@ namespace Pit.Presentation
         /// clips for some of the ways only.
         /// </summary>
         /// <param name="way">0 (straight up the screen) to <see cref="SkillAsset.DrawnConeWays"/> - 1 (straight down), over right.</param>
-        public SpriteClip? ConeClip(ContentId id, int way)
+        public AreaClip? ConeClip(ContentId id, int way)
         {
-            if (!_skills.TryGetValue(id, out var skill) || skill.ConeClips.Length == 0)
+            if (!_coneClips.TryGetValue(id, out var clips))
             {
-                return null;
+                if (!_skills.TryGetValue(id, out var skill))
+                {
+                    return null;
+                }
+
+                clips = skill.ConeClips.Length == SkillAsset.DrawnConeWays ? Array.ConvertAll(skill.ConeClips, clip => clip.IsComplete ? clip : null) : Array.Empty<AreaClip?>();
+                _coneClips.Add(id, clips);
+                if (skill.ConeClips.Length > 0 && (clips.Length == 0 || Array.IndexOf(clips, null) >= 0))
+                {
+                    Debug.LogWarning($"Skill '{skill.name}' has incomplete ConeClips: not {SkillAsset.DrawnConeWays} of them, a missing frame, parts of different lengths or no frame rate; its area shows only its hits.");
+                }
             }
 
-            if (skill.ConeClips.Length == SkillAsset.DrawnConeWays && skill.ConeClips[way].IsComplete)
-            {
-                return skill.ConeClips[way];
-            }
-
-            if (_brokenAreaClips.Add(id))
-            {
-                Debug.LogWarning($"Skill '{skill.name}' has incomplete ConeClips: not {SkillAsset.DrawnConeWays} of them, a missing frame or no frame rate; its area shows only its hits.");
-            }
-
-            return null;
+            return clips.Length > 0 ? clips[way] : null;
         }
 
         /// <summary>Whether its icon gets a debuff's frame; false for an unknown id.</summary>

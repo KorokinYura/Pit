@@ -16,8 +16,11 @@ MonoBehaviour:
   Description: Raises magic attack with any bow in hand.
   Icon: {fileID: 21300000, guid: 281c34e7d7b8b49489ef61664280c33e, type: 3}
   Category: 120
+  Motion: 0
+  CastClip: []
   Target: 0
   Range: 0
+  MinRange: 0
   CooldownTicks: 0
   ManaCost: 0
   DamagePercent: 0
@@ -27,20 +30,29 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
-  ProjectileSprite: {fileID: 0}
-  AreaRadius: 0
-  AreaClip:
+  ProjectileClip:
     Frames: []
-    FramesPerSecond: 20
-  IsAreaOnGround: 0
-  ConeClips: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 1
   PassiveModifiers:
   - Stat: 130
@@ -48,6 +60,10 @@ MonoBehaviour:
     Percent: 10
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0

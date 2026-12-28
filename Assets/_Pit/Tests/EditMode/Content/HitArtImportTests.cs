@@ -16,7 +16,7 @@ namespace Pit.Tests.Content
     /// <summary>
     /// The hit effects' art is imported and cut as its two manifests say and packed into one atlas of its own, and the shipped
     /// clips play whole sheets of it: the config's trails, stars, blood, dust, heal, rise, streaks of a charge and dust of a push, each damage over time's own and each
-    /// area skill's.
+    /// skill's area, cast and hit.
     /// </summary>
     public sealed class HitArtImportTests
     {
@@ -180,7 +180,7 @@ namespace Pit.Tests.Content
             var round = skills.Where(skill => skill.Target == SkillTarget.EnemiesAround || skill.AreaRadius > 0f || widened.Contains(skill)).ToList();
             var cones = skills.Where(skill => skill.Target == SkillTarget.EnemiesInCone).ToList();
 
-            Assert.That(skills.Where(skill => skill.AreaClip.Frames.Length > 0), Is.EquivalentTo(round));
+            Assert.That(skills.Where(skill => !skill.AreaClip.IsEmpty), Is.EquivalentTo(round));
             Assert.That(skills.Where(skill => skill.ConeClips.Length > 0), Is.EquivalentTo(cones));
             foreach (var skill in round)
             {
@@ -193,26 +193,78 @@ namespace Pit.Tests.Content
                 Assert.That(skill.ConeClips.All(clip => clip.IsComplete), Is.True, skill.name);
             }
 
-            AssertPlays(skills.Single(skill => skill.name == "blade_storm").AreaClip, "blade_storm_ring");
-            AssertPlays(skills.Single(skill => skill.name == "power_shot").AreaClip, "arrow_burst");
-            AssertPlays(skills.Single(skill => skill.name == "fireball").AreaClip, "fire_burst");
-            AssertPlays(skills.Single(skill => skill.name == "taunt").AreaClip, "taunt_wave");
-            AssertPlays(skills.Single(skill => skill.name == "force_wave").AreaClip, "force_wave_ring");
-            AssertPlays(skills.Single(skill => skill.name == "rain_of_arrows").AreaClip, "arrow_rain");
-            AssertPlays(skills.Single(skill => skill.name == "bursting_arrow").AreaClip, "arcane_burst");
+            AssertStands(skills.Single(skill => skill.name == "blade_storm").AreaClip, "blade_storm_ring_parts");
+            AssertStands(skills.Single(skill => skill.name == "power_shot").AreaClip, "arrow_burst_parts");
+            AssertStands(skills.Single(skill => skill.name == "fireball").AreaClip, "fire_burst_parts");
+            AssertLies(skills.Single(skill => skill.name == "taunt").AreaClip, "taunt_wave");
+            AssertLies(skills.Single(skill => skill.name == "force_wave").AreaClip, "force_wave_ring");
+            AssertStands(skills.Single(skill => skill.name == "rain_of_arrows").AreaClip, "arrow_rain_parts");
+            AssertStands(skills.Single(skill => skill.name == "bursting_arrow").AreaClip, "arcane_burst_parts");
             var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
             for (int way = 0; way < cleave.Length; way++)
             {
-                AssertPlays(cleave[way], $"cleave_{way}");
+                AssertStands(cleave[way], $"cleave_{way}_parts");
             }
         }
 
-        /// <summary>The taunt's and the force wave's run over the floor; the rings, sweeps and bursts of blows stay over the units.</summary>
+        /// <summary>The taunt's and the force wave's run over the floor; the rings, sweeps and bursts stand among the fighters.</summary>
         [Test]
         public void Waves_OnTheGround_NoOther()
         {
-            var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>();
-            Assert.That(skills.Where(skill => skill.IsAreaOnGround).Select(skill => skill.name), Is.EquivalentTo(new[] { "taunt", "force_wave" }));
+            var areas = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Where(skill => !skill.AreaClip.IsEmpty || skill.ConeClips.Length > 0);
+            Assert.That(areas.Where(skill => skill.ConeClips.Append(skill.AreaClip).All(clip => clip.Strips.Length == 0)).Select(skill => skill.name), Is.EquivalentTo(new[] { "taunt", "force_wave" }));
+        }
+
+        /// <summary>Every spell of the mage is born in front of it, where the art says; Spark breaks up on whom it hits.</summary>
+        [Test]
+        public void Spells_CastAndHitClips()
+        {
+            var manifest = SpellsManifest();
+            var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToList();
+            var casts = skills.Where(skill => skill.CastClip.Length > 0).ToDictionary(skill => skill.name, skill => skill.CastClip);
+            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave" }));
+            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force") })
+            {
+                Assert.That(casts[skill], Is.EqualTo(FramesOf(sheet, Spells(manifest)[sheet]["strips"]!.Single()["frames"]!)), skill);
+                Assert.That(manifest["byCast"]!.Select(name => (string?)name), Has.Member(sheet), "made to be shown by the share of the cast");
+            }
+
+            var hit = skills.Single(skill => skill.HitClip.Frames.Length > 0);
+            Assert.That(hit.name, Is.EqualTo("spark"));
+            Assert.That(hit.HitClip.FramesPerSecond, Is.EqualTo((float)Spells(manifest)["spark_hit"]["framesPerSecond"]!));
+            Assert.That(hit.HitClip.Frames, Is.EqualTo(FramesOf("spark_hit", Spells(manifest)["spark_hit"]["strips"]!.Single()["frames"]!)));
+
+            var castAt = new Vector2((float)manifest["castAt"]![0]!, (float)manifest["castAt"]![1]!) / (float)manifest["pixelsPerUnit"]!;
+            Assert.That(Vector2.Distance(new ShippedPresentation().LoadConfig().CastOffset, castAt), Is.LessThan(1e-4f));
+        }
+
+        /// <summary>The clip is a whole effect cut into strips: its ground part, and each strip's frames at its place.</summary>
+        private void AssertStands(AreaClip clip, string name)
+        {
+            var manifest = SpellsManifest();
+            var effect = Spells(manifest)[name];
+            Assert.That(clip.FramesPerSecond, Is.EqualTo((float)effect["framesPerSecond"]!), name);
+            Assert.That(clip.Ground, Is.EqualTo(effect["ground"] is { } ground ? FramesOf(name, ground) : new List<Sprite>()), name);
+            var strips = effect["strips"]!.ToList();
+            Assert.That(clip.Strips, Has.Length.EqualTo(strips.Count), name);
+            for (int i = 0; i < strips.Count; i++)
+            {
+                Assert.That(clip.Strips[i].Place, Is.EqualTo((float)strips[i]["place"]! / (float)manifest["pixelsPerUnit"]!).Within(1e-5f), $"{name} {i}");
+                Assert.That(clip.Strips[i].Frames, Is.EqualTo(FramesOf(name, strips[i]["frames"]!)), $"{name} {i}");
+            }
+        }
+
+        private void AssertLies(AreaClip clip, string name)
+        {
+            Assert.That(clip.Strips, Is.Empty, name);
+            AssertPlays(new SpriteClip { Frames = clip.Ground, FramesPerSecond = clip.FramesPerSecond }, name);
+        }
+
+        private List<Sprite> FramesOf(string name, JToken frames)
+        {
+            var sprites = Sprites(name);
+            var entries = Spells(SpellsManifest())[name]["sprites"]!;
+            return frames.Select(frame => sprites[(string)entries[(int)frame]!["name"]!]).ToList();
         }
 
         private void AssertPlays(SpriteClip clip, string name)

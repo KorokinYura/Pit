@@ -220,7 +220,7 @@ namespace Pit.Tests.Authoring
         {
             var shot = Create<SkillAsset>("shoot");
             shot.ProjectileSpeed = 12f;
-            shot.ProjectileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            shot.ProjectileClip.Frames = new[] { AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png") };
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot });
 
@@ -262,12 +262,26 @@ namespace Pit.Tests.Authoring
 
         /// <summary>It would fly unseen.</summary>
         [Test]
-        public void Convert_ShotWithoutASprite_Throws()
+        public void Convert_ShotWithoutAClip_Throws()
         {
             var shot = Create<SkillAsset>("shoot");
             shot.ProjectileSpeed = 12f;
 
-            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileSprite"));
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileClip"));
+        }
+
+        /// <summary>Only a projectile's hit plays it.</summary>
+        [Test]
+        public void Convert_HitClipWithoutProjectileSpeed_Throws()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var jab = Create<SkillAsset>("jab");
+            (jab.ProjectileSpeed, jab.ProjectileClip.Frames, jab.HitClip.Frames) = (12f, new[] { sprite }, new[] { sprite });
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.Nothing, "precondition: a shot may have one");
+
+            jab.ProjectileSpeed = 0f;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.ArgumentException.With.Message.Contains("'jab'").And.Message.Contains("HitClip"));
         }
 
         /// <summary>One of the two would never show.</summary>

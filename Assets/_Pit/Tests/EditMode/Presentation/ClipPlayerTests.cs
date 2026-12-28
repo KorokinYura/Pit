@@ -58,6 +58,18 @@ namespace Pit.Tests.Presentation
             Assert.That(_player.PassingFrame(3, 8f, -1f), Is.EqualTo(0), "before the start");
         }
 
+        [TestCase(0f, 0)]
+        [TestCase(0.24f, 0)]
+        [TestCase(0.26f, 1)]
+        [TestCase(0.99f, 3)]
+        [TestCase(1f, 3)]
+        [TestCase(5f, 3)]
+        [TestCase(-1f, 0)]
+        public void ShareFrame_EvenShares_LastHolds(float share, int frame)
+        {
+            Assert.That(_player.ShareFrame(4, share), Is.EqualTo(frame));
+        }
+
         [Test]
         public void AttackFrame_HitFrameAtImpact()
         {

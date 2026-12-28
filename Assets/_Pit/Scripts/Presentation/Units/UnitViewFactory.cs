@@ -212,6 +212,45 @@ namespace Pit.Presentation.Units
             }
         }
 
+        /// <summary>
+        /// Shows a frame of the spell that grows in front of the view (<see cref="UnitCasts"/>), written only when it changes. The
+        /// object is made at the view's first spell, so a unit that never casts costs nothing.
+        /// </summary>
+        public void ShowCast(UnitView view, Sprite frame)
+        {
+            if (ReferenceEquals(view.CastSprite, frame))
+            {
+                return;
+            }
+
+            bool isShown = view.CastSprite != null;
+            view.CastSprite = frame;
+            if (view.CastRenderer == null)
+            {
+                view.CastRenderer = CreateCast(view.Layers);
+            }
+
+            var renderer = view.CastRenderer;
+            renderer.sprite = frame;
+            if (!isShown)
+            {
+                renderer.enabled = true;
+            }
+        }
+
+        /// <summary>Nothing grows in front of the view any more; does nothing when nothing did.</summary>
+        public void HideCast(UnitView view)
+        {
+            view.CastClip = null;
+            if (view.CastSprite == null)
+            {
+                return;
+            }
+
+            view.CastSprite = null;
+            view.CastRenderer!.enabled = false;
+        }
+
         /// <summary>Draws every layer with a material, the hidden ones too (gear may come during a flash); written only when it changes.</summary>
         public void ShowMaterial(UnitView view, Material material)
         {
@@ -268,8 +307,8 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline, the tint of an effect and the water
-        /// around its feet. The one place that does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next
+        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline, the tint of an effect, its spell and
+        /// the water around its feet. The one place that does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next
         /// starts clean.
         /// </summary>
         public void ResetReaction(UnitView view)
@@ -281,6 +320,7 @@ namespace Pit.Presentation.Units
             ShowOffset(view, Vector2.zero);
             ShowHolderTint(view, Color.white);
             view.Outline?.Hide();
+            HideCast(view);
             LeaveWater(view);
         }
 
@@ -371,6 +411,17 @@ namespace Pit.Presentation.Units
                 renderer.sharedMaterial = _sortedMaterial.Material;
                 return renderer;
             }
+        }
+
+        /// <summary>Among the layers, so it mirrors and recoils with them, above all of them and the water around the feet.</summary>
+        private SpriteRenderer CreateCast(Transform layers)
+        {
+            var renderer = CreateRenderer("Cast", layers, null, Color.white);
+            renderer.transform.localPosition = _config.CastOffset;
+            renderer.sortingLayerName = _config.UnitLayer;
+            renderer.sortingOrder = _kinds.Length + 2;
+            renderer.sharedMaterial = _sortedMaterial.Material;
+            return renderer;
         }
 
         private SpriteRenderer CreateMark(Transform root)

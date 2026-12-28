@@ -153,6 +153,24 @@ namespace Pit.Presentation.Units
         public float SecondsToImpact { get; set; }
 
         /// <summary>
+        /// The spell that grows in front of it, under <see cref="Layers"/>, so it mirrors and recoils with them; made when the view
+        /// first casts one, null until then.
+        /// </summary>
+        public SpriteRenderer? CastRenderer { get; set; }
+
+        /// <summary>The frame of that spell it shows, as last written; null for none.</summary>
+        public Sprite? CastSprite { get; set; }
+
+        /// <summary>The frames that spell plays by the share of the cast that has passed; null while none grows.</summary>
+        public Sprite[]? CastClip { get; set; }
+
+        /// <summary>When that cast started, in the presentation's (scaled) seconds.</summary>
+        public float CastStart { get; set; }
+
+        /// <summary>Seconds from that cast's start until the spell leaves.</summary>
+        public float CastSeconds { get; set; }
+
+        /// <summary>
         /// Until when it stands ready, in the presentation's (scaled) seconds: <see cref="PresentationConfig.ReadySeconds"/> after the
         /// impact of that swing, or after its cancel; 0 when it played none since it was taken.
         /// </summary>

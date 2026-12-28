@@ -16,6 +16,8 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
+        /// <summary>The skill that hit, a basic attack too; none for damage over time. For what draws the hit: no rule reads it.</summary>
+        public ContentId SkillId;
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>
@@ -120,6 +122,8 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
+        /// <summary>The skill that hit (<see cref="DamageRequest.SkillId"/>).</summary>
+        public ContentId SkillId;
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>

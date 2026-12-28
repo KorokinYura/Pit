@@ -1,4 +1,5 @@
 using System;
+using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
@@ -15,7 +16,7 @@ using UnityEngine.Rendering;
 namespace Pit.Presentation.Projectiles
 {
     /// <summary>
-    /// Draws every projectile of the watched location with its skill's sprite, from the pool: the sprite alone, without a
+    /// Draws every projectile of the watched location with its skill's loop, from the pool: the sprite alone, without a
     /// shadow, a bar or a name, <see cref="PresentationConfig.ProjectileHeight"/> above the ground and turned along its way
     /// on the screen. It glides between the newest two ticks as the units do, so it is over its target at the end of its last
     /// step; the next tick lands the hit and destroys it, and its view goes on the frame that shows the hit's number. It
@@ -32,6 +33,7 @@ namespace Pit.Presentation.Projectiles
         private readonly PresentationConfig _config;
         private readonly ContentAssetIndex _assets;
         private readonly SortedSpriteMaterial _sortedMaterial;
+        private readonly ClipPlayer _player = default;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<ProjectileView> _views;
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.ProjectileViews.Sync");
@@ -66,7 +68,7 @@ namespace Pit.Presentation.Projectiles
             // Most frames nothing flies anywhere.
             if (_watched.IsLocation && !_query.IsEmptyIgnoreFilter)
             {
-                Draw(_clock.Alpha(now));
+                Draw(_clock.Alpha(now), now);
             }
 
             _views.EndFrame();
@@ -78,7 +80,7 @@ namespace Pit.Presentation.Projectiles
             _views.Dispose();
         }
 
-        private void Draw(float alpha)
+        private void Draw(float alpha, float now)
         {
             _views.SelectLocation(_watched.Index);
 
@@ -101,13 +103,14 @@ namespace Pit.Presentation.Projectiles
                     var view = _views.Get(entities[i], out bool isNew);
                     if (isNew)
                     {
-                        Start(view, _assets.ProjectileSprite(projectiles[i].SkillId), PlaceOf(transforms[i]), velocities[i].Linear.xy, axes);
+                        Start(view, _assets.ProjectileClip(projectiles[i].SkillId), PlaceOf(transforms[i]), velocities[i].Linear.xy, axes, now);
                     }
                     else if (view.Tick != _clock.Tick)
                     {
                         Follow(view, PlaceOf(transforms[i]), axes);
                     }
 
+                    Play(view, now);
                     var viewPosition = axes.PlaceOf(math.lerp(view.Previous, view.Current, alpha));
                     if (isNew || !viewPosition.Equals(view.Position))
                     {
@@ -128,15 +131,34 @@ namespace Pit.Presentation.Projectiles
         /// started: its last step, taken back along its velocity, says where it was a tick ago, and the arrow leaves the bow
         /// instead of appearing a step away from it.
         /// </summary>
-        private void Start(ProjectileView view, Sprite? sprite, float2 place, float2 velocity, ViewAxes axes)
+        private void Start(ProjectileView view, SpriteClip? clip, float2 place, float2 velocity, ViewAxes axes, float now)
         {
-            view.Sprite.sprite = sprite;
+            view.Clip = clip;
+            view.ClipStart = now;
+            view.Frame = 0;
+            view.Sprite.sprite = clip?.Frames[0];
             // Whatever the projectile before flew like.
             view.Sprite.transform.localRotation = Quaternion.identity;
             view.Previous = place - velocity * _clock.SecondsOf(1);
             view.Current = place;
             view.Tick = _clock.Tick;
             Turn(view, axes);
+        }
+
+        /// <summary>The loop's frame of now, written only when it changed; an arrow's one frame never does.</summary>
+        private void Play(ProjectileView view, float now)
+        {
+            if (view.Clip is not { } clip)
+            {
+                return;
+            }
+
+            int frame = _player.LoopFrame(clip.Frames.Length, clip.FramesPerSecond, now - view.ClipStart);
+            if (frame != view.Frame)
+            {
+                view.Sprite.sprite = clip.Frames[frame];
+                view.Frame = frame;
+            }
         }
 
         /// <summary>

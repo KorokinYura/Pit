@@ -35,7 +35,7 @@ docs/design/characters-and-progression.md 36788 21
 docs/design/classes.md 25600 1
 docs/design/combat.md 31803 0
 docs/design/economy.md 25600 5
-docs/design/interface-and-graphics.md 69413 31
+docs/design/interface-and-graphics.md 69394 30
 docs/design/interface-bars-and-panels.md 35351 18
 docs/design/interface-character-windows.md 25600 4
 docs/design/interface-settings-and-debug.md 25600 11

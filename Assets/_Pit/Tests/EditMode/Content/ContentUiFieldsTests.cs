@@ -399,9 +399,10 @@ namespace Pit.Tests.Content
                 skill.Icon = null;
                 skill.Category = SkillCategory.None;
                 skill.UpgradedName = "";
-                skill.AreaClip = new SpriteClip();
-                skill.ConeClips = Array.Empty<SpriteClip>();
-                skill.IsAreaOnGround = false;
+                skill.CastClip = Array.Empty<Sprite>();
+                skill.HitClip = new SpriteClip();
+                skill.AreaClip = new AreaClip();
+                skill.ConeClips = Array.Empty<AreaClip>();
                 skill.Motion = SwingMotion.Strike;
             }
 

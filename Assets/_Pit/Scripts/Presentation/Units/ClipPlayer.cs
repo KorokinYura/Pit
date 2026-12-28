@@ -33,6 +33,12 @@ namespace Pit.Presentation.Units
             return frame < frameCount ? frame : -1;
         }
 
+        /// <summary>The frame that shows a share of a clip that has no rate of its own: the frames share the whole evenly, the last one holds past it.</summary>
+        public int ShareFrame(int frameCount, float share)
+        {
+            return Mathf.Clamp(Mathf.FloorToInt(share * frameCount), 0, frameCount - 1);
+        }
+
         /// <summary>
         /// The frame of a swing's clip <paramref name="elapsed"/> seconds after its swing started, so that its
         /// <paramref name="hitFrame"/> shows exactly at the impact, <paramref name="secondsToImpact"/> after the start: the

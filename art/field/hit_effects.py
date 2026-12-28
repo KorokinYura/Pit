@@ -1,9 +1,10 @@
 """The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust, the heal and a poison tick, in frames;
-the area effects (Plan 06 M6): Blade storm's ring, Cleave's sweep nine ways, the arrow that bursts and the burst of fire;
+the area effects (Plan 06 M6), which spells.py cuts into strips and writes: Blade storm's ring, Cleave's sweep nine ways, the
+arrow that bursts and the burst of fire;
 the taunt's wave and the mark over whom it holds, the light a dead member rises in (Plan 06 M7);
 the stars over a stunned unit, the streaks behind a charge nine ways, the dust behind a pushed unit and the force wave's ring
 (Plan 06 M8);
-the drip of a bleeding, the rain of arrows and the arcane burst (Plan 07 M1).
+the drip of a bleeding; the rain of arrows and the arcane burst (Plan 07 M1), of the area effects too.
 
 Usage: python3 -I hit_effects.py <art root>   (writes into <art root>/Hits/ with hits.manifest.json; art/build.py runs
 every set)
@@ -871,6 +872,7 @@ def arcane():
 
 
 def sheets():
+    """What stays in one piece; the other area effects are strips (spells.areas)."""
     return {
         "trail": trail(38, 8, SWEEP, STEEL),
         "trail_crit": trail(42, 12, SWEEP, GOLD),
@@ -884,10 +886,6 @@ def sheets():
         "dust": burst(7, 14, DUST, 2.0, 8, (48, 24), (24, 6), back=0.5, fall=0.12),
         "heal": heal(),
         "poison": cloud(),
-        "blade_storm_ring": ring(),
-        **{f"cleave_{way}": sweep(way) for way in range(9)},
-        "arrow_burst": splinters(),
-        "fire_burst": fire(),
         "taunt_wave": wave(),
         "taunt_mark": mark(),
         "rise": rise(),
@@ -896,8 +894,6 @@ def sheets():
         "push_dust": puff(),
         "force_wave_ring": force(),
         "bleeding": drip(),
-        "arrow_rain": volley(),
-        "arcane_burst": arcane(),
     }
 
 

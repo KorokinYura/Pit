@@ -267,8 +267,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SkillSprite_Used()
         {
-            var expected = _stage.Rig.Assets.ProjectileSprite(new ContentId(Shot));
-            Assert.That(expected, Is.Not.Null, "the shipped shot has its arrow");
+            var expected = _stage.Rig.Assets.ProjectileClip(new ContentId(Shot))!.Frames[0];
             Fire(Rat(new float2(6f, 0f)));
             Draw(1f);
             var arrow = OnlyArrow();
@@ -281,6 +280,29 @@ namespace Pit.Tests.Presentation
 
             Assert.That(OnlyArrow(), Is.SameAs(arrow), "precondition: the pooled view");
             Assert.That(SpriteOf(arrow).sprite == null, Is.True);
+        }
+
+        /// <summary>Lightning changes as it flies: its clip from its first frame, round and round, and a pause holds it.</summary>
+        [Test]
+        public void Clip_LoopsFromTheLaunch()
+        {
+            var clip = _stage.Rig.Assets.ProjectileClip(new ContentId("spark"))!;
+            Assert.That(clip.Frames, Has.Length.GreaterThan(1), "precondition");
+            Spawn("spark", new float2(8.5f, 8.5f));
+            Draw(0.013f);
+            var sprite = SpriteOf(OnlyArrow());
+            Assert.That(sprite.sprite, Is.SameAs(clip.Frames[0]));
+
+            Draw(0.5f / clip.FramesPerSecond);
+            for (int i = 1; i <= clip.Frames.Length + 1; i++)
+            {
+                Draw(1f / clip.FramesPerSecond);
+                Assert.That(sprite.sprite, Is.SameAs(clip.Frames[i % clip.Frames.Length]), $"frame {i}");
+            }
+
+            var held = sprite.sprite;
+            Draw(0f);
+            Assert.That(sprite.sprite, Is.SameAs(held));
         }
 
         /// <summary>As the units do: one point on the ground on their layer, however high it flies.</summary>
