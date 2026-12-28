@@ -21,7 +21,7 @@ import people_art
 import sheets
 import solid
 
-BEASTS = {"rat": .3, "rat_king": .6, "wolf": .39}   # their radii in the game (EnemyAsset.BodyRadius), in units
+BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3}   # their radii in the game (EnemyAsset.BodyRadius), in units
 CLIPS = {"idle": 4, "walk": 6, "attack": 5, "die": 4}
 SHUT = {("die", 2), ("die", 3)}      # the frames whose eyes are shut
 CROWN_OFF = ("rat_king", "die", 3)     # the one frame in two pieces: the king and the crown that fell off him
@@ -215,7 +215,7 @@ class BanditsTests(unittest.TestCase):
         light = lambda color: color @ (.299, .587, .114)
         strength = lambda color: color.max(-1) - color.min(-1)
         for name in BANDITS:
-            bright = bandits.dressed(name, "idle", 0)
+            bright = bandits.LOOKS[name].drawn("idle", 0)
             is_shown = bright[..., 3] > 0
             bright, dull = (picture[is_shown][:, :3].astype(float) for picture in (bright, self.frames[name, "idle", 0]))
             self.assertTrue((light(dull) <= light(bright) * .9).all(), name)

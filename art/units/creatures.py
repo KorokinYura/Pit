@@ -1,4 +1,4 @@
-"""The beasts (rat, rat king, wolf) as 3D models on solid.py, posed by hand.
+"""The beasts (the rats, wolf, fox, viper) as 3D models on solid.py, posed by hand.
 
 A beast is built along x with its nose to screen right, y up, its near side to the viewer, and then turned a little to them as
 a whole. Like people, it is always drawn facing right; the game mirrors it.
@@ -186,6 +186,8 @@ class RatBuild:
 
 RAT = RatBuild("rat_fur", (-6.4, 8.0, 0), (7.2, 7.4, 6.4), (4.4, 7.4, 0), (5.6, 5.8, 5.2),
                head=(12.6, 8.8, 0), lying=(4.0, 5.6), tufts=(-8, -4.4, -.8, 2.8))
+BIG_RAT = replace(RAT, lying=(4.6, 5.6), fur="big_rat_fur", size=1.42, locks=1.3, fang=(1.0, 1.0), ear=2.3, tail_rings=2.5,
+                  tufts=(-10, -7.4, -4.8, -2.2, .4, 3.0))
 RAT_KING = RatBuild("rat_king_fur", (-6.2, 8.8, 0), (7.6, 8.0, 7.0), (4.6, 8.4, 0), (6.6, 6.8, 6.2), head=(13.0, 9.0, 0), lying=(5.0, 6.2),
                     size=2.0, locks=1.55, tail_rings=2.8, fang=(.9, 1.0), ear=2.1, ear_shift=(-1.2, -.9, .5))
 
@@ -195,6 +197,15 @@ def rat(stance):
     if not beast.is_down:
         beast.paint((3.0, 2.2, 4.2), "oK", "KK")
     return beast.done(RAT.lying)
+
+
+def big_rat(stance):
+    beast, _ = _rat(BIG_RAT, stance)
+    for i in range(4):      # a bare scar on the haunch
+        beast.paint((-17.6 + 1.0 * i, -1.0 + .8 * i, 6.0), "s")
+    if not beast.is_down:
+        beast.paint((3.0, 2.4, 4.2), "KKK", "KOo", ".KK")
+    return beast.done(BIG_RAT.lying, BIG_RAT.size)
 
 
 def rat_king(stance):
@@ -320,89 +331,237 @@ def _crown(beast):
     beast.add("red", on_crown(ellipsoid((.9, -.2, 3.0), (.8, .8, .5))), bias=.35)
 
 
-# ---------- the wolf ----------
+# ---------- the wolf and the fox ----------
+
+@dataclass(frozen=True)
+class DogBuild:
+    fur: str
+    back: str                # the saddle, the crown of the head, the backs of the ears
+    belly: str               # the throat and the cheeks too
+    paws: str
+    tail_tip: str
+    tail_radii: tuple
+    tip: tuple               # where the tip's color begins on the tail's last link (0 .. 1) and its thickness there and at the end
+    brush: tuple = (0, 0)    # how far (forward, up) the tail's end is carried from the wolf's hanging one
+    slim: float = 1.0        # the thickness of the trunk and the legs
+    neck: float = 1.0
+    mane: float = 1.0        # how far the ragged back stands up
+    belly_line: float = 14.2
+    muzzle: tuple = (3.1, 1.9)
+    head_size: float = 1.12
+    ear: tuple = (6.6, 2.5)  # height and thickness
+    size: float = 1.0
+
+
+WOLF = DogBuild("wolf_fur", "wolf_back", "wolf_belly", "wolf_belly", "wolf_back", (2.2, 3.1, 3.0, 1.1), (.65, 2.2, 1.0))
+FOX = DogBuild("fox_fur", "fox_back", "fox_belly", "fox_paws", "fox_belly", (2.0, 3.8, 4.7, 1.5), (.05, 4.75, 1.8), brush=(-10.0, 1.5), slim=.8, neck=.84, mane=.25, belly_line=13.6,
+               muzzle=(2.7, 1.2), head_size=1.2, ear=(8.2, 2.9), size=.76)
+
 
 def wolf(stance):
-    beast = Beast(stance, middle=18, head_size=1.12)
+    return _dog(WOLF, stance)
+
+
+def fox(stance):
+    return _dog(FOX, stance)
+
+
+def _dog(build, stance):
+    slim = build.slim
+    beast = Beast(stance, middle=18, head_size=build.head_size)
     beast.hold_head((18.0, 26.4, 0), nod=4, chin=(8.8, -6.0, 0))
     for leg, side in LEGS:
-        _wolf_leg(beast, leg, side)
-    trunk = melt(3.4, ellipsoid(beast.at(-10.4, 18.0, 0), (5.6, 5.8, 4.8)), ellipsoid(beast.at(8.2, 18.6, 0), (7.0, 7.6, 5.6)),
-                 capsule(beast.at(-9, 18.6, 0), beast.at(6, 18.6, 0), 4.5, 5.4))
-    beast.add("wolf_fur", trunk, texture=fur_locks(.17, .9, -.05))
-    underside = lambda p: p[..., 1] - 14.2 - stance.body[1] - .7 * np.sin(p[..., 0] * 1.2) - .09 * np.abs(p[..., 0])
-    beast.add("wolf_belly", both(grow(trunk, .3), underside), texture=fur_locks(.12), bias=-.05, is_lined=False)
-    _wolf_back(beast)
-    _wolf_neck(beast)
-    _wolf_head(beast)
-    swing, lift = stance.tail, stance.lift
+        _dog_leg(beast, build, leg, side)
+    trunk = melt(3.4, ellipsoid(beast.at(-10.4, 18.0, 0), (5.6, 5.8 * slim, 4.8 * slim)), ellipsoid(beast.at(8.2, 18.6, 0), (7.0, 7.6 * slim, 5.6 * slim)),
+                 capsule(beast.at(-9, 18.6, 0), beast.at(6, 18.6, 0), 4.5 * slim, 5.4 * slim))
+    beast.add(build.fur, trunk, texture=fur_locks(.17, .9, -.05))
+    underside = lambda p: p[..., 1] - build.belly_line - stance.body[1] - .7 * np.sin(p[..., 0] * 1.2) - .09 * np.abs(p[..., 0])
+    beast.add(build.belly, both(grow(trunk, .3), underside), texture=fur_locks(.12), bias=-.05, is_lined=False)
+    _dog_back(beast, build)
+    _dog_neck(beast, build)
+    _dog_head(beast, build)
+    swing, lift, (back, up) = stance.tail, stance.lift, build.brush
     tail = [beast.at(-14.6, 20.0, 0), beast.at(-19.0, 17.6 + 2 * lift, swing),
-            beast.at(-21.6, 12.0 + 5 * lift, 1.4 * swing), beast.at(-22.2 - lift, 6.4 + 7 * lift, 1.8 * swing)]
-    beast.add("wolf_fur", chain(tail, [2.2, 3.1, 3.0, 1.1]), texture=fur_locks(.18, .9, -.04))
-    beast.add("wolf_back", capsule(tail[2] * .35 + tail[3] * .65, tail[3], 2.2, 1.0), is_lined=False)
-    return beast.done((4.6, 12.4), roll=82)
+            beast.at(-21.6 + back * .6, 12.0 + 5 * lift + up * .5, 1.4 * swing), beast.at(-22.2 - lift + back, 6.4 + 7 * lift + up, 1.8 * swing)]
+    beast.add(build.fur, chain(tail, build.tail_radii), texture=fur_locks(.18, .9, -.04))
+    start, thick, thin = build.tip
+    tip = capsule(tail[2] * (1 - start) + tail[3] * start, tail[3], thick, thin)
+    beast.add(build.tail_tip, tip, is_lined=False)
+    return beast.done((4.6, 12.4), build.size, roll=82)
 
 
-def _wolf_leg(beast, leg, side):
+def _dog_leg(beast, build, leg, side):
     shade, (forward, up) = -.17 if side == FAR_SIDE else 0, beast.stance.feet.get((leg, side), (0, 0))
     if leg == FRONT:
         foot = beast.foot(leg, side, 9.4, 1.7, side * 3.36)
         elbow = beast.at(7.6, 11.4, side * 3.2) * .7 + (foot + vec(-1.2, 9.4, 0)) * .3
-        joints, radii = [beast.at(8.6, 16.0, side * 3.2), elbow, foot + vec(-.3 - up * .5, 4.4 + up * .2, 0)], [3.6, 2.4, 1.6]
+        joints, radii = [beast.at(8.6, 16.0, side * 3.2), elbow, foot + vec(-.3 - up * .5, 4.4 + up * .2, 0)], (3.6, 2.4, 1.6)
     else:
         foot = beast.foot(leg, side, -10.8, 1.7, side * 3.36)
         knee = beast.at(-7.6, 11.6, side * 3.2) + vec(forward * .35, up * .4, side * .3)
-        joints, radii = [beast.at(-10.4, 17.0, side * 3.2), knee, foot + vec(-2.4 - up * .3, 5.6 + up * .2, 0)], [4.6, 3.1, 1.7]
-    beast.add("wolf_fur", chain(joints, radii), bias=shade - .02, texture=fur_locks(.12, .9), is_lined=side == NEAR)
-    beast.add("wolf_belly", capsule(joints[2] * .75 + joints[1] * .25, foot, 1.75, 1.55), bias=shade - .06, is_lined=False)
+        joints, radii = [beast.at(-10.4, 17.0, side * 3.2), knee, foot + vec(-2.4 - up * .3, 5.6 + up * .2, 0)], (4.6, 3.1, 1.7)
+    radii = [radius * build.slim for radius in radii]
+    beast.add(build.fur, chain(joints, radii), bias=shade - .02, texture=fur_locks(.12, .9), is_lined=side == NEAR)
+    beast.add(build.paws, capsule(joints[2] * .75 + joints[1] * .25, foot, 1.75 * build.slim, 1.55 * build.slim), bias=shade - .06, is_lined=False)
     paw = melt(.5, ellipsoid(foot + vec(.8, -.3, 0), (2.3, 1.4, 1.9)), ellipsoid(foot, (1.6, 1.6, 1.6)))
-    beast.add("wolf_belly", paw, bias=shade - .08, is_lined=False, name=PAWS[side])
+    beast.add(build.paws, paw, bias=shade - .08, is_lined=False, name=PAWS[side])
 
 
-def _wolf_back(beast):
+def _dog_back(beast, build):
     """The dark saddle and the ragged mane."""
-    ridge = chain([beast.at(-15, 21.4, 0), beast.at(-7, 22.6, 0), beast.at(2, 23.4, 0), beast.at(8, 25.4, 0)], [1.6, 2.6, 3.4, 4.2])
+    drop = 7.6 * (1 - build.slim)      # a slimmer back lies lower
+    ridge = chain([beast.at(-15, 21.4 - drop, 0), beast.at(-7, 22.6 - drop, 0), beast.at(2, 23.4 - drop, 0), beast.at(8, 25.4 - drop, 0)], [1.6, 2.6, 3.4, 4.2])
     spikes = []
     for x in (-9, -5, -1, 3, 7, 10.6):
         rise = max(0, x + 4)
-        spikes.append(capsule(beast.at(x, 24.0 + .16 * rise, 0), beast.at(x - 3.2, 25.6 + .22 * rise + 1.6 * beast.stance.hackles, 0), 1.9, .35))
-    beast.add("wolf_back", melt(1.0, ridge, *spikes), texture=fur_locks(.17, .9, -.02), is_lined=False)
+        spikes.append(capsule(beast.at(x, 24.0 + .16 * rise - drop, 0), beast.at(x - 3.2, 24.0 + build.mane * (1.6 + .22 * rise + 1.6 * beast.stance.hackles) - drop, 0), 1.9, .35))
+    beast.add(build.back, melt(1.0, ridge, *spikes), texture=fur_locks(.17, .9, -.02), is_lined=False)
 
 
-def _wolf_neck(beast):
+def _dog_neck(beast, build):
     head = beast.head
-    beast.add("wolf_fur", capsule(beast.at(8.6, 20.6, 0), head + vec(-1.6, -.6, 0), 6.8, 5.2), texture=fur_locks(.18, .9, -.03), is_lined=False)
+    beast.add(build.fur, capsule(beast.at(8.6, 20.6, 0), head + vec(-1.6, -.6, 0), 6.8 * build.neck, 5.2 * build.neck), texture=fur_locks(.18, .9, -.03), is_lined=False)
     ruff = [capsule(head + vec(-2.0 + i * .4, -2.0 - 1.9 * i, 2.6), head + vec(-3.2 + i * .7, -5.4 - 2.4 * i, 3.6), 2.8, .8) for i in range(4)]
-    throat = capsule(beast.at(12.0, 15.6, 1.4), head + vec(-.4, -3.2, 1.4), 3.8, 3.4)
-    beast.add("wolf_belly", melt(1.0, throat, *ruff), texture=fur_locks(.16, .9, -.03), is_lined=False)
+    throat = capsule(beast.at(12.0, 15.6, 1.4), head + vec(-.4, -3.2, 1.4), 3.8 * build.neck, 3.4 * build.neck)
+    beast.add(build.belly, melt(1.0, throat, *ruff), texture=fur_locks(.16, .9, -.03), is_lined=False)
 
 
-def _wolf_head(beast):
+def _dog_head(beast, build):
     stance, on_head = beast.stance, beast.on_head
     on_jaw = lambda shape: beast.on_jaw(shape, hinge=(1, -3.4, 0), width=36)
-    skull = melt(1.6, ellipsoid((0, .6, 0), (5.6, 5.2, 5.2)), capsule((3.6, -.4, 0), (10.4, -2.0, 0), 3.1, 1.9))
-    beast.add("wolf_fur", on_head(skull), bias=.02, keeps_lone_pixels=True)
-    beast.add("wolf_back", on_head(both(grow(skull, .25), lambda p: 2.4 - .32 * p[..., 0] - p[..., 1])), bias=.06, is_lined=False)
+    skull = melt(1.6, ellipsoid((0, .6, 0), (5.6, 5.2, 5.2)), capsule((3.6, -.4, 0), (10.4, -2.0, 0), *build.muzzle))
+    beast.add(build.fur, on_head(skull), bias=.02, keeps_lone_pixels=True)
+    beast.add(build.back, on_head(both(grow(skull, .25), lambda p: 2.4 - .32 * p[..., 0] - p[..., 1])), bias=.06, is_lined=False)
     cheeks = melt(1.0, ellipsoid((-.4, -2.8, 2.6), (4.2, 2.6, 3.2)), capsule((4, -2.6, .7), (9.8, -3.2, .5), 2.1, 1.4))
-    beast.add("wolf_belly", on_head(cheeks), bias=.04, is_lined=False)
+    beast.add(build.belly, on_head(cheeks), bias=.04, is_lined=False)
     beast.add("nose", on_head(ellipsoid((11.9, -1.2, 0), (1.5, 1.25, 1.5))), bias=.02)
-    beast.add("wolf_belly", on_jaw(capsule((2.0, -4.4, 0), (8.8, -4.9, 0), 2.1, 1.1)), bias=-.12)
+    beast.add(build.belly, on_jaw(capsule((2.0, -4.4, 0), (8.8, -4.9, 0), 2.1, 1.1)), bias=-.12)
     if stance.jaw > .2:
         beast.add("mouth", on_head(ellipsoid((5.4, -4.6, .2), (4.0, 1.0 + 1.9 * stance.jaw, 1.8))), is_lined=False)
         for x, length in ((9.6, 2.0), (7.2, 1.1), (5.2, 1.0)):
             beast.add("tooth", on_head(capsule((x, -4.2, 1.2), (x - .2, -4.6 - length, 1.3), .65, .3)), bias=.12, is_lined=False)
         beast.add("tooth", on_jaw(capsule((7.8, -4.6, 1.1), (7.8, -2.9, 1.1), .6, .3)), bias=.12, is_lined=False)
     for side in (FAR_SIDE, NEAR):
-        root, tip = vec(-2.0, 4.0, side * 3.0), vec(-3.2 - 4.4 * stance.ears, 10.6 - 4.4 * stance.ears, side * 3.9)
-        ear = on_head(capsule(root, tip, 2.5, .5))
+        root, tip = vec(-2.0, 4.0, side * 3.0), vec(-3.2 - 4.4 * stance.ears, 4.0 + build.ear[0] - 4.4 * stance.ears, side * 3.9)
+        ear = on_head(capsule(root, tip, build.ear[1], .5))
         if side == FAR_SIDE:
-            beast.add("wolf_back", ear, bias=.02)
+            beast.add(build.back, ear, bias=.02)
         else:
-            beast.add("wolf_fur", ear)
+            beast.add(build.fur, ear)
             inside = capsule(root * .75 + tip * .25 + vec(.5, 0, 1.5), root * .25 + tip * .75 + vec(.3, 0, .8), 1.1, .35)
             beast.add("bare_skin", on_head(inside), bias=-.2, is_lined=False)
     if not beast.is_down:
         beast.paint((2.4, 2.8, 4.6), ".KK.", "KAAK")
+
+
+# ---------- the viper ----------
+
+@dataclass(frozen=True)
+class Coil:
+    """A viper's body from the tail's tip to the neck, on the ground, and its head."""
+    spine: tuple
+    stance: Stance
+    tongue: float = 0        # how far it is out
+
+
+@dataclass(frozen=True)
+class Slither:
+    """The viper has no legs: it lies coiled, crawls in waves and strikes out of the coil."""
+    turns: float = 1.45
+
+    def stance(self, clip, i):
+        return {"idle": self._idle, "walk": self._walk, "attack": self._attack, "die": self._die}[clip](i)
+
+    def _coiled(self, neck, stance, tongue=0, loose=0.0):
+        """neck: the points from the coil up to the head's back; loose: how far the coil has opened."""
+        spine = [vec(-19 - 3 * loose, .8, 6.5), vec(-15 - 3 * loose, 1.2, 8.5)]
+        for step in np.linspace(0, 1, 18):
+            turn = math.pi * (.75 + 2 * self.turns * step)
+            wide = (1 - .34 * step) * (1 + .3 * loose)
+            spine.append(vec(11.5 * wide * math.cos(turn) - 1, 2.9 + 4.4 * step * (1 - .8 * loose), 9.5 * wide * math.sin(turn)))
+        return Coil((*spine, *(vec(*point) for point in neck)), stance, tongue)
+
+    def _idle(self, i):
+        up = (0, .5, .9, .5)[i]
+        return self._coiled([(-3, 9.4, 4), (-1.4, 12.4 + up * .6, 3), (3.4, 14.6 + up, 2)], Stance(nod=4 - 3 * up), tongue=(0, 0, 1, .5)[i])
+
+    def _walk(self, i):
+        phase = i / CLIPS["walk"] * 2 * math.pi
+        spine = []
+        for step in np.linspace(0, 1, 26):
+            wave = 3.3 * math.pi * step - phase
+            wide = .35 + .65 * min(1, step * 3) * (1 - .55 * step ** 4)
+            spine.append(vec(-25 + 42 * step + 2.4 * math.sin(2 * wave) * wide, 2.9 + (0 if step < .9 else (step - .9) * 26), 9.0 * wide * math.sin(wave)))
+        return Coil(tuple(spine), Stance(nod=2 + 1.5 * math.sin(phase)), tongue=(0, 0, .5, 1, .5, 0)[i])
+
+    def _attack(self, i):
+        """The neck drawn back into an S, out at the prey, the bite, and back."""
+        return (self._coiled([(-6, 9.6, 3), (-8.6, 14.0, 2), (-4.0, 17.4, 2)], Stance(nod=10, jaw=.25)),
+                self._coiled([(-1, 9.4, 4), (6, 12.6, 3.4), (14.6, 14.2, 3)], Stance(nod=-8, jaw=1), loose=.2),
+                self._coiled([(0, 7.4, 4), (9, 8.6, 3.4), (21.4, 9.6, 3)], Stance(nod=6, jaw=.5), loose=.35),
+                self._coiled([(-1, 8.4, 4), (5, 10.6, 3.4), (12.4, 11.6, 3)], Stance(nod=8, jaw=.2), loose=.2),
+                self._coiled([(-3, 9.2, 4), (-.6, 12.0, 3), (4.6, 13.6, 2)], Stance(nod=6), loose=.05))[i]
+
+    def _die(self, i):
+        """Struck, it writhes, the head sinks, limp."""
+        return (self._coiled([(-4, 9.4, 4), (-5, 14.4, 3), (-.6, 18.0, 2)], Stance(nod=-26, jaw=.9), loose=.1),
+                self._coiled([(-1, 7.4, 5), (3, 10.0, 6), (9.6, 9.4, 6)], Stance(nod=16, jaw=.6), loose=.6),
+                self._coiled([(-1, 4.0, 7), (4, 3.8, 9.6), (11.6, 4.0, 9.4)], Stance(nod=8, jaw=.4, fall=1), loose=.85),
+                self._coiled([(-1, 3.4, 8), (4, 3.2, 11), (12.4, 3.6, 10.6)], Stance(nod=4, jaw=.35, fall=1), loose=1))[i]
+
+
+def viper(coil):
+    beast, spine = Beast(coil.stance, middle=0, head_size=.86), coil.spine
+    beast.head, beast.head_axes = spine[-1] + vec(1.6, .2, 0), rotation(roll=-coil.stance.nod)
+    count = len(spine)
+    radii = [.5 + 2.7 * min(1, 3.2 * i / count) - .7 * max(0, i / count - .8) * 5 for i in range(count)]
+    body = chain(spine, radii)
+    beast.add("viper", body, texture=lambda p, x, y: -.07 * (np.sin(p[..., 0] * 2.1) * np.sin(p[..., 2] * 2.3 + p[..., 1]) > .3))
+    belly = lambda p: p[..., 1] - _under(spine, p) + 1.1
+    beast.add("viper_belly", both(grow(body, .1), belly), is_lined=False)
+    beast.add("viper_dark", both(grow(body, .3), _zigzag(spine, radii)), is_lined=False, keeps_lone_pixels=True)
+    _viper_head(beast, coil.tongue)
+    # The head and the coil already lie where they should: only the turn to the viewer is left.
+    beast.stance = replace(beast.stance, fall=0)
+    return beast.done((0, 0), 1.12)
+
+
+def _under(spine, p):
+    """The height of the body's axis next to each point."""
+    points = np.array(spine)
+    return points[np.argmin(((p[..., None, :] - points) ** 2).sum(-1), -1), 1]
+
+
+def _zigzag(spine, radii):
+    """The dark band of an adder along the back, swinging from side to side."""
+    top, points, side = vec(0, .8, .6), [], 1       # turned to the viewer, who looks from low down
+    for i in range(2, len(spine) - 1):
+        for part in (0, .5):
+            place = spine[i] * (1 - part) + spine[i + 1] * part
+            along = spine[i + 1] - spine[i - 1]
+            across = np.cross(along, (0, 1, 0))
+            turned = across / (np.linalg.norm(across) + 1e-9)
+            points.append(place + radii[i] * (top + turned * side * .42))
+            side = -side
+    return chain(points, [.95] * len(points))
+
+
+def _viper_head(beast, tongue):
+    stance, on_head = beast.stance, beast.on_head
+    skull = melt(1.2, ellipsoid((-.4, .2, 0), (4.0, 2.7, 4.3)), capsule((2.4, 0, 0), (6.2, -.5, 0), 2.6, 1.7))
+    beast.add("viper", on_head(skull), bias=.06, keeps_lone_pixels=True)
+    mark = melt(.3, capsule((-3.6, 2.6, 1.8), (1.6, 2.9, .2), .8, .6), capsule((-3.6, 2.6, -1.8), (1.6, 2.9, -.2), .8, .6))      # the V of an adder
+    beast.add("viper_dark", on_head(both(grow(skull, .25), mark)), is_lined=False, keeps_lone_pixels=True)
+    beast.add("viper_belly", beast.on_jaw(capsule((-1.4, -2.0, 0), (5.4, -2.2, 0), 1.6, 1.0), hinge=(-2, -1.6, 0), width=44), bias=-.04)
+    if stance.jaw > .2:
+        beast.add("mouth", on_head(ellipsoid((2.4, -1.9, .2), (3.6, .8 + 2.0 * stance.jaw, 1.8))), bias=.2, is_lined=False)
+        beast.add("tooth", on_head(capsule((5.0, -1.6, 1.2), (4.4, -4.6, 1.3), .7, .35)), bias=.15, is_lined=False)
+    if tongue:
+        fork = 7.6 + 3.6 * tongue
+        beast.add("tongue", on_head(chain([(6.6, -1.2, .4), (fork, -1.6, .6), (fork + 1.6, -.6, .6)], [.6, .55, .45])), is_lined=False, keeps_lone_pixels=True)
+        beast.add("tongue", on_head(capsule((fork, -1.6, .6), (fork + 1.6, -2.8, .6), .55, .45)), is_lined=False, keeps_lone_pixels=True)
+    if not beast.is_down:
+        beast.paint((2.2, 1.7, 3.4), "KK", "YK")
 
 
 # ---------- the frames ----------
@@ -410,7 +569,8 @@ def _wolf_head(beast):
 RAT_GAIT = Gait(spread={(FRONT, FAR_SIDE): (1.6, 0), (HIND, FAR_SIDE): (1.4, 0)}, stride=3.0, step=1.8, reach=1.0, collapse=1.8)
 WOLF_GAIT = Gait(spread={(FRONT, FAR_SIDE): (2.6, 0), (HIND, FAR_SIDE): (3.0, 0), (FRONT, NEAR): (-.6, 0), (HIND, NEAR): (-.8, 0)},
                  stride=4.4, step=2.6, reach=1.35, collapse=3.4)
-BEASTS = {"rat": (rat, RAT_GAIT), "rat_king": (rat_king, RAT_GAIT), "wolf": (wolf, WOLF_GAIT)}
+BEASTS = {"rat": (rat, RAT_GAIT), "big_rat": (big_rat, RAT_GAIT), "rat_king": (rat_king, RAT_GAIT), "wolf": (wolf, WOLF_GAIT), "fox": (fox, WOLF_GAIT),
+          "viper": (viper, Slither())}
 
 
 def model(name, clip, i):

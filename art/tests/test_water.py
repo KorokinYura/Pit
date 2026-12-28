@@ -15,7 +15,7 @@ import motions
 import solid
 import water
 
-SIZES = {"rat": "_small", "rat_king": "_wide", "wolf": "_wide", **{name: "" for name in bandits.LOOKS}}   # as the game picks them
+SIZES = {"rat": "_small", "rat_king": "_wide", "wolf": "_wide", "big_rat": "_wide", "fox": "_wide", **{name: "" for name in bandits.LOOKS}}   # as the game picks them
 
 
 def places(mask):

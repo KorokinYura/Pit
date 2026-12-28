@@ -3,17 +3,15 @@
 They stand on the people's skeleton and move by the people's motions, and their colors are muted, so that nobody takes them for
 the player's characters.
 """
-from dataclasses import dataclass, replace
-from typing import Callable
+from dataclasses import replace
 
 import numpy as np
 
-import figure
 import garments
-import motions
 import weapons
-from figure import FAR_SIDE, SKIN_TONES, Figure
-from solid import Part, Stand, above, band, below, both, capsule, ellipsoid, grow, in_front, lathe, melt, placed, render, rib, rotation
+from figure import FAR_SIDE
+from look import Look
+from solid import Part, above, band, below, both, capsule, ellipsoid, grow, in_front, lathe, melt, placed, rib, rotation
 
 CLIPS = ("idle", "ready", "walk", "attack", "die")
 MUTED = (.62, .88)     # the shares of color and of light that stay
@@ -116,31 +114,11 @@ def _archer(shape):
     return [*tunic(shape), *garments.cloth_boots(shape), *mask(shape), *_dyed(garments.cloth_hood(shape), "sand"), *weapons.short_bow(shape, FAR_SIDE)]
 
 
-@dataclass(frozen=True)
-class Look:
-    motion_set: str
-    skin: str           # of figure.SKIN_TONES
-    wear: Callable      # figure.Figure -> the parts of all it wears and holds
-
-
 LOOKS = {"bandit": Look("one_handed", "skin_tan", _hooded), "bandit_shaved": Look("one_handed", "skin_tan", _shaved),
          "bandit_bandana": Look("one_handed", "skin_tan", _in_bandana), "bandit_archer": Look("bow", "skin_fair", _archer)}
 
 
 # ---------- the frames ----------
-
-def dressed(name, clip, i):
-    """One frame in its own colors, before they are muted."""
-    look = LOOKS[name]
-    shape = Figure(motions.pose(look.motion_set, clip, i))
-    stand = Stand.of(figure.bare(shape))
-    picture = render(stand.parts, figure.face(shape, stand.parts)).color
-    picture[..., :3] = picture[..., :3] * (np.array(SKIN_TONES[look.skin]) / 255)
-    worn = render(look.wear(shape), stand=stand).color
-    is_worn = worn[..., 3] > 0
-    picture[is_worn] = worn[is_worn]
-    return picture
-
 
 def muted(picture):
     color_kept, light_kept = MUTED
@@ -153,4 +131,4 @@ def muted(picture):
 
 def draw(name, clip, i):
     """One frame of a bandit on the whole canvas, as RGBA pixels."""
-    return muted(dressed(name, clip, i))
+    return muted(LOOKS[name].drawn(clip, i))
