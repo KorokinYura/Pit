@@ -12,6 +12,9 @@ namespace Pit.UI.Common
     /// </summary>
     public sealed class ItemCard : MonoBehaviour
     {
+        // In canvas units: while a camera carries the canvas, float error alone moves a slot on it by some hundred-thousandths.
+        private const float SlotTolerance = 0.1f;
+
         public Tooltip Box = null!;
         public Padlock Lock = null!;
         [Tooltip("How much of the name's line the padlock takes.")]
@@ -113,7 +116,7 @@ namespace Pit.UI.Common
                 return;
             }
 
-            if (!IsCurrent(_slot) || PlaceOf(_slot) != _slotPlace || Canvas.rect.size != _canvasSize || Canvas.localScale.x != _canvasScale)
+            if (!IsCurrent(_slot) || Vector2.Distance(PlaceOf(_slot), _slotPlace) > SlotTolerance || Canvas.rect.size != _canvasSize || Canvas.localScale.x != _canvasScale)
             {
                 TryClose();
             }

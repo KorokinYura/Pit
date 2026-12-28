@@ -463,6 +463,19 @@ namespace Pit.Tests.UI
             Assert.That(_slot.Toggles, Is.Zero);
         }
 
+        /// <summary>A gliding camera carries the canvas, and the slot's place on it wavers by float error (issue 142).</summary>
+        [TestCase(0.02f, true)]
+        [TestCase(1f, false)]
+        public void Card_SlotWavers_StaysOpen_SlotMoves_Closes(float moved, bool isOpen)
+        {
+            Card.Open(_slot);
+
+            _slot.Rect.anchoredPosition += new Vector2(moved, -moved);
+            Card.Sync();
+
+            Assert.That(Card.IsOpen, Is.EqualTo(isOpen));
+        }
+
         [Test]
         public void Card_SlotChangedWhileOpen_ClosesSendsNothing()
         {
