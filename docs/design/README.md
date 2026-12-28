@@ -28,7 +28,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [interface-settings-and-debug.md](interface-settings-and-debug.md) | The settings window (top bar gear or `Esc`), the statistics in the corner, the save message, the path line (Off, Selected or All), the debug panel |
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
 | [weapon-motions.md](weapon-motions.md) | Stances and strikes by weapon, built and planned |
-| [demo.md](demo.md) | Planned: the demo for Yura's friends: what is in it, the story, the eight locations, the bosses, the siege with allied soldiers, the sound |
+| [demo.md](demo.md), [demo-story.md](demo-story.md), [demo-texts.md](demo-texts.md) | Planned: the demo for friends (locations, bosses, siege, sound), its story and quests, their texts |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the main menu with save slots, the start of a new game, the training |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
@@ -113,7 +113,7 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 Only the questions that Yura has not answered yet. Undecided things are not described anywhere else in this document.
 
-- The demo: what is the final quest after the castle, where do the first aggressive enemies live, and what jewelry is in it? (See [demo.md](demo.md).)
+- The demo: where do the first aggressive enemies live, and what jewelry is in it? (See [demo.md](demo.md).)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
 - The stash window's own sort order: the orders it offers and the first one are built as a **[builder]** default, not confirmed by Yura. The order is only the window's, the stash's slots don't move. (See interface-village-windows, The stash window.)
 - The windows' 60 fps run on a quieter PC and whether the reopening frames call for a canvas per window (the windows' p99 ceilings were set with Yura's OK on 2026-12-19, `docs/architecture/measurements.md`). (See interface and graphics.)
