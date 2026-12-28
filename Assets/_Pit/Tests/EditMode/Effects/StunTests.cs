@@ -75,6 +75,28 @@ namespace Pit.Tests.Effects
             Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.OnCooldown), "the use counts");
         }
 
+        /// <summary>In the last tick before the impact it still breaks a cast off; in the impact's own tick the shot is already away.</summary>
+        [Test]
+        public void EndOfCast_ShotLostOnlyBeforeTheImpact([Values] bool isAtImpact)
+        {
+            const int cast = 5;
+            var content = new ShootContent().Add(StunningContent());
+            Skill(content, ShootContent.Shoot).ImpactTicks = cast;
+            using var sim = NewSim(content);
+            var hero = Hero(sim);
+            var rat = Rats(sim, At(0f, 3f)).Single();
+            Use(sim, hero, ShootContent.Shoot, rat);
+            sim.Tick(isAtImpact ? cast - 1 : cast - 2);
+            Assert.That((IsSwinging(sim, hero), sim.Projectiles().Length), Is.EqualTo((true, 0)), "precondition: casting");
+
+            Land(sim, hero, Stun);
+
+            Assert.That((IsStunned(sim, hero), IsSwinging(sim, hero)), Is.EqualTo((true, false)));
+            Assert.That(sim.Projectiles().Length, Is.EqualTo(isAtImpact ? 1 : 0));
+            sim.Tick(StunTicks + 5);
+            Assert.That(Lost(sim, rat), Is.EqualTo(isAtImpact ? Damage : 0));
+        }
+
         [Test]
         public void SeveralHits_RestLost()
         {

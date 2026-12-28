@@ -426,6 +426,15 @@ namespace Pit.Sim.Content
             return IsShot ? 0f : AreaRadiusWith(extraAreaRadius);
         }
 
+        /// <summary>
+        /// Used on one enemy it goes on without it (Swing.FollowsTarget): a skill's shot leaves and an area falls although the target
+        /// died, left or walked out of range since the start. Not a basic attack, nor a blow at that enemy alone.
+        /// </summary>
+        public bool OutlivesTarget(float extraAreaRadius)
+        {
+            return Target == SkillTarget.Enemy && !IsBasicAttack && (IsShot || AreaRadiusWith(extraAreaRadius) > 0f);
+        }
+
         /// <summary>An attack: its hit lands on enemies of the user, on one it names, on every one around it or in front of it.</summary>
         public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || IsAreaFromUser;
 

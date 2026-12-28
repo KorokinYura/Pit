@@ -569,6 +569,24 @@ namespace Pit.Tests.Support
             return skills;
         }
 
+        /// <summary>Ticks until the unit swings; a test failure unless it is this skill at this target.</summary>
+        public void TickUntilSwung(Entity unit, string skillKey, Entity target)
+        {
+            for (int i = 0; i < 30 && !EntityManager.IsComponentEnabled<Swing>(unit); i++)
+            {
+                Tick();
+            }
+
+            var swing = EntityManager.GetComponentData<Swing>(unit);
+            NUnit.Framework.Assert.That((swing.SkillId, swing.Target), NUnit.Framework.Is.EqualTo((new ContentId(skillKey), target)), "precondition: it swings");
+        }
+
+        /// <summary>The character's skill bar, slot by slot.</summary>
+        public (ContentId Skill, bool IsLooped)[] BarOf(Entity character)
+        {
+            return EntityManager.GetBuffer<SkillBarSlot>(character).AsNativeArray().ToArray().Select(slot => (slot.SkillId, slot.IsLooped)).ToArray();
+        }
+
         /// <summary>Requests running a recipe with stash ingredients and runs one tick.</summary>
         public void Craft(string recipeKey, int times = 1)
         {

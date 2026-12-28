@@ -19,8 +19,9 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Flies every projectile after its target, those launched this tick included. A target that died, left the location or
-    /// was raised by a Rejoin since is lost for good: a projectile without an area is destroyed and hurts nobody, one with an
-    /// area flies on to where the flight last saw the target (Projectile.TargetPlace). All in flight are handled by launch
+    /// was raised by a Rejoin since is lost for good: a basic attack's projectile is destroyed and hurts nobody, a skill's flies on
+    /// to where the flight last saw the target (Projectile.TargetPlace) and ends there, hurting nobody unless it has an area. All
+    /// in flight are handled by launch
     /// tick, then the shooter's PersistentId, then the target's (so the rolls of one tick's arrivals are deterministic). One
     /// that is over its target's body (within its BodyRadius of its center) or has flown its last step lands: it requests the
     /// skill's hit (SkillHits.Request) with the shooter's stats, crit and level from the launch and is destroyed. One with an
@@ -99,7 +100,7 @@ namespace Pit.Sim.Combat
                     projectile.Target = Entity.Null;
                 }
 
-                if (skillIndex < 0 || (projectile.Target == Entity.Null && projectile.AreaRadius <= 0f))
+                if (skillIndex < 0 || (projectile.Target == Entity.Null && content.Value.Skills[skillIndex].IsBasicAttack))
                 {
                     commands.DestroyEntity(entities[i]);
                     continue;
@@ -148,15 +149,19 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Whom a projectile that landed hits: its target alone, or whoever its burst reaches, whose event it raises. Clears
-        /// <paramref name="targets"/> first.
+        /// Whom a projectile that landed hits: its target alone, nobody once that is lost, or whoever its burst reaches, whose
+        /// event it raises. Clears <paramref name="targets"/> first.
         /// </summary>
         private void CollectTargets(in Projectile projectile, int locationIndex, int maxTargets, UnitSensor sensor, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
             if (projectile.AreaRadius <= 0f)
             {
                 targets.Clear();
-                targets.Add(projectile.Target);
+                if (projectile.Target != Entity.Null)
+                {
+                    targets.Add(projectile.Target);
+                }
+
                 return;
             }
 

@@ -284,6 +284,18 @@ namespace Pit.Tests.Integration
                 swing.ExtraAreaRadius = 1f;
                 entities.SetComponentData(hero, swing);
             });
+            AssertChangesHash(sim, "swing after its target", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.FollowsTarget = true;
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "where the swing's target was", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.Aim.Place = new float2(3f, 4f);
+                entities.SetComponentData(hero, swing);
+            });
             AssertChangesHash(sim, "swing aim", () =>
             {
                 var swing = entities.GetComponentData<Swing>(hero);

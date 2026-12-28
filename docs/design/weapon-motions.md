@@ -1,6 +1,6 @@
 # Stances and strikes
 
-How a character stands, walks and strikes with each kind of weapon. The figure and the one-handed, dual wield, two-handed and bow sets are built: stances, walks, basic attacks and the skills' motions; the two-handed staff's is drawn and not in the game yet; the rest is **planned**, each set drawn once an item is held so. Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
+How a character stands, walks and strikes with each kind of weapon. The figure and the one-handed, dual wield, two-handed, bow and two-handed staff sets are built: stances, walks, basic attacks and the skills' motions; the rest is **planned**, each set drawn once an item is held so. Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
 
 ## The figure
 

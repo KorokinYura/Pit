@@ -30,7 +30,7 @@ namespace Pit.Tests.Support
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
-    /// direction, hits left, hit index, extra area and main hand share, its manual order with the use that waits and its aim.
+    /// direction, hits left, hit index, extra area, main hand share and whether it follows its target, its manual order with the use that waits and its aim.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -344,7 +344,7 @@ namespace Pit.Tests.Support
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
         /// with its fraction, exact position, effects (with their level, strength and source), stun, push (enabled, velocity, end tick), swing (enabled, skill, target's PersistentId, start and impact
-        /// ticks, level, direction, hits left, hit index, extra area, a pair's main hand share, aim) and manual order, with the aim of its waiting use, of
+        /// ticks, level, direction, hits left, hit index, extra area, a pair's main hand share, whether it follows its target, aim) and manual order, with the aim of its waiting use, of
         /// a unit in a location.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
@@ -406,6 +406,7 @@ namespace Pit.Tests.Support
             Add(swing.HitIndex);
             Add((ulong)math.asuint(swing.ExtraAreaRadius));
             Add(swing.MainHandShare);
+            Add(swing.FollowsTarget ? 1 : 0);
             var chased = entities.GetComponentData<ChasedTarget>(unit);
             Add(IdOf(sim, chased.Unit));
             Add((ulong)math.asuint(chased.WalkLeft));

@@ -19,12 +19,13 @@ MonoBehaviour:
   Motion: 20
   Target: 40
   Range: 2
+  MinRange: 0
   CooldownTicks: 120
   ManaCost: 15
   DamagePercent: 0
   MagicDamagePercent: 0
   Kind: 10
-  ImpactTicks: 4
+  ImpactTicks: 3
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
@@ -47,6 +48,7 @@ MonoBehaviour:
   Effect: {fileID: 0}
   EffectChancePermille: 1000
   PushDistance: 2.5
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
   HealMagicPercent: 0
@@ -69,6 +71,7 @@ MonoBehaviour:
   - Level: 6
     GoldCost: 800
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 100
     ManaCost: 15
     ManaDrain: 0
@@ -84,6 +87,7 @@ MonoBehaviour:
   - Level: 9
     GoldCost: 1600
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 80
     ManaCost: 15
     ManaDrain: 0

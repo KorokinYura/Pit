@@ -16,11 +16,11 @@ namespace Pit.Sim.Combat
     {
         /// <summary>
         /// The unit it flies to, the only one it hits without an area. Entity.Null for a shot at a place, and once the unit is lost
-        /// (dead, gone, or fallen since the launch): a projectile with an area then flies on to <see cref="TargetPlace"/> and never
-        /// turns back to it.
+        /// (dead, gone, or fallen since the launch), before the launch too (Swing.FollowsTarget): a skill's projectile then flies on
+        /// to <see cref="TargetPlace"/> and never turns back to it.
         /// </summary>
         public Entity Target;
-        /// <summary>The target's PersistentId, taken at the launch: a lost target has none any more; 0 for a shot at a place.</summary>
+        /// <summary>The target's PersistentId, taken at the launch: a lost target has none any more; 0 for a shot that left for a place.</summary>
         public ulong TargetId;
         /// <summary>World position of the target's center when the flight last looked at it, or the place it was shot at.</summary>
         public float2 TargetPlace;

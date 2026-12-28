@@ -7,7 +7,11 @@ namespace Pit.Tests.Support
         public const string Fireball = "fireball";
         public const string Spark = "spark";
         public const string ForceWave = "force_wave";
+        public const string RobeMastery = "robe_mastery";
+        public const string TwoHandedFocus = "two_handed_focus";
+        public const string OneHandedFocus = "one_handed_focus";
         public const string WoodenStaff = "wooden_staff";
+        public const string TallStaff = "tall_staff";
         public const string ClothArmor = "cloth_armor";
     }
 }

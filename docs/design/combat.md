@@ -53,7 +53,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ### Taunt
 
-- A tank holds enemies with a taunt: every enemy around it attacks only the taunter for a few seconds. **[Yura]** Chosen over a threat table, which would change every enemy's AI.
+- A tank holds enemies with a taunt: every enemy around it attacks only the taunter for a few seconds **[Yura]** (not a threat table).
 - It deals no damage, and the taunted enemies deal much less damage while it lasts (the effect's `DamageDealt`). **[Yura]** The cut is on the final damage; poison and arrows already in the air are not cut.
 - It lands by the debuff chance, on a boss too; the rat king has a base `DebuffResist`. **[Yura]**
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
@@ -85,8 +85,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 - **Nothing is instant but consumables and toggles. [Yura]** An attack starts a swing, a skill a cast, and the damage lands at the impact, on the hit frame of the animation. **[Yura]** Attack speed shortens the time to impact of basic attacks and physical skills, cast speed that of magic skills (by `Kind`, also when the skill only heals or buffs). **[Yura]** Neither speed counts below `MinSpeedPercent`.
 - The time to impact is content (`ImpactTicks`; 0 lands in the tick of the start). The cooldown starts and the mana is spent when the swing starts, and both stay spent when it is lost.
-- **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted. A shot's clear line is not asked for again. A resurrection's target is a dead member, still in the same death.
-- **A target the player named by hand** for a skill on one enemy or ally isn't lost by walking away: once the swing has begun, every hit lands on it however far it went, unless it died or left. **[Yura]** The range counts only at the start. **[Yura]** Basic attacks and autobattle's uses do ask for it again.
+- **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted (but see the next line). A resurrection's target is a dead member, still in the same death.
+- **A skill's shot leaves for the target its swing began on, whatever that one does. [Yura]** An area cast at a target falls on it too, its first hit. If the target died or left, both go to where it last was, though it comes back; a shot without an area then hits nobody. **[builder]**
+- **A target the player named by hand** for a skill on one enemy or ally isn't lost by walking away: once the swing has begun, every hit lands on it however far it went, unless it died or left. **[Yura]** The range counts only at the start. **[Yura]** Basic attacks and autobattle's other uses do ask for it again.
 - **What breaks a swing:** a stun **[Yura]**, a push **[Yura]** and a move or follow order. Being hit doesn't, nor does switching the control mode or a refused order. An attack order given meanwhile waits for the swing's end.
 - A unit in a swing stands still and starts nothing else, a potion included, until the last hit.
 - A charge spends its cooldown and mana as it sets out; its swing starts on arrival, and it starts nothing on the way.
@@ -96,9 +97,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ### Several hits in one use
 
 - A skill may land several hits (`HitCount`, plus upgrades). Mana and cooldown are spent once, each hit rolls its own damage, crit and effect chance, and the rest is lost when the target is dead or gone. **[Yura]** They come `HitIntervalTicks` apart, shortened by the same speed as the impact.
-- Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand).
-- An area around the user and a cone look anew for whoever is in them at each hit; an area around a target ends with its target.
-- A shot sends one projectile per hit, none once its target is dead, gone or (not one named by hand) out of range.
+- Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand, nor from a skill's shots).
+- An area around the user and a cone look anew for whoever is in them at each hit; one around a target asks for the target and the range again after its first hit.
+- A shot sends one projectile per hit; of a skill's, only the first once its target is dead or gone.
 - A basic attack with two weapons is two hits too: [dual wield](stats-and-damage.md#dual-wield).
 
 ## Area hits
@@ -122,9 +123,7 @@ Planned: burning (Plan 07) **[Yura]**; a weapon's on-hit effect with a chance (a
 ### Resistance
 
 - **`Resistance` (percent) shortens any control and any debuff**, poison too: at 50% a stun of 4 s lasts 2 s and a push goes half as far, at 100% nothing lands. **[Yura]** Poison keeps its damage per hit and loses whole hits. Buffs are never shortened.
-- Debuff resist is another stat: it lowers the chance that a poison or a taunt lands at all.
 - **A boss is fully protected from stun and knockback** (`IsControlImmune`); a poison and a taunt land on it by their chance, so the tank and the poisons mean something there too. **[Yura]**
-- No item or skill gives the stat yet; it is there for the demo's gear.
 
 ### Stun
 
@@ -243,15 +242,15 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 
 ## Bows and ranged attacks
 
-- A bow replaces its holder's basic attack with a shot, whatever the class (`BasicAttack` on the item), and is two-handed. **[Yura]** A skill tied to other weapon types doesn't work with it, one tied to none does. **[Yura]** Planned: each class is bound to its weapon types ([classes.md](classes.md)). **[Yura]**
+- A bow replaces its holder's basic attack with a shot, whatever the class (`BasicAttack` on the item), and is two-handed. **[Yura]** A skill tied to other weapon types doesn't work with it, one tied to none does. **[Yura]**
 - All basic attacks of a unit share one cooldown, the one the last attack started, so swapping weapons never gives an extra blow. A swing already begun ends as the attack it was.
 - **A shot against a blow.** A bow hits harder than a melee weapon and shoots less often; attack speed speeds it up. **[Yura]** Both shipped bows shoot `bow_shot`.
 - **Range.** The skill's `Range` plus the stat `ShotRange` (tenths of a tile), which passives raise **[Yura]** (Eagle eye); for everything that flies, never for melee.
 - **A clear line.** A shot needs a straight line between the two centers that crosses nothing tall: no wall, tree or rock; what is low blocks feet, not the line. **[Yura]** Low is: deep water, fences, stumps, fallen logs. Units never block a shot. Otherwise the shooter walks until the line opens.
 - The line is asked for only at the swing's start, so a target that steps behind a tree is still hit.
 - A shot by hand goes to the enemy the player picks, walks to it when needed and never takes another one. **[Yura]**
-- **The arrow [Yura].** It leaves at the impact and flies after its target at `ProjectileSpeed`, much faster than anyone walks, through every other unit: nobody walks out of its way. When the target dies or leaves, it vanishes, so several archers on one weak enemy waste arrows (a shot with an area bursts instead).
-- Any active skill on an enemy but a toggle may have a `ProjectileSpeed`; keep it well above walking speed, nothing checks that. All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. A target that fell and came back by Rejoin is not hit. Arrows aren't saved.
+- **The arrow [Yura].** It leaves at the impact and flies after its target at `ProjectileSpeed`, much faster than anyone walks, through every other unit: nobody walks out of its way. When the target dies or leaves, a basic attack's vanishes, so several archers on one weak enemy waste arrows; a skill's flies on (see Hit timing).
+- Any active skill on an enemy but a toggle may have a `ProjectileSpeed`; keep it well above walking speed, nothing checks that. All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. Arrows aren't saved.
 - **What counts when [Yura]:** the shooter's stats are fixed when the arrow leaves; the target's defense, the spread and the crit are taken at the hit. An arrow whose shooter is dead or gone still hurts, but its kill gives no experience or gold.
 - An archer may shoot point-blank and doesn't run from an enemy that reaches it. **[Yura]**
 - There are physical bows (the archer's) and magic bows; the arcane archer uses either, and a magic one makes its skills stronger by its higher magic attack. **[Yura]** Only bows shoot: a staff's basic attack is melee, and its magic is in its holder's skills. **[Yura]**

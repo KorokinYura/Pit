@@ -24,12 +24,10 @@ namespace Pit.Tests.Content
         private const string Ready = "ready";
         private const string Walk = "walk";
         private const string Die = "die";
-        /// <summary>Its sheet is drawn before the item ships; once it does, the check of the items fails until this is gone.</summary>
-        private const string DrawnAhead = "tall_staff";
 
         private readonly Dictionary<string, WeaponSet> _sets = new Dictionary<string, WeaponSet>
         {
-            ["one_handed"] = WeaponSet.OneHanded, ["dual"] = WeaponSet.Dual, ["two_handed"] = WeaponSet.TwoHanded, ["bow"] = WeaponSet.Bow,
+            ["one_handed"] = WeaponSet.OneHanded, ["dual"] = WeaponSet.Dual, ["two_handed"] = WeaponSet.TwoHanded, ["bow"] = WeaponSet.Bow, ["staff"] = WeaponSet.Staff,
         };
 
         private readonly Dictionary<string, SwingMotion> _motions = new Dictionary<string, SwingMotion>
@@ -130,7 +128,7 @@ namespace Pit.Tests.Content
         public void Items_TheManifestsSheets_InTheSetsTheyAreHeldIn()
         {
             var items = _assets.OfType<ItemAsset>().Where(item => default(EquipmentFit).IsMain(item.Equipment)).ToList();
-            Assert.That(items.Select(item => item.name).Append(DrawnAhead), Is.EquivalentTo(((JObject)_manifest["items"]!).Properties().Select(entry => entry.Name)));
+            Assert.That(items.Select(item => item.name), Is.EquivalentTo(((JObject)_manifest["items"]!).Properties().Select(entry => entry.Name)));
             foreach (var item in items)
             {
                 var sheets = _manifest["items"]![item.name]!;
@@ -139,7 +137,8 @@ namespace Pit.Tests.Content
                 var held = item.Equipment switch
                 {
                     EquipmentType.OneHandedWeapon => new[] { WeaponSet.OneHanded, WeaponSet.Dual },
-                    EquipmentType.TwoHandedWeapon => new[] { item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow ? WeaponSet.Bow : WeaponSet.TwoHanded },
+                    EquipmentType.TwoHandedWeapon when item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow => new[] { WeaponSet.Bow },
+                    EquipmentType.TwoHandedWeapon => new[] { item.Weapon == WeaponType.TwoHandedStaff ? WeaponSet.Staff : WeaponSet.TwoHanded },
                     EquipmentType.Shield => new[] { WeaponSet.OneHanded },
                     _ => _sets.Values.ToArray(),
                 };

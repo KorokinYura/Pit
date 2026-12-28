@@ -104,13 +104,13 @@ namespace Pit.Sim.Combat
         /// EnemiesAround and EnemiesInCone ignore the chosen target and are OutOfRange with nobody around or in the cone, which
         /// points along <paramref name="direction"/> (DirectionOf at the swing's start). An area around the
         /// target is wider by <paramref name="extraAreaRadius"/>, what the use's upgrades add; the target itself must be in the
-        /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives. A use at a
+        /// skill's own range unless <paramref name="isAnyDistance"/>: the use lands on it wherever in the location it went. A shot
+        /// is launched at its target alone: who its burst hits is asked when it arrives. A use at a
         /// place (<paramref name="aim"/>) has no target: an area around it is collected there, OutOfRange with nobody in it, its
         /// range not asked for again; a cone needs only its direction; a shot at a place is launched without asking here. A
-        /// FallenAlly skill's target is the dead character, not its body. A target the player named by hand
-        /// (<paramref name="aim"/> names a unit) is not asked for its range: the use lands on it wherever in the location it went.
+        /// FallenAlly skill's target is the dead character, not its body.
         /// </summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, int level, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, bool isAnyDistance, float2 direction, float extraAreaRadius, ref SkillBlob skill, int level, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -129,7 +129,7 @@ namespace Pit.Sim.Combat
 
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
-                    var result = CollectChosenTarget(user, chosenTarget, aim.NamedUnit != Entity.Null, ref skill, rules.ReachOf(ref skill, level, _finalStats[user].Value), ref targets);
+                    var result = CollectChosenTarget(user, chosenTarget, isAnyDistance, ref skill, rules.ReachOf(ref skill, level, _finalStats[user].Value), ref targets);
                     float areaRadius = skill.RadiusAtImpact(extraAreaRadius);
                     if (result == SkillUseResult.Used && areaRadius > 0f)
                     {
@@ -178,9 +178,9 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.InvalidTarget;
             }
 
-            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range. Without
-            // the aim, since one the player named must be in range at the start too.
-            var result = CollectTargets(user, chosenTarget, default, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, level, rules, sensor, ref targets);
+            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range. One the
+            // player named must be in range at the start too.
+            var result = CollectTargets(user, chosenTarget, aim, isAnyDistance: false, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, level, rules, sensor, ref targets);
             var reach = rules.ReachOf(ref skill, level, _finalStats[user].Value);
             if (result == SkillUseResult.Used && (reach.NeedsLine || reach.MinRange > 0f))
             {
@@ -476,6 +476,15 @@ namespace Pit.Sim.Combat
         public bool HasFallenSinceStart(in Swing swing)
         {
             return _fallen.TryGetComponent(swing.Target, out var fall) && fall.HasFallenSince(swing.StartTick);
+        }
+
+        /// <summary>
+        /// The swing's target is dead, has left the user's location or has fallen since the swing's start, although a Rejoin may have
+        /// raised it since.
+        /// </summary>
+        public bool IsTargetLost(Entity user, in Swing swing)
+        {
+            return !Living.IsStillAliveInLocationOf(swing.Target, user, swing.StartTick, _fallen);
         }
 
         /// <summary>The index of the location a unit is in.</summary>

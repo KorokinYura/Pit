@@ -402,7 +402,7 @@ namespace Pit.Tests.Content
                 ("rusty_sword", WeaponType.OneHandedSword), ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword),
                 ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
                 ("short_bow", WeaponType.PhysicalBow), ("rune_bow", WeaponType.MagicBow),
-                ("wooden_staff", WeaponType.OneHandedStaff), ("wooden_wand", WeaponType.Wand),
+                ("wooden_staff", WeaponType.OneHandedStaff), ("tall_staff", WeaponType.TwoHandedStaff), ("wooden_wand", WeaponType.Wand),
             };
             var armor = new (string Key, ArmorType Type)[]
             {
@@ -458,7 +458,8 @@ namespace Pit.Tests.Content
         /// <summary>
         /// Every weapon's own numbers (placeholders): a two-handed one has 150% of the attack and 80% of the speed of a one-handed
         /// one of its step, a bow 200% and 50%; a staff and a wand have the magic attack of a sword of their rank and little
-        /// attack, and the magic bow the most magic attack of what isn't theirs.
+        /// attack, a two-handed staff a tenth more magic attack than a one-handed one, and the magic bow the most magic attack of
+        /// what isn't theirs.
         /// </summary>
         [Test]
         public void ShippedWeapons_AttackMagicAttackAndSpeed()
@@ -469,7 +470,7 @@ namespace Pit.Tests.Content
             {
                 ("rusty_sword", 15, 5, 100, 0, 0), ("iron_sword", 20, 7, 100, 1, 0), ("long_sword", 23, 8, 100, 2, 0),
                 ("great_axe", 30, 10, 80, 3, 0), ("short_bow", 30, 12, 50, 0, 0), ("rune_bow", 40, 24, 50, 3, 1),
-                ("wooden_staff", 5, 16, 100, 0, 0), ("wooden_wand", 5, 16, 100, 0, 0),
+                ("wooden_staff", 5, 16, 100, 0, 0), ("tall_staff", 6, 18, 80, 0, 0), ("wooden_wand", 5, 16, 100, 0, 0),
             };
             foreach (var (key, attack, magicAttack, speed, attackPerLevel, magicPerLevel) in expected)
             {
@@ -491,8 +492,9 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// A weapon's type gives its speed. In one step a two-handed weapon hits harder and slower than a one-handed one, and a bow
-        /// hardest and slowest (Yura, 2026-12-26). The rule is about a step, but nothing marks
-        /// the steps inside a rank, so this compares the whole rank: a later step that breaks it may still be right.
+        /// hardest and slowest (Yura, 2026-12-26). Staves and wands, whose blow is weak, are compared only among themselves. The
+        /// rule is about a step, but nothing marks the steps inside a rank, so this compares the whole rank: a later step that
+        /// breaks it may still be right.
         /// </summary>
         [Test]
         public void ShippedWeapons_SpeedOfTheirType_HarderIsSlower()
@@ -505,10 +507,11 @@ namespace Pit.Tests.Content
                 [WeaponType.OneHandedStaff] = 100,
                 [WeaponType.Wand] = 100,
                 [WeaponType.TwoHandedAxe] = 80,
+                [WeaponType.TwoHandedStaff] = 80,
                 [WeaponType.PhysicalBow] = 50,
                 [WeaponType.MagicBow] = 50,
             };
-            var weapons = new List<(int Rank, int Weight, int Attack, int Speed, string Key)>();
+            var weapons = new List<(int Rank, bool IsForSpells, int Weight, int Attack, int Speed, string Key)>();
             for (int i = 0; i < content.Items.Length; i++)
             {
                 ref var item = ref content.Items[i];
@@ -522,13 +525,15 @@ namespace Pit.Tests.Content
                 Assert.That(item.AttackSpeed, Is.EqualTo(speeds[item.Weapon]), key);
                 bool isBow = (item.Weapon & (WeaponType.PhysicalBow | WeaponType.MagicBow)) != 0;
                 int weight = isBow ? 2 : item.Equipment == EquipmentType.TwoHandedWeapon ? 1 : 0;
-                weapons.Add((item.Rank, weight, FlatOf(ref item, StatType.Attack), item.AttackSpeed, key));
+                bool isForSpells = (item.Weapon & (WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff | WeaponType.Wand)) != 0;
+                weapons.Add((item.Rank, isForSpells, weight, FlatOf(ref item, StatType.Attack), item.AttackSpeed, key));
             }
 
             var pairs = weapons.SelectMany(_ => weapons, (lighter, heavier) => (Lighter: lighter, Heavier: heavier))
-                .Where(pair => pair.Lighter.Rank == pair.Heavier.Rank && pair.Lighter.Weight < pair.Heavier.Weight)
+                .Where(pair => pair.Lighter.Rank == pair.Heavier.Rank && pair.Lighter.IsForSpells == pair.Heavier.IsForSpells && pair.Lighter.Weight < pair.Heavier.Weight)
                 .ToArray();
-            Assert.That(pairs.Select(pair => (pair.Lighter.Weight, pair.Heavier.Weight)).Distinct(), Is.EquivalentTo(new[] { (0, 1), (0, 2), (1, 2) }), "precondition: all three meet in some rank");
+            Assert.That(pairs.Where(pair => !pair.Lighter.IsForSpells).Select(pair => (pair.Lighter.Weight, pair.Heavier.Weight)).Distinct(), Is.EquivalentTo(new[] { (0, 1), (0, 2), (1, 2) }), "precondition: all three meet in some rank");
+            Assert.That(pairs.Any(pair => pair.Lighter.IsForSpells), Is.True, "precondition: a staff in one hand meets one in two");
             foreach (var (lighter, heavier) in pairs)
             {
                 Assert.That(heavier.Attack, Is.GreaterThan(lighter.Attack), $"{heavier.Key} hits harder than {lighter.Key}");
@@ -567,7 +572,7 @@ namespace Pit.Tests.Content
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack and the
         /// others listed here, each checked by its class's own test (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues,
-        /// Mage_LearnsForceWave, HealerContent; Resurrection_ShippedValues).
+        /// Mage_LearnsForceWave, MagePassives_ShippedValues, HealerContent; Resurrection_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -581,6 +586,7 @@ namespace Pit.Tests.Content
             {
                 toughness.Id, new ContentId("force_wave"), new ContentId("heal"), new ContentId("resurrection"),
                 new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("enchanted_arrows"), new ContentId("clear_mind"),
+                new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"),
             };
             var keys = new ShippedContent().Create().Skills.ToDictionary(skill => new ContentId(skill.Key), skill => skill.Key);
             var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
@@ -1408,10 +1414,10 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The elemental mage's first version (Yura, 2026-12-23; every number a placeholder): no starter class, it starts with the
-        /// Wooden staff and the Cloth armor and with its auto-attack, the warrior's slash, off. Both skills are
-        /// known from the hire, need a staff of either kind and hit harder on each of their three levels: Fireball flies 6 tiles
-        /// and bursts, Spark flies 5 at one enemy, often and for no mana.
+        /// The elemental mage (the numbers are placeholders but the times of the casts, Yura's): a starter class, it starts with the
+        /// Wooden staff and the Cloth armor and with its auto-attack, the warrior's slash, off. Both skills are known from the
+        /// hire, need a staff of either kind, are cast for seconds and hit harder on each of their three levels: Fireball flies 6
+        /// tiles and bursts, Spark flies 5 at one enemy, for little mana. The rest is learned for gold.
         /// </summary>
         [Test]
         public void MageContent()
@@ -1422,7 +1428,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "elemental_mage ships");
             ref var mage = ref content.Classes[index];
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            Assert.That((mage.IsStarter, mage.AutoAttacks, warrior.AutoAttacks), Is.EqualTo((false, false, true)));
+            Assert.That((mage.IsStarter, mage.AutoAttacks, warrior.AutoAttacks), Is.EqualTo((true, false, true)));
             var stats = warrior.BaseStats;
             (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 2, 3, 50, 70, 120);
             Assert.That(mage.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
@@ -1431,12 +1437,19 @@ namespace Pit.Tests.Content
             Assert.That(mage.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(mage.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_staff"), new ContentId("cloth_armor") }));
             Assert.That(mage.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("fireball"), new ContentId("spark") }));
-            Assert.That(mage.Learnable.Length, Is.EqualTo(1), "force_wave");
+            var learned = new[]
+            {
+                (new ContentId("robe_mastery"), (2, 300, true)),
+                (new ContentId("force_wave"), (3, 500, true)),
+                (new ContentId("two_handed_focus"), (4, 600, true)),
+                (new ContentId("one_handed_focus"), (4, 600, true)),
+            };
+            Assert.That(mage.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(learned));
 
             var shots = new (string Key, float Range, float Speed, float Area, int Impact, int Mana, int Cooldown, int[] Percents, (int Level, int Gold)[] Needs)[]
             {
-                ("fireball", 6f, 9f, 1.5f, 5, 15, 80, new[] { 200, 230, 260 }, new[] { (4, 400), (7, 1000) }),
-                ("spark", 5f, 10f, 0f, 3, 0, 15, new[] { 70, 80, 90 }, new[] { (3, 200), (6, 600) }),
+                ("fireball", 6f, 9f, 1.5f, 20, 25, 60, new[] { 400, 460, 520 }, new[] { (4, 400), (7, 1000) }),
+                ("spark", 5f, 10f, 0f, 10, 5, 5, new[] { 130, 150, 169 }, new[] { (4, 400), (7, 1000) }),
             };
             foreach (var expected in shots)
             {
@@ -1466,6 +1479,44 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// The mage's passives, one level each: Robe mastery in a robe, and a focus for each kind of staff, magic attack for the
+        /// two-handed one and cast speed for the one-handed one.
+        /// </summary>
+        [Test]
+        public void MagePassives_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var passives = new (string Key, WeaponType Weapons, ArmorType Armors, (StatType, int, int)[] Bonus)[]
+            {
+                ("robe_mastery", WeaponType.None, ArmorType.Robe, new[] { (StatType.CastSpeed, 0, 20), (StatType.MaxMana, 0, 20) }),
+                ("two_handed_focus", WeaponType.TwoHandedStaff, ArmorType.None, new[] { (StatType.MagicAttack, 0, 20) }),
+                ("one_handed_focus", WeaponType.OneHandedStaff, ArmorType.None, new[] { (StatType.CastSpeed, 0, 20) }),
+            };
+            foreach (var (key, weapons, armors, bonus) in passives)
+            {
+                int index = content.FindSkill(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                ref var passive = ref content.Skills[index];
+                Assert.That((passive.IsPassive, passive.MaxLevel, passive.Weapons, passive.Armors), Is.EqualTo((true, 1, weapons, armors)), key);
+                Assert.That(passive.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(bonus), key);
+            }
+        }
+
+        /// <summary>The two-handed staff of the starting rank (the numbers: ShippedWeapons_AttackMagicAttackAndSpeed); it shoots no more than the one-handed.</summary>
+        [Test]
+        public void TallStaff_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var staff = ref content.Items[ItemIndex(ref content, "tall_staff")];
+
+            Assert.That((staff.Weapon, staff.Equipment, staff.Rank, staff.Price), Is.EqualTo((WeaponType.TwoHandedStaff, EquipmentType.TwoHandedWeapon, 0, 300)));
+            Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>
         /// The force wave (Yura, 2026-12-24, Plan 06 M8): every enemy within 2 tiles is thrown back by 2.5, without damage, with a
         /// staff of either kind; each level only shortens its cooldown: 12, 10, 8 s.
         /// </summary>
@@ -1478,7 +1529,7 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("force_wave"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "force_wave ships");
             ref var wave = ref content.Skills[index];
-            Assert.That((wave.Target, wave.AtLevel(1).Range, wave.PushDistance, wave.MaxTargets, wave.Kind, wave.ImpactTicks, wave.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 2f, 2.5f, 0, SkillKind.Magic, 4, 1)));
+            Assert.That((wave.Target, wave.AtLevel(1).Range, wave.PushDistance, wave.MaxTargets, wave.Kind, wave.ImpactTicks, wave.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 2f, 2.5f, 0, SkillKind.Magic, 3, 1)));
             Assert.That((wave.Weapons, wave.EffectId.IsNone, wave.MaxLevel), Is.EqualTo((WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff, true, 3)));
             for (int level = 1; level <= 3; level++)
             {
@@ -1496,7 +1547,7 @@ namespace Pit.Tests.Content
         /// The healer's first version (Yura, 2026-12-23; every number a placeholder): no starter class, the mage's stats with more
         /// health, it starts with the Wooden wand and the Cloth armor and with its auto-attack, the warrior's slash, off. It
         /// knows the Heal, the Resurrection (Resurrection_ShippedValues) and the Holy bolt from the hire, in this order, all with a
-        /// wand only; the heal grows with its magic attack and the bolt, the mage's Spark, costs no mana.
+        /// wand only; the heal grows with its magic attack and the bolt, much like the mage's Spark, costs no mana.
         /// </summary>
         [Test]
         public void HealerContent()

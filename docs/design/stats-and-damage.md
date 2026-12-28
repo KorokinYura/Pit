@@ -34,7 +34,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ## Attack comes from the weapon
 
 - The base of both attacks is the weapon in the hands: its flat `Attack` and `MagicAttack`, enhancement included. **[Yura]** So a better weapon is better by the same share at every level.
-- Every weapon has both; a staff or a wand has much magic attack and little physical, a sword the other way round. Of two bows of one step the magic one has more magic attack.
+- Every weapon has both; a staff or a wand has much magic attack and little physical, a sword the other way round. Of two bows of one step the magic one has more magic attack. A two-handed staff has only a tenth more magic attack than a one-handed one of its step **[Yura]**, and a slower blow **[builder]**.
 - With no weapon the base is the class's bare hands (`Attack` and `MagicAttack` of its `BaseStats`), much weaker than any weapon.
 - Each weapon has an attack speed (`AttackSpeed` on the item, percent). Attack speed shortens the basic attack's cooldown; no speed changes a skill's own cooldown. **[Yura]** How it times a swing: [combat](combat.md#hit-timing).
 - A two-handed weapon and a pair have a higher attack and a lower speed, a bow a higher attack still and the lowest speed. **[Yura]**

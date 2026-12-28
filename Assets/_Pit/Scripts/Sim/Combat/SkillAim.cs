@@ -26,7 +26,7 @@ namespace Pit.Sim.Combat
         public AimKind Kind;
         /// <summary>The unit pointed at; read only for <see cref="AimKind.Unit"/>.</summary>
         public Entity Unit;
-        /// <summary>World position; read only for <see cref="AimKind.Place"/>.</summary>
+        /// <summary>World position; read only for <see cref="AimKind.Place"/>. In a swing also where its target was (Swing.Aim).</summary>
         public float2 Place;
 
         public readonly bool IsPlace => Kind == AimKind.Place;

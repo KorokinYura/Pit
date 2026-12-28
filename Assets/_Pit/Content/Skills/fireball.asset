@@ -19,15 +19,20 @@ MonoBehaviour:
   Motion: 20
   Target: 10
   Range: 6
-  CooldownTicks: 80
-  ManaCost: 15
+  MinRange: 0
+  CooldownTicks: 60
+  ManaCost: 25
   DamagePercent: 0
-  MagicDamagePercent: 200
+  MagicDamagePercent: 400
   Kind: 10
-  ImpactTicks: 5
+  ImpactTicks: 20
+  HitCount: 1
+  HitIntervalTicks: 0
   ProjectileSpeed: 9
   ProjectileSprite: {fileID: 21300000, guid: bb5a09ed37e5c5e43afb6fc49e31fd31, type: 3}
   AreaRadius: 1.5
+  ConeAngle: 0
+  MaxTargets: 0
   AreaClip:
     Frames:
     - {fileID: 5433013081170834529, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
@@ -38,15 +43,24 @@ MonoBehaviour:
     - {fileID: -748064418398410122, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
     FramesPerSecond: 20
   ConeClips: []
+  IsAreaOnGround: 0
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
@@ -56,26 +70,32 @@ MonoBehaviour:
   - Level: 4
     GoldCost: 400
     Book: {fileID: 0}
-    CooldownTicks: 80
-    ManaCost: 15
+    Range: 0
+    CooldownTicks: 60
+    ManaCost: 25
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 230
+    MagicDamagePercent: 460
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
   - Level: 7
     GoldCost: 1000
     Book: {fileID: 0}
-    CooldownTicks: 80
-    ManaCost: 15
+    Range: 0
+    CooldownTicks: 60
+    ManaCost: 25
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 260
+    MagicDamagePercent: 520
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

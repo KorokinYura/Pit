@@ -23,6 +23,7 @@ MonoBehaviour:
   Equipment: 40
   Weapon: 0
   BasicAttack: {fileID: 0}
+  AttackSpeed: 0
   Armor: 1
   Rank: 0
   Modifiers:
@@ -445,6 +446,71 @@ MonoBehaviour:
               - {fileID: 928442842, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
               - {fileID: -209777215, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
               - {fileID: -1727804302, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              FramesPerSecond: 8
+            HitFrames: 
+      - Set: 60
+        Clips:
+          Idle:
+            Frames:
+            - {fileID: 1422537283, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -1391713772, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -1585379709, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -1391713772, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            FramesPerSecond: 4
+          Ready:
+            Frames:
+            - {fileID: -2050919639, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: 1704978878, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -1474890360, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: 1704978878, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            FramesPerSecond: 4
+          Walk:
+            Frames:
+            - {fileID: 1188479224, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: 456821373, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: 456821373, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: 1188479224, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -720711783, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -720711783, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            FramesPerSecond: 10
+          Die:
+            Frames:
+            - {fileID: 953391446, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -1293815936, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: -1314829860, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            - {fileID: 807434970, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+            FramesPerSecond: 8
+          Swings:
+          - Motion: 0
+            Clip:
+              Frames:
+              - {fileID: -263406790, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -1825417847, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -45414146, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 776147339, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -1663324163, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              FramesPerSecond: 10
+            HitFrames: 
+          - Motion: 20
+            Clip:
+              Frames:
+              - {fileID: -874015771, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -414784276, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 84554855, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -1007578578, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -1172806790, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -1288134253, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 831864718, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              FramesPerSecond: 10
+            HitFrames: 
+          - Motion: 80
+            Clip:
+              Frames:
+              - {fileID: 298432152, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -1228907058, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: -355575548, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 1001583706, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
+              - {fileID: 689245514, guid: aaa219dc0afd38a48bdb4f79d8514f20, type: 3}
               FramesPerSecond: 8
             HitFrames: 
     OffHand:

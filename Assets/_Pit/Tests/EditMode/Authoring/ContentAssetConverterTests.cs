@@ -287,7 +287,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSkills_KeepTheirKind()
         {
-            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind" };
+            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus" };
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {
@@ -295,7 +295,7 @@ namespace Pit.Tests.Authoring
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
                 // A skill with a magic damage part is a magic skill (Plan 06 M2 Task 4), the arcane archer's shots with both parts
                 // too (Plan 07 M1), and so is one that raises the dead or heals by magic attack (Plan 06 M7), and those listed,
-                // which deal nothing themselves: the mage's push (M8) and the arcane archer's own; every other shipped one is physical.
+                // which deal nothing themselves: the mage's push (M8) and the passives of the mage and the arcane archer; every other shipped one is physical.
                 bool isMagic = skill.MagicDamagePercent > 0 || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || harmless.Contains(skill.name);
                 Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;

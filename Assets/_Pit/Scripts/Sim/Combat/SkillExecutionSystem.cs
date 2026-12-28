@@ -233,6 +233,7 @@ namespace Pit.Sim.Combat
                 HitsLeft = isDual ? 1 : skill.HitCount + bonus.Hits - 1,
                 ExtraAreaRadius = bonus.AreaRadius,
                 MainHandShare = mainHandShare,
+                FollowsTarget = !intent.Aim.IsPlace && skill.OutlivesTarget(bonus.AreaRadius),
             };
             _swings.SetComponentEnabled(user, true);
             return SkillUseResult.Used;

@@ -24,15 +24,18 @@ namespace Pit.Sim.Combat
     /// damage, heals, mana restores and effects for each, then disables the Swing, or, with hits left and this one having
     /// reached somebody, restarts it for the next (NextHit). A target that died, left or, unless named by hand, walked out of
     /// range meanwhile takes nothing, and neither does a dead one that got up and died again or a named one that died and is
-    /// back (SkillHits.HasFallenSinceStart); the cooldown stays spent. Damage, crits and heals use the user's stats now, at the
+    /// back (SkillHits.HasFallenSinceStart); the cooldown stays spent. A skill's shot and an area around a target come all the
+    /// same (Swing.FollowsTarget): in every tick up to the impact the system looks where the target is; one out of range is shot
+    /// at and takes the area's first hit, and with one lost the swing goes on as a use at the place it was last seen at
+    /// (FollowTarget). Damage, crits and heals use the user's stats now, at the
     /// impact, a mana restore its target's maximum; a crit is rolled per damaged target with the user's crit stats
     /// for the attack (the basic attack pair for a basic attack, else the pair of the skill's Kind). The level's values are the
     /// swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next swing. A swing of a dead or
     /// removed unit never lands: Dead units are skipped and Swing leaves with the unit.
     /// An area hit (EnemiesAround, EnemiesInCone along Swing.Direction, or a radius around the target, the skill's
     /// AreaRadius and Swing.ExtraAreaRadius) lands on each of its enemies with rolls of its own, in the order SkillHits gives
-    /// them, and raises one AreaHitEvent; one that starts at the user, or lands at a place the player aimed at (Swing.Aim), also
-    /// when nobody is there.
+    /// them, and raises one AreaHitEvent; one that starts at the user, or lands at a place (Swing.Aim), also when nobody is
+    /// there.
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
     /// position with its stats, crit and side of now and that same radius, and ProjectileFlightSystem lands the hit, or the
     /// burst, when it arrives; at a place one leaves for each hit, whoever is there.
@@ -114,12 +117,19 @@ namespace Pit.Sim.Combat
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var targets = new NativeList<Entity>(8, Allocator.Temp);
 
-            // Only the due swings are sorted: most swinging units are still before their impact.
+            // In any order, since a look draws nothing. Only the due swings are sorted: most swinging units are still before their
+            // impact.
             var swingers = _swingers.ToEntityArray(Allocator.Temp);
             var due = new NativeList<Entity>(swingers.Length, Allocator.Temp);
             for (int i = 0; i < swingers.Length; i++)
             {
-                if (_swings[swingers[i]].ImpactTick <= tick)
+                ref readonly var swing = ref _swings.GetRefRO(swingers[i]).ValueRO;
+                if (swing.FollowsTarget)
+                {
+                    FollowTarget(swingers[i], ref _swings.GetRefRW(swingers[i]).ValueRW);
+                }
+
+                if (swing.ImpactTick <= tick)
                 {
                     due.Add(swingers[i]);
                 }
@@ -157,6 +167,24 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
+        /// Looks where the swing's target is now. One that is lost is lost for good, though it comes back: the first hit goes to the
+        /// place it was last seen at and is the only one, a later hit reaches nobody.
+        /// </summary>
+        private void FollowTarget(Entity user, ref Swing swing)
+        {
+            if (!_hits.IsTargetLost(user, swing))
+            {
+                swing.Aim.Place = _transforms[swing.Target].Position.xy;
+                return;
+            }
+
+            swing.Aim = swing.HitIndex == 0 ? new SkillAim { Kind = AimKind.Place, Place = swing.Aim.Place } : default;
+            swing.Target = Entity.Null;
+            swing.HitsLeft = 0;
+            swing.FollowsTarget = false;
+        }
+
+        /// <summary>
         /// The swing of the hit after the one that landed in this tick: it starts now, at the speed the user has now, and keeps
         /// everything the use started with (the target or the place, the level, a cone's direction, the extra area).
         /// </summary>
@@ -186,7 +214,9 @@ namespace Pit.Sim.Combat
                 return false;
             }
 
-            var result = _hits.CollectTargets(user, swing.Target, swing.Aim, swing.Direction, swing.ExtraAreaRadius, ref skill, swing.Level, rules, sensor, ref targets);
+            // Of an area around the target only the first hit falls on one out of range; every shot flies after it.
+            bool isAnyDistance = swing.Aim.NamedUnit != Entity.Null || (swing.FollowsTarget && (skill.IsShot || swing.HitIndex == 0));
+            var result = _hits.CollectTargets(user, swing.Target, swing.Aim, isAnyDistance, swing.Direction, swing.ExtraAreaRadius, ref skill, swing.Level, rules, sensor, ref targets);
             if (skill.IsAreaFromUser)
             {
                 RaiseArea(user, _transforms[user].Position.xy, swing.Direction, skill.Id, ref commands);

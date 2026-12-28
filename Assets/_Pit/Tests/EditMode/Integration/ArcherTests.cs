@@ -42,7 +42,7 @@ namespace Pit.Tests.Integration
 
             Assert.That((sim.KnownLevel(archer, ArcherContent.PowerShot), sim.KnownLevel(archer, ArcherContent.HobblingShot)), Is.EqualTo((1, 1)));
             Assert.That(sim.EntityManager.GetBuffer<KnownSkill>(archer).Length, Is.EqualTo(2), "the rest is learned");
-            var bar = BarOf(sim, archer);
+            var bar = sim.BarOf(archer);
             Assert.That(bar.Take(2), Is.EqualTo(new[] { (Id(ArcherContent.PowerShot), true), (Id(ArcherContent.HobblingShot), true) }));
             Assert.That(bar.Skip(2).All(slot => slot.Skill.IsNone), Is.True);
             Assert.That((sim.AreRequirementsMet(archer, ArcherContent.PowerShot), sim.AreRequirementsMet(archer, ArcherContent.HobblingShot)), Is.EqualTo((true, true)), "with the bow in its hands");
@@ -64,7 +64,7 @@ namespace Pit.Tests.Integration
 
             Assert.That((sim.KnownLevel(archer, ArcherContent.HuntersZeal), sim.KnownLevel(archer, ArcherContent.LightStep)), Is.EqualTo((1, 1)));
             Assert.That(sim.Gold, Is.Zero, "300 and 400 gold");
-            Assert.That(BarOf(sim, archer).Count(slot => !slot.Skill.IsNone), Is.EqualTo(2), "its two shots alone");
+            Assert.That(sim.BarOf(archer).Count(slot => !slot.Skill.IsNone), Is.EqualTo(2), "its two shots alone");
         }
 
         /// <summary>The target walks 40% slower for four seconds and strikes as fast as before.</summary>
@@ -218,6 +218,59 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, near), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
+        /// <summary>The rat the rain is called on dies while the archer draws: it falls where that one stood.</summary>
+        [Test]
+        public void RainOfArrows_TargetDiesDuringDraw_FallsWhereItWas()
+        {
+            using var sim = NewSim(decisions: true);
+            var archer = SendArcher(sim);
+            ClearBar(sim, archer);
+            sim.SetKnownLevel(archer, ArcherContent.RainOfArrows, 1);
+            sim.PutOnBar(archer, 0, ArcherContent.RainOfArrows, isLooped: true);
+            var place = new float2(5.5f, 1.5f);
+            var target = sim.SpawnEnemy("rat", Arena, place);
+            var beside = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 2.7f));
+            sim.TickUntilSwung(archer, ArcherContent.RainOfArrows, target);
+
+            sim.RequestDamage(target, 10 * RatHealth);
+            var landed = new AreaHitEvent[0];
+            for (int i = 0; i < 10 && landed.Length == 0; i++)
+            {
+                sim.Tick();
+                landed = sim.Events<AreaHitEvent>();
+            }
+
+            Assert.That(sim.EntityManager.Exists(target), Is.False, "precondition: dead");
+            Assert.That(landed, Has.Length.EqualTo(1));
+            Assert.That(math.distance(landed[0].Position, sim.ToWorld(Arena, place)), Is.LessThan(0.01f));
+            sim.Tick();
+            Assert.That(HealthOf(sim, beside), Is.LessThan(PointReads.Hundredths(RatHealth)));
+        }
+
+        /// <summary>The rat runs out of reach while the archer draws: Power shot leaves all the same.</summary>
+        [Test]
+        public void PowerShot_TargetWalksOutOfReachDuringDraw_StillHit([Values] bool isByHand)
+        {
+            using var sim = NewSim(decisions: true);
+            var archer = SendArcher(sim);
+            ClearBar(sim, archer);
+            sim.PutOnBar(archer, 0, ArcherContent.PowerShot, isLooped: true);
+            sim.SetAutoAttack(archer, false);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+            if (isByHand)
+            {
+                sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(archer).Group);
+                sim.SetControlMode(archer, ControlMode.Manual);
+                sim.Queue(new UseSkillBarSlotRequest { Character = archer, Slot = 0, SkillId = Id(ArcherContent.PowerShot), Aim = new SkillAim { Kind = AimKind.Unit, Unit = rat } });
+            }
+
+            sim.TickUntilSwung(archer, ArcherContent.PowerShot, rat);
+            sim.Teleport(rat, new float2(9.5f, 9.5f));
+            sim.Tick(15);
+
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+        }
+
         /// <summary>At 6.5 from the rat's edge Eagle eye lets it shoot, but the rain is no shot and still reaches 6.</summary>
         [Test]
         public void RainOfArrows_EagleEye_SameReach()
@@ -275,7 +328,7 @@ namespace Pit.Tests.Integration
                 original.Gold = 500;
                 original.Learn(hired, ArcherContent.ArcaneArrow);
                 original.PutOnBar(hired, 1, ArcherContent.ArcaneArrow, isLooped: true);
-                savedBar = BarOf(original, hired);
+                savedBar = original.BarOf(hired);
                 save = new SaveWriter().Write(original.World);
             }
 
@@ -286,7 +339,7 @@ namespace Pit.Tests.Integration
             Assert.That(report.Warnings, Is.Empty);
             var archer = sim.FindCharacter("archer");
             Assert.That((sim.KnownLevel(archer, ArcherContent.PowerShot), sim.KnownLevel(archer, ArcherContent.HobblingShot), sim.KnownLevel(archer, ArcherContent.ArcaneArrow)), Is.EqualTo((1, 1, 1)));
-            Assert.That(BarOf(sim, archer), Is.EqualTo(savedBar), "its bar is as it was");
+            Assert.That(sim.BarOf(archer), Is.EqualTo(savedBar), "its bar is as it was");
             Assert.That(sim.AreRequirementsMet(archer, ArcherContent.ArcaneArrow), Is.True, "with the Short bow it holds");
             sim.Gold = 400;
             sim.Raise(archer, ArcherContent.ArcaneArrow);
@@ -349,11 +402,6 @@ namespace Pit.Tests.Integration
             {
                 sim.PutOnBar(character, slot);
             }
-        }
-
-        private (ContentId Skill, bool IsLooped)[] BarOf(SimTestWorld sim, Entity character)
-        {
-            return sim.EntityManager.GetBuffer<SkillBarSlot>(character).AsNativeArray().ToArray().Select(slot => (slot.SkillId, slot.IsLooped)).ToArray();
         }
 
         /// <summary>From the start of the unit's next swing to the start of the one after it.</summary>

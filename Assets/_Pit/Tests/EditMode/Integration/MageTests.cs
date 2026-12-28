@@ -1,8 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Authoring;
+using Pit.Save;
+using Pit.Save.Records;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -14,8 +19,8 @@ using Unity.Mathematics;
 namespace Pit.Tests.Integration
 {
     /// <summary>
-    /// The elemental mage's first version (Plan 06 M6 Task 8) from the hire to the field, on the shipped content: Fireball
-    /// (reach 6, a burst of 1.5) every 8 seconds and Spark (reach 5) every 1.5 between them. In the arena it stands at the
+    /// The elemental mage from the hire to the field, on the shipped content: Fireball (a cast of 2 seconds, reach 6, a burst of
+    /// 1.5) every 6 seconds and Spark (a cast of 1, reach 5) one after another between them. In the arena it stands at the
     /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still.
     /// </summary>
     public sealed class MageTests
@@ -24,14 +29,33 @@ namespace Pit.Tests.Integration
         private const int RatHealth = 100_000;
 
         [Test]
-        public void Mage_NotAStarter()
+        public void Mage_CanBeTheFirst()
         {
             using var sim = NewSim(decisions: false);
 
-            Assert.That(sim.Hire("first", MageContent.Mage), Is.EqualTo(Entity.Null));
-            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { RosterRefusals.NotStarter }));
+            Assert.That(sim.Hire("first", MageContent.Mage), Is.Not.EqualTo(Entity.Null));
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+        }
 
-            Assert.That(HireMage(sim), Is.Not.EqualTo(Entity.Null), "after a starter class it can be hired");
+        /// <summary>A new game's only character, as it is hired, against one of the field's rats, which fights back.</summary>
+        [Test]
+        public void NewMage_BeatsARatAlone()
+        {
+            using var subscene = new SimulationSubscene();
+            var content = new ShippedContent().Create();
+            content.Locations = new TestContent().Create().Locations;
+            using var sim = new SimTestWorld(content, settings: subscene.Find<SimConfigAuthoring>());
+            var mage = sim.Hire("mage", MageContent.Mage);
+            sim.SendGroup(sim.CreateGroup(mage), Arena);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+
+            for (int i = 0; i < 300 && sim.EntityManager.Exists(rat); i++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "it killed the rat");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(mage), Is.False, "and stands");
         }
 
         /// <summary>It can use both skills at once: it knows them, they are looped on its bar, Fireball first, and its staff allows them.</summary>
@@ -75,7 +99,7 @@ namespace Pit.Tests.Integration
             var swings = sim.SkillsSwung(mage, 200);
 
             Assert.That(swings[0], Is.EqualTo(Id(MageContent.Fireball)));
-            Assert.That(swings.Skip(1).TakeWhile(skill => skill == Id(MageContent.Spark)).Count(), Is.InRange(3, 6), "8 seconds of a spark every 1.5, less the walk");
+            Assert.That(swings.Skip(1).TakeWhile(skill => skill == Id(MageContent.Spark)).Count(), Is.InRange(3, 5), "a second each in the 4 left of the 6");
             Assert.That(swings.Count(skill => skill == Id(MageContent.Fireball)), Is.GreaterThan(1), "again when it is ready");
             Assert.That(swings.Distinct(), Is.EquivalentTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark) }), "no basic attack");
             Assert.That(EdgeDistance(sim, mage, rat), Is.InRange(4.5f, 5f), "it stands where both reach");
@@ -94,7 +118,9 @@ namespace Pit.Tests.Integration
             var far = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
 
             sim.OrderSkill(mage, MageContent.Fireball, target);
-            sim.Tick(30);
+            sim.Tick(20);
+            Assert.That(HealthOf(sim, target), Is.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for 2 seconds");
+            sim.Tick(15);
 
             foreach (var hurt in new[] { target, beside, behind })
             {
@@ -104,7 +130,7 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, far), Is.EqualTo(PointReads.Hundredths(RatHealth)), "2.7 from the target's center");
         }
 
-        /// <summary>Learned at level 3 for its gold (Plan 06 M8): it throws everyone within 2 tiles back by 2.5, 0.4 seconds after the order, and hurts nobody.</summary>
+        /// <summary>Learned at level 3 for its gold (Plan 06 M8): it throws everyone within 2 tiles back by 2.5, 0.3 seconds after the order, and hurts nobody.</summary>
         [Test]
         public void ForceWave_Learned_PushesAround()
         {
@@ -119,7 +145,9 @@ namespace Pit.Tests.Integration
             sim.Tick();
 
             sim.OrderSkill(mage, MageContent.ForceWave, rats[0]);
-            sim.Tick(10);
+            sim.Tick(4);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(rats[0]), Is.True, "precondition: thrown");
+            sim.Tick(6);
 
             Assert.That(sim.LocalPosition(rats[0]).x, Is.EqualTo(9.2f).Within(0.1f));
             Assert.That(sim.LocalPosition(rats[1]).y, Is.EqualTo(1.8f).Within(0.1f));
@@ -174,15 +202,13 @@ namespace Pit.Tests.Integration
 
         /// <summary>
         /// Out of mana it stands off at the range of its spells, strikes nobody, not even a rat beside it, and casts again once it has the
-        /// mana; with its auto-attack on it walks up and strikes meanwhile. Spark costs some here, as it will (Plan 07 M2).
+        /// mana; with its auto-attack on it walks up and strikes meanwhile.
         /// </summary>
         [TestCase(false)]
         [TestCase(true)]
         public void Mage_WithoutMana_StrikesOnlyWithAutoAttack(bool isOn)
         {
-            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
-            content.Skills.Find(skill => skill.Key == MageContent.Spark).ManaCost = 5;
-            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            using var sim = NewSim(decisions: true);
             var mage = SendMage(sim);
             sim.SetAutoAttack(mage, isOn);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
@@ -203,6 +229,146 @@ namespace Pit.Tests.Integration
 
             sim.SetMana(mage, 50);
             Assert.That(sim.SkillsSwung(mage, 50), Has.Member(Id(MageContent.Fireball)).And.Member(Id(MageContent.Spark)));
+        }
+
+        /// <summary>The rat Fireball is cast at dies before it leaves: it bursts where that one was, beside the other rat.</summary>
+        [Test]
+        public void Autobattle_FireballsTargetDiesDuringCast_BurstsWhereItWas()
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            var place = new float2(6.5f, 1.5f);
+            var target = sim.SpawnEnemy("rat", Arena, place);
+            var beside = sim.SpawnEnemy("rat", Arena, new float2(7.5f, 1.5f));
+            sim.TickUntilSwung(mage, MageContent.Fireball, target);
+
+            sim.RequestDamage(target, 10 * RatHealth);
+            var landed = new AreaHitEvent[0];
+            for (int i = 0; i < 40 && landed.Length == 0; i++)
+            {
+                sim.Tick();
+                landed = sim.Events<AreaHitEvent>();
+            }
+
+            Assert.That(sim.EntityManager.Exists(target), Is.False, "precondition: dead");
+            Assert.That(landed.Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (mage, Id(MageContent.Fireball)) }));
+            Assert.That(math.distance(landed[0].Position, sim.ToWorld(Arena, place)), Is.LessThan(0.01f));
+            sim.Tick();
+            Assert.That(HealthOf(sim, beside), Is.LessThan(PointReads.Hundredths(RatHealth)));
+        }
+
+        /// <summary>The rat walks out of Spark's reach within its second: the spark still leaves and hits it.</summary>
+        [Test]
+        public void SparksTargetWalksOutOfReach_StillHit([Values] bool isByHand)
+        {
+            const int Slot = 1;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.PutOnBar(mage, 0);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            if (isByHand)
+            {
+                sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+                sim.SetControlMode(mage, ControlMode.Manual);
+                sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Spark), Aim = new SkillAim { Kind = AimKind.Unit, Unit = rat } });
+            }
+
+            sim.TickUntilSwung(mage, MageContent.Spark, rat);
+            sim.Teleport(rat, new float2(9.5f, 9.5f));
+            sim.Tick(9);
+            Assert.That(HealthOf(sim, rat), Is.EqualTo(PointReads.Hundredths(RatHealth)), "precondition: still casting");
+            sim.Tick(15);
+
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+        }
+
+        /// <summary>A fifth more mana and cast speed while it wears a robe; the robe off, what is above the maximum is gone.</summary>
+        [Test]
+        public void RobeMastery_OnlyInRobe_ManaKeepsWithinMax()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.SetKnownLevel(mage, MageContent.RobeMastery, 1);
+            sim.Tick(2);
+            Assert.That((StatsOf(sim, mage).MaxMana, StatsOf(sim, mage).CastSpeed), Is.EqualTo((144, 120)), "120 and 100, and a fifth");
+            sim.SetMana(mage, 144);
+
+            int armor = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Armor);
+            sim.Equip(mage, "leather_armor", armor);
+            sim.Tick(2);
+            Assert.That((StatsOf(sim, mage).MaxMana, StatsOf(sim, mage).CastSpeed), Is.EqualTo((120, 100)), "in light armor");
+            Assert.That(ManaOf(sim, mage), Is.EqualTo(120));
+
+            sim.Equip(mage, MageContent.ClothArmor, armor);
+            sim.Tick(2);
+            Assert.That((StatsOf(sim, mage).MaxMana, ManaOf(sim, mage)), Is.EqualTo((144, 120)), "the room is back, the mana not at once");
+        }
+
+        /// <summary>Each focus works with its own staff alone; both weapons keep their own magic attack, 16 and 18.</summary>
+        [TestCase(MageContent.TwoHandedFocus, MageContent.TallStaff, 2160, 100)]
+        [TestCase(MageContent.TwoHandedFocus, MageContent.WoodenStaff, 1600, 100)]
+        [TestCase(MageContent.OneHandedFocus, MageContent.WoodenStaff, 1600, 120)]
+        [TestCase(MageContent.OneHandedFocus, MageContent.TallStaff, 1800, 100)]
+        [TestCase(MageContent.OneHandedFocus, "wooden_wand", 1600, 100)]
+        public void Focus_OnlyWithItsStaff(string focus, string weapon, int magicAttack, int castSpeed)
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = HireMage(sim);
+            sim.SetKnownLevel(mage, focus, 1);
+            sim.Equip(mage, weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            sim.Tick(2);
+
+            Assert.That((StatsOf(sim, mage).MagicAttack, StatsOf(sim, mage).CastSpeed), Is.EqualTo((magicAttack, castSpeed)));
+        }
+
+        /// <summary>Cast speed shortens the cast: with the robe's fifth and the one-handed staff's a cast of 2 seconds takes 14 ticks.</summary>
+        [Test]
+        public void CastSpeed_ShortensFireball()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.SetKnownLevel(mage, MageContent.RobeMastery, 1);
+            sim.SetKnownLevel(mage, MageContent.OneHandedFocus, 1);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+
+            sim.OrderSkill(mage, MageContent.Fireball, rat);
+            sim.Tick();
+
+            var swing = sim.EntityManager.GetComponentData<Swing>(mage);
+            Assert.That(swing.ImpactTick - swing.StartTick, Is.EqualTo(14), "20 at 140%, rounded down");
+        }
+
+        /// <summary>A mage saved before it had its passives and while Spark was free: its bar and its skills come back as they were.</summary>
+        [Test]
+        public void OldMage_KeepsItsBar()
+        {
+            SaveGame save;
+            (ContentId Skill, bool IsLooped)[] savedBar;
+            using (var original = new SimTestWorld(OldContent(), decisions: false))
+            {
+                var hired = HireMage(original);
+                original.SetLevel(hired, 3);
+                original.Gold = 500;
+                original.Learn(hired, MageContent.ForceWave);
+                original.PutOnBar(hired, 0, MageContent.Spark, isLooped: true);
+                original.PutOnBar(hired, 1, MageContent.ForceWave, isLooped: false);
+                original.PutOnBar(hired, 4, MageContent.Fireball, isLooped: true);
+                savedBar = original.BarOf(hired);
+                save = new SaveWriter().Write(original.World);
+            }
+
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1);
+            var report = new SaveLoader().Load(sim.World, save);
+            sim.Tick();
+
+            Assert.That(report.Warnings, Is.Empty);
+            var mage = sim.FindCharacter("mage");
+            Assert.That(sim.BarOf(mage), Is.EqualTo(savedBar));
+            Assert.That(savedBar.Count(slot => !slot.Skill.IsNone), Is.EqualTo(3), "precondition: three on it");
+            sim.Gold = 300;
+            sim.Learn(mage, MageContent.RobeMastery);
+            Assert.That((sim.KnownLevel(mage, MageContent.RobeMastery), sim.Gold), Is.EqualTo((1, 0L)), "it can learn what is new");
         }
 
         /// <summary>Blade storm is an attack skill of a short range: a warrior that loops only it walks up for it.</summary>
@@ -240,6 +406,27 @@ namespace Pit.Tests.Integration
         private SimTestWorld NewSim(bool decisions)
         {
             return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), decisions: decisions, enemyDecisions: false);
+        }
+
+        /// <summary>The shipped content with the mage as it was before Plan 07 M2.</summary>
+        private ContentDefinitions OldContent()
+        {
+            var content = new ShippedContent().Create();
+            var mage = content.Classes.Find(characterClass => characterClass.Key == MageContent.Mage);
+            mage.IsStarter = false;
+            mage.Learnable.RemoveAll(learnable => learnable.Skill != MageContent.ForceWave);
+            content.Skills.Find(skill => skill.Key == MageContent.Spark).ManaCost = 0;
+            return content;
+        }
+
+        private StatBlock StatsOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+        }
+
+        private int ManaOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<Mana>(unit).Current;
         }
 
         /// <summary>SimTestWorld.SkillsSwung while the unit never has any mana at the start of a tick.</summary>

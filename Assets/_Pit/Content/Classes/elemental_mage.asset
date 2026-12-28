@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ClassAsset
   DisplayName: Elemental mage
   Icon: {fileID: 21300000, guid: 992e6d42b56b46f46b9765fd76a4d032, type: 3}
-  IsStarter: 0
+  IsStarter: 1
   BaseStats:
     MaxHp: 70
     Attack: 2
@@ -197,9 +197,21 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 60310cbaac1f413f8df73f037c31eaeb, type: 2}
   - {fileID: 11400000, guid: 0a3a4f181ef947428ab98bd251b0485d, type: 2}
   Learnable:
+  - Skill: {fileID: 11400000, guid: 56c8b193771c3384a8e8bce696617b4d, type: 2}
+    Level: 2
+    GoldCost: 300
+    Book: {fileID: 0}
   - Skill: {fileID: 11400000, guid: 75871ca174914c543b74854b2eda9a4c, type: 2}
     Level: 3
     GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 8513142f7a1b3164e8b4536834a14300, type: 2}
+    Level: 4
+    GoldCost: 600
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: bc15937a2ea21d344ace9444906a7446, type: 2}
+    Level: 4
+    GoldCost: 600
     Book: {fileID: 0}
   StartingGear:
   - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
