@@ -400,6 +400,8 @@ namespace Pit.Tests.Content
                 skill.Category = SkillCategory.None;
                 skill.UpgradedName = "";
                 skill.CastClip = Array.Empty<Sprite>();
+                skill.CastCircle = Array.Empty<Sprite>();
+                skill.FallClip = new SpriteClip();
                 skill.HitClip = new SpriteClip();
                 skill.AreaClip = new AreaClip();
                 skill.ConeClips = Array.Empty<AreaClip>();

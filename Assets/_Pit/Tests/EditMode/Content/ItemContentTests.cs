@@ -572,7 +572,7 @@ namespace Pit.Tests.Content
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack and the
         /// others listed here, each checked by its class's own test (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues,
-        /// Mage_LearnsForceWave, RingOfFrost_ShippedValues, MagePassives_ShippedValues, HealerContent; Resurrection_ShippedValues).
+        /// Mage_LearnsForceWave, RingOfFrost_ShippedValues, Meteor_ShippedValues, MagePassives_ShippedValues, HealerContent; Resurrection_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -584,7 +584,7 @@ namespace Pit.Tests.Content
             // Every bound skill but the blades and the shots, whose needs their class's tests check.
             var others = new[]
             {
-                toughness.Id, new ContentId("force_wave"), new ContentId("ring_of_frost"), new ContentId("heal"), new ContentId("resurrection"),
+                toughness.Id, new ContentId("force_wave"), new ContentId("ring_of_frost"), new ContentId("meteor"), new ContentId("heal"), new ContentId("resurrection"),
                 new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("enchanted_arrows"), new ContentId("clear_mind"),
                 new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"),
             };
@@ -1445,6 +1445,7 @@ namespace Pit.Tests.Content
                 (new ContentId("two_handed_focus"), (4, 600, true)),
                 (new ContentId("one_handed_focus"), (4, 600, true)),
                 (new ContentId("ignite"), (4, 600, true)),
+                (new ContentId("meteor"), (6, 1000, true)),
             };
             Assert.That(mage.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(learned));
 
@@ -1563,6 +1564,25 @@ namespace Pit.Tests.Content
             Assert.That((NeedsOf(ring.AtLevel(2).Needs), NeedsOf(ring.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
             Assert.That(Enumerable.Range(0, content.Skills.Length).Count(i => blob.Value.Skills[i].StrikesWhoComesNear), Is.EqualTo(1), "Blade storm is one to walk up for");
             Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "ring_of_frost").Category, Is.EqualTo(SkillCategory.Magic));
+        }
+
+        /// <summary>
+        /// Meteor (Plan 07 M2): with a two-handed staff only, cast for three seconds, it falls on a target up to 6 away and hurts
+        /// everyone within 2 tiles. It is no shot, so it needs no clear line and no Eagle eye lengthens it.
+        /// </summary>
+        [Test]
+        public void Meteor_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindSkill(new ContentId("meteor"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "meteor ships");
+            ref var meteor = ref content.Skills[index];
+            Assert.That((meteor.Target, meteor.AtLevel(1).Range, meteor.AreaRadius, meteor.MaxTargets, meteor.Kind, meteor.ImpactTicks, meteor.HitCount), Is.EqualTo((SkillTarget.Enemy, 6f, 2f, 0, SkillKind.Magic, 30, 1)));
+            Assert.That((meteor.Weapons, meteor.EffectId.IsNone, meteor.IsShot, meteor.IsAimed), Is.EqualTo((WeaponType.TwoHandedStaff, true, false, true)));
+            AssertLevels(ref meteor, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 50, 200, new[] { 800, 920, 1040 });
+            Assert.That((NeedsOf(meteor.AtLevel(2).Needs), NeedsOf(meteor.AtLevel(3).Needs)), Is.EqualTo(((9, 400, true), (12, 1000, true))));
+            Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "meteor").Category, Is.EqualTo(SkillCategory.Magic));
         }
 
         /// <summary>

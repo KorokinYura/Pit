@@ -30,6 +30,10 @@ namespace Pit.ContentAssets
         public SwingMotion Motion;
         [Tooltip("Its spell as it is born and grows in front of the one who casts it, from the start of the swing until it leaves: the frame goes by the share of the cast that has passed, so it fits every cast speed. Pivot in the middle, drawn facing right. Presentation only. Empty: nothing grows.")]
         public Sprite[] CastClip = Array.Empty<Sprite>();
+        [Tooltip("The mark on the ground where its area will fall, from the start of the swing to the impact: the frame goes by the share of the cast that has passed, and it follows the target. Pivot in the middle, drawn for the Area Radius. Presentation only. Only on a skill whose Target is Enemy, with an Area Radius and no Projectile Speed. Empty: no mark.")]
+        public Sprite[] CastCircle = Array.Empty<Sprite>();
+        [Tooltip("What falls on its area in the cast's last moments: played once, so that it is over at the impact, where the Area Clip goes on; a cast shorter than it shows only its end. Pivot at the place it falls on. Presentation only. Only on a skill that may have a Cast Circle. Empty: nothing falls.")]
+        public SpriteClip FallClip = new SpriteClip();
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
         [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0. With an AreaRadius at least 0.5: a use by hand at a point counts it from the user's center.")]

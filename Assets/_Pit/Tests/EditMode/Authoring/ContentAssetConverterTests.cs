@@ -298,6 +298,26 @@ namespace Pit.Tests.Authoring
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.ArgumentException.With.Message.Contains("'jab'").And.Message.Contains("HitClip"));
         }
 
+        /// <summary>Only an area that lands at the impact around a target falls anywhere: a shot's bursts later, and one around the user goes with it.</summary>
+        [Test]
+        public void Convert_FallingClipsWithoutAnAreaThatFalls_Throws([Values] bool isCircle, [Values("no area", "a shot", "around the user")] string flaw)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var rock = Create<SkillAsset>("rock");
+            (rock.AreaRadius, rock.ProjectileClip.Frames) = (2f, new[] { sprite });
+            (rock.CastCircle, rock.FallClip.Frames) = isCircle ? (new[] { sprite }, new Sprite[0]) : (new Sprite[0], new[] { sprite });
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rock }), Throws.Nothing, "precondition: an area around a target may");
+
+            (rock.AreaRadius, rock.ProjectileSpeed, rock.Target) = flaw switch
+            {
+                "no area" => (0f, 0f, SkillTarget.Enemy),
+                "a shot" => (2f, 12f, SkillTarget.Enemy),
+                _ => (2f, 0f, SkillTarget.EnemiesAround),
+            };
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rock }), Throws.ArgumentException.With.Message.Contains("'rock'").And.Message.Contains(isCircle ? "CastCircle" : "FallClip"));
+        }
+
         /// <summary>One of the two would never show.</summary>
         [Test]
         public void Convert_EffectWithTwoSigns_Throws()

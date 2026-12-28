@@ -162,6 +162,12 @@ namespace Pit.Authoring
                 throw new ArgumentException($"Skill '{asset.name}' has a HitClip but no ProjectileSpeed: only a projectile's hit shows it.", nameof(asset));
             }
 
+            // Nor that nothing falls: only an area around a target that lands at the impact does.
+            if ((asset.CastCircle.Length > 0 || asset.FallClip.Frames.Length > 0) && (asset.Target != SkillTarget.Enemy || asset.AreaRadius <= 0f || asset.ProjectileSpeed > 0f))
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has a {(asset.CastCircle.Length > 0 ? nameof(asset.CastCircle) : nameof(asset.FallClip))}, but no area falls on its target: that takes Target Enemy, an AreaRadius and no ProjectileSpeed.", nameof(asset));
+            }
+
             if (asset.UpgradedSkill == null && !string.IsNullOrWhiteSpace(asset.UpgradedName))
             {
                 throw new ArgumentException($"Skill '{asset.name}' has an UpgradedName but no UpgradedSkill: the name would show nowhere.", nameof(asset));

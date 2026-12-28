@@ -1,10 +1,8 @@
-using System;
 using NUnit.Framework;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
-using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -18,17 +16,6 @@ namespace Pit.Tests.Presentation
     /// <summary>The spell that grows in front of its caster, with the shipped Fireball's and Spark's clips on skills the hero casts at a rat below it.</summary>
     public sealed class UnitCastsTests
     {
-        /// <summary>What ends a cast.</summary>
-        public enum End
-        {
-            Thrown,
-            Stunned,
-            Pushed,
-            Ordered,
-            Dead,
-            OffTheScreen,
-        }
-
         // TestConfig runs 10 ticks per second.
         private const float TickSeconds = 0.1f;
         private const uint CastTicks = 10;
@@ -124,7 +111,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Ended_Gone([Values] End end)
+        public void Ended_Gone([Values] CastEnd end)
         {
             StartCast(_fireball, CastTicks);
             Draw(1f);
@@ -132,7 +119,7 @@ namespace Pit.Tests.Presentation
             var spell = view.CastRenderer!;
             Assert.That(spell.enabled, Is.True, "precondition");
 
-            Finish(end);
+            new CastEnds(_sim).Finish(_hero, end, (int)CastTicks);
             Draw(0.01f);
 
             Assert.That(spell.enabled, Is.False);
@@ -218,37 +205,6 @@ namespace Pit.Tests.Presentation
             _frame.Observe(_now);
             Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
             Assert.That(Shown(), Is.Not.SameAs(shown), "precondition: it grew");
-        }
-
-        private void Finish(End end)
-        {
-            switch (end)
-            {
-                case End.Thrown:
-                    _sim.Tick((int)CastTicks);
-                    break;
-                case End.Stunned:
-                    _sim.LandEffect(_hero, StunContent.Stunned);
-                    break;
-                case End.Pushed:
-                    _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, -1f), Distance = 2f });
-                    _sim.Tick();
-                    break;
-                case End.Ordered:
-                    _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
-                    _sim.Tick();
-                    break;
-                case End.Dead:
-                    _sim.RequestDamage(_hero, 100000);
-                    _sim.Tick();
-                    break;
-                case End.OffTheScreen:
-                    _sim.Observe(Entity.Null);
-                    _sim.Tick();
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(end), end, null);
-            }
         }
 
         private void StartCast(ContentId skill, uint ticks, int hitIndex = 0) => StartCast(skill, ticks, _hero, _rat, hitIndex);

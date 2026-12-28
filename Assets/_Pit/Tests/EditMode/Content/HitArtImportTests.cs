@@ -16,7 +16,7 @@ namespace Pit.Tests.Content
     /// <summary>
     /// The hit effects' art is imported and cut as its two manifests say and packed into one atlas of its own, and the shipped
     /// clips play whole sheets of it: the config's trails, stars, blood, dust, heal, rise, streaks of a charge and dust of a push, each damage over time's own and each
-    /// skill's area, cast and hit.
+    /// skill's area, cast, fall and hit.
     /// </summary>
     public sealed class HitArtImportTests
     {
@@ -202,6 +202,7 @@ namespace Pit.Tests.Content
             AssertStands(skills.Single(skill => skill.name == "rain_of_arrows").AreaClip, "arrow_rain_parts");
             AssertStands(skills.Single(skill => skill.name == "bursting_arrow").AreaClip, "arcane_burst_parts");
             AssertStands(skills.Single(skill => skill.name == "ring_of_frost").AreaClip, "ring_of_frost_parts");
+            AssertStands(skills.Single(skill => skill.name == "meteor").AreaClip, "meteor_burst_parts");
             var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
             for (int way = 0; way < cleave.Length; way++)
             {
@@ -224,8 +225,8 @@ namespace Pit.Tests.Content
             var manifest = SpellsManifest();
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToList();
             var casts = skills.Where(skill => skill.CastClip.Length > 0).ToDictionary(skill => skill.name, skill => skill.CastClip);
-            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave", "ring_of_frost" }));
-            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force"), ("ring_of_frost", "cast_ice") })
+            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave", "ring_of_frost", "meteor" }));
+            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force"), ("ring_of_frost", "cast_ice"), ("meteor", "cast_meteor") })
             {
                 Assert.That(casts[skill], Is.EqualTo(FramesOf(sheet, Spells(manifest)[sheet]["strips"]!.Single()["frames"]!)), skill);
                 Assert.That(manifest["byCast"]!.Select(name => (string?)name), Has.Member(sheet), "made to be shown by the share of the cast");
@@ -237,6 +238,20 @@ namespace Pit.Tests.Content
 
             var castAt = new Vector2((float)manifest["castAt"]![0]!, (float)manifest["castAt"]![1]!) / (float)manifest["pixelsPerUnit"]!;
             Assert.That(Vector2.Distance(new ShippedPresentation().LoadConfig().CastOffset, castAt), Is.LessThan(1e-4f));
+        }
+
+        /// <summary>Meteor alone falls from above, onto the circle its cast draws.</summary>
+        [Test]
+        public void Meteor_CircleAndFallClips()
+        {
+            const string circle = "meteor_circle";
+            var manifest = SpellsManifest();
+            var falling = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.CastCircle.Length > 0 || skill.FallClip.Frames.Length > 0);
+
+            Assert.That(falling.name, Is.EqualTo("meteor"));
+            Assert.That(falling.CastCircle, Is.EqualTo(FramesOf(circle, Spells(manifest)[circle]["ground"]!)));
+            Assert.That(manifest["byCast"]!.Select(name => (string?)name), Has.Member(circle), "made to be shown by the share of the cast");
+            AssertPlaysSpell(falling.FallClip, "meteor_fall");
         }
 
         /// <summary>The clip is a whole effect cut into strips: its ground part, and each strip's frames at its place.</summary>

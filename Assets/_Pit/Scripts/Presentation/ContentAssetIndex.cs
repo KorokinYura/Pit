@@ -23,13 +23,11 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, ItemAsset> _items = new Dictionary<ContentId, ItemAsset>();
         private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
         private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
-        private readonly HashSet<ContentId> _brokenTickClips = new HashSet<ContentId>();
-        private readonly HashSet<ContentId> _brokenMarkClips = new HashSet<ContentId>();
         // The skills' areas and cones (by way) once looked through, null for what isn't shown: a clip may have hundreds of frames.
         private readonly Dictionary<ContentId, AreaClip?> _areaClips = new Dictionary<ContentId, AreaClip?>();
         private readonly Dictionary<ContentId, AreaClip?[]> _coneClips = new Dictionary<ContentId, AreaClip?[]>();
-        private readonly HashSet<ContentId> _brokenCastClips = new HashSet<ContentId>();
-        private readonly HashSet<ContentId> _brokenHitClips = new HashSet<ContentId>();
+        // The half-filled clips warned about, by their asset's id and their field's name.
+        private readonly HashSet<(ContentId Id, string Clip)> _brokenClips = new HashSet<(ContentId Id, string Clip)>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
@@ -185,97 +183,31 @@ namespace Pit.Presentation
         /// The clip a hit of the effect's damage over time plays; null for an effect without one, an unknown id and, with one
         /// warning per effect, a clip that is only half filled in.
         /// </summary>
-        public SpriteClip? TickClip(ContentId id)
-        {
-            if (!_effects.TryGetValue(id, out var effect) || effect.TickClip.Frames.Length == 0)
-            {
-                return null;
-            }
-
-            if (effect.TickClip.IsComplete)
-            {
-                return effect.TickClip;
-            }
-
-            if (_brokenTickClips.Add(id))
-            {
-                Debug.LogWarning($"Effect '{effect.name}' has an incomplete TickClip: a missing frame or no frame rate; its ticks show the number alone.");
-            }
-
-            return null;
-        }
+        public SpriteClip? TickClip(ContentId id) => _effects.TryGetValue(id, out var effect) ? Filled(id, effect, nameof(EffectAsset.TickClip), effect.TickClip, "its ticks show the number alone") : null;
 
         /// <summary>
         /// The sign that loops over the head of a unit with the effect; null for an effect without one, an unknown id and, with
         /// one warning per effect, a clip that is only half filled in.
         /// </summary>
-        public SpriteClip? EffectMarkClip(ContentId id)
-        {
-            if (!_effects.TryGetValue(id, out var effect) || effect.MarkClip.Frames.Length == 0)
-            {
-                return null;
-            }
-
-            if (effect.MarkClip.IsComplete)
-            {
-                return effect.MarkClip;
-            }
-
-            if (_brokenMarkClips.Add(id))
-            {
-                Debug.LogWarning($"Effect '{effect.name}' has an incomplete MarkClip: a missing frame or no frame rate; no sign shows over a head.");
-            }
-
-            return null;
-        }
+        public SpriteClip? EffectMarkClip(ContentId id) => _effects.TryGetValue(id, out var effect) ? Filled(id, effect, nameof(EffectAsset.MarkClip), effect.MarkClip, "no sign shows over a head") : null;
 
         /// <summary>
         /// The frames of the skill's spell as it grows in front of its caster; null for a skill without them, an unknown id and,
         /// with one warning per skill, a clip that lacks a frame.
         /// </summary>
-        public Sprite[]? CastClip(ContentId id)
-        {
-            if (!_skills.TryGetValue(id, out var skill) || skill.CastClip.Length == 0)
-            {
-                return null;
-            }
+        public Sprite[]? CastClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.CastClip), skill.CastClip, "nothing grows while it is cast") : null;
 
-            if (Array.TrueForAll(skill.CastClip, frame => frame != null))
-            {
-                return skill.CastClip;
-            }
+        /// <summary>The frames of the mark on the ground where the skill's area will fall; null as for <see cref="CastClip"/>.</summary>
+        public Sprite[]? CastCircle(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.CastCircle), skill.CastCircle, "nothing marks where it will fall") : null;
 
-            if (_brokenCastClips.Add(id))
-            {
-                Debug.LogWarning($"Skill '{skill.name}' has an incomplete CastClip: a missing frame; nothing grows while it is cast.");
-            }
-
-            return null;
-        }
+        /// <summary>What falls on the skill's area at the end of its cast; null as for <see cref="HitClip"/>.</summary>
+        public SpriteClip? FallClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.FallClip), skill.FallClip, "nothing falls before its area lands") : null;
 
         /// <summary>
         /// The clip the skill's projectile plays on the body it hits; null for a skill without one, an unknown id and, with one
         /// warning per skill, a clip that is only half filled in.
         /// </summary>
-        public SpriteClip? HitClip(ContentId id)
-        {
-            if (!_skills.TryGetValue(id, out var skill) || skill.HitClip.Frames.Length == 0)
-            {
-                return null;
-            }
-
-            if (skill.HitClip.IsComplete)
-            {
-                return skill.HitClip;
-            }
-
-            if (_brokenHitClips.Add(id))
-            {
-                Debug.LogWarning($"Skill '{skill.name}' has an incomplete HitClip: a missing frame or no frame rate; its hits look like any other.");
-            }
-
-            return null;
-        }
+        public SpriteClip? HitClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.HitClip), skill.HitClip, "its hits look like any other") : null;
 
         /// <summary>
         /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per
@@ -436,6 +368,28 @@ namespace Pit.Presentation
 
         /// <summary>A real null for a field left empty: the editor fills it with an object that only Unity's null check sees through.</summary>
         private Sprite? Assigned(Sprite? icon) => icon != null ? icon : null;
+
+        /// <summary>The clip, or null for an empty one and, with one warning per asset, for one only half filled in.</summary>
+        private SpriteClip? Filled(ContentId id, ScriptableObject asset, string field, SpriteClip clip, string shownInstead)
+        {
+            return IsFilled(id, asset, field, clip.Frames, clip.IsComplete, "a missing frame or no frame rate", shownInstead) ? clip : null;
+        }
+
+        /// <summary>As the other, for frames whose rate the cast sets.</summary>
+        private Sprite[]? Filled(ContentId id, ScriptableObject asset, string field, Sprite[] frames, string shownInstead)
+        {
+            return IsFilled(id, asset, field, frames, Array.TrueForAll(frames, frame => frame != null), "a missing frame", shownInstead) ? frames : null;
+        }
+
+        private bool IsFilled(ContentId id, ScriptableObject asset, string field, Sprite[] frames, bool isComplete, string lack, string shownInstead)
+        {
+            if (frames.Length > 0 && !isComplete && _brokenClips.Add((id, field)))
+            {
+                Debug.LogWarning($"{(asset is EffectAsset ? "Effect" : "Skill")} '{asset.name}' has an incomplete {field}: {lack}; {shownInstead}.");
+            }
+
+            return frames.Length > 0 && isComplete;
+        }
 
         private string NameOf(ContentId id, string? displayName, ScriptableObject? asset, Dictionary<ContentId, string> fallbackNames, string kind)
         {

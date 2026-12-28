@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
@@ -16,6 +17,7 @@ using Pit.Presentation.PixelFont;
 using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
+using Pit.Presentation.Spells;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
@@ -1898,6 +1900,107 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// 50 Meteors cast at once among 250 units that all swing, harder than any fight: the casts are three ticks apart in their
+        /// course, so every third tick five land and five begin, their circles all move every frame and rocks always fall. The
+        /// swings are written after each tick, for nobody could keep up so many. <see cref="FallingSpells.Sync"/> alone is timed;
+        /// once warm it allocates nothing.
+        /// </summary>
+        [Test]
+        public void FallingSpells_50Casting_SyncUnderCeiling()
+        {
+            const int casterCount = 50;
+            const int unitCount = 250;
+            const int columns = 25;
+            const int castTicks = 30;
+            const int warmUpTicks = 2 * castTicks;
+            const int measuredTicks = 100;
+            const int allocationTicks = 10;
+            const float stepLength = 0.25f;
+            var content = new CrowdedContent().Create(1, 1, _locationSize);
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
+            using var sim = new SimTestWorld(content, decisions: false);
+            using var rig = new PresentationRig();
+            sim.Tick();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            // It would land the swings.
+            sim.DisableSystem<SkillImpactSystem>();
+            var units = new Entity[unitCount];
+            for (int i = 0; i < unitCount; i++)
+            {
+                units[i] = sim.SpawnEnemy("rat", "crowd0", PlaceOf(i));
+            }
+
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            using var spells = new FallingSpells(sim.World, watched, new IsoProjection(rig.Scene), clock, rig.Scene, rig.Config, rig.Assets, rig.SortedSpriteMaterial, new LoadStatus(), rig.Destroyer);
+            var meteor = new ContentId(MageContent.Meteor);
+            var slash = new ContentId("slash");
+            var frameMs = new List<double>();
+            float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            int fewestFalling = int.MaxValue;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks + allocationTicks; tick++)
+            {
+                sim.Tick();
+                Cast(tick);
+                for (int frame = 0; frame < framesPerTick; frame++)
+                {
+                    float now = 100f + (tick + (float)frame / framesPerTick) * tickSeconds;
+                    watched.Refresh();
+                    clock.Observe(now);
+                    if (tick >= warmUpTicks + measuredTicks)
+                    {
+                        Assert.That(() => spells.Sync(now), Is.Not.AllocatingGCMemory(), $"tick {tick}, frame {frame}");
+                        continue;
+                    }
+
+                    double ms = MeasureMs(() => spells.Sync(now));
+                    if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                        Assert.That(spells.Count, Is.EqualTo(casterCount), $"tick {tick}, frame {frame}");
+                        fewestFalling = Math.Min(fewestFalling, CountFalling());
+                    }
+                }
+            }
+
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] {casterCount} meteors cast at once among {unitCount} swinging units (at least {fewestFalling} rocks falling, {framesPerTick} frames per tick): {average:F3} ms per falling spell sync, worst {frameMs.Max():F3} ms; frames with a new tick {frameMs.Where((_, i) => i % framesPerTick == 0).Average():F3} ms");
+            Assert.That(fewestFalling, Is.GreaterThan(0), "rocks fall in every measured frame");
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+            Assert.That(frameMs.Max(), Is.LessThan(ViewSyncWorstCeilingMs), "the worst frame");
+
+            float2 PlaceOf(int index) => new float2(3f + 0.9f * (index % columns), 3f + 1.5f * (index / columns));
+
+            void Cast(int tick)
+            {
+                uint current = sim.CurrentTick;
+                for (int i = 0; i < unitCount; i++)
+                {
+                    bool isCaster = i < casterCount;
+                    uint passed = (uint)((tick + 3 * i) % castTicks);
+                    var place = sim.ToWorld("crowd0", PlaceOf(i) + new float2(tick % 2 == 0 ? stepLength : 0f, 2f));
+                    sim.EntityManager.SetComponentData(units[i], new Swing { SkillId = isCaster ? meteor : slash, Level = 1, StartTick = current - passed, ImpactTick = current - passed + castTicks, Aim = new SkillAim { Place = place } });
+                    sim.EntityManager.SetComponentEnabled<Swing>(units[i], true);
+                }
+            }
+
+            int CountFalling()
+            {
+                int count = 0;
+                for (int i = 0; i < casterCount; i++)
+                {
+                    count += spells.TryGetView(units[i], out var view) && view.Fall.enabled ? 1 : 0;
+                }
+
+                return count;
+            }
+        }
+
+        /// <summary>
         /// The effects of 50 units in one brawl, harder than any fight: 25 geared warriors and 25 rats, each hitting and hit in
         /// every tick (a shipped swing takes ten), every seventh hit a crit, with a poison tick and a heal, and in every tick
         /// one of the rats dies of it and another takes its place. <see cref="HitEffects.Sync"/> alone is timed
@@ -2034,8 +2137,8 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// 50 bursts landing in every tick among 250 units: the rain of arrows, the fireball, the arcane burst and the ring of
-        /// frost in turns at 25 warriors and as many rats, each drawn in six to ten parts among the crowd, and a shot's hit on
+        /// 50 bursts landing in every tick among 250 units: the rain of arrows, the fireball, the arcane burst, the ring of
+        /// frost and the meteor in turns at 25 warriors and as many rats, each drawn in six to ten parts among the crowd, and a shot's hit on
         /// each of the 50. The limits and the prewarm are the shipped ones; the limit is filled, asserted, though rains alone
         /// would fill it with more parts, eight each. Timed as <see cref="HitEffects_50Areas_SyncUnderCeiling"/>; the first
         /// frame that needs more objects than the prewarm made is printed.
@@ -2047,7 +2150,7 @@ namespace Pit.Tests.Performance
             const int ratCount = 225;
             const int sturdyHealth = 100_000;
             const int columns = 25;
-            string[] bursts = { "rain_of_arrows", "fireball", "bursting_arrow", "ring_of_frost" };
+            string[] bursts = { "rain_of_arrows", "fireball", "bursting_arrow", "ring_of_frost", "meteor" };
             // Not only their health: healing cuts it to the maximum, and an enemy led out of its territory heals.
             using var stage = new EffectStage(this, warriorCount, PlaceOf, sturdyHealth, ratMaxHp: sturdyHealth);
             var sim = stage.Sim;
@@ -2084,7 +2187,7 @@ namespace Pit.Tests.Performance
                 for (int i = 0; i < 2 * warriorCount; i++)
                 {
                     string burst = bursts[(i + tick) % bursts.Length];
-                    stage.Land(units[i], stage.Warriors[i % warriorCount], burst, isShot: burst != "ring_of_frost");
+                    stage.Land(units[i], stage.Warriors[i % warriorCount], burst, isShot: burst is not ("ring_of_frost" or "meteor"));
                 }
             }
 

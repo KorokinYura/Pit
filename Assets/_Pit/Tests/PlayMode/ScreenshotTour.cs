@@ -14,6 +14,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
+using Pit.Presentation.Spells;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.AI;
@@ -80,6 +81,8 @@ namespace Pit.Tests.PlayMode
         private const float DripSeconds = 0.37f;
         // On from there until the spikes of the ring of frost all stand.
         private const float SpikesSeconds = 0.4f;
+        // From a meteor's impact until its flames stand highest.
+        private const float MeteorSeconds = 0.25f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
         // Into a rise: half up, the light still over the body.
@@ -1400,6 +1403,52 @@ namespace Pit.Tests.PlayMode
             yield return Step(SpikesSeconds);
             Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(skill)), Is.True, "the ring");
             Shoot("122-ring-of-frost");
+        }
+
+        /// <summary>
+        /// The mage of <see cref="MageFireball"/>, with the staff it takes, casting the content's first area that a staff brings down
+        /// from above (Meteor, Plan 07 M2) at an enemy with others around it: half way through the cast with the circle on the
+        /// ground, in the last tick before the impact with the rock over it, and the burst among them. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Meteor()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var skill = FirstSkill(IsStaffRain, "an area for a staff without a projectile");
+            ArmFor(hero, skill);
+            yield return StageFight(hero);
+            var pack = SpawnPack(hero);
+            // The new ones are drawn, and the physics knows them.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            int castTicks = CastAt(hero, skill, pack[0]);
+            var spells = _game.Container.Resolve<FallingSpells>();
+            for (int i = 0; i < castTicks / 2; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(spells.TryGetView(hero, out var view) && view.Circle.enabled && !view.Fall.enabled, Is.True, "the circle alone");
+            Shoot("124-meteor-cast");
+
+            for (int i = castTicks / 2; i < castTicks; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(spells.TryGetView(hero, out view) && view.Circle.enabled && view.Fall.enabled, Is.True, "the rock over the circle");
+            Shoot("125-meteor-falls");
+
+            // Their stats, calculated since they were spawned, cut it to their own.
+            MakeSturdy(pack);
+            yield return _game.NextTick();
+            Assert.That(spells.Count, Is.Zero, "both gone at the impact");
+            yield return Step(MeteorSeconds);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(skill)), Is.True, "the burst");
+            Assert.That(pack.All(_game.World.EntityManager.Exists), Is.True, "nobody died");
+            Shoot("126-meteor-burst");
         }
 
         /// <summary>
@@ -4226,6 +4275,14 @@ namespace Pit.Tests.PlayMode
         /// <summary>The user's shot, or its area without one, lands on an enemy to its right with others around it, and its clip is drawn.</summary>
         private IEnumerator LandBurst(Entity user, Swing swing)
         {
+            swing.Target = SpawnPack(user)[0];
+            yield return LandArea(user, swing);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(swing.SkillId)), Is.True, "the burst");
+        }
+
+        /// <summary>An enemy to the unit's right with others around it; the one in the middle comes first.</summary>
+        private List<Entity> SpawnPack(Entity beside)
+        {
             var middle = OnScreen(2.2f, 0f);
             var places = new List<(int Kind, float2 Offset)> { (0, middle) };
             foreach (var (kind, offset) in RingOfEnemies(1.1f))
@@ -4233,21 +4290,38 @@ namespace Pit.Tests.PlayMode
                 places.Add((kind, middle + offset));
             }
 
-            swing.Target = SpawnSturdyEnemies(user, places)[0];
-            yield return LandArea(user, swing);
-            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(swing.SkillId)), Is.True, "the burst");
+            return SpawnSturdyEnemies(beside, places);
+        }
+
+        /// <summary>The unit's cast of an area at an enemy, which it follows, starts with the next tick, as long as the content says; returns its ticks.</summary>
+        private int CastAt(Entity user, ContentId skill, Entity target)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            using var database = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref database.GetSingleton<ContentDatabase>().Blob.Value;
+            int castTicks = content.Skills[content.FindSkill(skill)].ImpactTicks;
+            uint start = clock.GetSingleton<SimClock>().Tick + 1;
+            var aim = new SkillAim { Place = entityManager.GetComponentData<LocalTransform>(target).Position.xy };
+            entityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, Aim = aim, FollowsTarget = true, Level = 1, StartTick = start, ImpactTick = start + (uint)castTicks });
+            entityManager.SetComponentEnabled<Swing>(user, true);
+            return castTicks;
         }
 
         /// <summary>As <see cref="SpawnEnemies"/>, with so much health that no blow kills one.</summary>
         private List<Entity> SpawnSturdyEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
         {
             var enemies = SpawnEnemies(beside, places);
+            MakeSturdy(enemies);
+            return enemies;
+        }
+
+        private void MakeSturdy(List<Entity> enemies)
+        {
             foreach (var enemy in enemies)
             {
                 _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 * StatRules.Point });
             }
-
-            return enemies;
         }
 
         /// <summary>The content's first skill of this target.</summary>
@@ -4347,10 +4421,21 @@ namespace Pit.Tests.PlayMode
             return skill.Target == SkillTarget.EnemiesAround && skill.PushDistance > 0f;
         }
 
-        /// <summary>For a physical bow, an area around its target that lands at the impact.</summary>
         private bool IsBowRain(ref SkillBlob skill)
         {
-            return skill.Weapons == WeaponType.PhysicalBow && skill.Target == SkillTarget.Enemy && !skill.IsShot && skill.AreaRadius > 0f;
+            return skill.Weapons == WeaponType.PhysicalBow && IsRain(ref skill);
+        }
+
+        private bool IsStaffRain(ref SkillBlob skill)
+        {
+            const WeaponType staffs = WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff;
+            return (skill.Weapons & staffs) != 0 && IsRain(ref skill);
+        }
+
+        /// <summary>An area around its target that lands at the impact.</summary>
+        private bool IsRain(ref SkillBlob skill)
+        {
+            return skill.Target == SkillTarget.Enemy && !skill.IsShot && skill.AreaRadius > 0f;
         }
 
         /// <summary>The content's first stun, and the kinds of enemies, by their index, that it lands on.</summary>

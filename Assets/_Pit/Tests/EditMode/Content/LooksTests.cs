@@ -703,6 +703,7 @@ namespace Pit.Tests.Content
         [TestCase("hobbling_shot", SwingMotion.Strike)]
         [TestCase("force_wave", SwingMotion.Cast)]
         [TestCase("ring_of_frost", SwingMotion.Cast)]
+        [TestCase("meteor", SwingMotion.Cast)]
         [TestCase("heal", SwingMotion.Cast)]
         [TestCase("resurrection", SwingMotion.Cast)]
         [TestCase("slash", SwingMotion.Strike)]

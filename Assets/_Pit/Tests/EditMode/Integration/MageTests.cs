@@ -30,6 +30,8 @@ namespace Pit.Tests.Integration
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
 
+        private int MainHand => default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+
         [Test]
         public void Mage_CanBeTheFirst()
         {
@@ -343,6 +345,155 @@ namespace Pit.Tests.Integration
             sim.Tick(13);
 
             Assert.That(EffectsOn(sim, king), Is.EquivalentTo(new[] { Id(MageContent.Burning), Id(MageContent.Chilled) }));
+        }
+
+        /// <summary>Learned at level 6 for its gold: three seconds after the order it hurts everyone within 2 tiles of its target.</summary>
+        [Test]
+        public void Meteor_Learned_FallsOnAPack()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetLevel(mage, 6);
+            sim.Gold = 1000;
+            sim.Learn(mage, MageContent.Meteor);
+            Assert.That((sim.KnownLevel(mage, MageContent.Meteor), sim.Gold), Is.EqualTo((1, 0L)));
+            var pack = new[] { sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f)), sim.SpawnEnemy("rat", Arena, new float2(6.5f, 3.5f)), sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f)) };
+            var far = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 5.5f));
+            sim.Tick();
+
+            sim.OrderSkill(mage, MageContent.Meteor, pack[0]);
+            sim.Tick(29);
+            Assert.That(pack.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for three seconds");
+            sim.Tick(4);
+
+            Assert.That(pack.Select(rat => HealthOf(sim, rat)), Is.All.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, far), Is.EqualTo(PointReads.Hundredths(RatHealth)), "3.7 from the target's center");
+        }
+
+        /// <summary>The Wooden staff it is hired with is one-handed.</summary>
+        [Test]
+        public void Meteor_OneHandedStaff_Refused()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick();
+
+            sim.OrderSkill(mage, MageContent.Meteor, rat);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(mage).Value, Is.EqualTo(SkillUseResult.RequirementsNotMet));
+        }
+
+        /// <summary>It falls where its target went, or was when it died, on whoever stands there; what is behind a wall is no safer.</summary>
+        [Test]
+        public void Meteor_TargetLost_FallsWhereItWas([Values] bool isDead)
+        {
+            var content = new ShippedContent().CreateOnTestMaps(RatHealth);
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(new[] { new int2(3, 1), new int2(3, 2) });
+            using var sim = new SimTestWorld(content, decisions: false);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            var target = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            var last = new float2(8.5f, 8.5f);
+            var there = sim.SpawnEnemy("rat", Arena, new float2(9.5f, 8.5f));
+            var left = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 2.5f));
+            sim.Tick();
+
+            sim.OrderSkill(mage, MageContent.Meteor, target);
+            sim.Tick(10);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "precondition: it casts over the wall");
+            sim.Teleport(target, last);
+            sim.Tick(2);
+            if (isDead)
+            {
+                sim.RequestDamage(target, 10 * RatHealth);
+            }
+
+            var areas = AreasOver(sim, 25);
+
+            Assert.That(sim.EntityManager.Exists(target), Is.EqualTo(!isDead), "precondition");
+            Assert.That(areas.Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (mage, Id(MageContent.Meteor)) }));
+            Assert.That(math.distance(areas[0].Position, sim.ToWorld(Arena, last)), Is.LessThan(0.01f));
+            Assert.That(HealthOf(sim, there), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(HealthOf(sim, left), Is.EqualTo(PointReads.Hundredths(RatHealth)));
+        }
+
+        /// <summary>Aimed by hand at bare ground it falls all the same, once.</summary>
+        [Test]
+        public void Meteor_NobodyThere_StillFalls()
+        {
+            const int Slot = 0;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, Slot, MageContent.Meteor, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            var place = sim.ToWorld(Arena, new float2(5.5f, 5.5f));
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = place } });
+            var areas = AreasOver(sim, 60);
+
+            Assert.That(areas, Has.Count.EqualTo(1));
+            Assert.That(math.distance(areas[0].Position, place), Is.LessThan(0.01f));
+        }
+
+        [Test]
+        public void Meteor_Stunned_NothingFalls_Spent()
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            int mana = ManaOf(sim, mage);
+
+            sim.OrderSkill(mage, MageContent.Meteor, rat);
+            sim.Tick(28);
+            sim.LandEffect(mage, "stunned");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.False, "precondition: broken off");
+
+            Assert.That(AreasOver(sim, 40), Is.Empty);
+            Assert.That(HealthOf(sim, rat), Is.EqualTo(PointReads.Hundredths(RatHealth)));
+            Assert.That(ManaOf(sim, mage), Is.LessThan(mana));
+            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(mage).AsNativeArray().ToArray().Select(cooldown => cooldown.SkillId), Has.Member(Id(MageContent.Meteor)));
+        }
+
+        /// <summary>
+        /// The two-handed staff changed for a one-handed one during the cast, with both focuses: it lands no sooner, for the cast's
+        /// length was settled at its start, and hits by the weaker staff.
+        /// </summary>
+        [Test]
+        public void Meteor_StaffChangedDuringCast_NoGain()
+        {
+            var (kept, keptTicks) = CastMeteor(isStaffChanged: false);
+            var (changed, changedTicks) = CastMeteor(isStaffChanged: true);
+
+            Assert.That(changedTicks, Is.EqualTo(keptTicks));
+            Assert.That(changed, Is.GreaterThan(0).And.LessThan(kept));
+        }
+
+        /// <summary>Looped first it is cast as soon as it can be, and its other spells fill the 20 seconds between; it keeps its distance.</summary>
+        [Test]
+        public void MeteorLooped_CastWhenReady()
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, 0, MageContent.Meteor, isLooped: true);
+            sim.PutOnBar(mage, 1, MageContent.Fireball, isLooped: true);
+            sim.PutOnBar(mage, 2, MageContent.Spark, isLooped: true);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            var swings = sim.SkillsSwung(mage, 190);
+
+            Assert.That(swings[0], Is.EqualTo(Id(MageContent.Meteor)));
+            Assert.That(swings.Skip(1).Distinct(), Is.EquivalentTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark) }));
+            Assert.That(EdgeDistance(sim, mage, rat), Is.InRange(4.5f, 5f));
         }
 
         /// <summary>A sword is no staff: the order is refused, nothing flies and no mana is spent.</summary>
@@ -670,6 +821,49 @@ namespace Pit.Tests.Integration
             }
 
             Assert.Fail("precondition: the ball burst");
+        }
+
+        /// <summary>What a Meteor takes from the rat it falls on, and the ticks from the order until it does; with both focuses known.</summary>
+        private (int Lost, int Ticks) CastMeteor(bool isStaffChanged)
+        {
+            using var sim = NewSim(decisions: false);
+            var mage = SendMage(sim);
+            sim.SetKnownLevel(mage, MageContent.TwoHandedFocus, 1);
+            sim.SetKnownLevel(mage, MageContent.OneHandedFocus, 1);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            sim.OrderSkill(mage, MageContent.Meteor, rat);
+            sim.Tick(5);
+            if (isStaffChanged)
+            {
+                sim.Equip(mage, MageContent.WoodenStaff, MainHand);
+            }
+
+            for (int ticks = 5; ticks < 60; ticks++)
+            {
+                int lost = PointReads.Hundredths(RatHealth) - HealthOf(sim, rat);
+                if (lost > 0)
+                {
+                    return (lost, ticks);
+                }
+
+                sim.Tick();
+            }
+
+            return default;
+        }
+
+        private List<AreaHitEvent> AreasOver(SimTestWorld sim, int ticks)
+        {
+            var areas = new List<AreaHitEvent>();
+            for (int i = 0; i < ticks; i++)
+            {
+                sim.Tick();
+                areas.AddRange(sim.Events<AreaHitEvent>());
+            }
+
+            return areas;
         }
 
         /// <summary>Every hit of burning in this many ticks.</summary>

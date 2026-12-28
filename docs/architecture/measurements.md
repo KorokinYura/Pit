@@ -269,23 +269,24 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `OneCrowdedLocation_200Units_Charges` | `TickCeilingMs` 10 | 1.288 / 1.999 / 2.230 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `WalledLocation_OneGroupOf50Chargers_TickUnderCeiling` | `TickCeilingMs` 10 | 1.850 / 7.044 / 8.096 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `Scaling_Printed` | printed | 3/6/12 locations, average: 0.754 / 1.118 / 1.543; 0.805 / 1.093 / 1.563 | 2026-12-22, 4f89a515 | game running |
-| `SyncViews_250_WithLayersAndAnimation_UnderCeiling` | `ViewSyncCeilingMs` 2, `ViewSyncWorstCeilingMs` 15 | 0.946 / 2.137 | 2026-12-28, - | |
-| `SyncViews_FightingCrowd_UnderCeiling` | 2, worst 15 | 0.255 / 0.767 | 2026-12-28, - | |
-| `SyncViews_FightingCrowd_AllTaunted_UnderCeiling` | 2, worst 15 | 0.294 / 1.337. Frame first showing 237 signs 6.813 | 2026-12-28, - | |
-| `SyncViews_FightingCrowd_AllTinted_UnderCeiling` | 2, worst 15 | 0.250 / 0.983. Frame first tinting 237 enemies 0.998 | 2026-12-28, - | |
+| `SyncViews_250_WithLayersAndAnimation_UnderCeiling` | `ViewSyncCeilingMs` 2, `ViewSyncWorstCeilingMs` 15 | 0.916 / 1.796 | 2026-12-28, - | |
+| `SyncViews_FightingCrowd_UnderCeiling` | 2, worst 15 | 0.255 / 0.792 | 2026-12-28, - | |
+| `SyncViews_FightingCrowd_AllTaunted_UnderCeiling` | 2, worst 15 | 0.283 / 0.914. Frame first showing 237 signs 9.532 | 2026-12-28, - | |
+| `SyncViews_FightingCrowd_AllTinted_UnderCeiling` | 2, worst 15 | 0.264 / 0.862. Frame first tinting 237 enemies 0.841 | 2026-12-28, - | |
 | `MoveTrails_50PushedAnd50Charging_SyncUnderCeiling` | `ViewSyncCeilingMs` 2, worst 15 | 0.462 / 1.759 | 2026-12-28, - | with `UnitViews.Sync` |
-| `HitEffects_50Fighting_SyncUnderCeiling` | 2, worst 15 | 0.130 / 0.753, new tick 0.479 | 2026-12-28, - | |
-| `HitEffects_50Areas_SyncUnderCeiling` | 2, worst 15 | 1.400 / 6.865, new tick 3.827 | 2026-12-28, - | |
-| `HitEffects_BurstsInACrowd_SyncUnderCeiling` | 2, worst 15 | 0.976 / 6.007, new tick 2.199; first past the prewarm 7.020, 198 objects | 2026-12-28, - | 1332 parts, with Ring of frost |
+| `HitEffects_50Fighting_SyncUnderCeiling` | 2, worst 15 | 0.129 / 0.808, new tick 0.481 | 2026-12-28, - | |
+| `HitEffects_50Areas_SyncUnderCeiling` | 2, worst 15 | 1.381 / 6.595, new tick 3.826 | 2026-12-28, - | |
+| `HitEffects_BurstsInACrowd_SyncUnderCeiling` | 2, worst 15 | 0.830 / 4.479, new tick 2.091; first past the prewarm 6.437, 220 objects | 2026-12-28, - | 1406 parts, with Meteor |
 | `HitNumbers_150Active_SyncUnderCeiling` | 2 | 0.887 / 1.466 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` windows open |
 | `ProjectileViews_100Flying_SyncUnderCeiling` | 2, worst 15 | 0.050 average | 2026-12-28, - | |
+| `FallingSpells_50Casting_SyncUnderCeiling` | 2, worst 15 | 0.050 / 0.227, new tick 0.141 | 2026-12-28, - | 250 units |
 | `AimShape_ShotWhileWalking_SyncUnderCeiling` | 2 (average) | 0.073 / 0.120 | 2026-12-23, 075bb616 | |
 | `AimedUnitHighlight_AnotherTargetEveryFrame_SyncUnderCeiling` | 2, worst 2 | enemy 0.038 / 0.086, member 0.107 / 0.295 (10 layers), body 0.101 / 0.270 (9 layers and name) | 2026-12-23, 075bb616 | 510 drawn units |
 | `PathLines_50LongPaths_SyncUnderCeiling` | `PathLinesCeilingMs` 1.3, pending Yura's OK | 0.863 / 1.282 | 2026-12-23, 25f6a2e2 | |
 | `PathLines_50LongPaths_AllLaidWholeInOneFrame_UnderCeiling` | `PathLinesWholeCeilingMs` 10, pending Yura's OK | 6.947 / 9.316 | 2026-12-23, 25f6a2e2 | |
 | `LootViews_NoChange_SkipsWork` | printed | 0.0003 no change, 0.0912 after an item fell elsewhere | 2026-12-19, - | 1000 items |
 | `LootLabels_500Items_SyncUnderCeiling` | `ViewSyncCeilingMs` 2 (steady, moving) | steady 0.010, camera moving 0.333 (worst 1.350), after a drop 0.620, from the pool 1.457, first show 17.974 in the suite, 151 to 160 alone | 2026-12-22, 229c9d23 | 24 of 500 items named |
-| `MultiGroupRunTests.FourLocationsThirtyUnits_TickUnder5ms` | 5 ms per tick | 0.61 ms per tick | -, - | 4 locations × 26 rats, a hero fighting in each, physics; batchmode EditMode, safety checks on |
+| `MultiGroupRunTests.FourLocationsThirtyUnits_TickUnder5ms` | 5 ms per tick | 0.61 ms per tick | -, - | 4 locations × 26 rats, a hero fighting in each, physics, safety checks on |
 
 **What it means for later work:**
 - Paths are searched again only when needed: with bows the harness tick average fell from 7.23 to 3.52 ms (requests 34 556 → 5947), in `BigField_Archers` from 1.60 to 1.11; the crowd without bows, the one crowded location and the force waves showed no difference.
@@ -331,7 +332,6 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 **What it means for later work:**
 - A game-hour run inside one editor frame grows the batchmode editor by about 1.5 GB a wall-clock minute, to over 40 GB, since `Allocator.Temp` is freed only between frames; with `ResetUpdateAllocator` every step and one frame a game minute it stays at about 1.2 GB.
-- A `UnityTest` stops after 3 minutes by default, so the report's `[Timeout]` is raised.
 
 ## What the ceilings were set from
 
