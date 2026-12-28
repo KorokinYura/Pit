@@ -77,7 +77,7 @@ namespace Pit.Tests.PlayMode
         private bool _decisionsOff;
         // What the gear picture changed on the hero, given back in the tear-down: where it stood and the equipment it wrote over.
         private Entity _hero;
-        private float2 _previousPlace;
+        private float2? _previousPlace;
         private EquipmentSlot[]? _previousGear;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
@@ -106,16 +106,22 @@ namespace Pit.Tests.PlayMode
 
             // Play mode keeps the hero in the field for the next fixtures, which read its gear and have it fight: from the lone
             // spot no enemy is within its search distance, so it would stand there for the rest of the run.
-            if (_previousGear != null)
+            if (_previousPlace is { } previousPlace)
             {
                 var entityManager = _game.World.EntityManager;
                 if (entityManager.Exists(_hero))
                 {
-                    _game.Undress(entityManager, _hero, _previousGear);
-                    _game.Stand(_hero, _previousPlace);
+                    // Null when the test failed before it had dressed the hero.
+                    if (_previousGear != null)
+                    {
+                        _game.Undress(entityManager, _hero, _previousGear);
+                    }
+
+                    _game.Stand(_hero, previousPlace);
                 }
 
                 _previousGear = null;
+                _previousPlace = null;
             }
         }
 

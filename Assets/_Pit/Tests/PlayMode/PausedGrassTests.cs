@@ -9,6 +9,7 @@ using Pit.Presentation.Map;
 using Pit.Sim.Roster;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.TestTools;
 using VContainer;
@@ -49,14 +50,16 @@ namespace Pit.Tests.PlayMode
             var camera = container.Resolve<CameraRig>();
             _game.SetDecisions(false);
             float zoom = _game.SetZoom(config.DefaultZoom);
+            var watched = container.Resolve<WatchedLocation>();
+            var hero = _game.Living(watched.Index).First(_game.World.EntityManager.HasComponent<Character>);
+            var heroPlace = _game.World.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy;
             _restore = () =>
             {
+                _game.Stand(hero, heroPlace);
                 camera.Follow();
                 _game.SetZoom(zoom);
                 _game.SetDecisions(true);
             };
-            var watched = container.Resolve<WatchedLocation>();
-            var hero = _game.Living(watched.Index).First(_game.World.EntityManager.HasComponent<Character>);
             var place = PlaceInAMeadow();
             _game.Stand(hero, watched.Origin + place);
             yield return _game.NextTick();
