@@ -177,7 +177,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         private void Land(in Projectile projectile, float2 flightWay, in NativeList<Entity> targets, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, LivingUnits living, ComponentLookup<LocalTransform> transforms, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            var origin = new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = projectile.AttackShare, IsShot = true };
+            var origin = _hits.OriginOf(projectile);
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];

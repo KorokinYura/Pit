@@ -309,12 +309,7 @@ namespace Pit.Sim.Combat
             ref var level = ref skill.AtLevel(origin.Level);
             if (level.Damages)
             {
-                // Read in place: the indexer would copy the whole StatBlock.
-                ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
-                int magicPercent = level.MagicDamagePercent + (skill.IsBasicAttack && skill.IsShot ? origin.Stats.ShotMagic : 0);
-                int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, targetStats.Defense, origin.Stats.MagicAttack, magicPercent, targetStats.MagicDefense);
-                amount = rules.TakeShare(amount, origin.AttackShare);
-                amount = rules.ApplySpread(ref random, amount);
+                int amount = rules.ApplySpread(ref random, DamageBeforeSpread(origin, target, ref skill, rules));
                 bool isCritical = rules.RollCrit(ref random, origin.Crit.x);
                 if (isCritical)
                 {
@@ -364,6 +359,34 @@ namespace Pit.Sim.Combat
                 var push = commands.CreateEntity(_pushArchetype);
                 commands.SetComponent(push, new PushRequest { Target = target, Source = origin.User, Direction = PushWay(origin, target), Distance = skill.PushDistance });
             }
+        }
+
+        /// <summary>
+        /// The least the skill's hit takes from this target as both are now, whatever is rolled: the lowest spread and no crit. 0 for a
+        /// skill that does no damage and for a target that is no unit.
+        /// </summary>
+        public int LeastDamage(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules)
+        {
+            return skill.AtLevel(origin.Level).Damages && _finalStats.HasComponent(target)
+                ? rules.ApplyDamageDealt(rules.LeastSpread(DamageBeforeSpread(origin, target, ref skill, rules)), origin.Stats.DamageDealt)
+                : 0;
+        }
+
+        /// <summary>What a projectile's hit counts with: its shooter as it was at the launch. Whom it is credited to and its way are the landing's to say.</summary>
+        public HitOrigin OriginOf(in Projectile projectile)
+        {
+            return new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = projectile.AttackShare, IsShot = true };
+        }
+
+        /// <summary>A damaging hit's two parts against the target's defenses of now, and the share of them the hit takes.</summary>
+        private int DamageBeforeSpread(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules)
+        {
+            ref var level = ref skill.AtLevel(origin.Level);
+            // Read in place: the indexer would copy the whole StatBlock.
+            ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
+            int magicPercent = level.MagicDamagePercent + (skill.IsBasicAttack && skill.IsShot ? origin.Stats.ShotMagic : 0);
+            int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, targetStats.Defense, origin.Stats.MagicAttack, magicPercent, targetStats.MagicDefense);
+            return rules.TakeShare(amount, origin.AttackShare);
         }
 
         private void RequestEffect(in HitOrigin origin, Entity target, ContentId effectId, int chancePermille, int powerPercent, ref EntityCommandBuffer commands)

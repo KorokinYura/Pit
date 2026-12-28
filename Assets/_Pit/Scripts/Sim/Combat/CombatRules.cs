@@ -80,7 +80,17 @@ namespace Pit.Sim.Combat
                 return damage;
             }
 
-            int percent = random.Value.NextInt(-DamageSpreadPercent, DamageSpreadPercent + 1);
+            return SpreadBy(damage, random.Value.NextInt(-DamageSpreadPercent, DamageSpreadPercent + 1));
+        }
+
+        /// <summary>The least that <see cref="ApplySpread"/> makes of the damage.</summary>
+        public int LeastSpread(int damage)
+        {
+            return DamageSpreadPercent <= 0 ? damage : SpreadBy(damage, -DamageSpreadPercent);
+        }
+
+        private int SpreadBy(int damage, int percent)
+        {
             long spread = ((long)damage * (100 + percent) + 50) / 100;
             return (int)math.clamp(spread, MinDamage, int.MaxValue);
         }

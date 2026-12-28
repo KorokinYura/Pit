@@ -7,7 +7,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - What a hit deals, its two parts, the order of its steps and where attack and defense come from: [stats-and-damage.md](stats-and-damage.md).
 - Every basic attack is physical, a staff's and a bow's too **[Yura]**; only a bow's shot can carry a magic part (`ShotMagic`, see Bows).
 - The rat king has a purely magic melee strike (`spark_strike`), so that magic defense matters in play. **[Yura]**
-- **Damage spread.** Every hit varies within ±`DamageSpreadPercent`, rolled after defense, never below `MinDamage`; damage over time and heals don't spread. **[Yura]** The simulation's seeded random rolls it, so a run stays reproducible.
+- **Damage spread.** Every hit varies within ±`DamageSpreadPercent`, rolled after defense, never below `MinDamage`; damage over time and heals don't spread. **[Yura]**
 - There is no miss chance yet. Planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
 
 ## Critical hits
@@ -33,7 +33,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Characters and enemies both have debuffs, but of the enemies only the strong ones; this holds for control and damage over time too. **[Yura]**
 - A debuff's chance is lowered by the target's debuff resist; buffs always land. **[Yura]** The formula: chance × `HalfChanceResist` / (`HalfChanceResist` + resist).
 - **An effect the target already has is refreshed, not stacked**, and whoever refreshes it becomes its source. **[Yura]**
-- A refresh, or a buff of the same exclusive group (see [skills.md](skills.md), Exclusive buffs), needs an equal or higher level. At an equal level the longer one stays: the new one lands only if it would last at least as long as the held one still has. **[Yura]** Damage over time and stuns have their own rules below.
+- A refresh, or a buff of the same exclusive group (see [skills.md](skills.md), Exclusive buffs), needs an equal or higher level. At an equal level the longer one stays: the new one lands only if it would last at least as long as the held one still has. **[Yura]**
 
 ### Damage over time
 
@@ -153,7 +153,6 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 - Only basic attacks and physical skills can be blocked or parried, an arrow only blocked; magic skills and damage over time neither.
 - A counter's chance is a field of the passive, not of gear: the basic attack becomes ready at once and, with the attacker in its range and no swing going on, starts as an ordinary swing, which can itself be blocked or parried. In either control mode.
 - Enemies block and parry only if their content gives them the stats, and counter only with a counter skill. A stunned or pushed unit does none of it, a swinging one can.
-- A parry shows only the word "Parry", a block "Block" beside its lowered number.
 
 ## Planned: life steal
 
@@ -168,6 +167,8 @@ What a character does, the first that applies:
 3. Picks up loot within its search distance while no living enemy is within `LootSafeRadius` (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
+
+- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit. Orders and uses by hand don't. **[builder]**
 
 When a looped slot is needed:
 

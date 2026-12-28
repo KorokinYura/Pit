@@ -12,7 +12,8 @@ namespace Pit.Sim.AI
     /// The enemies a character may go for by itself, and the one picked among them (TargetPick): on autobattle by its group's
     /// target mode, within its own SearchRadius (edge distance from its body); under manual control the nearest
     /// (FindNearestTarget). In defend and focus a member also stays near its leader (DecisionRules.RegroupDistance, see
-    /// CollectCandidates). An enemy its path to failed is dropped for a while (DropUnreachable). With nobody to pick it goes on
+    /// CollectCandidates). One that its own shots in flight are sure to kill is none of them (SureKills). An enemy its
+    /// path to failed is dropped for a while (DropUnreachable). With nobody to pick it goes on
     /// after the one it remembers (TryFindRemembered). The attack reach it asks for is the one the character fights at: its looped
     /// attack skills' while its auto-attack is off and it has any, else its basic attack's.
     /// </summary>
@@ -51,7 +52,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The enemy the character goes round something after (ChaseMemory), asked only when the search above found nobody. The
         /// search distance doesn't limit it, but a member's leash to its <paramref name="leader"/> does, a dropped one doesn't
-        /// count, and it must be reachable, as any other (TargetReach, asked last: it may cast a ray).
+        /// count, nor one its own shots are sure to kill, and it must be reachable, as any other (TargetReach, asked last: it may
+        /// cast a ray).
         /// </summary>
         public bool TryFindRemembered(Entity character, Entity leader, in NavGridView map, in SkillReach attackReach, ref DecisionContext context, out Entity target)
         {
@@ -62,7 +64,8 @@ namespace Pit.Sim.AI
             }
 
             if (!LeashOf(character, leader, ref context).IsBeyond(context.Body(target))
-                && !context.IsDropped(context.DroppedTargets[character].Entries, target))
+                && !context.IsDropped(context.DroppedTargets[character].Entries, target)
+                && !context.SureKills.Contains(character, target))
             {
                 var reach = new TargetReach(map, body, attackReach, context.Line, context.Transforms, context.Radii);
                 if (reach.CanReach(new TargetCandidate { Enemy = new SensedUnit { Unit = target } }))
@@ -90,7 +93,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The candidates, unsorted: the living enemies of the location within the search radius (edge
-        /// distance from its body), minus, with a <paramref name="leader"/> to keep to, those farther than the search
+        /// distance from its body), minus those its own shots are sure to kill (SureKills), minus, with a
+        /// <paramref name="leader"/> to keep to, those farther than the search
         /// radius + RegroupDistance from the leader's body, and minus its DroppedTarget until its RetryTick; one of those
         /// within the attack reach's range is still a candidate, but only to attack from here (TargetCandidate.OnlyFromHere). Reach,
         /// a shot's line included, is left to the pick (TargetReach), which checks it only as far as it walks the sorted
@@ -109,7 +113,7 @@ namespace Pit.Sim.AI
                 float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
                 bool isOnlyFromHere = distance > searchRadius || leash.IsBeyond(enemyBody) || context.IsDropped(dropped, enemies[i]);
-                if (isOnlyFromHere && !attackReach.IsInRange(body, enemyBody))
+                if ((isOnlyFromHere && !attackReach.IsInRange(body, enemyBody)) || context.SureKills.Contains(character, enemies[i]))
                 {
                     continue;
                 }

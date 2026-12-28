@@ -38,6 +38,8 @@ namespace Pit.Sim.AI
         public Entity ObservedGroup;
         public BlobAssetReference<ContentBlob> Content;
         public UnitSensor Sensor;
+        /// <summary>Whom each character's own shots in flight are sure to kill: it doesn't go for them by itself.</summary>
+        public SureKills SureKills;
         public SkillUsability Usability;
         /// <summary>The level a use counts at, so the level its buff would land at.</summary>
         public SkillLevels Levels;

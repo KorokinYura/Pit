@@ -39,7 +39,8 @@ namespace Pit.Sim.AI
     /// as long as waiting would let one of them strike (LoopedSkills.TryFindAttackReach); without any it goes for nobody and keeps
     /// to its leader, in spread too, still picking a target for its other looped skills and, in focus, for its group. Autobattle
     /// looks for enemies and loot only within the character's own SearchRadius (edge distance from its body); a remembered enemy
-    /// may be farther.
+    /// may be farther. An enemy the character's own shots in flight are sure to kill (SureKills) is left out of all it does by
+    /// itself, remembered or not.
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
     /// a clear line.
     /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
@@ -53,6 +54,7 @@ namespace Pit.Sim.AI
         private EntityQuery _bodies;
         private EntityQuery _groundItems;
         private EntityQuery _groups;
+        private EntityQuery _projectiles;
         private SkillUsability _usability;
         private SkillLevels _levels;
         private SkillHits _hits;
@@ -89,6 +91,7 @@ namespace Pit.Sim.AI
             _bodies = SystemAPI.QueryBuilder().WithAll<FallenBody, LocationId>().Build();
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
             _groups = SystemAPI.QueryBuilder().WithAll<Group, GroupMemberEntry>().Build();
+            _projectiles = SystemAPI.QueryBuilder().WithAll<Projectile>().Build();
             _usability = new SkillUsability(ref state);
             _levels = new SkillLevels(ref state);
             _hits = new SkillHits(ref state);
@@ -205,6 +208,10 @@ namespace Pit.Sim.AI
             var groups = _groups.ToEntityArray(Allocator.Temp);
             var groupData = SystemAPI.GetComponentLookup<Group>(true);
             context.Leaders = new GroupLeaders(groups.Length, Allocator.Temp);
+            if (!_projectiles.IsEmpty)
+            {
+                CollectSureKills(ref state, ref context);
+            }
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
@@ -269,12 +276,29 @@ namespace Pit.Sim.AI
             context.Candidates.Dispose();
             context.HitTargets.Dispose();
             context.Leaders.Dispose();
+            context.SureKills.Dispose();
             groups.Dispose();
             if (context.Refusals.IsCreated)
             {
                 context.Refusals.Playback(state.EntityManager);
                 context.Refusals.Dispose();
             }
+        }
+
+        /// <summary>The one look of a tick at the shots in flight, in every location.</summary>
+        private void CollectSureKills(ref SystemState state, ref DecisionContext context)
+        {
+            foreach (var projectile in SystemAPI.Query<RefRO<Projectile>>())
+            {
+                ref readonly var shot = ref projectile.ValueRO;
+                // Enemies' shots leave nobody out.
+                if (shot.SourceTeam == TeamKind.Players)
+                {
+                    context.SureKills.Add(shot, ref context.Hits, ref context.Content.Value, context.Combat);
+                }
+            }
+
+            context.SureKills.Settle(context.Healths);
         }
 
         private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)

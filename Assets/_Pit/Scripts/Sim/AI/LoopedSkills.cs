@@ -308,14 +308,28 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Fills HitTargets with whom a skill that strikes all around its user would hit if it started now, as the swing start
-        /// asks it later in the tick (SkillHits.CollectStartTargets); false for nobody.
+        /// asks it later in the tick (SkillHits.CollectStartTargets), but for those its own shots are sure to kill (SureKills); false
+        /// for nobody.
         /// </summary>
         private bool TryCollectAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
         {
             int level = context.Levels.LevelOf(character, ref skill);
             // Just measured over every living enemy here (AutobattleTargets): with nobody that near the query would find nobody.
-            return context.NearestEnemyDistance <= context.ReachOf(character, ref skill, level).Range
-                && context.Hits.CollectStartTargets(character, target, default, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets) == SkillUseResult.Used;
+            if (context.NearestEnemyDistance > context.ReachOf(character, ref skill, level).Range
+                || context.Hits.CollectStartTargets(character, target, default, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets) != SkillUseResult.Used)
+            {
+                return false;
+            }
+
+            for (int i = context.HitTargets.Length - 1; i >= 0; i--)
+            {
+                if (context.SureKills.Contains(character, context.HitTargets[i]))
+                {
+                    context.HitTargets.RemoveAt(i);
+                }
+            }
+
+            return context.HitTargets.Length > 0;
         }
 
         /// <summary>
