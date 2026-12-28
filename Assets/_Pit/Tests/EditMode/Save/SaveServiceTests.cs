@@ -186,22 +186,21 @@ namespace Pit.Tests.Save
         }
 
         /// <summary>
-        /// The load's status is set as the held commands are let through: done, and failed only when the save is left on disk
-        /// unread (a save set aside, or a repaired one that couldn't be copied, is not); the session saves (Save and quit's
-        /// label) unless the save is left unread or a repaired one couldn't be copied.
+        /// The load's status is set as the held commands are let through: done, and the session saves (Save and quit's label)
+        /// unless the save is left on disk unread (one set aside is not) or a repaired one couldn't be copied.
         /// </summary>
         [Test]
-        public void Session_LoadStatus_DoneAtRelease_FailedOnlyWhenTheSaveIsLeftUnread()
+        public void Session_LoadStatus_DoneAtRelease_CanSaveUnlessLeftUnreadOrUncopied()
         {
-            var cases = new (FakeSaves Saves, bool HasFailed, bool CanSave)[]
+            var cases = new (FakeSaves Saves, bool CanSave)[]
             {
-                (new FakeSaves(), false, true),
-                (new FakeSaves { LoadError = new FormatException("broken") }, false, true),
-                (new FakeSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") }, true, false),
-                (new FakeSaves { LoadError = new IOException("locked") }, true, false),
-                (new FakeSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") }, false, false),
+                (new FakeSaves(), true),
+                (new FakeSaves { LoadError = new FormatException("broken") }, true),
+                (new FakeSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") }, false),
+                (new FakeSaves { LoadError = new IOException("locked") }, false),
+                (new FakeSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") }, false),
             };
-            foreach (var (saves, hasFailed, canSave) in cases)
+            foreach (var (saves, canSave) in cases)
             {
                 using var sim = new SimTestWorld();
                 var rig = new SaveSessionRig();
@@ -217,7 +216,7 @@ namespace Pit.Tests.Save
                     session.Tick();
                     LogAssert.ignoreFailingMessages = false;
 
-                    Assert.That((status.IsDone, status.HasFailed, status.CanSave), Is.EqualTo((true, hasFailed, canSave)), saves.LoadError?.Message ?? saves.CopyError?.Message ?? "clean");
+                    Assert.That((status.IsDone, status.CanSave), Is.EqualTo((true, canSave)), saves.LoadError?.Message ?? saves.CopyError?.Message ?? "clean");
                     Assert.That(sim.CountEntitiesWith<CommandHold>(), Is.Zero, "the commands let through");
                 }
                 finally

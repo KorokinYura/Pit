@@ -20,6 +20,17 @@ namespace Pit.Sim.Roster
         public Appearance Look;
     }
 
+    /// <summary>
+    /// Begins a new game with its first character (StartGameSystem); refused once there is one. The look is always the
+    /// player's choice (AppearanceOptions.IsValid).
+    /// </summary>
+    public struct StartGameRequest : IComponentData
+    {
+        public FixedString64Bytes Name;
+        public ContentId ClassId;
+        public Appearance Look;
+    }
+
     /// <summary>Members are listed in the request entity's CreateGroupRequestMember buffer.</summary>
     public struct CreateGroupRequest : IComponentData
     {

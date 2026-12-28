@@ -93,7 +93,7 @@ namespace Pit.UI.Groups
             }
             else
             {
-                _view.Settings.Draw(Roster, group, _reorders.NewestOf(Group));
+                _view.Settings.Draw(Roster, group, _locations.IsHubOpen, _reorders.NewestOf(Group));
             }
         }
 

@@ -207,6 +207,64 @@ def menu_block():
     }
 
 
+def new_game_block():
+    return {
+        "coords": "x and y in the frame's rect, or in a card's or the drawing's for their parts; the frame in the middle of the screen, over the menu's background",
+        "w": 706,
+        "h": 470,
+        "sprite": "window",
+        "title": "New game",
+        "classes": {
+            "header": {"x": 7, "y": 25, "w": 414, "h": 18, "sprite": "row", "text": "Class"},
+            "card": {
+                "x": 7,
+                "y": 45,
+                "w": 414,
+                "h": 94,
+                "pitch": 97,
+                "count": 3,
+                "sprites": ["row", "row_hover", "row_selected"],
+                "icon": {"x": 8, "y": 6, "w": 16, "h": 16},
+                "name": {"x": 32, "y": 4, "w": 374, "h": 16},
+                "lines": {"x": 32, "y": 20, "w": 374, "h": 16, "pitch": 13, "count": 2},
+                "skills": {"x": 32, "y": 54, "w": 36, "h": 36, "pitch": 40},
+                "note": "one per starter class; the lines are ClassAsset.Lines; a slot per skill the class starts with, without the basic attack"},
+            "statsHeader": {"x": 7, "y": 336, "w": 414, "h": 18, "sprite": "row", "format": "<class>, level 1"},
+            "stats": {
+                "x": 13,
+                "secondX": 220,
+                "y": 356,
+                "w": 195,
+                "h": 16,
+                "pitch": 12,
+                "parts": ["Strength", "Dexterity", "Vitality", "Intelligence", "Wisdom", "Willpower", "MaxHealth", "PhysicalAttack", "MagicAttack", "PhysicalDefense", "MagicDefense"],
+                "baseStats": 6,
+                "note": "the tavern's numbers (tavern.classes.stats) in two columns: the first baseStats of the parts at x, the rest at secondX"}},
+        "portrait": {
+            "x": 427,
+            "y": 25,
+            "w": 272,
+            "h": 262,
+            "sprite": "panel",
+            "scale": 2,
+            "frame": {"x": 46, "y": -10, "w": 164, "h": 232},
+            "note": "the 82x116 unit frame at scale 2, 8 left of the middle, so that every starter class's weapon fits whole",
+            "plate": {"x": 32, "y": 243, "w": 208, "h": 16, "sprite": "row"}},
+        "editor": {
+            "x": 145,
+            "y": 274,
+            "note": "the tavern's name row and its rows of the look (tavern.editor, rowsHire), moved by this"},
+        "bottom": {
+            "back": {"x": 7, "y": 443, "w": 110, "h": 20, "label": "Back to the menu"},
+            "message": {
+                "x": 125,
+                "y": 445,
+                "w": 470,
+                "h": 16,
+                "note": "why the game was not begun, in the warning color, cut with an ellipsis and whole in its tooltip"},
+            "begin": {"x": 603, "y": 443, "w": 96, "h": 20, "label": "Begin"}}}
+
+
 def message_block():
     return {
         "title": "Saved game", "w": 340,

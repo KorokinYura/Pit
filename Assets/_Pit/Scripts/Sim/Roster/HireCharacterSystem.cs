@@ -17,7 +17,7 @@ namespace Pit.Sim.Roster
     /// refusal says RosterRefusals' words and pays nothing. A hire gets level 1 stats from the class, wears its starting
     /// gear for free (see CharacterFactory.CreateNew), keeps its name without the spaces around it, and takes its chosen
     /// look, or without one a look rolled from its own seed (AppearanceOptions.RollFor), so a hire never draws from
-    /// SimRandom; the first character of a new game is hired here too. Each hire pays EconomyRules.CalculateHireCost
+    /// SimRandom. A new game's first character comes from StartGameSystem. Each hire pays EconomyRules.CalculateHireCost
     /// from the wallet. Requests are handled in class, name and look order (Appearance.CompareTo), rolled before chosen,
     /// so who is hired when gold runs short never depends on entity indices (several requests in one tick are a batch;
     /// the UI sends one per click).

@@ -30,6 +30,7 @@ namespace Pit.App
             builder.Register<ICraftCommandSender, CraftCommandSender>(Lifetime.Singleton);
             builder.Register<ICharacterCommandSender, CharacterCommandSender>(Lifetime.Singleton);
             builder.Register<IQuestCommandSender, QuestCommandSender>(Lifetime.Singleton);
+            builder.Register<INewGameCommandSender, NewGameCommandSender>(Lifetime.Singleton);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             builder.Register<IDevCommandSender, DevCommandSender>(Lifetime.Singleton);
 #endif

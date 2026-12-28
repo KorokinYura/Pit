@@ -105,6 +105,19 @@ def swatch_fill():
     return from_rgba(a)
 
 
+def button_chosen():
+    """32x16, Sliced as the text button: the pressed one, its bevel in the chosen swatch's gold; the cut corners stay."""
+    c, border = kit.button("pressed")
+    h, w = c.rgba.shape[:2]
+    for x in range(2, w - 2):
+        c.fill_px(x, 1, SWATCH_FRAME["selected"])
+        c.fill_px(x, h - 2, SWATCH_FRAME["selected"])
+    for y in range(2, h - 2):
+        c.fill_px(1, y, SWATCH_FRAME["selected"])
+        c.fill_px(w - 2, y, SWATCH_FRAME["selected"])
+    return c, border
+
+
 def tavern_backdrop(w=172, h=263, seed=11):
     """A tavern's inner wall behind the character: vertical planks with dark seams and a lit left edge, a beam with a
     shelf of mugs and a jug, a lantern at the top left (the light comes from there), a barrel at the right foot and a
@@ -226,6 +239,9 @@ def sprites():
                     f"18x18, Simple: a skin tone's frame ({kind}); swatch_fill at (3, 3) inside"))
     out.append(("swatch_fill", swatch_fill(), None, "12x12, Simple: white with a 184 grey bottom row and right column "
                 "(the shade edge), tinted with SkinTone.Color (Image.color); at (3, 3) inside swatch"))
+    chosen, border = button_chosen()
+    out.append(("button_chosen", chosen, border, "the look editor's chosen gender: button_pressed in the golden frame of "
+                "swatch_selected"))
     out.append(("tavern_backdrop", tavern_backdrop_canvas(), None, "172x263, Simple: a tavern's inner wall (planks, "
                 "a shelf with mugs and a jug, a lantern at the top left, a barrel) behind the editor's drawing; its "
                 "floor starts at y 233"))
@@ -323,8 +339,8 @@ def tavern_block():
                      "die": {"x": cx + cwid - 16, "w": 16, "h": 16, "sprite": "button_die"}},
             "body": {"w": (cwid - 4) // 2, "h": 16, "gap": 4, "labels": ["Male", "Female"],
                      "sprites": ["button", "button_hover", "button_pressed", "button_disabled"],
-                     "chosen": {"sprite": "button_pressed", "color": "title"},
-                     "note": "ChoiceButton pair; the chosen one pressed with title text"},
+                     "chosen": {"sprite": "button_chosen", "color": "title"},
+                     "note": "ChoiceButton pair; the chosen one framed in gold with title text"},
             "picker": {"left": {"x": 0, "w": 15, "h": 16, "sprite": "pick_left"},
                        "box": {"x": 17, "w": cwid - 34, "h": 16, "sprite": "text_field", "align": "center",
                                "color": "text", "off": "disabled"},

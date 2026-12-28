@@ -112,18 +112,16 @@ namespace Pit.App
             }
 
             _hasTriedLoad = true;
-            bool isUnread = true;
             SaveNotice? notice = null;
             try
             {
                 if (_isNewGame)
                 {
-                    isUnread = false;
                     _canSave = true;
                 }
                 else
                 {
-                    _canSave = Load(out isUnread, out notice);
+                    _canSave = Load(out notice);
                 }
             }
             finally
@@ -137,7 +135,7 @@ namespace Pit.App
                     _notices.Post(notice);
                 }
 
-                _status.Finish(isUnread, _canSave);
+                _status.Finish(_canSave);
                 _requests.Release();
             }
         }
@@ -299,9 +297,8 @@ namespace Pit.App
         }
 
         /// <summary>Loads the save, or its backup; returns whether the session may write the save.</summary>
-        /// <param name="isUnread">The save is left on disk unread: neither loaded nor set aside.</param>
         /// <param name="notice">What to tell the player; null for a clean load, and for one that leaves the session not saving (told as such by the caller).</param>
-        private bool Load(out bool isUnread, out SaveNotice? notice)
+        private bool Load(out SaveNotice? notice)
         {
             notice = null;
             var files = new List<string>();
@@ -313,7 +310,6 @@ namespace Pit.App
                 outcome = TryLoad(out report, files);
             }
 
-            isUnread = outcome == LoadOutcome.Failed;
             if (outcome == LoadOutcome.SetAside)
             {
                 // The backup was set aside too: a new save starts.

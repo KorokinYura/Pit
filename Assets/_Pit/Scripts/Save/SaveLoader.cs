@@ -66,7 +66,8 @@ namespace Pit.Save
 
         private void Run(LoadContext context, SaveGame save)
         {
-            var characters = new CharacterRestorer(context);
+            // Only a save from before any location was closed has no list of the opened ones.
+            var characters = new CharacterRestorer(context, save.OpenedLocations == null);
             var stash = new StashRestorer(context);
             var quests = new QuestRestorer(context);
             var groups = new GroupRestorer(context);
@@ -84,6 +85,7 @@ namespace Pit.Save
             stash.RestoreBuyback(save.Buyback);
             quests.RestoreQuests(save);
             groups.RestoreGroups(save, activeCharacterLimit);
+            new LocationRestorer(context).RestoreOpened(save, groups.EnteredLocations, groups.HasHubGroup || context.HasCharacterLeft);
             RestorePersistentIds(context, save.NextPersistentId);
         }
 

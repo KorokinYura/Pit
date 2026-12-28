@@ -1,6 +1,6 @@
 {
-  "version": 28,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2)",
+  "version": 29,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -4295,6 +4295,26 @@
       "note": "12x12, Simple: white with a 184 grey bottom row and right column (the shade edge), tinted with SkinTone.Color (Image.color); at (3, 3) inside swatch"
     },
     {
+      "name": "button_chosen",
+      "file": "UI/button_chosen.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "the look editor's chosen gender: button_pressed in the golden frame of swatch_selected"
+    },
+    {
       "name": "tavern_backdrop",
       "file": "UI/tavern_backdrop.png",
       "size": [
@@ -6871,10 +6891,10 @@
           "button_disabled"
         ],
         "chosen": {
-          "sprite": "button_pressed",
+          "sprite": "button_chosen",
           "color": "title"
         },
-        "note": "ChoiceButton pair; the chosen one pressed with title text"
+        "note": "ChoiceButton pair; the chosen one framed in gold with title text"
       },
       "picker": {
         "left": {
@@ -7360,6 +7380,145 @@
       }
     },
     "settings": "the settings window without its ways out"
+  },
+  "newGame": {
+    "coords": "x and y in the frame's rect, or in a card's or the drawing's for their parts; the frame in the middle of the screen, over the menu's background",
+    "w": 706,
+    "h": 470,
+    "sprite": "window",
+    "title": "New game",
+    "classes": {
+      "header": {
+        "x": 7,
+        "y": 25,
+        "w": 414,
+        "h": 18,
+        "sprite": "row",
+        "text": "Class"
+      },
+      "card": {
+        "x": 7,
+        "y": 45,
+        "w": 414,
+        "h": 94,
+        "pitch": 97,
+        "count": 3,
+        "sprites": [
+          "row",
+          "row_hover",
+          "row_selected"
+        ],
+        "icon": {
+          "x": 8,
+          "y": 6,
+          "w": 16,
+          "h": 16
+        },
+        "name": {
+          "x": 32,
+          "y": 4,
+          "w": 374,
+          "h": 16
+        },
+        "lines": {
+          "x": 32,
+          "y": 20,
+          "w": 374,
+          "h": 16,
+          "pitch": 13,
+          "count": 2
+        },
+        "skills": {
+          "x": 32,
+          "y": 54,
+          "w": 36,
+          "h": 36,
+          "pitch": 40
+        },
+        "note": "one per starter class; the lines are ClassAsset.Lines; a slot per skill the class starts with, without the basic attack"
+      },
+      "statsHeader": {
+        "x": 7,
+        "y": 336,
+        "w": 414,
+        "h": 18,
+        "sprite": "row",
+        "format": "<class>, level 1"
+      },
+      "stats": {
+        "x": 13,
+        "secondX": 220,
+        "y": 356,
+        "w": 195,
+        "h": 16,
+        "pitch": 12,
+        "parts": [
+          "Strength",
+          "Dexterity",
+          "Vitality",
+          "Intelligence",
+          "Wisdom",
+          "Willpower",
+          "MaxHealth",
+          "PhysicalAttack",
+          "MagicAttack",
+          "PhysicalDefense",
+          "MagicDefense"
+        ],
+        "baseStats": 6,
+        "note": "the tavern's numbers (tavern.classes.stats) in two columns: the first baseStats of the parts at x, the rest at secondX"
+      }
+    },
+    "portrait": {
+      "x": 427,
+      "y": 25,
+      "w": 272,
+      "h": 262,
+      "sprite": "panel",
+      "scale": 2,
+      "frame": {
+        "x": 46,
+        "y": -10,
+        "w": 164,
+        "h": 232
+      },
+      "note": "the 82x116 unit frame at scale 2, 8 left of the middle, so that every starter class's weapon fits whole",
+      "plate": {
+        "x": 32,
+        "y": 243,
+        "w": 208,
+        "h": 16,
+        "sprite": "row"
+      }
+    },
+    "editor": {
+      "x": 145,
+      "y": 274,
+      "note": "the tavern's name row and its rows of the look (tavern.editor, rowsHire), moved by this"
+    },
+    "bottom": {
+      "back": {
+        "x": 7,
+        "y": 443,
+        "w": 110,
+        "h": 20,
+        "label": "Back to the menu"
+      },
+      "message": {
+        "x": 125,
+        "y": 445,
+        "w": 470,
+        "h": 16,
+        "note": "why the game was not begun, in the warning color, cut with an ellipsis and whole in its tooltip"
+      },
+      "begin": {
+        "x": 603,
+        "y": 443,
+        "w": 96,
+        "h": 20,
+        "label": "Begin"
+      }
+    }
   },
   "message": {
     "title": "Saved game",

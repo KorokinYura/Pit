@@ -167,8 +167,8 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(archer.Button);
             Frame();
 
-            Assert.That(view.Headers[1].text, Is.EqualTo("Archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "32", "37", "30", "25", "27", "29", "88", "32", "10", "90", "55" }));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Archer, level 1"));
+            Assert.That(view.Stats.Values.Select(value => value.text), Is.EqualTo(new[] { "32", "37", "30", "25", "27", "29", "88", "32", "10", "90", "55" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item("short_bow"), Item("leather_armor") }));
             Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen");
             Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
@@ -192,8 +192,8 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(mage.Button);
             Frame();
 
-            Assert.That(view.Headers[1].text, Is.EqualTo("Elemental mage, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "23", "28", "26", "38", "35", "30", "66", "4", "20", "72", "70" }));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Elemental mage, level 1"));
+            Assert.That(view.Stats.Values.Select(value => value.text), Is.EqualTo(new[] { "23", "28", "26", "38", "35", "30", "66", "4", "20", "72", "70" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(MageContent.WoodenStaff), Item(MageContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
         }
@@ -229,8 +229,8 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(arcane.Button);
             Frame();
 
-            Assert.That(view.Headers[1].text, Is.EqualTo("Arcane archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "28", "35", "28", "35", "27", "27", "79", "28", "14", "85", "60" }));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Arcane archer, level 1"));
+            Assert.That(view.Stats.Values.Select(value => value.text), Is.EqualTo(new[] { "28", "35", "28", "35", "27", "27", "79", "28", "14", "85", "60" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(BowContent.ShortBow), Item(ArcherContent.LeatherArmor) }));
             Assert.That(view.Gold.text, Is.EqualTo(price));
             Assert.That(view.Hire.interactable, Is.True);
@@ -257,8 +257,8 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(healer.Button);
             Frame();
 
-            Assert.That(view.Headers[1].text, Is.EqualTo("Healer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "22", "26", "28", "32", "36", "36", "80", "4", "17", "77", "65" }));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Healer, level 1"));
+            Assert.That(view.Stats.Values.Select(value => value.text), Is.EqualTo(new[] { "22", "26", "28", "32", "36", "36", "80", "4", "17", "77", "65" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenStaff), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -333,18 +333,18 @@ namespace Pit.Tests.UI.Tavern
             var baseStats = Sim.EntityManager.GetComponentData<CharacterStats>(hired).Value;
             Assert.That(Sim.EntityManager.GetComponentData<HeldWeapons>(hired).MainHand.IsWeapon, Is.True, "precondition: in its gear, whose items give no base stat");
 
-            Assert.That(view.Headers[1].text, Is.EqualTo("Warrior, level 1"));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Warrior, level 1"));
             var baseShown = new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower };
             var shown = new[] { StatType.MaxHp, StatType.Attack, StatType.MagicAttack, StatType.Defense, StatType.MagicDefense };
             var names = Config.StatLines.Where(line => baseShown.Contains(line.Stat) || shown.Contains(line.Stat)).Select(line => line.Name);
-            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(names), "the stats window's names, in its order");
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(baseShown.Select(stat => $"{baseStats.Get(stat)}").Concat(shown.Select(stat => $"{stats.Get(stat)}"))), "level 1, in its gear");
+            Assert.That(view.Stats.Labels.Select(label => label.text), Is.EqualTo(names), "the stats window's names, in its order");
+            Assert.That(view.Stats.Values.Select(value => value.text), Is.EqualTo(baseShown.Select(stat => $"{baseStats.Get(stat)}").Concat(shown.Select(stat => $"{stats.Get(stat)}"))), "level 1, in its gear");
             Assert.That(view.WearLabel.text, Is.EqualTo("Starts wearing:"));
             Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("cloth_armor"), Item("leather_cap"), "" }));
 
             _stage.Click(Row(view, Cleric).Button);
             Frame();
-            Assert.That(view.Headers[1].text, Is.EqualTo("Cleric, level 1"));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Cleric, level 1"));
             Assert.That(view.WearLines, Has.Length.EqualTo(4), "the manifest's maxLines");
             Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("wooden_shield"), Item("leather_cap"), "…" }), "six items: the last line says more");
         }
@@ -592,7 +592,7 @@ namespace Pit.Tests.UI.Tavern
         public void Die_DrawsAnotherName_BodyChangeRedrawsOnlyDrawnName()
         {
             var view = Open();
-            _stage.Click(view.Bodies[(int)BodyType.Male]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
             Frame();
             Assert.That(_stage.Assets.MaleNames.Count, Is.GreaterThanOrEqualTo(2), "precondition");
             for (int i = 0; i < 20; i++)
@@ -604,16 +604,22 @@ namespace Pit.Tests.UI.Tavern
                 Assert.That(_stage.Assets.MaleNames, Has.Member(view.Name.Text));
             }
 
-            _stage.Click(view.Bodies[(int)BodyType.Female]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Female]);
             Frame();
             Assert.That(_stage.Assets.FemaleNames, Has.Member(view.Name.Text), "a drawn name: drawn again from the body's list");
-            Assert.That(view.Bodies[(int)BodyType.Female].IsChosen, Is.True);
+            Assert.That(view.LookRows.Bodies[(int)BodyType.Female].IsChosen, Is.True);
 
             view.Name.Field.text = "Zed";
             Frame();
-            _stage.Click(view.Bodies[(int)BodyType.Male]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
             Frame();
             Assert.That(view.Name.Text, Is.EqualTo("Zed"), "a typed name stays");
+
+            _stage.Click(view.Die);
+            Frame();
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Female]);
+            Frame();
+            Assert.That(_stage.Assets.FemaleNames, Has.Member(view.Name.Text), "the die's name isn't a typed one");
         }
 
         [Test]
@@ -621,7 +627,7 @@ namespace Pit.Tests.UI.Tavern
         {
             var view = Open();
             var options = Options(BodyType.Male);
-            _stage.Click(view.Bodies[(int)BodyType.Male]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
             Frame();
             var window = Controller();
 
@@ -629,38 +635,38 @@ namespace Pit.Tests.UI.Tavern
             var seen = new List<ContentId>();
             for (int i = 0; i < options.Hairstyles.Count; i++)
             {
-                _stage.Click(view.HairRight);
+                _stage.Click(view.LookRows.HairRight);
                 Frame();
                 seen.Add(window.Look.Hair);
-                Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(window.Look.Hair)));
+                Assert.That(view.LookRows.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(window.Look.Hair)));
             }
 
             Assert.That(seen.Last(), Is.EqualTo(hair), "round to the start");
             Assert.That(seen.Distinct().Count(), Is.EqualTo(options.Hairstyles.Count), "every hairstyle once");
-            _stage.Click(view.HairLeft);
+            _stage.Click(view.LookRows.HairLeft);
             Frame();
             Assert.That(window.Look.Hair, Is.EqualTo(options.Hairstyles[(options.Hairstyles.ToList().IndexOf(hair) + options.Hairstyles.Count - 1) % options.Hairstyles.Count]), "back one, wrapping");
 
             while (!window.Look.Beard.IsNone)
             {
-                _stage.Click(view.BeardRight);
+                _stage.Click(view.LookRows.BeardRight);
                 Frame();
             }
 
-            Assert.That(view.BeardBox.text, Is.EqualTo("None"));
+            Assert.That(view.LookRows.BeardBox.text, Is.EqualTo("None"));
             var beards = new List<ContentId>();
             for (int i = 0; i <= options.Beards.Count; i++)
             {
-                _stage.Click(view.BeardRight);
+                _stage.Click(view.LookRows.BeardRight);
                 Frame();
                 beards.Add(window.Look.Beard);
             }
 
             Assert.That(beards, Is.EqualTo(options.Beards.Append(default(ContentId))), "None, then the beards in the content's order, then None");
-            _stage.Click(view.BeardLeft);
+            _stage.Click(view.LookRows.BeardLeft);
             Frame();
             Assert.That(window.Look.Beard, Is.EqualTo(options.Beards.Last()), "from None back to the last");
-            Assert.That(view.BeardBox.text, Is.EqualTo(_stage.Assets.BeardName(options.Beards.Last())));
+            Assert.That(view.LookRows.BeardBox.text, Is.EqualTo(_stage.Assets.BeardName(options.Beards.Last())));
         }
 
         /// <summary>Decision 59: on each body the hairstyle's arrows step that body's own list only, wrapping both ways.</summary>
@@ -671,7 +677,7 @@ namespace Pit.Tests.UI.Tavern
             var window = Controller();
             foreach (var body in new[] { BodyType.Male, BodyType.Female })
             {
-                _stage.Click(view.Bodies[(int)body]);
+                _stage.Click(view.LookRows.Bodies[(int)body]);
                 Frame();
                 var own = Options(body).Hairstyles;
                 var start = window.Look.Hair;
@@ -679,13 +685,13 @@ namespace Pit.Tests.UI.Tavern
                 var seen = new List<ContentId>();
                 for (int i = 0; i < own.Count; i++)
                 {
-                    _stage.Click(view.HairRight);
+                    _stage.Click(view.LookRows.HairRight);
                     Frame();
                     seen.Add(window.Look.Hair);
                 }
 
                 Assert.That(seen, Is.EqualTo(Enumerable.Range(1, own.Count).Select(k => own[(own.IndexOf(start) + k) % own.Count])), $"{body}: its list in order, round to the start");
-                _stage.Click(view.HairLeft);
+                _stage.Click(view.LookRows.HairLeft);
                 Frame();
                 Assert.That(window.Look.Hair, Is.EqualTo(own[(own.IndexOf(start) + own.Count - 1) % own.Count]), $"{body}: back one, wrapping");
                 Assert.That(IsValid(window.Look), Is.True, $"{body}");
@@ -705,24 +711,24 @@ namespace Pit.Tests.UI.Tavern
             definitions.Appearance!.FemaleHairstyles = new List<string> { "hair_long", "hair_tail", "hair_braids" };
             WithContent(definitions, () =>
             {
-                _stage.Click(view.Bodies[(int)BodyType.Male]);
+                _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
                 Frame();
                 while (window.Look.Hair != new ContentId("hair_shaggy"))
                 {
-                    _stage.Click(view.HairRight);
+                    _stage.Click(view.LookRows.HairRight);
                     Frame();
                 }
 
-                _stage.Click(view.Bodies[(int)BodyType.Female]);
+                _stage.Click(view.LookRows.Bodies[(int)BodyType.Female]);
                 Frame();
                 Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_tail")), "the men's fifth is the women's 5 mod 3: the second");
-                Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(new ContentId("hair_tail"))));
+                Assert.That(view.LookRows.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(new ContentId("hair_tail"))));
                 Assert.That(IsValid(window.Look), Is.True);
 
-                _stage.Click(view.Bodies[(int)BodyType.Male]);
+                _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
                 Frame();
                 Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_cropped")), "the women's second is the men's second");
-                _stage.Click(view.Bodies[(int)BodyType.Male]);
+                _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
                 Frame();
                 Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_cropped")), "the same body again changes nothing");
             });
@@ -737,11 +743,11 @@ namespace Pit.Tests.UI.Tavern
         {
             var view = Open();
             var window = Controller();
-            _stage.Click(view.Bodies[(int)BodyType.Male]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
             Frame();
             while (window.Look.Hair != new ContentId("hair_shaggy"))
             {
-                _stage.Click(view.HairRight);
+                _stage.Click(view.LookRows.HairRight);
                 Frame();
             }
 
@@ -750,11 +756,11 @@ namespace Pit.Tests.UI.Tavern
             WithContent(definitions, () =>
             {
                 Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_shaggy")), "precondition: a lost hairstyle shown");
-                _stage.Click(view.HairRight);
+                _stage.Click(view.LookRows.HairRight);
                 Frame();
                 Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_short")), "forward from the men's first");
 
-                _stage.Click(view.HairLeft);
+                _stage.Click(view.LookRows.HairLeft);
                 Frame();
                 Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_topknot")), "back, wrapping to the men's last left");
             });
@@ -763,7 +769,7 @@ namespace Pit.Tests.UI.Tavern
             {
                 while (window.Look.Hair != new ContentId("hair_shaved"))
                 {
-                    _stage.Click(view.HairRight);
+                    _stage.Click(view.LookRows.HairRight);
                     Frame();
                 }
 
@@ -772,7 +778,7 @@ namespace Pit.Tests.UI.Tavern
                 lost.Appearance!.MaleHairstyles.Remove("hair_shaggy");
                 WithContent(lost, () =>
                 {
-                    _stage.Click(view.Bodies[(int)BodyType.Female]);
+                    _stage.Click(view.LookRows.Bodies[(int)BodyType.Female]);
                     Frame();
                     Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_long")), "from a lost one: the new body's first");
                 });
@@ -785,35 +791,35 @@ namespace Pit.Tests.UI.Tavern
         {
             var view = Open();
             var window = Controller();
-            _stage.Click(view.Bodies[(int)BodyType.Male]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
             Frame();
             while (window.Look.Beard.IsNone)
             {
-                _stage.Click(view.BeardRight);
+                _stage.Click(view.LookRows.BeardRight);
                 Frame();
             }
 
-            _stage.Click(view.Bodies[(int)BodyType.Female]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Female]);
             Frame();
 
             Assert.That(window.Look.Body, Is.EqualTo(BodyType.Female));
             Assert.That(window.Look.Beard.IsNone, Is.True, "the beard dropped");
             Assert.That(IsValid(window.Look), Is.True);
-            Assert.That(view.BeardBox.text, Is.EqualTo("None"));
-            Assert.That(view.BeardBox.color, Is.EqualTo(Config.DisabledTextColor));
-            Assert.That(view.BeardLeft.interactable, Is.False);
-            Assert.That(view.BeardRight.interactable, Is.False);
-            _stage.Hover(view.BeardTip);
+            Assert.That(view.LookRows.BeardBox.text, Is.EqualTo("None"));
+            Assert.That(view.LookRows.BeardBox.color, Is.EqualTo(Config.DisabledTextColor));
+            Assert.That(view.LookRows.BeardLeft.interactable, Is.False);
+            Assert.That(view.LookRows.BeardRight.interactable, Is.False);
+            _stage.Hover(view.LookRows.BeardTip);
             Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Beards are for the male body only."));
-            _stage.Leave(view.BeardTip);
-            _stage.Click(view.BeardRight);
+            _stage.Leave(view.LookRows.BeardTip);
+            _stage.Click(view.LookRows.BeardRight);
             Frame();
             Assert.That(window.Look.Beard.IsNone, Is.True, "an off row steps nothing");
 
-            _stage.Click(view.Bodies[(int)BodyType.Male]);
+            _stage.Click(view.LookRows.Bodies[(int)BodyType.Male]);
             Frame();
-            Assert.That(view.BeardRight.interactable, Is.True);
-            Assert.That(view.BeardBox.color, Is.EqualTo(Config.TextColor));
+            Assert.That(view.LookRows.BeardRight.interactable, Is.True);
+            Assert.That(view.LookRows.BeardBox.color, Is.EqualTo(Config.TextColor));
         }
 
         /// <summary>The window's randomness is its own: a seed gives the same name and look, and every roll is a look the simulation takes.</summary>
@@ -825,7 +831,7 @@ namespace Pit.Tests.UI.Tavern
             var simulation = Sim.GetSingleton<SimRandom>();
             for (int i = 0; i < 200; i++)
             {
-                _stage.Click(view.RandomLook);
+                _stage.Click(view.LookRows.RandomLook);
                 Frame();
                 Assert.That(IsValid(window.Look), Is.True, window.Look.ToString());
                 if (window.Look.Body == BodyType.Female)
@@ -834,7 +840,7 @@ namespace Pit.Tests.UI.Tavern
                 }
             }
 
-            Assert.That(Enumerable.Range(0, 200).Select(_ => { _stage.Click(view.RandomLook); return window.Look; }).Distinct().Count(), Is.GreaterThan(10), "random");
+            Assert.That(Enumerable.Range(0, 200).Select(_ => { _stage.Click(view.LookRows.RandomLook); return window.Look; }).Distinct().Count(), Is.GreaterThan(10), "random");
             Assert.That(Sim.GetSingleton<SimRandom>(), Is.EqualTo(simulation), "never the simulation's randomness");
             Windows.TryCloseFocused();
 
@@ -851,15 +857,15 @@ namespace Pit.Tests.UI.Tavern
         {
             var view = Open();
             Frame();
-            string before = view.StatValues[6].text;
+            string before = view.Stats.Values[6].text;
             var rules = Sim.GetSingleton<StatRules>();
             rules.NeutralBaseStat -= 10;
             Sim.SetSingleton(rules);
 
             Frame();
 
-            Assert.That(view.StatLabels[6].text, Is.EqualTo("Max health"), "precondition");
-            Assert.That(view.StatValues[6].text, Is.Not.EqualTo(before));
+            Assert.That(view.Stats.Labels[6].text, Is.EqualTo("Max health"), "precondition");
+            Assert.That(view.Stats.Values[6].text, Is.Not.EqualTo(before));
         }
 
         [Test]
@@ -923,10 +929,10 @@ namespace Pit.Tests.UI.Tavern
             }, Is.Not.AllocatingGCMemory(), "steady");
 
             view.ClassRows[0].Forget();
-            view.StatValues[0].SetText("");
+            view.Stats.Values[0].SetText("");
             window.Refresh(now += 0.05f);
             Assert.That(view.ClassRows[0].Name.text, Is.Empty, "no row drawn again");
-            Assert.That(view.StatValues[0].text, Is.Empty, "no number written again");
+            Assert.That(view.Stats.Values[0].text, Is.Empty, "no number written again");
 
             Sim.Hire("Mira", "warrior");
             Frame();

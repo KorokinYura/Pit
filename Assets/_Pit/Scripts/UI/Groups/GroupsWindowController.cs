@@ -27,6 +27,7 @@ namespace Pit.UI.Groups
         private readonly IGroupCommandSender _groupCommands;
         private readonly GroupSettingsController _settings;
         private readonly GroupReorders _reorders;
+        private readonly SendableLocations _locations;
         private readonly UiDrag _drag;
         private readonly IWindowOpener _windows;
         private readonly NewGroup _draft = new NewGroup();
@@ -35,9 +36,10 @@ namespace Pit.UI.Groups
         private GroupsWindowPage _page;
         private bool _isClosed;
         private FixedString32Bytes _defaultName;
-        // The roster drawn last, and whether something of the window's own changed since.
+        // The roster, the reorders and the locations drawn last, and whether something of the window's own changed since.
         private uint _version;
         private uint _reordersVersion;
+        private uint _locationsVersion;
         private bool _isChanged;
 
         public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, UiDrag drag, ConfirmDialog confirm, IWindowOpener windows)
@@ -49,6 +51,7 @@ namespace Pit.UI.Groups
             _commands = commands;
             _groupCommands = groupCommands;
             _reorders = reorders;
+            _locations = locations;
             _drag = drag;
             _windows = windows;
             _settings = new GroupSettingsController(view, world, roster, reorders, locations, commands, groupCommands, confirm)
@@ -94,7 +97,7 @@ namespace Pit.UI.Groups
         private void Sync()
         {
             uint version = _roster.Snapshot.Version;
-            if (version == _version && _reorders.Version == _reordersVersion && !_isChanged)
+            if (version == _version && _reorders.Version == _reordersVersion && _locations.Version == _locationsVersion && !_isChanged)
             {
                 return;
             }
@@ -110,6 +113,7 @@ namespace Pit.UI.Groups
             }
 
             _reordersVersion = _reorders.Version;
+            _locationsVersion = _locations.Version;
             _isChanged = false;
             if (IsGroupPage)
             {

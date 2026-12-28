@@ -4,7 +4,6 @@ using System.Text;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
-using Pit.Sim.Stats;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using TMPro;
@@ -30,16 +29,8 @@ namespace Pit.UI.Tavern
     {
         private const string Title = "Tavern";
         private const string NameHint = "Name";
-        private const string NoBeard = "None";
         private const string MoreLines = "…";
         private const string FreeHiresLeft = "Free hires left: ";
-
-        // The stats the hire card shows, one per label and value, in the stats window's order.
-        private readonly StatType[] _shownStats =
-        {
-            StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower,
-            StatType.MaxHp, StatType.Attack, StatType.MagicAttack, StatType.Defense, StatType.MagicDefense,
-        };
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -59,12 +50,10 @@ namespace Pit.UI.Tavern
         public ClassRowView ClassRowTemplate = null!;
         [Tooltip("From one row to the next, down.")]
         public float ClassPitch;
-        [Tooltip("The headers' labels: 'Class', then '<class>, level 1'.")]
-        public TMP_Text[] Headers = Array.Empty<TMP_Text>();
-        [Tooltip("The six base stats, max health, the physical and the magic attack, the two defenses, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
-        public TMP_Text[] StatLabels = Array.Empty<TMP_Text>();
-        [Tooltip("The numbers a hire of the chosen class will have, right aligned, in the labels' order.")]
-        public TMP_Text[] StatValues = Array.Empty<TMP_Text>();
+        [Tooltip("'Class', over the list.")]
+        public TMP_Text ClassHeader = null!;
+        [Tooltip("The numbers a hire of the chosen class will have.")]
+        public ClassStatsView Stats = null!;
         [Tooltip("'Starts wearing:'.")]
         public TMP_Text WearLabel = null!;
         [Tooltip("One starting item per line, each cut with an ellipsis; more items than lines: the last says '…'.")]
@@ -76,37 +65,15 @@ namespace Pit.UI.Tavern
         [Tooltip("Under the drawing: the name.")]
         public TMP_Text Plate = null!;
 
-        // The editor's rows' places in EditorLabels (Name, Gender, Hair, Beard, Skin).
-        public const int NameRow = 0;
-        public const int BodyRow = 1;
-        public const int HairRow = 2;
-        public const int BeardRow = 3;
-
         [Header("Editor")]
-        [Tooltip("The editor's rows' labels: Name, Gender, Hair, Beard, Skin (NameRow…BeardRow, then Skin).")]
-        public TMP_Text[] EditorLabels = Array.Empty<TMP_Text>();
+        [Tooltip("'Name', beside the field.")]
+        public TMP_Text NameLabel = null!;
         public NameField Name = null!;
         [Tooltip("Another random name.")]
         public Button Die = null!;
         public HoverTip DieTip = null!;
-        [Tooltip("Male and Female, in BodyType's order; the chosen one pressed.")]
-        public ChoiceButton[] Bodies = Array.Empty<ChoiceButton>();
-        public TMP_Text[] BodyLabels = Array.Empty<TMP_Text>();
-        public Button HairLeft = null!;
-        public Button HairRight = null!;
-        [Tooltip("The hairstyle's name, centered.")]
-        public TMP_Text HairBox = null!;
-        public Button BeardLeft = null!;
-        public Button BeardRight = null!;
-        [Tooltip("The beard's name or 'None', centered.")]
-        public TMP_Text BeardBox = null!;
-        [Tooltip("On the beard's box: why the row is off.")]
-        public HoverTip BeardTip = null!;
-        [Tooltip("An inactive swatch; the editor makes one per skin tone from it, a pitch apart.")]
-        public SwatchView SwatchTemplate = null!;
-        [Tooltip("From one swatch to the next, right.")]
-        public float SwatchPitch;
-        public TextButton RandomLook = null!;
+        [Tooltip("The look's rows, shared by the tabs; moved up by LooksEditorShift on Looks, which has no name row and hides the body row.")]
+        public LookRowsView LookRows = null!;
 
         [Header("Price")]
         [Tooltip("'Price'.")]
@@ -131,8 +98,6 @@ namespace Pit.UI.Tavern
         public float HubPitch;
         [Tooltip("'No one is in the hub.', shown over an empty list.")]
         public TMP_Text HubEmpty = null!;
-        [Tooltip("The editor's rows (shared by the tabs), moved up by LooksEditorShift on Looks, which has no name row and hides the body row.")]
-        public GameObject EditorRoot = null!;
         [Tooltip("How far up the editor's rows sit on Looks (manifest tavern.editor rowsHire.hair minus rowsLooks.hair).")]
         public float LooksEditorShift;
         [Tooltip("Looks' line: a refusal, or 'Look changed: <name>.'.")]
@@ -150,21 +115,16 @@ namespace Pit.UI.Tavern
         public HoverTip HireTip = null!;
 
         private readonly StringBuilder _text = new StringBuilder(32);
-        private readonly List<SwatchView> _swatches = new List<SwatchView>();
         private RowList<ClassRowView> _classes = null!;
         private RowList<HubRowView> _hub = null!;
         private TabStrip _tabs = null!;
         private UiConfig _config = null!;
-        private ContentAssetIndex _assets = null!;
         private Tooltip _tooltip = null!;
         // What was drawn last; nulls, -1 and "" for nothing since the view was made or forgotten.
         private ClassFacts? _class;
         // Whether _class was: none chosen blanks the prefab's texts the first time, and is written once like any class.
         private bool _isClassDrawn;
         private string _plate = "";
-        private Appearance? _look;
-        private uint _optionsVersion;
-        private int _shownSwatches;
         private bool? _isFree;
         private long _cost = -1;
         private bool? _isShort;
@@ -187,9 +147,6 @@ namespace Pit.UI.Tavern
         /// <summary>The Looks list's row views, made once; those past the characters are hidden.</summary>
         public IReadOnlyList<HubRowView> HubRows => _hub.Rows;
 
-        /// <summary>The swatches made so far, one per skin tone the content has; those past them hidden.</summary>
-        public IReadOnlyList<SwatchView> Swatches => _swatches;
-
         /// <summary>What the drawing shows, made with the view by its factory.</summary>
         public PortraitLook Look { get; private set; } = null!;
 
@@ -198,18 +155,6 @@ namespace Pit.UI.Tavern
         public Action<ContentId>? ClassClicked { get; set; }
 
         public Action? DieClicked { get; set; }
-
-        public Action<BodyType>? BodyClicked { get; set; }
-
-        /// <summary>A hairstyle arrow: 1 for the next, -1 for the previous.</summary>
-        public Action<int>? HairClicked { get; set; }
-
-        /// <summary>A beard arrow: 1 for the next, -1 for the previous.</summary>
-        public Action<int>? BeardClicked { get; set; }
-
-        public Action<ContentId>? SkinClicked { get; set; }
-
-        public Action? RandomClicked { get; set; }
 
         public Action? HireClicked { get; set; }
 
@@ -225,7 +170,6 @@ namespace Pit.UI.Tavern
         public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip, Func<CharacterPortrait, PortraitLook> looks)
         {
             _config = config;
-            _assets = assets;
             _tooltip = tooltip;
             Look = looks(Portrait);
             _tabs = new TabStrip(Tabs, TabLabels, config);
@@ -255,20 +199,7 @@ namespace Pit.UI.Tavern
             Name.ShowHint(NameHint);
             Die.onClick.AddListener(() => DieClicked?.Invoke());
             DieTip.Attach(tooltip, "Random name", "");
-            for (int i = 0; i < Bodies.Length; i++)
-            {
-                var body = (BodyType)i;
-                Bodies[i].onClick.AddListener(() => BodyClicked?.Invoke(body));
-            }
-
-            HairLeft.onClick.AddListener(() => HairClicked?.Invoke(-1));
-            HairRight.onClick.AddListener(() => HairClicked?.Invoke(1));
-            BeardLeft.onClick.AddListener(() => BeardClicked?.Invoke(-1));
-            BeardRight.onClick.AddListener(() => BeardClicked?.Invoke(1));
-            BeardTip.Attach(tooltip, "", "");
-            SwatchTemplate.gameObject.SetActive(false);
-            RandomLook.Attach(config);
-            RandomLook.onClick.AddListener(() => RandomClicked?.Invoke());
+            LookRows.Attach(config, assets, tooltip);
             Hire.Attach(config);
             Hire.onClick.AddListener(() => HireClicked?.Invoke());
             HireTip.Attach(tooltip, "", "");
@@ -280,27 +211,9 @@ namespace Pit.UI.Tavern
             Apply.onClick.AddListener(() => ApplyClicked?.Invoke());
             HubHeader.color = config.HotkeyColor;
             HubEmpty.color = config.DisabledTextColor;
-            foreach (var header in Headers)
-            {
-                header.color = config.HotkeyColor;
-            }
-
-            foreach (var label in EditorLabels)
-            {
-                label.color = config.HotkeyColor;
-            }
-
-            for (int i = 0; i < StatLabels.Length; i++)
-            {
-                StatLabels[i].color = config.TextColor;
-                StatLabels[i].SetText(NameOf(config, _shownStats[i]));
-            }
-
-            foreach (var value in StatValues)
-            {
-                value.color = config.DigitColor;
-            }
-
+            ClassHeader.color = config.HotkeyColor;
+            Stats.Attach(config);
+            NameLabel.color = config.HotkeyColor;
             foreach (var line in WearLines)
             {
                 line.color = config.TextColor;
@@ -311,7 +224,6 @@ namespace Pit.UI.Tavern
             Free.color = config.SuccessColor;
             FreeLeft.color = config.DisabledTextColor;
             Plate.color = config.TitleColor;
-            HairBox.color = config.TextColor;
             Message.color = config.WarningColor;
             Forget();
         }
@@ -322,11 +234,6 @@ namespace Pit.UI.Tavern
             TabClicked = null;
             ClassClicked = null;
             DieClicked = null;
-            BodyClicked = null;
-            HairClicked = null;
-            BeardClicked = null;
-            SkinClicked = null;
-            RandomClicked = null;
             HireClicked = null;
             CharacterClicked = null;
             ResetClicked = null;
@@ -336,18 +243,10 @@ namespace Pit.UI.Tavern
             Name.Forget();
             Name.ShowHint(NameHint);
             Look?.Forget();
-            foreach (var swatch in _swatches)
-            {
-                swatch.Forget();
-                swatch.gameObject.SetActive(false);
-            }
-
+            LookRows.Forget();
             DrawClass(null);
             _plate = "";
             Plate.SetText("");
-            _look = null;
-            _optionsVersion = 0;
-            _shownSwatches = 0;
             _isFree = null;
             _cost = -1;
             _isShort = null;
@@ -437,7 +336,7 @@ namespace Pit.UI.Tavern
 
             _isBlank = isBlank;
             HubEmpty.gameObject.SetActive(isBlank);
-            EditorRoot.SetActive(!isBlank);
+            LookRows.gameObject.SetActive(!isBlank);
             Portrait.gameObject.SetActive(!isBlank);
             Plate.transform.parent.gameObject.SetActive(!isBlank);
             if (isBlank)
@@ -487,12 +386,7 @@ namespace Pit.UI.Tavern
 
             _isClassDrawn = true;
             _class = facts;
-            Headers[1].SetText(facts?.StatsTitle ?? "");
-            for (int i = 0; i < StatValues.Length; i++)
-            {
-                WriteStat(i, facts?.Stats.Get(_shownStats[i]));
-            }
-
+            Stats.Draw(facts);
             var wearing = facts?.Wearing;
             int count = wearing?.Count ?? 0;
             for (int i = 0; i < WearLines.Length; i++)
@@ -509,48 +403,6 @@ namespace Pit.UI.Tavern
             {
                 _plate = name;
                 Plate.SetText(name);
-            }
-        }
-
-        /// <summary>
-        /// The editor's rows for a look: the chosen body pressed, the hairstyle's and the beard's names, the beard row off on
-        /// the female body (its tooltip says why), the chosen skin tone's swatch. Written when the look or the options changed.
-        /// </summary>
-        public void DrawEditor(in Appearance look, LookOptions options)
-        {
-            bool isNewOptions = options.Version != _optionsVersion;
-            if (isNewOptions)
-            {
-                _optionsVersion = options.Version;
-                MakeSwatches(options);
-            }
-
-            if (!isNewOptions && _look.HasValue && _look.Value.Equals(look))
-            {
-                return;
-            }
-
-            _look = look;
-            for (int i = 0; i < Bodies.Length; i++)
-            {
-                bool isChosen = (int)look.Body == i;
-                Bodies[i].Choose(isChosen);
-                BodyLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-            }
-
-            HairBox.SetText(look.Hair.IsNone ? "" : _assets.HairstyleName(look.Hair));
-            bool hasBeard = look.Body == BodyType.Male;
-            BeardBox.SetText(!hasBeard || look.Beard.IsNone ? NoBeard : _assets.BeardName(look.Beard));
-            BeardBox.color = hasBeard ? _config.TextColor : _config.DisabledTextColor;
-            EditorLabels[BeardRow].color = hasBeard ? _config.HotkeyColor : _config.DisabledTextColor;
-            BeardLeft.interactable = hasBeard;
-            BeardRight.interactable = hasBeard;
-            BeardTip.Say(hasBeard ? "" : "Beard", hasBeard ? "" : TavernTexts.BeardsMaleOnly);
-            for (int i = 0; i < _shownSwatches; i++)
-            {
-                var tone = options.SkinTones[i];
-                bool hasColor = _assets.TryGetSkinTone(tone, out var skin);
-                _swatches[i].Show(tone, hasColor, hasColor ? skin!.Color : default, _assets.SkinToneName(tone), tone == look.Skin);
             }
         }
 
@@ -620,60 +472,6 @@ namespace Pit.UI.Tavern
             Message.color = isSuccess ? _config.SuccessColor : _config.WarningColor;
         }
 
-        /// <summary>The stat's name in the stats window's lines; empty for a stat they leave out.</summary>
-        private string NameOf(UiConfig config, StatType stat)
-        {
-            foreach (var line in config.StatLines)
-            {
-                if (line.Stat == stat)
-                {
-                    return line.Name;
-                }
-            }
-
-            return "";
-        }
-
-        private void WriteStat(int index, int? value)
-        {
-            if (value.HasValue)
-            {
-                StatValues[index].SetText(default(NumberText).AppendGrouped(_text.Clear(), value.Value));
-            }
-            else
-            {
-                StatValues[index].SetText("");
-            }
-        }
-
-        /// <summary>One swatch per skin tone, a pitch apart from the template's place; those past them hidden.</summary>
-        private void MakeSwatches(LookOptions options)
-        {
-            int count = options.SkinTones.Count;
-            while (_swatches.Count < count)
-            {
-                var swatch = Instantiate(SwatchTemplate, SwatchTemplate.transform.parent, false);
-                swatch.name = $"Swatch{_swatches.Count}";
-                var rect = (RectTransform)swatch.transform;
-                rect.anchoredPosition += new Vector2(_swatches.Count * SwatchPitch, 0f);
-                swatch.Attach(_tooltip);
-                var view = swatch;
-                swatch.Button.onClick.AddListener(() => SkinClicked?.Invoke(view.Tone));
-                _swatches.Add(swatch);
-            }
-
-            for (int i = 0; i < _swatches.Count; i++)
-            {
-                _swatches[i].gameObject.SetActive(i < count);
-                if (i >= count)
-                {
-                    _swatches[i].Forget();
-                }
-            }
-
-            _shownSwatches = count;
-        }
-
         private void Present(TavernTab tab)
         {
             Tab = tab;
@@ -682,14 +480,8 @@ namespace Pit.UI.Tavern
             _tabs.Choose((int)tab);
             _classes.Rewind();
             _hub.Rewind();
-            ((RectTransform)EditorRoot.transform).anchoredPosition = new Vector2(0f, tab == TavernTab.Looks ? LooksEditorShift : 0f);
-            // A hired character's body is fixed (Yura, 2026-12-18): Looks has no body row.
-            foreach (var body in Bodies)
-            {
-                body.gameObject.SetActive(tab != TavernTab.Looks);
-            }
-
-            EditorLabels[BodyRow].gameObject.SetActive(tab != TavernTab.Looks);
+            ((RectTransform)LookRows.transform).anchoredPosition = new Vector2(0f, tab == TavernTab.Looks ? LooksEditorShift : 0f);
+            LookRows.ShowBodyRow(tab == TavernTab.Hire);
             if (tab == TavernTab.Hire)
             {
                 DrawLooksBlank(false);

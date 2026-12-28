@@ -1223,10 +1223,10 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Double strike (Yura, 2026-12-23: a skill that hits twice; the numbers placeholders): two full blows at one enemy, with
-        /// Whirlwind's weapons, learned for gold.
+        /// Whirlwind's weapons. The warrior has it from the hire and learns Battle cry for gold instead.
         /// </summary>
         [Test]
-        public void Warrior_LearnsDoubleStrike()
+        public void Warrior_StartsWithDoubleStrike_LearnsBattleCry()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
@@ -1244,9 +1244,11 @@ namespace Pit.Tests.Content
                 Assert.That((strike.AtLevel(level).ManaCost, strike.AtLevel(level).CooldownTicks), Is.EqualTo((8, 60)), $"level {level}");
             }
 
-            int learnable = warrior.FindLearnable(strike.Id);
-            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the warrior learns it");
-            Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((4, 600, true)));
+            Assert.That(warrior.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), strike.Id }), "known from the hire");
+            Assert.That(warrior.FindLearnable(strike.Id), Is.LessThan(0));
+            int cry = warrior.FindLearnable(new ContentId("battle_cry"));
+            Assert.That(cry, Is.GreaterThanOrEqualTo(0), "the warrior learns Battle cry");
+            Assert.That(NeedsOf(warrior.Learnable[cry].Needs), Is.EqualTo((2, 300, true)));
             Assert.That(NeedsOf(strike.AtLevel(2).Needs), Is.EqualTo((7, 800, true)));
             Assert.That(NeedsOf(strike.AtLevel(3).Needs), Is.EqualTo((10, 1600, true)));
         }

@@ -1,0 +1,293 @@
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Pit.Save;
+using Pit.Save.Records;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Locations;
+using Pit.Sim.Quests;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Unity.Entities;
+
+namespace Pit.Tests.Save
+{
+    /// <summary>
+    /// Which locations a load opens, and a save from before the demo on the shipped content: it has no list of them, and its
+    /// warriors had Battle cry from the hire.
+    /// </summary>
+    public sealed class OldSaveTests
+    {
+        private const string Outpost = "outpost";
+        private static readonly string[] Shipped = { "hub", "field", "cellar", Outpost };
+        private static readonly string[] TestKeys = { "field", "cellar", "arena", "hub" };
+
+        private readonly SaveWriter _writer = new SaveWriter();
+        private readonly SaveSerializer _serializer = new SaveSerializer();
+        private readonly SaveLoader _loader = new SaveLoader();
+
+        /// <summary>Review Focus 3 of the demo's plan: written again after the load, the save holds all it held, and nothing was warned about.</summary>
+        [Test]
+        public void SaveFromBeforeTheDemo_LoadsWholeAndSilently()
+        {
+            var old = SaveFromBeforeTheDemo();
+
+            using var sim = Loaded(Old(old), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var saved = _serializer.Deserialize(Old(old));
+            var again = _writer.Write(sim.World);
+            var (veteran, fresh) = (again.Characters[0], again.Characters[1]);
+            Assert.That(veteran.LearnedSkills, Is.EqualTo(new[] { Id("battle_cry"), Id("whirlwind") }), "Double strike is the class's now, Battle cry is learned");
+            Assert.That(fresh.LearnedSkills, Is.EqualTo(new[] { Id("battle_cry") }));
+            Assert.That(LevelsOf(veteran), Is.EquivalentTo(LevelsOf(saved.Characters[0])), "every level paid for");
+            for (int i = 0; i < saved.Characters.Count; i++)
+            {
+                Assert.That(Json(again.Characters[i].SkillBar), Is.EqualTo(Json(saved.Characters[i].SkillBar)), "each skill in its place");
+                Assert.That(Json(again.Characters[i].Equipment), Is.EqualTo(Json(saved.Characters[i].Equipment)));
+                Assert.That(Json(again.Characters[i].Inventory), Is.EqualTo(Json(saved.Characters[i].Inventory)));
+            }
+
+            Assert.That(Json(again.Stash), Is.EqualTo(Json(saved.Stash)));
+            Assert.That(Json(again.Instances), Is.EqualTo(Json(saved.Instances)));
+            Assert.That(Json(again.ActiveQuests), Is.EqualTo(Json(saved.ActiveQuests)));
+            Assert.That(again.CompletedQuests, Is.EqualTo(saved.CompletedQuests));
+            Assert.That((again.Gold, again.ActiveCharacterLimit), Is.EqualTo((saved.Gold, saved.ActiveCharacterLimit)));
+            Assert.That(sim.OpenOf(Shipped), Is.EqualTo(Shipped), "nothing is closed to it");
+        }
+
+        /// <summary>The blade it kept still makes the long sword.</summary>
+        [Test]
+        public void SaveFromBeforeTheDemo_BladeStillCrafts()
+        {
+            using var sim = Loaded(Old(SaveFromBeforeTheDemo()), out _);
+
+            sim.Craft("long_sword");
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.CountOf(sim.Stash, "long_sword"), Is.EqualTo(1));
+        }
+
+        /// <summary>An old warrior that never learned Double strike has it now, as a new one does, beside its Battle cry.</summary>
+        [Test]
+        public void OldWarrior_HasBothSkills()
+        {
+            using var sim = Loaded(Old(SaveFromBeforeTheDemo()), out _);
+            var fresh = sim.FindCharacter("Fresh");
+
+            Assert.That((sim.KnownLevel(fresh, "double_strike"), sim.KnownLevel(fresh, "battle_cry")), Is.EqualTo((1, 1)));
+        }
+
+        /// <summary>Only a save from before the demo gives Battle cry: a new warrior's save is one without it.</summary>
+        [Test]
+        public void NewWarrior_SavedAndLoaded_HasNoBattleCry()
+        {
+            string json;
+            using (var original = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1, startLocation: Outpost))
+            {
+                original.StartGame("Bran", "warrior");
+                original.Tick();
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = Loaded(json, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.KnownLevel(sim.FindCharacter("Bran"), "battle_cry"), Is.Zero);
+            Assert.That(sim.KnownLevel(sim.FindCharacter("Bran"), "double_strike"), Is.EqualTo(1));
+        }
+
+        /// <summary>Closed in the outpost, the game goes on there with the hub still closed.</summary>
+        [Test]
+        public void ClosedHub_SavedAndLoaded_StaysClosed()
+        {
+            string json;
+            using (var original = new SimTestWorld(decisions: false, ticks: 1, startLocation: "arena"))
+            {
+                original.StartGame("Bran", "warrior");
+                original.Tick();
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedOnTestContent(json, out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.OpenOf(TestKeys), Is.EqualTo(new[] { "arena" }));
+            var group = sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter("Bran")).Group;
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(group));
+        }
+
+        /// <summary>Closed right after Begin, in the tick before the group enters: it still enters after the load.</summary>
+        [Test]
+        public void SavedBeforeTheGroupEntered_EntersAfterTheLoad()
+        {
+            string json;
+            using (var original = new SimTestWorld(decisions: false, ticks: 1, startLocation: "arena"))
+            {
+                original.StartGame("Bran", "warrior");
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedOnTestContent(json, out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var group = sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter("Bran")).Group;
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+        }
+
+        /// <summary>A save without a character starts as a new game, whatever list it has.</summary>
+        [Test]
+        public void NoCharacters_StartsAsANewGame([Values] bool hasList)
+        {
+            var save = new SaveGame { RandomState = 1, OpenedLocations = hasList ? new List<int> { Id("hub") } : null };
+
+            using var sim = LoadedOnTestContent(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.OpenOf(TestKeys), Is.EqualTo(new[] { "arena" }));
+        }
+
+        /// <summary>Nobody is stuck: whoever was saved in a closed place finds it open, with a warning.</summary>
+        [Test]
+        public void SavedInAClosedPlace_ThatPlaceOpens([Values] bool isInHub)
+        {
+            SaveGame save;
+            using (var original = new SimTestWorld(ticks: 1))
+            {
+                var hero = original.Hire("Bran", "warrior");
+                if (!isInHub)
+                {
+                    original.SendGroup(original.CreateGroup(hero), "field");
+                }
+
+                save = _writer.Write(original.World);
+            }
+
+            save.OpenedLocations = new List<int> { Id("arena") };
+            using var sim = LoadedOnTestContent(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Has.Count.EqualTo(1));
+            Assert.That(sim.OpenOf(TestKeys), Is.EqualTo(isInHub ? new[] { "arena", "hub" } : new[] { "field", "arena" }));
+        }
+
+        [Test]
+        public void UnknownLocation_SkippedWithWarning()
+        {
+            SaveGame save;
+            using (var original = new SimTestWorld(ticks: 1))
+            {
+                original.Hire("Bran", "warrior");
+                save = _writer.Write(original.World);
+            }
+
+            save.OpenedLocations!.Add(Id("no_such_place"));
+            using var sim = LoadedOnTestContent(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Has.Count.EqualTo(1));
+            Assert.That(sim.OpenOf(TestKeys), Is.EqualTo(TestKeys));
+        }
+
+        /// <summary>
+        /// What a game before the demo kept, on the shipped content: "Veteran", whose Battle cry and learned Double strike are
+        /// raised and on the bar, with a +3 iron sword and a wooden shield, and "Fresh", with Battle cry alone; the king slayer
+        /// taken, what the long sword is made of, its blade too, in the stash.
+        /// </summary>
+        private SaveGame SaveFromBeforeTheDemo()
+        {
+            var save = new SaveGame { RandomState = 1, NextPersistentId = 100, Gold = 4321, ActiveCharacterLimit = 5 };
+            save.Characters.Add(new CharacterRecord
+            {
+                Id = 1,
+                Name = "Veteran",
+                ClassId = Id("warrior"),
+                Level = 9,
+                HealThresholdPercent = 50,
+                LearnedSkills = { Id("double_strike"), Id("whirlwind") },
+                SkillLevels = { new SkillLevelRecord { Skill = Id("battle_cry"), Level = 3 }, new SkillLevelRecord { Skill = Id("double_strike"), Level = 2 } },
+                Equipment = { new EquipmentSlotRecord { Slot = 0, ItemId = Id("iron_sword"), InstanceId = 7 }, new EquipmentSlotRecord { Slot = 1, ItemId = Id("wooden_shield") } },
+                Inventory = { new ItemSlotRecord { Slot = 4, ItemId = Id("rusty_sword"), Count = 1, IsLocked = true } },
+                SkillBar =
+                {
+                    new SkillBarSlotRecord { Slot = 0, SkillId = Id("battle_cry"), IsLooped = true },
+                    new SkillBarSlotRecord { Slot = 3, SkillId = Id("double_strike") },
+                    new SkillBarSlotRecord { Slot = 5, SkillId = Id("whirlwind") },
+                },
+            });
+            save.Characters.Add(new CharacterRecord
+            {
+                Id = 2,
+                Name = "Fresh",
+                ClassId = Id("warrior"),
+                Level = 1,
+                HealThresholdPercent = 50,
+                SkillBar = { new SkillBarSlotRecord { Slot = 0, SkillId = Id("battle_cry"), IsLooped = true } },
+            });
+            save.Instances.Add(new ItemInstanceRecord { Id = 7, ItemId = Id("iron_sword"), EnhancementLevel = 3 });
+            save.ActiveQuests.Add(new QuestRecord { QuestId = Id("king_slayer"), Progress = { 0 } });
+            save.CompletedQuests.Add(Id("rat_hunt"));
+            var recipe = new ShippedContent().Create().Recipes.Single(candidate => candidate.Key == "long_sword");
+            foreach (var ingredient in recipe.Ingredients)
+            {
+                save.Stash.Add(new ItemSlotRecord { Slot = save.Stash.Count, ItemId = Id(ingredient.Item), Count = ingredient.Count });
+            }
+
+            Assert.That(recipe.Ingredients.Select(ingredient => ingredient.Item), Does.Contain("long_sword_blade"), "precondition: the blade");
+            return save;
+        }
+
+        /// <summary>The save as the game before the demo wrote it: without the list of open locations.</summary>
+        private string Old(SaveGame save)
+        {
+            var json = JObject.Parse(_serializer.Serialize(save));
+            json.Remove(nameof(SaveGame.OpenedLocations));
+            return json.ToString();
+        }
+
+        private Dictionary<int, int> LevelsOf(CharacterRecord character)
+        {
+            return character.SkillLevels.ToDictionary(level => level.Skill, level => level.Level);
+        }
+
+        private string Json(object records)
+        {
+            return JToken.FromObject(records).ToString();
+        }
+
+        private SimTestWorld Loaded(string json, out SaveLoadReport report)
+        {
+            return Loaded(json, new ShippedContent().Create(), Outpost, out report);
+        }
+
+        private SimTestWorld LoadedOnTestContent(string json, out SaveLoadReport report)
+        {
+            return Loaded(json, new TestContent().Create(), "arena", out report);
+        }
+
+        /// <summary>A new game's world after its first tick, with the save loaded into it.</summary>
+        private SimTestWorld Loaded(string json, ContentDefinitions content, string startLocation, out SaveLoadReport report)
+        {
+            var sim = new SimTestWorld(content, decisions: false, ticks: 1, startLocation: startLocation);
+            try
+            {
+                report = _loader.Load(sim.World, _serializer.Deserialize(json));
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        private int Id(string key)
+        {
+            return new ContentId(key).Value;
+        }
+    }
+}

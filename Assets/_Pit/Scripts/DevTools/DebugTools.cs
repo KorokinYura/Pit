@@ -50,7 +50,7 @@ namespace Pit.DevTools
         public void Tick()
         {
             _rejections.Collect();
-            if (_controls.Actions != null && _controls.IsPressed(_controls.Actions.Ui.OpenDebug))
+            if (_controls.Actions != null && _controls.IsPressedOverScreen(_controls.Actions.Ui.OpenDebug))
             {
                 Toggle();
             }

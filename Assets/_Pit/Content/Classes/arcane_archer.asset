@@ -15,6 +15,7 @@ MonoBehaviour:
   DisplayName: Arcane archer
   Icon: {fileID: 21300000, guid: 1edabe6b18e4b3f43b761fc9448bea4c, type: 3}
   IsStarter: 0
+  Lines: []
   BaseStats:
     MaxHp: 75
     Attack: 2

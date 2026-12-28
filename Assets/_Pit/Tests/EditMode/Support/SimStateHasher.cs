@@ -26,7 +26,7 @@ namespace Pit.Tests.Support
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana with its fraction, position, swing, manual order),
-    /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
+    /// every group (target mode, location, members in order), the opened locations, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
@@ -188,6 +188,20 @@ namespace Pit.Tests.Support
             if (TryGetSingletonEntity<ActiveCharacterLimit>(sim, out var limit))
             {
                 Add(entities.GetComponentData<ActiveCharacterLimit>(limit).Value);
+            }
+
+            if (TryGetSingletonEntity<OpenedLocations>(sim, out var openedLocations))
+            {
+                // Sorted: which are open is the state, the order they opened in is not.
+                var ids = new List<int>();
+                foreach (var location in entities.GetBuffer<OpenedLocation>(openedLocations, true))
+                {
+                    ids.Add(location.LocationId.Value);
+                }
+
+                ids.Sort();
+                Add(ids.Count);
+                ids.ForEach(id => Add(id));
             }
 
             if (TryGetSingletonEntity<SharedStash>(sim, out var stash))

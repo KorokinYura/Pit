@@ -178,6 +178,9 @@ namespace Pit.Presentation
         /// <summary>The class's icon; null (the caller draws none) for a class without one or an unknown id.</summary>
         public Sprite? ClassIcon(ContentId id) => TryGetClass(id, out var characterClass) ? Assigned(characterClass.Icon) : null;
 
+        /// <summary>How the class plays, line by line; none for a class without lines or an unknown id.</summary>
+        public IReadOnlyList<string> ClassLines(ContentId id) => TryGetClass(id, out var characterClass) ? characterClass.Lines : Array.Empty<string>();
+
         /// <summary>The effect's icon; null (the caller draws its frame alone) for an effect without one or an unknown id.</summary>
         public Sprite? EffectIcon(ContentId id) => _effects.TryGetValue(id, out var effect) ? Assigned(effect.Icon) : null;
 

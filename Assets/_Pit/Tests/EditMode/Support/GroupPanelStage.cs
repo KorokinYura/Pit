@@ -23,6 +23,7 @@ using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.NewGame;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -52,6 +53,8 @@ namespace Pit.Tests.Support
         private readonly Bodies? _bodies;
         // The roster's own: the tests write the world between ticks.
         private readonly WrittenWorldClock _rosterClock = null!;
+        private FieldCurtain? _curtain;
+        private SwitchFade? _fade;
         private float _now;
         private int _hired;
 
@@ -114,7 +117,7 @@ namespace Pit.Tests.Support
                 Statistics = Object.Instantiate(Ui.Config.StatisticsPrefab, Ui.Canvas.transform, false);
                 Statistics.Attach(Ui.Config);
                 StatisticsController = new StatisticsController(Statistics, Ui.Config, Settings, Counters, Watched, units, Screen, Load, new ViewDestroyer());
-                Controller = new GroupPanelController(View, Roster, Quests, Watched, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
+                Controller = new GroupPanelController(View, Roster, Quests, Watched, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
             }
             catch
             {
@@ -187,6 +190,9 @@ namespace Pit.Tests.Support
         public Controls Controls { get; } = new Controls();
 
         public RecordingCommandSender Orders { get; } = new RecordingCommandSender();
+
+        /// <summary>What a creation screen of <see cref="CreateNewGame"/> sent.</summary>
+        public RecordingNewGameSender NewGames { get; } = new RecordingNewGameSender();
 
         public RecordingGroupSender GroupOrders { get; } = new RecordingGroupSender();
 
@@ -321,10 +327,24 @@ namespace Pit.Tests.Support
             return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController);
         }
 
-        /// <summary>The tavern opened by a new game, over this stage's load, roster, view, windows and save notices.</summary>
-        public TavernOnNewGame CreateNewGame()
+        /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>
+        public SwitchFade Fade
         {
-            return new TavernOnNewGame(Load, Roster, Watched, Controls, Windows, Parts.Notices);
+            get
+            {
+                _curtain ??= new FieldCurtain(_rig!.Scene, _rig.Destroyer, new FakeCameraRenderer());
+                return _fade ??= new SwitchFade(Sim.World, Watched, _curtain, _rig!.Config);
+            }
+        }
+
+        /// <summary>The field's config, a copy of this stage's own.</summary>
+        public PresentationConfig FieldConfig => _rig!.Config;
+
+        /// <summary>A new game's creation screen, over this stage's load, roster, view, windows and save notices; what it sends goes to <see cref="NewGames"/>.</summary>
+        public NewGameScreen CreateNewGame()
+        {
+            var factory = new NewGameFactory(Sim.World, Roster, Clock, NewGames, Exit, Rejections, Assets, Ui.Config, _rig!.Config, CreateStyler(), Parts.Looks, Tooltip, Parts.SkillTooltip, Windows);
+            return new NewGameScreen(Load, Roster, Watched, Locations, Controls, Parts.Notices, Windows, Fade, factory, new ViewDestroyer());
         }
 
         /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>
@@ -347,18 +367,19 @@ namespace Pit.Tests.Support
             return new SettingsWindowFactory(Catalog, Page, Settings, SettingsStore, Exit, Load, Ui.Config, Tooltip);
         }
 
+        private UnitStyler CreateStyler()
+        {
+            return new UnitStyler(Assets, _rig!.CreateUnitViewFactory(), _rig.Looks, _rig.Layers, new HeldSet(Assets));
+        }
+
         private TavernWindowFactory CreateTavernFactory()
         {
-            var views = _rig!.CreateUnitViewFactory();
-            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers, new HeldSet(Assets));
-            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig.Config, styler, Tooltip);
+            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()
         {
-            var views = _rig!.CreateUnitViewFactory();
-            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers, new HeldSet(Assets));
-            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
+            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, CreateStyler(), _rig!.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
         }
 
         private EnhancementWindowFactory CreateEnhancementFactory()
@@ -440,6 +461,7 @@ namespace Pit.Tests.Support
             StashOrder?.Dispose();
             Ui?.Dispose();
             _bodies?.Dispose();
+            _curtain?.Dispose();
             _rig?.Dispose();
             Sim.Dispose();
         }

@@ -19,7 +19,7 @@ namespace Pit.Sim.Setup
     /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies
     /// (one box per horizontal run of blocked cells of one kind, tall or low, plus four boundary walls;
     /// boxes of one size and layer share a collider), its NPCs, then the
-    /// registry and the ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
+    /// registry, a new game's opened locations, the ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -99,6 +99,8 @@ namespace Pit.Sim.Setup
                 registryEntries.Add(new LocationEntry { Location = location });
             }
 
+            CreateOpenedLocations(ref commands, ref content.Value, SystemAPI.GetSingleton<SimConfig>().StartLocation);
+
             var observed = commands.CreateEntity();
             commands.AddComponent(observed, new ObservedGroup { Group = Entity.Null });
 
@@ -107,6 +109,24 @@ namespace Pit.Sim.Setup
 
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>What a new game has open: the start location alone, or every location when the config names none.</summary>
+        private void CreateOpenedLocations(ref EntityCommandBuffer commands, ref ContentBlob content, ContentId startLocation)
+        {
+            var entity = commands.CreateEntity();
+            commands.AddComponent<OpenedLocations>(entity);
+            var opened = commands.AddBuffer<OpenedLocation>(entity);
+            if (!startLocation.IsNone)
+            {
+                opened.Add(new OpenedLocation { LocationId = startLocation });
+                return;
+            }
+
+            for (int i = 0; i < content.Locations.Length; i++)
+            {
+                opened.Add(new OpenedLocation { LocationId = content.Locations[i].Id });
+            }
         }
 
         private void CreateNpcs(ref EntityCommandBuffer commands, ref LocationBlob definition, float2 origin, int index)

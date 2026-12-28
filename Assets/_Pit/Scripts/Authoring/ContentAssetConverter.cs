@@ -17,6 +17,8 @@ namespace Pit.Authoring
     /// </summary>
     public sealed class ContentAssetConverter
     {
+        private const int StarterLineCount = 2;
+
         private readonly MapReader _mapReader;
 
         public ContentAssetConverter(MapReader mapReader)
@@ -126,6 +128,12 @@ namespace Pit.Authoring
 
         private ClassDefinition ToDefinition(ClassAsset asset)
         {
+            // The content blob knows no texts, so nothing after this could tell that the new game's screen would lack them.
+            if (asset.IsStarter && (asset.Lines.Count != StarterLineCount || asset.Lines.Exists(string.IsNullOrWhiteSpace)))
+            {
+                throw new ArgumentException($"Class '{asset.name}' is a starter class, so it needs {StarterLineCount} {nameof(asset.Lines)} on how it plays, none of them blank.", nameof(asset));
+            }
+
             return new ClassDefinition
             {
                 Key = asset.name,

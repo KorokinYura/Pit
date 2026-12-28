@@ -623,6 +623,19 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void ClassLines_AsWritten_NoneForAnUnknownClass()
+        {
+            var catalog = Create<ContentCatalog>("catalog");
+            var archer = Create<ClassAsset>("archer");
+            archer.Lines.AddRange(new[] { "Shoots.", "Runs." });
+            catalog.Assets.Add(archer);
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.ClassLines(new ContentId("archer")), Is.EqualTo(new[] { "Shoots.", "Runs." }));
+            Assert.That(index.ClassLines(new ContentId("nobody")), Is.Empty);
+        }
+
+        [Test]
         public void LocationAndClassNames_FallBackToKey_WarnOnce()
         {
             var field = Create<LocationAsset>("field");

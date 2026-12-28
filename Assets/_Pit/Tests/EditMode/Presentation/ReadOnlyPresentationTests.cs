@@ -36,6 +36,7 @@ using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.NewGame;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -348,6 +349,16 @@ namespace Pit.Tests.Presentation
         public void TavernFrame_Looks_LeavesStateHash()
         {
             Assert.That(RunTavernLooks(withReads: true), Is.EqualTo(RunTavernLooks(withReads: false)));
+        }
+
+        /// <summary>
+        /// A new game's creation screen over the game's frames: the cards, the look's rows, the die and the name, Begin never
+        /// pressed (the game's sender would begin the game): the reads write nothing.
+        /// </summary>
+        [Test]
+        public void NewGameFrame_LeavesStateHash()
+        {
+            Assert.That(RunNewGame(withReads: true), Is.EqualTo(RunNewGame(withReads: false)));
         }
 
         [Test]
@@ -1023,30 +1034,30 @@ namespace Pit.Tests.Presentation
 
                 var rows = view!.ClassRows.Where(row => row.gameObject.activeSelf).ToArray();
                 rows[tick % rows.Length].Button.onClick.Invoke();
-                var swatches = view.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
+                var swatches = view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
                 switch (tick % 8)
                 {
                     case 0:
                         view.Die.onClick.Invoke();
                         break;
                     case 1:
-                        view.Bodies[tick / 8 % 2].onClick.Invoke();
+                        view.LookRows.Bodies[tick / 8 % 2].onClick.Invoke();
                         break;
                     case 2:
-                        view.HairRight.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
+                        view.LookRows.HairRight.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
                         break;
                     case 3:
-                        view.BeardRight.onClick.Invoke();
-                        view.BeardLeft.onClick.Invoke();
-                        view.BeardLeft.onClick.Invoke();
+                        view.LookRows.BeardRight.onClick.Invoke();
+                        view.LookRows.BeardLeft.onClick.Invoke();
+                        view.LookRows.BeardLeft.onClick.Invoke();
                         break;
                     case 4:
                         swatches[tick % swatches.Length].Button.onClick.Invoke();
                         break;
                     case 5:
-                        view.RandomLook.onClick.Invoke();
+                        view.LookRows.RandomLook.onClick.Invoke();
                         break;
                     case 6:
                         view.Name.Field.text = "  Zed  ";
@@ -1063,6 +1074,60 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(view, Is.Not.Null, "the tavern opened");
                 Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "and stayed open in the village");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunNewGame(bool withReads)
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var screen = container.Resolve<NewGameScreen>();
+            // As the save's session does after a load that brought no character.
+            container.Resolve<LoadStatus>().Finish(true);
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                foreach (var loop in loops)
+                {
+                    loop.LateTick();
+                }
+
+                Assert.That(screen.IsOpen, Is.True, "the creation screen is there");
+                var view = screen.View!;
+                switch (tick % 6)
+                {
+                    case 0:
+                        view.Cards[tick / 6 % view.Cards.Count].Button.onClick.Invoke();
+                        break;
+                    case 1:
+                        view.LookRows.Bodies[tick / 6 % 2].onClick.Invoke();
+                        break;
+                    case 2:
+                        view.LookRows.HairRight.onClick.Invoke();
+                        view.LookRows.BeardRight.onClick.Invoke();
+                        break;
+                    case 3:
+                        view.Die.onClick.Invoke();
+                        break;
+                    case 4:
+                        view.LookRows.RandomLook.onClick.Invoke();
+                        break;
+                    default:
+                        view.Name.Field.text = "  Zed  ";
+                        break;
+                }
             }
 
             return new SimStateHasher().Hash(sim);
@@ -1109,26 +1174,26 @@ namespace Pit.Tests.Presentation
 
                 var rows = view!.HubRows.Where(row => row.gameObject.activeSelf).ToArray();
                 rows[tick % rows.Length].Button.onClick.Invoke();
-                var swatches = view.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
+                var swatches = view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
                 switch (tick % 7)
                 {
                     case 0:
-                        view.Bodies[tick / 7 % 2].onClick.Invoke();
+                        view.LookRows.Bodies[tick / 7 % 2].onClick.Invoke();
                         break;
                     case 1:
-                        view.HairRight.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
+                        view.LookRows.HairRight.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
                         break;
                     case 2:
-                        view.BeardRight.onClick.Invoke();
-                        view.BeardLeft.onClick.Invoke();
+                        view.LookRows.BeardRight.onClick.Invoke();
+                        view.LookRows.BeardLeft.onClick.Invoke();
                         break;
                     case 3:
                         swatches[tick % swatches.Length].Button.onClick.Invoke();
                         break;
                     case 4:
-                        view.RandomLook.onClick.Invoke();
+                        view.LookRows.RandomLook.onClick.Invoke();
                         break;
                     case 5:
                         view.Reset.onClick.Invoke();

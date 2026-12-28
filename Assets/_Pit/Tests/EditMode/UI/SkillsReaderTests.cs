@@ -197,7 +197,7 @@ namespace Pit.Tests.UI
             Read(Id("battle_cry"));
 
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
-            _stage.Panel.Load.Finish(false, true);
+            _stage.Panel.Load.Finish(true);
 
             Assert.That(ReadOnRealTicks(Id("battle_cry")).SkillLevel, Is.EqualTo(2), "the loaded state on the next frame");
         }

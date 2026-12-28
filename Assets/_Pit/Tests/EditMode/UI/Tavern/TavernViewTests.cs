@@ -72,11 +72,11 @@ namespace Pit.Tests.UI.Tavern
             var parts = new Component[]
             {
                 view.Frame.Title, view.Frame.CloseButton, view.ClassScroll, view.ClassScroll.verticalScrollbar, view.WearLabel, view.Portrait,
-                view.Plate, view.Name, view.Die, view.HairLeft, view.HairRight, view.HairBox, view.BeardLeft, view.BeardRight, view.BeardBox,
-                view.RandomLook, view.PriceLabel, view.Free, view.GoldIcon, view.Gold, view.FreeLeft, view.Message, view.Hire,
+                view.Plate, view.Name, view.Die, view.LookRows.HairLeft, view.LookRows.HairRight, view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox,
+                view.LookRows.RandomLook, view.PriceLabel, view.Free, view.GoldIcon, view.Gold, view.FreeLeft, view.Message, view.Hire,
             };
-            foreach (var part in parts.Concat(view.Tabs).Concat(view.Headers).Concat(view.StatLabels).Concat(view.StatValues).Concat(view.WearLines)
-                .Concat(view.EditorLabels).Concat(view.Bodies).Concat(view.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
+            foreach (var part in parts.Concat(view.Tabs).Append(view.ClassHeader).Append(view.Stats.Title).Concat(view.Stats.Labels).Concat(view.Stats.Values).Concat(view.WearLines)
+                .Concat(view.LookRows.Labels).Append(view.NameLabel).Concat(view.LookRows.Bodies).Concat(view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
             {
                 Assert.That(Holds(frame, Bounds(part)), Is.True, part.name);
             }
@@ -86,29 +86,29 @@ namespace Pit.Tests.UI.Tavern
                 Assert.That(Holds(Bounds(view.ClassScroll.viewport), Bounds(row)), Is.True, row.Name.text);
             }
 
-            Assert.That(view.Swatches.Count(swatch => swatch.gameObject.activeSelf), Is.EqualTo(4), "a swatch per skin tone");
+            Assert.That(view.LookRows.Swatches.Count(swatch => swatch.gameObject.activeSelf), Is.EqualTo(4), "a swatch per skin tone");
             var assets = _stage.Assets;
             string longestClass = assets.ClassIds.Select(assets.ClassName).OrderByDescending(name => name.Length).First();
             AssertFits(view.ClassRows[0].Name, longestClass);
-            AssertFits(view.Headers[1], $"{longestClass}, level 1");
-            foreach (var value in view.StatValues)
+            AssertFits(view.Stats.Title, $"{longestClass}, level 1");
+            foreach (var value in view.Stats.Values)
             {
                 AssertFits(value, "99,999");
             }
 
             // A label left and its value right share one line: both fit side by side, for each stat.
-            Assert.That(view.StatLabels, Has.Length.EqualTo(11));
-            for (int i = 0; i < view.StatLabels.Length; i++)
+            Assert.That(view.Stats.Labels, Has.Length.EqualTo(11));
+            for (int i = 0; i < view.Stats.Labels.Length; i++)
             {
-                var label = view.StatLabels[i];
-                string shown = view.StatValues[i].text;
-                view.StatValues[i].SetText("99,999");
-                view.StatValues[i].ForceMeshUpdate();
+                var label = view.Stats.Labels[i];
+                string shown = view.Stats.Values[i].text;
+                view.Stats.Values[i].SetText("99,999");
+                view.Stats.Values[i].ForceMeshUpdate();
                 label.ForceMeshUpdate();
                 Assert.That(label.text, Is.Not.Empty, label.name);
-                Assert.That(label.preferredWidth + view.StatValues[i].preferredWidth, Is.LessThan(label.rectTransform.rect.width), label.text);
-                view.StatValues[i].SetText(shown);
-                view.StatValues[i].ForceMeshUpdate();
+                Assert.That(label.preferredWidth + view.Stats.Values[i].preferredWidth, Is.LessThan(label.rectTransform.rect.width), label.text);
+                view.Stats.Values[i].SetText(shown);
+                view.Stats.Values[i].ForceMeshUpdate();
             }
 
             AssertFits(view.WearLabel, "Starts wearing:");
@@ -126,18 +126,18 @@ namespace Pit.Tests.UI.Tavern
             }
 
             var appearance = assets.Appearance!;
-            AssertFits(view.HairBox, WidestHairstyleName());
-            AssertFits(view.BeardBox, appearance.Beards.Select(option => assets.BeardName(new Pit.Sim.Content.ContentId(option.Key))).Append("None").OrderByDescending(name => name.Length).First());
+            AssertFits(view.LookRows.HairBox, WidestHairstyleName());
+            AssertFits(view.LookRows.BeardBox, appearance.Beards.Select(option => assets.BeardName(new Pit.Sim.Content.ContentId(option.Key))).Append("None").OrderByDescending(name => name.Length).First());
             AssertFits(view.Free, "Free");
             AssertFits(view.FreeLeft, "Free hires left: 99");
             AssertFits(view.Gold, "99,999,999");
             AssertFits(view.PriceLabel, "Price");
-            foreach (var label in view.TabLabels.Concat(view.BodyLabels).Concat(view.EditorLabels))
+            foreach (var label in view.TabLabels.Concat(view.LookRows.BodyLabels).Concat(view.LookRows.Labels).Append(view.NameLabel))
             {
                 AssertFits(label, label.text);
             }
 
-            foreach (var button in new[] { view.RandomLook, view.Hire })
+            foreach (var button in new[] { view.LookRows.RandomLook, view.Hire })
             {
                 AssertFits(button.Label, button.Label.text);
             }
@@ -151,15 +151,15 @@ namespace Pit.Tests.UI.Tavern
             new BuildingWindows(_stage.Windows, _stage.Assets).Open(BuildingKind.Tavern);
             _stage.Refresh();
             var view = _stage.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
-            Assert.That(view.Headers[1].text, Is.Not.Empty, "precondition: a class is drawn");
+            Assert.That(view.Stats.Title.text, Is.Not.Empty, "precondition: a class is drawn");
 
             view.DrawClass(null);
-            Assert.That(view.Headers[1].text, Is.Empty, "the first one blanks it");
+            Assert.That(view.Stats.Title.text, Is.Empty, "the first one blanks it");
             // What a second write would blank again.
-            view.Headers[1].text = "untouched";
+            view.Stats.Title.text = "untouched";
             view.DrawClass(null);
 
-            Assert.That(view.Headers[1].text, Is.EqualTo("untouched"));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("untouched"));
         }
 
         /// <summary>The pooled view's next opening finds nothing of the class the last one drew.</summary>
@@ -170,11 +170,11 @@ namespace Pit.Tests.UI.Tavern
             new BuildingWindows(_stage.Windows, _stage.Assets).Open(BuildingKind.Tavern);
             _stage.Refresh();
             var view = _stage.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
-            Assert.That(view.Headers[1].text, Is.Not.Empty, "precondition: a class is drawn");
+            Assert.That(view.Stats.Title.text, Is.Not.Empty, "precondition: a class is drawn");
 
             view.Forget();
 
-            Assert.That(view.Headers[1].text, Is.Empty);
+            Assert.That(view.Stats.Title.text, Is.Empty);
         }
 
         /// <summary>
@@ -206,11 +206,11 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(Holds(Bounds(Canvas), frame), Is.True, "on the screen");
             var parts = new Component[]
             {
-                view.HubHeader, view.HubScroll, view.HubScroll.verticalScrollbar, view.Portrait, view.Plate, view.HairLeft, view.HairRight,
-                view.HairBox, view.BeardLeft, view.BeardRight, view.BeardBox, view.RandomLook, view.LooksMessage, view.Reset, view.Apply,
+                view.HubHeader, view.HubScroll, view.HubScroll.verticalScrollbar, view.Portrait, view.Plate, view.LookRows.HairLeft, view.LookRows.HairRight,
+                view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox, view.LookRows.RandomLook, view.LooksMessage, view.Reset, view.Apply,
             };
-            Assert.That(view.Bodies.Select(body => body.gameObject.activeSelf).Append(view.EditorLabels[TavernView.BodyRow].gameObject.activeSelf), Has.All.False, "no body row");
-            foreach (var part in parts.Concat(view.EditorLabels.Skip(TavernView.HairRow)).Concat(view.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
+            Assert.That(view.LookRows.Bodies.Select(body => body.gameObject.activeSelf).Append(view.LookRows.Labels[LookRowsView.BodyRow].gameObject.activeSelf), Has.All.False, "no body row");
+            foreach (var part in parts.Concat(view.LookRows.Labels.Skip(LookRowsView.HairRow)).Concat(view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
             {
                 Assert.That(Holds(frame, Bounds(part)), Is.True, part.name);
             }
@@ -267,11 +267,11 @@ namespace Pit.Tests.UI.Tavern
             string widest = WidestHairstyleName();
 
             Assert.That(widest, Is.Not.Empty);
-            AssertFits(view.HairBox, widest);
+            AssertFits(view.LookRows.HairBox, widest);
             view.Tabs[(int)TavernTab.Looks].onClick.Invoke();
             _stage.Refresh();
             LayOut();
-            AssertFits(view.HairBox, widest);
+            AssertFits(view.LookRows.HairBox, widest);
         }
 
         /// <summary>The longest display name among both bodies' hairstyles.</summary>

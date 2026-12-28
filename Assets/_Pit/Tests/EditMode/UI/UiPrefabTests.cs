@@ -17,6 +17,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Menu;
+using Pit.UI.NewGame;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -952,9 +953,9 @@ namespace Pit.Tests.UI
             Assert.That(row.Icon.raycastTarget, Is.False);
             Assert.That(row.Starter.text, Is.EqualTo((string)list["row"]!["starter"]!["text"]!));
 
-            Assert.That(view.Headers.Select(header => header.text), Is.EqualTo(new[] { (string)classes["header"]!["text"]!, "Warrior, level 1" }));
-            Assert.That(view.StatLabels.Select(label => label.name), Is.EqualTo(classes["stats"]!["parts"]!.Select(part => (string)part! + "Label")), "named by the stats window's lines at Attach");
-            Assert.That(view.StatValues.Select(value => value.horizontalAlignment), Has.All.EqualTo(HorizontalAlignmentOptions.Right));
+            Assert.That((view.ClassHeader.text, view.Stats.Title.text), Is.EqualTo(((string)classes["header"]!["text"]!, "Warrior, level 1")));
+            Assert.That(view.Stats.Labels.Select(label => label.name), Is.EqualTo(classes["stats"]!["parts"]!.Select(part => (string)part! + "Label")), "named by the stats window's lines at Attach");
+            Assert.That(view.Stats.Values.Select(value => value.horizontalAlignment), Has.All.EqualTo(HorizontalAlignmentOptions.Right));
             Assert.That(view.WearLabel.text, Is.EqualTo((string)classes["startsWearing"]!["text"]!));
             Assert.That(view.WearLines, Has.Length.EqualTo((int)classes["startsWearing"]!["items"]!["maxLines"]!));
             Assert.That(view.WearLines.Select(line => line.overflowMode), Has.All.EqualTo(TextOverflowModes.Ellipsis));
@@ -969,30 +970,31 @@ namespace Pit.Tests.UI
             Assert.That((view.Name.Plain.name, view.Name.Focused.name), Is.EqualTo(((string)editor["name"]!["field"]!["sprites"]![0]!, (string)editor["name"]!["field"]!["sprites"]![1]!)));
             Assert.That(view.Die.image.sprite.name, Is.EqualTo((string)editor["name"]!["die"]!["sprite"]!));
             Assert.That(view.DieTip.gameObject, Is.SameAs(view.Die.gameObject));
-            Assert.That(view.BodyLabels.Select(label => label.text), Is.EqualTo(editor["body"]!["labels"]!.Select(label => (string)label!)));
-            Assert.That(view.Bodies.Select(body => (body.Plain.name, body.Chosen.name)), Has.All.EqualTo(("button", (string)editor["body"]!["chosen"]!["sprite"]!)));
-            foreach (var (left, right) in new[] { (view.HairLeft, view.HairRight), (view.BeardLeft, view.BeardRight) })
+            Assert.That(view.LookRows.BodyLabels.Select(label => label.text), Is.EqualTo(editor["body"]!["labels"]!.Select(label => (string)label!)));
+            Assert.That(view.LookRows.Bodies.Select(body => (body.Plain.name, body.Chosen.name)), Has.All.EqualTo(("button", (string)editor["body"]!["chosen"]!["sprite"]!)));
+            foreach (var (left, right) in new[] { (view.LookRows.HairLeft, view.LookRows.HairRight), (view.LookRows.BeardLeft, view.LookRows.BeardRight) })
             {
                 Assert.That((left.image.sprite.name, right.image.sprite.name), Is.EqualTo(((string)editor["picker"]!["left"]!["sprite"]!, (string)editor["picker"]!["right"]!["sprite"]!)));
                 Assert.That((left.spriteState.highlightedSprite.name, left.spriteState.pressedSprite.name, left.spriteState.disabledSprite.name), Is.EqualTo(("pick_left_hover", "pick_left_pressed", "pick_left_disabled")));
                 Assert.That((right.spriteState.highlightedSprite.name, right.spriteState.pressedSprite.name, right.spriteState.disabledSprite.name), Is.EqualTo(("pick_right_hover", "pick_right_pressed", "pick_right_disabled")));
             }
 
-            foreach (var box in new[] { view.HairBox, view.BeardBox })
+            foreach (var box in new[] { view.LookRows.HairBox, view.LookRows.BeardBox })
             {
                 Assert.That(box.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
                 Assert.That(box.transform.parent.GetComponent<Image>().sprite.name, Is.EqualTo((string)editor["picker"]!["box"]!["sprite"]!));
             }
 
-            Assert.That(view.BeardTip.gameObject, Is.SameAs(view.BeardBox.transform.parent.gameObject), "the beard's box says why it is off");
-            var swatch = view.SwatchTemplate;
+            Assert.That(view.LookRows.BeardTip.gameObject, Is.SameAs(view.LookRows.BeardBox.transform.parent.gameObject), "the beard's box says why it is off");
+            var swatch = view.LookRows.SwatchTemplate;
             Assert.That(swatch.gameObject.activeSelf, Is.False);
             Assert.That((swatch.Button.Plain.name, swatch.Button.Chosen.name, swatch.Button.spriteState.highlightedSprite.name), Is.EqualTo(("swatch", "swatch_selected", "swatch_hover")));
             Assert.That(swatch.Fill.sprite.name, Is.EqualTo((string)editor["skin"]!["fillSprite"]!));
             Assert.That(swatch.Tip.gameObject, Is.SameAs(swatch.gameObject));
-            Assert.That(view.SwatchPitch, Is.EqualTo((float)editor["skin"]!["pitch"]!));
-            Assert.That(view.RandomLook.Label.text, Is.EqualTo((string)editor["random"]!["label"]!));
-            Assert.That(view.EditorLabels.Select(label => label.text), Is.EqualTo(new[] { "Name", "Gender", "Hair", "Beard", "Skin" }));
+            Assert.That(view.LookRows.SwatchPitch, Is.EqualTo((float)editor["skin"]!["pitch"]!));
+            Assert.That(view.LookRows.RandomLook.Label.text, Is.EqualTo((string)editor["random"]!["label"]!));
+            Assert.That(view.NameLabel.text, Is.EqualTo("Name"));
+            Assert.That(view.LookRows.Labels.Select(label => label.text), Is.EqualTo(new[] { "Gender", "Hair", "Beard", "Skin" }));
 
             var price = tavern["price"]!;
             Assert.That(view.PriceLabel.text, Is.EqualTo((string)price["label"]!["text"]!));
@@ -1032,7 +1034,7 @@ namespace Pit.Tests.UI
             Assert.That(new[] { view.Reset.Label.text, view.Apply.Label.text }, Is.EqualTo(tavern["bottom"]!["looks"]!.Select(label => (string)label!)));
             Assert.That(view.LooksMessageTip.Name, Is.SameAs(view.LooksMessage));
             Assert.That(view.LooksMessage.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
-            Assert.That(view.EditorRoot.name, Is.EqualTo("Editor"));
+            Assert.That(view.LookRows.name, Is.EqualTo("Editor"));
             var rowsHire = editor["rowsHire"]!;
             var rowsLooks = editor["rowsLooks"]!;
             // Appearance has neither the name row nor the body row (Yura, 2026-12-18): the rows under them move up by both.
@@ -1059,11 +1061,11 @@ namespace Pit.Tests.UI
             // A line's own rect is 2 above and 2 below its 12 px.
             const float over = 2f;
             var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab.GetComponent<TavernView>();
-            AssertLinesApart((RectTransform)view.Headers[1].transform.parent, view.StatLabels, view.Message.rectTransform, over);
-            AssertLinesApart((RectTransform)view.RandomLook.transform, view.WearLines.Prepend(view.WearLabel), view.PriceLabel.rectTransform, over);
-            for (int i = 0; i < view.StatLabels.Length; i++)
+            AssertLinesApart((RectTransform)view.Stats.Title.transform.parent, view.Stats.Labels, view.Message.rectTransform, over);
+            AssertLinesApart((RectTransform)view.LookRows.RandomLook.transform, view.WearLines.Prepend(view.WearLabel), view.PriceLabel.rectTransform, over);
+            for (int i = 0; i < view.Stats.Labels.Length; i++)
             {
-                Assert.That(Place(view.StatValues[i].rectTransform), Is.EqualTo(Place(view.StatLabels[i].rectTransform)), "a number beside its name");
+                Assert.That(Place(view.Stats.Values[i].rectTransform), Is.EqualTo(Place(view.Stats.Labels[i].rectTransform)), "a number beside its name");
             }
 
             var classes = new ShippedContent().Create().Classes;
@@ -1222,7 +1224,7 @@ namespace Pit.Tests.UI
             }
 
             AssertParts((RectTransform)prefab.transform.Find("Content/Editor"), editorParts);
-            Assert.That(Place(view.SwatchTemplate.Fill.rectTransform), Is.EqualTo(Block(skin["fill"]!)));
+            Assert.That(Place(view.LookRows.SwatchTemplate.Fill.rectTransform), Is.EqualTo(Block(skin["fill"]!)));
 
             // The drawing: the unit frame, its scale times as big, where the manifest's frame is; its feet at feetY.
             var frame = portrait["frame"]!;
@@ -1330,6 +1332,149 @@ namespace Pit.Tests.UI
             Assert.That(Place((RectTransform)view.RowTemplate.Continue.transform), Is.EqualTo(Block(row["continue"]!)));
             Assert.That(Place((RectTransform)view.RowTemplate.NewGame.transform), Is.EqualTo(Block(row["newGame"]!)));
             Assert.That(Place((RectTransform)view.Back.transform), Is.EqualTo(Block(slots["back"]!)));
+        }
+
+        /// <summary>A new game's creation screen (manifest newGame): every part of its frame, of a card and of the drawing; the editor's rows are the tavern's, moved.</summary>
+        [Test]
+        public void NewGame_IsShipped_PartsWhereManifestSays()
+        {
+            var view = Config().NewGamePrefab;
+            var tavernPrefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab;
+            var tavern = tavernPrefab.GetComponent<TavernView>();
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["newGame"]!;
+            var classes = manifest["classes"]!;
+            var card = classes["card"]!;
+            var stats = classes["stats"]!;
+            var portrait = manifest["portrait"]!;
+            var editor = manifest["editor"]!;
+            var bottom = manifest["bottom"]!;
+            var moved = new Vector2((float)editor["x"]!, (float)editor["y"]!);
+            // Centered in the window's title band, as a window's title, which leaves room for a close button on both sides.
+            var window = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["window"]!;
+            float titleX = (float)window["close"]!["right"]! + 2f;
+
+            var root = (RectTransform)view.transform;
+            Assert.That((root.anchorMin, root.anchorMax, root.sizeDelta), Is.EqualTo((Vector2.zero, Vector2.one, Vector2.zero)), "over the whole screen");
+            Assert.That((view.Frame.anchorMin, view.Frame.anchorMax, view.Frame.pivot), Is.EqualTo((Vector2.zero, Vector2.zero, Vector2.zero)), "placed by the view");
+            Assert.That(view.Frame.rect.size, Is.EqualTo(new Vector2((float)manifest["w"]!, (float)manifest["h"]!)));
+            Assert.That(view.Frame.GetComponent<Image>().sprite.name, Is.EqualTo((string)manifest["sprite"]!));
+
+            var expected = new Dictionary<string, Rect>
+            {
+                ["Title"] = new Rect(titleX, (float)window["titleBand"]!["y"]! - 2f, (float)manifest["w"]! - (2f * titleX), (float)window["titleBand"]!["h"]! + 4f),
+                ["ClassHeader"] = Block(classes["header"]!),
+                ["Card"] = Block(card),
+                ["StatsHeader"] = Block(classes["statsHeader"]!),
+                ["Portrait"] = Block(portrait),
+                ["NameLabel"] = Moved(Place(tavern.NameLabel.rectTransform), moved),
+                ["NameField"] = Moved(Place((RectTransform)tavern.Name.transform), moved),
+                ["Die"] = Moved(Place((RectTransform)tavern.Die.transform), moved),
+                ["Editor"] = Moved(Place((RectTransform)tavern.LookRows.transform), moved),
+                ["Back"] = Block(bottom["back"]!),
+                ["Message"] = Block(bottom["message"]!),
+                ["Begin"] = Block(bottom["begin"]!),
+            };
+            string[] parts = stats["parts"]!.Select(part => (string)part!).ToArray();
+            int baseStats = (int)stats["baseStats"]!;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                bool isBase = i < baseStats;
+                var line = new Rect((float)stats[isBase ? "x" : "secondX"]!, (float)stats["y"]! + ((isBase ? i : i - baseStats) * (float)stats["pitch"]!), (float)stats["w"]!, (float)stats["h"]!);
+                expected[parts[i] + "Label"] = line;
+                expected[parts[i] + "Value"] = line;
+            }
+
+            AssertParts(view.Frame, expected);
+            Assert.That(view.Stats.Labels.Select(label => label.name), Is.EqualTo(parts.Select(part => part + "Label")));
+            Assert.That(view.Stats.Values.Select(value => value.name), Is.EqualTo(parts.Select(part => part + "Value")));
+
+            var lines = card["lines"]!;
+            var skills = card["skills"]!;
+            var cardParts = new Dictionary<string, Rect>
+            {
+                ["Icon"] = Block(card["icon"]!),
+                ["Name"] = Block(card["name"]!),
+                ["Skill"] = Block(skills),
+            };
+            for (int i = 0; i < (int)lines["count"]!; i++)
+            {
+                cardParts[$"Line{i}"] = new Rect((float)lines["x"]!, (float)lines["y"]! + (i * (float)lines["pitch"]!), (float)lines["w"]!, (float)lines["h"]!);
+            }
+
+            AssertParts((RectTransform)view.CardTemplate.transform, cardParts);
+            Assert.That(view.CardTemplate.Lines, Has.Length.EqualTo((int)lines["count"]!));
+            Assert.That((view.CardPitch, view.CardTemplate.SkillPitch), Is.EqualTo(((float)card["pitch"]!, (float)skills["pitch"]!)));
+            Assert.That((float)card["y"]! + ((int)card["count"]! * (float)card["pitch"]!), Is.LessThanOrEqualTo((float)classes["statsHeader"]!["y"]!), "the cards end over the numbers");
+            int starters = new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>().Count(asset => asset.IsStarter);
+            Assert.That((int)card["count"]!, Is.EqualTo(starters), "a card for every shipped starter class");
+
+            var frame = portrait["frame"]!;
+            float scale = (float)portrait["scale"]!;
+            AssertParts((RectTransform)view.Portrait.transform.parent, new Dictionary<string, Rect>
+            {
+                ["Character"] = new Rect((float)frame["x"]!, (float)frame["y"]!, (float)frame["w"]! / scale, (float)frame["h"]! / scale),
+                ["Plate"] = Block(portrait["plate"]!),
+            });
+            Assert.That(view.Portrait.transform.localScale, Is.EqualTo(new Vector3(scale, scale, 1f)));
+            Assert.That((view.Title.text, view.ClassHeader.text, view.Back.Label.text, view.Begin.Label.text), Is.EqualTo(((string)manifest["title"]!, (string)classes["header"]!["text"]!, (string)bottom["back"]!["label"]!, (string)bottom["begin"]!["label"]!)));
+        }
+
+        /// <summary>In the tavern and on the creation screen the chosen gender has the golden frame of the chosen skin tone, the other one hasn't.</summary>
+        [Test]
+        public void LookRows_ChosenGender_FramedAsTheChosenSkin()
+        {
+            var tavern = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab.GetComponent<TavernView>();
+            foreach (var rows in new[] { tavern.LookRows, Config().NewGamePrefab.LookRows })
+            {
+                var gold = FrameColor(rows.SwatchTemplate.Button.Chosen);
+                Assert.That(gold, Is.Not.EqualTo(FrameColor(rows.SwatchTemplate.Button.Plain)), "precondition");
+                Assert.That(rows.Bodies.Select(body => FrameColor(body.Chosen)), Has.All.EqualTo(gold), rows.name);
+                Assert.That(rows.Bodies.Select(body => FrameColor(body.Plain)), Has.None.EqualTo(gold), rows.name);
+            }
+        }
+
+        /// <summary>The color of a sprite's frame, one pixel in from its left edge at half its height; from its file, since the import isn't readable.</summary>
+        private Color32 FrameColor(Sprite sprite)
+        {
+            var picture = new Texture2D(1, 1);
+            try
+            {
+                Assert.That(picture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))), Is.True, sprite.name);
+                return picture.GetPixel(1, picture.height / 2);
+            }
+            finally
+            {
+                Object.DestroyImmediate(picture);
+            }
+        }
+
+        /// <summary>At twice the size every body and what the starter classes wear stay whole inside the drawing's panel.</summary>
+        [Test]
+        public void NewGame_Drawing_StarterClassesWhole()
+        {
+            var view = Config().NewGamePrefab;
+            var drawing = (RectTransform)view.Portrait.transform;
+            var place = Place(drawing);
+            var panel = ((RectTransform)drawing.parent).rect.size;
+            float scale = drawing.localScale.x;
+            var feet = new Vector2(place.x + (scale * place.width / 2f), place.y + (scale * place.height));
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var appearance = assets.OfType<AppearanceAsset>().Single();
+            var gear = assets.OfType<ClassAsset>().Where(asset => asset.IsStarter).SelectMany(asset => asset.StartingGear).Distinct().ToList();
+            var sprites = appearance.MaleBody.Sets.Concat(appearance.FemaleBody.Sets).SelectMany(entry => entry.Look.Idle.Frames)
+                .Concat(gear.SelectMany(item => item.Look.Worn.Sets.Concat(item.Look.Over.Sets)).SelectMany(entry => entry.Clips.Idle.Frames)).ToList();
+
+            Assert.That(gear, Is.Not.Empty);
+            foreach (var sprite in sprites)
+            {
+                var low = feet + (scale * PortraitUnits * new Vector2(sprite.bounds.min.x, -sprite.bounds.max.y));
+                var high = feet + (scale * PortraitUnits * new Vector2(sprite.bounds.max.x, -sprite.bounds.min.y));
+                Assert.That(Mathf.Min(low.x, low.y), Is.GreaterThanOrEqualTo(0f), sprite.name);
+                Assert.That(high.x, Is.LessThanOrEqualTo(panel.x), sprite.name);
+            }
+
+            Assert.That(feet.y + (scale * DeepestSole()), Is.LessThanOrEqualTo(Place((RectTransform)view.Plate.transform.parent).y), "whole above the name");
+            Assert.That(feet.x % 1f, Is.Zero, "the art's pixels on the canvas's");
         }
 
         /// <summary>The main menu's credits (manifest menu.credits): the scrolled list with its bar, and a row's texts and links.</summary>
@@ -1821,6 +1966,12 @@ namespace Pit.Tests.UI
                 return new[] { "Menu", "Main", "Slots", "Row", "Credits", "List", "Title", "Author", "Scrollbar" };
             }
 
+            if (prefab.GetComponent<NewGameView>() != null)
+            {
+                // The background and the frame; the beard's box and the line, which have tooltips.
+                return new[] { "NewGame", "Frame", "BeardBox", "Message" };
+            }
+
             if (prefab.GetComponent<MessageDialog>() != null)
             {
                 // The shade and the box; the note and a warning's line, which have tooltips; the warnings' list (the wheel
@@ -1935,6 +2086,11 @@ namespace Pit.Tests.UI
             return new Rect(part.anchoredPosition.x, -part.anchoredPosition.y, part.rect.width, part.rect.height);
         }
 
+        private Rect Moved(Rect place, Vector2 by)
+        {
+            return new Rect(place.position + by, place.size);
+        }
+
         /// <summary>How far under the feet's point a standing body reaches, in a portrait's own canvas units.</summary>
         private float DeepestSole()
         {
@@ -2023,6 +2179,7 @@ namespace Pit.Tests.UI
             yield return config.ConfirmDialogPrefab.gameObject;
             yield return config.MessageDialogPrefab.gameObject;
             yield return config.MenuPrefab.gameObject;
+            yield return config.NewGamePrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

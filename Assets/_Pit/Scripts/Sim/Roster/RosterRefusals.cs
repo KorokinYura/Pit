@@ -1,8 +1,8 @@
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// The words of a hire's or a look change's refusal, said by <see cref="HireCharacterSystem"/> and
-    /// <see cref="SetAppearanceSystem"/> and compared by the tavern window, which shows only these. A Burst system assigns
+    /// The words of a hire's or a look change's refusal, said by <see cref="HireCharacterSystem"/>, <see cref="StartGameSystem"/> and
+    /// <see cref="SetAppearanceSystem"/> and compared by the tavern window and the creation screen, which show only these. A Burst system assigns
     /// one to a FixedString (never <c>new FixedString…(…)</c>, BC1016).
     /// </summary>
     public struct RosterRefusals
@@ -17,6 +17,8 @@ namespace Pit.Sim.Roster
         public const string UnknownLook = "No such look: an unknown option, or one the body can't have.";
         /// <summary>HireCheck.NoGold: its own words, so the tavern never takes the shop's or a skill's for its own.</summary>
         public const string NoGold = "Not enough gold to hire.";
+        /// <summary>A StartGameRequest in a world that has a character.</summary>
+        public const string GameBegun = "The game has already begun.";
         /// <summary>A second look change for one character in one tick.</summary>
         public const string LookTwice = "The character's look was already changed this tick.";
         /// <summary>A look change with another body: the body is chosen at the hire and never changes (Yura, 2026-12-18; decision 55).</summary>

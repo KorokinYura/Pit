@@ -8,6 +8,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -48,6 +49,20 @@ namespace Pit.Tests.Core
         [TestCase(typeof(PlayerStateBootstrapSystem), typeof(LocationBootstrapSystem))]
         [TestCase(typeof(HireCharacterSystem), typeof(PlayerStateBootstrapSystem))]
         public void CommandGroup_BootstrapsBeforeHire(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
+        /// Quick start's opening is there for the tick's commands; a new game sees the tick's hires, and its group and watch
+        /// request are there for the commands after it.
+        /// </summary>
+        [TestCase(typeof(OpenLocationsSystem), typeof(LocationBootstrapSystem))]
+        [TestCase(typeof(HireCharacterSystem), typeof(OpenLocationsSystem))]
+        [TestCase(typeof(StartGameSystem), typeof(HireCharacterSystem))]
+        [TestCase(typeof(CreateGroupSystem), typeof(StartGameSystem))]
+        [TestCase(typeof(ObserveGroupSystem), typeof(StartGameSystem))]
+        public void CommandGroup_StartGameHasAFixedSlot(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }

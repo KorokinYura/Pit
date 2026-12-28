@@ -1,5 +1,7 @@
 using System;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -9,7 +11,7 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Moves a character in the hub into a hub group, where it goes last, or to the pool; a group left empty is
     /// destroyed, as by a disband. Rejected when the character or the group doesn't exist, either group is in a location
-    /// or waits to go back into one after a load (ReenterLocation), the character is fallen or already there, or a move
+    /// or waits to go back into one after a load (ReenterLocation), the hub isn't open, the character is fallen or already there, or a move
     /// from the pool would pass the ActiveCharacterLimit. Requests are handled by the character's PersistentId, then the
     /// target's, the pool first; the first valid one for a character is applied and its later ones are rejected. The
     /// members are written in place, so a later request of the tick, and the limit, see the moves before it. A watched
@@ -27,6 +29,8 @@ namespace Pit.Sim.Roster
             _requests = SystemAPI.QueryBuilder().WithAll<MoveMemberRequest>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ActiveCharacterLimit>();
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<OpenedLocations>();
         }
 
         [BurstCompile]
@@ -56,6 +60,7 @@ namespace Pit.Sim.Roster
             var emptied = new NativeHashSet<Entity>(requests.Length, Allocator.Temp);
             var rules = new MoveRules
             {
+                IsHubOpen = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true)).IsHubOpen(ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value),
                 Groups = SystemAPI.GetComponentLookup<Group>(true),
                 Members = members,
                 Fallen = SystemAPI.GetComponentLookup<Fallen>(true),
@@ -167,6 +172,7 @@ namespace Pit.Sim.Roster
         /// <summary>Whether a character may go to a group (Entity.Null: the pool), the limit aside, as the tick's moves so far left them.</summary>
         private struct MoveRules
         {
+            public bool IsHubOpen;
             public ComponentLookup<Group> Groups;
             public ComponentLookup<GroupMember> Members;
             public ComponentLookup<Fallen> Fallen;
@@ -199,6 +205,12 @@ namespace Pit.Sim.Roster
                 if (IsInLocation(from) || IsInLocation(to))
                 {
                     reason = "Only in the hub.";
+                    return false;
+                }
+
+                if (!IsHubOpen)
+                {
+                    reason = LocationRefusals.HubClosed;
                     return false;
                 }
 

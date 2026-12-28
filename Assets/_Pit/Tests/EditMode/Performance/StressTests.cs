@@ -3896,7 +3896,7 @@ namespace Pit.Tests.Performance
             private const float ArrivalDistance = 1f;
             /// <summary>Bound to spears here, since no shipped skill for a bar is refused with a sword and with a bow; the warriors hold those.</summary>
             private const string UnmetSkill = "holy_bolt";
-            /// <summary>The looped skill the fighters spend their mana on; every warrior starts with it, at level 1.</summary>
+            /// <summary>The looped skill the fighters spend their mana on, learned with the bar at level 1.</summary>
             private const string CostlySkill = "battle_cry";
             private const int ManaHundredths = 100;
             private const string Bow = "short_bow";
@@ -4475,6 +4475,7 @@ namespace Pit.Tests.Performance
 
             private void FillLoopedBar(Entity character)
             {
+                _sim.SetKnownLevel(character, CostlySkill, 1);
                 var bar = _sim.EntityManager.GetBuffer<SkillBarSlot>(character);
                 for (int slot = 0; slot < bar.Length; slot++)
                 {

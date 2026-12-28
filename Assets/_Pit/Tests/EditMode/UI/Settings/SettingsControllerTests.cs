@@ -498,7 +498,7 @@ namespace Pit.Tests.UI.Settings
         {
             var view = Open();
             Assert.That(view.Quit.Label.text, Is.EqualTo("Quit"), "before the load");
-            _stage.Load.Finish(hasFailed: false, canSave: true);
+            _stage.Load.Finish(canSave: true);
             _stage.Refresh();
             Assert.That(view.Quit.Label.text, Is.EqualTo("Save and quit"));
 
@@ -509,7 +509,7 @@ namespace Pit.Tests.UI.Settings
             view.Quit.onClick.Invoke();
             Assert.That(_stage.Exit.SaveAndQuits, Is.EqualTo(2));
 
-            _stage.Load.Finish(hasFailed: false, canSave: false);
+            _stage.Load.Finish(canSave: false);
             _stage.Refresh();
             Assert.That(view.Quit.Label.text, Is.EqualTo("Quit"), "the repaired save's copy failed: the load didn't fail, the session won't save");
             view.Quit.onClick.Invoke();
@@ -524,7 +524,7 @@ namespace Pit.Tests.UI.Settings
         {
             var view = Open();
             Assert.That(view.Leave.Label.text, Is.EqualTo("Leave to menu"), "before the load");
-            _stage.Load.Finish(hasFailed: false, canSave: true);
+            _stage.Load.Finish(canSave: true);
             _stage.Refresh();
             Assert.That(view.Leave.Label.text, Is.EqualTo("Save and leave to menu"));
 

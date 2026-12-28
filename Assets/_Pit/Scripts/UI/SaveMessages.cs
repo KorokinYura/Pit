@@ -7,7 +7,7 @@ namespace Pit.UI
     /// <summary>
     /// Shows the save session's notices (decision 68), one at a time in the order posted: the next waits while the message
     /// is open, a modal popup is (a question), a drag is on or a text field has the keyboard. Synced by <see cref="UiLoop"/>
-    /// before <see cref="Tavern.TavernOnNewGame"/>, so a broken save's message is up before a new game's tavern could open.
+    /// before <see cref="NewGame.NewGameScreen"/>, so a broken save's message is up before a new game's creation screen could open.
     /// </summary>
     public sealed class SaveMessages
     {

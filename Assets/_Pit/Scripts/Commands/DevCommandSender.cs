@@ -3,6 +3,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -41,6 +42,11 @@ namespace Pit.Commands
         public void HealGroup(Entity group)
         {
             _writer.Write(new HealGroupRequest { Group = group });
+        }
+
+        public void OpenLocations()
+        {
+            _writer.Write(new OpenLocationsRequest());
         }
     }
 }

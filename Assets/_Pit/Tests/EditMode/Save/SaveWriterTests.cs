@@ -116,6 +116,27 @@ namespace Pit.Tests.Save
             Assert.That(save.Groups.Single().LocationId, Is.EqualTo(Id("field")));
         }
 
+        /// <summary>
+        /// A send to a closed location will be refused, so it is no place to come back to (the load would open it); another
+        /// send of the same group still counts.
+        /// </summary>
+        [Test]
+        public void Write_PendingSendToAClosedLocation_NotThePlace([Values(false, true)] bool hasOpenOne)
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.CloseLocation("field");
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SendGroupRequest { Group = group, LocationId = new ContentId("field") });
+            if (hasOpenOne)
+            {
+                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SendGroupRequest { Group = group, LocationId = new ContentId("arena") });
+            }
+
+            var save = _writer.Write(sim.World);
+
+            Assert.That(save.Groups.Single().LocationId, Is.EqualTo(hasOpenOne ? Id("arena") : 0));
+        }
+
         [Test]
         public void Write_GroupWithoutMembers_Skipped()
         {

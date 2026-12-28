@@ -7347,7 +7347,6 @@ MonoBehaviour:
   FemaleChancePermille: 500
   BeardChancePermille: 500
   MaleNames:
-  - Aldric
   - Bran
   - Cedric
   - Doran
@@ -7356,7 +7355,6 @@ MonoBehaviour:
   - Hugh
   - Ivo
   - Jory
-  - Konrad
   - Leif
   - Merek
   - Osric

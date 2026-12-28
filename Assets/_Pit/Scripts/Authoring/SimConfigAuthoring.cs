@@ -32,6 +32,10 @@ namespace Pit.Authoring
         [Min(1f)]
         public float LocationSpacing = 1000f;
 
+        [Header("A new game")]
+        [Tooltip("Where the first character begins, at the location's entry; a new game has only this location open. Not the hub. Empty: every location is open and the first group stays in the hub.")]
+        public LocationAsset? StartLocation;
+
         [Header("Roster and items")]
         [Min(1)]
         public int InventorySlotCount = 20;
@@ -314,7 +318,22 @@ namespace Pit.Authoring
                 RejoinDelayTicks = RejoinDelayTicks,
                 RiseTicks = RiseTicks,
                 HandOverDistance = HandOverDistance,
+                StartLocation = StartLocation != null ? new ContentId(StartLocation.name) : default,
             };
+        }
+
+        /// <summary>Throws ArgumentException when StartLocation is the hub, which no group can be sent to, or isn't in the catalog.</summary>
+        public void CheckStartLocation(ContentCatalog catalog)
+        {
+            if (StartLocation == null)
+            {
+                return;
+            }
+
+            if (StartLocation.IsHub || !catalog.Assets.Contains(StartLocation))
+            {
+                throw new ArgumentException($"SimConfigAuthoring.StartLocation is '{StartLocation.name}': a new game begins in a location of the content catalog that is not the hub.");
+            }
         }
 
         /// <summary>
@@ -653,7 +672,8 @@ namespace Pit.Authoring
                 AddComponent(entity, authoring.CreateLevelingRules());
                 AddComponent(entity, authoring.CreateMovementRules());
                 AddComponent(entity, authoring.CreateDecisionRules());
-                // The crystal id comes from the asset's name.
+                // The start location's and the crystal's ids come from their assets' names.
+                DependsOn(authoring.StartLocation);
                 DependsOn(authoring.Crystal);
                 if (authoring.Crystal == null && authoring.CrystalValue > 0)
                 {

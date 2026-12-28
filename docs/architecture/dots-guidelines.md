@@ -83,9 +83,10 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ```
 FixedStepSimulationSystemGroup
-  SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → hire → create group →
+  SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → open locations (a test tool) →
+                     hire → start game → create group →
                      move member → reorder group → disband → send → recall → rejoin → heal group → revive → observe → give item →
-                     give gold → give experience → kill enemies (the heal, the gives and the kill are the debug panel's
+                     give gold → give experience → kill enemies (the opening, the heal, the gives and the kill are the debug panel's
                      test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
                      then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
                      buy → enhance → instance attach → dismantle → craft → heal and mana thresholds → search distance →
@@ -158,7 +159,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - Logging: `Debug.Log*` in managed code; in Burst only `Debug.Log` with string literals/`FixedString`.
 - Comments explain "why", not "what".
 - Magic numbers go to config (a singleton component from authoring), not code.
-- Content-driven simulation entities (enemies, ground items, hired characters) are created in code from blob data through small factories (`UnitFactory`, `CharacterFactory`); a factory is shared by every path that creates the entity (hiring and the save loader both use `CharacterFactory`: `CreateNew` for a hire, dressed in its class's starting gear, `Create` with empty equipment for the loader, which restores the saved equipment); bakers are for authored scene objects (config, content catalog).
+- Content-driven simulation entities (enemies, ground items, hired characters, groups) are created in code from blob data through small factories (`UnitFactory`, `CharacterFactory`, `GroupFactory`); a factory is shared by every path that creates the entity (hiring and the save loader both use `CharacterFactory`: `CreateNew` for a hire, dressed in its class's starting gear, `Create` with empty equipment for the loader, which restores the saved equipment); bakers are for authored scene objects (config, content catalog).
 
 ---
 

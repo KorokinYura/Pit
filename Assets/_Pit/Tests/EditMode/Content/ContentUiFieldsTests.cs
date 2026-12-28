@@ -343,6 +343,9 @@ namespace Pit.Tests.Content
                 }
             }
 
+            // docs/design/demo-story.md: a hired "Bruna" would be taken for the sergeant.
+            var storyPeople = new[] { "Aldric", "Bruna", "Odo", "Marta", "Hask", "Wen", "Sedge", "Finn", "Konrad", "Rask", "Vane" };
+            Assert.That(appearance.MaleNames.Concat(appearance.FemaleNames).Intersect(storyPeople, StringComparer.OrdinalIgnoreCase), Is.Empty, "no name of the story's people");
             Assert.That(appearance.FemaleChancePermille, Is.EqualTo(500), "today's even odds");
             Assert.That(appearance.BeardChancePermille, Is.EqualTo(500));
         }
@@ -417,6 +420,8 @@ namespace Pit.Tests.Content
             {
                 characterClass.DisplayName = "";
                 characterClass.Icon = null;
+                // Not none: a starter class needs its two.
+                characterClass.Lines = new List<string> { "Another", "text" };
             }
 
             foreach (var effect in bare.OfType<EffectAsset>())

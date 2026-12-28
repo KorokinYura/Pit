@@ -15,6 +15,7 @@ MonoBehaviour:
   DisplayName: Healer
   Icon: {fileID: 21300000, guid: 30d89c01c2909b24b9ae9028e5c3c6c7, type: 3}
   IsStarter: 0
+  Lines: []
   BaseStats:
     MaxHp: 80
     Attack: 2

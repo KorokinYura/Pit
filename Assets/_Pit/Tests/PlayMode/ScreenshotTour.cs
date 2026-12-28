@@ -2344,7 +2344,7 @@ namespace Pit.Tests.PlayMode
             _windBefore = _game.SetWind(WindChoice.Light);
             HealWatchedGroup();
             _group = _game.Container.Resolve<WatchedLocation>().Group;
-            // A new game opens the tavern by itself.
+            // An earlier stop's.
             CloseWindows();
             ShowOnCamera();
             yield return Play(SettleSeconds);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
+using Pit.Sim.Locations;
 using Pit.UI.Common;
 using Unity.Entities;
 using UnityEngine;
@@ -17,6 +18,8 @@ namespace Pit.UI.GroupPanel
     /// </summary>
     public sealed class GroupPanelView : MonoBehaviour
     {
+        private const string HubName = "Hub";
+        private const string HubDescription = "Look at the hub.";
         private const string GroupsName = "Groups";
         private const string GroupsDescription = "Open or close the groups window.";
         private const string QuestsName = "Quests";
@@ -96,7 +99,7 @@ namespace Pit.UI.GroupPanel
             Scroll.viewport.GetComponent<RectMask2D>().padding = new Vector4(0f, 0f, -(config.GroupPanelWidth + config.GroupEffectsWidth), 0f);
             List.spacing = config.GroupEntrySpacing;
             FirstGroup.gameObject.SetActive(false);
-            HubTip.Attach(tooltip, "Hub", "Look at the hub.", rect);
+            HubTip.Attach(tooltip, HubName, HubDescription, rect);
             GroupsTip.Attach(tooltip, GroupsName, GroupsDescription, rect);
             HubButton.onClick.AddListener(() => HubAsked?.Invoke());
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
@@ -167,6 +170,16 @@ namespace Pit.UI.GroupPanel
             GroupsTip.Say(default(KeyTitle).Of(GroupsName, groupsKeys), GroupsDescription);
             QuestsTip.Say(default(KeyTitle).Of(QuestsName, questsKeys), QuestsDescription);
             ToolTip.Say(default(KeyTitle).Of(ToolName, toolKeys), ToolDescription);
+        }
+
+        /// <summary>Dims the Hub button while the hub is closed and says why in its tooltip; writes only a change.</summary>
+        public void ShowHubButton(bool isOpen)
+        {
+            if (isOpen != HubButton.interactable)
+            {
+                HubButton.interactable = isOpen;
+                HubTip.Say(HubName, isOpen ? HubDescription : LocationRefusals.HubClosed);
+            }
         }
 
         public void ShowGroupsButton(bool isUsable)

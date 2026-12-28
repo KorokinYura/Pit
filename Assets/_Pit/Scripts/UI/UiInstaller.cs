@@ -10,6 +10,7 @@ using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.NewGame;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -98,13 +99,14 @@ namespace Pit.UI
             // defaults, the category last shown and the exit come from the composition root.
             builder.Register<SettingsCatalog>(Lifetime.Singleton);
             builder.Register<SettingsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // The save's messages, from the notices SimInstaller registers; before the tavern of a new game.
+            // The save's messages, from the notices SimInstaller registers; before a new game's creation screen.
             builder.Register<IFolderOpener, UnityFolderOpener>(Lifetime.Singleton);
             builder.Register<SaveMessageText>(Lifetime.Singleton);
             builder.Register(CreateMessageDialog, Lifetime.Singleton);
             builder.Register<SaveMessages>(Lifetime.Singleton);
-            // Opens the tavern on Hire once in a new game; LoadStatus and SaveNotices come from SimInstaller.
-            builder.Register<TavernOnNewGame>(Lifetime.Singleton);
+            // The creation screen, made only when a game has no character; LoadStatus and SaveNotices come from SimInstaller.
+            builder.Register<NewGameFactory>(Lifetime.Singleton);
+            builder.Register<NewGameScreen>(Lifetime.Singleton);
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

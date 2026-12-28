@@ -36,7 +36,8 @@ namespace Pit.Tests.Support
     /// Each Tick runs exactly one fixed step. The config and rules come from <see cref="TestConfig"/> unless other settings
     /// are given (the balance report runs the shipped ones). <c>decisions: false</c> switches the AI off (see
     /// <see cref="DisableDecisions"/>), <c>enemyDecisions: false</c> the enemies' only, <c>ticks</c> runs that many ticks
-    /// before the constructor returns and <c>stashCapacity</c> replaces the config's.
+    /// before the constructor returns and <c>stashCapacity</c> replaces the config's. Every location is open, whatever the
+    /// settings say, unless <c>startLocation</c> names the one a new game begins in.
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -50,7 +51,7 @@ namespace Pit.Tests.Support
         // The shop deals' ids, numbered as ShopCommandSender numbers them.
         private ulong _lastDealId;
 
-        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, bool enemyDecisions = true, int ticks = 0, int? stashCapacity = null)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, bool enemyDecisions = true, int ticks = 0, int? stashCapacity = null, string? startLocation = null)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
@@ -72,6 +73,7 @@ namespace Pit.Tests.Support
                 // The world's seed: SimStateBootstrapSystem starts SimRandom from the config's.
                 config.RandomSeed = seed;
                 config.StashCapacity = stashCapacity ?? config.StashCapacity;
+                config.StartLocation = startLocation != null ? new ContentId(startLocation) : default;
                 _deltaTime = 1f / config.TicksPerSecond;
 
                 _config = config;
@@ -894,6 +896,36 @@ namespace Pit.Tests.Support
         {
             Hire("starter", "warrior");
             return Hire(name, classKey);
+        }
+
+        /// <summary>Begins a new game with a character of the class in the content's default look and runs one tick; returns it, or Entity.Null when it was refused.</summary>
+        public Entity StartGame(string name, string classKey)
+        {
+            Queue(new StartGameRequest { Name = name, ClassId = new ContentId(classKey), Look = GetSingleton<ContentDatabase>().Blob.Value.Appearance.Default });
+            Tick();
+            return FindCharacter(name);
+        }
+
+        /// <summary>The keys of the open locations, of these.</summary>
+        public string[] OpenOf(params string[] locationKeys)
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<OpenedLocation>());
+            var opened = new OpenedLocationLookup(query.GetSingletonBuffer<OpenedLocation>(true));
+            return locationKeys.Where(key => opened.IsOpen(new ContentId(key))).ToArray();
+        }
+
+        /// <summary>Closes an open location; the hub too, by its key.</summary>
+        public void CloseLocation(string locationKey)
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            var opened = query.GetSingletonBuffer<OpenedLocation>();
+            for (int i = opened.Length - 1; i >= 0; i--)
+            {
+                if (opened[i].LocationId == new ContentId(locationKey))
+                {
+                    opened.RemoveAt(i);
+                }
+            }
         }
 
         /// <summary>The character with this name, or Entity.Null.</summary>

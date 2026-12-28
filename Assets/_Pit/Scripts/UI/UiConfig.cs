@@ -5,6 +5,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Menu;
+using Pit.UI.NewGame;
 using Pit.UI.Statistics;
 using Pit.UI.TopBar;
 using Pit.UI.Village;
@@ -114,7 +115,9 @@ namespace Pit.UI
 
         [Header("Main menu")]
         public MenuView MenuPrefab = null!;
-        [Tooltip("The main menu's background.")]
+        [Tooltip("A new game's creation screen.")]
+        public NewGameView NewGamePrefab = null!;
+        [Tooltip("The main menu's and the creation screen's background.")]
         public Color MenuBackgroundColor;
         [Tooltip("A page or a question of the main menu takes no clicks for this many seconds after it appears, so that a double click doesn't press what the first click brought.")]
         [Min(0f)]

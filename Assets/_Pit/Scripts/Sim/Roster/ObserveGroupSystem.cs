@@ -1,4 +1,6 @@
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -6,7 +8,7 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Switches which group the player watches; Entity.Null is the hub view. Several requests in one tick follow
+    /// Switches which group the player watches; Entity.Null is the hub view, refused while the hub isn't open. Several requests in one tick follow
     /// <see cref="ObserveRequestOrder"/> (also used by the save writer): the last valid one in group PersistentId order
     /// stays observed.
     /// </summary>
@@ -22,11 +24,14 @@ namespace Pit.Sim.Roster
             _requests = SystemAPI.QueryBuilder().WithAll<ObserveGroupRequest>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ObservedGroup>();
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<OpenedLocations>();
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            bool isHubOpen = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true)).IsHubOpen(ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value);
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var observed = SystemAPI.GetSingletonRW<ObservedGroup>();
@@ -43,7 +48,7 @@ namespace Pit.Sim.Roster
                 isGroup[i] = groups.HasComponent(group);
             }
 
-            var watched = new ObserveRequestOrder().Apply(observed.ValueRO.Group, requests, groupIds, isGroup, out int rejected);
+            var watched = new ObserveRequestOrder().Apply(observed.ValueRO.Group, requests, groupIds, isGroup, isHubOpen, out int rejected, out int refusedHubViews);
             if (watched != observed.ValueRO.Group)
             {
                 observed.ValueRW.Group = watched;
@@ -52,6 +57,11 @@ namespace Pit.Sim.Roster
             for (int i = 0; i < rejected; i++)
             {
                 rejections.Reject("Group does not exist.");
+            }
+
+            for (int i = 0; i < refusedHubViews; i++)
+            {
+                rejections.Reject(LocationRefusals.HubClosed);
             }
 
             requests.Dispose();

@@ -176,7 +176,7 @@ namespace Pit.UI.Tavern
             if (_chosen != null)
             {
                 Load(_chosen);
-                _view.DrawEditor(Editor.Look, _reader.Options);
+                _view.LookRows.Draw(Editor.Look, _reader.Options);
                 _view.DrawPlate(_chosen.Name);
                 _view.Look.Show(_chosen.ClassId, Editor.Look, Worn(), false, now);
             }

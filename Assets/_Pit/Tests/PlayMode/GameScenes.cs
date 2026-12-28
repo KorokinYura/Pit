@@ -12,6 +12,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
@@ -145,12 +146,13 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Puts the game in the state every fixture starts from: a living hero in the field, watched. Play mode lasts the
-        /// whole run, so an earlier fixture may have left its group wiped out in the field (a dead group lies there until
-        /// Recall): then it is recalled first, as a player's click would send it (the command sender from the container),
-        /// and Quick start sends it again, whole. An earlier fixture's Esc with nothing else to take it opened the settings
-        /// window, which stays over the screen's middle: it is closed. Every wait is bounded in real time; the time scale
-        /// is put back after. After <see cref="Load"/>.
+        /// Puts the game in the state every fixture starts from: a group in the field, watched, with a living member and every
+        /// member switched to Auto, every location open. Play mode lasts the whole run, so an earlier fixture may have left its
+        /// group wiped out in the field (a dead group lies there until Recall) or where a new game begins, its character waiting
+        /// for the player's orders: then it is recalled first, as a player's click would send it (the command sender from the
+        /// container), and Quick start sends it again, whole. An earlier fixture's Esc with nothing else to take it opened the
+        /// settings window, which stays over the screen's middle: it is closed. Every wait is bounded in real time; the time
+        /// scale is put back after. After <see cref="Load"/>.
         /// </summary>
         public IEnumerator StartFresh()
         {
@@ -163,7 +165,21 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = EntryTimeScale;
             try
             {
-                if (watched.IsLocation && !HasLivingMember(watched.Group))
+                var locations = container.Resolve<SendableLocations>();
+                if (watched.IsLocation && !locations.AreAllOpen)
+                {
+                    // Before a recall: the hub of a new game is closed.
+                    container.Resolve<IDevCommandSender>().OpenLocations();
+                    float openDeadline = Time.realtimeSinceStartup + TickSeconds;
+                    while (!locations.AreAllOpen && Time.realtimeSinceStartup < openDeadline)
+                    {
+                        yield return null;
+                    }
+
+                    Assert.That(locations.AreAllOpen, Is.True, $"every location was opened within {TickSeconds} s");
+                }
+
+                if (watched.IsLocation && (watched.Id != locations.All[0].Id || !HasLivingMember(watched.Group)))
                 {
                     container.Resolve<ISimCommandSender>().RecallGroup(watched.Group);
                     float recallDeadline = Time.realtimeSinceStartup + RecallSeconds;
@@ -172,7 +188,7 @@ namespace Pit.Tests.PlayMode
                         yield return null;
                     }
 
-                    Assert.That(watched.IsLocation, Is.False, $"the wiped-out group was recalled to the hub within {RecallSeconds} s");
+                    Assert.That(watched.IsLocation, Is.False, $"the group was recalled to the hub within {RecallSeconds} s");
                 }
 
                 var quickStart = container.Resolve<QuickStart>();
@@ -191,6 +207,16 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation, Is.True, $"Quick start got the hero into the field within {EntrySeconds} s");
             Assert.That(HasLivingMember(watched.Group), Is.True, "the hero in the field is alive");
+            foreach (var member in World.EntityManager.GetBuffer<GroupMemberEntry>(watched.Group, true).ToNativeArray(Allocator.Temp))
+            {
+                if (!IsAuto(member.Character))
+                {
+                    container.Resolve<ISimCommandSender>().SetControlMode(member.Character, ControlMode.Auto);
+                }
+            }
+
+            yield return NextTick();
+            Assert.That(AreAllAuto(watched.Group), Is.True, "every member was switched to Auto within a tick");
             yield return FadeEnd();
         }
 
@@ -301,6 +327,26 @@ namespace Pit.Tests.PlayMode
                     entityManager.SetComponentData(member, new Health { Current = entityManager.GetComponentData<FinalStats>(member).Value.MaxHp });
                 }
             }
+        }
+
+        /// <summary>Whether every member of a group, fallen ones too, is under the AI's control.</summary>
+        private bool AreAllAuto(Entity group)
+        {
+            var members = World.EntityManager.GetBuffer<GroupMemberEntry>(group, true);
+            for (int i = 0; i < members.Length; i++)
+            {
+                if (!IsAuto(members[i].Character))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool IsAuto(Entity character)
+        {
+            return World.EntityManager.GetComponentData<Control>(character).Mode == ControlMode.Auto;
         }
 
         /// <summary>Whether a group has a member that is not fallen.</summary>

@@ -73,7 +73,7 @@
 
 ## Skills with several hits **[Yura, 2026-12-23]**
 
-- **Double strike** (warrior, built): two quick blows at one enemy, one after the other (see combat, Hit timing, several hits). **[Yura, 2026-12-23]** **[builder]** Physical, in the Physical category, each blow a full one, with Whirlwind's weapons and reach, learned for gold; its further levels raise the `DamagePercent` of both. The numbers are placeholders, in the asset (`double_strike`) and on the class's `Learnable` list.
+- **Double strike** (warrior, built): two quick blows at one enemy, one after the other (see combat, Hit timing, several hits). **[Yura, 2026-12-23]** **[builder]** Physical, in the Physical category, each blow a full one, with Whirlwind's weapons and reach, known from the hire; its further levels raise the `DamagePercent` of both. The numbers are placeholders, in the asset (`double_strike`).
 
 ## Taunt **[Yura, 2026-12-23]**
 

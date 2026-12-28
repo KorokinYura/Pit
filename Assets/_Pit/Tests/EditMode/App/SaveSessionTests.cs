@@ -283,7 +283,7 @@ namespace Pit.Tests.App
             _sim.Tick();
             session.Tick();
 
-            Assert.That((_rig.Status.IsDone, _rig.Status.HasFailed, _rig.Status.CanSave), Is.EqualTo((true, false, true)));
+            Assert.That((_rig.Status.IsDone, _rig.Status.CanSave), Is.EqualTo((true, true)));
             Assert.That((saves.Loads, saves.SetAsideChecks, _rig.Notices.IsPending), Is.EqualTo((0, 0, false)), "the old save is not touched before the first save");
 
             session.SaveIfLoaded();

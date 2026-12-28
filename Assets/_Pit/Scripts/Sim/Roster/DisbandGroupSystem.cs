@@ -1,4 +1,6 @@
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -7,7 +9,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Disbands a group that is in the hub: members return to the pool, none of them fallen (a group loaded from a save
-    /// may wait in the hub with fallen members for one tick before it goes back in), and the group is destroyed.
+    /// may wait in the hub with fallen members for one tick before it goes back in), and the group is destroyed. Refused
+    /// while the hub isn't open: a group is there only on its way into a location, and its members would be stuck.
     /// Requests are handled in group PersistentId order; a second request for a group disbanded this tick is rejected.
     /// Disbanding the watched group asks for the hub view with an ObserveGroupRequest (ObserveGroupSystem, later this
     /// tick, stays the only code that switches ObservedGroup), so ObservedGroup never names a destroyed group; an observe
@@ -24,11 +27,14 @@ namespace Pit.Sim.Roster
         {
             _requests = SystemAPI.QueryBuilder().WithAll<DisbandGroupRequest>().Build();
             state.RequireForUpdate(_requests);
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<OpenedLocations>();
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            bool isHubOpen = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true)).IsHubOpen(ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value);
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
@@ -60,6 +66,12 @@ namespace Pit.Sim.Roster
                 if (groups[group].Location != Entity.Null)
                 {
                     rejections.Reject("Recall the group before disbanding it.");
+                    continue;
+                }
+
+                if (!isHubOpen)
+                {
+                    rejections.Reject(LocationRefusals.HubClosed);
                     continue;
                 }
 

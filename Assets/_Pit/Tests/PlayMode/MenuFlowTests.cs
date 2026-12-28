@@ -9,11 +9,14 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
 using Pit.DevTools;
+using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.UI.Menu;
+using Pit.UI.NewGame;
 using Pit.UI.Settings;
 using Unity.Collections;
 using Unity.Entities;
@@ -90,7 +93,7 @@ namespace Pit.Tests.PlayMode
             var firstNames = Names();
             if (firstNames.Length == 0)
             {
-                yield return Hire("Slotone");
+                yield return Create("Slotone");
                 firstNames = Names();
             }
 
@@ -115,7 +118,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(Names(), Is.Empty, "a new game");
             Assert.That(Gold(), Is.Not.EqualTo(1111));
             AssertOneWorld();
-            yield return Hire("Slottwo");
+            yield return Create("Slottwo");
             SetGold(2222);
             yield return _game.NextTick();
 
@@ -223,10 +226,19 @@ namespace Pit.Tests.PlayMode
             yield return Until(() => _game.Container.Resolve<LoadStatus>().IsDone, "the save's load is done");
         }
 
-        private IEnumerator Hire(string name)
+        /// <summary>As the player begins a new game: the creation screen's name and Begin, until the group stands where a game begins.</summary>
+        private IEnumerator Create(string name)
         {
-            _game.Container.Resolve<ISimCommandSender>().Hire(name, new ContentId("warrior"));
-            yield return Until(() => Names().Contains(name), $"{name} is hired");
+            var screen = _game.Container.Resolve<NewGameScreen>();
+            yield return Until(() => screen.IsOpen, "the creation screen is open");
+            Assert.That(screen.View!.Cards, Has.Count.EqualTo(3), "the starter classes");
+            screen.View.Name.Field.text = name;
+            yield return null;
+            screen.View.Begin.onClick.Invoke();
+            yield return Until(() => !screen.IsOpen, "the creation screen closed by itself");
+            Assert.That(Names(), Is.EqualTo(new[] { name }));
+            Assert.That(_game.Container.Resolve<WatchedLocation>().Id, Is.EqualTo(new ContentId("outpost")));
+            Assert.That(_game.Container.Resolve<SendableLocations>().IsHubOpen, Is.False);
         }
 
         private IEnumerator Until(Func<bool> isDone, string what)

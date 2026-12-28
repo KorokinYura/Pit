@@ -71,6 +71,30 @@ namespace Pit.Tests.Integration
         }
 
         [Test]
+        public void OpenedLocation_ChangesHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1, startLocation: "arena");
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+
+            AssertChangesHash(sim, "another open", () => query.GetSingletonBuffer<OpenedLocation>().Add(new OpenedLocation { LocationId = new ContentId("field") }));
+        }
+
+        /// <summary>A load lists the open locations in the content's order, the game in the order they opened: the same state.</summary>
+        [Test]
+        public void OpenedLocations_OrderDoesNotChangeHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1, startLocation: "arena");
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            query.GetSingletonBuffer<OpenedLocation>().Add(new OpenedLocation { LocationId = new ContentId("field") });
+            var before = new SimStateHasher().Hash(sim);
+
+            var opened = query.GetSingletonBuffer<OpenedLocation>();
+            (opened[0], opened[1]) = (opened[1], opened[0]);
+
+            Assert.That(new SimStateHasher().Hash(sim), Is.EqualTo(before));
+        }
+
+        [Test]
         public void Appearance_ChangesHash()
         {
             using var sim = new SimTestWorld();

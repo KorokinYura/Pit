@@ -61,6 +61,8 @@ namespace Pit.Authoring
                 if (config != null)
                 {
                     DependsOn(config.Crystal);
+                    DependsOn(config.StartLocation);
+                    config.CheckStartLocation(authoring.Catalog);
                 }
                 else
                 {
