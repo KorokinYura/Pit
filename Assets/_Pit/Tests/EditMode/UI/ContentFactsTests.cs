@@ -809,8 +809,9 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A regeneration (Plan 06 M4 Task 1): a final stat's hundredths as points with one decimal, an amount something gives as
-        /// whole points, both per regeneration step in seconds; a share of it is a plain percent.
+        /// A regeneration: a character's, a final stat's hundredths as points with one decimal per regeneration step in seconds;
+        /// what something gives, whole points with their sign and without the step, its total too (Yura, 2026-12-28); a share of
+        /// it is a plain percent.
         /// </summary>
         [Test]
         public void StatLine_Regeneration_PerIntervalOfConfig()
@@ -818,11 +819,17 @@ namespace Pit.Tests.UI
             var text = new StringBuilder(64);
             Assert.That(Written(text, StatFormat.PerInterval, 100), Is.EqualTo("1.0 / 5 s"));
             Assert.That(Written(text, StatFormat.PerInterval, 1059), Is.EqualTo("10.5 / 5 s"), "cut to a tenth, never more than it gives");
-            Assert.That(Amount(text, StatFormat.PerInterval, 2, false), Is.EqualTo("+2 / 5 s"));
-            Assert.That(Amount(text, StatFormat.PerInterval, -2, false), Is.EqualTo("-2 / 5 s"));
+            Assert.That(Amount(text, StatFormat.PerInterval, 2, false), Is.EqualTo("+2"));
+            Assert.That(Amount(text, StatFormat.PerInterval, -2, false), Is.EqualTo("-2"));
             Assert.That(Amount(text, StatFormat.PerInterval, 50, true), Is.EqualTo("+50%"));
 
             var line = new StatLine { Format = StatFormat.PerInterval };
+            line.AppendTotal(text.Clear(), 2, isPercent: false);
+            Assert.That(text.ToString(), Is.EqualTo("+2"), "an item's total keeps the plus");
+            line.AppendTotal(text.Clear(), -2, isPercent: false);
+            Assert.That(text.ToString(), Is.EqualTo("-2"));
+            line.AppendPart(text.Clear(), 2, isPercent: false);
+            Assert.That(text.ToString(), Is.EqualTo("2"), "a total's own part");
             Assert.That(() => line.Append(text.Clear(), 1059, _facts.PerInterval), Is.Not.AllocatingGCMemory());
 
             _sim.SetSingleton(new RegenRules { IntervalTicks = 25 });
@@ -844,10 +851,10 @@ namespace Pit.Tests.UI
             Assert.That(Amount(text, StatFormat.Tiles, -5, false), Is.EqualTo("-0.5 tiles"));
             Assert.That(Amount(text, StatFormat.Tiles, 50, true), Is.EqualTo("+50%"));
             var line = new StatLine { Format = StatFormat.Tiles };
-            line.AppendTotal(text.Clear(), 10, isPercent: false, _facts.PerInterval);
+            line.AppendTotal(text.Clear(), 10, isPercent: false);
             Assert.That(text.ToString(), Is.EqualTo("1 tile"));
 
-            Assert.That(() => line.AppendAmount(text.Clear(), 25, isPercent: false, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+            Assert.That(() => line.AppendAmount(text.Clear(), 25, isPercent: false), Is.Not.AllocatingGCMemory());
         }
 
         /// <summary>
@@ -1121,7 +1128,7 @@ namespace Pit.Tests.UI
 
         private string Amount(StringBuilder text, StatFormat format, int amount, bool isPercent)
         {
-            new StatLine { Format = format }.AppendAmount(text.Clear(), amount, isPercent, _facts.PerInterval);
+            new StatLine { Format = format }.AppendAmount(text.Clear(), amount, isPercent);
             return text.ToString();
         }
 

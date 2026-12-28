@@ -49,9 +49,6 @@ namespace Pit.UI.Common
         /// <summary>Rises whenever the selected character's set pieces change, which an item of no one's counts.</summary>
         public uint SelectedSetsVersion => _selected.Sets.Version;
 
-        /// <summary>How a regeneration's number ends (<see cref="ContentFacts.PerInterval"/>), for a stat line written beside an item's texts.</summary>
-        public string PerInterval => _facts.PerInterval;
-
         /// <summary>The display name alone, the content's words (a card or a tooltip writes its +N apart, in its own color).</summary>
         public string NameOf(ContentId id)
         {
@@ -252,7 +249,8 @@ namespace Pit.UI.Common
         /// <summary>"Attack speed 80%": a weapon's own, which its holder's is multiplied by; a shield has none.</summary>
         private void AddWeaponSpeed(StringBuilder text, in StatLine stat, int percent)
         {
-            stat.Append(AddLine(text, Markup.Stat).Append(stat.Name).Append(' '), percent, _facts.PerInterval);
+            // A percent has no regeneration step.
+            stat.Append(AddLine(text, Markup.Stat).Append(stat.Name).Append(' '), percent, perInterval: "");
             text.Append(EndColor);
         }
 
@@ -278,7 +276,7 @@ namespace Pit.UI.Common
                 return;
             }
 
-            stat.AppendTotal(AddLine(text, Markup.Stat).Append(stat.Name).Append(' '), own + enhanced, isPercent, _facts.PerInterval);
+            stat.AppendTotal(AddLine(text, Markup.Stat).Append(stat.Name).Append(' '), own + enhanced, isPercent);
             if (enhanced != 0 && own != 0)
             {
                 text.Append(" (");
@@ -290,9 +288,8 @@ namespace Pit.UI.Common
                 }
                 else
                 {
-                    // Said once, by the total: "5 / 5 s (2 +3)".
-                    stat.AppendTotal(text, own, isPercent: false, perInterval: "");
-                    stat.AppendAmount(text.Append(' ').Append(Markup.Enhancement), enhanced, isPercent: false, perInterval: "");
+                    stat.AppendPart(text, own, isPercent: false);
+                    stat.AppendAmount(text.Append(' ').Append(Markup.Enhancement), enhanced, isPercent: false);
                 }
 
                 text.Append(EndColor).Append(')');

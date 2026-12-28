@@ -142,7 +142,7 @@ namespace Pit.UI.Common
         /// <summary>The colors of a skill's and an item's lines.</summary>
         public LineMarkup Markup { get; }
 
-        /// <summary>How a regeneration's number ends, by the regeneration step's length: " / 5 s".</summary>
+        /// <summary>How a character's regeneration ends, by the regeneration step's length: " / 5 s", for the stats window.</summary>
         public string PerInterval { get; private set; } = "";
 
         /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana", in <see cref="Markup"/>'s color.</summary>
@@ -880,14 +880,14 @@ namespace Pit.UI.Common
             if (modifier.Flat != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false, PerInterval);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
 
             if (modifier.Percent != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true, PerInterval);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
         }

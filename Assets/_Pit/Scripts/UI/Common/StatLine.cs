@@ -23,7 +23,7 @@ namespace Pit.UI.Common
         /// Writes a number of this stat as a character has it, allocating nothing once the builder is big enough; not of one in
         /// tiles, which no window shows.
         /// </summary>
-        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
+        /// <param name="perInterval">How a character's regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
         public readonly void Append(StringBuilder text, int value, string perInterval)
         {
             var number = default(NumberText);
@@ -47,24 +47,35 @@ namespace Pit.UI.Common
 
         /// <summary>Writes how much something gives of this stat, with its sign.</summary>
         /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
-        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
-        public readonly void AppendAmount(StringBuilder text, int amount, bool isPercent, string perInterval)
+        public readonly void AppendAmount(StringBuilder text, int amount, bool isPercent)
         {
             if (amount >= 0)
             {
                 text.Append('+');
             }
 
-            AppendTotal(text, amount, isPercent, perInterval);
+            AppendPart(text, amount, isPercent);
         }
 
         /// <summary>
         /// Writes how much of this stat something has in all, an item's total (Yura, 2026-12-21: "Physical attack 9"): a sign
-        /// only when it is negative.
+        /// only when it is negative, except a regeneration's number, which keeps its plus (Yura, 2026-12-28: "+2").
         /// </summary>
         /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
-        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
-        public readonly void AppendTotal(StringBuilder text, int amount, bool isPercent, string perInterval)
+        public readonly void AppendTotal(StringBuilder text, int amount, bool isPercent)
+        {
+            if (Format == StatFormat.PerInterval && !isPercent)
+            {
+                AppendAmount(text, amount, isPercent);
+                return;
+            }
+
+            AppendPart(text, amount, isPercent);
+        }
+
+        /// <summary>Writes a number something gives of this stat without a plus, as one part of a total.</summary>
+        /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
+        public readonly void AppendPart(StringBuilder text, int amount, bool isPercent)
         {
             var number = default(NumberText);
             if (isPercent)
@@ -77,8 +88,8 @@ namespace Pit.UI.Common
 
             if (Format == StatFormat.PerInterval)
             {
-                // What something gives is in whole points, not in the stat's hundredths.
-                number.AppendWhole(text, amount).Append(perInterval);
+                // What something gives is in whole points, not in the stat's hundredths, and says no step.
+                number.AppendWhole(text, amount);
                 return;
             }
 
@@ -88,7 +99,8 @@ namespace Pit.UI.Common
                 return;
             }
 
-            Append(text, amount, perInterval);
+            // No step: a regeneration is written above.
+            Append(text, amount, perInterval: "");
         }
 
         /// <summary>A distance in tenths of a tile: "1 tile", "1.5 tiles", and "0" alone.</summary>

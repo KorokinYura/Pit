@@ -163,9 +163,9 @@ namespace Pit.Tests.UI
             AssertBody("Attack speed 10%", "Attack speed 15% of total (10% +5%)");
         }
 
-        /// <summary>A regeneration's step is said once, by the total (Plan 06 M4 Task 1).</summary>
+        /// <summary>The total has its sign (Yura, 2026-12-28), its parts in brackets as any stat's.</summary>
         [Test]
-        public void Regeneration_Enhanced_StepSaidOnce()
+        public void Regeneration_Enhanced_TotalHasPlus()
         {
             Assert.That(_stage.Assets.TryGetItem(_stage.LeatherCap, out var cap), Is.True, "precondition");
             cap!.MaxEnhancementLevel = 10;
@@ -174,7 +174,7 @@ namespace Pit.Tests.UI
 
             Show(new ShownItem(_stage.LeatherCap, level: 3));
 
-            AssertBody("Mana regeneration 5 / 5 s (2 +3)");
+            AssertBody("Mana regeneration +5 (2 +3)");
         }
 
         [Test]
@@ -201,6 +201,17 @@ namespace Pit.Tests.UI
 
             Assert.That(drawn, Is.EqualTo((shown.Name.text, shown.Name.color, shown.Description.text)));
             Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 20\nMagic attack 7\nAttack speed 100%"), "its stats only, the total without +");
+        }
+
+        [TestCase("sapphire_ring", "Max mana 20\nMana regeneration +2\nMagic defense 20")]
+        [TestCase("jade_necklace", "Health regeneration +3\nMagic defense 25")]
+        public void Tooltip_ShippedRegeneration_ReadsAsPlus(string item, string body)
+        {
+            using var bar = new BottomBarStage();
+
+            bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId(item), place: ItemPlace.Inventory));
+
+            Assert.That(default(DrawnText).Of(bar.Tooltip.Description), Is.EqualTo(body));
         }
 
         /// <summary>
