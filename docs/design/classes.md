@@ -81,6 +81,7 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 - Any of its weapons: Blade storm and Charge (built). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
 - Dual wield keeps its level and gold (`Level` and `GoldCost` on the warrior's `Learnable` list), without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
 - **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor (built): without a weapon it could use none of its blows.
+- It has Double strike from the hire, and Battle cry becomes a skill to learn, at the level of the training's first lesson. **[Yura]** So its first skill to use is a blow. Planned for the start of the demo.
 - It no longer teaches the taunt: that is the Guardian's.
 
 ### Guardian (`guardian`, the planned tank)

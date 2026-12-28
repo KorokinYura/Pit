@@ -43,6 +43,28 @@ More rats. Let your hands do the work this time.
 - **NPC:** In the line you don't think about every blow. You'd be dead before you finished the thought.
 - **Done:** Take these. Red keeps you standing, blue keeps you casting. Drink before you need it, not after.
 
+### `no_water_today`: No water today
+
+The outpost drinks from the pond, and vipers have moved in around it. Kill enough of them that a man can fill a bucket.
+
+- **NPC:** Two men went for water this week. One came back, and he can't feel his hand.
+- **NPC:** The bite won't kill you. What comes after it will. When your hands go cold, drink the red one.
+- **Done:** Good. Tonight we boil something other than leather.
+
+### `nothing_stays_buried`: Nothing stays buried
+
+We bury our dead by the old wood, and the foxes dig them up. Thin them out.
+
+- **NPC:** One fox is nothing. Hit it, then look who else is coming.
+- **Done:** The dead thank you. They're the only ones here with time for it.
+
+### `fat_on_our_bread`: Fat on our bread
+
+The stolen grain goes to a burrow on the far side of the wood, and the rats around it have grown big on it. Clear the way.
+
+- **NPC:** These won't wait for you to start. Nothing out there ever taught them to be afraid.
+- **Done:** Still standing. Take these. Drink some, keep some. You'll need them after you've left me.
+
 ### `the_rat_king`: The rat king
 
 The rats don't eat all they steal. They carry it down the burrow to something. Kill it.
