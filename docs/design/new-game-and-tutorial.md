@@ -38,11 +38,11 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 - The first character starts on manual control, since on autobattle it takes no orders; step 5 switches autobattle on.
 - The auto-attack and holding a place are taught on the first rats (step 3). **[Yura]**
 - A first character that is a mage keeps the auto-attack off, as every mage does, and learns to cast on the dummy. **[Yura]**
-- Every starter class has a skill to learn at the level of step 4. The training's quests give the gold for one skill at each of the levels 2, 3 and 4, each in time for its level: the first by step 3.
+- Every starter class has a skill to learn at the level of step 4. The training's quests give the gold for one skill at each of the levels 2, 3 and 4: the first by step 3, the others at the claim of the step in which the level is reached.
 - The quest of step 10 counts a weapon made before it was taken.
 - Step 5 gives a few potions for the vipers. Step 8 gives ten health and ten mana potions, more than the rat king takes, so that some are left for later. **[Yura]** The big rats also drop a potion now and then, so that a character that has used up its own can go on without the shop.
 - The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.
-- **Buttons appear step by step:** a window's button and key come with the quest that teaches it. After the training all are there. **[Yura]** A character that has no quest left in the training sees them all, so a save never locks a window.
+- **Buttons appear step by step:** a window's button and key come with the quest that teaches it, but the groups window is there from the start, since only it has Rejoin. After the training all are there. **[Yura]** A character that has no quest left in the training sees them all, so a save never locks a window.
 - The group reaches the rat cellar by a passage in the ruins and leaves it by one back ([world](world-and-locations.md#opening-locations)). Claiming the king's quest opens the village: from then on Recall and sending work. The quest of step 10 opens the fields and gives the free hire.
 - The rat cellar is an ordinary location: no key, Rejoin works, and the king respawns after ten minutes (its zone's `RespawnTicks`), so a new player can't get stuck. **[Yura]**
 - **The quest plate:** a small plate in the screen's top right corner shows the training quest's name, its objectives with their counters and, below them, the controls the step needs, each a mouse button or a key and what it does. **[Yura]** The keys are read from the input actions. Bruna's lines never name a control.
