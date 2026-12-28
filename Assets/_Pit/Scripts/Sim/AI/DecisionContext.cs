@@ -234,13 +234,42 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// Whether an item at this place is one of the character's dropped ones that wait, or lies beside it (within RetargetDistance): the
+        /// way there is the same.
+        /// </summary>
+        public bool IsBesideDroppedItem(in FixedList64Bytes<DroppedEntry> dropped, float2 place)
+        {
+            for (int i = 0; i < dropped.Length; i++)
+            {
+                if (Tick < dropped[i].RetryTick && GroundItems.HasComponent(dropped[i].Target)
+                    && math.distance(Transforms[dropped[i].Target].Position.xy, place) <= RetargetDistance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// The character doesn't walk to the target again until UnreachableRetryTicks have passed (DroppedTarget); a drop that
         /// pushes out an entry still waiting sets DroppedTarget.HoldTick to the failed search's RepathTick.
         /// </summary>
         public void Drop(Entity character, Entity target)
         {
+            Drop(character, target, Rules.UnreachableRetryTicks);
+        }
+
+        /// <summary>The same for a body or an item the character's walk to is held up at (IsStuckOnWayTo), until HeldUpRetryTicks have passed.</summary>
+        public void DropHeldUp(Entity character, Entity target)
+        {
+            Drop(character, target, Rules.HeldUpRetryTicks);
+        }
+
+        private void Drop(Entity character, Entity target, int ticks)
+        {
             var dropped = DroppedTargets[character];
-            if (Remember(ref dropped.Entries, new DroppedEntry { Target = target, RetryTick = Tick + (uint)Rules.UnreachableRetryTicks }))
+            if (Remember(ref dropped.Entries, new DroppedEntry { Target = target, RetryTick = Tick + (uint)ticks }))
             {
                 dropped.HoldTick = Paths[character].RepathTick;
             }

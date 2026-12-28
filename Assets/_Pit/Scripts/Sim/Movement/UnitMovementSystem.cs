@@ -191,12 +191,12 @@ namespace Pit.Sim.Movement
             bool isCharging = isHeld && _busy.TryGetCharge(unit, out charge);
             var path = _paths[unit];
             bool wasCarried = path.WasCarried || isPushed || isCharging;
-            bool isStuck = path.IsStuck && !isHeld && !isPushed && _moveIntents.IsComponentEnabled(unit);
-            if (path.IsHeld != isHeld || path.WasCarried != wasCarried || path.IsStuck != isStuck)
+            int failedChecks = isHeld || isPushed || !_moveIntents.IsComponentEnabled(unit) ? 0 : path.FailedChecks;
+            if (path.IsHeld != isHeld || path.WasCarried != wasCarried || path.FailedChecks != failedChecks)
             {
                 path.IsHeld = isHeld;
                 path.WasCarried = wasCarried;
-                path.IsStuck = isStuck;
+                path.FailedChecks = failedChecks;
                 _paths[unit] = path;
             }
 
@@ -257,7 +257,7 @@ namespace Pit.Sim.Movement
                     PlannedTarget = intent.TargetPosition,
                     PathFailed = isFailed,
                     IsPartial = result == PathResult.Partial && !isFailed,
-                    IsStuck = path.IsStuck && math.distance(intent.TargetPosition, path.PlannedTarget) <= step.Rules.RetargetDistance,
+                    FailedChecks = math.distance(intent.TargetPosition, path.PlannedTarget) <= step.Rules.RetargetDistance ? path.FailedChecks : 0,
                 };
                 Count(path, _scratch.LastClosedCount);
                 if (isFailed)
@@ -380,13 +380,14 @@ namespace Pit.Sim.Movement
         /// At RepathTick it drops, without a search, the next waypoint a wide body has passed (PathSmoother.HasPassed) and, on a
         /// complete path, the one before a waypoint the body has a clear way to (bodies shoved it past a corner). A unit that is
         /// not due gets its next check (RepathTick, ProgressRemaining) set in <paramref name="path"/> for the caller to write;
-        /// a progress check leaves its answer there too (IsStuck).
+        /// a progress check that fails is counted there, anything else it finds due ends the count (FailedChecks).
         /// </summary>
         private bool CheckPath(ref PathState path, in UnitBody body, float2 targetPosition, DynamicBuffer<PathWaypoint> waypoints,
             float reachDistance, in NavGridView map, in StepContext step)
         {
             if (path.WasCarried || (path.IsPartial && math.distance(body.Position, waypoints[waypoints.Length - 1].Position) <= reachDistance))
             {
+                path.FailedChecks = 0;
                 return true;
             }
 
@@ -401,6 +402,7 @@ namespace Pit.Sim.Movement
 
             if (!path.IsPartial && math.distance(targetPosition, path.PlannedTarget) > step.Rules.WaypointReachDistance)
             {
+                path.FailedChecks = 0;
                 return true;
             }
 
@@ -413,6 +415,7 @@ namespace Pit.Sim.Movement
             float remaining = default(PathLength).From(body.Position, waypoints);
             if (isMiddleDue && remaining <= path.HalfLegLength)
             {
+                path.FailedChecks = 0;
                 return true;
             }
 
@@ -421,11 +424,13 @@ namespace Pit.Sim.Movement
                 return false;
             }
 
-            path.IsStuck = step.Rules.IsStuck(path.ProgressRemaining, remaining);
-            if (path.IsStuck)
+            if (step.Rules.IsStuck(path.ProgressRemaining, remaining))
             {
+                path.FailedChecks++;
                 return true;
             }
+
+            path.FailedChecks = 0;
 
             // Asked last, so a sweep or a ray is cast only for a unit that seems to get on.
             if (!path.IsPartial)

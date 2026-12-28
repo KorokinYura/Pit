@@ -1,8 +1,10 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Movement;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -132,6 +134,36 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(sim.CountOf(hero, "rat_tail"), Is.GreaterThan(0));
+        }
+
+        /// <summary>
+        /// An ally that nothing shoves aside fills the only way to the tail, and the calm rat stands out of reach on the hero's side: the hero
+        /// goes for it for good, instead of a step to it and back again and again.
+        /// </summary>
+        [Test]
+        public void AllyBlocksTheOnlyWay_CalmPassiveOutOfReach_Hit()
+        {
+            var content = Content(Temperament.Passive);
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 10).Where(y => y != 5).Select(y => new int2(5, y)));
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = sim.Hire("hero", "warrior");
+            var ally = sim.Hire("ally", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero, ally), Arena);
+            sim.StandForGood(ally, new float2(5.5f, 5.5f));
+            sim.Teleport(hero, new float2(3.5f, 5.5f));
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 1.5f));
+            // Out of the ally's pickup reach.
+            sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, 5.5f));
+
+            int searches = 0;
+            for (int tick = 0; tick < 100 && sim.EntityManager.HealthInHundredths(rat) == 3000; tick++)
+            {
+                sim.Tick();
+                searches += sim.EntityManager.GetComponentData<PathState>(hero).SearchTick == sim.CurrentTick ? 1 : 0;
+            }
+
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(3000));
+            Assert.That(searches, Is.LessThanOrEqualTo(6), "two or three before the doorway, one to the rat, and the rat may be shoved");
         }
 
         private SimTestWorld NewSim(Temperament temperament)

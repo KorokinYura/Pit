@@ -34,7 +34,7 @@ namespace Pit.Sim.AI
     /// enemy of its location picked by the group's target mode (AutobattleTargets), else the one it goes round something after
     /// (ChaseMemory), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). Who goes to raise a member
     /// spares a calm passive target with its looped skills too; one whose walk to a body or loot is held up (PathState.IsStuck)
-    /// attacks as if neither were there. A member on its way back
+    /// and that can attack goes on as if that weren't there for a while (DroppedTarget). A member on its way back
     /// to its group (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode:
     /// GroupLeaders makes it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the
     /// tick, has already ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk toward a
@@ -383,10 +383,7 @@ namespace Pit.Sim.AI
             }
 
             bool canAttack = attacksByItself && target != Entity.Null;
-            bool hasBody = TryFindBody(character, map, ref context, out var member, out var lying, out var raiseReach);
-            // Held up for good, mostly by calm enemies in a narrow place: it attacks as if there were nobody to raise.
-            bool isHeldUp = hasBody && canAttack && context.IsStuckOnWayTo(character, context.Stands.PlaceToReach(character, member, lying.Position));
-            bool walksToBody = hasBody && !isHeldUp;
+            bool walksToBody = TryFindBody(character, map, canAttack, ref context, out var member, out var lying, out var raiseReach);
             var struck = walksToBody && target != Entity.Null && context.Temper.IsCalmPassive(target) ? Entity.Null : target;
             if (_loopedSkills.TryUseLoopedSkill(character, struck, ref context))
             {
@@ -411,7 +408,7 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            if (!isHeldUp && TryFindLoot(character, map, items, canAttack, ref context, out var lootPosition))
+            if (TryFindLoot(character, map, items, canAttack, ref context, out var lootPosition))
             {
                 context.Stands.Forget(character);
                 context.Move(character, lootPosition, 0f);
@@ -556,11 +553,11 @@ namespace Pit.Sim.AI
         /// The dead member the character would go to raise now (LoopedSkills.TryFindBodyToWalkTo), only while no living enemy but
         /// calm passive ones is near (DecisionContext.IsThreatNear).
         /// </summary>
-        private bool TryFindBody(Entity character, in NavGridView map, ref DecisionContext context, out Entity member, out UnitBody lying, out SkillReach reach)
+        private bool TryFindBody(Entity character, in NavGridView map, bool canAttack, ref DecisionContext context, out Entity member, out UnitBody lying, out SkillReach reach)
         {
             if (context.HasBodies && !context.IsThreatNear)
             {
-                return _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out member, out lying, out reach);
+                return _loopedSkills.TryFindBodyToWalkTo(character, map, canAttack, ref context, out member, out lying, out reach);
             }
 
             member = Entity.Null;
@@ -573,12 +570,13 @@ namespace Pit.Sim.AI
         /// Where the nearest reachable ground item (ties by PersistentId) lies within the character's search radius (edge distance
         /// from its body to the item) that its inventory can take, but only while no living enemy of the location but calm passive
         /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsThreatNear).
-        /// None for a character that <paramref name="canAttack"/> while its walk there is held up: it attacks instead.
+        /// A character that <paramref name="canAttack"/> drops one its walk is held up at, and passes over it and those beside it
+        /// (DecisionContext.DropHeldUp, IsBesideDroppedItem); one with nobody to attack walks there all the same.
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, bool canAttack, ref DecisionContext context, out float2 lootPosition)
         {
             lootPosition = default;
-            bool isFound = false;
+            var loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
             if (!context.HasGroundItems || context.IsThreatNear)
@@ -587,6 +585,7 @@ namespace Pit.Sim.AI
             }
 
             var inventory = new InventoryEditor(context.Inventories[character], context.Content);
+            var dropped = context.DroppedTargets[character].Entries;
             var startCell = map.ToCell(body.Position);
             float nearestDistance = float.MaxValue;
             ulong nearestId = ulong.MaxValue;
@@ -596,16 +595,23 @@ namespace Pit.Sim.AI
                 float distance = math.distance(body.Position, position);
                 ulong id = context.PersistentIds[items[i]].Value;
                 bool isNearer = distance < nearestDistance || (distance == nearestDistance && id < nearestId);
-                if (isNearer && body.EdgeDistanceTo(position) <= searchRadius && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position)))
+                if (isNearer && body.EdgeDistanceTo(position) <= searchRadius && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position))
+                    && !(canAttack && context.IsBesideDroppedItem(dropped, position)))
                 {
-                    isFound = true;
+                    loot = items[i];
                     lootPosition = position;
                     nearestDistance = distance;
                     nearestId = id;
                 }
             }
 
-            return isFound && !(canAttack && context.IsStuckOnWayTo(character, lootPosition));
+            if (loot != Entity.Null && canAttack && context.IsStuckOnWayTo(character, lootPosition))
+            {
+                context.DropHeldUp(character, loot);
+                return false;
+            }
+
+            return loot != Entity.Null;
         }
     }
 }

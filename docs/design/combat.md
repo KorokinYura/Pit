@@ -163,7 +163,7 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 The first that applies:
 
 1. Uses a looped slot of its skill bar that is ready, usable and needed.
-2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Meanwhile its skills spare a calm target too. Held up on the way there or to loot, it attacks.
+2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Meanwhile its skills spare a calm target too. Held up on the way there or to loot, it attacks and leaves that for `HeldUpRetryTicks`.
 3. Picks up loot within its search distance while no living enemy but a calm passive one **[Yura, 2026-12-28]** is within `LootSafeRadius` (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
@@ -219,7 +219,7 @@ When a looped slot is needed:
 
 ### Unreachable target
 
-- When the way to a target fails, the character drops it, picks another and doesn't try it again for `UnreachableRetryTicks`; it remembers up to `DroppedTarget.Capacity` of them, the oldest replaced. **[Yura]** The bodies it walks to are dropped the same way. Leaving the location forgets them.
+- When the way to a target fails, the character drops it, picks another and doesn't try it again for `UnreachableRetryTicks`; it remembers up to `DroppedTarget.Capacity` of them, the oldest replaced. **[Yura]** Bodies too. Leaving the location forgets them.
 - A dropped enemy within the character's own basic attack range is still fought **[Yura]**; with its auto-attack off, one within the range it waits at. A needed clear line counts too. The enemy dropped is the one nearest the point the failed walk aimed at, within `RetargetDistance`, also when the walk was toward loot or the leader.
 - With more unreachable ones than it can remember it stands until `RepathIntervalTicks` have passed, also with a reachable one behind them: one failed search per interval instead of one every tick. **[Yura]**
 

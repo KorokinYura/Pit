@@ -49,9 +49,10 @@ namespace Pit.Sim.AI
         /// <summary>
         /// One whose body lies within the character's SearchRadius (edge distance) where it can walk to, at <paramref name="place"/>.
         /// A body its path just failed to is dropped as an enemy is (DropUnreachable) and passed over meanwhile, so the character
-        /// goes on with everything else instead of trying the same way in every tick.
+        /// goes on with everything else instead of trying the same way in every tick. So is one its walk is held up at, for a shorter
+        /// time and only if the character <paramref name="canAttack"/> meanwhile.
         /// </summary>
-        public bool TryFindToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out Entity body, out float2 place)
+        public bool TryFindToWalkTo(Entity character, in NavGridView map, bool canAttack, ref DecisionContext context, out Entity body, out float2 place)
         {
             body = Entity.Null;
             place = default;
@@ -63,6 +64,11 @@ namespace Pit.Sim.AI
 
             var members = context.GroupEntries[group];
             DropUnreachable(character, members, ref context);
+            if (canAttack)
+            {
+                DropHeldUp(character, members, ref context);
+            }
+
             // Asked after the drop, which may have just begun the hold.
             if (context.IsWalkHeld(character))
             {
@@ -124,6 +130,23 @@ namespace Pit.Sim.AI
             if (nearest != Entity.Null)
             {
                 context.Drop(character, nearest);
+            }
+        }
+
+        /// <summary>
+        /// Every dead member the character's walk is held up at (DecisionContext.IsStuckOnWayTo), so more than one only where their
+        /// bodies lie at one place, joins its DroppedTarget.
+        /// </summary>
+        private void DropHeldUp(Entity character, DynamicBuffer<GroupMemberEntry> members, ref DecisionContext context)
+        {
+            for (int i = 0; i < members.Length; i++)
+            {
+                var member = members[i].Character;
+                if (context.FallenReach.TryFindPlace(member, context.LocationIndex, out var place)
+                    && context.IsStuckOnWayTo(character, context.Stands.PlaceToReach(character, member, place)))
+                {
+                    context.DropHeldUp(character, member);
+                }
             }
         }
 

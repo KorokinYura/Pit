@@ -1047,6 +1047,52 @@ namespace Pit.Tests.Movement
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True, "still walking");
         }
 
+        /// <summary>One failed check may be an ally that is about to step aside; the second in a row makes it stuck.</summary>
+        [Test]
+        public void Stuck_AfterTwoFailedChecksInARow()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            uint interval = (uint)sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            var hero = Party(sim, 1)[0];
+            var held = sim.LocalPosition(hero);
+            sim.OrderMove(hero, new float2(55.5f, 1.5f));
+            sim.Tick();
+            uint planned = SearchTick(sim, hero);
+
+            var stuck = new List<bool>();
+            for (int check = 1; check <= 2; check++)
+            {
+                HoldFor(sim, hero, held, (int)interval);
+                Assert.That(SearchTick(sim, hero), Is.EqualTo(planned + (check * interval)), "precondition: this check failed");
+                stuck.Add(IsStuck(sim, hero));
+            }
+
+            Assert.That(stuck, Is.EqualTo(new[] { false, true }));
+        }
+
+        /// <summary>
+        /// Legs so short that every timer check finds their middle passed first: the searches from there on don't carry the old
+        /// answer along.
+        /// </summary>
+        [Test]
+        public void PartialPath_StuckThenFreed_NotStuckOnTheNextLegs()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(2);
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(55.5f, 1.5f));
+            sim.Tick();
+            HoldFor(sim, hero, sim.LocalPosition(hero), 3 * interval);
+            Assert.That(IsStuck(sim, hero), Is.True, "precondition: held up");
+
+            uint lastSearch = SearchTick(sim, hero);
+            sim.Tick(2 * interval);
+
+            Assert.That((SearchTick(sim, hero) > lastSearch, sim.EntityManager.GetComponentData<PathState>(hero).IsPartial), Is.EqualTo((true, true)), "precondition: on another leg");
+            Assert.That(IsStuck(sim, hero), Is.False);
+        }
+
         /// <summary>A unit walking a partial path freely is not searched again at RepathTick before the leg's middle.</summary>
         [Test]
         public void PartialPath_Progressing_NoTimerSearch()
@@ -1320,11 +1366,19 @@ namespace Pit.Tests.Movement
             var (walker, standing) = (heroes[0], heroes[1]);
             sim.Teleport(walker, new float2(4.5f, 1.5f));
             sim.Teleport(standing, new float2(4.5f, 5.5f));
-            var mass = sim.EntityManager.GetComponentData<PhysicsMass>(standing);
-            mass.InverseMass = 0f;
-            sim.EntityManager.SetComponentData(standing, mass);
+            sim.MakeImmovable(standing);
             sim.OrderMove(walker, new float2(4.5f, 8.5f));
             return (walker, standing);
+        }
+
+        /// <summary>Puts the unit back before each of these ticks, so it gets nowhere.</summary>
+        private void HoldFor(SimTestWorld sim, Entity unit, float2 place, int ticks)
+        {
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                sim.Teleport(unit, place);
+                sim.Tick();
+            }
         }
 
         private bool IsStuck(SimTestWorld sim, Entity unit)

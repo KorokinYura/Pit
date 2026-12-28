@@ -289,6 +289,76 @@ namespace Pit.Tests.AI
             Assert.That(IsFallen(sim, dead), Is.False, "it stands");
         }
 
+        /// <summary>
+        /// An ally that nothing shoves aside fills the only way to the body, and the calm rat stands out of reach on the raiser's side: the
+        /// raiser goes for it for good, instead of a step to it and back again and again.
+        /// </summary>
+        [Test]
+        public void Autobattle_FarBody_AllyBlocksTheOnlyWay_CalmPassiveOutOfReach_Hit()
+        {
+            using var sim = NewSim(DoorwayContent());
+            var (raiser, _, _) = RaiserAllyInDoorwayAndDead(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 1.5f));
+
+            Decide(sim);
+            int searches = 0;
+            for (int tick = 0; tick < 100 && HealthOf(sim, rat) == 30; tick++)
+            {
+                sim.Tick();
+                searches += sim.EntityManager.GetComponentData<PathState>(raiser).SearchTick == sim.CurrentTick ? 1 : 0;
+            }
+
+            Assert.That(HealthOf(sim, rat), Is.LessThan(30));
+            Assert.That(searches, Is.LessThanOrEqualTo(6), "two or three before the doorway, one to the rat, and the rat may be shoved");
+        }
+
+        /// <summary>An ally in the way that steps aside after the first check that found no progress is no reason to wake a calm rat within reach.</summary>
+        [Test]
+        public void Autobattle_FarBody_AllyInTheWayForOneCheck_CalmPassiveSpared()
+        {
+            using var sim = NewSim(DoorwayContent());
+            var (raiser, ally, dead) = RaiserAllyInDoorwayAndDead(sim);
+            // Beside the place the ally holds the raiser up at.
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(4.6f, 4.75f));
+            Decide(sim);
+            uint firstSearch = sim.EntityManager.GetComponentData<PathState>(raiser).SearchTick;
+            for (int tick = 0; tick < 60 && sim.EntityManager.GetComponentData<PathState>(raiser).SearchTick == firstSearch; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.LocalPosition(raiser).x, Is.GreaterThan(4.5f), "precondition: a check failed before the doorway");
+            sim.Teleport(ally, new float2(1.5f, 8.5f));
+            for (int tick = 0; tick < 100 && sim.CountOf(raiser, Scroll) == 1; tick++)
+            {
+                sim.Tick();
+                Assert.That(HealthOf(sim, rat), Is.EqualTo(30), $"tick {tick}");
+            }
+
+            sim.Tick(UntilStands);
+            Assert.That(IsFallen(sim, dead), Is.False, "it stands");
+        }
+
+        /// <summary>On its way to a body a character saves its mana: a calm target beyond LootSafeRadius is no reason to buff.</summary>
+        [Test]
+        public void Autobattle_FarBody_CalmPassiveBeyondLootSafeRadius_NoBuffThatCostsMana([Values] bool hasBody)
+        {
+            const string Buff = "battle_cry";
+            var content = TemperedContent(Temperament.Passive);
+            content.Skills.Find(skill => skill.Key == Buff).ManaCost = 10;
+            using var sim = NewSim(content);
+            var (raiser, _) = LoopedReaderAndDead(sim, Entry, FarGrave, scrolls: hasBody ? 1 : 0);
+            sim.SetKnownLevel(raiser, Buff, 1);
+            sim.PutOnBar(raiser, 1, Buff, isLooped: true);
+            // Edge distance 6.4.
+            sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            int mana = ManaOf(sim, raiser);
+            Decide(sim);
+
+            Assert.That(ManaOf(sim, raiser), Is.EqualTo(hasBody ? mana : mana - 10));
+        }
+
         [Test]
         public void Autobattle_FarBody_BeyondSearchRadius_NotWalkedTo()
         {
@@ -598,6 +668,25 @@ namespace Pit.Tests.AI
             var content = Content();
             content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
             return content;
+        }
+
+        /// <summary>Calm passive rats, and a wall across the arena at x = 5 with one doorway at y = 5.</summary>
+        private ContentDefinitions DoorwayContent()
+        {
+            var content = TemperedContent(Temperament.Passive);
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 10).Where(y => y != 5).Select(y => new int2(5, y)));
+            return content;
+        }
+
+        /// <summary>One with a looped scroll, one in the doorway that stands there for good, and a dead one behind it.</summary>
+        private (Entity Raiser, Entity Ally, Entity Dead) RaiserAllyInDoorwayAndDead(SimTestWorld sim)
+        {
+            var heroes = Send(sim, Arena, "a", "ally", "dead");
+            LoopScroll(sim, heroes[0], 1);
+            sim.Teleport(heroes[0], new float2(3.5f, 5.5f));
+            sim.StandForGood(heroes[1], new float2(5.5f, 5.5f));
+            KillAt(sim, heroes[2], new float2(8.5f, 5.5f));
+            return (heroes[0], heroes[1], heroes[2]);
         }
 
         /// <summary>The same with a second level of the resurrection that reaches <see cref="LongReach"/>.</summary>

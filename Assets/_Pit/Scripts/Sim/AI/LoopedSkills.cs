@@ -81,7 +81,8 @@ namespace Pit.Sim.AI
         /// (SkillUsability), so nobody walks to a body it could then do nothing with. False without such a slot or body. The body may
         /// lie in range already: TryUseLoopedSkill then uses the slot.
         /// </summary>
-        public bool TryFindBodyToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out Entity member, out UnitBody body, out SkillReach reach)
+        /// <param name="canAttack">The character has an attack and somebody to use it on, so it drops a body its walk is held up at.</param>
+        public bool TryFindBodyToWalkTo(Entity character, in NavGridView map, bool canAttack, ref DecisionContext context, out Entity member, out UnitBody body, out SkillReach reach)
         {
             member = Entity.Null;
             body = default;
@@ -106,7 +107,7 @@ namespace Pit.Sim.AI
                     // The bodies to walk to are the same for every such slot, so the first one decides.
                     int level = context.Levels.LevelOfUse(character, ref skill, bar[slot].ItemId, ref context.Content.Value);
                     reach = context.ReachOf(character, ref skill, level);
-                    bool isFound = default(RaiseTargets).TryFindToWalkTo(character, map, ref context, out member, out var place);
+                    bool isFound = default(RaiseTargets).TryFindToWalkTo(character, map, canAttack, ref context, out member, out var place);
                     body = new UnitBody(place, 0f);
                     return isFound;
                 }
