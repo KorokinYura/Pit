@@ -259,6 +259,55 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>Each of the outpost's beasts has a trophy of its own, like the tails in all but the price; no other enemy drops it.</summary>
+        [TestCase("viper", "viper_skin")]
+        [TestCase("fox", "fox_tail")]
+        [TestCase("big_rat", "rat_skull")]
+        public void ShippedOutpostBeast_AloneDropsItsTrophy(string enemy, string trophy)
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindItem(new ContentId(trophy));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{trophy} ships");
+            ref var item = ref content.Items[index];
+            ref var tail = ref content.Items[content.FindItem(new ContentId("rat_tail"))];
+            Assert.That((item.Kind, item.MaxStack, item.Rarity), Is.EqualTo((ItemKind.Trophy, tail.MaxStack, tail.Rarity)));
+
+            var droppedBy = new List<ContentId>();
+            for (int t = 0; t < content.LootTables.Length; t++)
+            {
+                ref var table = ref content.LootTables[t];
+                for (int i = 0; i < table.Entries.Length; i++)
+                {
+                    if (table.Entries[i].ItemId == item.Id && table.Entries[i].ChancePermille > 0)
+                    {
+                        droppedBy.Add(table.Id);
+                    }
+                }
+            }
+
+            Assert.That(droppedBy, Is.EqualTo(new[] { content.Enemies[content.FindEnemy(new ContentId(enemy))].LootTableId }));
+        }
+
+        /// <summary>An outpost beast drops a whole item of rank 0 as rarely as every ordinary enemy (docs/design/demo.md): one kill in a thousand, all such items together.</summary>
+        [TestCase("viper")]
+        [TestCase("fox")]
+        [TestCase("big_rat")]
+        public void ShippedOutpostBeast_RarelyDropsAWholeItemOfRankZero(string enemy)
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var table = ref content.LootTables[content.FindLootTable(content.Enemies[content.FindEnemy(new ContentId(enemy))].LootTableId)];
+
+            Assert.That(table.Rolls.Length, Is.EqualTo(1));
+            Assert.That(table.Rolls[0].ChancePerMillion, Is.EqualTo(1000));
+            foreach (var id in table.Rolls[0].ItemIds.ToArray())
+            {
+                ref var item = ref content.Items[content.FindItem(id)];
+                Assert.That((item.Kind, item.Rank), Is.EqualTo((ItemKind.Equipment, 0)), id.ToString());
+            }
+        }
+
         [Test]
         public void ShippedTailCollector_BringsATrophy()
         {

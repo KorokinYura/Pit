@@ -24,6 +24,7 @@ namespace Pit.Tests.Content
         private const string PalettePath = "Assets/_Pit/Art/Palettes/Placeholders.prefab";
         private const string ZonePalettePath = "Assets/_Pit/Art/Palettes/Zones.prefab";
         private const string VillagePalettePath = "Assets/_Pit/Art/Palettes/Village.prefab";
+        private const string OutpostPalettePath = "Assets/_Pit/Art/Palettes/Outpost.prefab";
         private const int LeastWalkSpots = 40;
         private const int ZoneTileCount = 16;
         private const string GardenTile = "garden_row_tile";
@@ -371,7 +372,7 @@ namespace Pit.Tests.Content
         public void EveryShippedTile_IsAMapTileOnItsOwnLayer()
         {
             var paletteTiles = new List<TileBase>();
-            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath })
+            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath, OutpostPalettePath })
             {
                 foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Tilemap>())
                 {
@@ -1169,9 +1170,11 @@ namespace Pit.Tests.Content
             try
             {
                 Assert.That(picture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))), Is.True, sprite.name);
-                var pixels = picture.GetPixels32();
-                int top = System.Array.FindLastIndex(pixels, pixel => pixel.a > 0) / picture.width + 1;
-                return (top - sprite.rect.y - sprite.pivot.y) / sprite.pixelsPerUnit;
+                // The sprite's own part: a sheet may have others above it.
+                var rect = sprite.rect;
+                var pixels = picture.GetPixels((int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
+                int top = System.Array.FindLastIndex(pixels, pixel => pixel.a > 0f) / (int)rect.width + 1;
+                return (top - sprite.pivot.y) / sprite.pixelsPerUnit;
             }
             finally
             {

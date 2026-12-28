@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: c743c87a2a867d74da8b79acd4618bbf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2451343923421082067
+    second: big_rat_0
+  - first:
+      213: -3189533481447509852
+    second: big_rat_1
+  - first:
+      213: 8106386400655546057
+    second: big_rat_2
+  - first:
+      213: 3978701436649821609
+    second: big_rat_3
+  - first:
+      213: 2863261533616267012
+    second: big_rat_4
+  - first:
+      213: -3909681588218723058
+    second: big_rat_5
+  - first:
+      213: -76752667467365981
+    second: big_rat_6
+  - first:
+      213: -3118947878127692049
+    second: big_rat_7
+  - first:
+      213: -7042614440372102286
+    second: big_rat_8
+  - first:
+      213: 2391898082066352049
+    second: big_rat_9
+  - first:
+      213: 6629036104546322492
+    second: big_rat_10
+  - first:
+      213: -8905267025760673231
+    second: big_rat_11
+  - first:
+      213: -8481904178984005716
+    second: big_rat_12
+  - first:
+      213: -2414545884163934323
+    second: big_rat_13
+  - first:
+      213: -7427206917532017349
+    second: big_rat_14
+  - first:
+      213: 5282272868899568850
+    second: big_rat_15
+  - first:
+      213: -7759944900644229752
+    second: big_rat_16
+  - first:
+      213: -5374636870750555713
+    second: big_rat_17
+  - first:
+      213: -7378849492953648529
+    second: big_rat_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: big_rat_idle_0
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 32
+        width: 67
+        height: 28
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ed3b630086f98a429ef6d839f5db9d9
+      internalID: 562205273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_idle_1
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 32
+        width: 67
+        height: 28
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e80232077e9521d4ba22e3ce836dbe11
+      internalID: -1734958330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_idle_2
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 32
+        width: 67
+        height: 28
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ab2f851d62310543a3e70244df6dbbb
+      internalID: -292206698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_idle_3
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 32
+        width: 67
+        height: 28
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 892cd5f202c8d8947a8eec4aa55cefb8
+      internalID: 2095553865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_walk_0
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 32
+        width: 67
+        height: 28
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78e5bf00816e9e741926d905384a9094
+      internalID: -544448387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_walk_1
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 33
+        width: 67
+        height: 27
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1541d782e26e2546b568ba1660ac0f6
+      internalID: -429706778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_walk_2
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 32
+        width: 67
+        height: 28
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bd45507d5f59e84e8790355323deef3
+      internalID: 199505661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_walk_3
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 31
+        width: 67
+        height: 29
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edfb3b0c9b1be124b82213232a10cd54
+      internalID: -1338453446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_walk_4
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 32
+        width: 67
+        height: 28
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 033b65e91cfb7cd499b3ae57b661aa6a
+      internalID: 1269268223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_walk_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 67
+        height: 27
+      alignment: 9
+      pivot: {x: 0.52238804, y: 0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7ac319737ca0ad46925961972dbdaa5
+      internalID: -1970505476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_attack_0
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 1
+        width: 62
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5645161, y: 0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85a17e4a0dc83024da2252cb0bb9da1b
+      internalID: -186129711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 29
+        width: 71
+        height: 31
+      alignment: 9
+      pivot: {x: 0.47887325, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cbb8240995d523468f93174b4da7d62
+      internalID: -669596280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_attack_2
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 32
+        width: 75
+        height: 28
+      alignment: 9
+      pivot: {x: 0.45333335, y: 0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77ecb2daf841ecc49815dae0311c83fc
+      internalID: 1401879306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_attack_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 33
+        width: 71
+        height: 27
+      alignment: 9
+      pivot: {x: 0.49295774, y: 0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a818fca7058fa545b946366b3871080
+      internalID: -541991708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_attack_4
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 33
+        width: 68
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5147059, y: 0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09eea5cb6d7502b4b85ac6597059738b
+      internalID: 366588422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_die_0
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 32
+        width: 64
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11894f86a2377e446a62b304028818c1
+      internalID: -1546869527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_die_1
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 1
+        width: 65
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52307695, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2564e7c2dc7da9e44b04e0989384913a
+      internalID: 1564278266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_die_2
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 0
+        width: 66
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8163f45a6af85a44b89a819c5572e0b0
+      internalID: 142931452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: big_rat_die_3
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 2
+        width: 66
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ac1511dabfe67e43b8cae456b6adb5f
+      internalID: 891649085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 361cabf3c6989b54d97fb55e17a394fe
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      big_rat_attack_0: -186129711
+      big_rat_attack_1: -669596280
+      big_rat_attack_2: 1401879306
+      big_rat_attack_3: -541991708
+      big_rat_attack_4: 366588422
+      big_rat_die_0: -1546869527
+      big_rat_die_1: 1564278266
+      big_rat_die_2: 142931452
+      big_rat_die_3: 891649085
+      big_rat_idle_0: 562205273
+      big_rat_idle_1: -1734958330
+      big_rat_idle_2: -292206698
+      big_rat_idle_3: 2095553865
+      big_rat_walk_0: -544448387
+      big_rat_walk_1: -429706778
+      big_rat_walk_2: 199505661
+      big_rat_walk_3: -1338453446
+      big_rat_walk_4: 1269268223
+      big_rat_walk_5: -1970505476
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1899,6 +1899,9 @@ namespace Pit.Tests.Content
                 ("rat", CreatureKind.Beast),
                 ("rat_king", CreatureKind.Beast),
                 ("wolf", CreatureKind.Beast),
+                ("viper", CreatureKind.Beast),
+                ("fox", CreatureKind.Beast),
+                ("big_rat", CreatureKind.Beast),
                 ("bandit", CreatureKind.Humanoid),
                 ("bandit_archer", CreatureKind.Humanoid),
             }));
@@ -1930,7 +1933,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var owners = new Dictionary<ContentId, string>();
 
-            foreach (var key in new[] { "rat", "rat_king", "wolf", "bandit", "bandit_archer" })
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "bandit", "bandit_archer" })
             {
                 Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
             }
@@ -2065,6 +2068,57 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(KillWorth(ref content, economy, "rat"), Is.InRange(1.0, 3.0), "a rat's worth");
+        }
+
+        /// <summary>
+        /// The outpost's beasts stand between the rat and the wolf in health and attack. A kill gives the experience the training counts
+        /// on, so that its quests end at level 5.
+        /// </summary>
+        [Test]
+        public void ShippedOutpostBeasts_BetweenTheRatAndTheWolf()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            ref var wolf = ref content.Enemies[content.FindEnemy(new ContentId("wolf"))];
+
+            Assert.That(rat.XpReward, Is.EqualTo(20));
+            foreach (var (key, radius, experience) in new[] { ("viper", 0.3f, 35), ("fox", 0.33f, 45), ("big_rat", 0.42f, 50) })
+            {
+                ref var beast = ref content.Enemies[content.FindEnemy(new ContentId(key))];
+                Assert.That(beast.Stats.MaxHp, Is.GreaterThan(rat.Stats.MaxHp).And.LessThan(wolf.Stats.MaxHp), $"{key}: MaxHp");
+                Assert.That(beast.Stats.Attack, Is.GreaterThan(rat.Stats.Attack).And.LessThan(wolf.Stats.Attack), $"{key}: Attack");
+                Assert.That((beast.BodyRadius, beast.XpReward), Is.EqualTo((radius, experience)), key);
+            }
+        }
+
+        /// <summary>What the training teaches on each: vipers poison, foxes help their own, only big rats attack first.</summary>
+        [Test]
+        public void ShippedOutpostBeasts_FightAsTheTrainingTeaches()
+        {
+            var enemies = new ShippedContent().Create().Enemies;
+
+            var beasts = new[] { "rat", "viper", "fox", "big_rat" }.Select(key => enemies.Find(enemy => enemy.Key == key)).ToList();
+
+            Assert.That(beasts.Select(beast => beast.Temperament), Is.EqualTo(new[] { Temperament.Passive, Temperament.Passive, Temperament.Passive, Temperament.Aggressive }));
+            Assert.That(beasts.Select(beast => beast.Clan), Is.EqualTo(new[] { "", "", "foxes", "" }));
+            Assert.That(beasts[2].AssistRange, Is.GreaterThan(0f), "a fox comes to help");
+            Assert.That(beasts.Select(beast => beast.Skills), Is.EqualTo(new[] { new string[0], new[] { "poison_bite" }, new string[0], new string[0] }));
+        }
+
+        /// <summary>A big rat drops a potion now and then, of either kind, so that the training never needs the shop.</summary>
+        [Test]
+        public void ShippedBigRat_DropsPotionsNowAndThen()
+        {
+            using var blob = BuildShipped();
+
+            var loot = LootOf(ref blob.Value, "big_rat");
+
+            foreach (string potion in new[] { "heal_potion", "mana_potion" })
+            {
+                var entry = loot.Single(entry => entry.ItemId == new ContentId(potion));
+                Assert.That(entry.ChancePermille, Is.InRange(1, 200), potion);
+            }
         }
 
         /// <summary>What a kill brings on average, in gold: its gold and all it drops, the entries and the rolls, sold to the shop.</summary>

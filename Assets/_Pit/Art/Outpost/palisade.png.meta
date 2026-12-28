@@ -1,0 +1,1744 @@
+fileFormatVersion: 2
+guid: 2b1c714b22bbb744d8485b0c5de27870
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5190323428850552709
+    second: palisade_0
+  - first:
+      213: -9026880473717597810
+    second: palisade_1
+  - first:
+      213: -6249292969928350528
+    second: palisade_2
+  - first:
+      213: 3655981582610990736
+    second: palisade_3
+  - first:
+      213: -6147851167488398179
+    second: palisade_4
+  - first:
+      213: 243064884377794585
+    second: palisade_5
+  - first:
+      213: -8404903639190494273
+    second: palisade_6
+  - first:
+      213: 4098001936121796249
+    second: palisade_7
+  - first:
+      213: -6279634222371359036
+    second: palisade_8
+  - first:
+      213: -5380424445863877075
+    second: palisade_9
+  - first:
+      213: -7785251174936641671
+    second: palisade_10
+  - first:
+      213: 1015057862293395306
+    second: palisade_11
+  - first:
+      213: -7131014184792756978
+    second: palisade_12
+  - first:
+      213: 1030753280677144468
+    second: palisade_13
+  - first:
+      213: 9165603314928143121
+    second: palisade_14
+  - first:
+      213: -6147770504243611425
+    second: palisade_15
+  - first:
+      213: -3738851911127513271
+    second: palisade_16
+  - first:
+      213: 6952652115892522610
+    second: palisade_17
+  - first:
+      213: 3596542513437459374
+    second: palisade_18
+  - first:
+      213: -1825664874151930760
+    second: palisade_19
+  - first:
+      213: 4467767770259575086
+    second: palisade_20
+  - first:
+      213: -6598480819305804482
+    second: palisade_21
+  - first:
+      213: -1038966162040623614
+    second: palisade_22
+  - first:
+      213: 6781917935670357847
+    second: palisade_23
+  - first:
+      213: 5368766913556868824
+    second: palisade_24
+  - first:
+      213: 7711400685568930245
+    second: palisade_25
+  - first:
+      213: -2030095706019230197
+    second: palisade_26
+  - first:
+      213: 2006455302583690615
+    second: palisade_27
+  - first:
+      213: -295588907986753504
+    second: palisade_28
+  - first:
+      213: -5823572527921372630
+    second: palisade_29
+  - first:
+      213: -95030436255888287
+    second: palisade_30
+  - first:
+      213: -2629366095406999124
+    second: palisade_31
+  - first:
+      213: -2115472000182518930
+    second: palisade_32
+  - first:
+      213: -4571550212533245947
+    second: palisade_33
+  - first:
+      213: 4295936796085330166
+    second: palisade_34
+  - first:
+      213: -1555282024121018951
+    second: palisade_35
+  - first:
+      213: -3461781347937358420
+    second: palisade_36
+  - first:
+      213: 2054047323335923462
+    second: palisade_37
+  - first:
+      213: -4329118925239026876
+    second: palisade_38
+  - first:
+      213: -6334018059838432660
+    second: palisade_39
+  - first:
+      213: -7069779755025763494
+    second: palisade_40
+  - first:
+      213: -9126947035904886613
+    second: palisade_41
+  - first:
+      213: -5912797744392387280
+    second: palisade_42
+  - first:
+      213: -5396000351779317708
+    second: palisade_43
+  - first:
+      213: 1802774602662274554
+    second: palisade_44
+  - first:
+      213: 8342041542601724986
+    second: palisade_45
+  - first:
+      213: -3937225795959091103
+    second: palisade_46
+  - first:
+      213: 6031907480193568193
+    second: palisade_47
+  - first:
+      213: -7799560349877891886
+    second: palisade_48
+  - first:
+      213: -6331080304688466893
+    second: palisade_49
+  - first:
+      213: 408019402009285922
+    second: palisade_50
+  - first:
+      213: -5283615150750227261
+    second: palisade_51
+  - first:
+      213: 7014697078137596692
+    second: palisade_52
+  - first:
+      213: -4322924466464503402
+    second: palisade_53
+  - first:
+      213: -2767580042616511337
+    second: palisade_54
+  - first:
+      213: 593446329786961562
+    second: palisade_55
+  - first:
+      213: 3396376313509310419
+    second: palisade_56
+  - first:
+      213: 5397980243487949627
+    second: palisade_57
+  - first:
+      213: 7179442360919709980
+    second: palisade_58
+  - first:
+      213: 1304576829238996927
+    second: palisade_59
+  - first:
+      213: -7469636521870829936
+    second: palisade_60
+  - first:
+      213: 8495451937393300082
+    second: palisade_61
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: palisade_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 533
+        width: 19
+        height: 79
+      alignment: 9
+      pivot: {x: 0.31578946, y: -0.088607594}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81e3345cf3cdc0a4b805c76a1c422a09
+      internalID: -1388561967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_01
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 525
+        width: 60
+        height: 87
+      alignment: 9
+      pivot: {x: 0.4, y: 0.09195402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7de0a39063136914a9db548ca231378d
+      internalID: -886774547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_02
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 526
+        width: 49
+        height: 86
+      alignment: 9
+      pivot: {x: 0.6122449, y: 0.13953489}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b801457f29676e34390475e7dbb20aa9
+      internalID: -1062030625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_03
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 533
+        width: 20
+        height: 79
+      alignment: 9
+      pivot: {x: 0.25, y: 0.20253165}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1d4ac6a046f2874fba266701dbc50ee
+      internalID: 718570819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_04
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 535
+        width: 20
+        height: 77
+      alignment: 9
+      pivot: {x: 1.1, y: 0.025974026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70e0a097f1d7a47408307166d7136837
+      internalID: -1390726247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_05
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 516
+        width: 38
+        height: 96
+      alignment: 9
+      pivot: {x: 0.28947368, y: 0.14583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9c61be8eeea49d47bcad17d929bba54
+      internalID: 668124118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_06
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 535
+        width: 20
+        height: 77
+      alignment: 9
+      pivot: {x: -0.85, y: 0.064935066}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dc5707f3fbbe04499cb1396adbfac05
+      internalID: -2022057418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_07
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 532
+        width: 55
+        height: 80
+      alignment: 9
+      pivot: {x: 0.34545454, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc9a5e59c1065e843af1050cb5a873c1
+      internalID: 1491967199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_08
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 530
+        width: 54
+        height: 82
+      alignment: 9
+      pivot: {x: 0.5740741, y: 0.19512194}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcdfc3e8e1f132a4aa671505b544f9e4
+      internalID: 549944720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_09
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 516
+        width: 29
+        height: 96
+      alignment: 9
+      pivot: {x: 0.9310345, y: 0.17708333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a2621b7ba747cf4793b14105c8d3c63
+      internalID: 1899531840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_10
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 519
+        width: 26
+        height: 93
+      alignment: 9
+      pivot: {x: 0.115384616, y: 0.12903225}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 174252fbe4c5ada459602b3a7ba048ed
+      internalID: -7785251174936641671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_11
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 533
+        width: 62
+        height: 79
+      alignment: 9
+      pivot: {x: 0.46774194, y: 0.050632913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c9b15b390c614041b6726ddb2d40f2a
+      internalID: 1015057862293395306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 436
+        width: 19
+        height: 74
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0.25675675}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f3081c1d506460478d293c381e91ceb
+      internalID: -7131014184792756978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_13
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 436
+        width: 20
+        height: 74
+      alignment: 9
+      pivot: {x: 1.75, y: 0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 432dc856fe8a9a2479900899b443e720
+      internalID: 1030753280677144468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_14
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 411
+        width: 20
+        height: 99
+      alignment: 9
+      pivot: {x: 0.2, y: 0.17171717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 209039f7ecc5ee84bac75b02898a5865
+      internalID: 9165603314928143121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_15
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 429
+        width: 55
+        height: 81
+      alignment: 9
+      pivot: {x: 0.58181816, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a46a98094a8ab2b41b89d39b0b9e2345
+      internalID: -6147770504243611425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_16
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 435
+        width: 19
+        height: 75
+      alignment: 9
+      pivot: {x: 0.47368422, y: 0.25333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc19c0bed7a38ea4fb229e59c0b12bd8
+      internalID: -3738851911127513271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_17
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 431
+        width: 19
+        height: 79
+      alignment: 9
+      pivot: {x: 1.8421053, y: 0.07594936}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0090fa9ba52b08146b98fb0b3be3af99
+      internalID: 6952652115892522610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_18
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 413
+        width: 25
+        height: 97
+      alignment: 9
+      pivot: {x: 0.08, y: 0.185567}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5ee139a2d75f384d96592f2a7d79132
+      internalID: 3596542513437459374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_19
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 434
+        width: 20
+        height: 76
+      alignment: 9
+      pivot: {x: 0.45, y: -0.09210526}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cc0dec5afeb45a43956bf1fbfd7d5fe
+      internalID: -1825664874151930760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_20
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 428
+        width: 52
+        height: 82
+      alignment: 9
+      pivot: {x: 0.3653846, y: 0.18292683}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5544fdbdc612e5a47acee00dd601adf7
+      internalID: 4467767770259575086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_21
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 415
+        width: 29
+        height: 95
+      alignment: 9
+      pivot: {x: 0.9310345, y: 0.12631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6206006d9cd81744a30d1ee589b7c8a
+      internalID: -6598480819305804482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_22
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 433
+        width: 19
+        height: 77
+      alignment: 9
+      pivot: {x: -0.94736844, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 807e735ba9590fd47addedc3da557524
+      internalID: -1038966162040623614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_23
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 423
+        width: 61
+        height: 87
+      alignment: 9
+      pivot: {x: 0.5409836, y: 0.08045977}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c213a97ca0c08444690b66ced26f3c0b
+      internalID: 6781917935670357847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 308
+        width: 38
+        height: 100
+      alignment: 9
+      pivot: {x: 0.28947368, y: 0.19}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 832c15df9385a6948b82d176996a745e
+      internalID: 5368766913556868824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_25
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 321
+        width: 51
+        height: 87
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a52e1c81278659a4f917763f2c71e182
+      internalID: 7711400685568930245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_26
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 316
+        width: 38
+        height: 92
+      alignment: 9
+      pivot: {x: 0.55263156, y: 0.10869565}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea2e95bb5d7e08446b406213a0f3469b
+      internalID: -2030095706019230197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_27
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 318
+        width: 47
+        height: 90
+      alignment: 9
+      pivot: {x: 0.21276596, y: 0.17777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fcdf74513e86084ba1b1038467f6ef8
+      internalID: 2006455302583690615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_28
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 320
+        width: 42
+        height: 88
+      alignment: 9
+      pivot: {x: 0.6904762, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e85fa25b74858264599b69d0a7aff445
+      internalID: -295588907986753504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_29
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 318
+        width: 45
+        height: 90
+      alignment: 9
+      pivot: {x: 0.2, y: 0.21111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10ba6c0c3f47f9047ad4919b3a386159
+      internalID: -5823572527921372630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_30
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 319
+        width: 44
+        height: 89
+      alignment: 9
+      pivot: {x: 0.72727275, y: 0.06741573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18775b8394b551e4ea8b6aa816f608e6
+      internalID: -95030436255888287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_31
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 319
+        width: 41
+        height: 89
+      alignment: 9
+      pivot: {x: 0.2195122, y: 0.21348314}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60f2894860c62114b99e54a276637066
+      internalID: -2629366095406999124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_32
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 319
+        width: 46
+        height: 89
+      alignment: 9
+      pivot: {x: 0.7173913, y: 0.06741573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 252f37a0ad4dc9845b34d94b01c0d7cf
+      internalID: -2115472000182518930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_33
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 314
+        width: 39
+        height: 94
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.18085106}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63b78b02e5abf9a40a9076aa16e2ec77
+      internalID: -4571550212533245947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_34
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 322
+        width: 50
+        height: 86
+      alignment: 9
+      pivot: {x: 0.6, y: 0.10465116}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5f9f903b331a0b4a8e56ec27ee332d0
+      internalID: 4295936796085330166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_35
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 308
+        width: 38
+        height: 100
+      alignment: 9
+      pivot: {x: 0.6052632, y: 0.14}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f765dd8e1808aac4abe2e520ca49193a
+      internalID: -1555282024121018951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 221
+        width: 61
+        height: 85
+      alignment: 9
+      pivot: {x: 0.39344263, y: 0.15294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28676f04412c67e408271fe3035a7d7c
+      internalID: -3461781347937358420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_37
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 229
+        width: 20
+        height: 77
+      alignment: 9
+      pivot: {x: 1.7, y: 0.064935066}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57c5468fe3dc20d4298a495c5f32fc5d
+      internalID: 2054047323335923462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_38
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 212
+        width: 30
+        height: 94
+      alignment: 9
+      pivot: {x: -0.033333335, y: 0.18085106}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3fe34abfaacbb34cb74d1b472dc8a4b
+      internalID: -4329118925239026876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_39
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 224
+        width: 55
+        height: 82
+      alignment: 9
+      pivot: {x: 0.56363636, y: 0.0121951215}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21568cb63fd371041a0ff57642d4d158
+      internalID: -6334018059838432660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_40
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 232
+        width: 20
+        height: 74
+      alignment: 9
+      pivot: {x: 0.35, y: 0.25675675}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f42d5b03c03205a42acadecd1875a6d8
+      internalID: -7069779755025763494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_41
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 212
+        width: 25
+        height: 94
+      alignment: 9
+      pivot: {x: 0.8, y: 0.11702128}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46e2601fda056ef4eb257cada06b7fc6
+      internalID: -9126947035904886613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_42
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 229
+        width: 19
+        height: 77
+      alignment: 9
+      pivot: {x: -1.0526316, y: 0.077922076}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f31137f556cc804db471f95dd7d460b
+      internalID: -5912797744392387280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_43
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 229
+        width: 19
+        height: 77
+      alignment: 9
+      pivot: {x: 0.36842105, y: -0.103896104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52a4f591d69d6d94bade683bb183a647
+      internalID: -5396000351779317708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_44
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 224
+        width: 55
+        height: 82
+      alignment: 9
+      pivot: {x: 0.34545454, y: 0.14634146}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2db25066fef75a64fb64c09985c484b0
+      internalID: 1802774602662274554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_45
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 207
+        width: 21
+        height: 99
+      alignment: 9
+      pivot: {x: 0.61904764, y: 0.17171717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19fae316841b73143b8eb461dd91c57c
+      internalID: 8342041542601724986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_46
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 227
+        width: 19
+        height: 79
+      alignment: 9
+      pivot: {x: -1, y: 0.07594936}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14b770f02dc9a7745a04e0025eef023a
+      internalID: -3937225795959091103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_47
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 232
+        width: 19
+        height: 74
+      alignment: 9
+      pivot: {x: 0.47368422, y: -0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d002fb3a0240c23409e08ae1d9b8c9c3
+      internalID: 6031907480193568193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_48
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 125
+        width: 65
+        height: 79
+      alignment: 9
+      pivot: {x: 0.47692308, y: 0.101265825}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74bcbb934718bc84daa0b88f2b9884b3
+      internalID: -7799560349877891886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_49
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 112
+        width: 25
+        height: 92
+      alignment: 9
+      pivot: {x: 0.76, y: 0.19565217}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4376033bfa90f4c46bd88767948fad2d
+      internalID: -6331080304688466893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_50
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 112
+        width: 29
+        height: 92
+      alignment: 9
+      pivot: {x: -0.06896552, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 463c1330216c03344b218ee3bf8a5c8d
+      internalID: 408019402009285922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_51
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 124
+        width: 54
+        height: 80
+      alignment: 9
+      pivot: {x: 0.37037036, y: 0.0125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26ab6abc90fcf684ba4e4b037f23d036
+      internalID: -5283615150750227261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_52
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 124
+        width: 55
+        height: 80
+      alignment: 9
+      pivot: {x: 0.58181816, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2e433f6447f8d54bad8a77a9f282781
+      internalID: 7014697078137596692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_53
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 126
+        width: 20
+        height: 78
+      alignment: 9
+      pivot: {x: 1.7, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a14d6fd279411a5449e889a711cf56cb
+      internalID: -4322924466464503402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_54
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 108
+        width: 38
+        height: 96
+      alignment: 9
+      pivot: {x: 0.6052632, y: 0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c72cf68ce84352d408ebb8b6f32515f6
+      internalID: -2767580042616511337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_55
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 111
+        width: 39
+        height: 93
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.10752688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 230387ca359cf064cb7554468e455705
+      internalID: 593446329786961562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_56
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 111
+        width: 42
+        height: 93
+      alignment: 9
+      pivot: {x: 0.21428572, y: 0.07526882}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 708c2abdf7c27f7498473fcdd72bd3b4
+      internalID: 3396376313509310419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_57
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 113
+        width: 46
+        height: 91
+      alignment: 9
+      pivot: {x: 0.19565217, y: 0.06593407}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7cfe8e7379e435469e32737af4337da
+      internalID: 5397980243487949627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_58
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 117
+        width: 46
+        height: 87
+      alignment: 9
+      pivot: {x: 0.2173913, y: 0.06896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 291205c3ee1c897469110c4e1fcc4119
+      internalID: 7179442360919709980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_59
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 120
+        width: 49
+        height: 84
+      alignment: 9
+      pivot: {x: 0.3265306, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4eda568fa9e41f64e9ed3e88e343f80a
+      internalID: 1304576829238996927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_60
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 14
+        width: 60
+        height: 88
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22df0de565171bf4ea7111dc428fdf7b
+      internalID: -7469636521870829936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: palisade_61
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 25
+        width: 19
+        height: 77
+      alignment: 9
+      pivot: {x: 0.47368422, y: 0.23376623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bd40f61197304d4f8a9c59090262aa5
+      internalID: 8495451937393300082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 039cd8992d7e8194da3f2039952e755c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      palisade_00: -1388561967
+      palisade_01: -886774547
+      palisade_02: -1062030625
+      palisade_03: 718570819
+      palisade_04: -1390726247
+      palisade_05: 668124118
+      palisade_06: -2022057418
+      palisade_07: 1491967199
+      palisade_08: 549944720
+      palisade_09: 1899531840
+      palisade_10: -7785251174936641671
+      palisade_11: 1015057862293395306
+      palisade_12: -7131014184792756978
+      palisade_13: 1030753280677144468
+      palisade_14: 9165603314928143121
+      palisade_15: -6147770504243611425
+      palisade_16: -3738851911127513271
+      palisade_17: 6952652115892522610
+      palisade_18: 3596542513437459374
+      palisade_19: -1825664874151930760
+      palisade_20: 4467767770259575086
+      palisade_21: -6598480819305804482
+      palisade_22: -1038966162040623614
+      palisade_23: 6781917935670357847
+      palisade_24: 5368766913556868824
+      palisade_25: 7711400685568930245
+      palisade_26: -2030095706019230197
+      palisade_27: 2006455302583690615
+      palisade_28: -295588907986753504
+      palisade_29: -5823572527921372630
+      palisade_30: -95030436255888287
+      palisade_31: -2629366095406999124
+      palisade_32: -2115472000182518930
+      palisade_33: -4571550212533245947
+      palisade_34: 4295936796085330166
+      palisade_35: -1555282024121018951
+      palisade_36: -3461781347937358420
+      palisade_37: 2054047323335923462
+      palisade_38: -4329118925239026876
+      palisade_39: -6334018059838432660
+      palisade_40: -7069779755025763494
+      palisade_41: -9126947035904886613
+      palisade_42: -5912797744392387280
+      palisade_43: -5396000351779317708
+      palisade_44: 1802774602662274554
+      palisade_45: 8342041542601724986
+      palisade_46: -3937225795959091103
+      palisade_47: 6031907480193568193
+      palisade_48: -7799560349877891886
+      palisade_49: -6331080304688466893
+      palisade_50: 408019402009285922
+      palisade_51: -5283615150750227261
+      palisade_52: 7014697078137596692
+      palisade_53: -4322924466464503402
+      palisade_54: -2767580042616511337
+      palisade_55: 593446329786961562
+      palisade_56: 3396376313509310419
+      palisade_57: 5397980243487949627
+      palisade_58: 7179442360919709980
+      palisade_59: 1304576829238996927
+      palisade_60: -7469636521870829936
+      palisade_61: 8495451937393300082
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

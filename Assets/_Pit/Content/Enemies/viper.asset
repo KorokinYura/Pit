@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: viper
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
+  DisplayName: Viper
+  Kind: 10
+  Stats:
+    MaxHp: 40
+    Attack: 3
+    Defense: 60
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 60
+    MaxMana: 0
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
+    ShotMagic: 0
+  BodyRadius: 0.3
+  Look:
+    Idle:
+      Frames:
+      - {fileID: 1844044983, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: 725932982, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: 605953445, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: -1017194540, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames:
+      - {fileID: -1885675644, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: -269829048, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: 970626683, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: 889821869, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: -691314982, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: -240516285, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: -1942396250, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: 1750610281, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: 518033572, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      - {fileID: -1461569779, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+      FramesPerSecond: 8
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: -1351767221, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+        - {fileID: 1132024646, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+        - {fileID: 1344297010, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+        - {fileID: -273560544, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+        - {fileID: -1091228930, guid: 9d7977f24a7c3f54ebf6b03409faabcf, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: -0.328125
+      y: -0.03125
+      width: 0.65625
+      height: 0.328125
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.53125
+    Trail: 0
+  OtherLooks: []
+  BasicAttack: {fileID: 11400000, guid: e351aaad3490de84bb11d499a55214a2, type: 2}
+  Skills:
+  - {fileID: 11400000, guid: a68d6e10fcb63b742a4e6f4c4cd1544d, type: 2}
+  XpReward: 35
+  GoldMin: 0
+  GoldMax: 0
+  LootTable: {fileID: 11400000, guid: 05b84d65aaced134e878be3cfe37b257, type: 2}
+  AggroRange: 5
+  LeashRange: 15
+  Temperament: 10
+  Clan: 
+  AssistRange: 0
+  IsControlImmune: 0
