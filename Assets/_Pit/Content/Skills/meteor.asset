@@ -74,7 +74,7 @@ MonoBehaviour:
     - {fileID: -1293840546, guid: 23c3d64011025a04ca39616eaaa30d41, type: 3}
     FramesPerSecond: 20
   Target: 10
-  Range: 6
+  Range: 7
   MinRange: 0
   CooldownTicks: 200
   ManaCost: 50
@@ -360,7 +360,7 @@ MonoBehaviour:
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
-  Weapons: 512
+  Weapons: 0
   Armors: 0
   Raises:
   - Level: 9

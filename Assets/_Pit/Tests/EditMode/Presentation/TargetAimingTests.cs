@@ -473,9 +473,9 @@ namespace Pit.Tests.Presentation
         [Test]
         public void GearOff_Ends([Values(Plain, Arrow, Mend)] int slot)
         {
-            RecreateStage(content => SkillIn(content, slot).Weapons = WeaponType.Wand);
+            RecreateStage(content => SkillIn(content, slot).Weapons = WeaponType.OneHandedStaff);
             int hand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
-            _stage.Sim.Equip(_stage.Hero, ReviveContent.Wand, hand);
+            _stage.Sim.Equip(_stage.Hero, ReviveContent.Staff, hand);
             _stage.Draw();
             _stage.Press(slot);
             Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");

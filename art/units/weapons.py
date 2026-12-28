@@ -75,12 +75,6 @@ def tall_staff(figure, side):
                                 ("gem_blue", ellipsoid((0, 24, .5), (2.7 + glow * .5, 4.3 + glow * .5, 2.6 + glow * .5)), .18 + glow * .5, True)])
 
 
-def wooden_wand(figure, side):
-    glow = figure.pose.glow
-    return _held(figure, side, [("wood", chain([(0, -4, 0), (.4, 5, 0), (-.3, 12, 0)], [1.3, 1.15, 1.0]), 0, True), ("gold", ellipsoid((0, 12.4, 0), (1.7, 1.3, 1.7)), 0, True),
-                                ("gem_gold", ellipsoid((0, 15, .3), (2 + glow * .6, 2.6 + glow * .6, 2 + glow * .6)), .18 + glow * .5, True)])
-
-
 def club(figure, side):
     """A bandit's, no item; studded with nails."""
     def nail(height, angle):
@@ -148,7 +142,6 @@ HELD = {
     "long_sword": (long_sword, ONE_HAND, ("one_handed", "dual")),
     "wooden_staff": (wooden_staff, ONE_HAND, ("one_handed", "dual")),
     "tall_staff": (tall_staff, ("staff",), ()),
-    "wooden_wand": (wooden_wand, ONE_HAND, ("one_handed", "dual")),
     "great_axe": (great_axe, ("two_handed",), ()),
     "short_bow": (short_bow, ("bow",), ()),
     "rune_bow": (rune_bow, ("bow",), ()),

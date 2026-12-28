@@ -66,7 +66,7 @@ namespace Pit.Sim.AI
         /// <summary>
         /// A charge at the one the player named finds no way its user's body fits through, and walking clears none: no path, the
         /// enemy nearer than the skill's MinRange already (nobody walks then), the walk ended too close (ManualOrder.IsWayBlocked),
-        /// or an order that came while the use still waited for a swing or a push to end took the walk away (UseWalk.Forbidden). An
+        /// or an order of the same tick took the walk away (UseWalk.Forbidden). An
         /// order during the walk drops the use without a word.
         /// </summary>
         public const string NoClearWay = "No clear way.";

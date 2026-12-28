@@ -66,7 +66,7 @@ namespace Pit.Authoring
         [Min(1)]
         public int GroundItemDespawnTicks = 600;
         [Min(0f)]
-        [Tooltip("How near (edge to edge) a living enemy keeps autobattle from picking up loot (a calm passive one doesn't) and from walking to a body, and makes it spend mana on a buff without a target.")]
+        [Tooltip("How near (edge to edge) a living enemy keeps autobattle from walking to a body and from picking up loot (a calm passive one doesn't), and, calm or not, makes it spend mana on a buff without a target.")]
         public float LootSafeRadius = 5f;
         [Min(0f)]
         public float PickupRadius = 0.3f;
@@ -236,6 +236,9 @@ namespace Pit.Authoring
         [Min(1)]
         [Tooltip("A character on autobattle whose path to its target (an enemy, or a dead member's body it walks to so as to raise it) failed does not walk to that one again for this many ticks (it remembers up to DroppedTarget.Capacity such targets; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
         public int UnreachableRetryTicks = 100;
+        [Min(1)]
+        [Tooltip("A character on autobattle whose walk to a dead member's body or to loot is held up, mostly by calm enemies in a narrow place, attacks for this many ticks as if that weren't there. Long enough to get to an enemy within the default search distance: one it can't hit in time it walks to and back from again and again. At most UnreachableRetryTicks.")]
+        public int HeldUpRetryTicks = 60;
 
         [Header("Economy")]
         [Min(0)]
@@ -496,7 +499,7 @@ namespace Pit.Authoring
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
         /// RegroupStopDistance ≤ RegroupDistance, FollowStopDistance ≤ FollowDistance, a finite AutoAttackRadius ≥ MinSearchRadius,
-        /// UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, 0 ≤ LedOutHealPercent ≤ 100, DetourPercent ≥ 1,
+        /// UnreachableRetryTicks ≥ 1, 1 ≤ HeldUpRetryTicks ≤ UnreachableRetryTicks, RetaliationTicks ≥ 1, 0 ≤ LedOutHealPercent ≤ 100, DetourPercent ≥ 1,
         /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0, StandSearchCells ≥ 1 and StandCellsPerTick ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
@@ -524,6 +527,11 @@ namespace Pit.Authoring
             if (UnreachableRetryTicks < 1)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs UnreachableRetryTicks ({UnreachableRetryTicks}) >= 1.");
+            }
+
+            if (HeldUpRetryTicks < 1 || HeldUpRetryTicks > UnreachableRetryTicks)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 1 <= HeldUpRetryTicks ({HeldUpRetryTicks}) <= UnreachableRetryTicks ({UnreachableRetryTicks}).");
             }
 
             if (RetaliationTicks < 1)
@@ -586,6 +594,7 @@ namespace Pit.Authoring
                 FollowDistance = FollowDistance,
                 FollowStopDistance = FollowStopDistance,
                 UnreachableRetryTicks = UnreachableRetryTicks,
+                HeldUpRetryTicks = HeldUpRetryTicks,
             };
         }
 

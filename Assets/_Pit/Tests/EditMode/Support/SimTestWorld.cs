@@ -736,6 +736,23 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentData(unit, LocalTransform.FromPosition(new float3(position, 0f)));
         }
 
+        /// <summary>No body shoves the unit aside any more, as a test setup step.</summary>
+        public void MakeImmovable(Entity unit)
+        {
+            var mass = EntityManager.GetComponentData<PhysicsMass>(unit);
+            mass.InverseMass = 0f;
+            EntityManager.SetComponentData(unit, mass);
+        }
+
+        /// <summary>The character stands at the place whatever happens: under manual control, without auto-attack, immovable. Runs two ticks.</summary>
+        public void StandForGood(Entity character, float2 localPosition)
+        {
+            SetControlMode(character, ControlMode.Manual);
+            SetAutoAttack(character, false);
+            MakeImmovable(character);
+            Teleport(character, localPosition);
+        }
+
         /// <summary>Creates an enemy unit (not tied to a spawn slot) at a local position and returns it.</summary>
         public Entity SpawnEnemy(string enemyKey, string locationKey, float2 localPosition)
         {
@@ -1041,6 +1058,11 @@ namespace Pit.Tests.Support
         public void OrderManualFollow(Entity character, Entity ally)
         {
             Request(new ManualFollowRequest { Character = character, Ally = ally });
+        }
+
+        public void OrderManualStop(Entity character)
+        {
+            Request(new ManualStopRequest { Character = character });
         }
 
         /// <summary>A request for the next tick, without ticking, so several can share one tick.</summary>

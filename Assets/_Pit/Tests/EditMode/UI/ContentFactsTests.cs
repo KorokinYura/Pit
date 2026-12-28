@@ -696,8 +696,29 @@ namespace Pit.Tests.UI
         public void Requirements_FamiliesNamedOnce()
         {
             Assert.That(_facts.Requirements(Id("whirlwind"), Holding(WeaponType.OneHandedSword)), Is.EqualTo("Weapon: sword, axe"));
-            Assert.That(_facts.Requirements(Id("jab"), Holding(WeaponType.Wand)), Is.EqualTo("Weapon: one-handed sword, two-handed axe, spear, shield, physical bow, magic bow, staff, wand"));
+            Assert.That(_facts.Requirements(Id("jab"), Holding(WeaponType.TwoHandedStaff)), Is.EqualTo("Weapon: one-handed sword, two-handed axe, spear, shield, physical bow, magic bow, staff"));
             Assert.That(_facts.Requirements(Id("spark"), Holding(WeaponType.OneHandedStaff)), Is.EqualTo("Weapon: one-handed staff"));
+        }
+
+        /// <summary>The shipped mage casts with whatever it holds (Yura, 2026-12-28), so nothing in a tooltip or on the Learn tab asks for a weapon.</summary>
+        [Test]
+        public void Requirements_MagesAndHealersSpells_None()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            var facts = new ContentFacts(sim.World, _config, _assets);
+            facts.Read();
+
+            string[] spells =
+            {
+                MageContent.Spark, MageContent.Fireball, MageContent.ForceWave, MageContent.RingOfFrost, MageContent.Meteor, MageContent.IceSpikes,
+                HealerContent.Heal, HealerContent.Resurrection, HealerContent.HolyBolt,
+            };
+            foreach (string spell in spells)
+            {
+                Assert.That(facts.Requirements(Id(spell), default), Is.Empty, spell);
+            }
+
+            Assert.That(facts.Requirements(Id(MageContent.OneHandedFocus), Holding(WeaponType.OneHandedStaff)), Is.EqualTo("Weapon: one-handed staff"));
         }
 
         [Test]
@@ -1054,7 +1075,7 @@ namespace Pit.Tests.UI
                 CooldownTicks = 25,
                 DamagePercent = 80,
                 Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedAxe | WeaponType.Spear | WeaponType.Shield | WeaponType.PhysicalBow | WeaponType.MagicBow
-                    | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff | WeaponType.Wand,
+                    | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff,
             });
             content.Skills.Add(new SkillDefinition
             {

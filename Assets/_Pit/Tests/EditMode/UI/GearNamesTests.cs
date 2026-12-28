@@ -44,7 +44,7 @@ namespace Pit.Tests.UI
                 (WeaponType.OneHandedSword, "sword"), (WeaponType.TwoHandedSword, "sword"), (WeaponType.OneHandedAxe, "axe"),
                 (WeaponType.TwoHandedAxe, "axe"), (WeaponType.Spear, "spear"), (WeaponType.Shield, "shield"),
                 (WeaponType.PhysicalBow, "bow"), (WeaponType.MagicBow, "bow"), (WeaponType.OneHandedStaff, "staff"),
-                (WeaponType.TwoHandedStaff, "staff"), (WeaponType.Wand, "wand"),
+                (WeaponType.TwoHandedStaff, "staff"),
             }));
         }
 
@@ -59,7 +59,7 @@ namespace Pit.Tests.UI
             Assert.That(names, Is.SupersetOf(new[]
             {
                 (WeaponType.OneHandedSword, "one-handed sword"), (WeaponType.TwoHandedAxe, "two-handed axe"), (WeaponType.Shield, "shield"),
-                (WeaponType.MagicBow, "magic bow"), (WeaponType.Wand, "wand"),
+                (WeaponType.MagicBow, "magic bow"), (WeaponType.OneHandedStaff, "one-handed staff"),
             }));
         }
 

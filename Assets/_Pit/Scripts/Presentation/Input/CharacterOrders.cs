@@ -51,6 +51,15 @@ namespace Pit.Presentation.Input
             }
         }
 
+        /// <summary>Breaks off what it does, a cast too, and stands where it is.</summary>
+        public void Stop(Entity character)
+        {
+            if (TakesOrders(character))
+            {
+                _commands.OrderStop(character);
+            }
+        }
+
         /// <summary>
         /// Uses a skill-bar slot once; <paramref name="seen"/> is what the player saw in it, <paramref name="aim"/> the enemy, the
         /// ally, the dead member or the place pointed at (<see cref="Aiming"/>), if any.

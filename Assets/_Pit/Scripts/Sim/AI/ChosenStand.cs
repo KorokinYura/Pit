@@ -63,6 +63,12 @@ namespace Pit.Sim.AI
         /// </summary>
         public int WaitTicks;
 
+        /// <summary>Where the unit walks for this target, which is there: to its stand, or to the target itself without one.</summary>
+        public readonly float2 PlaceToReach(Entity target, float2 targetPosition)
+        {
+            return Answer == StandAnswer.Stand && Target == target ? Place : targetPosition;
+        }
+
         public bool Equals(ChosenStand other)
         {
             return Target == other.Target && math.all(TargetPosition == other.TargetPosition) && SeenTick == other.SeenTick && Reach.Equals(other.Reach)

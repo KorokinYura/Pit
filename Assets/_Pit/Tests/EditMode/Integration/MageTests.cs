@@ -31,6 +31,11 @@ namespace Pit.Tests.Integration
     {
         private const string Arena = "arena";
         private const int RatHealth = 100_000;
+        /// <summary>Empty hands (<see cref="Hold"/>).</summary>
+        private const string Nothing = "";
+
+        /// <summary>Its spells that strike: the wave after the ring, whose reach it throws the target out of, and Spark, ready again after every cast, last.</summary>
+        private readonly string[] _spells = { MageContent.RingOfFrost, MageContent.Meteor, MageContent.Fireball, MageContent.ForceWave, MageContent.Spark };
 
         private int MainHand => default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
 
@@ -64,7 +69,7 @@ namespace Pit.Tests.Integration
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(mage), Is.False, "and stands");
         }
 
-        /// <summary>It can use both skills at once: it knows them, they are looped on its bar, Fireball first, and its staff allows them.</summary>
+        /// <summary>It can use both skills at once: it knows them, they are looped on its bar, Fireball first, and they need nothing else.</summary>
         [Test]
         public void Hire_Mage_BothSkillsLooped()
         {
@@ -81,7 +86,7 @@ namespace Pit.Tests.Integration
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(mage).AsNativeArray().ToArray();
             Assert.That(bar.Take(2).Select(slot => (slot.SkillId, slot.IsLooped)), Is.EqualTo(new[] { (Id(MageContent.Fireball), true), (Id(MageContent.Spark), true) }));
             Assert.That(bar.Skip(2).All(slot => slot.SkillId.IsNone && slot.ItemId.IsNone), Is.True);
-            Assert.That((sim.AreRequirementsMet(mage, MageContent.Fireball), sim.AreRequirementsMet(mage, MageContent.Spark)), Is.EqualTo((true, true)), "with the staff in its hand");
+            Assert.That((sim.AreRequirementsMet(mage, MageContent.Fireball), sim.AreRequirementsMet(mage, MageContent.Spark)), Is.EqualTo((true, true)));
         }
 
         [Test]
@@ -373,21 +378,6 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, far), Is.EqualTo(PointReads.Hundredths(RatHealth)), "3.7 from the target's center");
         }
 
-        /// <summary>The Wooden staff it is hired with is one-handed.</summary>
-        [Test]
-        public void Meteor_OneHandedStaff_Refused()
-        {
-            using var sim = NewSim(decisions: false);
-            var mage = SendMage(sim);
-            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
-            sim.Tick();
-
-            sim.OrderSkill(mage, MageContent.Meteor, rat);
-            sim.Tick();
-
-            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(mage).Value, Is.EqualTo(SkillUseResult.RequirementsNotMet));
-        }
-
         /// <summary>A wall between stops the cast at its start, and nothing is spent.</summary>
         [Test]
         public void Meteor_WallBetween_NotCast()
@@ -516,6 +506,131 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>
+        /// Two move orders in the middle of the cast: the meteor falls all the same, paid for once, and only then the mage walks, to
+        /// the last place, and holds it.
+        /// </summary>
+        [Test]
+        public void Meteor_MoveOrdersDuringCast_FallsThenWalksToTheLast()
+        {
+            const int Slot = 0;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, Slot, MageContent.Meteor, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            int mana = ManaOf(sim, mage);
+            var place = sim.LocalPosition(mage);
+            var goal = new float2(1.5f, 6.5f);
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
+            sim.Tick();
+            int spent = ManaOf(sim, mage);
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            sim.Tick(10);
+            sim.OrderManualMove(mage, new float2(8.5f, 8.5f));
+            sim.OrderManualMove(mage, goal);
+
+            int waited = 0;
+            for (; waited < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); waited++)
+            {
+                Assert.That(math.distance(sim.LocalPosition(mage), place), Is.LessThan(0.01f), "it stands");
+                sim.Tick();
+            }
+
+            Assert.That(waited, Is.GreaterThan(5), "precondition: ordered in the middle");
+            Assert.That(sim.Events<AreaHitEvent>().Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (mage, Id(MageContent.Meteor)) }));
+            sim.Tick();
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
+            Assert.That(ManaOf(sim, mage), Is.InRange(spent, spent + 10), "paid once; some came back");
+            sim.Tick(40);
+            Assert.That(math.distance(sim.LocalPosition(mage), goal), Is.LessThan(0.15f));
+            var order = sim.EntityManager.GetComponentData<ManualOrder>(mage);
+            Assert.That((order.Kind, order.IsHoldingPlace), Is.EqualTo((ManualOrderKind.None, true)), "it holds the place");
+        }
+
+        /// <summary>An order while a meteor waits for a spark: the spark lands, the meteor and its mana stay unspent, and the mage walks.</summary>
+        [Test]
+        public void MeteorWaitsForSpark_MoveOrder_SparkLandsThenWalks()
+        {
+            const int SparkSlot = 0;
+            const int MeteorSlot = 1;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, SparkSlot, MageContent.Spark, isLooped: false);
+            sim.PutOnBar(mage, MeteorSlot, MageContent.Meteor, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            var goal = new float2(1.5f, 6.5f);
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = SparkSlot, SkillId = Id(MageContent.Spark), Aim = new SkillAim { Kind = AimKind.Unit, Unit = rat } });
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "precondition: it casts");
+            int spent = ManaOf(sim, mage);
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = MeteorSlot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(mage).UseSkillId, Is.EqualTo(Id(MageContent.Meteor)), "precondition: it waits");
+
+            sim.OrderManualMove(mage, goal);
+
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(mage).HasUse, Is.False, "nothing waits");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "it casts on");
+            for (int i = 0; i < 60; i++)
+            {
+                sim.Tick();
+                Assert.That(sim.Events<AreaHitEvent>().Where(area => area.SkillId == Id(MageContent.Meteor)), Is.Empty);
+            }
+
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)), "the spark landed");
+            Assert.That(ManaOf(sim, mage), Is.GreaterThanOrEqualTo(spent), "no mana for the meteor");
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(mage).SkillId, Is.EqualTo(Id(MageContent.Spark)));
+            Assert.That(math.distance(sim.LocalPosition(mage), goal), Is.LessThan(0.15f));
+        }
+
+        /// <summary>A stop in the middle of the cast: no meteor, its mana is gone, and the mage stands.</summary>
+        [Test]
+        public void Meteor_StopDuringCast_NoHit()
+        {
+            const int Slot = 0;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, Slot, MageContent.Meteor, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            sim.SetAutoAttack(mage, false);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            int mana = ManaOf(sim, mage);
+            var place = sim.LocalPosition(mage);
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
+            sim.Tick();
+            int spent = ManaOf(sim, mage);
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            sim.Tick(10);
+
+            sim.OrderManualStop(mage);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.False);
+            for (int tick = 0; tick < 60; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.Events<AreaHitEvent>(), Is.Empty, $"tick {tick}");
+            }
+
+            Assert.That(HealthOf(sim, rat), Is.EqualTo(PointReads.Hundredths(RatHealth)));
+            Assert.That(ManaOf(sim, mage), Is.InRange(spent, mana - 1), "no mana back but by the regeneration");
+            Assert.That(math.distance(sim.LocalPosition(mage), place), Is.LessThan(0.01f));
+        }
+
+        /// <summary>
         /// The two-handed staff changed for a one-handed one during the cast, with both focuses: it lands no sooner, for the cast's
         /// length was settled at its start, and hits by the weaker staff.
         /// </summary>
@@ -549,50 +664,49 @@ namespace Pit.Tests.Integration
             Assert.That(EdgeDistance(sim, mage, rat), Is.InRange(4.5f, 5f));
         }
 
-        /// <summary>A sword is no staff: the order is refused, nothing flies and no mana is spent.</summary>
+        /// <summary>No spell of a mage asks for a weapon (Yura, 2026-12-28): used by hand, each lands whatever it holds, or nothing.</summary>
         [Test]
-        public void Fireball_WithoutStaff_Skipped()
-        {
-            using var sim = NewSim(decisions: false);
-            var mage = SendMage(sim);
-            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
-            sim.Equip(mage, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
-            sim.Tick();
-            int mana = sim.EntityManager.GetComponentData<Mana>(mage).Current;
-
-            sim.OrderSkill(mage, MageContent.Fireball, rat);
-            sim.Tick();
-
-            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(mage).Value, Is.EqualTo(SkillUseResult.RequirementsNotMet));
-            sim.Tick(10);
-            Assert.That(sim.Projectiles(), Is.Empty);
-            Assert.That(HealthOf(sim, rat), Is.EqualTo(PointReads.Hundredths(RatHealth)));
-            Assert.That(sim.EntityManager.GetComponentData<Mana>(mage).Current, Is.GreaterThanOrEqualTo(mana));
-        }
-
-        /// <summary>
-        /// Its staff in the bag, neither skill can be used and waiting wouldn't cure it: with its auto-attack off it strikes nobody and
-        /// follows its leader, on it walks up and strikes.
-        /// </summary>
-        [TestCase(false)]
-        [TestCase(true)]
-        public void Mage_OutOfStaff_StrikesOnlyWithAutoAttack(bool isOn)
+        public void EverySpell_ByHand_LandsWithAnyWeapon([Values(Nothing, MageContent.WoodenStaff, "rusty_sword", "great_axe", "wooden_shield", "short_bow")] string held)
         {
             using var sim = NewSim(decisions: true);
-            var mage = HireMage(sim);
-            var leader = sim.FindCharacter("starter");
-            sim.SendGroup(sim.CreateGroup(leader, mage), Arena);
-            sim.SetAutoAttack(mage, isOn);
-            sim.MoveItem(sim.EquipmentOf(mage), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(mage), 0);
-            sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
-            // Not in line with the leader, which would stand between it and the rat.
-            sim.Teleport(mage, new float2(1.5f, 4.5f));
-            var start = sim.LocalPosition(mage);
+            var mage = SendMage(sim);
+            Hold(sim, mage, held);
+            KnowSpells(sim, mage, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(3f, 1.5f));
+            sim.Tick(2);
 
-            var swings = sim.SkillsSwung(mage, 200);
+            for (int slot = 0; slot < _spells.Length; slot++)
+            {
+                string spell = _spells[slot];
+                sim.SetMana(mage, 100);
+                var aim = spell switch
+                {
+                    MageContent.Spark => new SkillAim { Kind = AimKind.Unit, Unit = rat },
+                    MageContent.Meteor or MageContent.Fireball => new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) },
+                    _ => default,
+                };
+                sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = slot, SkillId = Id(spell), Aim = aim });
 
-            Assert.That(swings.Distinct(), Is.EqualTo(isOn ? new[] { Id("slash") } : new ContentId[0]));
-            Assert.That(math.distance(sim.LocalPosition(mage), start), Is.GreaterThan(2f), "it went along");
+                Assert.That(TicksUntilLanded(sim, mage, spell, 45), Is.LessThan(45), spell);
+                sim.Tick(2);
+            }
+        }
+
+        /// <summary>On autobattle it uses them all too, and no basic attack beside them.</summary>
+        [Test]
+        public void EverySpell_Autobattle_CastWithAnyWeapon([Values(Nothing, "rusty_sword", "wooden_shield", "short_bow")] string held)
+        {
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            Hold(sim, mage, held);
+            KnowSpells(sim, mage, isLooped: true);
+            sim.SpawnEnemy("rat", Arena, new float2(3f, 1.5f));
+
+            var swings = sim.SkillsSwung(mage, 90);
+
+            Assert.That(swings.Distinct(), Is.EquivalentTo(_spells.Select(Id)));
         }
 
         /// <summary>
@@ -725,7 +839,6 @@ namespace Pit.Tests.Integration
         [TestCase(MageContent.TwoHandedFocus, MageContent.WoodenStaff, 1600, 100)]
         [TestCase(MageContent.OneHandedFocus, MageContent.WoodenStaff, 1600, 120)]
         [TestCase(MageContent.OneHandedFocus, MageContent.TallStaff, 1800, 100)]
-        [TestCase(MageContent.OneHandedFocus, "wooden_wand", 1600, 100)]
         public void Focus_OnlyWithItsStaff(string focus, string weapon, int magicAttack, int castSpeed)
         {
             using var sim = NewSim(decisions: false);
@@ -883,6 +996,43 @@ namespace Pit.Tests.Integration
             var mage = HireMage(sim);
             sim.SendGroup(sim.CreateGroup(mage), Arena);
             return mage;
+        }
+
+        /// <summary>Its staff goes into the bag, and it takes this instead, a shield in the other hand.</summary>
+        private void Hold(SimTestWorld sim, Entity mage, string held)
+        {
+            sim.MoveItem(sim.EquipmentOf(mage), MainHand, sim.InventoryOf(mage), 0);
+            Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(mage)[MainHand].IsEmpty, Is.True, "precondition: no staff");
+            if (held != Nothing)
+            {
+                sim.Equip(mage, held, held == "wooden_shield" ? default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand) : MainHand);
+            }
+        }
+
+        /// <summary>The mage knows every spell of <see cref="_spells"/> and has them on its bar in that order, and nothing else.</summary>
+        private void KnowSpells(SimTestWorld sim, Entity mage, bool isLooped)
+        {
+            for (int slot = 0; slot < _spells.Length; slot++)
+            {
+                sim.SetKnownLevel(mage, _spells[slot], 1);
+                sim.PutOnBar(mage, slot, _spells[slot], isLooped: isLooped);
+            }
+        }
+
+        /// <summary>The ticks until the mage's skill hits somebody or its area lands; <paramref name="most"/> when it doesn't in so many.</summary>
+        private int TicksUntilLanded(SimTestWorld sim, Entity mage, string skill, int most)
+        {
+            for (int tick = 0; tick < most; tick++)
+            {
+                sim.Tick();
+                if (sim.Events<AreaHitEvent>().Any(area => area.Source == mage && area.SkillId == Id(skill))
+                    || sim.Events<HitEvent>().Any(hit => hit.Source == mage && hit.SkillId == Id(skill)))
+                {
+                    return tick;
+                }
+            }
+
+            return most;
         }
 
         /// <summary>The mage knows the ring and has it looped before its two spells.</summary>

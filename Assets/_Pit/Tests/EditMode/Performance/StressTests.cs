@@ -819,7 +819,7 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The big field of <see cref="BigField_FourGroups_TickUnderCeiling"/> with every character's skill bar full of looped
-        /// slots (M2 Task 2): fireball, whose staff the warriors lack, then battle_cry, second_wind,
+        /// slots (M2 Task 2): holy_bolt, bound here to spears, which nobody holds, then battle_cry, second_wind,
         /// rage_potion (none drops in the field, so none is held) and heal_potion (bandits may drop it, so a fighter may pick
         /// some up), over and over, so most decisions ask SkillUsability of every slot. The shipped costs and regeneration
         /// shares make mana move in it (M4 Task 3): the fighters spend and regain some while it is measured, and every
@@ -2785,7 +2785,10 @@ namespace Pit.Tests.Performance
                     waypoints.Add(new PathWaypoint { Position = origin + new float2(start.x + 0.25f * (leg + (along >= 1f ? 1 : 0)), y) });
                 }
 
-                entityManager.SetComponentData(characters[i], new MoveIntent { TargetPosition = waypoints[PathWaypoints - 1].Position });
+                var goal = waypoints[PathWaypoints - 1].Position;
+                entityManager.SetComponentData(characters[i], new MoveIntent { TargetPosition = goal });
+                // The movement went off in the middle of their battle cries and would leave them held (PathState.IsHeld) for good.
+                entityManager.SetComponentData(characters[i], new PathState { PlannedTarget = goal });
                 entityManager.SetComponentEnabled<MoveIntent>(characters[i], true);
             }
 
@@ -3441,7 +3444,7 @@ namespace Pit.Tests.Performance
         /// <summary>The rats survive several blows, so the fight goes on around the bodies.</summary>
         private CrowdArms Raisers(int bodies, bool loopsRaising = true)
         {
-            return new CrowdArms { Weapon = ReviveContent.Wand, BodiesPerGroup = bodies, LoopsRaising = loopsRaising, RatMaxHp = 300 };
+            return new CrowdArms { Weapon = ReviveContent.Staff, BodiesPerGroup = bodies, LoopsRaising = loopsRaising, RatMaxHp = 300 };
         }
 
         /// <summary>
@@ -3893,8 +3896,8 @@ namespace Pit.Tests.Performance
             private const int SturdyMaxHp = 100_000;
             private const int GroupSize = 4;
             private const float ArrivalDistance = 1f;
-            /// <summary>Tied to staffs; the warriors hold swords, or bows.</summary>
-            private const string UnmetSkill = "fireball";
+            /// <summary>Bound to spears here, since no shipped skill for a bar is refused with a sword and with a bow; the warriors hold those.</summary>
+            private const string UnmetSkill = "holy_bolt";
             /// <summary>The looped skill the fighters spend their mana on; every warrior starts with it, at level 1.</summary>
             private const string CostlySkill = "battle_cry";
             private const int ManaHundredths = 100;
@@ -3971,6 +3974,7 @@ namespace Pit.Tests.Performance
                     content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
                     new ShippedContent().MakeEnemiesAggressive(content);
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
+                    content.Skills.Find(skill => skill.Key == UnmetSkill).Weapons = WeaponType.Spear;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
                     if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
                     {

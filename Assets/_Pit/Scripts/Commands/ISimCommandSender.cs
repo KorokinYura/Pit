@@ -43,6 +43,9 @@ namespace Pit.Commands
         /// <summary>The character walks after another member of its group.</summary>
         void OrderFollow(Entity character, Entity ally);
 
+        /// <summary>The character breaks off what it does, a cast too, drops its orders and holds its place.</summary>
+        void OrderStop(Entity character);
+
         /// <summary>
         /// Uses a skill-bar slot once by hand; the ids are what the player saw in the slot, <paramref name="aim"/> what the player
         /// pointed at: none is right only for a skill that goes at once, one that needs pointing is refused.

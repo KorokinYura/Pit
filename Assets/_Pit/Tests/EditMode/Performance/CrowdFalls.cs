@@ -83,7 +83,7 @@ namespace Pit.Tests.Performance
         /// <summary>Whether a location's rats keep away and its members die behind the wall.</summary>
         public bool IsFar(int location) => location % 2 == 1;
 
-        /// <summary>The skill, the wand and the scroll with the test's cooldowns, and the far locations' rats out of the way.</summary>
+        /// <summary>The skill, its staff and the scroll with the test's cooldowns, and the far locations' rats out of the way.</summary>
         public void AddContent(ContentDefinitions content, int locationCount)
         {
             new ReviveContent().Add(content);

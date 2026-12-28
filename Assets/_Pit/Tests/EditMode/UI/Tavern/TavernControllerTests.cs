@@ -236,7 +236,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
-        /// <summary>The healer's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the wand and the armor it starts with.</summary>
+        /// <summary>The healer's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
         [Test]
         public void Tavern_ListsHealer()
         {
@@ -259,7 +259,7 @@ namespace Pit.Tests.UI.Tavern
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Healer, level 1"));
             Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "22", "26", "28", "32", "36", "36", "80", "4", "17", "77", "65" }));
-            Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenWand), Item(HealerContent.ClothArmor) }));
+            Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenStaff), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
 

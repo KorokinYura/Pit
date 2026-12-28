@@ -126,6 +126,25 @@ namespace Pit.Tests.Presentation
             Assert.That(view.CastClip, Is.Null);
         }
 
+        /// <summary>A move order in the middle of the cast: the spell grows on in front of a caster that doesn't glide off.</summary>
+        [Test]
+        public void MoveOrder_GrowsOn()
+        {
+            var clip = _rig.Assets.CastClip(_fireball)!;
+            StartCast(_fireball, CastTicks);
+            Draw(1f);
+            var place = ViewOf(_hero).Root.transform.position;
+
+            _sim.EnableSystem<CharacterDecisionSystem>();
+            _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
+            _sim.Tick((int)CastTicks / 2 - 1);
+            Draw(CastTicks / 2f * TickSeconds + 0.001f);
+
+            Assert.That(Shown(), Is.SameAs(clip[clip.Length / 2]));
+            Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Swing));
+            Assert.That(Vector3.Distance(ViewOf(_hero).Root.transform.position, place), Is.LessThan(1e-3f));
+        }
+
         /// <summary>Whoever takes the view of a caster that died in a tick no frame saw shows nothing of its spell.</summary>
         [Test]
         public void PooledView_NothingLeft()

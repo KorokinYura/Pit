@@ -5,10 +5,11 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// What a character on autobattle dropped because its path there failed: enemies (Yura, 2026-12-08) and dead members of its
-    /// group it walked to, to raise them (RaiseTargets). Autobattle does not walk to one again before its
-    /// <see cref="DroppedEntry.RetryTick"/> (DecisionRules.UnreachableRetryTicks after the drop); an enemy its attack reach
+    /// group it walked to, to raise them (RaiseTargets); or because its walk there was held up while it had somebody to attack: such
+    /// members and items on the ground. Autobattle does not walk to one again before its
+    /// <see cref="DroppedEntry.RetryTick"/> (DecisionRules.UnreachableRetryTicks after the drop, HeldUpRetryTicks for a walk held up); an enemy its attack reach
     /// (AutobattleTargets) covers from where it stands, or a body in range, counts all the same. At most <see cref="Capacity"/>;
-    /// a drop when full replaces the entry with the smallest RetryTick (the oldest drop). A unit component of characters
+    /// a drop when full replaces the entry with the smallest RetryTick. A unit component of characters
     /// (UnitFactory), so it leaves with the unit; not saved.
     /// </summary>
     public struct DroppedTarget : IComponentData
@@ -28,7 +29,7 @@ namespace Pit.Sim.AI
 
     public struct DroppedEntry
     {
-        /// <summary>The enemy, or the dead member (the character, not its body).</summary>
+        /// <summary>The enemy, the dead member (the character, not its body) or the item, which may be gone since.</summary>
         public Entity Target;
         public uint RetryTick;
     }

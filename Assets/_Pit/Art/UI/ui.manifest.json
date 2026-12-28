@@ -8323,17 +8323,6 @@
           0.5
         ]
       },
-      "wooden_wand": {
-        "file": "Icons/Items/wooden_wand.png",
-        "size": [
-          32,
-          32
-        ],
-        "pivot": [
-          0.5,
-          0.5
-        ]
-      },
       "resurrection_scroll": {
         "file": "Icons/Items/resurrection_scroll.png",
         "size": [

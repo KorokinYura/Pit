@@ -671,21 +671,18 @@ namespace Pit.Tests.AI
             Assert.That(OrderOf(sim, hero).UseAim.Kind, Is.EqualTo(AimKind.None), "nothing waits");
         }
 
-        /// <summary>An order that came after the use took the walk away: out of reach the use is refused, never cut to the reach.</summary>
+        /// <summary>An order of the same tick takes the walk away: out of reach the use is refused, never cut to the reach.</summary>
         [Test]
-        public void Fireball_WaitsForSwing_LaterOrder_RefusedOutOfReach()
+        public void Fireball_OrderOfTheSameTick_RefusedOutOfReach()
         {
             using var sim = AimWorld();
             var hero = Aimer(sim, Fireball);
             var rat = Rats(sim, At(270f, 0.9f))[0];
             sim.Tick();
-            StartSwing(sim, hero);
             int mana = ManaOf(sim, hero);
-            Press(sim, hero, PlaceAim(sim, At(0f, 4.4f)));
-            sim.Tick();
 
+            Press(sim, hero, PlaceAim(sim, At(0f, 4.4f)));
             sim.OrderManualAttack(hero, rat);
-            TickUntilUseEnds(sim, hero);
 
             AssertNamedRefused(sim, hero, Fireball, mana, "Out of range.");
             Assert.That(OrderOf(sim, hero).Target, Is.EqualTo(rat), "the order stays");
@@ -755,7 +752,7 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void MoveOrderDuringWindUp_NothingLands([Values(Sweep, Blast, Fireball)] string skill)
+        public void MoveOrderDuringWindUp_LandsThenWalks([Values(Sweep, Blast, Fireball)] string skill)
         {
             using var sim = AimWorld(WindUp(skill));
             var hero = Aimer(sim, skill);
@@ -764,12 +761,12 @@ namespace Pit.Tests.AI
             sim.Tick();
             AssertUsedNow(sim, hero, skill);
             sim.OrderManualMove(hero, At(180f, 2f));
-            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "called off");
-            for (int i = 0; i < 2 * WindUpTicks; i++)
-            {
-                Assert.That((Areas(sim).Length, sim.Projectiles().Length), Is.EqualTo((0, 0)), $"{i} ticks after the order");
-                sim.Tick();
-            }
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "it goes on");
+            TickUntilLanded(sim);
+
+            Assert.That(Areas(sim).Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (hero, new ContentId(skill)) }));
+            sim.Tick(30);
+            Assert.That(math.distance(sim.LocalPosition(hero), At(180f, 2f)), Is.LessThan(0.15f), "then it went there");
         }
 
         [Test]
@@ -1419,37 +1416,43 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// An order given while the use waits for a swing is the later one: the use goes off after the swing only from where the
-        /// hero is then. The order stays.
+        /// An order of the same tick is the later one: the use goes off only from where the hero stands. The order stays.
         /// </summary>
         [TestCase("walks off", "Out of range.")]
         [TestCase("hides", "No clear shot.")]
-        public void Unit_LeavesWhileWaiting_LaterOrder_Refused(string change, string reason)
+        public void Unit_OutOfReach_OrderOfTheSameTick_Refused(string change, string reason)
         {
             using var sim = AimWorld(WalledFireball());
-            var (hero, named, mana) = FireballWaiting(sim);
-            var ordered = Rats(sim, At(270f, 0.9f))[0];
-
-            sim.OrderManualAttack(hero, ordered);
+            var hero = Aimer(sim, Fireball);
+            var rats = Rats(sim, At(120f, 1.5f), At(270f, 0.9f));
+            var (named, ordered) = (rats[0], rats[1]);
             Lose(sim, named, change);
-            TickUntilUseEnds(sim, hero);
+            sim.Tick();
+            int mana = ManaOf(sim, hero);
+
+            Press(sim, hero, UnitAim(named));
+            sim.OrderManualAttack(hero, ordered);
 
             AssertNamedRefused(sim, hero, Fireball, mana, reason);
             Assert.That(OrderOf(sim, hero).Target, Is.EqualTo(ordered), "the order stays");
         }
 
-        /// <summary>A move order cancels the swing the use waits for: out of reach the use is refused in that tick, and the hero moves.</summary>
+        /// <summary>A move order leaves the cast alone and drops the use that waits for it, in reach or not, without a word.</summary>
         [Test]
-        public void Unit_OutOfReachWhileWaiting_MoveOrder_Refused()
+        public void Unit_Waiting_MoveOrder_DropsTheUse([Values] bool isInReach)
         {
             using var sim = AimWorld(WalledFireball());
             var (hero, named, mana) = FireballWaiting(sim);
-            Lose(sim, named, "walks off");
+            if (!isInReach)
+            {
+                Lose(sim, named, "walks off");
+            }
 
-            sim.OrderManualMove(hero, At(180f, 1f));
+            sim.OrderManualMove(hero, At(270f, 3f));
 
-            AssertNamedRefused(sim, hero, Fireball, mana, "Out of range.");
-            Assert.That((OrderOf(sim, hero).Kind, IsWalking(sim, hero)), Is.EqualTo((ManualOrderKind.Move, true)));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "it casts on");
+            AssertDroppedSilently(sim, hero, mana, usedInstead: SlowCry, skill: Fireball);
+            Assert.That(sim.LocalPosition(hero).y, Is.LessThan(At(270f, 0.5f).y), "on its way");
         }
 
         /// <summary>The use waits for a swing and the named enemy dies meanwhile.</summary>
@@ -1713,10 +1716,10 @@ namespace Pit.Tests.AI
             var rat = Rats(sim, At(0f, 1.5f))[0];
             sim.Tick();
             StartSwing(sim, hero);
-            sim.Queue(new ManualAttackRequest { Character = hero, Target = rat });
+            sim.OrderManualAttack(hero, rat);
             Press(sim, hero, PlaceAim(sim, At(90f, 1f)));
             sim.Tick();
-            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Attack), "precondition: ordered");
+            Assert.That((OrderOf(sim, hero).Kind, OrderOf(sim, hero).HasUse), Is.EqualTo((ManualOrderKind.Attack, true)), "precondition: ordered, and the later use waits");
 
             sim.RequestDamage(rat, Lethal);
             sim.Tick(2);

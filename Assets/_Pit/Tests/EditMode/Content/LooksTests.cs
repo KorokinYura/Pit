@@ -745,7 +745,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Whoever can use a skill has its motion: with each shipped weapon the skill allows, and with two of it, both bodies of that
-        /// set and all that can be worn over them have the clip, so nobody strikes in its place.
+        /// set and all that can be worn over them have the clip, so nobody strikes in its place. But for a cast that
+        /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then.
         /// </summary>
         [Test]
         public void EverySkillsMotion_InEverySetThatCanUseIt()
@@ -766,6 +767,11 @@ namespace Pit.Tests.Content
                     foreach (var set in new[] { held.Of(new[] { main }), held.Of(new[] { main, off }) })
                     {
                         played.Add((skill.Motion, set));
+                        if (skill.Motion == SwingMotion.Cast && skill.Weapons == WeaponType.None && set == WeaponSet.Bow)
+                        {
+                            continue;
+                        }
+
                         foreach (var body in new[] { appearance.MaleBody, appearance.FemaleBody })
                         {
                             Assert.That(body.Of(set)!.SwingOf(skill.Motion), Is.Not.Null, $"{skill.name} with {weapon.name}: a body's {set}");
@@ -779,7 +785,7 @@ namespace Pit.Tests.Content
                 }
             }
 
-            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)), "precondition: sets of every kind were asked");
+            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)).And.Member((SwingMotion.Cast, WeaponSet.Dual)).And.Member((SwingMotion.Cast, WeaponSet.TwoHanded)).And.Member((SwingMotion.Cast, WeaponSet.Staff)), "precondition: sets of every kind were asked");
         }
 
         /// <summary>The import of pixel art: its pixels as drawn.</summary>

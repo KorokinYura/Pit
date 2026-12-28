@@ -450,6 +450,7 @@ namespace Pit.Tests.Support
                 Add(order.UseSkillId.Value);
                 Add(order.UseItemId.Value);
                 AddAim(sim, order.UseAim);
+                Add((ulong)order.UseTick);
                 Add((int)order.UseWalk);
                 Add(order.IsWayBlocked ? 1 : 0);
                 Add(IdOf(sim, order.AutoTarget));

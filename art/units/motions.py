@@ -30,7 +30,7 @@ class Pose:
     off_elbow: tuple = (-.7, -1.0, -.25)
     sway: float = 0.0                        # the cloak's hem
     draw: Optional[float] = None             # a bow's string: 0 let go, 1 at the cheek; None: no arrow in the hand
-    glow: float = 0.0                        # a staff's or a wand's tip
+    glow: float = 0.0                        # a staff's tip
     turn: float = 0.0                        # the whole figure, about its upright axis
     fall: float = 0.0                        # 0 upright .. 1 on its back
 

@@ -30,7 +30,7 @@ namespace Pit.Tests.Performance
         private const int BanditsPerRow = 2;
         private const string FieldKey = "field";
         private const string CampEnemy = "bandit";
-        private const string Wand = "wooden_wand";
+        private const string Staff = "wooden_staff";
         private const int DeadlyDamage = 10_000_000;
 
         // The fence is the column x = 190; its cells are checked to be blocked, the others to be free.
@@ -87,7 +87,7 @@ namespace Pit.Tests.Performance
             foreach (var member in group)
             {
                 sim.SetKnownLevel(member, ReviveContent.Resurrection, 1);
-                sim.Equip(member, Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                sim.Equip(member, Staff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                 sim.PutOnBar(member, 0, ReviveContent.Resurrection, isLooped: true);
                 sim.EntityManager.SetComponentData(member, new SearchRadius { Value = farthest });
             }

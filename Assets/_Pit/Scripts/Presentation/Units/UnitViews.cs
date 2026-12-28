@@ -349,7 +349,7 @@ namespace Pit.Presentation.Units
                         }
                         else if (isGoneBeforeImpact)
                         {
-                            // A move or follow order cancelled it.
+                            // An order broke it off.
                             _animator.Cancel(view, now);
                         }
 

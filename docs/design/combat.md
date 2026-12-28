@@ -20,7 +20,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ## Heals
 
 - A heal gives a percent of the healed unit's max health, a flat amount, a percent of its user's magic attack, or a sum of them (`HealPercent`, `HealAmount`, `HealMagicPercent`), at least 1 and never above max health. **[Yura]**
-- The part from magic attack makes a healer's level and wand count; potions and Second wind stay a share of max health. **[Yura]**
+- The part from magic attack makes a healer's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
 - Defense doesn't lower a heal; it has no crit and no spread.
 - **Automatic heals follow the heal threshold of the unit to be healed**, not the healer's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
 - On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Any other skill for one ally takes the first in the group's order that needs it.
@@ -63,7 +63,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ### Temperament
 
-- **Aggressive:** attacks any character that comes within its aggro range. **Passive:** never attacks first; in all else but loot (Autobattle, 3), also for autobattle, the auto-attack and the skills, it is an enemy like any other. **[Yura]** Content: `Temperament`.
+- **Aggressive:** attacks any character that comes within its aggro range. **Passive:** never attacks first; in all else (but Autobattle, 2 and 3), also for autobattle, the auto-attack and the skills, it is an enemy like any other. **[Yura]** Content: `Temperament`.
 - **An attacked passive enemy fights the attacker's whole group**, the nearest one first, so a warrior in front protects the archer behind. **[Yura]** While angry it picks targets as an aggressive one does.
 - An attack is a hit (damage over time too), a push or a debuff attempt that reaches the enemy, landed or not, while its source is alive in the enemy's location. A taunt is none, but a passive enemy is still angry when it ends.
 - It calms down once it has no target and nobody attacked it for `RetaliationTicks`.
@@ -85,14 +85,14 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 - **Nothing is instant but consumables and toggles. [Yura]** An attack starts a swing, a skill a cast, and the damage lands at the impact, on the hit frame of the animation. **[Yura]** Attack speed shortens the time to impact of basic attacks and physical skills, cast speed that of magic skills (by `Kind`, also when the skill only heals or buffs). **[Yura]** Neither speed counts below `MinSpeedPercent`.
 - The time to impact is content (`ImpactTicks`; 0 lands in the tick of the start). The cooldown starts and the mana is spent when the swing starts, and both stay spent when it is lost.
-- **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted (but see the next line). A resurrection's target is a dead member, still in the same death.
+- **At the impact** the attacker must be alive and the target alive, in the same location and in range; otherwise the swing is wasted (see below). A resurrection's target is a dead member, still in the same death.
 - **A skill's shot leaves for the target its swing began on, whatever that one does. [Yura]** An area cast at a target falls on it too, its first hit. If the target died or left, both go to where it last was, though it comes back; a shot without an area then hits nobody. **[builder]**
 - **A target the player named by hand** for a skill on one enemy or ally isn't lost by walking away: once the swing has begun, every hit lands on it however far it went, unless it died or left. **[Yura]** The range counts only at the start. **[Yura]** Basic attacks and autobattle's other uses do ask for it again.
-- **What breaks a swing:** a stun **[Yura]**, a push **[Yura]** and a move or follow order. Being hit doesn't, nor does switching the control mode or a refused order. An attack order given meanwhile waits for the swing's end.
+- **What breaks a swing:** a stun **[Yura]**, a push **[Yura]** and the key `S`; a move or follow order only a basic attack's. **They wait for a skill to end [Yura, 2026-12-28]**, with all its hits, and for a charge; an attack order waits for any swing. Being hit or switching the control mode breaks nothing.
 - A unit in a swing stands still and starts nothing else, a potion included, until the last hit.
-- A charge spends its cooldown and mana as it sets out; its swing starts on arrival, and it starts nothing on the way.
-- The user's stats at the impact count, not at the start (for a shot see Bows, What counts when).
-- Swings and charges are not saved: after a load the cooldown stays spent and the hits are lost.
+- A charge spends its cooldown and mana as it sets out; its swing starts on arrival, nothing on the way.
+- The user's stats at the impact count, not at the start (a shot: see Bows).
+- Swings and charges are not saved: a load loses their hits.
 
 ### Several hits in one use
 
@@ -108,7 +108,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Every enemy hit has its own damage, crit, effect chance and number. **[Yura]** An area never hurts its own side. Every kill is the user's (a burst's as an arrow's, see Bows). `MaxTargets` caps the enemies of an area (0: all): the nearest stay, the target itself first.
 - Walls and deep water don't stop an area, as they don't stop a blow. **[Yura]**
 - **The cone** points where it did when the swing began, whatever its target does meanwhile, and hits whoever stands in it at the impact. **[Yura]** `ConeAngle` is the whole opening. An enemy is hit when its body touches the cone.
-- Around the user and in a cone, a use with nobody in the area is refused and costs nothing, unless it is aimed at a place; whoever is there at the impact is hit.
+- Around the user and in a cone, a use with nobody there is refused and costs nothing, unless aimed at a place; whoever is there at the impact is hit.
 - **A shot that bursts.** A shot with an area bursts at its target, or, with the target gone, where that one last was. **[Yura]** The burst is around where the target stands when the shot arrives, hurts only the shooter's enemies, and happens also with nobody there or after the shooter died.
 - Autobattle uses an area skill on a single enemy too and doesn't wait for a crowd. The force wave goes on any enemy near, not only on the target. **[Yura]**
 - **Aimed at a place.** By hand, a cone and a skill with an `AreaRadius` of its own (Cleave, Fireball) are aimed at a place; Blade storm goes at once. **[Yura]** Out of range or line the character walks up first **[Yura]**, but a cone points there from where the character stands.
@@ -160,10 +160,10 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 
 ## Autobattle
 
-What a character does, the first that applies:
+The first that applies:
 
-1. Uses a looped slot of its skill bar that is ready, usable and needed (below).
-2. Walks to a dead member's body it can raise, while no enemy is near **[Yura]**, within its search distance and only while the skill or scroll can be used.
+1. Uses a looped slot of its skill bar that is ready, usable and needed.
+2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Meanwhile its skills spare a calm target too. Held up on the way there or to loot, it attacks instead for `HeldUpRetryTicks`.
 3. Picks up loot within its search distance while no living enemy but a calm passive one **[Yura, 2026-12-28]** is within `LootSafeRadius` (a pickup reaches `PickupRadius`). With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
@@ -175,7 +175,7 @@ When a looped slot is needed:
 - An attack skill: on its target, in range and with a clear line if needed, no nearer than `MinRange`, with a clear way for a charge. The force wave: on any enemy near. Ring of frost: see [skills.md](skills.md).
 - A buff: when a unit it reaches holds neither the effect nor one of its exclusive group at that level or higher. One that costs mana and gives nothing but a buff also needs a target or an enemy near.
 - Heals, mana: see Heals.
-- A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]** Walking to a body reserves nothing.
+- A raise: the first dead member in range in the group's order, the leader's place first, in the middle of a fight too, and never one that another member already raises. **[Yura]**
 
 ### Search distance
 
@@ -219,7 +219,7 @@ When a looped slot is needed:
 
 ### Unreachable target
 
-- When the way to a target fails, the character drops it, picks another and doesn't try it again for `UnreachableRetryTicks`; it remembers up to `DroppedTarget.Capacity` of them, the oldest replaced. **[Yura]** The bodies it walks to are dropped the same way. Leaving the location forgets them.
+- When the way to a target fails, the character drops it, picks another and doesn't try it again for `UnreachableRetryTicks`; it remembers up to `DroppedTarget.Capacity` of them, the oldest replaced. **[Yura]** Bodies too. Leaving the location forgets them.
 - A dropped enemy within the character's own basic attack range is still fought **[Yura]**; with its auto-attack off, one within the range it waits at. A needed clear line counts too. The enemy dropped is the one nearest the point the failed walk aimed at, within `RetargetDistance`, also when the walk was toward loot or the leader.
 - With more unreachable ones than it can remember it stands until `RepathIntervalTicks` have passed, also with a reachable one behind them: one failed search per interval instead of one every tick. **[Yura]**
 

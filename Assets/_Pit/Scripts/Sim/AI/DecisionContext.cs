@@ -57,7 +57,7 @@ namespace Pit.Sim.AI
         public ComponentLookup<Fallen> Fallen;
         /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise.</summary>
         public bool HasBodies;
-        /// <summary>Whether any item lies on the ground in the location: without one nobody asks who guards it (IsLootGuarded).</summary>
+        /// <summary>Whether any item lies on the ground in the location: without one nobody looks for loot.</summary>
         public bool HasGroundItems;
         public ComponentLookup<Team> Teams;
         public ComponentLookup<Character> Characters;
@@ -107,15 +107,15 @@ namespace Pit.Sim.AI
         public float NearestEnemyDistance;
         /// <summary>
         /// A living enemy of the location, a target or not, that is no calm passive one (EnemyTemper) is within LootSafeRadius: the
-        /// character picks up no loot. Kept with NearestEnemyDistance, but only for a character on autobattle while HasGroundItems;
-        /// false for any other.
+        /// character walks neither to a body nor to loot. Kept with NearestEnemyDistance, but only for a character on autobattle while
+        /// HasBodies or HasGroundItems; false for any other.
         /// </summary>
-        public bool IsLootGuarded;
+        public bool IsThreatNear;
 
         /// <summary>
         /// A living enemy of the location, a target or not, is within LootSafeRadius of the character being decided on
-        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets), calm or not; loot
-        /// asks IsLootGuarded instead.
+        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets), calm or not; the
+        /// walks to a body and to loot ask IsThreatNear instead.
         /// </summary>
         public bool IsEnemyNear => NearestEnemyDistance <= LootSafeRadius;
 
@@ -203,6 +203,13 @@ namespace Pit.Sim.AI
             return path.PathFailed && path.SearchTick + 1 == Tick;
         }
 
+        /// <summary>The character's walk to this place gets no farther (PathState.IsStuck).</summary>
+        public bool IsStuckOnWayTo(Entity character, float2 place)
+        {
+            ref readonly var path = ref Paths.GetRefRO(character).ValueRO;
+            return path.IsStuck && math.distance(path.PlannedTarget, place) <= RetargetDistance;
+        }
+
         /// <summary>
         /// More unreachable targets than DroppedTarget.Capacity: the last search failed and its drop pushed out one still waiting
         /// (DroppedTarget.HoldTick), so no walk toward a new target starts before that search's RepathTick.
@@ -226,14 +233,40 @@ namespace Pit.Sim.AI
             return false;
         }
 
+        /// <summary>One of the items the character dropped (DropHeldUp) still waits and lies there.</summary>
+        public bool HasDroppedItem(Entity character)
+        {
+            var dropped = DroppedTargets[character].Entries;
+            for (int i = 0; i < dropped.Length; i++)
+            {
+                if (Tick < dropped[i].RetryTick && GroundItems.HasComponent(dropped[i].Target))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// The character doesn't walk to the target again until UnreachableRetryTicks have passed (DroppedTarget); a drop that
         /// pushes out an entry still waiting sets DroppedTarget.HoldTick to the failed search's RepathTick.
         /// </summary>
         public void Drop(Entity character, Entity target)
         {
+            Drop(character, target, Rules.UnreachableRetryTicks);
+        }
+
+        /// <summary>The same for a body or an item the character's walk to is held up at (IsStuckOnWayTo), until HeldUpRetryTicks have passed.</summary>
+        public void DropHeldUp(Entity character, Entity target)
+        {
+            Drop(character, target, Rules.HeldUpRetryTicks);
+        }
+
+        private void Drop(Entity character, Entity target, int ticks)
+        {
             var dropped = DroppedTargets[character];
-            if (Remember(ref dropped.Entries, new DroppedEntry { Target = target, RetryTick = Tick + (uint)Rules.UnreachableRetryTicks }))
+            if (Remember(ref dropped.Entries, new DroppedEntry { Target = target, RetryTick = Tick + (uint)ticks }))
             {
                 dropped.HoldTick = Paths[character].RepathTick;
             }
@@ -317,6 +350,7 @@ namespace Pit.Sim.AI
             order.UseSkillId = default;
             order.UseItemId = default;
             order.UseAim = default;
+            order.UseTick = default;
             order.UseWalk = default;
             order.IsWayBlocked = false;
             ManualOrders[character] = order;
@@ -407,7 +441,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Adds the drop, or renews the target's entry if it has one; when all DroppedTarget.Capacity entries are taken, it
-        /// replaces the one with the smallest RetryTick (the oldest drop, or one whose wait is over; ties: the first).
+        /// replaces the one with the smallest RetryTick (the wait that ends first, or one that is over; ties: the first).
         /// True when the replaced entry was still waiting for its RetryTick.
         /// </summary>
         private bool Remember(ref FixedList64Bytes<DroppedEntry> dropped, DroppedEntry drop)

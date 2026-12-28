@@ -210,6 +210,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting aim kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Kind = AimKind.Place));
             AssertChangesHash(sim, "waiting aim unit", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Unit = hero));
             AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
+            AssertChangesHash(sim, "waiting use's tick", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseTick = 7));
             AssertChangesHash(sim, "waiting use's walk", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseWalk = UseWalk.Walking));
             AssertChangesHash(sim, "waiting use's blocked way", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsWayBlocked = true));
         }

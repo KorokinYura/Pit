@@ -7,7 +7,7 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 - **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
 - **Each class has a peculiarity of its own**, so that playing another one feels different. **[Yura]** The mage's is below; the others get theirs as their milestones are detailed.
 - A skill's shot, or an area cast at a target, comes whatever the target does meanwhile (built): [combat](combat.md#hit-timing).
-- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so the healer's Heal and Resurrection lose the wand they need today, and a wand only makes the heal stronger through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
+- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. The elemental mage's and the healer's need none. **[Yura, 2026-12-28]** Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so a weapon only makes a heal stronger, through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
 - **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Shooting and casting). **[Yura, 2026-12-24; built, Plan 07 M1]**
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. The demo has six: the shaman and the Runekeeper come after it ([demo](demo.md)). **[Yura]**
@@ -41,8 +41,9 @@ Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (
 
 ### Elemental mage (`elemental_mage`)
 
-Magic; a one- or two-handed staff; a robe; a starter class. **Built**, with all it knows and learns below.
+Magic; any weapon; a robe; a starter class. **Built**, with all it knows and learns below.
 
+- **It casts with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff. Of one rank a staff is its best weapon, through its magic attack. **[builder]**
 - **A glass cannon** **[Yura]**: much damage in a short time, badly protected. Its peculiarity is to be the only one in a group who deals damage, the others being supports. **[Yura]** So nothing of its own raises its defense. **[builder]**
 - **It eats mana**, for its weakest spell too: to cast without a pause it needs a support that gives mana, or many mana potions. **[Yura]**
 - From the hire: Fireball and Spark, nothing more. **[Yura]**
@@ -61,7 +62,7 @@ Magic; a one- or two-handed staff; a robe; a starter class. **Built**, with all 
 - **Ring of frost** and **Ignite**: see [skills.md](skills.md), Weapon skills and Skill upgrades.
 - **The two staffs** ([their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
 - **Ice spikes**: the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Whirlwind takes, so one book teaches skills of two classes.
-- **Meteor**: only with a two-handed staff. It falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The rest: [skills.md](skills.md), Weapon skills; how it looks: [interface-and-graphics.md](interface-and-graphics.md), Hit effects.
+- **Meteor**: it falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The rest: [skills.md](skills.md), Weapon skills; how it looks: [interface-and-graphics.md](interface-and-graphics.md), Hit effects.
 - Fire and frost work on bosses in full, landing by the debuff chance. **[Yura]**
 
 ### Shaman (`shaman`)
@@ -74,8 +75,9 @@ Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 ### Healer (`healer`)
 
-Magic; a wand; a robe.
+Magic; any weapon; a robe.
 
+- **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff. Of one rank a staff is its best weapon, as the mage's. **[builder]**
 - Active: Heal, Resurrection and Holy bolt (built), **Group heal** (a long cast), **Renewal** (healing over time).
 - Passive: stronger healing, more mana.
 - No skill that removes debuffs for now: only the rat king applies any. **[Yura, 2026-12-24]**

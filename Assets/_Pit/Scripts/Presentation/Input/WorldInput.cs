@@ -49,6 +49,11 @@ namespace Pit.Presentation.Input
                 _orders.ToggleAuto();
             }
 
+            if (_controls.IsPressed(actions.Stop))
+            {
+                _orders.Stop();
+            }
+
             float scroll = actions.Zoom.ReadValue<float>();
             if (scroll != 0f)
             {

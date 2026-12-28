@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Loot;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -39,6 +40,9 @@ namespace Pit.Tests.AI
         private static readonly float2 Grave = new float2(5.5f, 4.5f);
         /// <summary>9.6 from the edge of who stands at the entry.</summary>
         private static readonly float2 FarGrave = new float2(8.5f, 8.5f);
+        private static readonly float2 Entry = new float2(1.5f, 1.5f);
+        /// <summary>2.4 from the edge of who stands at the entry: near, and out of the basic attack's reach.</summary>
+        private static readonly float2 NearEntry = new float2(1.5f, 4.5f);
 
         [Test]
         public void Autobattle_BodyInRange_RaisedInFight()
@@ -204,20 +208,155 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>Calm or not: only loot doesn't mind a calm passive enemy.</summary>
+        /// <summary>By the skill and by the scroll; nothing lies on the ground. Angry is a passive one that has a target.</summary>
         [Test]
-        public void Autobattle_FarBody_EnemyNear_Fights([Values] Temperament temperament)
+        public void Autobattle_FarBody_AggressiveOrAngryNear_Fights([Values] bool isAngry, [Values] bool isScroll)
         {
-            var content = Content();
-            content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
-            using var sim = NewSim(content);
-            var (raiser, _) = LoopedRaiserAndDead(sim, new float2(1.5f, 1.5f), FarGrave);
-            // Edge distance 2.4: near, and out of the basic attack's reach.
-            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 4.5f));
+            using var sim = NewSim(TemperedContent(isAngry ? Temperament.Passive : Temperament.Aggressive));
+            var (raiser, _) = isScroll ? LoopedReaderAndDead(sim, Entry, FarGrave, scrolls: 1) : LoopedRaiserAndDead(sim, Entry, FarGrave);
+            var rat = sim.SpawnEnemy("rat", Arena, NearEntry);
+            sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = isAngry ? raiser : Entity.Null });
 
             Decide(sim);
 
             Assert.That(MoveTarget(sim, raiser), Is.EqualTo(PositionOf(sim, rat)));
+        }
+
+        /// <summary>As with loot (Yura, 2026-12-28), and with nothing on the ground.</summary>
+        [Test]
+        public void Autobattle_FarBody_CalmPassiveNear_WalksAndRaises([Values] bool isScroll)
+        {
+            using var sim = NewSim(TemperedContent(Temperament.Passive));
+            var (raiser, dead) = isScroll ? LoopedReaderAndDead(sim, Entry, FarGrave, scrolls: 1) : LoopedRaiserAndDead(sim, Entry, FarGrave);
+            sim.SpawnEnemy("rat", Arena, NearEntry);
+
+            Decide(sim);
+            Assert.That(math.distance(MoveTarget(sim, raiser), PlaceOf(sim, dead)), Is.LessThan(0.001f), "it walks to the body");
+            Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.Zero, "precondition: no loot");
+            for (int tick = 0; tick < 100 && IsFallen(sim, dead); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(IsFallen(sim, dead), Is.False, "it stands");
+        }
+
+        /// <summary>One calm rat and one that is angry with the raiser, the nearer of them either: the angry one counts.</summary>
+        [Test]
+        public void Autobattle_FarBody_CalmAndAngryNear_Fights([Values] bool isAngryNearer)
+        {
+            using var sim = NewSim(TemperedContent(Temperament.Passive));
+            var (raiser, dead) = LoopedRaiserAndDead(sim, Entry, FarGrave);
+            var nearer = sim.SpawnEnemy("rat", Arena, NearEntry);
+            var farther = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.EntityManager.SetComponentData(isAngryNearer ? nearer : farther, new EnemyTarget { Value = raiser });
+
+            Decide(sim);
+
+            Assert.That(math.distance(MoveTarget(sim, raiser), PlaceOf(sim, dead)), Is.GreaterThan(1f), "not to the body");
+        }
+
+        /// <summary>
+        /// A calm rat in a one-cell way with a bend, the only one to the body: it can't be pushed out of it, so the raiser, once it gets no
+        /// farther, fights it as if there were no body, and then raises.
+        /// </summary>
+        [Test]
+        public void Autobattle_FarBody_CalmPassiveBlocksTheOnlyWay_FoughtThenRaised()
+        {
+            var content = TemperedContent(Temperament.Passive);
+            var walls = content.Locations.Find(location => location.Key == Arena).BlockedCells;
+            // The way: (5, 5), (6, 5), (6, 6), (6, 7), (7, 7).
+            for (int y = 0; y < 10; y++)
+            {
+                walls.AddRange(new[] { new int2(5, y), new int2(6, y), new int2(7, y) });
+            }
+
+            walls.RemoveAll(cell => (cell.y == 5 && cell.x <= 6) || (cell.x == 6 && (cell.y == 6 || cell.y == 7)) || (cell.y == 7 && cell.x == 7));
+            using var sim = NewSim(content);
+            var (_, dead) = LoopedReaderAndDead(sim, new float2(1.5f, 5.5f), new float2(8.5f, 5.5f), scrolls: 1);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 5.5f));
+
+            // It goes back to its place whenever it can.
+            sim.EnableSystem<EnemyDecisionSystem>();
+            Decide(sim);
+            sim.Tick(15);
+            Assert.That(HealthOf(sim, rat), Is.EqualTo(30), "spared while the walk gets on");
+            for (int tick = 0; tick < 300 && IsFallen(sim, dead); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(IsFallen(sim, dead), Is.False, "it stands");
+        }
+
+        /// <summary>
+        /// An ally that nothing shoves aside fills the only way to the body, and the calm rat stands out of reach on the raiser's side: the
+        /// raiser goes for it for good, instead of a step to it and back again and again.
+        /// </summary>
+        [Test]
+        public void Autobattle_FarBody_AllyBlocksTheOnlyWay_CalmPassiveOutOfReach_Hit()
+        {
+            using var sim = NewSim(DoorwayContent());
+            var (raiser, _, _) = RaiserAllyInDoorwayAndDead(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 1.5f));
+
+            Decide(sim);
+            int searches = 0;
+            for (int tick = 0; tick < 100 && HealthOf(sim, rat) == 30; tick++)
+            {
+                sim.Tick();
+                searches += sim.EntityManager.GetComponentData<PathState>(raiser).SearchTick == sim.CurrentTick ? 1 : 0;
+            }
+
+            Assert.That(HealthOf(sim, rat), Is.LessThan(30));
+            Assert.That(searches, Is.LessThanOrEqualTo(6), "two or three before the doorway, one to the rat, and the rat may be shoved");
+        }
+
+        /// <summary>An ally in the way that steps aside after the first check that found no progress is no reason to wake a calm rat within reach.</summary>
+        [Test]
+        public void Autobattle_FarBody_AllyInTheWayForOneCheck_CalmPassiveSpared()
+        {
+            using var sim = NewSim(DoorwayContent());
+            var (raiser, ally, dead) = RaiserAllyInDoorwayAndDead(sim);
+            // Beside the place the ally holds the raiser up at.
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(4.6f, 4.75f));
+            Decide(sim);
+            uint firstSearch = sim.EntityManager.GetComponentData<PathState>(raiser).SearchTick;
+            for (int tick = 0; tick < 60 && sim.EntityManager.GetComponentData<PathState>(raiser).SearchTick == firstSearch; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.LocalPosition(raiser).x, Is.GreaterThan(4.5f), "precondition: a check failed before the doorway");
+            sim.Teleport(ally, new float2(1.5f, 8.5f));
+            for (int tick = 0; tick < 100 && sim.CountOf(raiser, Scroll) == 1; tick++)
+            {
+                sim.Tick();
+                Assert.That(HealthOf(sim, rat), Is.EqualTo(30), $"tick {tick}");
+            }
+
+            sim.Tick(UntilStands);
+            Assert.That(IsFallen(sim, dead), Is.False, "it stands");
+        }
+
+        /// <summary>On its way to a body a character saves its mana: a calm target beyond LootSafeRadius is no reason to buff.</summary>
+        [Test]
+        public void Autobattle_FarBody_CalmPassiveBeyondLootSafeRadius_NoBuffThatCostsMana([Values] bool hasBody)
+        {
+            const string Buff = "battle_cry";
+            var content = TemperedContent(Temperament.Passive);
+            content.Skills.Find(skill => skill.Key == Buff).ManaCost = 10;
+            using var sim = NewSim(content);
+            var (raiser, _) = LoopedReaderAndDead(sim, Entry, FarGrave, scrolls: hasBody ? 1 : 0);
+            sim.SetKnownLevel(raiser, Buff, 1);
+            sim.PutOnBar(raiser, 1, Buff, isLooped: true);
+            // Edge distance 6.4.
+            sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            int mana = ManaOf(sim, raiser);
+            Decide(sim);
+
+            Assert.That(ManaOf(sim, raiser), Is.EqualTo(hasBody ? mana : mana - 10));
         }
 
         [Test]
@@ -248,6 +387,26 @@ namespace Pit.Tests.AI
             Decide(sim);
 
             Assert.That(MoveTarget(sim, heroes[0]), Is.EqualTo(PositionOf(sim, rat)));
+        }
+
+        /// <summary>A body it can't walk to is no reason to spare a calm rat: nobody stands idle beside one.</summary>
+        [Test]
+        public void Autobattle_WalkToBodyFails_CalmPassiveNear_Fights()
+        {
+            using var sim = NewSim(TemperedContent(Temperament.Passive));
+            var (raiser, _) = LoopedRaiserAndDead(sim, Entry, FarGrave);
+            var rat = sim.SpawnEnemy("rat", Arena, NearEntry);
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+            Decide(sim);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(raiser).PathFailed, Is.True, "precondition: the walk failed");
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+            Assert.That(MoveTarget(sim, raiser), Is.EqualTo(PositionOf(sim, rat)));
+            sim.Tick(30);
+
+            Assert.That(!sim.EntityManager.Exists(rat) || HealthOf(sim, rat) < 30, Is.True, "it was hit");
         }
 
         /// <summary>
@@ -434,7 +593,7 @@ namespace Pit.Tests.AI
             Assert.That((IsWalking(sim, reader), IsFallen(sim, dead)), Is.EqualTo((false, true)), "nor does it walk to the body");
         }
 
-        /// <summary>A warrior without the skill or a wand: the body gets up from the next tick on, with 30%, for one scroll.</summary>
+        /// <summary>A warrior without the skill or a staff: the body gets up from the next tick on, with 30%, for one scroll.</summary>
         [Test]
         public void Scroll_AnyClass_RaisesAtOnce_OneUsedUp()
         {
@@ -503,6 +662,33 @@ namespace Pit.Tests.AI
             return new ReviveContent().Add(new TestContent().Create());
         }
 
+        /// <summary>The same with rats of this temperament.</summary>
+        private ContentDefinitions TemperedContent(Temperament temperament)
+        {
+            var content = Content();
+            content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
+            return content;
+        }
+
+        /// <summary>Calm passive rats, and a wall across the arena at x = 5 with one doorway at y = 5.</summary>
+        private ContentDefinitions DoorwayContent()
+        {
+            var content = TemperedContent(Temperament.Passive);
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 10).Where(y => y != 5).Select(y => new int2(5, y)));
+            return content;
+        }
+
+        /// <summary>One with a looped scroll, one in the doorway that stands there for good, and a dead one behind it.</summary>
+        private (Entity Raiser, Entity Ally, Entity Dead) RaiserAllyInDoorwayAndDead(SimTestWorld sim)
+        {
+            var heroes = Send(sim, Arena, "a", "ally", "dead");
+            LoopScroll(sim, heroes[0], 1);
+            sim.Teleport(heroes[0], new float2(3.5f, 5.5f));
+            sim.StandForGood(heroes[1], new float2(5.5f, 5.5f));
+            KillAt(sim, heroes[2], new float2(8.5f, 5.5f));
+            return (heroes[0], heroes[1], heroes[2]);
+        }
+
         /// <summary>The same with a second level of the resurrection that reaches <see cref="LongReach"/>.</summary>
         private ContentDefinitions LongReachContent()
         {
@@ -568,7 +754,7 @@ namespace Pit.Tests.AI
         private void LoopResurrection(SimTestWorld sim, Entity hero)
         {
             sim.SetKnownLevel(hero, Resurrection, 1);
-            sim.Equip(hero, ReviveContent.Wand, MainHand);
+            sim.Equip(hero, ReviveContent.Staff, MainHand);
             sim.PutOnBar(hero, 0, Resurrection, isLooped: true);
         }
 

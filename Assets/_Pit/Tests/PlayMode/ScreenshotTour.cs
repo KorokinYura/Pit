@@ -1182,7 +1182,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the wand, then those of the content's
+        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the staff, then those of the content's
         /// first item that raises a dead member and its first one that gives a buff, put into its bag. The hero is put back after.
         /// </summary>
         [UnityTest]
@@ -1205,10 +1205,10 @@ namespace Pit.Tests.PlayMode
 
             Click(view.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].Slot);
             yield return Frames(2);
-            Assert.That(card.IsOpen, Is.True, "the wand's card is open");
+            Assert.That(card.IsOpen, Is.True, "the staff's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("Wand"), "the kind line names the weapon's type");
-            Shoot("73-item-card-wand");
+            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("One-handed staff"), "the kind line names the weapon's type");
+            Shoot("73-item-card-staff");
 
             Click(view.Bag[scroll].Slot);
             yield return Frames(2);
@@ -1408,7 +1408,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The mage of <see cref="MageFireball"/>, with the staff it takes, casting the content's first area that a staff brings down
+        /// The mage of <see cref="MageFireball"/>, with a two-handed staff, casting the content's first area that a spell brings down
         /// from above (Meteor, Plan 07 M2) at an enemy with others around it: half way through the cast with the circle on the
         /// ground, in the last tick before the impact with the rock over it, and the burst among them. The hero is put back after.
         /// </summary>
@@ -1418,8 +1418,8 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
-            var skill = FirstSkill(IsStaffRain, "an area for a staff without a projectile");
-            ArmFor(hero, skill);
+            var skill = FirstSkill(IsSpellRain, "a spell's area without a projectile");
+            ArmWith(hero, WeaponType.TwoHandedStaff);
             yield return StageFight(hero);
             var pack = SpawnPack(hero);
             // The new ones are drawn, and the physics knows them.
@@ -4558,10 +4558,9 @@ namespace Pit.Tests.PlayMode
             return skill.Weapons == WeaponType.PhysicalBow && IsRain(ref skill);
         }
 
-        private bool IsStaffRain(ref SkillBlob skill)
+        private bool IsSpellRain(ref SkillBlob skill)
         {
-            const WeaponType staffs = WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff;
-            return (skill.Weapons & staffs) != 0 && IsRain(ref skill);
+            return skill.Kind == SkillKind.Magic && IsRain(ref skill);
         }
 
         /// <summary>An area around its target that lands at the impact.</summary>

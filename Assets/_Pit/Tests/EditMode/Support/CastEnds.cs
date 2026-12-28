@@ -11,7 +11,7 @@ namespace Pit.Tests.Support
         Thrown,
         Stunned,
         Pushed,
-        Ordered,
+        Stopped,
         Dead,
         OffTheScreen,
     }
@@ -41,9 +41,8 @@ namespace Pit.Tests.Support
                     _sim.Queue(new PushRequest { Target = caster, Direction = new float2(0f, -1f), Distance = 2f });
                     _sim.Tick();
                     break;
-                case CastEnd.Ordered:
-                    _sim.OrderManualMove(caster, _sim.LocalPosition(caster) + new float2(5f, 0f));
-                    _sim.Tick();
+                case CastEnd.Stopped:
+                    _sim.OrderManualStop(caster);
                     break;
                 case CastEnd.Dead:
                     _sim.RequestDamage(caster, 100000);

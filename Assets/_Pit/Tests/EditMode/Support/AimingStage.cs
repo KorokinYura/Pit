@@ -150,12 +150,12 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// The hero gets the wand, the resurrection and one scroll, with both on its bar, and a frame is drawn; the stage's content
+        /// The hero gets the staff, the resurrection and one scroll, with both on its bar, and a frame is drawn; the stage's content
         /// has them (<see cref="ReviveContent"/>).
         /// </summary>
         public void ArmToRaise()
         {
-            Sim.Equip(Hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Sim.Equip(Hero, ReviveContent.Staff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
             Sim.Give(Hero, ReviveContent.Scroll, 1);
             Sim.SetKnownLevel(Hero, ReviveContent.Resurrection, 1);
             Bar.SetSlot(Hero, RaiseSlot, skillKey: ReviveContent.Resurrection);

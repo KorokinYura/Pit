@@ -1,8 +1,10 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Movement;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -102,11 +104,85 @@ namespace Pit.Tests.AI
             Assert.That(!sim.EntityManager.Exists(rat) || sim.EntityManager.HealthOf(rat) < 30, Is.True, "attacked after");
         }
 
+        /// <summary>
+        /// Two calm rats before the tail in a dead end one cell wide: they can't be pushed out of the way, so the hero, once it gets no
+        /// farther, fights them as if nothing lay there.
+        /// </summary>
+        [Test]
+        public void CalmPassiveBlocksTheOnlyWay_FoughtThenPickedUp()
+        {
+            var content = Content(Temperament.Passive);
+            var walls = content.Locations.Find(location => location.Key == Arena).BlockedCells;
+            for (int x = 5; x < 9; x++)
+            {
+                walls.Add(new int2(x, 4));
+                walls.Add(new int2(x, 6));
+            }
+
+            walls.Add(new int2(9, 5));
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Send(sim);
+            sim.SetSearchRadius(hero, 12f);
+            sim.Teleport(hero, new float2(3.5f, 5.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(6.5f, 5.5f));
+            sim.SpawnEnemy("rat", Arena, new float2(7.5f, 5.5f));
+            sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, 5.5f));
+
+            for (int tick = 0; tick < 300 && sim.CountOf(hero, "rat_tail") == 0; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.CountOf(hero, "rat_tail"), Is.GreaterThan(0));
+        }
+
+        /// <summary>
+        /// An ally that nothing shoves aside fills the only way to the tail, and the calm rat stands out of reach on the hero's side: the hero
+        /// goes for it for good, instead of a step to it and back again and again, for one item after another where many lie spread.
+        /// </summary>
+        [Test]
+        public void AllyBlocksTheOnlyWay_CalmPassiveOutOfReach_Hit([Values] bool isSpread)
+        {
+            var content = Content(Temperament.Passive);
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 10).Where(y => y != 5).Select(y => new int2(5, y)));
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = sim.Hire("hero", "warrior");
+            var ally = sim.Hire("ally", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero, ally), Arena);
+            sim.StandForGood(ally, new float2(5.5f, 5.5f));
+            sim.Teleport(hero, new float2(3.5f, 5.5f));
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 1.5f));
+            // Out of the ally's pickup reach.
+            sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, 5.5f));
+            if (isSpread)
+            {
+                foreach (float y in new[] { 1.5f, 3.5f, 7.5f, 9.5f })
+                {
+                    sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, y));
+                }
+            }
+
+            int searches = 0;
+            for (int tick = 0; tick < 100 && sim.EntityManager.HealthInHundredths(rat) == 3000; tick++)
+            {
+                sim.Tick();
+                searches += sim.EntityManager.GetComponentData<PathState>(hero).SearchTick == sim.CurrentTick ? 1 : 0;
+            }
+
+            Assert.That(sim.EntityManager.HealthInHundredths(rat), Is.LessThan(3000));
+            Assert.That(searches, Is.LessThanOrEqualTo(6), "two or three before the doorway, one to the rat, and the rat may be shoved");
+        }
+
         private SimTestWorld NewSim(Temperament temperament)
+        {
+            return new SimTestWorld(Content(temperament), enemyDecisions: false);
+        }
+
+        private ContentDefinitions Content(Temperament temperament)
         {
             var content = new TestContent().Create();
             content.Enemies.Find(enemy => enemy.Key == "rat").Temperament = temperament;
-            return new SimTestWorld(content, enemyDecisions: false);
+            return content;
         }
 
         private Entity Send(SimTestWorld sim)

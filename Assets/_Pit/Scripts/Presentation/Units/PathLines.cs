@@ -22,9 +22,9 @@ namespace Pit.Presentation.Units
     /// as dashes with their shadows, counted from the goal backwards so they stand still while the unit walks, and a ring at
     /// the goal unless the goal is a partial leg's end or a chased unit. A character whose <see cref="MoveIntent"/> is disabled
     /// walks nowhere and gets neither: one held from its way (<see cref="PathState.IsHeld"/>: a swing, a stun, a push, a charge) keeps
-    /// its path also when its order ended. One pooled mesh per drawn character, laid whole only when the waypoint count, the
-    /// goal, the path search, the highlight or the ring changed; when only the feet moved a pixel, only the segment from the
-    /// feet is laid again and uploaded. Its arrays only grow.
+    /// its path also when its order ended, or leads elsewhere by now, which shows no line either. One pooled mesh per drawn
+    /// character, laid whole only when the waypoint count, the goal, the path search, the highlight or the ring changed; when
+    /// only the feet moved a pixel, only the segment from the feet is laid again and uploaded. Its arrays only grow.
     /// Reads the world only: <see cref="UnitViews.Visible"/> (no query of its own) and each drawn character's waypoints,
     /// path state and move intent.
     /// </summary>
@@ -139,7 +139,8 @@ namespace Pit.Presentation.Units
             }
 
             _present.Clear();
-            float reach = _rulesQuery.TryGetSingleton<MovementRules>(out var rules) ? rules.WaypointReachDistance : 0f;
+            _rulesQuery.TryGetSingleton<MovementRules>(out var rules);
+            float reach = rules.WaypointReachDistance;
             bool isAll = _settings.Paths == PathDisplay.All;
             var selected = _selection.Selected;
             var visible = _units.Visible;
@@ -159,7 +160,7 @@ namespace Pit.Presentation.Units
                 }
 
                 // The path of a held unit (PathState.IsHeld) outlives its order; every walking one has its intent enabled.
-                if (!_entityManager.IsComponentEnabled<MoveIntent>(unit.Entity))
+                if (!_entityManager.IsComponentEnabled<MoveIntent>(unit.Entity) || LeadsElsewhere(unit.Entity, rules.RetargetDistance))
                 {
                     continue;
                 }
@@ -168,6 +169,21 @@ namespace Pit.Presentation.Units
             }
 
             ReleaseGone();
+        }
+
+        /// <summary>
+        /// A held unit was sent somewhere else meanwhile: it searches the way there (MovementRules.RetargetDistance) once it is free,
+        /// and what it still has is the old one.
+        /// </summary>
+        private bool LeadsElsewhere(Entity character, float retargetDistance)
+        {
+            if (!_entityManager.HasComponent<PathState>(character))
+            {
+                return false;
+            }
+
+            var path = _entityManager.GetComponentData<PathState>(character);
+            return path.IsHeld && math.distance(_entityManager.GetComponentData<MoveIntent>(character).TargetPosition, path.PlannedTarget) > retargetDistance;
         }
 
         /// <summary>

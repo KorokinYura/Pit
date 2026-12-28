@@ -564,7 +564,7 @@ namespace Pit.Tests.Performance
         private void GiveSkills(ContentDefinitions content)
         {
             var shipped = new ShippedContent().Create();
-            // A falling crowd's wand is no shipped item; it comes with the resurrection (CrowdFalls.AddContent).
+            // A falling crowd's staff is no shipped item; it comes with the resurrection (CrowdFalls.AddContent).
             if (_arms.Weapon.Length > 0 && !_arms.IsFalling && !content.Items.Exists(item => item.Key == _arms.Weapon))
             {
                 content.Items.Add(shipped.Items.Find(item => item.Key == _arms.Weapon));

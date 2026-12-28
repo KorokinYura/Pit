@@ -170,9 +170,7 @@ namespace Pit.Sim.AI
         /// <summary>Where the unit walks for this target.</summary>
         private float2 PlaceToReach(Entity unit, Entity target, float2 targetPosition)
         {
-            return _stands.TryGetComponent(unit, out var stand) && stand.Answer == StandAnswer.Stand && stand.Target == target
-                ? stand.Place
-                : targetPosition;
+            return _stands.TryGetComponent(unit, out var stand) ? stand.PlaceToReach(target, targetPosition) : targetPosition;
         }
 
         /// <summary>

@@ -242,6 +242,12 @@ namespace Pit.Sim.AI
             return chosen.Answer == StandAnswer.Stand && chosen.WaitTicks >= _decisions.UnreachableRetryTicks;
         }
 
+        /// <summary>Where the unit walks for this target, which is there (ChosenStand.PlaceToReach).</summary>
+        public float2 PlaceToReach(Entity unit, Entity target, float2 targetPosition)
+        {
+            return _chosen.GetRefRO(unit).ValueRO.PlaceToReach(target, targetPosition);
+        }
+
         /// <summary>When the order, the use or the target ends, or the skill covers the target.</summary>
         public void Forget(Entity unit)
         {

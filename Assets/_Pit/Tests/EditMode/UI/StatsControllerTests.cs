@@ -210,7 +210,7 @@ namespace Pit.Tests.UI
             AssertBox(view.AutoAttack, true);
             _stage.Hover(view.AutoAttack);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-attack"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move or follow order only on those in reach). Off: only on your attack order; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none."));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move, follow or stop order only on those in reach). Off: only on your attack order; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none."));
             Assert.That(sent, Is.Empty);
 
             _stage.Click(view.AutoAttack);

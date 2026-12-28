@@ -75,6 +75,11 @@ namespace Pit.Sim.AI
         /// not walk to that one again for this many ticks (DroppedTarget); at least 1.
         /// </summary>
         public int UnreachableRetryTicks;
+        /// <summary>
+        /// A character on autobattle whose walk to a body or to loot is held up (PathState.IsStuck) while it has somebody to attack
+        /// goes on as if that weren't there for this many ticks (DroppedTarget); 1 to UnreachableRetryTicks.
+        /// </summary>
+        public int HeldUpRetryTicks;
 
         /// <summary>
         /// Whether the attack an enemy remembers still counts: less than RetaliationTicks ago, whether or not its attacker still

@@ -32,6 +32,10 @@ MonoBehaviour:
   - {fileID: -970993816, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
   - {fileID: -345652384, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
   - {fileID: 1053206682, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
   Target: 40
   Range: 2
   MinRange: 0
@@ -44,6 +48,7 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
+  NeedsClearLine: 0
   ProjectileClip:
     Frames: []
     FramesPerSecond: 8
@@ -458,7 +463,7 @@ MonoBehaviour:
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
-  Weapons: 768
+  Weapons: 0
   Armors: 0
   Raises:
   - Level: 5
