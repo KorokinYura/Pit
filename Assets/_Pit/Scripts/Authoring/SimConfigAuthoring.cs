@@ -77,7 +77,7 @@ namespace Pit.Authoring
         [Min(1)]
         public int MinSpeedPercent = 10;
         [Min(0)]
-        [Tooltip("The share of its maximum health a character regains every RegenIntervalTicks, in permille (10 = 1%). Enemies don't regenerate.")]
+        [Tooltip("The share of its maximum health a character regains every RegenIntervalTicks, in permille (10 = 1%). Enemies don't regenerate, but for one led out (LedOutHealPercent).")]
         public int HpRegenPermille = 10;
         [Min(0)]
         [Tooltip("The share of its maximum mana a character regains every RegenIntervalTicks, in permille (10 = 1%).")]
@@ -186,8 +186,11 @@ namespace Pit.Authoring
         [Min(0f)]
         public float ReturnHomeDistance = 0.2f;
         [Min(1)]
-        [Tooltip("An enemy that was hit goes for its attacker from any distance, while no character it can reach is in its aggro range, and walks home once nobody has hit it for this many ticks.")]
+        [Tooltip("An enemy that was attacked (damage, a knockback or a debuff, landed or not) goes for its attacker, one inside its territory (the enemy's LeashRange), while no character it can reach is in its aggro range, and walks home once nobody has attacked it for this many ticks. A call for help from its clan counts as an attack on it. For as long a passive enemy also goes for whoever is in its aggro range.")]
         public int RetaliationTicks = 50;
+        [Range(0, 100)]
+        [Tooltip("An enemy that loses its target because that one stands outside its territory (the enemy's LeashRange) regains this percent of its maximum health every second until it is home or has a target again. 0 gives nothing back.")]
+        public int LedOutHealPercent = 20;
         [Min(1)]
         [Tooltip("An enemy, or a character on autobattle, remembers whom it goes after while its way there is longer than the straight line by more than this percent: round a grove, a fence or water. A lone tree should stay below it.")]
         public int DetourPercent = 25;
@@ -493,7 +496,7 @@ namespace Pit.Authoring
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
         /// RegroupStopDistance ≤ RegroupDistance, FollowStopDistance ≤ FollowDistance, a finite AutoAttackRadius ≥ MinSearchRadius,
-        /// UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
+        /// UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, 0 ≤ LedOutHealPercent ≤ 100, DetourPercent ≥ 1,
         /// ChaseRoomPercent ≥ 0, 1 ≤ BlockedStepPercent ≤ 100, MinStandRange &gt; 0, StandSearchCells ≥ 1 and StandCellsPerTick ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
@@ -526,6 +529,11 @@ namespace Pit.Authoring
             if (RetaliationTicks < 1)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs RetaliationTicks ({RetaliationTicks}) >= 1.");
+            }
+
+            if (LedOutHealPercent < 0 || LedOutHealPercent > 100)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 <= LedOutHealPercent ({LedOutHealPercent}) <= 100.");
             }
 
             if (DetourPercent < 1)
@@ -562,6 +570,7 @@ namespace Pit.Authoring
             {
                 ReturnHomeDistance = ReturnHomeDistance,
                 RetaliationTicks = RetaliationTicks,
+                LedOutHealPercent = LedOutHealPercent,
                 DetourPercent = DetourPercent,
                 ChaseRoomPercent = ChaseRoomPercent,
                 BlockedStepPercent = BlockedStepPercent,

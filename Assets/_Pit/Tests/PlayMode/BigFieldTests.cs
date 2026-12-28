@@ -24,7 +24,7 @@ namespace Pit.Tests.PlayMode
 {
     /// <summary>
     /// The frame time of the shipped 200×200 field as it is played (Large maps Task 11), in a rendered play mode run: Quick
-    /// start's hero fights in the rat zone by the entry with the AI on, every zone of the field is full (its enemies stand
+    /// start's hero fights in the rat zone by the entry with the AI on and every enemy aggressive, every zone of the field is full (its enemies stand
     /// across the whole map, most of them off screen), and the camera is zoomed out as far as a player can (MaxZoom). After
     /// the measured frames it recalls the watched group to the hub and sends it back with Quick start, and prints the
     /// frames of both watched-location switches (the field's map is destroyed and the village drawn, then the village
@@ -86,6 +86,8 @@ namespace Pit.Tests.PlayMode
         private float? _zoomBefore;
         // The wind a test found, as the zoom.
         private WindChoice? _windBefore;
+        // Gives the enemies back the temperaments a test took; null when it took none.
+        private Action? _calmEnemies;
         // Puts the group back where a case took it from; null when none did.
         private Action? _restore;
 
@@ -111,6 +113,8 @@ namespace Pit.Tests.PlayMode
                 _windBefore = null;
             }
 
+            _calmEnemies?.Invoke();
+            _calmEnemies = null;
             if (_zoomBefore is { } zoomBefore)
             {
                 _game.SetZoom(zoomBefore);
@@ -142,6 +146,7 @@ namespace Pit.Tests.PlayMode
             int fewestViews = int.MaxValue;
             int mostViews = 0;
             yield return _game.SettleMeadows();
+            frames.CountFights(fieldIndex);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 yield return frames.Next(frame >= WarmUpFrames);
@@ -154,6 +159,7 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation && watched.Index == fieldIndex, Is.True, "the hero's group stayed in the field");
             Assert.That(container.Resolve<Selection>().Selected, Is.Not.EqualTo(Entity.Null), "the hero is alive and selected (nobody died)");
+            frames.AssertFought();
             _game.AssertBarShown();
             int living = _game.Living(fieldIndex).Length;
             var map = container.Resolve<MapView>().Instance;
@@ -291,6 +297,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             yield return _game.StartFresh();
             _windBefore = _game.SetWind(WindChoice.Light);
+            _calmEnemies = _game.MakeEnemiesAggressive();
             Time.timeScale = 1f;
             var location = _game.FindLocation(container.Resolve<WatchedLocation>().Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");

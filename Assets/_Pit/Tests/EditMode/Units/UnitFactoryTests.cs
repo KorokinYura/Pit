@@ -49,7 +49,7 @@ namespace Pit.Tests.Units
 
                 AssertTypes(entities, enemy, UnitTypes().Concat(new[]
                 {
-                    typeof(PersistentId), typeof(EnemyUnit), typeof(BaseStats), typeof(FinalStats), typeof(StatModifier), typeof(StatsDirty), typeof(SkillCooldown), typeof(EnemyTarget), typeof(LastAttacker),
+                    typeof(PersistentId), typeof(EnemyUnit), typeof(BaseStats), typeof(FinalStats), typeof(StatModifier), typeof(StatsDirty), typeof(SkillCooldown), typeof(EnemyTarget), typeof(LastAttacker), typeof(LedOut),
                 }));
                 Assert.That(entities.GetComponentData<PersistentId>(enemy).Value, Is.EqualTo(42UL));
                 Assert.That(entities.GetComponentData<EnemyUnit>(enemy), Is.EqualTo(new EnemyUnit { DefinitionId = rat.Id, SpawnSlotIndex = 2 }));
@@ -60,6 +60,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetBuffer<SkillCooldown>(enemy).Length, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<EnemyTarget>(enemy).Value, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<LastAttacker>(enemy).Unit, Is.EqualTo(Entity.Null));
+                Assert.That(entities.IsComponentEnabled<LedOut>(enemy), Is.False);
                 Assert.That(entities.GetComponentData<ChasedTarget>(enemy).Unit, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<ChosenStand>(enemy), Is.EqualTo(new ChosenStand()));
                 AssertUnitValues(entities, enemy, position, position, TeamKind.Enemies, rat.BodyRadius, collider, PointReads.Hundredths(rat.Stats.MaxHp));

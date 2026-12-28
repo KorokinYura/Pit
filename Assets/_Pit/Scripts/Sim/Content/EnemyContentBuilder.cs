@@ -38,6 +38,11 @@ namespace Pit.Sim.Content
                 _units.RejectMissingDefense(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
+                RejectUnknownKind(definition);
+                RejectBeastGold(definition);
+                RejectBadLeash(definition);
+                RejectUnknownTemperament(definition);
+                RejectBadClan(definition);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
@@ -46,6 +51,10 @@ namespace Pit.Sim.Content
                 entry.GoldMax = definition.GoldMax;
                 entry.LootTableId = _keys.ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
                 entry.AggroRange = definition.AggroRange;
+                entry.LeashRange = definition.LeashRange;
+                entry.Temperament = definition.Temperament;
+                entry.ClanId = string.IsNullOrEmpty(definition.Clan) ? default : new ContentId(definition.Clan);
+                entry.AssistRange = definition.AssistRange;
                 entry.IsControlImmune = definition.IsControlImmune;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
@@ -84,6 +93,53 @@ namespace Pit.Sim.Content
             }
         }
 
+        private void RejectUnknownKind(EnemyDefinition definition)
+        {
+            if (!Enum.IsDefined(typeof(CreatureKind), definition.Kind))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' has no known creature kind ({definition.Kind}).");
+            }
+        }
+
+        /// <summary>Only a humanoid carries gold; what a beast pays is in its loot table.</summary>
+        private void RejectBeastGold(EnemyDefinition definition)
+        {
+            if (definition.Kind != CreatureKind.Humanoid && definition.GoldMax > 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' is a {definition.Kind} and needs GoldMin and GoldMax 0 ({definition.GoldMin}, {definition.GoldMax}): only humanoids drop gold.");
+            }
+        }
+
+        /// <summary>
+        /// Compares the two numbers only. AggroRange is from edge to edge and LeashRange from center to center, so an enemy with both
+        /// alike still sees a little farther than its territory.
+        /// </summary>
+        private void RejectBadLeash(EnemyDefinition definition)
+        {
+            if (!(definition.LeashRange >= definition.AggroRange) || float.IsInfinity(definition.LeashRange))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs a finite LeashRange of at least its AggroRange ({definition.LeashRange}, {definition.AggroRange}).");
+            }
+        }
+
+        private void RejectUnknownTemperament(EnemyDefinition definition)
+        {
+            if (!Enum.IsDefined(typeof(Temperament), definition.Temperament))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' has no known temperament ({definition.Temperament}).");
+            }
+        }
+
+        /// <summary>A clan without a range would help nobody, a range without a clan has nobody to help.</summary>
+        private void RejectBadClan(EnemyDefinition definition)
+        {
+            bool isInRange = string.IsNullOrEmpty(definition.Clan) ? definition.AssistRange == 0f : definition.AssistRange > 0f;
+            if (!isInRange || float.IsInfinity(definition.AssistRange))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs a finite AssistRange above 0 with a clan and 0 without one ('{definition.Clan}', {definition.AssistRange}).");
+            }
+        }
+
         public void BuildLootTables(ref BlobBuilder builder, ref ContentBlob root, List<LootTableDefinition> definitions, KnownIds ids)
         {
             var sorted = _keys.SortById(definitions, table => table.Key);
@@ -110,6 +166,33 @@ namespace Pit.Sim.Content
                         Min = loot.Min,
                         Max = loot.Max,
                     };
+                }
+
+                BuildLootRolls(ref builder, ref entry.Rolls, definition, ids);
+            }
+        }
+
+        private void BuildLootRolls(ref BlobBuilder builder, ref BlobArray<LootRollBlob> rolls, LootTableDefinition definition, KnownIds ids)
+        {
+            var array = builder.Allocate(ref rolls, definition.Rolls.Count);
+            for (int r = 0; r < definition.Rolls.Count; r++)
+            {
+                var roll = definition.Rolls[r];
+                if (roll.ChancePerMillion < 1 || roll.ChancePerMillion > 1_000_000 || roll.Items.Count == 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Loot table '{definition.Key}' roll {r} needs a chance in 1..1000000 ({roll.ChancePerMillion}) and at least one item.");
+                }
+
+                array[r].ChancePerMillion = roll.ChancePerMillion;
+                var items = builder.Allocate(ref array[r].ItemIds, roll.Items.Count);
+                var listed = new HashSet<ContentId>();
+                for (int i = 0; i < roll.Items.Count; i++)
+                {
+                    items[i] = _keys.ResolveRequired(roll.Items[i], ids.Items, "item", definition.Key);
+                    if (!listed.Add(items[i]))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definition), $"Loot table '{definition.Key}' roll {r} lists '{roll.Items[i]}' twice; its items are equally likely.");
+                    }
                 }
             }
         }

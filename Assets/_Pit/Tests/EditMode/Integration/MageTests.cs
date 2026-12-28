@@ -162,7 +162,7 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>Alone in the shipped field it goes on killing, some in each third of the time, with both its skills, and gets experience and gold.</summary>
+        /// <summary>Alone in the shipped field it goes on killing, some in each third of the time, with both its skills, and gets experience.</summary>
         [Test]
         public void Mage_Farms()
         {
@@ -170,7 +170,6 @@ namespace Pit.Tests.Integration
 
             Assert.That(run.Kills, Has.All.GreaterThan(0), $"kills by thirds: {string.Join(", ", run.Kills)}");
             Assert.That(run.HasExperience, Is.True, "experience");
-            Assert.That(run.Gold, Is.GreaterThan(0));
             Assert.That(run.SwingsOf(MageContent.Fireball), Is.GreaterThan(1));
             Assert.That(run.SwingsOf(MageContent.Spark), Is.GreaterThan(1));
         }

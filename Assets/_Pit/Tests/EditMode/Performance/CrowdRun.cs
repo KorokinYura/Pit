@@ -36,6 +36,7 @@ namespace Pit.Tests.Performance
         public const int SettledTicks = 300;
         /// <summary>How near a rat of a shooting crowd sees a player by itself, in tiles.</summary>
         public const float ArcherAggroRange = 2f;
+        public const float ClanAssistRange = 5f;
         /// <summary>Half speed: most rats are still on their way when they die.</summary>
         private const int ArcherRatMoveSpeed = 50;
         /// <summary>Twice as far and three times as often as the shipped bow shoots, so many arrows fly and many rats have far to run.</summary>
@@ -158,6 +159,9 @@ namespace Pit.Tests.Performance
         /// <summary>What the tanks' force waves did in the measured ticks (all empty without them).</summary>
         public PushCounts Pushes { get; } = new PushCounts();
 
+        /// <summary>The rats the clan called in the measured ticks (all empty without one clan).</summary>
+        public ClanCallCounts ClanCalls { get; } = new ClanCallCounts();
+
         /// <summary>What the tanks' charges did in the measured ticks (all empty without them).</summary>
         public ChargeCounts Charges { get; } = new ChargeCounts();
 
@@ -268,6 +272,13 @@ namespace Pit.Tests.Performance
             if (_arms.RatMaxHp > 0)
             {
                 content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = _arms.RatMaxHp;
+            }
+
+            if (_arms.AreRatsOneClan)
+            {
+                var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
+                rat.Clan = "rats";
+                rat.AssistRange = ClanAssistRange;
             }
 
             if (_arms.IsShooting)
@@ -444,6 +455,11 @@ namespace Pit.Tests.Performance
                     Charges.Look(sim, isCounted: true);
                 }
 
+                if (_arms.AreRatsOneClan)
+                {
+                    ClanCalls.Look(sim);
+                }
+
                 if (split != null)
                 {
                     splits!.Add(split);
@@ -481,6 +497,7 @@ namespace Pit.Tests.Performance
                 GoldMax = rat.GoldMax,
                 LootTable = RatArcher,
                 AggroRange = ArcherAggroRange,
+                LeashRange = rat.LeashRange,
             });
             for (int l = 0; l < _locationCount; l++)
             {

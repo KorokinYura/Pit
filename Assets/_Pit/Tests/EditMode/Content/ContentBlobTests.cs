@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
+using Pit.Sim.Economy;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -634,6 +635,108 @@ namespace Pit.Tests.Content
 
             Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat_king"))].IsControlImmune, Is.True);
             Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat"))].IsControlImmune, Is.False);
+        }
+
+        [Test]
+        public void Build_Temperament_InTheBlob()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).Temperament = Temperament.Passive;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(TemperamentOf(ref blob.Value, "rat"), Is.EqualTo(Temperament.Passive));
+            Assert.That(TemperamentOf(ref blob.Value, "rat_king"), Is.EqualTo(Temperament.Aggressive), "by default");
+        }
+
+        [Test]
+        public void Build_UnknownTemperament_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[] { (d => Rat(d).Temperament = (Temperament)5, "rat") });
+        }
+
+        /// <summary>Animals attack only once attacked, bandits first.</summary>
+        [Test]
+        public void ShippedEnemies_Temperaments()
+        {
+            using var blob = BuildShipped();
+
+            foreach (string key in new[] { "rat", "wolf", "rat_king" })
+            {
+                Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Passive), key);
+            }
+
+            foreach (string key in new[] { "bandit", "bandit_archer" })
+            {
+                Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Aggressive), key);
+            }
+        }
+
+        [Test]
+        public void Build_LeashRange_InTheBlob()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).LeashRange = Rat(definitions).AggroRange;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            Assert.That(rat.LeashRange, Is.EqualTo(rat.AggroRange), "the least it may be");
+        }
+
+        /// <summary>The numbers are compared as they are, though one is from edge to edge and the other from center to center.</summary>
+        [Test]
+        public void Build_LeashRangeBelowAggroRange_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).LeashRange = Rat(d).AggroRange - 0.1f, "rat"),
+                (d => Rat(d).LeashRange = 0f, "rat"),
+                (d => Rat(d).LeashRange = float.NaN, "rat"),
+                (d => Rat(d).LeashRange = float.PositiveInfinity, "rat"),
+            });
+        }
+
+        [Test]
+        public void Build_ClanAndAssistRange_InTheBlob()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).Clan = "pack";
+            Rat(definitions).AssistRange = 4f;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            Assert.That((rat.ClanId, rat.AssistRange), Is.EqualTo((new ContentId("pack"), 4f)));
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+            Assert.That((king.ClanId.IsNone, king.AssistRange), Is.EqualTo((true, 0f)), "by default");
+        }
+
+        /// <summary>One without the other would do nothing.</summary>
+        [Test]
+        public void Build_ClanWithoutAssistRangeOrTheReverse_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).Clan = "pack", "rat"),
+                (d => Rat(d).AssistRange = 4f, "rat"),
+                (d => (Rat(d).Clan, Rat(d).AssistRange) = ("pack", -1f), "rat"),
+                (d => (Rat(d).Clan, Rat(d).AssistRange) = ("pack", float.NaN), "rat"),
+                (d => (Rat(d).Clan, Rat(d).AssistRange) = ("pack", float.PositiveInfinity), "rat"),
+                (d => Rat(d).AssistRange = float.NaN, "rat"),
+            });
+        }
+
+        /// <summary>Wolves help wolves, the bandits and their archers each other; the rats and their king are alone.</summary>
+        [Test]
+        public void ShippedEnemies_Clans()
+        {
+            using var blob = BuildShipped();
+
+            var expected = new[] { ("rat", string.Empty), ("rat_king", string.Empty), ("wolf", "wolves"), ("bandit", "bandits"), ("bandit_archer", "bandits") };
+            foreach (var (key, clan) in expected)
+            {
+                Assert.That(ClanOf(ref blob.Value, key), Is.EqualTo(clan.Length == 0 ? default : new ContentId(clan)), key);
+            }
         }
 
         [Test]
@@ -1355,6 +1458,44 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_LootRolls_InTheBlobInContentOrder()
+        {
+            var definitions = new TestContent().Create();
+            RatLoot(definitions).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1_000_000, Items = { "wooden_shield", "rusty_sword" } });
+            RatLoot(definitions).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1, Items = { "iron_sword" } });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            var rolls = RollsOf(ref blob.Value, "rat");
+
+            Assert.That(rolls.Select(roll => roll.ChancePerMillion), Is.EqualTo(new[] { 1_000_000, 1 }));
+            Assert.That(rolls[0].Items, Is.EqualTo(new[] { new ContentId("wooden_shield"), new ContentId("rusty_sword") }));
+            Assert.That(rolls[1].Items, Is.EqualTo(new[] { new ContentId("iron_sword") }));
+        }
+
+        [Test]
+        public void Build_BadLootRoll_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 0, Items = { "rusty_sword" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = -1, Items = { "rusty_sword" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1_000_001, Items = { "rusty_sword" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000 }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = { "rusty_sword", "wooden_shield", "rusty_sword" } }), "rusty_sword"),
+            });
+        }
+
+        [Test]
+        public void Build_LootRollWithUnknownItem_Throws()
+        {
+            AssertEachThrows<KeyNotFoundException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = { "rusty_sword", "no_such_item" } }), "rat_loot"),
+                (d => RatLoot(d).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = { string.Empty } }), "rat_loot"),
+            });
+        }
+
+        [Test]
         public void Build_UnitThatCanNotActOrMove_Throws()
         {
             var cases = new (Action<ContentDefinitions> Break, string Key)[]
@@ -1531,6 +1672,52 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_BeastWithGold_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).Kind = CreatureKind.Beast, "rat"),
+                (d => (Rat(d).Kind, Rat(d).GoldMin, Rat(d).GoldMax) = (CreatureKind.Beast, 0, 1), "rat"),
+            });
+        }
+
+        [Test]
+        public void Build_BeastWithoutGold_Valid()
+        {
+            var definitions = new TestContent().Create();
+            (Rat(definitions).Kind, Rat(definitions).GoldMin, Rat(definitions).GoldMax) = (CreatureKind.Beast, 0, 0);
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.IsCreated, Is.True);
+        }
+
+        [Test]
+        public void Build_UnknownCreatureKind_Throws()
+        {
+            AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => (Rat(d).Kind, Rat(d).GoldMin, Rat(d).GoldMax) = ((CreatureKind)5, 0, 0), "rat"),
+            });
+        }
+
+        /// <summary>Every enemy's kind: Humanoid is the default, so a new one that didn't state its own shows here.</summary>
+        [Test]
+        public void ShippedEnemies_CreatureKinds()
+        {
+            var kinds = new ShippedContent().Create().Enemies.Select(enemy => (enemy.Key, enemy.Kind));
+
+            Assert.That(kinds, Is.EquivalentTo(new[]
+            {
+                ("rat", CreatureKind.Beast),
+                ("rat_king", CreatureKind.Beast),
+                ("wolf", CreatureKind.Beast),
+                ("bandit", CreatureKind.Humanoid),
+                ("bandit_archer", CreatureKind.Humanoid),
+            }));
+        }
+
+        [Test]
         public void Build_EnemyWithoutLootTable_Throws()
         {
             var definitions = new TestContent().Create();
@@ -1585,27 +1772,94 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit archer drops what the bandit does, as often, and now and then the bow it shoots (Yura, 2026-12-22).</summary>
+        /// <summary>The bandit archer drops what the bandit does, its rolls with the same chances, and the bow it shoots (Yura, 2026-12-22), which shares the starting rank's roll.</summary>
         [Test]
-        public void ShippedBanditArcher_DropsTheBanditsLootAndRarelyAShortBow()
+        public void ShippedBanditArcher_DropsTheBanditsLootAndAShortBow()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var entries = LootOf(ref content, "bandit_archer");
-            var banditEntries = LootOf(ref content, "bandit");
-            var bows = entries.FindAll(entry => entry.ItemId == new ContentId("short_bow"));
+            var rolls = RollsOf(ref content, "bandit_archer");
+            var bow = new ContentId("short_bow");
+            var withBow = rolls.Single(roll => roll.Items.Contains(bow));
 
-            Assert.That(bows, Has.Count.EqualTo(1));
-            Assert.That((bows[0].Min, bows[0].Max), Is.EqualTo((1, 1)));
-            Assert.That(bows[0].ChancePermille, Is.InRange(1, banditEntries.Min(entry => entry.ChancePermille)), "as rare as the bandit's rarest drop, or rarer");
-            entries.Remove(bows[0]);
-            Assert.That(entries, Is.EqualTo(banditEntries));
+            Assert.That(content.Items[content.FindItem(bow)].Rank, Is.EqualTo(0));
+            withBow.Items.Remove(bow);
+            var banditRolls = RollsOf(ref content, "bandit");
+            Assert.That(rolls.Select(roll => roll.ChancePerMillion), Is.EqualTo(banditRolls.Select(roll => roll.ChancePerMillion)));
+            Assert.That(rolls.Select(roll => roll.Items), Is.EqualTo(banditRolls.Select(roll => roll.Items)));
+            Assert.That(LootOf(ref content, "bandit_archer"), Is.EqualTo(LootOf(ref content, "bandit")));
         }
 
-        /// <summary>The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and the gold range strictly rise.</summary>
+        /// <summary>
+        /// Whole items are worth something (Yura, 2026-12-27): one chance a kill for all of a rank together. A boss, known by its
+        /// control immunity, drops them its own way. A roll may hold something else than equipment, but never beside it.
+        /// </summary>
+        [Test]
+        public void ShippedEnemies_DropEquipmentOnlyByOneRareRollARank()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var chances = new Dictionary<int, int> { [0] = 1000, [1] = 100 };
+            var enemies = new Dictionary<string, int[]>();
+
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                if (content.Enemies[i].IsControlImmune)
+                {
+                    continue;
+                }
+
+                string key = content.Enemies[i].Key.ToString();
+                foreach (var entry in LootOf(ref content, key))
+                {
+                    Assert.That(content.Items[content.FindItem(entry.ItemId)].Kind, Is.Not.EqualTo(ItemKind.Equipment), $"{key}: an entry drops equipment");
+                }
+
+                var ranks = new List<int>();
+                foreach (var roll in RollsOf(ref content, key))
+                {
+                    var rolled = new List<int>();
+                    foreach (var id in roll.Items)
+                    {
+                        ref var item = ref content.Items[content.FindItem(id)];
+                        if (item.Kind == ItemKind.Equipment)
+                        {
+                            rolled.Add(item.Rank);
+                        }
+                    }
+
+                    if (rolled.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    Assert.That(rolled, Has.Count.EqualTo(roll.Items.Count), $"{key}: a roll mixes equipment with something else");
+                    int rank = rolled[0];
+                    Assert.That(rolled, Is.All.EqualTo(rank), $"{key}: a roll mixes ranks");
+                    Assert.That(chances, Does.ContainKey(rank), $"{key}: rank {rank}");
+                    Assert.That(roll.ChancePerMillion, Is.EqualTo(chances[rank]), $"{key}: rank {rank}");
+                    ranks.Add(rank);
+                }
+
+                Assert.That(ranks, Is.Unique, $"{key}: one roll a rank");
+                enemies.Add(key, ranks.ToArray());
+            }
+
+            Assert.That(enemies["rat"], Is.EqualTo(new[] { 0 }));
+            Assert.That(enemies["wolf"], Is.EqualTo(new[] { 0 }));
+            Assert.That(enemies["bandit"], Is.EqualTo(new[] { 0, 1 }));
+            Assert.That(enemies["bandit_archer"], Is.EqualTo(new[] { 0, 1 }));
+        }
+
+        /// <summary>
+        /// The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and what a kill is worth
+        /// on average strictly rise.
+        /// </summary>
         [Test]
         public void ShippedEnemies_DifficultyOrder_RatWolfBandit()
         {
+            using var subscene = new SimulationSubscene();
+            var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             var order = new[] { "rat", "wolf", "bandit" };
@@ -1620,9 +1874,41 @@ namespace Pit.Tests.Content
                 Assert.That(content.Enemies[stronger].Stats.MaxHp, Is.GreaterThan(content.Enemies[weaker].Stats.MaxHp), $"{pair}: MaxHp");
                 Assert.That(content.Enemies[stronger].Stats.Attack, Is.GreaterThan(content.Enemies[weaker].Stats.Attack), $"{pair}: Attack");
                 Assert.That(content.Enemies[stronger].XpReward, Is.GreaterThan(content.Enemies[weaker].XpReward), $"{pair}: experience");
-                Assert.That(content.Enemies[stronger].GoldMin, Is.GreaterThan(content.Enemies[weaker].GoldMin), $"{pair}: GoldMin");
-                Assert.That(content.Enemies[stronger].GoldMax, Is.GreaterThan(content.Enemies[weaker].GoldMax), $"{pair}: GoldMax");
+                Assert.That(KillWorth(ref content, economy, order[i]), Is.GreaterThan(KillWorth(ref content, economy, order[i - 1])), $"{pair}: worth");
             }
+
+            Assert.That(KillWorth(ref content, economy, "rat"), Is.InRange(1.0, 3.0), "a rat's worth");
+        }
+
+        /// <summary>What a kill brings on average, in gold: its gold and all it drops, the entries and the rolls, sold to the shop.</summary>
+        private double KillWorth(ref ContentBlob content, EconomyRules economy, string enemyKey)
+        {
+            ref var enemy = ref content.Enemies[content.FindEnemy(new ContentId(enemyKey))];
+            double worth = (enemy.GoldMin + enemy.GoldMax) / 2.0;
+            foreach (var entry in LootOf(ref content, enemyKey))
+            {
+                worth += entry.ChancePermille / 1000.0 * (entry.Min + entry.Max) / 2.0 * PieceWorth(ref content, economy, entry.ItemId);
+            }
+
+            foreach (var (chancePerMillion, items) in RollsOf(ref content, enemyKey))
+            {
+                double listed = 0;
+                foreach (var item in items)
+                {
+                    listed += PieceWorth(ref content, economy, item);
+                }
+
+                worth += chancePerMillion / 1_000_000.0 * listed / items.Count;
+            }
+
+            return worth;
+        }
+
+        /// <summary>One piece's share of a full stack's sale: the shop rounds a sale down, which one cheap piece alone would feel most.</summary>
+        private double PieceWorth(ref ContentBlob content, EconomyRules economy, ContentId itemId)
+        {
+            ref var item = ref content.Items[content.FindItem(itemId)];
+            return item.IsSellable ? economy.CalculateSellPrice(item.Price, item.MaxStack) / (double)item.MaxStack : 0;
         }
 
         private List<LootEntryBlob> LootOf(ref ContentBlob content, string enemyKey)
@@ -1637,6 +1923,25 @@ namespace Pit.Tests.Content
             }
 
             return entries;
+        }
+
+        private List<(int ChancePerMillion, List<ContentId> Items)> RollsOf(ref ContentBlob content, string enemyKey)
+        {
+            int enemy = content.FindEnemy(new ContentId(enemyKey));
+            Assert.That(enemy, Is.GreaterThanOrEqualTo(0), $"{enemyKey} is in the content");
+            ref var table = ref content.LootTables[content.FindLootTable(content.Enemies[enemy].LootTableId)];
+            var rolls = new List<(int ChancePerMillion, List<ContentId> Items)>();
+            for (int i = 0; i < table.Rolls.Length; i++)
+            {
+                rolls.Add((table.Rolls[i].ChancePerMillion, table.Rolls[i].ItemIds.ToArray().ToList()));
+            }
+
+            return rolls;
+        }
+
+        private LootTableDefinition RatLoot(ContentDefinitions definitions)
+        {
+            return definitions.LootTables.Find(table => table.Key == "rat_loot");
         }
 
         [Test]
@@ -3021,6 +3326,16 @@ namespace Pit.Tests.Content
         private BlobAssetReference<ContentBlob> BuildShipped()
         {
             return new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets));
+        }
+
+        private Temperament TemperamentOf(ref ContentBlob content, string enemy)
+        {
+            return content.Enemies[content.FindEnemy(new ContentId(enemy))].Temperament;
+        }
+
+        private ContentId ClanOf(ref ContentBlob content, string enemy)
+        {
+            return content.Enemies[content.FindEnemy(new ContentId(enemy))].ClanId;
         }
 
         private EnemyDefinition Rat(ContentDefinitions definitions)

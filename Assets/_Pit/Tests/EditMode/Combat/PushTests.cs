@@ -59,8 +59,9 @@ namespace Pit.Tests.Combat
             Assert.That(math.distance(sim.LocalPosition(hero), Center), Is.LessThan(0.01f), "the user stays");
         }
 
+        /// <summary>A push is an attack, also without damage.</summary>
         [Test]
-        public void Wave_NoDamage_NoLastAttacker()
+        public void Wave_NoDamage_ButItsUserIsLastAttacker()
         {
             using var sim = NewSim(PushingContent());
             var hero = Hero(sim);
@@ -70,7 +71,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(IsPushed(sim, rat), Is.True, "precondition");
             Assert.That((Lost(sim, rat), Hits(sim).Length), Is.EqualTo((0, 0)));
-            Assert.That(sim.EntityManager.GetComponentData<LastAttacker>(rat).Unit, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<LastAttacker>(rat), Is.EqualTo(new LastAttacker { Unit = hero, Tick = sim.CurrentTick }));
             AssertArea(sim, hero, Wave, hero);
         }
 

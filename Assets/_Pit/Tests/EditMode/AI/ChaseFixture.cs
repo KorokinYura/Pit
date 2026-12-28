@@ -28,7 +28,7 @@ namespace Pit.Tests.AI
         protected const int BigField = 40;
         /// <summary>What the rat walks in a tick.</summary>
         protected const float Step = 0.25f;
-        private const float ReturnHomeDistance = 0.2f;
+        protected const float ReturnHomeDistance = 0.2f;
         private const int FieldSize = 20;
         protected static readonly float2 Home = new float2(10.5f, 10.5f);
         /// <summary>On the left side, 4.4 tiles from the rat, edge to edge.</summary>

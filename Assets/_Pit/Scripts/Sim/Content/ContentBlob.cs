@@ -611,6 +611,13 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public ContentId LootTableId;
         public float AggroRange;
+        /// <summary>How far from its home a target's center may be for the enemy to go for it (EnemyDecisionSystem); at least AggroRange.</summary>
+        public float LeashRange;
+        public Temperament Temperament;
+        /// <summary>Those of one clan help each other (CallForHelpSystem); none: it neither calls nor helps.</summary>
+        public ContentId ClanId;
+        /// <summary>How near an attacked one of its clan has to be for it to come (edge distance); above 0 only with a clan.</summary>
+        public float AssistRange;
         /// <summary>No stun lands on it (ApplyEffectSystem) and nothing pushes it (ApplyPushSystem); other debuffs land.</summary>
         public bool IsControlImmune;
 
@@ -758,10 +765,20 @@ namespace Pit.Sim.Content
         public int Max;
     }
 
+    /// <summary>One chance for the whole list, then one piece of one of its items, each as likely as the others.</summary>
+    public struct LootRollBlob
+    {
+        public int ChancePerMillion;
+        /// <summary>Never empty.</summary>
+        public BlobArray<ContentId> ItemIds;
+    }
+
     public struct LootTableBlob : IContentEntry
     {
         public ContentId Id;
         public BlobArray<LootEntryBlob> Entries;
+        /// <summary>Rolled after the entries.</summary>
+        public BlobArray<LootRollBlob> Rolls;
 
         ContentId IContentEntry.Id => Id;
     }

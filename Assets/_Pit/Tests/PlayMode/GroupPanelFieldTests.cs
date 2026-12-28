@@ -44,7 +44,7 @@ namespace Pit.Tests.PlayMode
 {
     /// <summary>
     /// The frame time with a full group panel (Plan 05 Task 9), in a rendered play mode run: eight groups of four hired
-    /// warriors, each with three effects, fight in the field next to Quick start's hero, so the panel scrolls and its
+    /// warriors, each with three effects, fight aggressive enemies in the field next to Quick start's hero, so the panel scrolls and its
     /// health and mana bars change all the time: whatever the fight does, every one of them loses some of both in one
     /// tick and gets it back in the next, so since visual pass M2 all 32 also flash, with up to
     /// PresentationConfig.HitEffectMax effects: not comparable with earlier measurements. The limit of active
@@ -138,6 +138,8 @@ namespace Pit.Tests.PlayMode
         private float? _zoomBefore;
         // The wind a test found, as the zoom.
         private WindChoice? _windBefore;
+        // Gives the enemies back the temperaments a test took; null when it took none.
+        private Action? _calmEnemies;
         private int _previousLimit;
         private long _previousGold;
         private bool _showedDamage;
@@ -176,6 +178,8 @@ namespace Pit.Tests.PlayMode
                 _windBefore = null;
             }
 
+            _calmEnemies?.Invoke();
+            _calmEnemies = null;
             if (_zoomBefore is { } zoomBefore)
             {
                 _game.SetZoom(zoomBefore);
@@ -231,6 +235,7 @@ namespace Pit.Tests.PlayMode
             yield return _game.Load();
             yield return _game.StartFresh();
             _windBefore = _game.SetWind(WindChoice.Light);
+            _calmEnemies = _game.MakeEnemiesAggressive();
             Time.timeScale = 1f;
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
@@ -298,6 +303,7 @@ namespace Pit.Tests.PlayMode
             _changedManaTicks = 0;
             int mana = ManaOf(roster.Value);
             bool isHurt = false;
+            frames.CountFights(_game.Container.Resolve<WatchedLocation>().Index);
             for (int frame = 0; frame < warmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 uint version = roster.Version;
@@ -319,6 +325,8 @@ namespace Pit.Tests.PlayMode
                     ChangeVitals(isHurt);
                 }
             }
+
+            frames.AssertFought();
         }
 
         /// <summary>The mana of every member on the panel together.</summary>

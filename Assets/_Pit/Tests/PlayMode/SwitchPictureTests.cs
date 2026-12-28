@@ -3,9 +3,11 @@ using System.Collections;
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Sim.Roster;
 using Unity.Entities;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.TestTools;
 using VContainer;
@@ -36,6 +38,7 @@ namespace Pit.Tests.PlayMode
                 yield break;
             }
 
+            _game.SetDecisions(true);
             _game.Container.Resolve<PresentationConfig>().VillageFade = _timesBefore;
             _game.Container.Resolve<ISimCommandSender>().ObserveGroup(_group);
             _group = Entity.Null;
@@ -112,6 +115,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>The hero stands in the field with the camera at rest on it: after a walking one the camera moves between two pictures.</summary>
         private IEnumerator StartInField()
         {
             if (!_game.UsesScratchSave())
@@ -121,8 +125,16 @@ namespace Pit.Tests.PlayMode
 
             yield return _game.Load();
             yield return _game.StartFresh();
-            _group = _game.Container.Resolve<WatchedLocation>().Group;
-            _timesBefore = _game.Container.Resolve<PresentationConfig>().VillageFade;
+            var container = _game.Container;
+            var config = container.Resolve<PresentationConfig>();
+            _group = container.Resolve<WatchedLocation>().Group;
+            _timesBefore = config.VillageFade;
+            _game.SetDecisions(false);
+            var entityManager = _game.World.EntityManager;
+            var hero = entityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
+            _game.Stand(hero, entityManager.GetComponentData<LocalTransform>(hero).Position.xy);
+            var screen = new MapScreen(container.Resolve<PresentationScene>(), config, container.Resolve<IsoProjection>(), container.Resolve<CameraRig>());
+            yield return screen.Settle(() => null);
         }
 
         /// <summary>The picture as the screen would show it: the texture is linear, the screen is sRGB.</summary>

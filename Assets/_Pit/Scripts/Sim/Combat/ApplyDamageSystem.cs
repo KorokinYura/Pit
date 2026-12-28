@@ -17,7 +17,7 @@ namespace Pit.Sim.Combat
     /// in a stable order (see OrderDamage): per target, requests with a source first, then those without one, so a living
     /// attacker's blow takes a kill that sourceless damage over time would also make in the same tick. Once a target's
     /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts of 0 and below are ignored.
-    /// An enemy also remembers the last unit of the other side that damaged it (LastAttacker): of several in one tick the
+    /// An enemy also remembers the last unit of the other side that damaged it (AttackMemory): of several in one tick the
     /// one with the highest PersistentId, the last in that order.
     /// Each applied damage request emits a HitEvent and each heal that restored anything a HealEvent (with SimEvent,
     /// in the same order), so presentation can show the numbers. Requests are destroyed.
@@ -56,11 +56,11 @@ namespace Pit.Sim.Combat
             var healths = SystemAPI.GetComponentLookup<Health>();
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var lastDamagedBy = SystemAPI.GetComponentLookup<LastDamagedBy>();
-            var lastAttackers = SystemAPI.GetComponentLookup<LastAttacker>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var teams = SystemAPI.GetComponentLookup<Team>(true);
+            var attacks = new AttackMemory(SystemAPI.GetComponentLookup<LastAttacker>(), teams, new LivingUnits(teams, dead, state.EntityManager));
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
@@ -106,12 +106,8 @@ namespace Pit.Sim.Combat
 
                 healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
                 lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
+                attacks.Notice(damage.Target, damage.Source, tick);
                 teams.TryGetComponent(damage.Target, out var targetTeam);
-                if (lastAttackers.HasComponent(damage.Target) && teams.TryGetComponent(damage.Source, out var sourceTeam) && sourceTeam.Value != targetTeam.Value)
-                {
-                    lastAttackers[damage.Target] = new LastAttacker { Unit = damage.Source, Tick = tick };
-                }
-
                 var place = new EventPlace(damage.Target, state.EntityManager, transforms);
                 var hitEvent = commands.CreateEntity(_hitEventArchetype);
                 commands.SetComponent(hitEvent, new HitEvent

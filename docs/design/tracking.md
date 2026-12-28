@@ -9,7 +9,7 @@
 
 ## Bestiary
 
-- Every enemy type the player has met gets an entry: how many of it the player's characters have killed, and its loot table. **[Yura]**
+- Every enemy type the player has met gets an entry: how many of it the player's characters have killed, its loot table, whether it attacks first and whom it helps. **[Yura]**
 - **[builder]** A line of the loot table is revealed when that item drops from this enemy type for the first time; until then it shows as unknown. Kills are counted by the same credit rule as kill rewards. The bestiary is saved.
 
 ## Full inventory indicator and loot filter

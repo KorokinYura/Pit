@@ -219,6 +219,7 @@ MonoBehaviour:
   StuckDistance: 0.05
   ReturnHomeDistance: 0.2
   RetaliationTicks: 50
+  LedOutHealPercent: 20
   DetourPercent: 25
   ChaseRoomPercent: 25
   BlockedStepPercent: 25

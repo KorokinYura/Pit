@@ -67,6 +67,11 @@ namespace Pit.Tests.PlayMode
         private readonly int _tickFrames;
         private readonly float[] _markerMs;
         private int _recorded;
+        // Whose fight is counted (CountFights); null in a set that needs none.
+        private int? _fightLocation;
+        private int _fightTickFrames;
+        // The frame that runs now also looked at the fight, so it isn't measured.
+        private bool _hasLooked;
 
         /// <param name="capacity">The most frames it measures, in a player more (<see cref="FrameRoom"/>); an assertion fails past it. The lists and marker times are allocated for it.</param>
         /// <param name="tickFrames">The tick frames <see cref="NeedsTickFrames"/> waits for.</param>
@@ -156,6 +161,22 @@ namespace Pit.Tests.PlayMode
         public int TickFrameCount { get; private set; }
 
         /// <summary>
+        /// Counts the measured tick frames whose tick left an enemy of the location with a target, for a test that says there is a
+        /// fight: <see cref="TickSplit"/> prints them, <see cref="AssertFought"/> asks for them. The look takes place in the frame after
+        /// the tick's, which <see cref="Next"/> therefore leaves out of the set.
+        /// </summary>
+        public void CountFights(int locationIndex)
+        {
+            _fightLocation = locationIndex;
+        }
+
+        /// <summary>That <see cref="CountFights"/> found a fight.</summary>
+        public void AssertFought()
+        {
+            Assert.That(_fightTickFrames, Is.GreaterThan(0), "an enemy had a target in the measured tick frames");
+        }
+
+        /// <summary>
         /// Renders the camera (a player's draws by itself) and lets one frame pass; a measured frame records its time, read
         /// in the next frame (a frame's own work shows in the delta time that follows it).
         /// </summary>
@@ -177,7 +198,9 @@ namespace Pit.Tests.PlayMode
             bool isTick = tick != _lastTick;
             _lastTick = tick;
             _threads?.Collect();
-            if (!isMeasured)
+            bool hasLooked = _hasLooked;
+            _hasLooked = false;
+            if (!isMeasured || hasLooked)
             {
                 yield break;
             }
@@ -210,6 +233,11 @@ namespace Pit.Tests.PlayMode
 
             RenderMs.Add(rendered);
             _recorded++;
+            if (isTick && _fightLocation is { } location)
+            {
+                _fightTickFrames += _game.HasEnemyWithATarget(location) ? 1 : 0;
+                _hasLooked = true;
+            }
         }
 
         /// <summary>
@@ -267,7 +295,8 @@ namespace Pit.Tests.PlayMode
             var gcMarkers = Enumerable.Range(0, _markers.Count).Where(i => _markers[i].Name.StartsWith("GC.")).ToArray();
             var slowestTicks = Enumerable.Range(0, FrameMs.Count).Where(i => IsTickFrame[i]).OrderByDescending(i => FrameMs[i]).Take(slowest);
             string gc = string.Join(", ", slowestTicks.Select(i => $"{FrameMs[i]:F2} ms with GC {gcMarkers.Sum(marker => KnownMs(i, marker)):F2} ms"));
-            return $"{tickMs.Count} tick frames: average {tickMs.Average():F2} ms, p99 {P99Ms(tickMs):F2} ms; {otherMs.Count} other frames: {other}; worst frame {FrameMs[worst]:F2} ms ({(IsTickFrame[worst] ? "a tick frame" : "no tick")}); the {slowest} slowest tick frames: {gc}{Threads()}";
+            string fight = _fightLocation == null ? string.Empty : $", an enemy with a target in {_fightTickFrames} of them";
+            return $"{tickMs.Count} tick frames{fight}: average {tickMs.Average():F2} ms, p99 {P99Ms(tickMs):F2} ms; {otherMs.Count} other frames: {other}; worst frame {FrameMs[worst]:F2} ms ({(IsTickFrame[worst] ? "a tick frame" : "no tick")}); the {slowest} slowest tick frames: {gc}{Threads()}";
         }
 
         /// <summary>The render counters' averages and most, for the printout.</summary>

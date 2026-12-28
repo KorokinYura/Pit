@@ -44,6 +44,31 @@ namespace Pit.Tests.Core
         }
 
         [Test]
+        public void SimRandom_RollPerMillionBounds()
+        {
+            var random = new SimRandom { Value = new Unity.Mathematics.Random(5) };
+            for (int i = 0; i < 1000; i++)
+            {
+                Assert.That(random.RollPerMillion(0), Is.False);
+                Assert.That(random.RollPerMillion(1_000_000), Is.True);
+            }
+        }
+
+        [Test]
+        public void SimRandom_RollPerMillion_HitsInMillionths()
+        {
+            var random = new SimRandom { Value = new Unity.Mathematics.Random(5) };
+            int hits = 0;
+            for (int i = 0; i < 1_000_000; i++)
+            {
+                hits += random.RollPerMillion(1000) ? 1 : 0;
+            }
+
+            // The deviation is about 32.
+            Assert.That(hits, Is.EqualTo(1000).Within(150));
+        }
+
+        [Test]
         public void SameSeed_SameSequence()
         {
             var a = new SimRandom { Value = new Unity.Mathematics.Random(9) };

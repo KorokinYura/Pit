@@ -10,11 +10,10 @@ namespace Pit.Tests.Support
         private readonly IReadOnlyList<ContentId> _swings;
 
         /// <param name="swings">The skill of each swing the character started.</param>
-        public FarmResult(IReadOnlyList<int> kills, bool hasExperience, long gold, IReadOnlyList<ContentId> swings)
+        public FarmResult(IReadOnlyList<int> kills, bool hasExperience, IReadOnlyList<ContentId> swings)
         {
             Kills = kills;
             HasExperience = hasExperience;
-            Gold = gold;
             _swings = swings;
         }
 
@@ -22,8 +21,6 @@ namespace Pit.Tests.Support
         public IReadOnlyList<int> Kills { get; }
 
         public bool HasExperience { get; }
-
-        public long Gold { get; }
 
         /// <summary>How many swings of the skill the character started.</summary>
         public int SwingsOf(string skillKey)

@@ -32,6 +32,46 @@ namespace Pit.Tests.Progression
             Assert.That(Xp(sim, hero), Is.EqualTo(20));
         }
 
+        /// <summary>Only people carry gold; a beast's kill still gives its experience.</summary>
+        [TestCase("rat", false)]
+        [TestCase("wolf", false)]
+        [TestCase("rat_king", false)]
+        [TestCase("bandit", true)]
+        [TestCase("bandit_archer", true)]
+        public void ShippedEnemyKilled_GoldOnlyFromPeople(string enemyKey, bool hasGold)
+        {
+            var content = new ShippedContent().CreateNeutral();
+            content.Locations = new TestContent().Create().Locations;
+            var definition = content.Enemies.Find(enemy => enemy.Key == enemyKey);
+            using var sim = new SimTestWorld(content, decisions: false);
+            var hero = SendParty(sim, "arena", "hero")[0];
+            var enemy = sim.SpawnEnemy(enemyKey, "arena", new float2(8.5f, 8.5f));
+
+            sim.RequestDamage(enemy, definition.Stats.MaxHp, source: hero);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(enemy), Is.False, "precondition: killed");
+            Assert.That(sim.Gold > 0, Is.EqualTo(hasGold), $"gold: {sim.Gold}");
+            Assert.That(sim.Gold, Is.InRange(definition.GoldMin, definition.GoldMax));
+            var character = sim.EntityManager.GetComponentData<Character>(hero);
+            Assert.That(character.Level > 1 || character.Xp > 0, Is.True, "experience");
+        }
+
+        /// <summary>A kill without gold draws its roll all the same, so it leaves every later roll where it was.</summary>
+        [Test]
+        public void KillWithoutGold_DrawsAsOneWithGold()
+        {
+            var poor = new TestContent().Create();
+            var rat = poor.Enemies.Find(enemy => enemy.Key == "rat");
+            (rat.Kind, rat.GoldMin, rat.GoldMax) = (CreatureKind.Beast, 0, 0);
+
+            var paid = KillFieldRat(new TestContent().Create());
+            var unpaid = KillFieldRat(poor);
+
+            Assert.That((paid.Gold > 0, unpaid.Gold), Is.EqualTo((true, 0L)));
+            Assert.That(unpaid.RandomState, Is.EqualTo(paid.RandomState));
+        }
+
         [Test]
         public void XpSplitEqually()
         {
@@ -388,6 +428,20 @@ namespace Pit.Tests.Progression
 
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
             Assert.That(heroes.Select(hero => Xp(sim, hero)).ToArray(), Is.EqualTo(new long[] { 0, 10, 10 }));
+        }
+
+        /// <summary>One blow of a hero kills the field's rat; the wallet and the state of the random numbers after it.</summary>
+        private (long Gold, uint RandomState) KillFieldRat(ContentDefinitions content)
+        {
+            using var sim = new SimTestWorld(content, decisions: false);
+            var hero = SendParty(sim, "field", "hero")[0];
+            var rat = Rats(sim).Single();
+
+            sim.RequestDamage(rat, sim.EntityManager.HealthOf(rat), source: hero);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "precondition: killed");
+            return (sim.Gold, sim.GetSingleton<SimRandom>().Value.state);
         }
 
         /// <summary>Hires warriors with the given names in order, groups them and sends the group to the location.</summary>

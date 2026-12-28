@@ -277,6 +277,7 @@ namespace Pit.Authoring
             return new EnemyDefinition
             {
                 Key = asset.name,
+                Kind = asset.Kind,
                 Stats = asset.Stats,
                 BodyRadius = asset.BodyRadius,
                 BasicAttackSkill = KeyOf(asset.BasicAttack),
@@ -286,6 +287,10 @@ namespace Pit.Authoring
                 GoldMax = asset.GoldMax,
                 LootTable = asset.LootTable != null ? asset.LootTable.name : null,
                 AggroRange = asset.AggroRange,
+                LeashRange = asset.LeashRange,
+                Temperament = asset.Temperament,
+                Clan = asset.Clan ?? string.Empty,
+                AssistRange = asset.AssistRange,
                 IsControlImmune = asset.IsControlImmune,
             };
         }
@@ -296,6 +301,11 @@ namespace Pit.Authoring
             foreach (var entry in asset.Entries)
             {
                 definition.Entries.Add(new LootEntryDefinition { Item = KeyOf(entry.Item), ChancePermille = entry.ChancePermille, Min = entry.Min, Max = entry.Max });
+            }
+
+            foreach (var roll in asset.Rolls)
+            {
+                definition.Rolls.Add(new LootRollDefinition { ChancePerMillion = roll.ChancePerMillion, Items = KeysOf(roll.Items) });
             }
 
             return definition;

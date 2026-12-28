@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Unity.Entities;
 
 namespace Pit.Sim.AI
@@ -8,10 +9,15 @@ namespace Pit.Sim.AI
         /// <summary>An idle enemy farther than this from its home walks back.</summary>
         public float ReturnHomeDistance;
         /// <summary>
-        /// An enemy goes for its attacker beyond its aggro range (LastAttacker) until this many ticks have passed since
-        /// the last hit, then it walks home; at least 1.
+        /// An enemy goes for its attacker (LastAttacker) beyond its aggro range, inside its Territory, until this many ticks have
+        /// passed since the last attack, then it walks home; a passive one is angry for as long. At least 1.
         /// </summary>
         public int RetaliationTicks;
+        /// <summary>
+        /// The share of its maximum health, in percent, that an enemy led out of its Territory regains every second on its way home
+        /// (LedOut); 0 gives nothing back.
+        /// </summary>
+        public int LedOutHealPercent;
         /// <summary>
         /// A unit remembers whom it goes after (ChasedTarget) while its way there is longer than the straight line by more than this
         /// percent; at least 1.
@@ -69,6 +75,26 @@ namespace Pit.Sim.AI
         /// not walk to that one again for this many ticks (DroppedTarget); at least 1.
         /// </summary>
         public int UnreachableRetryTicks;
+
+        /// <summary>
+        /// Whether the attack an enemy remembers still counts: less than RetaliationTicks ago, whether or not its attacker still
+        /// lives. Entity.Null is asked first: the Tick of an enemy nobody has attacked is 0, which is recent in the first ticks.
+        /// </summary>
+        public bool IsAttackRecent(in LastAttacker last, uint tick)
+        {
+            return last.Unit != Entity.Null && tick - last.Tick < (uint)RetaliationTicks;
+        }
+
+        /// <summary>
+        /// The health, in hundredths of a point, that an enemy led out regains in one tick; rounded up, so a small maximum gets something too.
+        /// <paramref name="ticksPerSecond"/> is SimConfig.TicksPerSecond.
+        /// </summary>
+        public int CalculateLedOutHeal(int maxHp, int ticksPerSecond)
+        {
+            // In long: a huge maximum times a percent is above int.MaxValue.
+            long hundredTicks = 100L * ticksPerSecond;
+            return (int)(((long)maxHp * LedOutHealPercent + hundredTicks - 1) / hundredTicks);
+        }
 
         /// <summary>
         /// Whether a member this far from its leader (edge distance) is with its group: one on its way back to its group

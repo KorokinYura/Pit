@@ -334,6 +334,8 @@ namespace Pit.Sim.Content
     public sealed class EnemyDefinition
     {
         public string Key = string.Empty;
+        /// <summary>Only for the bake's check of the gold; not in the blob.</summary>
+        public CreatureKind Kind;
         public StatBlock Stats;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
@@ -343,6 +345,11 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public string? LootTable;
         public float AggroRange;
+        public float LeashRange;
+        public Temperament Temperament;
+        /// <summary>A name that enemies who help each other share; empty: none.</summary>
+        public string Clan = string.Empty;
+        public float AssistRange;
         /// <summary>No stun lands on it and nothing pushes it; other debuffs land.</summary>
         public bool IsControlImmune;
     }
@@ -476,10 +483,18 @@ namespace Pit.Sim.Content
         public int Max;
     }
 
+    /// <summary>One chance for the whole list, then one piece of one of its items, each as likely as the others.</summary>
+    public sealed class LootRollDefinition
+    {
+        public int ChancePerMillion;
+        public List<string> Items = new List<string>();
+    }
+
     public sealed class LootTableDefinition
     {
         public string Key = string.Empty;
         public List<LootEntryDefinition> Entries = new List<LootEntryDefinition>();
+        public List<LootRollDefinition> Rolls = new List<LootRollDefinition>();
     }
 
     /// <summary>

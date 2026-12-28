@@ -97,12 +97,13 @@ namespace Pit.Tests.Support
         public DecisionRules CreateDecisionRules()
         {
             // A search distance beyond any test map keeps every existing test's targets; tests of the radius set their own.
-            // Its minimum is below the game's, so those tests can set 3. The auto-attack radius, the regroup and follow distances, the retaliation time, the shares of a
+            // Its minimum is below the game's, so those tests can set 3. The auto-attack radius, the regroup and follow distances, the retaliation time, the healing of an enemy led out, the shares of a
             // chase, the shortest reach a stand is looked for, what those searches may cost and the unreachable retry time are the game's.
             return new DecisionRules
             {
                 ReturnHomeDistance = 0.2f,
                 RetaliationTicks = 50,
+                LedOutHealPercent = 20,
                 DetourPercent = 25,
                 ChaseRoomPercent = 25,
                 BlockedStepPercent = 25,

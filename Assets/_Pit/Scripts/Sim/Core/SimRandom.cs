@@ -13,5 +13,11 @@ namespace Pit.Sim.Core
         {
             return Value.NextInt(0, 1000) < chancePermille;
         }
+
+        /// <summary>Rolls a chance given in millionths (0 to 1,000,000). Advances the random state.</summary>
+        public bool RollPerMillion(int chancePerMillion)
+        {
+            return Value.NextInt(0, 1_000_000) < chancePerMillion;
+        }
     }
 }

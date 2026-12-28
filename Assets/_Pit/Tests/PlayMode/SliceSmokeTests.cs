@@ -75,8 +75,9 @@ namespace Pit.Tests.PlayMode
         };
         private float _timeScale;
         private bool _decisionsOff;
-        // What the gear picture changed on the hero, given back in the tear-down (the equipment it wrote over; its place is left, see the tear-down).
+        // What the gear picture changed on the hero, given back in the tear-down: where it stood and the equipment it wrote over.
         private Entity _hero;
+        private float2? _previousPlace;
         private EquipmentSlot[]? _previousGear;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
@@ -103,20 +104,24 @@ namespace Pit.Tests.PlayMode
                 _decisionsOff = false;
             }
 
-            // Play mode keeps the hero in the field for the next fixtures, which read its gear: it is put back. Its place stays where
-            // the gear picture left it (a lone spot): WallDenseFieldTests, which runs after this one, reads only which cells the
-            // hero can reach, and putting the hero back by the entry made its tick frames' p99 about 4 ms worse in four full runs
-            // against the baseline (Review fixes Task 3 fix round); BigFieldTests measures the hero by the entry, so it
-            // would measure the lone spot if it ran after this test. It runs first in the current runner order, which is not guaranteed (presentation.md).
-            if (_previousGear != null)
+            // Play mode keeps the hero in the field for the next fixtures, which read its gear and have it fight: from the lone
+            // spot no enemy is within its search distance, so it would stand there for the rest of the run.
+            if (_previousPlace is { } previousPlace)
             {
                 var entityManager = _game.World.EntityManager;
                 if (entityManager.Exists(_hero))
                 {
-                    _game.Undress(entityManager, _hero, _previousGear);
+                    // Null when the test failed before it had dressed the hero.
+                    if (_previousGear != null)
+                    {
+                        _game.Undress(entityManager, _hero, _previousGear);
+                    }
+
+                    _game.Stand(_hero, previousPlace);
                 }
 
                 _previousGear = null;
+                _previousPlace = null;
             }
         }
 
@@ -194,6 +199,7 @@ namespace Pit.Tests.PlayMode
             _game.SetDecisions(false);
             _decisionsOff = true;
             _hero = hero;
+            _previousPlace = world.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy;
             StandAlone(world.EntityManager, watched.Index, hero);
             _previousGear = _game.Dress(world.EntityManager, hero, _gear);
             Time.timeScale = 1f;

@@ -12,8 +12,9 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Gives every living character in a location its health and mana regeneration (FinalStats), once every
-    /// RegenRules.IntervalTicks, in combat too; an enemy has no Mana and doesn't regenerate. Whole points of health
-    /// passed emit a HealEvent, and of mana a ManaEvent, marked IsRegeneration. It writes only what changes and does no work on the other ticks.
+    /// RegenRules.IntervalTicks, in combat too; an enemy has no Mana and doesn't regenerate (what one led out of its
+    /// territory gets back is HealLedOutSystem's). Whole points of health passed emit a HealEvent, and of mana a
+    /// ManaEvent, marked IsRegeneration. It writes only what changes and does no work on the other ticks.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(EffectTickSystem))]

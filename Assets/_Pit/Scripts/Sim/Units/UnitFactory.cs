@@ -102,9 +102,11 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<SkillCooldown>(),
                 ComponentType.ReadWrite<EnemyTarget>(),
                 ComponentType.ReadWrite<LastAttacker>(),
+                ComponentType.ReadWrite<LedOut>(),
             };
             // StatsDirty is added enabled, so the first tick recalculates FinalStats.
             _commands.AddComponent(unit, new ComponentTypeSet(enemyTypes));
+            _commands.SetComponentEnabled<LedOut>(unit, false);
             _commands.SetComponent(unit, new PersistentId { Value = persistentId });
             _commands.SetComponent(unit, new EnemyUnit { DefinitionId = enemy.Id, SpawnSlotIndex = spawnSlotIndex });
             _commands.SetComponent(unit, new BaseStats { Value = enemy.Stats });

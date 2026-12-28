@@ -134,7 +134,7 @@ namespace Pit.Sim.Combat
     {
         public Entity Target;
         public int Amount;
-        /// <summary>The character's own regeneration (RegenerationSystem), not a heal.</summary>
+        /// <summary>The character's own regeneration (RegenerationSystem) or that of an enemy led out (HealLedOutSystem), not a heal.</summary>
         public bool IsRegeneration;
         public int LocationIndex;
         public float2 Position;

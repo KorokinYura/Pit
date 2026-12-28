@@ -409,6 +409,69 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_CreatureKind()
+        {
+            var rat = Create<EnemyAsset>("rat");
+            var bandit = Create<EnemyAsset>("bandit");
+            rat.Kind = CreatureKind.Beast;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, bandit });
+
+            Assert.That(content.Enemies.Select(enemy => enemy.Kind), Is.EqualTo(new[] { CreatureKind.Beast, CreatureKind.Humanoid }));
+        }
+
+        [Test]
+        public void Convert_Temperament()
+        {
+            var rat = Create<EnemyAsset>("rat");
+            var bandit = Create<EnemyAsset>("bandit");
+            rat.Temperament = Temperament.Passive;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, bandit });
+
+            Assert.That(content.Enemies.Select(enemy => enemy.Temperament), Is.EqualTo(new[] { Temperament.Passive, Temperament.Aggressive }));
+        }
+
+        [Test]
+        public void Convert_LeashRange()
+        {
+            var bandit = Create<EnemyAsset>("bandit");
+            bandit.LeashRange = 12f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { bandit });
+
+            Assert.That(content.Enemies.Single().LeashRange, Is.EqualTo(12f));
+        }
+
+        [Test]
+        public void Convert_ClanAndAssistRange()
+        {
+            var bandit = Create<EnemyAsset>("bandit");
+            var rat = Create<EnemyAsset>("rat");
+            bandit.Clan = "bandits";
+            bandit.AssistRange = 5f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { bandit, rat });
+
+            Assert.That(content.Enemies.Select(enemy => (enemy.Clan, enemy.AssistRange)), Is.EqualTo(new[] { ("bandits", 5f), (string.Empty, 0f) }));
+        }
+
+        [Test]
+        public void Convert_LootRolls()
+        {
+            var sword = Create<ItemAsset>("iron_sword");
+            var helmet = Create<ItemAsset>("iron_helmet");
+            var loot = Create<LootTableAsset>("bandit_loot");
+            loot.Rolls.Add(new LootTableAsset.LootRoll { ChancePerMillion = 100, Items = { sword, helmet } });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { sword, helmet, loot });
+
+            var roll = content.LootTables.Single().Rolls.Single();
+            Assert.That(roll.ChancePerMillion, Is.EqualTo(100));
+            Assert.That(roll.Items, Is.EqualTo(new[] { "iron_sword", "iron_helmet" }));
+        }
+
+        [Test]
         public void Convert_EffectReferenceBecomesKey()
         {
             var poison = Create<EffectAsset>("poison");
@@ -902,7 +965,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
                 Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(15));
                 Assert.That(sword.Price, Is.EqualTo(300));
-                Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(4));
+                Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(6));
             }
             finally
             {
@@ -1114,6 +1177,7 @@ namespace Pit.Tests.Authoring
             rat.GoldMax = 3;
             rat.LootTable = loot;
             rat.AggroRange = 5f;
+            rat.LeashRange = 15f;
 
             var field = Create<LocationAsset>("field");
             field.Map = _maps.Create(new int2(20, 20), new int2(2, 3));

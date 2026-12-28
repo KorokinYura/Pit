@@ -7,10 +7,14 @@ using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Tests.Performance
 {
-    /// <summary>Puts a unit back at the start of a round as if it had just come into its location: healthy, on no way, after nobody.</summary>
+    /// <summary>
+    /// Gives a unit its place in a measurement: makes it an enemy's home, once, and puts the unit back there at the start of a round as
+    /// if it had just come into its location: healthy, on no way, after nobody.
+    /// </summary>
     public sealed class UnitReset
     {
         /// <summary>So much health that nobody dies in a measurement.</summary>
@@ -20,6 +24,13 @@ namespace Pit.Tests.Performance
         public UnitReset(SimTestWorld sim)
         {
             _sim = sim;
+        }
+
+        /// <summary>Makes a place of the measurement the enemy's home, so that its Territory lies round it and not round its spawn cell.</summary>
+        public void Settle(Entity enemy, float2 place)
+        {
+            var origin = _sim.EntityManager.GetComponentData<LocalTransform>(enemy).Position.xy - _sim.LocalPosition(enemy);
+            _sim.EntityManager.SetComponentData(enemy, new HomePosition { Value = origin + place });
         }
 
         public void PutBack(Entity unit, float2 place)

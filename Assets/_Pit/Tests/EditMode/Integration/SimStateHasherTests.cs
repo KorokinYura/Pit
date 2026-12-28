@@ -107,6 +107,28 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = 7 }));
         }
 
+        /// <summary>Whether the enemy goes on healing, and what of it the next number shows.</summary>
+        [Test]
+        public void LedOut_ChangesHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            var rat = sim.TickUntilEnemyIn("field");
+
+            AssertChangesHash(sim, "led out", () => sim.EntityManager.SetComponentEnabled<LedOut>(rat, true));
+            AssertChangesHash(sim, "unshown", () => sim.EntityManager.SetComponentData(rat, new LedOut { Unshown = 7 }));
+        }
+
+        /// <summary>A passive enemy's next decision reads it.</summary>
+        [Test]
+        public void EnemyTarget_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var rat = sim.TickUntilEnemyIn("field");
+
+            AssertChangesHash(sim, "unit", () => sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = hero }));
+        }
+
         [Test]
         public void ChasedTarget_ChangesHash()
         {

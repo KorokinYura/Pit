@@ -72,6 +72,8 @@ namespace Pit.Tests.Performance
         private const double ViewSyncWorstCeilingMs = 15.0;
         // A loose bound on the big field's worst measured tick: the walkers' long searches land on one tick.
         private const double BigFieldWorstTickCeilingMs = 20.0;
+        // Between the least that a tick of ZonesRoundObstacles.IsWave closed (27 748) and what one closed with some of the ways missing (24 165).
+        private const int FewestWaveCells = 26_000;
         // The game's cadence: rendered frames per second.
         private const int FramesPerSecond = 60;
         private const int LayersPerCharacter = 4;
@@ -114,6 +116,8 @@ namespace Pit.Tests.Performance
         private const int FewestHitsBeyondOne = 190;
         private const int FewestBurstHitsBeyondOne = 610;
         private const int FewestDenseHitsBeyondOne = 235;
+        // Of the crowd of one clan, about half of the 732 counted.
+        private const int FewestToldRats = 360;
         private const int FewestForceWaves = 116;
         private const int FewestPushes = 1440;
         // About half of what the first measurement counted (measurements.md, 2026-12-24).
@@ -594,6 +598,32 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// The same crowd with all its rats in one clan: every blow calls those near its target that have no other
+        /// attacker (<see cref="CrowdRun.ClanCalls"/>). Printed once more system by system, with what the calls themselves take
+        /// (<see cref="CallForHelpSystem"/>).
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_OneClan_TickUnderCeiling()
+        {
+            var run = DenseAreaCrowd(areRatsOneClan: true);
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location of one clan with area skills", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            TestContext.WriteLine($"[Stress]   {run.ClanCalls.Describe()}");
+            var bySystem = DenseAreaCrowd(areRatsOneClan: true);
+            var splits = new List<Dictionary<string, double>>();
+            Print("by system (jobs completed after each system, so slower than a plain tick)", bySystem, bySystem.Measure(splits));
+            double[] calls = splits.Select(split => split.Single(entry => entry.Key.Split('.').Last() == nameof(CallForHelpSystem)).Value).ToArray();
+            TestContext.WriteLine($"[Stress]   average ms per tick: {Split(Sum(splits), MeasuredTicks)}; {nameof(CallForHelpSystem)} {calls.Average():F4}, at most {calls.Max():F4}");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestDenseHitsBeyondOne), "enemies hit by the areas beyond one each");
+            Assert.That(run.ClanCalls.Told.Sum(), Is.GreaterThan(FewestToldRats), "rats told of an attack on another");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
         /// The same crowded location with staffs, every tank looping the force wave: the crowd around each is thrown back again
         /// and again, into the others, and walks up anew.
         /// </summary>
@@ -937,6 +967,8 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             var characters = run.Stands.Characters;
             var enemies = run.Stands.Enemies;
+            Assert.That(waves.Select(tick => run.ZonesRound.IdleEnemies[tick]), Has.All.Zero, "precondition: every enemy on every side goes after somebody");
+            Assert.That(waves.Select(tick => ticks.Searches[tick].ClosedCells), Has.All.GreaterThan(FewestWaveCells), "precondition: the cells of all the ways");
             Assert.That(waves.Select(tick => characters[tick].ClosedCells), Has.All.GreaterThan(run.MaxSearchNodes / 2), "precondition: the order with no way searches in the tick everything falls on");
             Assert.That(waves.Select(tick => enemies[tick].Searches), Has.All.Positive, "precondition: so do the enemies for a stand");
             Assert.That(waves.Select(tick => ticks.Searches[tick].Searches), Has.All.GreaterThan(run.Walkers.Count + ZonesRoundObstacles.MeleeCount), "precondition: and the walkers and the zones for their ways");
@@ -3155,10 +3187,17 @@ namespace Pit.Tests.Performance
                 .Select(entry => $"{entry.Key.Split('.').Last()} {entry.Value / ticks:F3}"));
         }
 
-        /// <summary>The systems that work for stances, mana and effects (Plan 06 M4), as <see cref="Split"/> prints them.</summary>
+        /// <summary>
+        /// The systems that work for stances, mana and effects (Plan 06 M4), then those of the enemies' rules (Plan 08 M1), as
+        /// <see cref="Split"/> prints them.
+        /// </summary>
         private string Named(Dictionary<string, double> msBySystem, int ticks)
         {
-            var systems = new[] { nameof(ToggleUpkeepSystem), nameof(RegenerationSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem) };
+            var systems = new[]
+            {
+                nameof(ToggleUpkeepSystem), nameof(RegenerationSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem),
+                nameof(EnemyDecisionSystem), nameof(CallForHelpSystem), nameof(HealLedOutSystem),
+            };
             return TimesOf(systems, msBySystem, ticks);
         }
 
@@ -3209,9 +3248,11 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
-        private CrowdRun DenseAreaCrowd()
+        private CrowdRun DenseAreaCrowd(bool areRatsOneClan = false)
         {
-            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: Swords());
+            var arms = Swords();
+            arms.AreRatsOneClan = areRatsOneClan;
+            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: arms);
         }
 
         /// <summary>The walled crowd of many tanks that die and can raise each other.</summary>
@@ -3438,7 +3479,8 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The shipped field and the shipped config (both from the Simulation subscene), its zones filled on the first tick
-        /// (the spawn tick, timed). The shipped warrior is made sturdy (only its MaxHp), so nobody dies during a measurement.
+        /// (the spawn tick, timed). Of the shipped content only the warrior's MaxHp is changed, so that nobody dies during a
+        /// measurement, and the temperaments: every enemy is aggressive, so that its zone fights.
         /// Four groups of four warriors fight in four zones (the first rat zone, the first and last wolf zones and the first
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
         /// the watched group in manual control (only the watched group takes orders), one starting in each of those
@@ -3531,6 +3573,7 @@ namespace Pit.Tests.Performance
                 using (var subscene = new SimulationSubscene())
                 {
                     content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
+                    new ShippedContent().MakeEnemiesAggressive(content);
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
                     if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
@@ -4062,6 +4105,7 @@ namespace Pit.Tests.Performance
                 Memory.Look(_sim, isCounted);
                 Stands.Look(_sim, isCounted);
                 _groupsRound?.Look(Memory, isCounted);
+                _zonesRound?.Look(isCounted);
             }
 
             private void Step()

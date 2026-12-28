@@ -415,6 +415,7 @@ namespace Pit.Tests.AI
                 BasicAttackSkill = BanditShot,
                 LootTable = "bandit_loot",
                 AggroRange = sight,
+                LeashRange = TestContent.WholeMapLeash,
             });
             content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxHp = 1_000_000;
             return content;

@@ -71,6 +71,11 @@ namespace Pit.Tests.Performance
             Assert.That(stood.Where(blocked.Contains), Is.Empty, "precondition: both sides of the fence are walkable there");
             _bandits = BanditsInCamp();
             Assert.That(_bandits.Length, Is.EqualTo(BanditCount), "precondition: enough bandits live in the camp");
+            var reset = new UnitReset(sim);
+            for (int i = 0; i < _bandits.Length; i++)
+            {
+                reset.Settle(_bandits[i], BanditPlace(i));
+            }
 
             foreach (var taunter in taunters)
             {

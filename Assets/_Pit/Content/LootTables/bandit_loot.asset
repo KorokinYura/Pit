@@ -17,19 +17,12 @@ MonoBehaviour:
     ChancePermille: 300
     Min: 1
     Max: 2
-  - Item: {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
-    ChancePermille: 80
-    Min: 1
-    Max: 1
-  - Item: {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
-    ChancePermille: 80
-    Min: 1
-    Max: 1
-  - Item: {fileID: 11400000, guid: 4d5b5cedde29cf442a491e23fea140c0, type: 2}
-    ChancePermille: 20
-    Min: 1
-    Max: 1
-  - Item: {fileID: 11400000, guid: eb082612e13311e4680e7c6737a1037a, type: 2}
-    ChancePermille: 20
-    Min: 1
-    Max: 1
+  Rolls:
+  - ChancePerMillion: 1000
+    Items:
+    - {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
+  - ChancePerMillion: 100
+    Items:
+    - {fileID: 11400000, guid: 4d5b5cedde29cf442a491e23fea140c0, type: 2}
+    - {fileID: 11400000, guid: eb082612e13311e4680e7c6737a1037a, type: 2}

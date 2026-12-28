@@ -175,6 +175,7 @@ namespace Pit.Tests.Performance
                 BasicAttackSkill = BanditShot,
                 LootTable = BanditArcher,
                 AggroRange = SearchDistance,
+                LeashRange = TestContent.WholeMapLeash,
             });
             var barrier = Enumerable.Range(0, GapRow * BarrierWidth).Select(i => new int2(BarrierLow + i % BarrierWidth, i / BarrierWidth)).ToArray();
             for (int l = 0; l < LocationCount; l++)

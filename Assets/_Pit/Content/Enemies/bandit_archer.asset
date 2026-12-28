@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: bandit_archer
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
   DisplayName: Bandit archer
+  Kind: 0
   Stats:
     MaxHp: 100
     Attack: 9
@@ -96,4 +97,8 @@ MonoBehaviour:
   GoldMax: 14
   LootTable: {fileID: 11400000, guid: 41dcface84dafea42b129c8e050ceda2, type: 2}
   AggroRange: 6
+  LeashRange: 15
+  Temperament: 0
+  Clan: bandits
+  AssistRange: 5
   IsControlImmune: 0

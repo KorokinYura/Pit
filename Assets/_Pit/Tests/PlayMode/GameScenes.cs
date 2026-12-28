@@ -361,6 +361,50 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Has every enemy attack first, in the content of the running game, for a test whose fight nobody has to start: by
+        /// themselves the shipped animals are calm. The caller invokes what it returns, which puts their temperaments back: play
+        /// mode keeps the world for the whole run.
+        /// </summary>
+        public Action MakeEnemiesAggressive()
+        {
+            // Owned by the world and disposed with it.
+            var query = World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var enemies = ref query.GetSingleton<ContentDatabase>().Blob.Value.Enemies;
+            var before = new Temperament[enemies.Length];
+            for (int i = 0; i < before.Length; i++)
+            {
+                before[i] = enemies[i].Temperament;
+                enemies[i].Temperament = Temperament.Aggressive;
+            }
+
+            return () =>
+            {
+                ref var changed = ref query.GetSingleton<ContentDatabase>().Blob.Value.Enemies;
+                for (int i = 0; i < before.Length; i++)
+                {
+                    changed[i].Temperament = before[i];
+                }
+            };
+        }
+
+        /// <summary>Whether a living enemy of the location goes for somebody in the newest tick (EnemyTarget): without one nobody fights there.</summary>
+        public bool HasEnemyWithATarget(int locationIndex)
+        {
+            using var enemies = new EntityQueryBuilder(Allocator.Temp).WithAll<EnemyTarget, LocationId>().WithDisabled<Dead>().Build(World.EntityManager);
+            enemies.SetSharedComponentFilter(new LocationId { Index = locationIndex });
+            using var targets = enemies.ToComponentDataArray<EnemyTarget>(Allocator.Temp);
+            foreach (var target in targets)
+            {
+                if (target.Value != Entity.Null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// A setup shortcut, as the simulation's own spawns are made: one enemy of the kind at that index of the content, at a
         /// world position of the location, tied to no spawn slot. The caller destroys it.
         /// </summary>

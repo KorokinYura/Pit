@@ -317,7 +317,7 @@ namespace Pit.Tests.Integration
 
         /// <summary>
         /// Alone in the shipped field it goes on killing, some in each third of the time (<see cref="FarmRun"/>); it shoots both
-        /// its skills when they are ready, and gets experience and gold.
+        /// its skills when they are ready, and gets experience.
         /// </summary>
         [Test]
         public void HiredArcher_Farms()
@@ -326,7 +326,6 @@ namespace Pit.Tests.Integration
 
             Assert.That(run.Kills, Has.All.GreaterThan(0), $"kills by thirds: {string.Join(", ", run.Kills)}");
             Assert.That(run.HasExperience, Is.True, "experience");
-            Assert.That(run.Gold, Is.GreaterThan(0));
             Assert.That(run.SwingsOf(ArcherContent.PowerShot), Is.GreaterThan(1));
             Assert.That(run.SwingsOf(ArcherContent.HobblingShot), Is.GreaterThan(1));
         }

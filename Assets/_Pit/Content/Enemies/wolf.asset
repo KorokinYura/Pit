@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: wolf
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
   DisplayName: Wolf
+  Kind: 10
   Stats:
     MaxHp: 70
     Attack: 5
@@ -88,8 +89,12 @@ MonoBehaviour:
   BasicAttack: {fileID: 11400000, guid: 8b9247b789c0cc743962eca099da1b6a, type: 2}
   Skills: []
   XpReward: 45
-  GoldMin: 2
-  GoldMax: 5
+  GoldMin: 0
+  GoldMax: 0
   LootTable: {fileID: 11400000, guid: 2f1117712b6e54042b2609f3f49dbb2b, type: 2}
   AggroRange: 6
+  LeashRange: 15
+  Temperament: 10
+  Clan: wolves
+  AssistRange: 5
   IsControlImmune: 0

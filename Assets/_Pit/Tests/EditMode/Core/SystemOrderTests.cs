@@ -221,6 +221,30 @@ namespace Pit.Tests.Core
         }
 
         /// <summary>
+        /// Every attack of the tick (an effect, a push, damage) calls the clan in that tick, a killing blow too, whose victim
+        /// is gone after the deaths.
+        /// </summary>
+        [TestCase(typeof(CallForHelpSystem), typeof(ApplyEffectSystem))]
+        [TestCase(typeof(CallForHelpSystem), typeof(ApplyPushSystem))]
+        [TestCase(typeof(CallForHelpSystem), typeof(ApplyDamageSystem))]
+        [TestCase(typeof(DeathSystem), typeof(CallForHelpSystem))]
+        public void ResolveGroup_CallForHelpHasAFixedSlot(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
+        /// An enemy led out heals after the tick's damage and deaths: a blow that takes all it has still kills it, and the dead don't
+        /// come back.
+        /// </summary>
+        [TestCase(typeof(HealLedOutSystem), typeof(ApplyDamageSystem))]
+        [TestCase(typeof(HealLedOutSystem), typeof(DeathSystem))]
+        public void ResolveGroup_LedOutHealsAfterTheDeaths(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
         /// Mana comes back with the tick's heals: capped at the maximum the tick's stats give, before the damage and the
         /// deaths. The settings of the stats window keep their slot after the crafts.
         /// </summary>

@@ -25,6 +25,7 @@ namespace Pit.Sim.Effects
     /// (EffectBlob.IsStun) lands without a roll and whatever its level: it replaces the one held, with the longer of the two
     /// times left; it enables the target's Stunned and breaks off its swing or charge (ActionBreaker), whose cooldown
     /// and mana stay spent. None lands on an enemy that is EnemyBlob.IsControlImmune.
+    /// A debuff but for a taunt is an attack, whatever comes of its request (AttackMemory).
     /// Requests are handled in a stable order (see OrderRequests) so rolls are deterministic, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup), OrderFirst = true)]
@@ -62,6 +63,8 @@ namespace Pit.Sim.Effects
             var immunity = new ControlImmunity(SystemAPI.GetComponentLookup<EnemyUnit>(true));
             var stunned = SystemAPI.GetComponentLookup<Stunned>();
             var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
+            var teams = SystemAPI.GetComponentLookup<Team>(true);
+            var attacks = new AttackMemory(SystemAPI.GetComponentLookup<LastAttacker>(), teams, new LivingUnits(teams, dead, state.EntityManager));
 
             var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
             for (int i = 0; i < requests.Length; i++)
@@ -80,6 +83,11 @@ namespace Pit.Sim.Effects
                 }
 
                 ref var effect = ref content.Value.Effects[effectIndex];
+                if (effect.IsDebuff && !effect.IsTaunt)
+                {
+                    attacks.Notice(target, request.Source, tick);
+                }
+
                 if (effect.IsStun && immunity.Covers(target, ref content.Value))
                 {
                     continue;
