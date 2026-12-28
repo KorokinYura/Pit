@@ -557,6 +557,33 @@ namespace Pit.Tests.Combat
             Assert.That(math.distance(sim.LocalPosition(hero), place), Is.GreaterThan(1f), "then it walks");
         }
 
+        /// <summary>The skill that waits for the charge goes with the order: the blow lands, then the hero walks without it.</summary>
+        [Test]
+        public void SkillWaits_MoveOrder_DroppedAndTheBlowLands()
+        {
+            using var sim = OrdersSim(ChargingContent());
+            var hero = OrderedRunner(sim);
+            var rat = Rats(sim, Ahead(5f)).Single();
+            sim.PutOnBar(hero, 1, "drink_rage");
+            sim.Tick();
+            ChargeByHand(sim, hero, rat);
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = 1, SkillId = new ContentId("drink_rage") });
+            sim.Tick();
+            Assert.That((IsCharging(sim, hero), OrderOf(sim, hero).HasUse), Is.EqualTo((true, true)), "precondition: it waits");
+
+            sim.OrderManualMove(hero, new float2(2.5f, 2.5f));
+
+            Assert.That((IsCharging(sim, hero), OrderOf(sim, hero).HasUse), Is.EqualTo((true, false)), "only the skill is dropped");
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            TicksUntilSwing(sim, hero);
+            sim.Tick(ChargeContent.ImpactTicks);
+            Assert.That(Lost(sim, rat), Is.EqualTo(Damage), "the blow landed");
+            var place = sim.LocalPosition(hero);
+            sim.Tick(LongEnough);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(hero).SkillId, Is.EqualTo(new ContentId(Charge)), "nothing used after it");
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.GreaterThan(1f), "it walks");
+        }
+
         [Test]
         public void AttackOrderOnTheWay_CarriedOutAfter()
         {

@@ -240,6 +240,7 @@ namespace Pit.Sim.AI
                 order.UseItemId = request.ItemId;
                 order.UseAim = request.Aim;
                 order.UseWalk = UseWalk.Allowed;
+                order.UseTick = tick;
                 order.IsWayBlocked = false;
                 SystemAPI.SetComponent(user, order);
                 // What the player clicks is a new question, on the same target too.
@@ -364,16 +365,17 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Replaces the character's move, follow or attack order. It is the later command, over a use by hand of the
-        /// same tick too: it drops without a word the use the character walks for, and a skill that waits for a busy one. What stays,
-        /// a consumable or the skill of a free character, goes before the order, but nobody walks for it any more. Whom the
-        /// character attacked by itself is forgotten, and so is the place chosen to fight from, for an order on the same target
-        /// too: the player corrects the character with it. A move or a follow order makes it hold its place, an attack order ends
-        /// that (ManualOrder.IsHoldingPlace).
+        /// same tick too: it drops without a word the use the character walks for, and a skill that waited or has to: any but one
+        /// a free character was given in this tick. What stays, that one or a consumable, goes before the order, but nobody walks
+        /// for it any more. Whom the character attacked by itself is forgotten, and so is the place chosen to fight from, for an
+        /// order on the same target too: the player corrects the character with it. A move or a follow order makes it hold its
+        /// place, an attack order ends that (ManualOrder.IsHoldingPlace).
         /// </summary>
         private void SetOrder(ref SystemState state, Entity character, ManualOrderKind kind, float2 position, Entity target)
         {
             var current = SystemAPI.GetComponent<ManualOrder>(character);
-            bool isWaitingSkill = !current.UseSkillId.IsNone && _busy.IsBusy(character);
+            bool isAcceptedNow = current.UseTick == SystemAPI.GetSingleton<SimClock>().Tick;
+            bool isWaitingSkill = !current.UseSkillId.IsNone && (!isAcceptedNow || _busy.IsBusy(character));
             var order = current.IsWalkingToUse || isWaitingSkill ? default : current;
             order.Kind = kind;
             order.Position = position;

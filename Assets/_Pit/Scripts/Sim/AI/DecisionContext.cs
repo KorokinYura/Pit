@@ -324,6 +324,7 @@ namespace Pit.Sim.AI
             order.UseSkillId = default;
             order.UseItemId = default;
             order.UseAim = default;
+            order.UseTick = default;
             order.UseWalk = default;
             order.IsWayBlocked = false;
             ManualOrders[character] = order;
