@@ -111,7 +111,7 @@ namespace Pit.Sim.Roster
         Walking = 10,
         /// <summary>Walking, and the last path search found no way: a second one in a row ends the use.</summary>
         SearchFailed = 20,
-        /// <summary>An order given while the use waited took the walk away: out of reach the use is refused.</summary>
+        /// <summary>A later order that left the use (ManualCommandSystem) took the walk away: out of reach the use is refused.</summary>
         Forbidden = 30,
     }
 
@@ -119,7 +119,7 @@ namespace Pit.Sim.Roster
     /// The player's current order for a manually controlled character: a move, attack or follow order, and beside it a skill-bar
     /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
     /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
-    /// walk ends a move order and a new order drops a use the character walks for. AutoTarget is no order but the AI's own
+    /// walk ends a move order and a new order drops a use the character walks for, or a skill that waits for a busy one. AutoTarget is no order but the AI's own
     /// pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts a move order.
     /// </summary>
     public struct ManualOrder : IComponentData

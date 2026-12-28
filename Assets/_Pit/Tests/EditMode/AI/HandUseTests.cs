@@ -252,22 +252,19 @@ namespace Pit.Tests.AI
             AssertRefusedBesideCell(BlockedContent(), skill, words);
         }
 
-        /// <summary>An order after the use took the walk away: nothing clears the way.</summary>
+        /// <summary>An order of the same tick took the walk away: nothing clears the way.</summary>
         [Test]
         public void ByHand_ChargeBlocked_WalkForbidden_NoClearWay()
         {
-            var content = BlockedContent();
-            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
-            using var sim = HandUseWorld(content);
+            using var sim = HandUseWorld(BlockedContent());
             var hero = Hero(sim);
             PutSkill(sim, hero, Slot, ChargeContent.Charge);
             var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
             var other = sim.SpawnEnemy("rat", "arena", _inTheOpen);
-            uint free = StartSwing(sim, hero);
+            sim.Tick();
+
             Click(sim, hero, Slot, UnitAim(rat));
             sim.OrderManualAttack(hero, other);
-
-            TickUntil(sim, free);
 
             AssertRefused(sim, hero, "No clear way.");
             AssertNotCharged(sim, hero, ChargeContent.Charge);
@@ -734,19 +731,158 @@ namespace Pit.Tests.AI
             AssertRefused(sim, hero, "None left.");
         }
 
-        /// <summary>The move order breaks off the basic attack the use waits for, and leaves a skill alone; either way the use goes before the walk.</summary>
+        /// <summary>The last command wins: an order drops the skill that waits for a cast, and is carried out right after it.</summary>
         [Test]
-        public void UseSlot_WhileSwinging_MoveOrder_UsedAndWalks([Values] bool isBasicAttack)
+        public void SkillWaits_NewOrder_DropsTheSkill([Values("move", "follow", "attack", "two moves")] string kind)
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = sim.Hire("hero", "warrior");
+            var friend = sim.Hire("friend", "warrior");
+            Send(sim, "arena", hero, friend);
+            sim.Teleport(friend, new float2(1.5f, 6.5f));
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            PutSkill(sim, hero, Slot, "drink_rage");
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: it waits");
+            float start = sim.LocalPosition(hero).y;
+
+            switch (kind)
+            {
+                case "follow":
+                    sim.OrderManualFollow(hero, friend);
+                    break;
+
+                case "attack":
+                    sim.OrderManualAttack(hero, rat);
+                    break;
+
+                case "two moves":
+                    sim.OrderManualMove(hero, new float2(6.5f, 1.5f));
+                    sim.OrderManualMove(hero, new float2(1.5f, 6.5f));
+                    break;
+
+                default:
+                    sim.OrderManualMove(hero, new float2(1.5f, 6.5f));
+                    break;
+            }
+
+            AssertDropped(sim, hero);
+            Assert.That(sim.CurrentTick, Is.LessThan(landed), "precondition: ordered during the cast");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "the cast goes on");
+            TickUntil(sim, landed);
+            Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True, "and lands");
+            sim.Tick(5);
+            Assert.That(sim.LocalPosition(hero).y, Is.GreaterThan(start + 0.3f), "on its way at once");
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        /// <summary>Also the one that waits for a basic attack, which the move breaks off, or for the end of a push.</summary>
+        [Test]
+        public void SkillWaits_ForBlowOrPush_MoveOrder_DropsTheSkill([Values] bool isPush)
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            if (isPush)
+            {
+                sim.Queue(new PushRequest { Target = hero, Direction = new float2(1f, 0f), Distance = 2f });
+                sim.Tick();
+            }
+            else
+            {
+                StartSwing(sim, hero);
+                MakeBasicAttack(sim, hero);
+            }
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: it waits");
+
+            sim.OrderManualMove(hero, _inTheOpen);
+
+            AssertDropped(sim, hero);
+            sim.Tick(80);
+            AssertNotUsed(sim, hero, "drink_rage");
+            Assert.That(math.distance(sim.LocalPosition(hero), _inTheOpen), Is.LessThan(0.15f));
+        }
+
+        /// <summary>
+        /// Requests carry no order of arrival: of a use and an order in one tick the order counts as the later one, so it drops a
+        /// busy character's skill; a free one uses it first, then walks.
+        /// </summary>
+        [Test]
+        public void SkillAndMoveOrder_SameTick_OnlyFreeCharacterUses([Values] bool isBusy, [Values] bool isUseFirst)
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            uint free = isBusy ? StartSwing(sim, hero) : sim.CurrentTick;
+            var order = new ManualMoveRequest { Character = hero, Position = sim.ToWorld("arena", _inTheOpen) };
+            if (isUseFirst)
+            {
+                Click(sim, hero, Slot);
+                sim.Queue(order);
+            }
+            else
+            {
+                sim.Queue(order);
+                Click(sim, hero, Slot);
+            }
+
+            sim.Tick();
+
+            if (isBusy)
+            {
+                AssertDropped(sim, hero);
+                TickUntil(sim, free);
+                AssertNotUsed(sim, hero, "drink_rage");
+            }
+            else
+            {
+                AssertUsedNow(sim, hero, "drink_rage");
+            }
+
+            sim.Tick(80);
+            Assert.That(math.distance(sim.LocalPosition(hero), _inTheOpen), Is.LessThan(0.15f));
+        }
+
+        /// <summary>The skill is the later command: it goes right after the cast, and then the hero walks.</summary>
+        [Test]
+        public void SkillAfterMoveOrder_DuringCast_UsedThenWalks()
         {
             using var sim = HandUseWorld(SlowContent());
             var hero = Hero(sim);
             PutSkill(sim, hero, Slot, "drink_rage");
             uint landed = StartSwing(sim, hero);
+            sim.OrderManualMove(hero, _inTheOpen);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: it waits");
+
+            TickUntil(sim, landed);
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            sim.Tick(80);
+            Assert.That(math.distance(sim.LocalPosition(hero), _inTheOpen), Is.LessThan(0.15f));
+        }
+
+        /// <summary>
+        /// A potion takes no time, so an order leaves it waiting. The move order breaks off the basic attack it waits for, and leaves a
+        /// skill alone; either way it is drunk before the walk.
+        /// </summary>
+        [Test]
+        public void PotionWaits_MoveOrder_DrunkThenWalks([Values] bool isBasicAttack)
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
+            uint landed = StartSwing(sim, hero);
             if (isBasicAttack)
             {
-                var swing = SwingOf(sim, hero);
-                swing.SkillId = new ContentId("slash");
-                sim.EntityManager.SetComponentData(hero, swing);
+                MakeBasicAttack(sim, hero);
             }
 
             Click(sim, hero, Slot);
@@ -804,12 +940,13 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void UseSlot_WhileSwinging_AttackTargetDies_StillUsed()
+        public void PotionWaits_AttackTargetDies_StillDrunk()
         {
             using var sim = HandUseWorld(SlowContent());
             var hero = Hero(sim);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
-            PutSkill(sim, hero, Slot, "drink_rage");
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
             uint landed = StartSwing(sim, hero);
             Click(sim, hero, Slot);
             sim.Tick();
@@ -1592,31 +1729,31 @@ namespace Pit.Tests.AI
         /// is refused, and the other body in range is not raised instead.
         /// </summary>
         [Test]
-        public void WaitingUse_NamedBodyOutOfRangeMeanwhile_WalksUnlessOrdered([Values] bool isOrdered)
+        public void WaitingUse_NamedBodyOutOfRangeMeanwhile_WalksUnlessOrdered([Values] bool isOrderedScroll)
         {
             var content = RaisingContent();
             content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
             using var sim = HandUseWorld(content);
             var (raiser, near, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(5.5f, 1.5f));
-            int mana = PutRaising(sim, raiser, isScroll: false);
+            int mana = PutRaising(sim, raiser, isOrderedScroll);
             uint landed = StartSwing(sim, raiser);
             Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
             sim.Tick();
-            var place = new float2(1.5f, 5.5f);
+            var place = new float2(1.5f, isOrderedScroll ? 2.5f : 5.5f);
             sim.Teleport(raiser, place);
-            Assert.That(math.distance(place, new float2(2.5f, 1.5f)), Is.LessThan(ReviveContent.Range), "precondition: the other body stays in range");
-            Assert.That(math.distance(place, new float2(5.5f, 1.5f)), Is.GreaterThan(ReviveContent.Range + 0.3f), "precondition: the named one doesn't");
+            Assert.That(math.distance(place, new float2(2.5f, 1.5f)), Is.LessThan(isOrderedScroll ? ReviveContent.ScrollRange : ReviveContent.Range), "precondition: the other body stays in range");
+            Assert.That(math.distance(place, new float2(5.5f, 1.5f)), Is.GreaterThan((isOrderedScroll ? ReviveContent.ScrollRange : ReviveContent.Range) + 0.3f), "precondition: the named one doesn't");
 
-            if (isOrdered)
+            if (isOrderedScroll)
             {
                 sim.OrderManualAttack(raiser, sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.4f)));
             }
 
             TickUntil(sim, landed);
 
-            if (isOrdered)
+            if (isOrderedScroll)
             {
-                AssertNamedRefused(sim, raiser, isScroll: false, mana, TooFar);
+                AssertNamedRefused(sim, raiser, isScroll: true, mana, TooFar);
             }
             else
             {
@@ -2549,6 +2686,21 @@ namespace Pit.Tests.AI
         private ManualOrder OrderOf(SimTestWorld sim, Entity character)
         {
             return sim.EntityManager.GetComponentData<ManualOrder>(character);
+        }
+
+        /// <summary>Its swing is a basic attack from here on.</summary>
+        private void MakeBasicAttack(SimTestWorld sim, Entity character)
+        {
+            var swing = SwingOf(sim, character);
+            swing.SkillId = new ContentId("slash");
+            sim.EntityManager.SetComponentData(character, swing);
+        }
+
+        /// <summary>The waiting use went without a word.</summary>
+        private void AssertDropped(SimTestWorld sim, Entity character)
+        {
+            Assert.That(Rejections(sim), Is.Empty);
+            Assert.That(IsWaiting(sim, character), Is.False, "nothing waits");
         }
 
         private bool IsWaiting(SimTestWorld sim, Entity character)

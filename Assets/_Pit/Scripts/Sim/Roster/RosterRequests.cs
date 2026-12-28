@@ -129,7 +129,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Uses a skill-bar slot once by hand; applies only to a manually controlled character of the observed group, alive in
     /// a location. Names the skill or the item the player saw in the slot: a slot that holds something else by now is
-    /// refused.
+    /// refused. A move, follow or attack order of the same tick counts as the later command, whichever was sent first: a busy
+    /// character's skill is dropped by it, a free one's goes before it.
     /// </summary>
     public struct UseSkillBarSlotRequest : IComponentData
     {

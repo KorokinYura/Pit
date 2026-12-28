@@ -22,7 +22,7 @@ namespace Pit.Sim.AI
     /// waits for a skill or a charge to end; a stop breaks off these too; an attack order or a mode change breaks nothing. A slot use is kept
     /// in the ManualOrder beside the order until CharacterDecisionSystem uses it: in the same tick, for a busy
     /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
-    /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then stops, then slot uses, then move, follow
+    /// meanwhile drops a skill and takes a consumable's walk away (SetOrder). Mode changes are applied first, then stops, then slot uses, then move, follow
     /// and attack orders in turn, so all can arrive in the same tick and the last stays; a stop ends only what was before the tick.
     /// Each kind is handled in character PersistentId order, then by its content, so entity indices never decide anything: of
     /// several mode changes or orders of a kind for one character in one tick the last in that order stays, of several slot
@@ -40,6 +40,7 @@ namespace Pit.Sim.AI
         private EntityQuery _followRequests;
         private EntityQuery _attackRequests;
         private SkillUsability _usability;
+        private BusyUnits _busy;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -54,6 +55,7 @@ namespace Pit.Sim.AI
             _followRequests = SystemAPI.QueryBuilder().WithAll<ManualFollowRequest>().Build();
             _attackRequests = SystemAPI.QueryBuilder().WithAll<ManualAttackRequest>().Build();
             _usability = new SkillUsability(ref state);
+            _busy = new BusyUnits(ref state);
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<ContentDatabase>();
@@ -64,6 +66,7 @@ namespace Pit.Sim.AI
         public void OnUpdate(ref SystemState state)
         {
             _usability.Update(ref state);
+            _busy.Update(ref state);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var observedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group;
@@ -360,8 +363,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Replaces the character's move, follow or attack order. A hand use it walks for is dropped without a word; one that
-        /// waits goes on waiting, but no longer walks: this order is the later one, over a use of the same tick too. Whom the
+        /// Replaces the character's move, follow or attack order. It is the later command, over a use by hand of the
+        /// same tick too: it drops without a word the use the character walks for, and a skill that waits for a busy one. What stays,
+        /// a consumable or the skill of a free character, goes before the order, but nobody walks for it any more. Whom the
         /// character attacked by itself is forgotten, and so is the place chosen to fight from, for an order on the same target
         /// too: the player corrects the character with it. A move or a follow order makes it hold its place, an attack order ends
         /// that (ManualOrder.IsHoldingPlace).
@@ -369,7 +373,8 @@ namespace Pit.Sim.AI
         private void SetOrder(ref SystemState state, Entity character, ManualOrderKind kind, float2 position, Entity target)
         {
             var current = SystemAPI.GetComponent<ManualOrder>(character);
-            var order = current.IsWalkingToUse ? default : current;
+            bool isWaitingSkill = !current.UseSkillId.IsNone && _busy.IsBusy(character);
+            var order = current.IsWalkingToUse || isWaitingSkill ? default : current;
             order.Kind = kind;
             order.Position = position;
             order.Target = target;

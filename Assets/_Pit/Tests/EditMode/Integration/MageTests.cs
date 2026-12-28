@@ -562,6 +562,47 @@ namespace Pit.Tests.Integration
             Assert.That((order.Kind, order.IsHoldingPlace), Is.EqualTo((ManualOrderKind.None, true)), "it holds the place");
         }
 
+        /// <summary>An order while a meteor waits for a spark: the spark lands, the meteor and its mana stay unspent, and the mage walks.</summary>
+        [Test]
+        public void MeteorWaitsForSpark_MoveOrder_SparkLandsThenWalks()
+        {
+            const int SparkSlot = 0;
+            const int MeteorSlot = 1;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, SparkSlot, MageContent.Spark, isLooped: false);
+            sim.PutOnBar(mage, MeteorSlot, MageContent.Meteor, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            var goal = new float2(1.5f, 6.5f);
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = SparkSlot, SkillId = Id(MageContent.Spark), Aim = new SkillAim { Kind = AimKind.Unit, Unit = rat } });
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "precondition: it casts");
+            int spent = ManaOf(sim, mage);
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = MeteorSlot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(mage).UseSkillId, Is.EqualTo(Id(MageContent.Meteor)), "precondition: it waits");
+
+            sim.OrderManualMove(mage, goal);
+
+            Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(mage).HasUse, Is.False, "nothing waits");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "it casts on");
+            for (int i = 0; i < 60; i++)
+            {
+                sim.Tick();
+                Assert.That(sim.Events<AreaHitEvent>().Where(area => area.SkillId == Id(MageContent.Meteor)), Is.Empty);
+            }
+
+            Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)), "the spark landed");
+            Assert.That(ManaOf(sim, mage), Is.GreaterThanOrEqualTo(spent), "no mana for the meteor");
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(mage).SkillId, Is.EqualTo(Id(MageContent.Spark)));
+            Assert.That(math.distance(sim.LocalPosition(mage), goal), Is.LessThan(0.15f));
+        }
+
         /// <summary>A stop in the middle of the cast: no meteor, its mana is gone, and the mage stands.</summary>
         [Test]
         public void Meteor_StopDuringCast_NoHit()
