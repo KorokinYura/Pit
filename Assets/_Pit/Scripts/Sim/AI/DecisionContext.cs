@@ -233,16 +233,13 @@ namespace Pit.Sim.AI
             return false;
         }
 
-        /// <summary>
-        /// Whether an item at this place is one of the character's dropped ones that wait, or lies beside it (within RetargetDistance): the
-        /// way there is the same.
-        /// </summary>
-        public bool IsBesideDroppedItem(in FixedList64Bytes<DroppedEntry> dropped, float2 place)
+        /// <summary>One of the items the character dropped (DropHeldUp) still waits and lies there.</summary>
+        public bool HasDroppedItem(Entity character)
         {
+            var dropped = DroppedTargets[character].Entries;
             for (int i = 0; i < dropped.Length; i++)
             {
-                if (Tick < dropped[i].RetryTick && GroundItems.HasComponent(dropped[i].Target)
-                    && math.distance(Transforms[dropped[i].Target].Position.xy, place) <= RetargetDistance)
+                if (Tick < dropped[i].RetryTick && GroundItems.HasComponent(dropped[i].Target))
                 {
                     return true;
                 }
@@ -444,7 +441,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Adds the drop, or renews the target's entry if it has one; when all DroppedTarget.Capacity entries are taken, it
-        /// replaces the one with the smallest RetryTick (the oldest drop, or one whose wait is over; ties: the first).
+        /// replaces the one with the smallest RetryTick (the wait that ends first, or one that is over; ties: the first).
         /// True when the replaced entry was still waiting for its RetryTick.
         /// </summary>
         private bool Remember(ref FixedList64Bytes<DroppedEntry> dropped, DroppedEntry drop)

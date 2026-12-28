@@ -138,10 +138,10 @@ namespace Pit.Tests.AI
 
         /// <summary>
         /// An ally that nothing shoves aside fills the only way to the tail, and the calm rat stands out of reach on the hero's side: the hero
-        /// goes for it for good, instead of a step to it and back again and again.
+        /// goes for it for good, instead of a step to it and back again and again, for one item after another where many lie spread.
         /// </summary>
         [Test]
-        public void AllyBlocksTheOnlyWay_CalmPassiveOutOfReach_Hit()
+        public void AllyBlocksTheOnlyWay_CalmPassiveOutOfReach_Hit([Values] bool isSpread)
         {
             var content = Content(Temperament.Passive);
             content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 10).Where(y => y != 5).Select(y => new int2(5, y)));
@@ -154,6 +154,13 @@ namespace Pit.Tests.AI
             var rat = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 1.5f));
             // Out of the ally's pickup reach.
             sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, 5.5f));
+            if (isSpread)
+            {
+                foreach (float y in new[] { 1.5f, 3.5f, 7.5f, 9.5f })
+                {
+                    sim.DropItem("rat_tail", 1, Arena, new float2(8.5f, y));
+                }
+            }
 
             int searches = 0;
             for (int tick = 0; tick < 100 && sim.EntityManager.HealthInHundredths(rat) == 3000; tick++)

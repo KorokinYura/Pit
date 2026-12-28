@@ -9,7 +9,7 @@ namespace Pit.Sim.AI
     /// members and items on the ground. Autobattle does not walk to one again before its
     /// <see cref="DroppedEntry.RetryTick"/> (DecisionRules.UnreachableRetryTicks after the drop, HeldUpRetryTicks for a walk held up); an enemy its attack reach
     /// (AutobattleTargets) covers from where it stands, or a body in range, counts all the same. At most <see cref="Capacity"/>;
-    /// a drop when full replaces the entry with the smallest RetryTick (the oldest drop). A unit component of characters
+    /// a drop when full replaces the entry with the smallest RetryTick. A unit component of characters
     /// (UnitFactory), so it leaves with the unit; not saved.
     /// </summary>
     public struct DroppedTarget : IComponentData

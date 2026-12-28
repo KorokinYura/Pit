@@ -191,7 +191,7 @@ namespace Pit.Sim.Movement
             bool isCharging = isHeld && _busy.TryGetCharge(unit, out charge);
             var path = _paths[unit];
             bool wasCarried = path.WasCarried || isPushed || isCharging;
-            int failedChecks = isHeld || isPushed || !_moveIntents.IsComponentEnabled(unit) ? 0 : path.FailedChecks;
+            int failedChecks = path.FailedChecks == 0 || isHeld || isPushed || !_moveIntents.IsComponentEnabled(unit) ? 0 : path.FailedChecks;
             if (path.IsHeld != isHeld || path.WasCarried != wasCarried || path.FailedChecks != failedChecks)
             {
                 path.IsHeld = isHeld;

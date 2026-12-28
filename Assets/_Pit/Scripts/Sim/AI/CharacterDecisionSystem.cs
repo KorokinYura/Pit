@@ -570,8 +570,8 @@ namespace Pit.Sim.AI
         /// Where the nearest reachable ground item (ties by PersistentId) lies within the character's search radius (edge distance
         /// from its body to the item) that its inventory can take, but only while no living enemy of the location but calm passive
         /// ones, within the search radius or not, is within LootSafeRadius (DecisionContext.IsThreatNear).
-        /// A character that <paramref name="canAttack"/> drops one its walk is held up at, and passes over it and those beside it
-        /// (DecisionContext.DropHeldUp, IsBesideDroppedItem); one with nobody to attack walks there all the same.
+        /// A character that <paramref name="canAttack"/> drops one its walk is held up at (DecisionContext.DropHeldUp) and looks for no
+        /// loot at all while it waits: more may lie behind the same blocked way. One with nobody to attack walks there all the same.
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, bool canAttack, ref DecisionContext context, out float2 lootPosition)
         {
@@ -579,13 +579,12 @@ namespace Pit.Sim.AI
             var loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            if (!context.HasGroundItems || context.IsThreatNear)
+            if (!context.HasGroundItems || context.IsThreatNear || (canAttack && context.HasDroppedItem(character)))
             {
                 return false;
             }
 
             var inventory = new InventoryEditor(context.Inventories[character], context.Content);
-            var dropped = context.DroppedTargets[character].Entries;
             var startCell = map.ToCell(body.Position);
             float nearestDistance = float.MaxValue;
             ulong nearestId = ulong.MaxValue;
@@ -595,8 +594,7 @@ namespace Pit.Sim.AI
                 float distance = math.distance(body.Position, position);
                 ulong id = context.PersistentIds[items[i]].Value;
                 bool isNearer = distance < nearestDistance || (distance == nearestDistance && id < nearestId);
-                if (isNearer && body.EdgeDistanceTo(position) <= searchRadius && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position))
-                    && !(canAttack && context.IsBesideDroppedItem(dropped, position)))
+                if (isNearer && body.EdgeDistanceTo(position) <= searchRadius && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position)))
                 {
                     loot = items[i];
                     lootPosition = position;
