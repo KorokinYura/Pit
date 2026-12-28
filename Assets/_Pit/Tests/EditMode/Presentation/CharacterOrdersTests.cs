@@ -148,6 +148,17 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Stop_OnlyOnManual([Values(ControlMode.Auto, ControlMode.Manual)] ControlMode mode)
+        {
+            _sim.SetControlMode(_hero, mode);
+
+            _orders.Stop(_hero);
+
+            Assert.That(_sim.CountEntitiesWith<SetControlModeRequest>(), Is.Zero);
+            Assert.That(_sim.CountEntitiesWith<ManualStopRequest>(), Is.EqualTo(mode == ControlMode.Manual ? 1 : 0));
+        }
+
+        [Test]
         public void ToggleAuto_FlipsMode()
         {
             _orders.ToggleAuto(_hero);

@@ -502,6 +502,47 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>S stops the selected character; not while the player types or a question is open.</summary>
+        [Test]
+        public void WorldInput_S_Stops()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var input = new EditModeInput();
+            LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+            using var container = BuildContainer(sim, rig);
+            var (hero, _) = SendHeroToRat(sim);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            LoopOf(container).LateTick();
+            var controls = container.Resolve<Controls>();
+            controls.Start();
+            var world = container.Resolve<IReadOnlyList<ITickable>>().OfType<WorldInput>().Single();
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            try
+            {
+                controls.OpenModal();
+                input.Press(Key.S);
+                world.Tick();
+                Assert.That(sim.CountEntitiesWith<ManualStopRequest>(), Is.Zero, "a question is open");
+                controls.CloseModal();
+                input.Release();
+
+                input.Press(Key.S);
+                world.Tick();
+                Assert.That(sim.GetSingleton<ManualStopRequest>().Character, Is.EqualTo(hero));
+                input.Release();
+
+                input.Focus(input.CreateField(canvas.transform));
+                input.Press(Key.S);
+                world.Tick();
+                Assert.That(sim.CountEntitiesWith<ManualStopRequest>(), Is.EqualTo(1), "the field's letter");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvas);
+            }
+        }
+
         [Test]
         public void WorldInput_LeftButton_OrdersNothing()
         {

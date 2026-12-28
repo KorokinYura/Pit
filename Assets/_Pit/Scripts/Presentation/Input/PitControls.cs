@@ -173,6 +173,16 @@ namespace Pit.Presentation.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Stop"",
+                    ""type"": ""Button"",
+                    ""id"": ""62fa8186-1319-45e3-a432-1ded2f2aaa57"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -272,6 +282,17 @@ namespace Pit.Presentation.Input
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Order"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""f4ad4b94-5fc0-4ec8-8b15-05ac41d02d6b"",
+                    ""path"": ""<Keyboard>/s"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Stop"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -795,6 +816,7 @@ namespace Pit.Presentation.Input
             m_World_Follow = m_World.FindAction("Follow", throwIfNotFound: true);
             m_World_Details = m_World.FindAction("Details", throwIfNotFound: true);
             m_World_Order = m_World.FindAction("Order", throwIfNotFound: true);
+            m_World_Stop = m_World.FindAction("Stop", throwIfNotFound: true);
             // Ui
             m_Ui = asset.FindActionMap("Ui", throwIfNotFound: true);
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
@@ -906,6 +928,7 @@ namespace Pit.Presentation.Input
         private readonly InputAction m_World_Follow;
         private readonly InputAction m_World_Details;
         private readonly InputAction m_World_Order;
+        private readonly InputAction m_World_Stop;
         /// <summary>
         /// Provides access to input actions defined in input action map "World".
         /// </summary>
@@ -949,6 +972,10 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "World/Order".
             /// </summary>
             public InputAction @Order => m_Wrapper.m_World_Order;
+            /// <summary>
+            /// Provides access to the underlying input action "World/Stop".
+            /// </summary>
+            public InputAction @Stop => m_Wrapper.m_World_Stop;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -999,6 +1026,9 @@ namespace Pit.Presentation.Input
                 @Order.started += instance.OnOrder;
                 @Order.performed += instance.OnOrder;
                 @Order.canceled += instance.OnOrder;
+                @Stop.started += instance.OnStop;
+                @Stop.performed += instance.OnStop;
+                @Stop.canceled += instance.OnStop;
             }
 
             /// <summary>
@@ -1034,6 +1064,9 @@ namespace Pit.Presentation.Input
                 @Order.started -= instance.OnOrder;
                 @Order.performed -= instance.OnOrder;
                 @Order.canceled -= instance.OnOrder;
+                @Stop.started -= instance.OnStop;
+                @Stop.performed -= instance.OnStop;
+                @Stop.canceled -= instance.OnStop;
             }
 
             /// <summary>
@@ -1435,6 +1468,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnOrder(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Stop" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnStop(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Ui" which allows adding and removing callbacks.

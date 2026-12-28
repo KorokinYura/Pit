@@ -319,6 +319,27 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
+        public void StopOnTheWay_StandsWithoutABlow()
+        {
+            using var sim = OrdersSim(ChargingContent());
+            var hero = OrderedRunner(sim);
+            var rat = Rats(sim, Ahead(5f)).Single();
+            sim.Tick();
+            ChargeByHand(sim, hero, rat);
+            uint ready = ReadyTick(sim, hero);
+            sim.Tick(2);
+            Assert.That(IsCharging(sim, hero), Is.True, "precondition");
+            var place = sim.LocalPosition(hero);
+
+            sim.OrderManualStop(hero);
+            Assert.That((IsCharging(sim, hero), CollidesWithUnits(sim, hero)), Is.EqualTo((false, true)));
+            sim.Tick(LongEnough);
+
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.05f), "it stands");
+            Assert.That((Lost(sim, rat), IsStunned(sim, rat), ReadyTick(sim, hero)), Is.EqualTo((0, false, ready)));
+        }
+
+        [Test]
         public void RecalledOnTheWay_NothingLeft()
         {
             using var sim = NewSim(ChargingContent());

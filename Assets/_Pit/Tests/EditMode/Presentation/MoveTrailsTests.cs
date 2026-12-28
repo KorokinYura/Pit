@@ -220,6 +220,27 @@ namespace Pit.Tests.Presentation
             AssertAt(_clips.ChargeStreaks.SelectMany(JustLeft).Single(), place, "the step of the order's tick");
         }
 
+        /// <summary>A stop ends the charge before the tick's movement: with a move order in the same tick the step is already the walk's.</summary>
+        [Test]
+        public void StoppedAndOrderedOnItsCharge_NoStreakForTheWalk()
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            StartCharge();
+            NextTick();
+            var place = _sim.LocalPosition(_hero);
+
+            _sim.EnableSystem<CharacterDecisionSystem>();
+            _sim.Queue(new ManualStopRequest { Character = _hero });
+            _sim.OrderManualMove(_hero, _heroPlace - new float2(4f, 0f));
+            Draw(TickSeconds);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Charge>(_hero), Is.False, "precondition: the stop ended it");
+            Assert.That(math.distance(_sim.LocalPosition(_hero), place), Is.GreaterThan(2f * _rig.Config.MoveThreshold), "precondition: it walks at once");
+            AssertAt(_clips.ChargeStreaks.SelectMany(JustLeft).Single(), place, "the run's step");
+
+            NextTick();
+            Assert.That(_clips.ChargeStreaks.SelectMany(JustLeft), Is.Empty);
+        }
+
         /// <summary>A stun lands after the tick's movement: the step it made in that tick was still the run's.</summary>
         [Test]
         public void StunnedOnItsCharge_LastStepHasItsStreak()

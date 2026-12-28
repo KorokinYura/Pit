@@ -562,6 +562,43 @@ namespace Pit.Tests.Integration
             Assert.That((order.Kind, order.IsHoldingPlace), Is.EqualTo((ManualOrderKind.None, true)), "it holds the place");
         }
 
+        /// <summary>A stop in the middle of the cast: no meteor, its mana is gone, and the mage stands.</summary>
+        [Test]
+        public void Meteor_StopDuringCast_NoHit()
+        {
+            const int Slot = 0;
+            using var sim = NewSim(decisions: true);
+            var mage = SendMage(sim);
+            sim.Equip(mage, MageContent.TallStaff, MainHand);
+            sim.SetKnownLevel(mage, MageContent.Meteor, 1);
+            sim.PutOnBar(mage, Slot, MageContent.Meteor, isLooped: false);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(mage).Group);
+            sim.SetControlMode(mage, ControlMode.Manual);
+            sim.SetAutoAttack(mage, false);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(2);
+            int mana = ManaOf(sim, mage);
+            var place = sim.LocalPosition(mage);
+            sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
+            sim.Tick();
+            int spent = ManaOf(sim, mage);
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            sim.Tick(10);
+
+            sim.OrderManualStop(mage);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.False);
+            for (int tick = 0; tick < 60; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.Events<AreaHitEvent>(), Is.Empty, $"tick {tick}");
+            }
+
+            Assert.That(HealthOf(sim, rat), Is.EqualTo(PointReads.Hundredths(RatHealth)));
+            Assert.That(ManaOf(sim, mage), Is.InRange(spent, mana - 1), "no mana back but by the regeneration");
+            Assert.That(math.distance(sim.LocalPosition(mage), place), Is.LessThan(0.01f));
+        }
+
         /// <summary>
         /// The two-handed staff changed for a one-handed one during the cast, with both focuses: it lands no sooner, for the cast's
         /// length was settled at its start, and hits by the weaker staff.

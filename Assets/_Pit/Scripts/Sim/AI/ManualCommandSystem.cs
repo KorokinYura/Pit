@@ -16,14 +16,14 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a
-    /// waiting hand use), skill-bar slots used by hand and move, follow and attack orders only for a manually controlled
+    /// waiting hand use), skill-bar slots used by hand and stop, move, follow and attack orders only for a manually controlled
     /// character of the observed group that is in a location; anything else is rejected. An order goes on when the player watches
     /// another group. An accepted move or follow order breaks off a basic attack (ActionBreaker; its cooldown stays spent), and
-    /// waits for a skill or a charge to end; an attack order or a mode change breaks nothing. A slot use is kept
+    /// waits for a skill or a charge to end; a stop breaks off these too; an attack order or a mode change breaks nothing. A slot use is kept
     /// in the ManualOrder beside the order until CharacterDecisionSystem uses it: in the same tick, for a busy
     /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
-    /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then slot uses, then move, follow and attack
-    /// orders in turn, so all can arrive in the same tick and the last stays.
+    /// meanwhile takes the walk away (SetOrder). Mode changes are applied first, then stops, then slot uses, then move, follow
+    /// and attack orders in turn, so all can arrive in the same tick and the last stays; a stop ends only what was before the tick.
     /// Each kind is handled in character PersistentId order, then by its content, so entity indices never decide anything: of
     /// several mode changes or orders of a kind for one character in one tick the last in that order stays, of several slot
     /// uses the first (ApplySlotUses).
@@ -34,6 +34,7 @@ namespace Pit.Sim.AI
     {
         private EntityQuery _requests;
         private EntityQuery _modeRequests;
+        private EntityQuery _stopRequests;
         private EntityQuery _useRequests;
         private EntityQuery _moveRequests;
         private EntityQuery _followRequests;
@@ -44,9 +45,10 @@ namespace Pit.Sim.AI
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder()
-                .WithAny<SetControlModeRequest, UseSkillBarSlotRequest, ManualMoveRequest, ManualFollowRequest, ManualAttackRequest>()
+                .WithAny<SetControlModeRequest, ManualStopRequest, UseSkillBarSlotRequest, ManualMoveRequest, ManualFollowRequest, ManualAttackRequest>()
                 .Build();
             _modeRequests = SystemAPI.QueryBuilder().WithAll<SetControlModeRequest>().Build();
+            _stopRequests = SystemAPI.QueryBuilder().WithAll<ManualStopRequest>().Build();
             _useRequests = SystemAPI.QueryBuilder().WithAll<UseSkillBarSlotRequest>().Build();
             _moveRequests = SystemAPI.QueryBuilder().WithAll<ManualMoveRequest>().Build();
             _followRequests = SystemAPI.QueryBuilder().WithAll<ManualFollowRequest>().Build();
@@ -70,6 +72,7 @@ namespace Pit.Sim.AI
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
             ApplyModes(ref state, persistentIds, ref rejections);
+            ApplyStops(ref state, observedGroup, persistentIds, ref actions, ref rejections);
             ApplySlotUses(ref state, observedGroup, persistentIds, ref rejections);
             ApplyMoves(ref state, observedGroup, persistentIds, ref actions, ref rejections);
             ApplyFollows(ref state, observedGroup, persistentIds, living, ref actions, ref rejections);
@@ -109,14 +112,41 @@ namespace Pit.Sim.AI
                 SystemAPI.SetComponent(request.Character, new Control { Mode = request.Mode });
                 if (SystemAPI.HasComponent<ManualOrder>(request.Character))
                 {
-                    SystemAPI.SetComponent(request.Character, new ManualOrder());
-                    // Whoever decides from here on asks anew, and doesn't take the old target up again.
-                    SystemAPI.SetComponent(request.Character, new ChosenStand());
-                    SystemAPI.SetComponent(request.Character, new ChasedTarget());
+                    StartAnew(ref state, request.Character, new ManualOrder());
                 }
             }
 
             modes.Dispose();
+            keys.Dispose();
+        }
+
+        /// <summary>
+        /// Stop orders: each breaks off what the character does, a cast or a charge too, and leaves it neither an order nor a hand use.
+        /// It holds the place it stands at, as after a move order; a push goes on.
+        /// </summary>
+        private void ApplyStops(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref ActionBreaker actions, ref CommandRejections rejections)
+        {
+            var stops = _stopRequests.ToComponentDataArray<ManualStopRequest>(Allocator.Temp);
+            var keys = new NativeList<OrderKey>(stops.Length, Allocator.Temp);
+            for (int i = 0; i < stops.Length; i++)
+            {
+                keys.Add(new OrderKey(stops[i].Character, 0, default, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var character = stops[keys[k].Index].Character;
+                if (!CanTakeOrders(ref state, character, observedGroup, ref rejections))
+                {
+                    continue;
+                }
+
+                StartAnew(ref state, character, new ManualOrder { IsHoldingPlace = true });
+                actions.Break(character);
+            }
+
+            stops.Dispose();
             keys.Dispose();
         }
 
@@ -348,6 +378,12 @@ namespace Pit.Sim.AI
                 order.UseWalk = UseWalk.Forbidden;
             }
 
+            StartAnew(ref state, character, order);
+        }
+
+        /// <summary>Whoever decides from here on asks anew, and doesn't take the old target up again.</summary>
+        private void StartAnew(ref SystemState state, Entity character, in ManualOrder order)
+        {
             SystemAPI.SetComponent(character, order);
             SystemAPI.SetComponent(character, new ChosenStand());
             SystemAPI.SetComponent(character, new ChasedTarget());

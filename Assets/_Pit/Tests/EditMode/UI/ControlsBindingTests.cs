@@ -91,6 +91,18 @@ namespace Pit.Tests.UI
             }
         }
 
+        [Test]
+        public void Stop_BoundToS_NoOtherAction()
+        {
+            foreach (var asset in _assets)
+            {
+                var action = asset.FindAction("World/Stop", throwIfNotFound: true);
+                Assert.That(action.type, Is.EqualTo(InputActionType.Button));
+                Assert.That(PathsOf(asset, "World/Stop"), Is.EqualTo(new[] { "<Keyboard>/s" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/s"), Is.EqualTo(new[] { "Stop" }));
+            }
+        }
+
         /// <summary>Shift is a held button on both keys, which a click asks about (decision 11).</summary>
         [Test]
         public void Shift_BoundToBothShiftKeys_AHeldButton()

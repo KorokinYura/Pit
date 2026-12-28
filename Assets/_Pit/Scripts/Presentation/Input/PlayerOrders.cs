@@ -134,6 +134,19 @@ namespace Pit.Presentation.Input
             }
         }
 
+        /// <summary>Ends the aiming and stops the selected character, unless it takes no orders (<see cref="CharacterOrders"/>).</summary>
+        public void Stop()
+        {
+            _aiming.TryCancel();
+            var character = _selection.Selected;
+            if (character == Entity.Null)
+            {
+                return;
+            }
+
+            _orders.Stop(character);
+        }
+
         /// <summary>Switches the selected character between autobattle and manual control.</summary>
         public void ToggleAuto()
         {

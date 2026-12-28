@@ -187,6 +187,26 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
+        public void StopBetweenHits_NoMoreHits()
+        {
+            using var sim = NewSim(TwinStrikes(hits: 3));
+            var hero = Hero(sim);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var rat = Rats(sim, At(0f, 1.1f))[0];
+
+            Use(sim, hero, Twin, rat);
+            uint ready = ReadyTick(sim, hero, Twin);
+            int lost = Lost(sim, rat);
+            sim.OrderManualStop(hero);
+            sim.Tick(3 * Interval);
+
+            Assert.That((Lost(sim, rat), IsSwinging(sim, hero)), Is.EqualTo((lost, false)));
+            Assert.That(lost, Is.LessThan(3 * Damage), "precondition: hits were left");
+            Assert.That(ReadyTick(sim, hero, Twin), Is.EqualTo(ready), "the cooldown stays spent");
+        }
+
+        [Test]
         public void RecallBetweenHits_NoHit()
         {
             using var sim = NewSim(TwinStrikes());

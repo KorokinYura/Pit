@@ -1444,6 +1444,24 @@ namespace Pit.Tests.Presentation
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
         }
 
+        [Test]
+        public void DoubleStrike_Stopped_ClipEnds([Values] bool isFirstLanded)
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            float drawn = StartDoubleStrike();
+            if (isFirstLanded)
+            {
+                drawn = DrawFirstBlow(drawn);
+            }
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
+            _sim.OrderManualStop(_hero);
+            AssertBeforeImpact();
+            DrawAt(drawn + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+        }
+
         /// <summary>A move order before the first blow or between the two: both blows are drawn where the hero stands, then it walks.</summary>
         [Test]
         public void DoubleStrike_OrderedAway_BothBlowsThenWalks([Values] bool isFirstLanded)
