@@ -29,6 +29,8 @@ namespace Pit.Tests.UI
         private const int RowPitch = 58;
         private const int VisibleRows = 6;
         private const float Pitch = 38f;
+        // Of a book's name cut in a needs line: "Rare" and the ellipsis.
+        private const float ReadableName = 30f;
         private const string LongName = "A hero with a name far too long for any title it is in";
 
         private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
@@ -601,7 +603,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Needs_GoldAndBook_FullStash_CountClearOfButton()
+        public void Needs_GoldAndBook_NameCutOnlyWithStash()
         {
             var content = new LevelledContent().Create();
             // As the dearest shipped raise: a level of two figures, four figures of gold and the book.
@@ -612,7 +614,7 @@ namespace Pit.Tests.UI
             _stage = new InventoryStage(content: content);
             _layout = new UiLayout(_stage.Panel.Ui.Canvas);
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
-            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            var group = Sim.CreateGroup(_stage.Hero);
             Sim.Give(Sim.Stash, "rare_spellbook", 99);
             var view = Open();
             ShowTab(view, SkillTab.Learn);
@@ -622,7 +624,17 @@ namespace Pit.Tests.UI
 
             Assert.That(row.Gold.gameObject.activeSelf, Is.True, "precondition: gold too");
             Assert.That(row.Book.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(row.Book.rectTransform.rect.width, Is.LessThan(row.Book.preferredWidth), "the name cut");
+            Assert.That(row.Book.rectTransform.rect.width, Is.GreaterThanOrEqualTo(ReadableName), "still readable");
             Assert.That(_layout.BoundsOf(row.BookCount).xMax, Is.LessThan(_layout.BoundsOf(row.Learn).xMin));
+
+            // Out in a location the stash isn't counted.
+            Sim.SendGroup(group, "arena");
+            _stage.Refresh();
+            _layout.LayOut();
+
+            Assert.That(row.BookCount.text, Is.EqualTo(" 0/1"));
+            Assert.That(row.Book.rectTransform.rect.width, Is.GreaterThanOrEqualTo(row.Book.preferredWidth), "the name whole");
         }
 
         [Test]

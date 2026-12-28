@@ -1,5 +1,6 @@
 using System;
 using Pit.Sim.Content;
+using Pit.Sim.Skills;
 using Pit.UI.Common;
 
 namespace Pit.UI.Skills
@@ -93,7 +94,7 @@ namespace Pit.UI.Skills
         /// <summary>Known, and nothing stops its use now: false dims its icon. A passive one then gives what it gives.</summary>
         public bool CanBeUsed => !IsStunned && Availability == SkillAvailability.Usable;
 
-        public bool HasBook => Book.IsNone || BookCount > 0 || StashCount > 0;
+        public bool HasBook => Book.IsNone || BookCount >= SkillPurchase.BooksNeeded || StashCount >= SkillPurchase.BooksNeeded;
 
         /// <summary>Learning it or raising it takes nothing the character lacks.</summary>
         public bool HasEverything => (IsLearnable || IsRaisable) && HasLevel && HasGold && HasBook;

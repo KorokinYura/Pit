@@ -264,7 +264,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Physical attack 9": the stat's total, without "+" (Yura, 2026-12-21; a negative one keeps its "-"); one the
+        /// "Physical attack 9": the stat's total, without "+" (Yura, 2026-12-21; a negative one keeps its "-"), except a flat
+        /// regeneration's, "Mana regeneration +2" (Yura, 2026-12-28; <see cref="StatLine.AppendTotal"/>); one the
         /// enhancement changed and the item has some of says its own part and the enhancement's in brackets, "Physical attack 9
         /// (6 +3)" (Yura's reference), the enhancement's in its color; a percent's both as percents, "Attack speed 15% of total
         /// (10% +5%)". Nothing for a total of 0.

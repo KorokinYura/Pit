@@ -325,7 +325,7 @@ SKILLS = {'w': 380,
          'needs': {'x': 44, 'y': 40, 'h': 12, 'gap': 8, 'color': 'disabled',
                    'note': "a learnable skill's needs, in this order, gap px apart: 'Level N'; the gold as icon_gold "
                            "(at y +2) and the amount; the book as its name and the character's count of it ('Rare "
-                           "spellbook 0'), in the hub with the stash's after it ('Rare spellbook 0, stash 2'); a part "
+                           "spellbook 0/1'), in the hub with the stash's after it ('Rare spellbook 0/1, stash 2'); a part "
                            "not met in colors.text.warning; it ends 4 px before the Learn button, and when too long "
                            "the book's name is cut with an ellipsis (the row's tooltip lists every need in full)"},
          'state': {'right': 4, 'y': 4, 'h': 12,
