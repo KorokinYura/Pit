@@ -21,6 +21,7 @@ namespace Pit.Tests.AI
         private const string Whirlwind = "whirlwind";
         private const string SecondWind = "second_wind";
         private const string ClearMind = "clear_mind";
+        private const string Mend = "mend";
         private const string HealPotion = "heal_potion";
         private const string ManaPotion = "mana_potion";
         private const string Bandage = "bandage";
@@ -143,6 +144,20 @@ namespace Pit.Tests.AI
             Assert.That(Swings(sim, hero)[0], Is.EqualTo(Id(drink)));
         }
 
+        /// <summary>A healer that is low drinks before it heals a friend who is lower still.</summary>
+        [Test]
+        public void HealForAWoundedFriend_LeftOfThePotion_PotionGoesFirst()
+        {
+            using var sim = Fight(out var hero, out var friend);
+            sim.PutOnBar(hero, 0, Mend, isLooped: true);
+            Loop(sim, hero, 1, HealPotion);
+            SetBoth(sim, hero, HealThreshold - 1, 100);
+            sim.EntityManager.SetHealth(friend, 10);
+
+            Assert.That(Swings(sim, hero).Take(2), Is.EqualTo(Ids(DrinkHeal, Mend)));
+            Assert.That(sim.EntityManager.HealthOf(friend), Is.GreaterThan(10), "the friend is healed");
+        }
+
         /// <summary>Without a potion such a skill keeps its slot's turn.</summary>
         [Test]
         public void OwnRestoringSkill_NoPotion_KeepsTheSlotOrder([Values(SecondWind, ClearMind)] string skill, [Values] bool isLeftOfTheAttack)
@@ -173,26 +188,37 @@ namespace Pit.Tests.AI
 
         private SimTestWorld Fight(out Entity hero)
         {
+            return Fight(out hero, out _);
+        }
+
+        /// <param name="friend">Of the hero's group, with an empty skill bar.</param>
+        private SimTestWorld Fight(out Entity hero, out Entity friend)
+        {
             var content = new TestContent().Create();
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 100_000;
             content.Skills.Add(new SkillDefinition { Key = ClearMind, Target = SkillTarget.Self, CooldownTicks = 300, ManaPercent = 25 });
+            content.Skills.Add(new SkillDefinition { Key = Mend, Target = SkillTarget.Ally, Range = 6f, CooldownTicks = 300, HealAmount = 10 });
             var sim = new SimTestWorld(content, decisions: false);
             try
             {
                 hero = sim.Hire("hero", "warrior");
-                foreach (string skill in new[] { Whirlwind, SecondWind, ClearMind })
+                friend = sim.Hire("friend", "warrior");
+                foreach (string skill in new[] { Whirlwind, SecondWind, ClearMind, Mend })
                 {
                     sim.SetKnownLevel(hero, skill, 1);
                 }
 
-                var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
-                for (int slot = 0; slot < bar.Length; slot++)
+                foreach (var character in new[] { hero, friend })
                 {
-                    bar[slot] = default;
+                    var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+                    for (int slot = 0; slot < bar.Length; slot++)
+                    {
+                        bar[slot] = default;
+                    }
                 }
 
                 sim.PutOnBar(hero, 0, Whirlwind, isLooped: true);
-                sim.SendGroup(sim.CreateGroup(hero), "arena");
+                sim.SendGroup(sim.CreateGroup(hero, friend), "arena");
                 sim.SpawnEnemy("rat", "arena", sim.LocalPosition(hero) + new float2(1f, 0f));
                 sim.Tick();
                 sim.EnableSystem<CharacterDecisionSystem>();

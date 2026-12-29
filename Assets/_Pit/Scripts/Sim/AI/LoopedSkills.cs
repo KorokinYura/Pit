@@ -19,8 +19,8 @@ namespace Pit.Sim.AI
     {
         /// <summary>
         /// Uses the looped skill-bar slot worth using now: a consumable that restores what the character is low on, whatever its
-        /// slot (TryUseNeededRestorative), else the first in slot order. That is a usable skill (a Self buff the character lacks, a Self
-        /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
+        /// slot (TryUseNeededRestorative), else the first in slot order that is one of these: a usable skill (a Self buff the
+        /// character lacks, a Self heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
         /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
         /// (RaiseTargets), one that pushes around its user when it would hit anybody now, the target or not
@@ -183,11 +183,13 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Uses the first looped consumable, in slot order, that restores what the character is low on. A character at or above
-        /// both its thresholds pays for the two comparisons only, not for a look at its bar.
+        /// both its thresholds pays only for asking them here.
         /// </summary>
         private bool TryUseNeededRestorative(Entity character, ref DecisionContext context)
         {
-            if (!context.IsBelowHealThreshold(character) && !context.IsBelowManaThreshold(character))
+            bool isHealthLow = context.IsBelowHealThreshold(character);
+            bool isManaLow = context.IsBelowManaThreshold(character);
+            if (!isHealthLow && !isManaLow)
             {
                 return false;
             }
@@ -195,7 +197,7 @@ namespace Pit.Sim.AI
             var bar = context.SkillBars[character];
             for (int slot = 0; slot < bar.Length; slot++)
             {
-                if (bar[slot].IsLooped && IsRestorative(bar[slot].ItemId, ref context) && TryUseConsumable(character, bar[slot].ItemId, ref context))
+                if (bar[slot].IsLooped && Restores(bar[slot].ItemId, isHealthLow, isManaLow, ref context) && TryUseConsumable(character, bar[slot].ItemId, ref context))
                 {
                     return true;
                 }
@@ -204,11 +206,20 @@ namespace Pit.Sim.AI
             return false;
         }
 
-        /// <summary>Whether the item is a consumable that autobattle uses for low health or low mana; false for none and for one not in the content.</summary>
-        private bool IsRestorative(ContentId itemId, ref DecisionContext context)
+        /// <summary>
+        /// Whether the item is a consumable that autobattle uses for what is low; false for none and for one not in the content.
+        /// Asked before TryUseConsumable, which looks through the inventory.
+        /// </summary>
+        private bool Restores(ContentId itemId, bool isHealthLow, bool isManaLow, ref DecisionContext context)
         {
             int item = itemId.IsNone ? -1 : context.Content.Value.FindItem(itemId);
-            return item >= 0 && context.Content.Value.Items[item].UseTrigger is ConsumableTrigger.LowHealth or ConsumableTrigger.LowMana;
+            if (item < 0)
+            {
+                return false;
+            }
+
+            var trigger = context.Content.Value.Items[item].UseTrigger;
+            return (isHealthLow && trigger == ConsumableTrigger.LowHealth) || (isManaLow && trigger == ConsumableTrigger.LowMana);
         }
 
         /// <summary>
