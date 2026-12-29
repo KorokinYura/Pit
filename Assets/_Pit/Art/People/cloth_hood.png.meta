@@ -638,7 +638,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 27
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -660,7 +660,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 54
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -682,7 +682,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 81
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -703,7 +703,7 @@ TextureImporter:
       name: cloth_hood_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 504
+        x: 252
         y: 111
         width: 25
         height: 35
@@ -726,7 +726,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 108
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -747,7 +747,7 @@ TextureImporter:
       name: cloth_hood_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 531
+        x: 279
         y: 111
         width: 25
         height: 35
@@ -770,7 +770,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 135
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -792,7 +792,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 162
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -814,7 +814,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 189
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -836,7 +836,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 216
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -857,7 +857,7 @@ TextureImporter:
       name: cloth_hood_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 162
+        x: 270
         y: 1
         width: 33
         height: 34
@@ -879,7 +879,7 @@ TextureImporter:
       name: cloth_hood_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 197
+        x: 305
         y: 8
         width: 34
         height: 27
@@ -901,7 +901,7 @@ TextureImporter:
       name: cloth_hood_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 233
+        x: 341
         y: 9
         width: 33
         height: 26
@@ -923,7 +923,7 @@ TextureImporter:
       name: cloth_hood_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 558
+        x: 306
         y: 111
         width: 25
         height: 35
@@ -946,7 +946,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 243
-        y: 187
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -967,7 +967,7 @@ TextureImporter:
       name: cloth_hood_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 585
+        x: 333
         y: 111
         width: 25
         height: 35
@@ -989,7 +989,7 @@ TextureImporter:
       name: cloth_hood_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 612
+        x: 360
         y: 111
         width: 25
         height: 35
@@ -1011,7 +1011,7 @@ TextureImporter:
       name: cloth_hood_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 639
+        x: 387
         y: 111
         width: 25
         height: 35
@@ -1033,7 +1033,7 @@ TextureImporter:
       name: cloth_hood_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 666
+        x: 414
         y: 111
         width: 25
         height: 35
@@ -1055,12 +1055,12 @@ TextureImporter:
       name: cloth_hood_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 693
+        x: 441
         y: 111
         width: 25
         height: 35
       alignment: 9
-      pivot: {x: 0.56, y: -0.45714286}
+      pivot: {x: 0.52, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1077,12 +1077,12 @@ TextureImporter:
       name: cloth_hood_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 270
-        y: 187
+        x: 468
+        y: 111
         width: 25
-        height: 36
+        height: 35
       alignment: 9
-      pivot: {x: 0.56, y: -0.44444445}
+      pivot: {x: 0.52, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1099,12 +1099,12 @@ TextureImporter:
       name: cloth_hood_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 720
+        x: 495
         y: 111
         width: 25
         height: 35
       alignment: 9
-      pivot: {x: 0.6, y: -0.4857143}
+      pivot: {x: 0.52, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1121,12 +1121,12 @@ TextureImporter:
       name: cloth_hood_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 747
+        x: 522
         y: 111
         width: 25
         height: 35
       alignment: 9
-      pivot: {x: 0.36, y: -0.45714286}
+      pivot: {x: 0.52, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1143,12 +1143,12 @@ TextureImporter:
       name: cloth_hood_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 774
-        y: 111
+        x: 270
+        y: 225
         width: 25
-        height: 35
+        height: 36
       alignment: 9
-      pivot: {x: 0.44, y: -0.45714286}
+      pivot: {x: 0.52, y: -0.41666666}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1165,7 +1165,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 801
+        x: 765
         y: 111
         width: 25
         height: 35
@@ -1187,7 +1187,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 828
+        x: 792
         y: 111
         width: 25
         height: 35
@@ -1209,7 +1209,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 855
+        x: 819
         y: 111
         width: 25
         height: 35
@@ -1231,7 +1231,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 882
+        x: 846
         y: 111
         width: 25
         height: 35
@@ -1253,7 +1253,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 909
+        x: 873
         y: 111
         width: 25
         height: 35
@@ -1275,7 +1275,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 936
+        x: 900
         y: 111
         width: 25
         height: 35
@@ -1297,7 +1297,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 963
+        x: 927
         y: 111
         width: 25
         height: 35
@@ -1319,7 +1319,7 @@ TextureImporter:
       name: cloth_hood_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 990
+        x: 954
         y: 111
         width: 25
         height: 35
@@ -1341,7 +1341,7 @@ TextureImporter:
       name: cloth_hood_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 918
+        x: 675
         y: 149
         width: 26
         height: 35
@@ -1363,8 +1363,8 @@ TextureImporter:
       name: cloth_hood_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 74
+        x: 981
+        y: 111
         width: 25
         height: 35
       alignment: 9
@@ -1385,7 +1385,7 @@ TextureImporter:
       name: cloth_hood_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 946
+        x: 703
         y: 149
         width: 26
         height: 35
@@ -1407,7 +1407,7 @@ TextureImporter:
       name: cloth_hood_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 974
+        x: 731
         y: 149
         width: 26
         height: 35
@@ -1429,8 +1429,8 @@ TextureImporter:
       name: cloth_hood_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 111
+        x: 759
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -1451,7 +1451,7 @@ TextureImporter:
       name: cloth_hood_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 27
+        x: 0
         y: 74
         width: 25
         height: 35
@@ -1473,8 +1473,8 @@ TextureImporter:
       name: cloth_hood_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 297
-        y: 187
+        x: 648
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1495,8 +1495,8 @@ TextureImporter:
       name: cloth_hood_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 324
-        y: 187
+        x: 675
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1517,8 +1517,8 @@ TextureImporter:
       name: cloth_hood_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 351
-        y: 187
+        x: 702
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1539,8 +1539,8 @@ TextureImporter:
       name: cloth_hood_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 378
-        y: 187
+        x: 729
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1561,7 +1561,7 @@ TextureImporter:
       name: cloth_hood_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 54
+        x: 27
         y: 74
         width: 25
         height: 35
@@ -1583,7 +1583,7 @@ TextureImporter:
       name: cloth_hood_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 81
+        x: 54
         y: 74
         width: 25
         height: 35
@@ -1605,8 +1605,8 @@ TextureImporter:
       name: cloth_hood_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 405
-        y: 187
+        x: 756
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1627,7 +1627,7 @@ TextureImporter:
       name: cloth_hood_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 108
+        x: 81
         y: 74
         width: 25
         height: 35
@@ -1649,7 +1649,7 @@ TextureImporter:
       name: cloth_hood_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 135
+        x: 108
         y: 74
         width: 25
         height: 35
@@ -1671,7 +1671,7 @@ TextureImporter:
       name: cloth_hood_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 162
+        x: 135
         y: 74
         width: 25
         height: 35
@@ -1693,7 +1693,7 @@ TextureImporter:
       name: cloth_hood_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 189
+        x: 162
         y: 74
         width: 25
         height: 35
@@ -1715,8 +1715,8 @@ TextureImporter:
       name: cloth_hood_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 432
-        y: 187
+        x: 783
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1737,7 +1737,7 @@ TextureImporter:
       name: cloth_hood_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 216
+        x: 189
         y: 74
         width: 25
         height: 35
@@ -1759,8 +1759,8 @@ TextureImporter:
       name: cloth_hood_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 459
-        y: 187
+        x: 810
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1781,8 +1781,8 @@ TextureImporter:
       name: cloth_hood_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 486
-        y: 187
+        x: 837
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1803,7 +1803,7 @@ TextureImporter:
       name: cloth_hood_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 243
+        x: 216
         y: 74
         width: 25
         height: 35
@@ -1825,8 +1825,8 @@ TextureImporter:
       name: cloth_hood_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 513
-        y: 187
+        x: 864
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1847,8 +1847,8 @@ TextureImporter:
       name: cloth_hood_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 540
-        y: 187
+        x: 891
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1869,8 +1869,8 @@ TextureImporter:
       name: cloth_hood_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 567
-        y: 187
+        x: 918
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1891,7 +1891,7 @@ TextureImporter:
       name: cloth_hood_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 270
+        x: 243
         y: 74
         width: 25
         height: 35
@@ -1913,8 +1913,8 @@ TextureImporter:
       name: cloth_hood_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 594
-        y: 187
+        x: 945
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1935,7 +1935,7 @@ TextureImporter:
       name: cloth_hood_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 297
+        x: 270
         y: 74
         width: 25
         height: 35
@@ -1957,8 +1957,8 @@ TextureImporter:
       name: cloth_hood_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 621
-        y: 187
+        x: 972
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -1979,8 +1979,8 @@ TextureImporter:
       name: cloth_hood_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 648
-        y: 187
+        x: 999
+        y: 225
         width: 25
         height: 36
       alignment: 9
@@ -2001,8 +2001,8 @@ TextureImporter:
       name: cloth_hood_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 675
-        y: 187
+        x: 0
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2023,7 +2023,7 @@ TextureImporter:
       name: cloth_hood_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 324
+        x: 297
         y: 74
         width: 25
         height: 35
@@ -2045,7 +2045,7 @@ TextureImporter:
       name: cloth_hood_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 351
+        x: 324
         y: 74
         width: 25
         height: 35
@@ -2067,7 +2067,7 @@ TextureImporter:
       name: cloth_hood_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 378
+        x: 351
         y: 74
         width: 25
         height: 35
@@ -2089,7 +2089,7 @@ TextureImporter:
       name: cloth_hood_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 405
+        x: 378
         y: 74
         width: 25
         height: 35
@@ -2111,8 +2111,8 @@ TextureImporter:
       name: cloth_hood_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 28
-        y: 111
+        x: 787
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -2133,7 +2133,7 @@ TextureImporter:
       name: cloth_hood_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 432
+        x: 405
         y: 74
         width: 25
         height: 35
@@ -2155,7 +2155,7 @@ TextureImporter:
       name: cloth_hood_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 459
+        x: 432
         y: 74
         width: 25
         height: 35
@@ -2177,8 +2177,8 @@ TextureImporter:
       name: cloth_hood_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 56
-        y: 111
+        x: 815
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -2199,7 +2199,7 @@ TextureImporter:
       name: cloth_hood_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 486
+        x: 459
         y: 74
         width: 25
         height: 35
@@ -2221,8 +2221,8 @@ TextureImporter:
       name: cloth_hood_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 84
-        y: 111
+        x: 843
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -2243,8 +2243,8 @@ TextureImporter:
       name: cloth_hood_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 112
-        y: 111
+        x: 871
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -2265,8 +2265,8 @@ TextureImporter:
       name: cloth_hood_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 140
-        y: 111
+        x: 899
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -2287,7 +2287,7 @@ TextureImporter:
       name: cloth_hood_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 513
+        x: 486
         y: 74
         width: 25
         height: 35
@@ -2309,8 +2309,8 @@ TextureImporter:
       name: cloth_hood_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 702
-        y: 187
+        x: 27
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2331,7 +2331,7 @@ TextureImporter:
       name: cloth_hood_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 540
+        x: 513
         y: 74
         width: 25
         height: 35
@@ -2353,8 +2353,8 @@ TextureImporter:
       name: cloth_hood_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 729
-        y: 187
+        x: 54
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2375,7 +2375,7 @@ TextureImporter:
       name: cloth_hood_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 567
+        x: 540
         y: 74
         width: 25
         height: 35
@@ -2397,8 +2397,8 @@ TextureImporter:
       name: cloth_hood_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 168
-        y: 111
+        x: 927
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -2419,8 +2419,8 @@ TextureImporter:
       name: cloth_hood_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 196
-        y: 111
+        x: 955
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -2441,7 +2441,7 @@ TextureImporter:
       name: cloth_hood_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 594
+        x: 567
         y: 74
         width: 25
         height: 35
@@ -2463,8 +2463,8 @@ TextureImporter:
       name: cloth_hood_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 756
-        y: 187
+        x: 81
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2485,7 +2485,7 @@ TextureImporter:
       name: cloth_hood_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 810
+        x: 783
         y: 74
         width: 25
         height: 35
@@ -2507,8 +2507,8 @@ TextureImporter:
       name: cloth_hood_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 783
-        y: 187
+        x: 108
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2529,8 +2529,8 @@ TextureImporter:
       name: cloth_hood_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 810
-        y: 187
+        x: 135
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2551,7 +2551,7 @@ TextureImporter:
       name: cloth_hood_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 837
+        x: 810
         y: 74
         width: 25
         height: 35
@@ -2573,8 +2573,8 @@ TextureImporter:
       name: cloth_hood_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 837
-        y: 187
+        x: 162
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2595,8 +2595,8 @@ TextureImporter:
       name: cloth_hood_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 864
-        y: 187
+        x: 189
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2617,8 +2617,8 @@ TextureImporter:
       name: cloth_hood_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 891
-        y: 187
+        x: 216
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2639,7 +2639,7 @@ TextureImporter:
       name: cloth_hood_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 864
+        x: 837
         y: 74
         width: 25
         height: 35
@@ -2661,8 +2661,8 @@ TextureImporter:
       name: cloth_hood_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 918
-        y: 187
+        x: 243
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2683,7 +2683,7 @@ TextureImporter:
       name: cloth_hood_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 891
+        x: 864
         y: 74
         width: 25
         height: 35
@@ -2705,8 +2705,8 @@ TextureImporter:
       name: cloth_hood_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 945
-        y: 187
+        x: 270
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2727,8 +2727,8 @@ TextureImporter:
       name: cloth_hood_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 972
-        y: 187
+        x: 297
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2749,8 +2749,8 @@ TextureImporter:
       name: cloth_hood_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 999
-        y: 187
+        x: 324
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2771,8 +2771,8 @@ TextureImporter:
       name: cloth_hood_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 148
+        x: 351
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2793,7 +2793,7 @@ TextureImporter:
       name: cloth_hood_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 918
+        x: 891
         y: 74
         width: 25
         height: 35
@@ -2815,8 +2815,8 @@ TextureImporter:
       name: cloth_hood_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 27
-        y: 148
+        x: 378
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2837,7 +2837,7 @@ TextureImporter:
       name: cloth_hood_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 945
+        x: 918
         y: 74
         width: 25
         height: 35
@@ -2859,7 +2859,7 @@ TextureImporter:
       name: cloth_hood_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 972
+        x: 945
         y: 74
         width: 25
         height: 35
@@ -2881,7 +2881,7 @@ TextureImporter:
       name: cloth_hood_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 999
+        x: 972
         y: 74
         width: 25
         height: 35
@@ -2903,8 +2903,8 @@ TextureImporter:
       name: cloth_hood_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 54
-        y: 148
+        x: 405
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -2925,12 +2925,12 @@ TextureImporter:
       name: cloth_hood_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 81
-        y: 148
+        x: 432
+        y: 186
         width: 25
         height: 36
       alignment: 9
-      pivot: {x: 0.56, y: -0.44444445}
+      pivot: {x: 0.52, y: -0.3888889}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2947,12 +2947,12 @@ TextureImporter:
       name: cloth_hood_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 108
-        y: 148
+        x: 459
+        y: 186
         width: 25
         height: 36
       alignment: 9
-      pivot: {x: 0.56, y: -0.44444445}
+      pivot: {x: 0.52, y: -0.3888889}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2969,12 +2969,12 @@ TextureImporter:
       name: cloth_hood_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 37
+        x: 999
+        y: 74
         width: 25
         height: 35
       alignment: 9
-      pivot: {x: 0.6, y: -0.4857143}
+      pivot: {x: 0.52, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2991,12 +2991,12 @@ TextureImporter:
       name: cloth_hood_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 27
+        x: 0
         y: 37
         width: 25
         height: 35
       alignment: 9
-      pivot: {x: 0.36, y: -0.45714286}
+      pivot: {x: 0.52, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3013,12 +3013,12 @@ TextureImporter:
       name: cloth_hood_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 54
+        x: 27
         y: 37
         width: 25
         height: 35
       alignment: 9
-      pivot: {x: 0.36, y: -0.45714286}
+      pivot: {x: 0.52, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3035,12 +3035,12 @@ TextureImporter:
       name: cloth_hood_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 81
-        y: 37
+        x: 486
+        y: 186
         width: 25
-        height: 35
+        height: 36
       alignment: 9
-      pivot: {x: 0.48, y: -0.45714286}
+      pivot: {x: 0.52, y: -0.41666666}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3057,7 +3057,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 108
+        x: 216
         y: 37
         width: 25
         height: 35
@@ -3079,7 +3079,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 135
+        x: 243
         y: 37
         width: 25
         height: 35
@@ -3101,7 +3101,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 162
+        x: 270
         y: 37
         width: 25
         height: 35
@@ -3123,7 +3123,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 189
+        x: 297
         y: 37
         width: 25
         height: 35
@@ -3145,7 +3145,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 216
+        x: 324
         y: 37
         width: 25
         height: 35
@@ -3167,7 +3167,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 252
+        x: 0
         y: 111
         width: 26
         height: 35
@@ -3189,7 +3189,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 243
+        x: 351
         y: 37
         width: 25
         height: 35
@@ -3211,7 +3211,7 @@ TextureImporter:
       name: cloth_hood_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 270
+        x: 378
         y: 37
         width: 25
         height: 35
@@ -3233,7 +3233,7 @@ TextureImporter:
       name: cloth_hood_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 280
+        x: 28
         y: 111
         width: 26
         height: 35
@@ -3255,7 +3255,7 @@ TextureImporter:
       name: cloth_hood_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 297
+        x: 405
         y: 37
         width: 25
         height: 35
@@ -3277,7 +3277,7 @@ TextureImporter:
       name: cloth_hood_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 308
+        x: 56
         y: 111
         width: 26
         height: 35
@@ -3299,7 +3299,7 @@ TextureImporter:
       name: cloth_hood_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 336
+        x: 84
         y: 111
         width: 26
         height: 35
@@ -3321,7 +3321,7 @@ TextureImporter:
       name: cloth_hood_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 364
+        x: 112
         y: 111
         width: 26
         height: 35
@@ -3343,7 +3343,7 @@ TextureImporter:
       name: cloth_hood_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 324
+        x: 432
         y: 37
         width: 25
         height: 35
@@ -3365,8 +3365,8 @@ TextureImporter:
       name: cloth_hood_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 135
-        y: 148
+        x: 918
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -3387,8 +3387,8 @@ TextureImporter:
       name: cloth_hood_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 162
-        y: 148
+        x: 945
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -3409,7 +3409,7 @@ TextureImporter:
       name: cloth_hood_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 351
+        x: 459
         y: 37
         width: 25
         height: 35
@@ -3431,8 +3431,8 @@ TextureImporter:
       name: cloth_hood_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 189
-        y: 148
+        x: 972
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -3453,7 +3453,7 @@ TextureImporter:
       name: cloth_hood_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 378
+        x: 486
         y: 37
         width: 25
         height: 35
@@ -3475,7 +3475,7 @@ TextureImporter:
       name: cloth_hood_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 392
+        x: 140
         y: 111
         width: 26
         height: 35
@@ -3497,7 +3497,7 @@ TextureImporter:
       name: cloth_hood_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 420
+        x: 168
         y: 111
         width: 26
         height: 35
@@ -3519,7 +3519,7 @@ TextureImporter:
       name: cloth_hood_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 405
+        x: 513
         y: 37
         width: 25
         height: 35
@@ -3541,7 +3541,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 432
+        x: 540
         y: 37
         width: 25
         height: 35
@@ -3563,8 +3563,8 @@ TextureImporter:
       name: cloth_hood_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 216
-        y: 148
+        x: 999
+        y: 186
         width: 25
         height: 36
       alignment: 9
@@ -3585,7 +3585,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 459
+        x: 567
         y: 37
         width: 25
         height: 35
@@ -3607,7 +3607,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 486
+        x: 594
         y: 37
         width: 25
         height: 35
@@ -3629,7 +3629,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 513
+        x: 621
         y: 37
         width: 25
         height: 35
@@ -3651,7 +3651,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 243
+        x: 0
         y: 148
         width: 25
         height: 36
@@ -3673,7 +3673,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 270
+        x: 27
         y: 148
         width: 25
         height: 36
@@ -3695,7 +3695,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 297
+        x: 54
         y: 148
         width: 25
         height: 36
@@ -3718,7 +3718,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 186
+        y: 224
         width: 25
         height: 37
       alignment: 9
@@ -3739,7 +3739,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 540
+        x: 648
         y: 37
         width: 25
         height: 35
@@ -3761,7 +3761,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 448
+        x: 196
         y: 111
         width: 26
         height: 35
@@ -3783,7 +3783,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 476
+        x: 224
         y: 111
         width: 26
         height: 35
@@ -3805,7 +3805,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 567
+        x: 675
         y: 37
         width: 25
         height: 35
@@ -3827,7 +3827,7 @@ TextureImporter:
       name: cloth_hood_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 594
+        x: 702
         y: 37
         width: 25
         height: 35
@@ -3849,7 +3849,7 @@ TextureImporter:
       name: cloth_hood_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 324
+        x: 81
         y: 148
         width: 25
         height: 36
@@ -3871,7 +3871,7 @@ TextureImporter:
       name: cloth_hood_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 621
+        x: 729
         y: 37
         width: 25
         height: 35
@@ -3893,7 +3893,7 @@ TextureImporter:
       name: cloth_hood_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 351
+        x: 108
         y: 148
         width: 25
         height: 36
@@ -3915,7 +3915,7 @@ TextureImporter:
       name: cloth_hood_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 378
+        x: 135
         y: 148
         width: 25
         height: 36
@@ -3937,7 +3937,7 @@ TextureImporter:
       name: cloth_hood_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 648
+        x: 756
         y: 37
         width: 25
         height: 35
@@ -3959,7 +3959,7 @@ TextureImporter:
       name: cloth_hood_bow_idle_0
       rect:
         serializedVersion: 2
-        x: 405
+        x: 162
         y: 148
         width: 25
         height: 36
@@ -3981,7 +3981,7 @@ TextureImporter:
       name: cloth_hood_bow_idle_1
       rect:
         serializedVersion: 2
-        x: 432
+        x: 189
         y: 148
         width: 25
         height: 36
@@ -4003,7 +4003,7 @@ TextureImporter:
       name: cloth_hood_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 459
+        x: 216
         y: 148
         width: 25
         height: 36
@@ -4025,7 +4025,7 @@ TextureImporter:
       name: cloth_hood_bow_die_0
       rect:
         serializedVersion: 2
-        x: 513
+        x: 270
         y: 148
         width: 25
         height: 36
@@ -4047,7 +4047,7 @@ TextureImporter:
       name: cloth_hood_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 729
+        x: 837
         y: 37
         width: 25
         height: 35
@@ -4069,7 +4069,7 @@ TextureImporter:
       name: cloth_hood_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 756
+        x: 864
         y: 37
         width: 25
         height: 35
@@ -4091,7 +4091,7 @@ TextureImporter:
       name: cloth_hood_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 783
+        x: 891
         y: 37
         width: 25
         height: 35
@@ -4113,7 +4113,7 @@ TextureImporter:
       name: cloth_hood_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 810
+        x: 918
         y: 37
         width: 25
         height: 35
@@ -4135,7 +4135,7 @@ TextureImporter:
       name: cloth_hood_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 837
+        x: 945
         y: 37
         width: 25
         height: 35
@@ -4157,7 +4157,7 @@ TextureImporter:
       name: cloth_hood_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 540
+        x: 297
         y: 148
         width: 25
         height: 36
@@ -4179,7 +4179,7 @@ TextureImporter:
       name: cloth_hood_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 864
+        x: 972
         y: 37
         width: 25
         height: 35
@@ -4201,7 +4201,7 @@ TextureImporter:
       name: cloth_hood_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 891
+        x: 999
         y: 37
         width: 25
         height: 35
@@ -4223,8 +4223,8 @@ TextureImporter:
       name: cloth_hood_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 918
-        y: 37
+        x: 0
+        y: 0
         width: 25
         height: 35
       alignment: 9
@@ -4245,7 +4245,7 @@ TextureImporter:
       name: cloth_hood_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 567
+        x: 324
         y: 148
         width: 25
         height: 36
@@ -4267,8 +4267,8 @@ TextureImporter:
       name: cloth_hood_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 945
-        y: 37
+        x: 27
+        y: 0
         width: 25
         height: 35
       alignment: 9
@@ -4289,7 +4289,7 @@ TextureImporter:
       name: cloth_hood_dual_double_0
       rect:
         serializedVersion: 2
-        x: 621
+        x: 594
         y: 74
         width: 25
         height: 35
@@ -4311,7 +4311,7 @@ TextureImporter:
       name: cloth_hood_dual_double_1
       rect:
         serializedVersion: 2
-        x: 648
+        x: 621
         y: 74
         width: 25
         height: 35
@@ -4333,7 +4333,7 @@ TextureImporter:
       name: cloth_hood_dual_double_2
       rect:
         serializedVersion: 2
-        x: 675
+        x: 648
         y: 74
         width: 25
         height: 35
@@ -4355,7 +4355,7 @@ TextureImporter:
       name: cloth_hood_dual_double_3
       rect:
         serializedVersion: 2
-        x: 702
+        x: 675
         y: 74
         width: 25
         height: 35
@@ -4377,7 +4377,7 @@ TextureImporter:
       name: cloth_hood_dual_double_4
       rect:
         serializedVersion: 2
-        x: 729
+        x: 702
         y: 74
         width: 25
         height: 35
@@ -4399,8 +4399,8 @@ TextureImporter:
       name: cloth_hood_dual_double_5
       rect:
         serializedVersion: 2
-        x: 224
-        y: 111
+        x: 983
+        y: 149
         width: 26
         height: 35
       alignment: 9
@@ -4421,7 +4421,7 @@ TextureImporter:
       name: cloth_hood_dual_double_6
       rect:
         serializedVersion: 2
-        x: 756
+        x: 729
         y: 74
         width: 25
         height: 35
@@ -4443,7 +4443,7 @@ TextureImporter:
       name: cloth_hood_dual_double_7
       rect:
         serializedVersion: 2
-        x: 783
+        x: 756
         y: 74
         width: 25
         height: 35
@@ -4465,7 +4465,7 @@ TextureImporter:
       name: cloth_hood_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 675
+        x: 783
         y: 37
         width: 25
         height: 35
@@ -4487,7 +4487,7 @@ TextureImporter:
       name: cloth_hood_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 486
+        x: 243
         y: 148
         width: 25
         height: 36
@@ -4509,7 +4509,7 @@ TextureImporter:
       name: cloth_hood_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 702
+        x: 810
         y: 37
         width: 25
         height: 35
@@ -4531,7 +4531,7 @@ TextureImporter:
       name: cloth_hood_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 594
+        x: 351
         y: 148
         width: 25
         height: 36
@@ -4553,7 +4553,7 @@ TextureImporter:
       name: cloth_hood_staff_idle_1
       rect:
         serializedVersion: 2
-        x: 621
+        x: 378
         y: 148
         width: 25
         height: 36
@@ -4575,7 +4575,7 @@ TextureImporter:
       name: cloth_hood_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 648
+        x: 405
         y: 148
         width: 25
         height: 36
@@ -4597,8 +4597,8 @@ TextureImporter:
       name: cloth_hood_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 972
-        y: 37
+        x: 54
+        y: 0
         width: 25
         height: 35
       alignment: 9
@@ -4619,7 +4619,7 @@ TextureImporter:
       name: cloth_hood_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 675
+        x: 432
         y: 148
         width: 25
         height: 36
@@ -4641,8 +4641,8 @@ TextureImporter:
       name: cloth_hood_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 999
-        y: 37
+        x: 81
+        y: 0
         width: 25
         height: 35
       alignment: 9
@@ -4663,7 +4663,7 @@ TextureImporter:
       name: cloth_hood_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 702
+        x: 459
         y: 148
         width: 25
         height: 36
@@ -4685,7 +4685,7 @@ TextureImporter:
       name: cloth_hood_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 729
+        x: 486
         y: 148
         width: 25
         height: 36
@@ -4707,7 +4707,7 @@ TextureImporter:
       name: cloth_hood_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 756
+        x: 513
         y: 148
         width: 25
         height: 36
@@ -4729,7 +4729,7 @@ TextureImporter:
       name: cloth_hood_staff_die_0
       rect:
         serializedVersion: 2
-        x: 783
+        x: 540
         y: 148
         width: 25
         height: 36
@@ -4751,7 +4751,7 @@ TextureImporter:
       name: cloth_hood_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 108
         y: 0
         width: 25
         height: 35
@@ -4773,7 +4773,7 @@ TextureImporter:
       name: cloth_hood_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 810
+        x: 567
         y: 148
         width: 25
         height: 36
@@ -4795,7 +4795,7 @@ TextureImporter:
       name: cloth_hood_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 27
+        x: 135
         y: 0
         width: 25
         height: 35
@@ -4817,7 +4817,7 @@ TextureImporter:
       name: cloth_hood_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 54
+        x: 162
         y: 0
         width: 25
         height: 35
@@ -4839,7 +4839,7 @@ TextureImporter:
       name: cloth_hood_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 81
+        x: 189
         y: 0
         width: 25
         height: 35
@@ -4861,7 +4861,7 @@ TextureImporter:
       name: cloth_hood_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 837
+        x: 594
         y: 148
         width: 25
         height: 36
@@ -4883,7 +4883,7 @@ TextureImporter:
       name: cloth_hood_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 108
+        x: 216
         y: 0
         width: 25
         height: 35
@@ -4905,7 +4905,7 @@ TextureImporter:
       name: cloth_hood_staff_shout_2
       rect:
         serializedVersion: 2
-        x: 864
+        x: 621
         y: 148
         width: 25
         height: 36
@@ -4927,7 +4927,7 @@ TextureImporter:
       name: cloth_hood_staff_shout_3
       rect:
         serializedVersion: 2
-        x: 891
+        x: 648
         y: 148
         width: 25
         height: 36
@@ -4949,7 +4949,7 @@ TextureImporter:
       name: cloth_hood_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 135
+        x: 243
         y: 0
         width: 25
         height: 35
@@ -4963,6 +4963,930 @@ TextureImporter:
       bones: []
       spriteID: 6e6f79009eedc9844a407a879738c448
       internalID: 689245514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01887b6c9172f0444b43e3bdba140ed8
+      internalID: 2034470438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc89a78e7ada24a4a9ae0f37d94b89c7
+      internalID: -1851233412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d14905c41ba73d4694e206ad2e68a12
+      internalID: -338656419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c5360ce71d253548a8d71afe13a944f
+      internalID: -812365408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a37227c0f8a9bc842815db018d7feece
+      internalID: 316067015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98a5f5b3650dcd9418d4541ea84958d2
+      internalID: 1669860484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 167fab3655b9ca642a5c0b9124ce5ea3
+      internalID: 1355254384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5c03b2b1e8dbae449b1895334ae507b
+      internalID: 1161288416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8abbe98c61e527c44897fef6f30bcb7d
+      internalID: 1550189733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5a95faab23ace949bc9c2879285c43c
+      internalID: -1337592624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 573255f0f9ad049459a78ed2ae2fd658
+      internalID: 402710221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b852af36339fafe4d81b241080e65543
+      internalID: -1614405499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5640c0e54c6cfa147a3837f047311a84
+      internalID: -40796870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41f432085002cc84282e3021cd2ba196
+      internalID: 1466044063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c976f8e97039c6442bcdee6d3affb467
+      internalID: 731660826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 225
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7f938f178008cb4da8db01707b3d898
+      internalID: -628165217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 590dc332ce0525742935f31a088c3be3
+      internalID: 1683391055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f61e5741c5b59a4585b7d6b3b9ed534
+      internalID: 624327490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf8cb907d92a3a84fbf3d2f8d3b63aad
+      internalID: 1907575175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fe48d4f56171954c9eaf29bc231c2c9
+      internalID: -2056844883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 111
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af2bc234a2fe2fa4e868dcba52cf2c20
+      internalID: 1640048283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36f5a47d41d82c742839c05f6bd85f16
+      internalID: 860918215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebba77337fa9f3d4b83e122bd7a42ed9
+      internalID: -644750493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ded634ffa05e6842969b375ff1a548b
+      internalID: 1894137809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.52, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54b7dc51175a9994aa730a5dcfce53d6
+      internalID: -1357336658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fd3473559fe8194c8436ef1a30ac615
+      internalID: 1543494200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1bbf12628998cc45bc6f72efd2636fd
+      internalID: 1399661763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1222afbd16e7474b9be5919b0e41d03
+      internalID: 1743808563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b93669e2cfcaa0645bcff22b882503a4
+      internalID: 158153026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 600bb98c0e526d348881801b3cf9bee9
+      internalID: 1755390213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7565c633f5e13074ca86ae74bdbc38f0
+      internalID: 1549644851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15a70db8b4cf89a46a7e8d2dfbddbb30
+      internalID: -1580661081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a54e893fc5a6549844056109745880
+      internalID: -797909130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1b6cdd2c7a0c1540b7997c903f12bab
+      internalID: -38999365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4ee2c535ace7414195d3a0de21fab9d
+      internalID: -1030185460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db82e9aa59ee8b74189434577a53a572
+      internalID: -1853366818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 672a3995c10ff054783b87ec610773c6
+      internalID: 1411146063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 186
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a449a5257ca65240acde25cb3ea0f0a
+      internalID: 1428483078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dba29ef6a90d2544b40d2eae2122e88
+      internalID: 1145158872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.36, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad8aa9c10a8e0764cb71cbd53a05b84d
+      internalID: -45228131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01c1e9bcbee975747867109562b67f52
+      internalID: 1370977470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_hood_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 37
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c86a493ea1475f44818296e0d18fbc7
+      internalID: 333761486
       vertices: []
       indices: 
       edges: []
@@ -5048,10 +5972,31 @@ TextureImporter:
       cloth_hood_one_handed_attack_4: -1265102856
       cloth_hood_one_handed_cast_0: 1558097875
       cloth_hood_one_handed_cast_1: -1000409992
+      cloth_hood_one_handed_cast_10: 316067015
+      cloth_hood_one_handed_cast_11: 1669860484
+      cloth_hood_one_handed_cast_12: 1355254384
+      cloth_hood_one_handed_cast_13: 1161288416
+      cloth_hood_one_handed_cast_14: 1550189733
+      cloth_hood_one_handed_cast_15: -1337592624
+      cloth_hood_one_handed_cast_16: 402710221
+      cloth_hood_one_handed_cast_17: -1614405499
+      cloth_hood_one_handed_cast_18: -40796870
+      cloth_hood_one_handed_cast_19: 1466044063
       cloth_hood_one_handed_cast_2: -79570914
+      cloth_hood_one_handed_cast_20: 731660826
+      cloth_hood_one_handed_cast_21: -628165217
+      cloth_hood_one_handed_cast_22: 1683391055
+      cloth_hood_one_handed_cast_23: 624327490
+      cloth_hood_one_handed_cast_24: 1907575175
+      cloth_hood_one_handed_cast_25: -2056844883
+      cloth_hood_one_handed_cast_26: 1640048283
       cloth_hood_one_handed_cast_3: 1822677570
       cloth_hood_one_handed_cast_4: -276087396
       cloth_hood_one_handed_cast_5: -173616776
+      cloth_hood_one_handed_cast_6: 2034470438
+      cloth_hood_one_handed_cast_7: -1851233412
+      cloth_hood_one_handed_cast_8: -338656419
+      cloth_hood_one_handed_cast_9: -812365408
       cloth_hood_one_handed_die_0: -1415741973
       cloth_hood_one_handed_die_1: -1293815936
       cloth_hood_one_handed_die_2: -1314829860
@@ -5122,11 +6067,32 @@ TextureImporter:
       cloth_hood_two_handed_attack_4: 602185731
       cloth_hood_two_handed_cast_0: -874015771
       cloth_hood_two_handed_cast_1: -414784276
+      cloth_hood_two_handed_cast_10: -1357336658
+      cloth_hood_two_handed_cast_11: 1543494200
+      cloth_hood_two_handed_cast_12: 1399661763
+      cloth_hood_two_handed_cast_13: 1743808563
+      cloth_hood_two_handed_cast_14: 158153026
+      cloth_hood_two_handed_cast_15: 1755390213
+      cloth_hood_two_handed_cast_16: 1549644851
+      cloth_hood_two_handed_cast_17: -1580661081
+      cloth_hood_two_handed_cast_18: -797909130
+      cloth_hood_two_handed_cast_19: -38999365
       cloth_hood_two_handed_cast_2: 84554855
+      cloth_hood_two_handed_cast_20: -1030185460
+      cloth_hood_two_handed_cast_21: -1853366818
+      cloth_hood_two_handed_cast_22: 1411146063
+      cloth_hood_two_handed_cast_23: 1428483078
+      cloth_hood_two_handed_cast_24: 1145158872
+      cloth_hood_two_handed_cast_25: -45228131
+      cloth_hood_two_handed_cast_26: 1370977470
+      cloth_hood_two_handed_cast_27: 333761486
       cloth_hood_two_handed_cast_3: -1007578578
       cloth_hood_two_handed_cast_4: -1172806790
       cloth_hood_two_handed_cast_5: -1288134253
       cloth_hood_two_handed_cast_6: 831864718
+      cloth_hood_two_handed_cast_7: 860918215
+      cloth_hood_two_handed_cast_8: -644750493
+      cloth_hood_two_handed_cast_9: 1894137809
       cloth_hood_two_handed_die_0: -946462459
       cloth_hood_two_handed_double_0: -1283475907
       cloth_hood_two_handed_double_1: 657497546

@@ -520,8 +520,8 @@ TextureImporter:
       name: long_sword_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 93
-        y: 15
+        x: 425
+        y: 20
         width: 28
         height: 17
       alignment: 9
@@ -542,8 +542,8 @@ TextureImporter:
       name: long_sword_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 123
-        y: 15
+        x: 455
+        y: 20
         width: 28
         height: 17
       alignment: 9
@@ -564,8 +564,8 @@ TextureImporter:
       name: long_sword_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 153
-        y: 15
+        x: 485
+        y: 20
         width: 28
         height: 17
       alignment: 9
@@ -586,8 +586,8 @@ TextureImporter:
       name: long_sword_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 402
-        y: 41
+        x: 700
+        y: 46
         width: 20
         height: 24
       alignment: 9
@@ -608,8 +608,8 @@ TextureImporter:
       name: long_sword_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 424
-        y: 41
+        x: 722
+        y: 46
         width: 20
         height: 24
       alignment: 9
@@ -630,8 +630,8 @@ TextureImporter:
       name: long_sword_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 446
-        y: 41
+        x: 744
+        y: 46
         width: 20
         height: 24
       alignment: 9
@@ -652,8 +652,8 @@ TextureImporter:
       name: long_sword_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 468
-        y: 41
+        x: 766
+        y: 46
         width: 20
         height: 24
       alignment: 9
@@ -674,8 +674,8 @@ TextureImporter:
       name: long_sword_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 560
-        y: 42
+        x: 858
+        y: 47
         width: 22
         height: 23
       alignment: 9
@@ -696,8 +696,8 @@ TextureImporter:
       name: long_sword_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 362
-        y: 40
+        x: 660
+        y: 45
         width: 18
         height: 25
       alignment: 9
@@ -718,8 +718,8 @@ TextureImporter:
       name: long_sword_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 382
-        y: 40
+        x: 680
+        y: 45
         width: 18
         height: 25
       alignment: 9
@@ -740,8 +740,8 @@ TextureImporter:
       name: long_sword_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 243
-        y: 15
+        x: 575
+        y: 20
         width: 27
         height: 17
       alignment: 9
@@ -762,8 +762,8 @@ TextureImporter:
       name: long_sword_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 558
-        y: 18
+        x: 890
+        y: 23
         width: 30
         height: 14
       alignment: 9
@@ -784,8 +784,8 @@ TextureImporter:
       name: long_sword_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 511
-        y: 17
+        x: 843
+        y: 22
         width: 29
         height: 15
       alignment: 9
@@ -806,8 +806,8 @@ TextureImporter:
       name: long_sword_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 328
-        y: 16
+        x: 660
+        y: 21
         width: 29
         height: 16
       alignment: 9
@@ -828,8 +828,8 @@ TextureImporter:
       name: long_sword_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 289
-        y: 37
+        x: 557
+        y: 42
         width: 13
         height: 28
       alignment: 9
@@ -851,7 +851,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 15
-        y: 35
+        y: 40
         width: 15
         height: 30
       alignment: 9
@@ -872,7 +872,7 @@ TextureImporter:
       name: long_sword_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 124
+        x: 442
         y: 1
         width: 29
         height: 12
@@ -894,8 +894,8 @@ TextureImporter:
       name: long_sword_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 907
-        y: 46
+        x: 201
+        y: 18
         width: 27
         height: 19
       alignment: 9
@@ -916,8 +916,8 @@ TextureImporter:
       name: long_sword_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 452
-        y: 16
+        x: 784
+        y: 21
         width: 28
         height: 16
       alignment: 9
@@ -938,8 +938,8 @@ TextureImporter:
       name: long_sword_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 304
-        y: 37
+        x: 572
+        y: 42
         width: 13
         height: 28
       alignment: 9
@@ -960,12 +960,12 @@ TextureImporter:
       name: long_sword_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 32
-        y: 35
-        width: 14
-        height: 30
+        x: 587
+        y: 42
+        width: 13
+        height: 28
       alignment: 9
-      pivot: {x: -0.5714286, y: -0.8}
+      pivot: {x: -0.53846157, y: -0.32142857}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -982,12 +982,12 @@ TextureImporter:
       name: long_sword_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 205
-        y: 36
-        width: 12
+        x: 203
+        y: 41
+        width: 13
         height: 29
       alignment: 9
-      pivot: {x: -0.75, y: -1}
+      pivot: {x: -0.53846157, y: -0.3448276}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1004,12 +1004,12 @@ TextureImporter:
       name: long_sword_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 219
-        y: 36
-        width: 12
+        x: 218
+        y: 41
+        width: 13
         height: 29
       alignment: 9
-      pivot: {x: -0.6666667, y: -1.0344827}
+      pivot: {x: -0.53846157, y: -0.37931034}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1026,12 +1026,12 @@ TextureImporter:
       name: long_sword_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 359
-        y: 16
-        width: 29
-        height: 16
+        x: 602
+        y: 42
+        width: 13
+        height: 28
       alignment: 9
-      pivot: {x: -0.6551724, y: -1.125}
+      pivot: {x: -0.53846157, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1048,12 +1048,12 @@ TextureImporter:
       name: long_sword_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 754
-        y: 44
-        width: 24
-        height: 21
+        x: 233
+        y: 41
+        width: 13
+        height: 29
       alignment: 9
-      pivot: {x: -0.5, y: -0.61904764}
+      pivot: {x: -0.53846157, y: -0.44827586}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1070,7 +1070,7 @@ TextureImporter:
       name: long_sword_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 155
+        x: 473
         y: 1
         width: 26
         height: 12
@@ -1092,8 +1092,8 @@ TextureImporter:
       name: long_sword_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 821
-        y: 19
+        x: 132
+        y: 0
         width: 30
         height: 13
       alignment: 9
@@ -1114,7 +1114,7 @@ TextureImporter:
       name: long_sword_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 60
+        x: 378
         y: 1
         width: 30
         height: 12
@@ -1136,8 +1136,8 @@ TextureImporter:
       name: long_sword_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 859
-        y: 45
+        x: 153
+        y: 17
         width: 22
         height: 20
       alignment: 9
@@ -1158,8 +1158,8 @@ TextureImporter:
       name: long_sword_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 966
-        y: 47
+        x: 289
+        y: 19
         width: 23
         height: 18
       alignment: 9
@@ -1180,8 +1180,8 @@ TextureImporter:
       name: long_sword_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 689
-        y: 19
+        x: 0
+        y: 0
         width: 31
         height: 13
       alignment: 9
@@ -1202,8 +1202,8 @@ TextureImporter:
       name: long_sword_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 853
-        y: 19
+        x: 164
+        y: 0
         width: 30
         height: 13
       alignment: 9
@@ -1224,8 +1224,8 @@ TextureImporter:
       name: long_sword_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 780
-        y: 44
+        x: 74
+        y: 16
         width: 24
         height: 21
       alignment: 9
@@ -1246,8 +1246,8 @@ TextureImporter:
       name: long_sword_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 949
-        y: 19
+        x: 260
+        y: 0
         width: 27
         height: 13
       alignment: 9
@@ -1268,8 +1268,8 @@ TextureImporter:
       name: long_sword_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 654
-        y: 18
+        x: 986
+        y: 23
         width: 23
         height: 14
       alignment: 9
@@ -1290,8 +1290,8 @@ TextureImporter:
       name: long_sword_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 542
-        y: 17
+        x: 874
+        y: 22
         width: 14
         height: 15
       alignment: 9
@@ -1312,7 +1312,7 @@ TextureImporter:
       name: long_sword_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 0
+        x: 318
         y: 0
         width: 23
         height: 13
@@ -1334,8 +1334,8 @@ TextureImporter:
       name: long_sword_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 679
-        y: 18
+        x: 1011
+        y: 23
         width: 8
         height: 14
       alignment: 9
@@ -1356,8 +1356,8 @@ TextureImporter:
       name: long_sword_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 885
-        y: 19
+        x: 196
+        y: 0
         width: 30
         height: 13
       alignment: 9
@@ -1378,8 +1378,8 @@ TextureImporter:
       name: long_sword_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 722
-        y: 19
+        x: 33
+        y: 0
         width: 31
         height: 13
       alignment: 9
@@ -1400,8 +1400,8 @@ TextureImporter:
       name: long_sword_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 48
-        y: 35
+        x: 32
+        y: 40
         width: 14
         height: 30
       alignment: 9
@@ -1422,8 +1422,8 @@ TextureImporter:
       name: long_sword_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 253
-        y: 37
+        x: 521
+        y: 42
         width: 16
         height: 28
       alignment: 9
@@ -1444,8 +1444,8 @@ TextureImporter:
       name: long_sword_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 534
-        y: 42
+        x: 832
+        y: 47
         width: 24
         height: 23
       alignment: 9
@@ -1466,7 +1466,7 @@ TextureImporter:
       name: long_sword_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 92
+        x: 410
         y: 1
         width: 30
         height: 12
@@ -1488,8 +1488,8 @@ TextureImporter:
       name: long_sword_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 390
-        y: 16
+        x: 722
+        y: 21
         width: 29
         height: 16
       alignment: 9
@@ -1510,8 +1510,8 @@ TextureImporter:
       name: long_sword_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 482
-        y: 16
+        x: 814
+        y: 21
         width: 27
         height: 16
       alignment: 9
@@ -1532,8 +1532,8 @@ TextureImporter:
       name: long_sword_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 271
-        y: 37
+        x: 539
+        y: 42
         width: 16
         height: 28
       alignment: 9
@@ -1554,8 +1554,8 @@ TextureImporter:
       name: long_sword_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 590
-        y: 18
+        x: 922
+        y: 23
         width: 30
         height: 14
       alignment: 9
@@ -1576,8 +1576,8 @@ TextureImporter:
       name: long_sword_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 233
-        y: 37
+        x: 483
+        y: 42
         width: 18
         height: 28
       alignment: 9
@@ -1598,8 +1598,8 @@ TextureImporter:
       name: long_sword_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 656
-        y: 43
+        x: 954
+        y: 48
         width: 23
         height: 22
       alignment: 9
@@ -1620,8 +1620,8 @@ TextureImporter:
       name: long_sword_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 490
-        y: 41
+        x: 788
+        y: 46
         width: 20
         height: 24
       alignment: 9
@@ -1642,8 +1642,8 @@ TextureImporter:
       name: long_sword_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 126
-        y: 35
+        x: 154
+        y: 40
         width: 12
         height: 30
       alignment: 9
@@ -1665,7 +1665,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 34
+        y: 39
         width: 13
         height: 31
       alignment: 9
@@ -1686,8 +1686,8 @@ TextureImporter:
       name: long_sword_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 96
-        y: 35
+        x: 110
+        y: 40
         width: 13
         height: 30
       alignment: 9
@@ -1708,8 +1708,8 @@ TextureImporter:
       name: long_sword_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 175
-        y: 36
+        x: 383
+        y: 41
         width: 13
         height: 29
       alignment: 9
@@ -1730,8 +1730,8 @@ TextureImporter:
       name: long_sword_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 15
+        x: 332
+        y: 20
         width: 29
         height: 17
       alignment: 9
@@ -1752,8 +1752,8 @@ TextureImporter:
       name: long_sword_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 31
-        y: 15
+        x: 363
+        y: 20
         width: 29
         height: 17
       alignment: 9
@@ -1774,8 +1774,8 @@ TextureImporter:
       name: long_sword_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 421
-        y: 16
+        x: 753
+        y: 21
         width: 29
         height: 16
       alignment: 9
@@ -1796,8 +1796,8 @@ TextureImporter:
       name: long_sword_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 584
-        y: 42
+        x: 882
+        y: 47
         width: 22
         height: 23
       alignment: 9
@@ -1818,8 +1818,8 @@ TextureImporter:
       name: long_sword_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 706
-        y: 43
+        x: 0
+        y: 15
         width: 22
         height: 22
       alignment: 9
@@ -1840,8 +1840,8 @@ TextureImporter:
       name: long_sword_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 608
-        y: 42
+        x: 906
+        y: 47
         width: 22
         height: 23
       alignment: 9
@@ -1862,8 +1862,8 @@ TextureImporter:
       name: long_sword_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 632
-        y: 42
+        x: 930
+        y: 47
         width: 22
         height: 23
       alignment: 9
@@ -1884,8 +1884,8 @@ TextureImporter:
       name: long_sword_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 806
-        y: 44
+        x: 100
+        y: 16
         width: 24
         height: 21
       alignment: 9
@@ -1906,8 +1906,8 @@ TextureImporter:
       name: long_sword_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 512
-        y: 41
+        x: 810
+        y: 46
         width: 20
         height: 24
       alignment: 9
@@ -1928,8 +1928,8 @@ TextureImporter:
       name: long_sword_dual_die_0
       rect:
         serializedVersion: 2
-        x: 62
-        y: 15
+        x: 394
+        y: 20
         width: 29
         height: 17
       alignment: 9
@@ -1950,8 +1950,8 @@ TextureImporter:
       name: long_sword_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 111
-        y: 35
+        x: 125
+        y: 40
         width: 13
         height: 30
       alignment: 9
@@ -1972,8 +1972,8 @@ TextureImporter:
       name: long_sword_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 755
-        y: 19
+        x: 66
+        y: 0
         width: 31
         height: 13
       alignment: 9
@@ -1994,8 +1994,8 @@ TextureImporter:
       name: long_sword_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 183
-        y: 15
+        x: 515
+        y: 20
         width: 28
         height: 17
       alignment: 9
@@ -2016,8 +2016,8 @@ TextureImporter:
       name: long_sword_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 213
-        y: 15
+        x: 545
+        y: 20
         width: 28
         height: 17
       alignment: 9
@@ -2038,8 +2038,8 @@ TextureImporter:
       name: long_sword_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 936
-        y: 47
+        x: 230
+        y: 19
         width: 28
         height: 18
       alignment: 9
@@ -2060,8 +2060,8 @@ TextureImporter:
       name: long_sword_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 883
-        y: 45
+        x: 177
+        y: 17
         width: 22
         height: 20
       alignment: 9
@@ -2082,8 +2082,8 @@ TextureImporter:
       name: long_sword_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 681
-        y: 43
+        x: 979
+        y: 48
         width: 23
         height: 22
       alignment: 9
@@ -2104,8 +2104,8 @@ TextureImporter:
       name: long_sword_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 978
-        y: 19
+        x: 289
+        y: 0
         width: 27
         height: 13
       alignment: 9
@@ -2126,8 +2126,8 @@ TextureImporter:
       name: long_sword_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 272
-        y: 15
+        x: 604
+        y: 20
         width: 22
         height: 17
       alignment: 9
@@ -2148,8 +2148,8 @@ TextureImporter:
       name: long_sword_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 991
-        y: 47
+        x: 314
+        y: 19
         width: 16
         height: 18
       alignment: 9
@@ -2170,7 +2170,7 @@ TextureImporter:
       name: long_sword_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 25
+        x: 343
         y: 0
         width: 23
         height: 13
@@ -2192,7 +2192,7 @@ TextureImporter:
       name: long_sword_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 50
+        x: 368
         y: 0
         width: 8
         height: 13
@@ -2214,8 +2214,8 @@ TextureImporter:
       name: long_sword_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 917
-        y: 19
+        x: 228
+        y: 0
         width: 30
         height: 13
       alignment: 9
@@ -2236,8 +2236,8 @@ TextureImporter:
       name: long_sword_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 622
-        y: 18
+        x: 954
+        y: 23
         width: 30
         height: 14
       alignment: 9
@@ -2258,8 +2258,8 @@ TextureImporter:
       name: long_sword_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 190
-        y: 36
+        x: 398
+        y: 41
         width: 13
         height: 29
       alignment: 9
@@ -2280,8 +2280,8 @@ TextureImporter:
       name: long_sword_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 64
-        y: 35
+        x: 48
+        y: 40
         width: 14
         height: 30
       alignment: 9
@@ -2302,8 +2302,8 @@ TextureImporter:
       name: long_sword_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 140
-        y: 36
+        x: 168
+        y: 41
         width: 16
         height: 29
       alignment: 9
@@ -2324,8 +2324,8 @@ TextureImporter:
       name: long_sword_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 788
-        y: 19
+        x: 99
+        y: 0
         width: 31
         height: 13
       alignment: 9
@@ -2346,8 +2346,8 @@ TextureImporter:
       name: long_sword_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 296
-        y: 16
+        x: 628
+        y: 21
         width: 30
         height: 16
       alignment: 9
@@ -2368,8 +2368,8 @@ TextureImporter:
       name: long_sword_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 832
-        y: 45
+        x: 126
+        y: 17
         width: 25
         height: 20
       alignment: 9
@@ -2390,8 +2390,8 @@ TextureImporter:
       name: long_sword_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 730
-        y: 43
+        x: 24
+        y: 15
         width: 22
         height: 22
       alignment: 9
@@ -2412,8 +2412,8 @@ TextureImporter:
       name: long_sword_dual_double_3
       rect:
         serializedVersion: 2
-        x: 339
-        y: 40
+        x: 637
+        y: 45
         width: 21
         height: 25
       alignment: 9
@@ -2434,8 +2434,8 @@ TextureImporter:
       name: long_sword_dual_double_4
       rect:
         serializedVersion: 2
-        x: 80
-        y: 35
+        x: 64
+        y: 40
         width: 14
         height: 30
       alignment: 9
@@ -2456,8 +2456,8 @@ TextureImporter:
       name: long_sword_dual_double_5
       rect:
         serializedVersion: 2
-        x: 158
-        y: 36
+        x: 186
+        y: 41
         width: 15
         height: 29
       alignment: 9
@@ -2478,8 +2478,8 @@ TextureImporter:
       name: long_sword_dual_double_6
       rect:
         serializedVersion: 2
-        x: 319
-        y: 39
+        x: 617
+        y: 44
         width: 18
         height: 26
       alignment: 9
@@ -2492,6 +2492,468 @@ TextureImporter:
       bones: []
       spriteID: 2f9a154eae07c6840a9e44a88ac89c03
       internalID: 1669071656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 505270279b3b5514f9f0909f69e699fb
+      internalID: 169296333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.51724136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be81197405d3f0543b6eb25a14b1c1a3
+      internalID: 243358529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.55172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 680078de8993fa248b6a1f6f13f24e49
+      internalID: -1952683361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.5862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 001c88673b60e8b40b8aeac22c231abb
+      internalID: -740447559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.62068963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c2d27f5d6cd6204bbc9b4a246aaa66e
+      internalID: -588387611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.6551724}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 274cbb5f5b44f704a84f68f8e34c9dbc
+      internalID: -1443065957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.6896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67cefa6736707054c8dcf6e2675847c9
+      internalID: 19453319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 139be79168a6fbe489c137e200f70daf
+      internalID: 1229940603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: add5bf07bd8d87f409c4c9e895d37d14
+      internalID: -1931784648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5578ab9fd401574c8e130d71e7b8434
+      internalID: 731762097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de7a8686084997a478cc1d3fd7532160
+      internalID: 541284023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cc9f00d7ebc66640b26411ccdb97534
+      internalID: -1910868976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.8965517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9837d376bfe95ee46b2c1d59b8b846c0
+      internalID: -578108917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.9310345}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaa0b8d575775a94fbf110d2a2491591
+      internalID: 861817564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 40
+        width: 12
+        height: 30
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.93333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da4c36dd229ae5345b2239326fae1bca
+      internalID: -136926876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bf9eb20d0936704394b50deef4b83f3
+      internalID: 236918704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1.0344827}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f8dfda82e37a4f468d433ae0ba3fb6c
+      internalID: 1598358907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 42
+        width: 16
+        height: 28
+      alignment: 9
+      pivot: {x: -0.8125, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f0b828975d7b1849a65c190ac98aceb
+      internalID: 2127469160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 21
+        width: 29
+        height: 16
+      alignment: 9
+      pivot: {x: -0.6551724, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a25f222bd1e02804896d5c1d82895daf
+      internalID: -2109482617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 19
+        width: 27
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d20b1f17f3ad9024e98b77e1b70f427c
+      internalID: -2094931173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: long_sword_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 16
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5, y: -0.61904764}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a26ebfe1f499614cb1d11a058bc3a64
+      internalID: -779998835
       vertices: []
       indices: 
       edges: []
@@ -2552,10 +3014,31 @@ TextureImporter:
       long_sword_one_handed_attack_4: -470069803
       long_sword_one_handed_cast_0: -92893861
       long_sword_one_handed_cast_1: 997929650
+      long_sword_one_handed_cast_10: -588387611
+      long_sword_one_handed_cast_11: -1443065957
+      long_sword_one_handed_cast_12: 19453319
+      long_sword_one_handed_cast_13: 1229940603
+      long_sword_one_handed_cast_14: -1931784648
+      long_sword_one_handed_cast_15: 731762097
+      long_sword_one_handed_cast_16: 541284023
+      long_sword_one_handed_cast_17: -1910868976
+      long_sword_one_handed_cast_18: -578108917
+      long_sword_one_handed_cast_19: 861817564
       long_sword_one_handed_cast_2: 329297991
+      long_sword_one_handed_cast_20: -136926876
+      long_sword_one_handed_cast_21: 236918704
+      long_sword_one_handed_cast_22: 1598358907
+      long_sword_one_handed_cast_23: 2127469160
+      long_sword_one_handed_cast_24: -2109482617
+      long_sword_one_handed_cast_25: -2094931173
+      long_sword_one_handed_cast_26: -779998835
       long_sword_one_handed_cast_3: 402200001
       long_sword_one_handed_cast_4: 583544521
       long_sword_one_handed_cast_5: 1752750502
+      long_sword_one_handed_cast_6: 169296333
+      long_sword_one_handed_cast_7: 243358529
+      long_sword_one_handed_cast_8: -1952683361
+      long_sword_one_handed_cast_9: -740447559
       long_sword_one_handed_die_0: 1639760713
       long_sword_one_handed_die_1: 384608776
       long_sword_one_handed_die_2: -1584520929

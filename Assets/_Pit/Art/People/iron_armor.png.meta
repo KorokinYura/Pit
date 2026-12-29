@@ -643,8 +643,8 @@ TextureImporter:
       name: iron_armor_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 340
-        y: 91
+        x: 888
+        y: 151
         width: 31
         height: 29
       alignment: 9
@@ -665,8 +665,8 @@ TextureImporter:
       name: iron_armor_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 373
-        y: 91
+        x: 921
+        y: 151
         width: 31
         height: 29
       alignment: 9
@@ -687,8 +687,8 @@ TextureImporter:
       name: iron_armor_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 406
-        y: 91
+        x: 954
+        y: 151
         width: 31
         height: 29
       alignment: 9
@@ -709,8 +709,8 @@ TextureImporter:
       name: iron_armor_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 439
-        y: 91
+        x: 987
+        y: 151
         width: 31
         height: 29
       alignment: 9
@@ -731,8 +731,8 @@ TextureImporter:
       name: iron_armor_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 136
-        y: 30
+        x: 102
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -753,8 +753,8 @@ TextureImporter:
       name: iron_armor_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 169
-        y: 30
+        x: 135
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -775,8 +775,8 @@ TextureImporter:
       name: iron_armor_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 202
-        y: 30
+        x: 168
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -797,8 +797,8 @@ TextureImporter:
       name: iron_armor_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 924
-        y: 61
+        x: 893
+        y: 90
         width: 33
         height: 28
       alignment: 9
@@ -819,8 +819,8 @@ TextureImporter:
       name: iron_armor_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 834
-        y: 123
+        x: 373
+        y: 151
         width: 33
         height: 29
       alignment: 9
@@ -841,8 +841,8 @@ TextureImporter:
       name: iron_armor_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 472
-        y: 91
+        x: 0
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -863,8 +863,8 @@ TextureImporter:
       name: iron_armor_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 551
-        y: 1
+        x: 870
+        y: 30
         width: 30
         height: 27
       alignment: 9
@@ -885,8 +885,8 @@ TextureImporter:
       name: iron_armor_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 466
-        y: 30
+        x: 432
+        y: 59
         width: 30
         height: 28
       alignment: 9
@@ -907,8 +907,8 @@ TextureImporter:
       name: iron_armor_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 235
-        y: 30
+        x: 201
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -929,8 +929,8 @@ TextureImporter:
       name: iron_armor_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 472
-        y: 194
+        x: 505
+        y: 254
         width: 33
         height: 33
       alignment: 9
@@ -951,8 +951,8 @@ TextureImporter:
       name: iron_armor_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 652
-        y: 154
+        x: 846
+        y: 214
         width: 31
         height: 30
       alignment: 9
@@ -973,8 +973,8 @@ TextureImporter:
       name: iron_armor_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 577
-        y: 196
+        x: 711
+        y: 256
         width: 30
         height: 31
       alignment: 9
@@ -995,8 +995,8 @@ TextureImporter:
       name: iron_armor_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 726
-        y: 123
+        x: 265
+        y: 151
         width: 34
         height: 29
       alignment: 9
@@ -1017,8 +1017,8 @@ TextureImporter:
       name: iron_armor_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 436
-        y: 194
+        x: 469
+        y: 254
         width: 34
         height: 33
       alignment: 9
@@ -1039,8 +1039,8 @@ TextureImporter:
       name: iron_armor_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 39
-        y: 154
+        x: 197
+        y: 214
         width: 36
         height: 30
       alignment: 9
@@ -1061,8 +1061,8 @@ TextureImporter:
       name: iron_armor_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 943
-        y: 197
+        x: 80
+        y: 214
         width: 37
         height: 30
       alignment: 9
@@ -1083,8 +1083,8 @@ TextureImporter:
       name: iron_armor_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 375
-        y: 154
+        x: 569
+        y: 214
         width: 33
         height: 30
       alignment: 9
@@ -1105,8 +1105,8 @@ TextureImporter:
       name: iron_armor_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 530
-        y: 30
+        x: 496
+        y: 59
         width: 29
         height: 28
       alignment: 9
@@ -1127,12 +1127,12 @@ TextureImporter:
       name: iron_armor_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 505
-        y: 91
-        width: 31
-        height: 29
+        x: 527
+        y: 59
+        width: 29
+        height: 28
       alignment: 9
-      pivot: {x: 0.41935483, y: -0.03448276}
+      pivot: {x: 0.44827586, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1149,12 +1149,12 @@ TextureImporter:
       name: iron_armor_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 375
-        y: 192
-        width: 31
-        height: 35
+        x: 558
+        y: 59
+        width: 28
+        height: 28
       alignment: 9
-      pivot: {x: 0.4516129, y: -0.028571429}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1171,12 +1171,12 @@ TextureImporter:
       name: iron_armor_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 304
-        y: 190
-        width: 31
-        height: 37
+        x: 588
+        y: 59
+        width: 28
+        height: 28
       alignment: 9
-      pivot: {x: 0.4516129, y: -0.027027028}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1193,12 +1193,12 @@ TextureImporter:
       name: iron_armor_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 77
-        y: 154
-        width: 36
-        height: 30
+        x: 618
+        y: 59
+        width: 28
+        height: 28
       alignment: 9
-      pivot: {x: 0.3611111, y: 0}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1215,12 +1215,12 @@ TextureImporter:
       name: iron_armor_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 869
-        y: 123
-        width: 33
-        height: 29
+        x: 60
+        y: 29
+        width: 27
+        height: 28
       alignment: 9
-      pivot: {x: 0.42424244, y: -0.03448276}
+      pivot: {x: 0.4814815, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1237,8 +1237,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 410
-        y: 154
+        x: 604
+        y: 214
         width: 33
         height: 30
       alignment: 9
@@ -1259,8 +1259,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 685
-        y: 154
+        x: 978
+        y: 214
         width: 31
         height: 30
       alignment: 9
@@ -1281,8 +1281,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 538
-        y: 91
+        x: 33
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -1303,8 +1303,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 718
-        y: 154
+        x: 0
+        y: 182
         width: 31
         height: 30
       alignment: 9
@@ -1325,8 +1325,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 229
-        y: 154
+        x: 387
+        y: 214
         width: 35
         height: 30
       alignment: 9
@@ -1347,8 +1347,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 783
-        y: 197
+        x: 917
+        y: 257
         width: 38
         height: 30
       alignment: 9
@@ -1369,8 +1369,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 982
-        y: 197
+        x: 119
+        y: 214
         width: 37
         height: 30
       alignment: 9
@@ -1391,8 +1391,8 @@ TextureImporter:
       name: iron_armor_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 571
-        y: 91
+        x: 66
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -1413,8 +1413,8 @@ TextureImporter:
       name: iron_armor_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 851
-        y: 61
+        x: 820
+        y: 90
         width: 35
         height: 28
       alignment: 9
@@ -1435,8 +1435,8 @@ TextureImporter:
       name: iron_armor_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 705
-        y: 1
+        x: 0
+        y: 0
         width: 27
         height: 27
       alignment: 9
@@ -1457,8 +1457,8 @@ TextureImporter:
       name: iron_armor_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 868
-        y: 91
+        x: 459
+        y: 120
         width: 30
         height: 29
       alignment: 9
@@ -1479,8 +1479,8 @@ TextureImporter:
       name: iron_armor_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 445
-        y: 154
+        x: 639
+        y: 214
         width: 33
         height: 30
       alignment: 9
@@ -1501,8 +1501,8 @@ TextureImporter:
       name: iron_armor_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 112
-        y: 0
+        x: 431
+        y: 29
         width: 23
         height: 28
       alignment: 9
@@ -1523,8 +1523,8 @@ TextureImporter:
       name: iron_armor_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 823
-        y: 197
+        x: 957
+        y: 257
         width: 38
         height: 30
       alignment: 9
@@ -1545,8 +1545,8 @@ TextureImporter:
       name: iron_armor_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 539
-        y: 123
+        x: 78
+        y: 151
         width: 36
         height: 29
       alignment: 9
@@ -1567,8 +1567,8 @@ TextureImporter:
       name: iron_armor_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 959
-        y: 61
+        x: 928
+        y: 90
         width: 33
         height: 28
       alignment: 9
@@ -1590,7 +1590,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 128
-        y: 189
+        y: 249
         width: 32
         height: 38
       alignment: 9
@@ -1612,7 +1612,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 28
-        y: 187
+        y: 247
         width: 32
         height: 40
       alignment: 9
@@ -1633,8 +1633,8 @@ TextureImporter:
       name: iron_armor_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 422
-        y: 123
+        x: 963
+        y: 183
         width: 37
         height: 29
       alignment: 9
@@ -1655,8 +1655,8 @@ TextureImporter:
       name: iron_armor_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 228
-        y: 1
+        x: 547
+        y: 30
         width: 38
         height: 27
       alignment: 9
@@ -1677,8 +1677,8 @@ TextureImporter:
       name: iron_armor_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 0
-        y: 91
+        x: 548
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -1699,8 +1699,8 @@ TextureImporter:
       name: iron_armor_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 817
-        y: 154
+        x: 131
+        y: 182
         width: 30
         height: 30
       alignment: 9
@@ -1721,8 +1721,8 @@ TextureImporter:
       name: iron_armor_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 115
-        y: 154
+        x: 273
+        y: 214
         width: 36
         height: 30
       alignment: 9
@@ -1743,8 +1743,8 @@ TextureImporter:
       name: iron_armor_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 153
-        y: 154
+        x: 311
+        y: 214
         width: 36
         height: 30
       alignment: 9
@@ -1765,8 +1765,8 @@ TextureImporter:
       name: iron_armor_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 604
-        y: 91
+        x: 99
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -1787,8 +1787,8 @@ TextureImporter:
       name: iron_armor_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 485
-        y: 1
+        x: 804
+        y: 30
         width: 31
         height: 27
       alignment: 9
@@ -1809,8 +1809,8 @@ TextureImporter:
       name: iron_armor_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 762
-        y: 123
+        x: 301
+        y: 151
         width: 34
         height: 29
       alignment: 9
@@ -1832,7 +1832,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 162
-        y: 190
+        y: 250
         width: 34
         height: 37
       alignment: 9
@@ -1854,7 +1854,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 234
-        y: 190
+        y: 250
         width: 33
         height: 37
       alignment: 9
@@ -1875,8 +1875,8 @@ TextureImporter:
       name: iron_armor_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 303
-        y: 154
+        x: 497
+        y: 214
         width: 34
         height: 30
       alignment: 9
@@ -1897,8 +1897,8 @@ TextureImporter:
       name: iron_armor_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 34
-        y: 91
+        x: 582
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -1919,8 +1919,8 @@ TextureImporter:
       name: iron_armor_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 68
-        y: 91
+        x: 616
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -1941,8 +1941,8 @@ TextureImporter:
       name: iron_armor_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 102
-        y: 91
+        x: 650
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -1963,8 +1963,8 @@ TextureImporter:
       name: iron_armor_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 637
-        y: 91
+        x: 132
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -1985,8 +1985,8 @@ TextureImporter:
       name: iron_armor_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 268
-        y: 30
+        x: 234
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -2007,8 +2007,8 @@ TextureImporter:
       name: iron_armor_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 301
-        y: 30
+        x: 267
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -2029,8 +2029,8 @@ TextureImporter:
       name: iron_armor_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 334
-        y: 30
+        x: 300
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -2051,8 +2051,8 @@ TextureImporter:
       name: iron_armor_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 30
+        x: 963
+        y: 90
         width: 32
         height: 28
       alignment: 9
@@ -2073,8 +2073,8 @@ TextureImporter:
       name: iron_armor_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 136
-        y: 91
+        x: 684
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -2095,8 +2095,8 @@ TextureImporter:
       name: iron_armor_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 670
-        y: 91
+        x: 165
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -2117,8 +2117,8 @@ TextureImporter:
       name: iron_armor_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 583
-        y: 1
+        x: 902
+        y: 30
         width: 30
         height: 27
       alignment: 9
@@ -2139,8 +2139,8 @@ TextureImporter:
       name: iron_armor_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 498
-        y: 30
+        x: 464
+        y: 59
         width: 30
         height: 28
       alignment: 9
@@ -2161,8 +2161,8 @@ TextureImporter:
       name: iron_armor_dual_die_0
       rect:
         serializedVersion: 2
-        x: 34
-        y: 30
+        x: 0
+        y: 59
         width: 32
         height: 28
       alignment: 9
@@ -2183,8 +2183,8 @@ TextureImporter:
       name: iron_armor_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 507
-        y: 196
+        x: 608
+        y: 256
         width: 34
         height: 31
       alignment: 9
@@ -2205,8 +2205,8 @@ TextureImporter:
       name: iron_armor_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 863
-        y: 197
+        x: 0
+        y: 214
         width: 38
         height: 30
       alignment: 9
@@ -2227,8 +2227,8 @@ TextureImporter:
       name: iron_armor_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 701
-        y: 197
+        x: 835
+        y: 257
         width: 39
         height: 30
       alignment: 9
@@ -2249,8 +2249,8 @@ TextureImporter:
       name: iron_armor_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 550
-        y: 154
+        x: 744
+        y: 214
         width: 32
         height: 30
       alignment: 9
@@ -2271,8 +2271,8 @@ TextureImporter:
       name: iron_armor_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 122
+        x: 355
+        y: 182
         width: 29
         height: 30
       alignment: 9
@@ -2293,8 +2293,8 @@ TextureImporter:
       name: iron_armor_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 0
-        y: 60
+        x: 740
+        y: 120
         width: 28
         height: 29
       alignment: 9
@@ -2315,8 +2315,8 @@ TextureImporter:
       name: iron_armor_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 561
-        y: 30
+        x: 648
+        y: 59
         width: 28
         height: 28
       alignment: 9
@@ -2337,8 +2337,8 @@ TextureImporter:
       name: iron_armor_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 68
-        y: 30
+        x: 34
+        y: 59
         width: 32
         height: 28
       alignment: 9
@@ -2359,8 +2359,8 @@ TextureImporter:
       name: iron_armor_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 831
-        y: 30
+        x: 89
+        y: 29
         width: 27
         height: 28
       alignment: 9
@@ -2381,8 +2381,8 @@ TextureImporter:
       name: iron_armor_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 306
-        y: 122
+        x: 847
+        y: 182
         width: 27
         height: 30
       alignment: 9
@@ -2403,8 +2403,8 @@ TextureImporter:
       name: iron_armor_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 849
-        y: 154
+        x: 163
+        y: 182
         width: 30
         height: 30
       alignment: 9
@@ -2425,8 +2425,8 @@ TextureImporter:
       name: iron_armor_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 137
-        y: 0
+        x: 456
+        y: 29
         width: 23
         height: 28
       alignment: 9
@@ -2447,8 +2447,8 @@ TextureImporter:
       name: iron_armor_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 904
-        y: 123
+        x: 443
+        y: 151
         width: 33
         height: 29
       alignment: 9
@@ -2469,8 +2469,8 @@ TextureImporter:
       name: iron_armor_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 615
-        y: 123
+        x: 154
+        y: 151
         width: 35
         height: 29
       alignment: 9
@@ -2491,8 +2491,8 @@ TextureImporter:
       name: iron_armor_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 577
-        y: 123
+        x: 116
+        y: 151
         width: 36
         height: 29
       alignment: 9
@@ -2514,7 +2514,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 337
-        y: 192
+        y: 252
         width: 36
         height: 35
       alignment: 9
@@ -2536,7 +2536,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 90
-        y: 189
+        y: 249
         width: 36
         height: 38
       alignment: 9
@@ -2557,8 +2557,8 @@ TextureImporter:
       name: iron_armor_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 888
-        y: 61
+        x: 857
+        y: 90
         width: 34
         height: 28
       alignment: 9
@@ -2579,8 +2579,8 @@ TextureImporter:
       name: iron_armor_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 306
-        y: 1
+        x: 625
+        y: 30
         width: 35
         height: 27
       alignment: 9
@@ -2601,8 +2601,8 @@ TextureImporter:
       name: iron_armor_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 881
-        y: 154
+        x: 195
+        y: 182
         width: 30
         height: 30
       alignment: 9
@@ -2623,8 +2623,8 @@ TextureImporter:
       name: iron_armor_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 518
-        y: 1
+        x: 837
+        y: 30
         width: 31
         height: 27
       alignment: 9
@@ -2645,8 +2645,8 @@ TextureImporter:
       name: iron_armor_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 798
-        y: 123
+        x: 337
+        y: 151
         width: 34
         height: 29
       alignment: 9
@@ -2668,7 +2668,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 198
-        y: 190
+        y: 250
         width: 34
         height: 37
       alignment: 9
@@ -2690,7 +2690,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 269
-        y: 190
+        y: 250
         width: 33
         height: 37
       alignment: 9
@@ -2711,8 +2711,8 @@ TextureImporter:
       name: iron_armor_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 339
-        y: 154
+        x: 533
+        y: 214
         width: 34
         height: 30
       alignment: 9
@@ -2733,8 +2733,8 @@ TextureImporter:
       name: iron_armor_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 240
-        y: 60
+        x: 209
+        y: 89
         width: 27
         height: 29
       alignment: 9
@@ -2755,8 +2755,8 @@ TextureImporter:
       name: iron_armor_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 471
-        y: 60
+        x: 440
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -2777,8 +2777,8 @@ TextureImporter:
       name: iron_armor_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 269
-        y: 60
+        x: 238
+        y: 89
         width: 27
         height: 29
       alignment: 9
@@ -2799,8 +2799,8 @@ TextureImporter:
       name: iron_armor_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 694
-        y: 60
+        x: 663
+        y: 89
         width: 25
         height: 29
       alignment: 9
@@ -2821,8 +2821,8 @@ TextureImporter:
       name: iron_armor_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 947
-        y: 30
+        x: 263
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2843,8 +2843,8 @@ TextureImporter:
       name: iron_armor_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 975
-        y: 30
+        x: 291
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2865,8 +2865,8 @@ TextureImporter:
       name: iron_armor_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 860
-        y: 30
+        x: 118
+        y: 29
         width: 27
         height: 28
       alignment: 9
@@ -2887,8 +2887,8 @@ TextureImporter:
       name: iron_armor_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 319
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2909,8 +2909,8 @@ TextureImporter:
       name: iron_armor_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 499
-        y: 60
+        x: 468
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -2931,8 +2931,8 @@ TextureImporter:
       name: iron_armor_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 298
-        y: 60
+        x: 267
+        y: 89
         width: 27
         height: 29
       alignment: 9
@@ -2953,8 +2953,8 @@ TextureImporter:
       name: iron_armor_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 734
-        y: 1
+        x: 29
+        y: 0
         width: 27
         height: 27
       alignment: 9
@@ -2975,8 +2975,8 @@ TextureImporter:
       name: iron_armor_two_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 889
-        y: 30
+        x: 147
+        y: 29
         width: 27
         height: 28
       alignment: 9
@@ -2997,8 +2997,8 @@ TextureImporter:
       name: iron_armor_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 621
-        y: 30
+        x: 708
+        y: 59
         width: 28
         height: 28
       alignment: 9
@@ -3019,8 +3019,8 @@ TextureImporter:
       name: iron_armor_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 964
-        y: 91
+        x: 648
+        y: 120
         width: 29
         height: 29
       alignment: 9
@@ -3041,8 +3041,8 @@ TextureImporter:
       name: iron_armor_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 995
-        y: 91
+        x: 679
+        y: 120
         width: 29
         height: 29
       alignment: 9
@@ -3063,8 +3063,8 @@ TextureImporter:
       name: iron_armor_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 480
-        y: 154
+        x: 674
+        y: 214
         width: 33
         height: 30
       alignment: 9
@@ -3085,8 +3085,8 @@ TextureImporter:
       name: iron_armor_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 543
-        y: 196
+        x: 644
+        y: 256
         width: 32
         height: 31
       alignment: 9
@@ -3107,8 +3107,8 @@ TextureImporter:
       name: iron_armor_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 527
-        y: 60
+        x: 496
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -3129,8 +3129,8 @@ TextureImporter:
       name: iron_armor_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 615
-        y: 1
+        x: 934
+        y: 30
         width: 28
         height: 27
       alignment: 9
@@ -3151,12 +3151,12 @@ TextureImporter:
       name: iron_armor_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 186
-        y: 122
+        x: 738
+        y: 59
         width: 28
-        height: 30
+        height: 28
       alignment: 9
-      pivot: {x: 0.4642857, y: -0.033333335}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3173,12 +3173,12 @@ TextureImporter:
       name: iron_armor_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 216
-        y: 122
+        x: 768
+        y: 59
         width: 28
-        height: 30
+        height: 28
       alignment: 9
-      pivot: {x: 0.5, y: -0.033333335}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3195,12 +3195,12 @@ TextureImporter:
       name: iron_armor_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 671
-        y: 196
+        x: 798
+        y: 59
         width: 28
-        height: 31
+        height: 28
       alignment: 9
-      pivot: {x: 0.5, y: -0.032258064}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3217,12 +3217,12 @@ TextureImporter:
       name: iron_armor_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 913
-        y: 154
-        width: 30
-        height: 30
+        x: 828
+        y: 59
+        width: 28
+        height: 28
       alignment: 9
-      pivot: {x: 0.36666667, y: 0}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3239,12 +3239,12 @@ TextureImporter:
       name: iron_armor_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 945
-        y: 154
-        width: 30
-        height: 30
+        x: 858
+        y: 59
+        width: 28
+        height: 28
       alignment: 9
-      pivot: {x: 0.36666667, y: 0}
+      pivot: {x: 0.4642857, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3261,12 +3261,12 @@ TextureImporter:
       name: iron_armor_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 335
-        y: 122
+        x: 176
+        y: 29
         width: 27
-        height: 30
+        height: 28
       alignment: 9
-      pivot: {x: 0.44444445, y: 0}
+      pivot: {x: 0.4814815, y: -0.035714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3283,8 +3283,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 364
-        y: 122
+        x: 905
+        y: 182
         width: 27
         height: 30
       alignment: 9
@@ -3305,8 +3305,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 555
-        y: 60
+        x: 524
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -3327,8 +3327,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 327
-        y: 60
+        x: 296
+        y: 89
         width: 27
         height: 29
       alignment: 9
@@ -3349,8 +3349,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 393
-        y: 122
+        x: 934
+        y: 182
         width: 27
         height: 30
       alignment: 9
@@ -3371,8 +3371,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 62
-        y: 122
+        x: 603
+        y: 182
         width: 29
         height: 30
       alignment: 9
@@ -3393,8 +3393,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 939
-        y: 123
+        x: 478
+        y: 151
         width: 33
         height: 29
       alignment: 9
@@ -3415,8 +3415,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 703
-        y: 91
+        x: 198
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -3437,8 +3437,8 @@ TextureImporter:
       name: iron_armor_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 721
-        y: 60
+        x: 690
+        y: 89
         width: 25
         height: 29
       alignment: 9
@@ -3459,8 +3459,8 @@ TextureImporter:
       name: iron_armor_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 651
-        y: 30
+        x: 888
+        y: 59
         width: 28
         height: 28
       alignment: 9
@@ -3481,8 +3481,8 @@ TextureImporter:
       name: iron_armor_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 791
-        y: 2
+        x: 86
+        y: 1
         width: 26
         height: 26
       alignment: 9
@@ -3503,8 +3503,8 @@ TextureImporter:
       name: iron_armor_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 583
-        y: 60
+        x: 552
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -3525,8 +3525,8 @@ TextureImporter:
       name: iron_armor_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 977
-        y: 154
+        x: 323
+        y: 182
         width: 30
         height: 30
       alignment: 9
@@ -3547,8 +3547,8 @@ TextureImporter:
       name: iron_armor_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 162
-        y: 0
+        x: 481
+        y: 29
         width: 22
         height: 28
       alignment: 9
@@ -3569,8 +3569,8 @@ TextureImporter:
       name: iron_armor_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 93
-        y: 122
+        x: 634
+        y: 182
         width: 29
         height: 30
       alignment: 9
@@ -3591,8 +3591,8 @@ TextureImporter:
       name: iron_armor_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 736
-        y: 91
+        x: 231
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -3613,8 +3613,8 @@ TextureImporter:
       name: iron_armor_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 28
-        y: 0
+        x: 347
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -3636,7 +3636,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 186
+        y: 246
         width: 26
         height: 41
       alignment: 9
@@ -3658,7 +3658,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 62
-        y: 187
+        y: 247
         width: 26
         height: 40
       alignment: 9
@@ -3679,8 +3679,8 @@ TextureImporter:
       name: iron_armor_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 652
-        y: 123
+        x: 191
+        y: 151
         width: 35
         height: 29
       alignment: 9
@@ -3701,8 +3701,8 @@ TextureImporter:
       name: iron_armor_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 343
-        y: 1
+        x: 662
+        y: 30
         width: 35
         height: 27
       alignment: 9
@@ -3723,8 +3723,8 @@ TextureImporter:
       name: iron_armor_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 380
-        y: 1
+        x: 699
+        y: 30
         width: 35
         height: 27
       alignment: 9
@@ -3745,8 +3745,8 @@ TextureImporter:
       name: iron_armor_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 56
-        y: 0
+        x: 375
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -3767,8 +3767,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 900
-        y: 91
+        x: 491
+        y: 120
         width: 30
         height: 29
       alignment: 9
@@ -3789,8 +3789,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 408
-        y: 193
+        x: 441
+        y: 253
         width: 26
         height: 34
       alignment: 9
@@ -3811,8 +3811,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 246
-        y: 122
+        x: 787
+        y: 182
         width: 28
         height: 30
       alignment: 9
@@ -3833,8 +3833,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 515
-        y: 154
+        x: 709
+        y: 214
         width: 33
         height: 30
       alignment: 9
@@ -3855,8 +3855,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 417
-        y: 1
+        x: 736
+        y: 30
         width: 32
         height: 27
       alignment: 9
@@ -3877,8 +3877,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 356
-        y: 60
+        x: 325
+        y: 89
         width: 27
         height: 29
       alignment: 9
@@ -3899,8 +3899,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 611
-        y: 60
+        x: 580
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -3921,8 +3921,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 681
-        y: 30
+        x: 918
+        y: 59
         width: 28
         height: 28
       alignment: 9
@@ -3943,8 +3943,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 711
-        y: 30
+        x: 948
+        y: 59
         width: 28
         height: 28
       alignment: 9
@@ -3965,8 +3965,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 30
-        y: 60
+        x: 980
+        y: 120
         width: 28
         height: 29
       alignment: 9
@@ -3987,8 +3987,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 461
-        y: 123
+        x: 0
+        y: 151
         width: 37
         height: 29
       alignment: 9
@@ -4009,8 +4009,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 500
-        y: 123
+        x: 39
+        y: 151
         width: 37
         height: 29
       alignment: 9
@@ -4031,8 +4031,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 276
-        y: 122
+        x: 817
+        y: 182
         width: 28
         height: 30
       alignment: 9
@@ -4053,8 +4053,8 @@ TextureImporter:
       name: iron_armor_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 748
-        y: 60
+        x: 717
+        y: 89
         width: 25
         height: 29
       alignment: 9
@@ -4075,8 +4075,8 @@ TextureImporter:
       name: iron_armor_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 763
-        y: 1
+        x: 58
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -4097,8 +4097,8 @@ TextureImporter:
       name: iron_armor_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 60
-        y: 60
+        x: 0
+        y: 89
         width: 28
         height: 29
       alignment: 9
@@ -4119,8 +4119,8 @@ TextureImporter:
       name: iron_armor_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 124
-        y: 122
+        x: 665
+        y: 182
         width: 29
         height: 30
       alignment: 9
@@ -4141,8 +4141,8 @@ TextureImporter:
       name: iron_armor_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 609
-        y: 196
+        x: 743
+        y: 256
         width: 29
         height: 31
       alignment: 9
@@ -4163,8 +4163,8 @@ TextureImporter:
       name: iron_armor_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 90
-        y: 60
+        x: 30
+        y: 89
         width: 28
         height: 29
       alignment: 9
@@ -4185,8 +4185,8 @@ TextureImporter:
       name: iron_armor_bow_idle_0
       rect:
         serializedVersion: 2
-        x: 170
-        y: 91
+        x: 718
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -4207,8 +4207,8 @@ TextureImporter:
       name: iron_armor_bow_idle_1
       rect:
         serializedVersion: 2
-        x: 204
-        y: 91
+        x: 752
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -4229,8 +4229,8 @@ TextureImporter:
       name: iron_armor_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 238
-        y: 91
+        x: 786
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -4251,8 +4251,8 @@ TextureImporter:
       name: iron_armor_bow_die_0
       rect:
         serializedVersion: 2
-        x: 400
-        y: 30
+        x: 366
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -4273,8 +4273,8 @@ TextureImporter:
       name: iron_armor_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 272
-        y: 91
+        x: 820
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -4295,8 +4295,8 @@ TextureImporter:
       name: iron_armor_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 191
-        y: 154
+        x: 349
+        y: 214
         width: 36
         height: 30
       alignment: 9
@@ -4317,8 +4317,8 @@ TextureImporter:
       name: iron_armor_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 903
-        y: 197
+        x: 40
+        y: 214
         width: 38
         height: 30
       alignment: 9
@@ -4339,8 +4339,8 @@ TextureImporter:
       name: iron_armor_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 154
+        x: 158
+        y: 214
         width: 37
         height: 30
       alignment: 9
@@ -4361,8 +4361,8 @@ TextureImporter:
       name: iron_armor_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 306
-        y: 91
+        x: 854
+        y: 151
         width: 32
         height: 29
       alignment: 9
@@ -4383,8 +4383,8 @@ TextureImporter:
       name: iron_armor_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 451
-        y: 1
+        x: 770
+        y: 30
         width: 32
         height: 27
       alignment: 9
@@ -4405,8 +4405,8 @@ TextureImporter:
       name: iron_armor_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 268
-        y: 1
+        x: 587
+        y: 30
         width: 36
         height: 27
       alignment: 9
@@ -4427,8 +4427,8 @@ TextureImporter:
       name: iron_armor_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 775
-        y: 61
+        x: 744
+        y: 90
         width: 36
         height: 28
       alignment: 9
@@ -4449,8 +4449,8 @@ TextureImporter:
       name: iron_armor_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 813
-        y: 61
+        x: 782
+        y: 90
         width: 36
         height: 28
       alignment: 9
@@ -4471,8 +4471,8 @@ TextureImporter:
       name: iron_armor_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 186
-        y: 1
+        x: 505
+        y: 30
         width: 40
         height: 27
       alignment: 9
@@ -4493,8 +4493,8 @@ TextureImporter:
       name: iron_armor_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 689
-        y: 123
+        x: 228
+        y: 151
         width: 35
         height: 29
       alignment: 9
@@ -4515,8 +4515,8 @@ TextureImporter:
       name: iron_armor_dual_double_0
       rect:
         serializedVersion: 2
-        x: 584
-        y: 154
+        x: 778
+        y: 214
         width: 32
         height: 30
       alignment: 9
@@ -4537,8 +4537,8 @@ TextureImporter:
       name: iron_armor_dual_double_1
       rect:
         serializedVersion: 2
-        x: 266
-        y: 154
+        x: 424
+        y: 214
         width: 35
         height: 30
       alignment: 9
@@ -4559,8 +4559,8 @@ TextureImporter:
       name: iron_armor_dual_double_2
       rect:
         serializedVersion: 2
-        x: 742
-        y: 197
+        x: 876
+        y: 257
         width: 39
         height: 30
       alignment: 9
@@ -4581,8 +4581,8 @@ TextureImporter:
       name: iron_armor_dual_double_3
       rect:
         serializedVersion: 2
-        x: 618
-        y: 154
+        x: 812
+        y: 214
         width: 32
         height: 30
       alignment: 9
@@ -4603,8 +4603,8 @@ TextureImporter:
       name: iron_armor_dual_double_4
       rect:
         serializedVersion: 2
-        x: 667
-        y: 60
+        x: 636
+        y: 89
         width: 25
         height: 29
       alignment: 9
@@ -4625,8 +4625,8 @@ TextureImporter:
       name: iron_armor_dual_double_5
       rect:
         serializedVersion: 2
-        x: 31
-        y: 122
+        x: 386
+        y: 182
         width: 29
         height: 30
       alignment: 9
@@ -4647,8 +4647,8 @@ TextureImporter:
       name: iron_armor_dual_double_6
       rect:
         serializedVersion: 2
-        x: 443
-        y: 60
+        x: 412
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -4669,8 +4669,8 @@ TextureImporter:
       name: iron_armor_dual_double_7
       rect:
         serializedVersion: 2
-        x: 591
-        y: 30
+        x: 678
+        y: 59
         width: 28
         height: 28
       alignment: 9
@@ -4691,8 +4691,8 @@ TextureImporter:
       name: iron_armor_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 974
-        y: 123
+        x: 513
+        y: 151
         width: 33
         height: 29
       alignment: 9
@@ -4713,8 +4713,8 @@ TextureImporter:
       name: iron_armor_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 102
-        y: 30
+        x: 68
+        y: 59
         width: 32
         height: 28
       alignment: 9
@@ -4735,8 +4735,8 @@ TextureImporter:
       name: iron_armor_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 367
-        y: 30
+        x: 333
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -4757,8 +4757,8 @@ TextureImporter:
       name: iron_armor_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 769
-        y: 91
+        x: 264
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -4779,8 +4779,8 @@ TextureImporter:
       name: iron_armor_staff_idle_1
       rect:
         serializedVersion: 2
-        x: 802
-        y: 91
+        x: 297
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -4801,8 +4801,8 @@ TextureImporter:
       name: iron_armor_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 835
-        y: 91
+        x: 330
+        y: 120
         width: 31
         height: 29
       alignment: 9
@@ -4823,8 +4823,8 @@ TextureImporter:
       name: iron_armor_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 120
-        y: 60
+        x: 60
+        y: 89
         width: 28
         height: 29
       alignment: 9
@@ -4845,8 +4845,8 @@ TextureImporter:
       name: iron_armor_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 741
-        y: 30
+        x: 978
+        y: 59
         width: 28
         height: 28
       alignment: 9
@@ -4867,8 +4867,8 @@ TextureImporter:
       name: iron_armor_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 771
-        y: 30
+        x: 0
+        y: 29
         width: 28
         height: 28
       alignment: 9
@@ -4889,8 +4889,8 @@ TextureImporter:
       name: iron_armor_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 918
-        y: 30
+        x: 234
+        y: 29
         width: 27
         height: 28
       alignment: 9
@@ -4911,8 +4911,8 @@ TextureImporter:
       name: iron_armor_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 84
-        y: 0
+        x: 403
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -4933,8 +4933,8 @@ TextureImporter:
       name: iron_armor_staff_walk_2
       rect:
         serializedVersion: 2
-        x: 639
-        y: 60
+        x: 608
+        y: 89
         width: 26
         height: 29
       alignment: 9
@@ -4955,8 +4955,8 @@ TextureImporter:
       name: iron_armor_staff_walk_3
       rect:
         serializedVersion: 2
-        x: 385
-        y: 60
+        x: 354
+        y: 89
         width: 27
         height: 29
       alignment: 9
@@ -4977,8 +4977,8 @@ TextureImporter:
       name: iron_armor_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 645
-        y: 1
+        x: 964
+        y: 30
         width: 28
         height: 27
       alignment: 9
@@ -4999,8 +4999,8 @@ TextureImporter:
       name: iron_armor_staff_walk_5
       rect:
         serializedVersion: 2
-        x: 801
-        y: 30
+        x: 30
+        y: 29
         width: 28
         height: 28
       alignment: 9
@@ -5021,8 +5021,8 @@ TextureImporter:
       name: iron_armor_staff_die_0
       rect:
         serializedVersion: 2
-        x: 433
-        y: 30
+        x: 399
+        y: 59
         width: 31
         height: 28
       alignment: 9
@@ -5043,8 +5043,8 @@ TextureImporter:
       name: iron_armor_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 150
-        y: 60
+        x: 90
+        y: 89
         width: 28
         height: 29
       alignment: 9
@@ -5065,8 +5065,8 @@ TextureImporter:
       name: iron_armor_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 932
-        y: 91
+        x: 523
+        y: 120
         width: 30
         height: 29
       alignment: 9
@@ -5087,8 +5087,8 @@ TextureImporter:
       name: iron_armor_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 751
-        y: 154
+        x: 33
+        y: 182
         width: 31
         height: 30
       alignment: 9
@@ -5109,8 +5109,8 @@ TextureImporter:
       name: iron_armor_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 784
-        y: 154
+        x: 66
+        y: 182
         width: 31
         height: 30
       alignment: 9
@@ -5131,8 +5131,8 @@ TextureImporter:
       name: iron_armor_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 414
-        y: 60
+        x: 383
+        y: 89
         width: 27
         height: 29
       alignment: 9
@@ -5153,8 +5153,8 @@ TextureImporter:
       name: iron_armor_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 675
-        y: 1
+        x: 994
+        y: 30
         width: 28
         height: 27
       alignment: 9
@@ -5175,8 +5175,8 @@ TextureImporter:
       name: iron_armor_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 180
-        y: 60
+        x: 120
+        y: 89
         width: 28
         height: 29
       alignment: 9
@@ -5197,8 +5197,8 @@ TextureImporter:
       name: iron_armor_staff_shout_2
       rect:
         serializedVersion: 2
-        x: 155
-        y: 122
+        x: 696
+        y: 182
         width: 29
         height: 30
       alignment: 9
@@ -5219,8 +5219,8 @@ TextureImporter:
       name: iron_armor_staff_shout_3
       rect:
         serializedVersion: 2
-        x: 640
-        y: 196
+        x: 774
+        y: 256
         width: 29
         height: 31
       alignment: 9
@@ -5241,8 +5241,8 @@ TextureImporter:
       name: iron_armor_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 210
-        y: 60
+        x: 150
+        y: 89
         width: 28
         height: 29
       alignment: 9
@@ -5255,6 +5255,930 @@ TextureImporter:
       bones: []
       spriteID: bc92e1364efd1384aa3654a3cc1c09e0
       internalID: 529302797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 89
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e988410192a74e4ea76bd7387e43301
+      internalID: -1086277142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0de8894756e47c245997970ef830543a
+      internalID: 1576327323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 120
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68e5704e6620aa744b0c3143ccbfe70b
+      internalID: 502987712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 120
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85aff3c442988424aa19f6183dbe3660
+      internalID: 589743773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 120
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44827586, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09b5d94a8f67f9f4386dd3835119db16
+      internalID: -1761177062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 120
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47d5bc7109e6f2e41855f6836e54883c
+      internalID: 356421959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 120
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f3dff164d3b561409ecb87fcc311b51
+      internalID: -1314309683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 120
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d016944bf0b2af74e849cfd5a7dd3f0d
+      internalID: -201596518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 182
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7bd1f2b4ffe68c47b858468f4a4ac1e
+      internalID: 51193047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 879
+        y: 214
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fda023979e49784c862ab3618791026
+      internalID: -186205174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 214
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e436a1e2a39907419ca80614372bf7a
+      internalID: 1911000955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 214
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59b310359fb46f244a077c3bedc5af96
+      internalID: -114902110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 256
+        width: 31
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd0c144f8e85a841bd66da90e8e1bc8
+      internalID: 167374719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 254
+        width: 31
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80e11c9f119badf4f82799859c1960f0
+      internalID: -369301269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 253
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 381e39470ea84c84186cee89d2728324
+      internalID: -799905921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 252
+        width: 31
+        height: 35
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee366f7a8e71bb54699f414e65429508
+      internalID: -529212698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 250
+        width: 31
+        height: 37
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1024205bbe7fd844a0c328541ad444b
+      internalID: -1147646323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 254
+        width: 33
+        height: 33
+      alignment: 9
+      pivot: {x: 0.3939394, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbfbe7f896869be439a81800215487cd
+      internalID: 913571352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 214
+        width: 36
+        height: 30
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ebfd6d3a5260494d96a8902762f380b
+      internalID: 14753090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 214
+        width: 34
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb552636dde372b43be03e15ae638a76
+      internalID: 861155083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 151
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c666400b48c8858468a7ca5bdc29dc4b
+      internalID: 1567961931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 481b3b2604c4a8b49a5f5154833f996e
+      internalID: 1398096081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d12e500d01bff446848ca1ecc51cd80
+      internalID: -494638040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 667f2e7010639924c899b55838b8aa84
+      internalID: -1413837408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dd67fa99d56a524fb88bfa39fe60e32
+      internalID: 1183044145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7e94f05ede86974fa36aff502ebf60a
+      internalID: 1671368206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e42a8c23002bc774dbbaa43ee6ac97a9
+      internalID: 1403700745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dea7af25db026649b55ed931831a92f
+      internalID: -413533038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 120
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 863da13c5e4faa74aac2b56c7bd024e6
+      internalID: 959805872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 182
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4114667d78327c247960e3e6a95bc6d6
+      internalID: -635466390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 182
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32ef4823269f6d84489ed912b6377733
+      internalID: 1612941642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 182
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6ca3fdf193f7da4cb31057281bb14d5
+      internalID: -124468470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 182
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 192340fec29633b42884a501392919ef
+      internalID: -1013565664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 182
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5cf713d36a746948846a13aa53682f5
+      internalID: 595345928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 182
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04adb4a5c62974f4b8201db77a9efbd4
+      internalID: -285467284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 182
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3321d1abc3c1cfb46bd7922a39875040
+      internalID: -1017768874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 256
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74058219f2e8b2144bdf73897a204563
+      internalID: 2020995959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 182
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5322c0cb006f11e40a075bb559d3f39b
+      internalID: 1734739116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 182
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4da4e341cd6de2488a8283bde109c73
+      internalID: -985856560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 182
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb0b621bcf4e81a409b23eb5bdedc5b8
+      internalID: 1614038416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 182
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cecce712525cfef45a5e1bda37a9539c
+      internalID: 115457235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_armor_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 182
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb1167c232636e84abdd947b1bfaa96f
+      internalID: -924381042
       vertices: []
       indices: 
       edges: []
@@ -5344,10 +6268,31 @@ TextureImporter:
       iron_armor_one_handed_attack_4: 853569930
       iron_armor_one_handed_cast_0: -1836020318
       iron_armor_one_handed_cast_1: -1327088659
+      iron_armor_one_handed_cast_10: -1761177062
+      iron_armor_one_handed_cast_11: 356421959
+      iron_armor_one_handed_cast_12: -1314309683
+      iron_armor_one_handed_cast_13: -201596518
+      iron_armor_one_handed_cast_14: 51193047
+      iron_armor_one_handed_cast_15: -186205174
+      iron_armor_one_handed_cast_16: 1911000955
+      iron_armor_one_handed_cast_17: -114902110
+      iron_armor_one_handed_cast_18: 167374719
+      iron_armor_one_handed_cast_19: -369301269
       iron_armor_one_handed_cast_2: -674783204
+      iron_armor_one_handed_cast_20: -799905921
+      iron_armor_one_handed_cast_21: -529212698
+      iron_armor_one_handed_cast_22: -1147646323
+      iron_armor_one_handed_cast_23: 913571352
+      iron_armor_one_handed_cast_24: 14753090
+      iron_armor_one_handed_cast_25: 861155083
+      iron_armor_one_handed_cast_26: 1567961931
       iron_armor_one_handed_cast_3: 1130083082
       iron_armor_one_handed_cast_4: -1064089186
       iron_armor_one_handed_cast_5: 1677944926
+      iron_armor_one_handed_cast_6: -1086277142
+      iron_armor_one_handed_cast_7: 1576327323
+      iron_armor_one_handed_cast_8: 502987712
+      iron_armor_one_handed_cast_9: 589743773
       iron_armor_one_handed_die_0: 597464724
       iron_armor_one_handed_die_1: -1309682879
       iron_armor_one_handed_die_2: -1304058911
@@ -5424,11 +6369,32 @@ TextureImporter:
       iron_armor_two_handed_attack_4: -1590761499
       iron_armor_two_handed_cast_0: 320629178
       iron_armor_two_handed_cast_1: -1213317950
+      iron_armor_two_handed_cast_10: 1183044145
+      iron_armor_two_handed_cast_11: 1671368206
+      iron_armor_two_handed_cast_12: 1403700745
+      iron_armor_two_handed_cast_13: -413533038
+      iron_armor_two_handed_cast_14: 959805872
+      iron_armor_two_handed_cast_15: -635466390
+      iron_armor_two_handed_cast_16: 1612941642
+      iron_armor_two_handed_cast_17: -124468470
+      iron_armor_two_handed_cast_18: -1013565664
+      iron_armor_two_handed_cast_19: 595345928
       iron_armor_two_handed_cast_2: 1865992134
+      iron_armor_two_handed_cast_20: -285467284
+      iron_armor_two_handed_cast_21: -1017768874
+      iron_armor_two_handed_cast_22: 2020995959
+      iron_armor_two_handed_cast_23: 1734739116
+      iron_armor_two_handed_cast_24: -985856560
+      iron_armor_two_handed_cast_25: 1614038416
+      iron_armor_two_handed_cast_26: 115457235
+      iron_armor_two_handed_cast_27: -924381042
       iron_armor_two_handed_cast_3: 703325714
       iron_armor_two_handed_cast_4: -937019777
       iron_armor_two_handed_cast_5: -775431307
       iron_armor_two_handed_cast_6: -347090868
+      iron_armor_two_handed_cast_7: 1398096081
+      iron_armor_two_handed_cast_8: -494638040
+      iron_armor_two_handed_cast_9: -1413837408
       iron_armor_two_handed_die_0: -2144176247
       iron_armor_two_handed_double_0: 387048806
       iron_armor_two_handed_double_1: -982355140

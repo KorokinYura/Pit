@@ -321,7 +321,7 @@ TextureImporter:
       name: wooden_shield_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 110
+        x: 593
         y: 1
         width: 22
         height: 20
@@ -519,7 +519,7 @@ TextureImporter:
       name: wooden_shield_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 624
+        x: 648
         y: 23
         width: 21
         height: 21
@@ -541,7 +541,7 @@ TextureImporter:
       name: wooden_shield_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 134
+        x: 617
         y: 1
         width: 21
         height: 20
@@ -563,7 +563,7 @@ TextureImporter:
       name: wooden_shield_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 180
+        x: 663
         y: 2
         width: 22
         height: 19
@@ -585,7 +585,7 @@ TextureImporter:
       name: wooden_shield_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 157
+        x: 640
         y: 1
         width: 21
         height: 20
@@ -651,7 +651,7 @@ TextureImporter:
       name: wooden_shield_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 647
+        x: 671
         y: 23
         width: 21
         height: 21
@@ -673,7 +673,7 @@ TextureImporter:
       name: wooden_shield_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 670
+        x: 694
         y: 23
         width: 21
         height: 21
@@ -717,7 +717,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 693
+        x: 717
         y: 23
         width: 21
         height: 21
@@ -739,12 +739,12 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 716
+        x: 740
         y: 23
         width: 21
         height: 21
       alignment: 9
-      pivot: {x: 0.2857143, y: -0.2857143}
+      pivot: {x: 0.2857143, y: -0.04761905}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -761,12 +761,12 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 739
+        x: 763
         y: 23
         width: 21
         height: 21
       alignment: 9
-      pivot: {x: 0.2857143, y: -0.3809524}
+      pivot: {x: 0.2857143, y: -0.0952381}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -783,12 +783,12 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 762
+        x: 786
         y: 23
         width: 21
         height: 21
       alignment: 9
-      pivot: {x: 0.2857143, y: -0.3809524}
+      pivot: {x: 0.2857143, y: -0.0952381}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -805,12 +805,12 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 312
+        x: 809
         y: 23
-        width: 22
+        width: 21
         height: 21
       alignment: 9
-      pivot: {x: 0.8181818, y: -0.2857143}
+      pivot: {x: 0.2857143, y: -0.0952381}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -827,12 +827,12 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 336
+        x: 832
         y: 23
-        width: 22
+        width: 21
         height: 21
       alignment: 9
-      pivot: {x: 0.8636364, y: -0.0952381}
+      pivot: {x: 0.2857143, y: -0.14285715}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -849,8 +849,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 785
-        y: 23
+        x: 253
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -871,8 +871,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 808
-        y: 23
+        x: 276
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -893,7 +893,7 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 360
+        x: 384
         y: 23
         width: 22
         height: 21
@@ -915,8 +915,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 831
-        y: 23
+        x: 299
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -937,7 +937,7 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 384
+        x: 408
         y: 23
         width: 22
         height: 21
@@ -959,7 +959,7 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 408
+        x: 432
         y: 23
         width: 22
         height: 21
@@ -981,7 +981,7 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 432
+        x: 456
         y: 23
         width: 22
         height: 21
@@ -1003,8 +1003,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 854
-        y: 23
+        x: 322
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -1025,7 +1025,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 67
+        x: 550
         y: 0
         width: 18
         height: 21
@@ -1047,7 +1047,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 23
+        x: 506
         y: 0
         width: 20
         height: 21
@@ -1069,7 +1069,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 87
+        x: 570
         y: 0
         width: 11
         height: 21
@@ -1091,7 +1091,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 204
+        x: 687
         y: 2
         width: 21
         height: 19
@@ -1113,7 +1113,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 100
+        x: 583
         y: 0
         width: 8
         height: 21
@@ -1135,7 +1135,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 45
+        x: 528
         y: 0
         width: 20
         height: 21
@@ -1157,7 +1157,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 456
+        x: 480
         y: 23
         width: 22
         height: 21
@@ -1179,8 +1179,8 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 877
-        y: 23
+        x: 345
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -1201,7 +1201,7 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 480
+        x: 504
         y: 23
         width: 22
         height: 21
@@ -1223,8 +1223,8 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 900
-        y: 23
+        x: 368
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -1245,8 +1245,8 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 923
-        y: 23
+        x: 391
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -1267,7 +1267,7 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 504
+        x: 528
         y: 23
         width: 22
         height: 21
@@ -1289,7 +1289,7 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 528
+        x: 552
         y: 23
         width: 22
         height: 21
@@ -1311,8 +1311,8 @@ TextureImporter:
       name: wooden_shield_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 946
-        y: 23
+        x: 414
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -1333,7 +1333,7 @@ TextureImporter:
       name: wooden_shield_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 552
+        x: 576
         y: 23
         width: 22
         height: 21
@@ -1355,7 +1355,7 @@ TextureImporter:
       name: wooden_shield_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 576
+        x: 600
         y: 23
         width: 22
         height: 21
@@ -1377,7 +1377,7 @@ TextureImporter:
       name: wooden_shield_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 600
+        x: 624
         y: 23
         width: 22
         height: 21
@@ -1399,8 +1399,8 @@ TextureImporter:
       name: wooden_shield_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 969
-        y: 23
+        x: 437
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -1421,8 +1421,8 @@ TextureImporter:
       name: wooden_shield_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 992
-        y: 23
+        x: 460
+        y: 0
         width: 21
         height: 21
       alignment: 9
@@ -1443,7 +1443,7 @@ TextureImporter:
       name: wooden_shield_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 0
+        x: 483
         y: 0
         width: 21
         height: 21
@@ -1457,6 +1457,468 @@ TextureImporter:
       bones: []
       spriteID: 7e754c667f50ce84db49d46ceebfa1a3
       internalID: 1312594691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 343ed7bf7595e0c40bf99255a513751b
+      internalID: -347118054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85df3faec83654343906a95b2491da30
+      internalID: 1153268297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 079924eabd2933143ac2a66ed87c6e50
+      internalID: -912569007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2360dd3716c2c84f8d90c289f4ebf51
+      internalID: 744440466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80461e4ba4cb41443b12fe6deed0a0db
+      internalID: -1846241509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fa7b4810b5f0504694a81b746b63de5
+      internalID: 1117320369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8f335e29e238d44296fe7179ac6f256
+      internalID: 464967001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7356c9ebf82cfd649806b8641d8d1ab1
+      internalID: -1337950200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e4b426ae93d1f47a61ccceec08be50
+      internalID: 376375017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e3706f8a3231e34eb398405805444ae
+      internalID: -944160916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aab7a267a2fc2ae48955145c7784f84b
+      internalID: 831020999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4d0514051aef8f409cdd4c13438f0aa
+      internalID: -1458151300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcfda068b405d944287c2733f39132b8
+      internalID: -1059638143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6468fc2c6319bb44cbab76ded6f78354
+      internalID: -828923655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f86847eb92639644b306bc55e3abf72
+      internalID: 1410813936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 264bb0f7d572c034696290bd4d3b26ef
+      internalID: -1018338595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaf640547968fdb4682696d44d302641
+      internalID: -455264357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 23
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a3c6e9a1ff415a4ba0a8c9c6ae7f087
+      internalID: 292094308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 23
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd22851b01643ad4ab96c2ac7daff2fb
+      internalID: 2044268142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.85714287, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 937c9c273ea50be438c8b29af549c561
+      internalID: -1105384650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 23
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b77e0426e6845d4e93e1d7e6f8b98aa
+      internalID: -355211658
       vertices: []
       indices: 
       edges: []
@@ -1482,10 +1944,31 @@ TextureImporter:
       wooden_shield_one_handed_attack_4: 1523362010
       wooden_shield_one_handed_cast_0: -978284659
       wooden_shield_one_handed_cast_1: 657085784
+      wooden_shield_one_handed_cast_10: -1846241509
+      wooden_shield_one_handed_cast_11: 1117320369
+      wooden_shield_one_handed_cast_12: 464967001
+      wooden_shield_one_handed_cast_13: -1337950200
+      wooden_shield_one_handed_cast_14: 376375017
+      wooden_shield_one_handed_cast_15: -944160916
+      wooden_shield_one_handed_cast_16: 831020999
+      wooden_shield_one_handed_cast_17: -1458151300
+      wooden_shield_one_handed_cast_18: -1059638143
+      wooden_shield_one_handed_cast_19: -828923655
       wooden_shield_one_handed_cast_2: -754438761
+      wooden_shield_one_handed_cast_20: 1410813936
+      wooden_shield_one_handed_cast_21: -1018338595
+      wooden_shield_one_handed_cast_22: -455264357
+      wooden_shield_one_handed_cast_23: 292094308
+      wooden_shield_one_handed_cast_24: 2044268142
+      wooden_shield_one_handed_cast_25: -1105384650
+      wooden_shield_one_handed_cast_26: -355211658
       wooden_shield_one_handed_cast_3: -1787937283
       wooden_shield_one_handed_cast_4: 660998035
       wooden_shield_one_handed_cast_5: 671025201
+      wooden_shield_one_handed_cast_6: -347118054
+      wooden_shield_one_handed_cast_7: 1153268297
+      wooden_shield_one_handed_cast_8: -912569007
+      wooden_shield_one_handed_cast_9: 744440466
       wooden_shield_one_handed_die_0: -598669177
       wooden_shield_one_handed_die_1: 465997444
       wooden_shield_one_handed_die_2: 994920663
