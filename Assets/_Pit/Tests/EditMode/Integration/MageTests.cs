@@ -661,6 +661,7 @@ namespace Pit.Tests.Integration
             sim.PutOnBar(mage, 2, MageContent.Spark, isLooped: true);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
 
+            // Its own mana would pay for the meteor and no ball after it, which is not what this checks.
             var swings = SwungWithMana(sim, mage, 100, 190);
 
             Assert.That(swings[0], Is.EqualTo(Id(MageContent.Meteor)));
@@ -708,6 +709,7 @@ namespace Pit.Tests.Integration
             KnowSpells(sim, mage, isLooped: true);
             sim.SpawnEnemy("rat", Arena, new float2(3f, 1.5f));
 
+            // One round costs more than its mana, which is not what this checks.
             var swings = SwungWithMana(sim, mage, 100, 230);
 
             Assert.That(swings.Distinct(), Is.EquivalentTo(_spells.Select(Id)));
@@ -1240,7 +1242,7 @@ namespace Pit.Tests.Integration
             for (int i = 0; i < 60; i++)
             {
                 sim.Tick();
-                bursts -= sim.Events<AreaHitEvent>().Length;
+                bursts -= sim.Events<AreaHitEvent>().Count(area => area.SkillId == Id(MageContent.Fireball));
                 if (bursts <= 0)
                 {
                     sim.Tick();

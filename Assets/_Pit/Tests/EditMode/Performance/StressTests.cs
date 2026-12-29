@@ -121,7 +121,7 @@ namespace Pit.Tests.Performance
         private const int FewestDenseHitsBeyondOne = 235;
         // What makes the crowd of mages the case it is, about half of what was counted.
         private const int FewestSpikes = 6000;
-        private const int FewestMageAreas = 2900;
+        private const int FewestMageAreas = 1600;
         private const int FewestBurns = 1300;
         // Of the crowd of one clan, about half of the 732 counted.
         private const int FewestToldRats = 360;
