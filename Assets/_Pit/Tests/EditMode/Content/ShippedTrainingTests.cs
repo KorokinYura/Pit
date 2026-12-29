@@ -95,7 +95,8 @@ namespace Pit.Tests.Content
         {
             var starter = _content.Classes.Find(candidate => candidate.Key == classKey);
             var gear = starter.StartingGear.Select(key => _content.Items.Find(item => item.Key == key)).ToList();
-            var skills = starter.Learnable.Where(learnable => learnable.Level <= 2 && string.IsNullOrEmpty(learnable.Book))
+            int level = Quest(3).Objectives.Single(objective => objective.Kind == QuestObjectiveKind.ReachLevel).Count;
+            var skills = starter.Learnable.Where(learnable => learnable.Level <= level && string.IsNullOrEmpty(learnable.Book))
                 .Select(learnable => _content.Skills.Find(skill => skill.Key == learnable.Skill)).ToList();
 
             Assert.That(skills, Is.Not.Empty);
