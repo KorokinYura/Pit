@@ -127,10 +127,32 @@ namespace Pit.ForeignLoad
             return "^(?:" + string.Join("|", patterns.ToArray()) + ")$";
         }
 
+        /// <summary>The limits that the test's load passed, for the reader; empty for a quiet test.</summary>
+        public string Excess(TimedTest test)
+        {
+            var passed = new List<string>();
+            // A load that isn't a number is over no limit.
+            if (test.Load.CpuAverage > _cpuLimit)
+            {
+                passed.Add(Over("processor", _cpuLimit));
+            }
+
+            if (test.Load.GpuAverage > _gpuLimit)
+            {
+                passed.Add(Over("graphics card", _gpuLimit));
+            }
+
+            return string.Join(", ", passed.ToArray());
+        }
+
+        private string Over(string part, double limit)
+        {
+            return string.Format(CultureInfo.InvariantCulture, "{0} over {1} %", part, limit);
+        }
+
         private bool IsNoisy(TimedTest test)
         {
-            // A load that isn't a number is over no limit.
-            return test.Load.CpuAverage > _cpuLimit || test.Load.GpuAverage > _gpuLimit;
+            return Excess(test).Length > 0;
         }
     }
 }

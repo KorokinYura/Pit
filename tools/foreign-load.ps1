@@ -50,9 +50,9 @@ function Write-ForeignLoad($tests, $sampler, [string]$path) {
     $load = $tests.Load
     Write-Host "Foreign load in $($load.Seconds.ToString("F0", $invariant)) s of measuring: $(Format-ForeignLoad $load). One reading took $($sampler.ReadMs.ToString("F1", $invariant)) ms. All of them: $path"
     if ($tests.Noisy.Count -gt 0) {
-        Write-Host "NOISY RUN: foreign processes took more than $foreignCpuLimit % of the processor or $foreignGpuLimit % of the graphics card while these measured. Red there is no proof that the code got slower; the numbers are not for comparing:"
+        Write-Host "NOISY RUN: foreign processes took too much of the PC while these measured. Red there is no proof that the code got slower; the numbers are not for comparing:"
         foreach ($test in $tests.Noisy) {
-            Write-Host "  $(if ($test.IsPassed) { "passed" } else { "FAILED" }) $($test.Name): $(Format-ForeignLoad $test.Load)"
+            Write-Host "  $(if ($test.IsPassed) { "passed" } else { "FAILED" }) $($test.Name): $($tests.Excess($test)). In full: $(Format-ForeignLoad $test.Load)"
         }
     }
     if ($tests.Unmarked.Count -gt 0) {

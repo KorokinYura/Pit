@@ -38,6 +38,16 @@ namespace Pit.ForeignLoad.Tests
             Assert.That(Tests(cpuLimit, gpuLimit, true).Noisy.Any(), Is.EqualTo(isNoisy));
         }
 
+        [TestCase(20, 101, "processor over 20 %")]
+        [TestCase(101, 12.5, "graphics card over 12.5 %")]
+        [TestCase(20, 20, "processor over 20 %, graphics card over 20 %")]
+        public void Excess_NamesOnlyTheLimitsPassed(double cpuLimit, double gpuLimit, string excess)
+        {
+            var tests = Tests(cpuLimit, gpuLimit, true);
+
+            Assert.That(tests.Excess(tests.Noisy.Single()), Is.EqualTo(excess));
+        }
+
         [Test]
         public void NoisyFailed_AreTheRedOnesMeasuredInNoise()
         {
