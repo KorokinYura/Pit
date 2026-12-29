@@ -11,14 +11,15 @@ using Unity.Mathematics;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order, and the target
-    /// its skill is used on; for one that raises the dead, the body to walk to; and, for a character whose auto-attack
-    /// is off, the reach it waits for them at.
+    /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order after any needed
+    /// consumable that restores health or mana, and the target its skill is used on; for one that raises the dead, the body
+    /// to walk to; and, for a character whose auto-attack is off, the reach it waits for them at.
     /// </summary>
     internal struct LoopedSkills
     {
         /// <summary>
-        /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
+        /// Uses the looped skill-bar slot worth using now: a consumable that restores what the character is low on, whatever its
+        /// slot (TryUseNeededRestorative), else the first in slot order. That is a usable skill (a Self buff the character lacks, a Self
         /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
         /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
@@ -32,6 +33,11 @@ namespace Pit.Sim.AI
         /// </summary>
         public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
+            if (TryUseNeededRestorative(character, ref context))
+            {
+                return true;
+            }
+
             var bar = context.SkillBars[character];
             for (int slot = 0; slot < bar.Length; slot++)
             {
@@ -173,6 +179,36 @@ namespace Pit.Sim.AI
 
             ref var level = ref skill.AtLevel(context.Levels.LevelOf(character, ref skill));
             return level.ManaCost == 0 || !default(ExclusiveEffects).IsBuffOnly(ref skill, ref level, ref context.Content.Value);
+        }
+
+        /// <summary>
+        /// Uses the first looped consumable, in slot order, that restores what the character is low on. A character at or above
+        /// both its thresholds pays for the two comparisons only, not for a look at its bar.
+        /// </summary>
+        private bool TryUseNeededRestorative(Entity character, ref DecisionContext context)
+        {
+            if (!context.IsBelowHealThreshold(character) && !context.IsBelowManaThreshold(character))
+            {
+                return false;
+            }
+
+            var bar = context.SkillBars[character];
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                if (bar[slot].IsLooped && IsRestorative(bar[slot].ItemId, ref context) && TryUseConsumable(character, bar[slot].ItemId, ref context))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Whether the item is a consumable that autobattle uses for low health or low mana; false for none and for one not in the content.</summary>
+        private bool IsRestorative(ContentId itemId, ref DecisionContext context)
+        {
+            int item = itemId.IsNone ? -1 : context.Content.Value.FindItem(itemId);
+            return item >= 0 && context.Content.Value.Items[item].UseTrigger is ConsumableTrigger.LowHealth or ConsumableTrigger.LowMana;
         }
 
         /// <summary>

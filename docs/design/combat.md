@@ -162,7 +162,7 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 
 The first that applies:
 
-1. Uses a looped slot of its skill bar that is ready, usable and needed.
+1. Uses a looped slot of its skill bar that is ready, usable and needed, health and mana potions first ([skills.md](skills.md), Pages).
 2. Walks to a dead member's body it can raise now, while no enemy but a calm passive one is near **[Yura, 2026-12-28]**. **[builder]** Its skills spare calm ones. Held up on the way there or to loot, or with no way found to loot, it attacks for `HeldUpRetryTicks`; with nobody to attack or nothing to attack with, it walks on and spares nobody.
 3. With Auto-loot on, walks to loot within its search distance while no living enemy but a calm passive one is within `LootSafeRadius`, its skills sparing calm ones **[Yura, 2026-12-28]**, the force wave too **[Yura, 2026-12-29]**. On or off, it picks up what it passes within `PickupRadius` **[Yura, 2026-12-28]**. With a full inventory it picks up nothing new and keeps farming experience and gold. **[Yura]**
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
@@ -179,7 +179,7 @@ When a looped slot is needed:
 
 ### Search distance
 
-- On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character, so on a large map it doesn't run across the whole of it. **[Yura]** Manual orders and the auto-attack ignore it.
+- On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character. **[Yura]** Manual orders and the auto-attack ignore it.
 - It starts at `DefaultSearchRadius` **[Yura]** and lies within `MinSearchRadius`…`MaxSearchRadius`. The spacing of the spawn zones holds for the default: with a raised one a group may be drawn into the next zone, by the player's choice. **[Yura]**
 - It doesn't limit whom the basic attack reaches from where the character stands, nor the one it already goes round something after.
 - **Nothing hits a character from outside its search distance. [Yura]** So no enemy skill, a bandit archer's shot or an area included, reaches farther than `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks both), and no effect used on an enemy may raise `ShotRange`.
