@@ -87,6 +87,16 @@ namespace Pit.Tests.App
             Assert.That(_slots.Read(1).State, Is.EqualTo(SlotState.Free));
         }
 
+        /// <summary>A load skips such a record too; the menu, which reads all five slots, stays alive.</summary>
+        [Test]
+        public void EmptyCharacterRecords_LeftOut()
+        {
+            File.WriteAllText(PathOf("save.json"), "{\"Version\":1,\"Characters\":[null]}");
+            Write("save-2.json", _noon, null!, Character(4, "First", "archer", 3), null!, Character(2, "Before", "warrior", 1));
+
+            Assert.That(_slots.ReadAll().Take(2).Select(slot => (slot.State, slot.Name)), Is.EqualTo(new[] { (SlotState.Free, ""), (SlotState.Saved, "Before") }));
+        }
+
         /// <summary>Such a save over a good backup is as a broken one: the slot is taken, and a load takes the backup.</summary>
         [Test]
         public void SaveWithoutACharacter_BackupWithOne_ShowsTheBackup()

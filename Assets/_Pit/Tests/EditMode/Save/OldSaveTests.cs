@@ -197,6 +197,24 @@ namespace Pit.Tests.Save
             Assert.That(sim.OpenOf(TestKeys), Is.EqualTo(new[] { "arena" }));
         }
 
+        /// <summary>The shipped one too: its training is not behind it, which with the village closed could never be finished.</summary>
+        [Test]
+        public void NoCharacters_ShippedContent_BeginsTheTraining([Values] bool hasList)
+        {
+            var save = new SaveGame { RandomState = 1, OpenedLocations = hasList ? new List<int> { Id("hub") } : null };
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.CompletedQuests, Is.Empty);
+            Assert.That(sim.OpenOf(Shipped), Is.EqualTo(new[] { Outpost }));
+
+            sim.StartGame("Bran", "warrior");
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.ActiveQuests.Select(quest => quest.QuestId.Value), Is.EqualTo(new[] { Id("report_to_the_sergeant") }));
+        }
+
         /// <summary>Nobody is stuck: whoever was saved in a closed place finds it open, with a warning.</summary>
         [Test]
         public void SavedInAClosedPlace_ThatPlaceOpens([Values] bool isInHub)

@@ -86,7 +86,7 @@ namespace Pit.App
             try
             {
                 date = File.GetLastWriteTimeUtc(file);
-                first = _serializer.Deserialize(File.ReadAllText(file)).Characters.OrderBy(character => character.Id).FirstOrDefault();
+                first = _serializer.Deserialize(File.ReadAllText(file)).Characters.Where(character => character != null).OrderBy(character => character.Id).FirstOrDefault();
                 return true;
             }
             catch (Exception exception) when (exception is FormatException || exception is NotSupportedException || exception is IOException || exception is UnauthorizedAccessException)

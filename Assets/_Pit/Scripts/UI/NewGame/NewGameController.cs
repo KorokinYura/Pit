@@ -19,8 +19,8 @@ namespace Pit.UI.NewGame
     /// and keeps a typed one), and draws the character as it will be. Begin asks the simulation's <see cref="HireRule"/>
     /// through the read: off with its reason in the tooltip; on, it sends the trimmed name, the class and the look once and
     /// is held until a tick has run, then a refusal is said and everything stays as chosen. Once there is a character Begin
-    /// stays off: the screen goes when the character stands in the location (<see cref="NewGameScreen"/>). Back saves and
-    /// goes to the menu; a save without characters is a new game again. Its randomness is its own (a seed), never the
+    /// stays off: the screen goes when the character stands in the location (<see cref="NewGameScreen"/>). Back goes
+    /// to the menu and keeps nothing: a game without a character is never written. Its randomness is its own (a seed), never the
     /// simulation's.
     /// </summary>
     public sealed class NewGameController

@@ -66,8 +66,8 @@ namespace Pit.Save
 
         private void Run(LoadContext context, SaveGame save)
         {
-            // Only a save from before any location was closed, and so from before the training, has no list of the opened ones.
-            bool isOld = save.OpenedLocations == null;
+            // Only a save from before any location was closed, and so from before the training, has no list of the opened ones; one without a character begins a new game, whatever its age.
+            bool isOld = save.OpenedLocations == null && save.Characters.Count > 0;
             var characters = new CharacterRestorer(context, isOld);
             var stash = new StashRestorer(context);
             var quests = new QuestRestorer(context, isOld);
