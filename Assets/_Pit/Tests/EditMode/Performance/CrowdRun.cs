@@ -17,6 +17,7 @@ using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.Tests.Timing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -316,10 +317,12 @@ namespace Pit.Tests.Performance
 
             KeepTankStrength(content);
             using var sim = new SimTestWorld(content);
+            using var measured = new MeasuredTime();
             var spawnStopwatch = Stopwatch.StartNew();
             sim.Tick();
             spawnStopwatch.Stop();
             SpawnTickMs = spawnStopwatch.Elapsed.TotalMilliseconds;
+            measured.Add(SpawnTickMs);
             sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
             if (_arms.IsManual)
             {
@@ -431,6 +434,7 @@ namespace Pit.Tests.Performance
 
                 tickStopwatch.Stop();
                 TickMs[i] = tickStopwatch.Elapsed.TotalMilliseconds;
+                measured.Add(TickMs[i]);
                 Searches.Add(sim.LastPathSearches());
                 StandSearches.Add(sim.CharacterStandSearches());
                 AutoTargets.Add(_tanks.Count(tank => OrderOf(sim, tank).AutoTarget != Entity.Null));

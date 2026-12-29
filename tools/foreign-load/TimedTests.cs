@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace Pit.ForeignLoad
+{
+    /// <summary>A timed test of a run and when it measured.</summary>
+    public sealed class TimedTest
+    {
+        /// <summary>What a test prints for each stretch it measured in (MeasuredTime, in the tests' code).</summary>
+        private const string Mark = @"^\[Measured\] (\S+) (\S+?)\r?$";
+
+        /// <param name="output">What the test printed. Without a mark in it (a test that failed before it measured) the whole test counts.</param>
+        /// <param name="start">The test's start and end as the results file has them.</param>
+        public TimedTest(string name, bool isPassed, string output, string start, string end)
+        {
+            Name = name;
+            IsPassed = isPassed;
+            Stretches = new List<Stretch>();
+            foreach (Match match in Regex.Matches(output ?? string.Empty, Mark, RegexOptions.Multiline))
+            {
+                Stretches.Add(new Stretch(Utc(match.Groups[1].Value), Utc(match.Groups[2].Value)));
+            }
+
+            if (Stretches.Count == 0)
+            {
+                Stretches.Add(new Stretch(Utc(start), Utc(end)));
+            }
+        }
+
+        public string Name { get; private set; }
+
+        public bool IsPassed { get; private set; }
+
+        public List<Stretch> Stretches { get; private set; }
+
+        /// <summary>The foreign load while it measured.</summary>
+        public LoadSummary Load { get; internal set; }
+
+        private DateTime Utc(string time)
+        {
+            return DateTime.Parse(time, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+        }
+    }
+
+    /// <summary>
+    /// The timed tests of a run, judged one by one: over a long run's average a short disturbance would not show. A test is
+    /// noisy when the foreign load took more than a limit on average while it measured.
+    /// </summary>
+    public sealed class TimedTests
+    {
+        private readonly LoadRecord _record;
+        private readonly double _cpuLimit;
+        private readonly double _gpuLimit;
+        private readonly List<TimedTest> _tests = new List<TimedTest>();
+
+        /// <param name="cpuLimit">Percent of all processors.</param>
+        /// <param name="gpuLimit">Percent of the graphics card's engine.</param>
+        public TimedTests(LoadRecord record, double cpuLimit, double gpuLimit)
+        {
+            _record = record;
+            _cpuLimit = cpuLimit;
+            _gpuLimit = gpuLimit;
+        }
+
+        public int Count
+        {
+            get { return _tests.Count; }
+        }
+
+        public List<TimedTest> Noisy
+        {
+            get { return _tests.FindAll(IsNoisy); }
+        }
+
+        /// <summary>The red ones that say nothing about the code.</summary>
+        public List<TimedTest> NoisyFailed
+        {
+            get { return _tests.FindAll(test => !test.IsPassed && IsNoisy(test)); }
+        }
+
+        /// <summary>The foreign load over all the time in which any of them measured.</summary>
+        public LoadSummary Load
+        {
+            get
+            {
+                var stretches = new List<Stretch>();
+                foreach (var test in _tests)
+                {
+                    stretches.AddRange(test.Stretches);
+                }
+
+                return _record.Over(stretches);
+            }
+        }
+
+        public void Add(TimedTest test)
+        {
+            test.Load = _record.Over(test.Stretches);
+            _tests.Add(test);
+        }
+
+        /// <summary>A regular expression for Unity's -testFilter that matches just these names. A quote or a semicolon would end it on the command line.</summary>
+        public string FilterOf(IEnumerable<string> names)
+        {
+            var patterns = new List<string>();
+            foreach (string name in names)
+            {
+                patterns.Add(Regex.Escape(name).Replace('"', '.').Replace(';', '.'));
+            }
+
+            return "^(?:" + string.Join("|", patterns.ToArray()) + ")$";
+        }
+
+        private bool IsNoisy(TimedTest test)
+        {
+            // A load that isn't a number is over no limit.
+            return test.Load.CpuAverage > _cpuLimit || test.Load.GpuAverage > _gpuLimit;
+        }
+    }
+}

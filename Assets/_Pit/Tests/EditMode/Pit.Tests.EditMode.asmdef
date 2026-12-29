@@ -2,6 +2,7 @@
   "name": "Pit.Tests.EditMode",
   "rootNamespace": "Pit.Tests",
   "references": [
+    "Pit.Tests.Timing",
     "Pit.Sim",
     "Pit.Authoring",
     "Pit.ContentAssets",

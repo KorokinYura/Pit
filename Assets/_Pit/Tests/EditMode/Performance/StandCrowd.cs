@@ -10,6 +10,7 @@ using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.Tests.Timing;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -106,6 +107,7 @@ namespace Pit.Tests.Performance
 
         public void Measure()
         {
+            using var measured = new MeasuredTime();
             var stopwatch = new Stopwatch();
             for (int i = 0; i < WarmUpTicks + MeasuredTicks; i++)
             {
@@ -118,6 +120,7 @@ namespace Pit.Tests.Performance
                 if (isCounted)
                 {
                     TickMs.Add(stopwatch.Elapsed.TotalMilliseconds);
+                    measured.Add(TickMs[^1]);
                     Searches.Add(_sim.LastPathSearches());
                 }
             }

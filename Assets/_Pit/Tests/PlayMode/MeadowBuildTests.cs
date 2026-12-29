@@ -8,6 +8,7 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
 using Pit.Sim.Content;
+using Pit.Tests.Timing;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -49,6 +50,7 @@ namespace Pit.Tests.PlayMode
         private readonly GameScenes _game = new GameScenes();
         private readonly MeadowPainter _painter = new MeadowPainter();
         private readonly List<Object> _created = new List<Object>();
+        private readonly MeasuredTime _measured = new MeasuredTime();
         // Every measured frame by what it followed.
         private readonly Dictionary<string, List<Step>> _steps = new Dictionary<string, List<Step>>();
         private PresentationConfig _config = null!;
@@ -61,6 +63,7 @@ namespace Pit.Tests.PlayMode
         [TearDown]
         public void TearDown()
         {
+            _measured.Dispose();
             _strips?.Clear();
             _strips = null;
             foreach (var created in _created)
@@ -260,6 +263,7 @@ namespace Pit.Tests.PlayMode
                         long start = Stopwatch.GetTimestamp();
                         _strips.Sync(frame % PanTickFrames == 0);
                         buildMs.Add((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency);
+                        _measured.Add(buildMs[^1]);
                         LookAt(place, zoom);
                         yield return null;
                         // The frame that has ended.
@@ -426,7 +430,9 @@ namespace Pit.Tests.PlayMode
         {
             long start = Stopwatch.GetTimestamp();
             action();
-            return (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
+            double ms = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
+            _measured.Add(ms);
+            return ms;
         }
 
         private List<double> Medians(List<double[]> rounds)
