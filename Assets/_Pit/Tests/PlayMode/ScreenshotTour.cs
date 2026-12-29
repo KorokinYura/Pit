@@ -1681,6 +1681,17 @@ namespace Pit.Tests.PlayMode
             Shoot("63-upgraded-skill-tip");
         }
 
+        /// <summary>The shot of <see cref="MageFireball"/> in the skills window: its tooltip says how long it is cast. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator FireballTip()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return OpenSkills(hero);
+            yield return ShootSkillTip(ShownSkills(), BurstOf(hero), "\nCast ", "132-fireball-tip");
+        }
+
         /// <summary>The hero of <see cref="MageFireball"/> in its group's page of the groups window: its level and class in the row. The hero is put back after.</summary>
         [UnityTest]
         public IEnumerator GroupsClass()
@@ -4329,13 +4340,16 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The unit's drawn view plays the motion, on the last frame before its hit.</summary>
+        /// <summary>The unit's drawn view plays the motion, on one of the frames its wind-up shows in the last tick before the hit.</summary>
         private void AssertPlays(Entity unit, SwingMotion motion)
         {
             Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out var view), Is.True, "the unit is drawn");
             Assert.That((view!.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, motion)));
             int hitFrame = view.Look!.SwingOf(motion)!.HitFrames[0];
-            Assert.That(view.Frame, Is.EqualTo(hitFrame - 1), "the last frame before the hit");
+            int shownInATick = Mathf.CeilToInt(hitFrame / (float)SwingTicks);
+            // The tick can start on the edge between two frames.
+            int first = hitFrame - shownInATick - (shownInATick > 1 ? 1 : 0);
+            Assert.That(view.Frame, Is.InRange(first, hitFrame - 1), "just before the hit");
         }
 
         /// <summary>

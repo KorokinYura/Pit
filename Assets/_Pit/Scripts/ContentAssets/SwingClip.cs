@@ -9,7 +9,7 @@ namespace Pit.ContentAssets
     {
         public SwingMotion Motion;
         public SpriteClip Clip = new SpriteClip();
-        [Tooltip("A body's: the frames of the clip (from 0) shown when its blows land, rising. The frame before the first one holds through a long wind-up. Gear leaves it empty: it plays the body's frames.")]
+        [Tooltip("A body's: the frames of the clip (from 0) shown when its blows land, rising. The frames before the first one share the wind-up evenly. Gear leaves it empty: it plays the body's frames.")]
         public int[] HitFrames = Array.Empty<int>();
 
         /// <summary>A body can play it: the clip is complete, and at least one hit frame lies in it, each after the one before.</summary>

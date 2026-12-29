@@ -15,6 +15,7 @@ MonoBehaviour:
   DisplayName: Great axe
   Description: A heavy two-handed axe that strikes slowly and hard.
   Icon: {fileID: 21300000, guid: 5ae2271cc44696a4eac124d5c5d8e4dc, type: 3}
+  FormerKeys: []
   Kind: 10
   MaxStack: 1
   Price: 3000
@@ -94,6 +95,27 @@ MonoBehaviour:
               - {fileID: -1139012065, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               - {fileID: 526893087, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               - {fileID: -635994517, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1813940479, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -499556039, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 644639102, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -2112434917, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 372711534, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 2095576893, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1822117620, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -21199844, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1300098718, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1949362988, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1662909448, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1351554193, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -2081711974, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1310944464, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1067393741, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1966435865, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1511404898, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 764644782, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1777318417, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 820490916, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1917264328, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 10
             HitFrames: 
           - Motion: 30

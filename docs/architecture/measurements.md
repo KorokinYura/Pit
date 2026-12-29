@@ -255,7 +255,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `WalledLocations_500Units_AreaSkills_TickUnderCeiling` | both 10 | 2.339 / 3.574 / 4.105 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
 | `WalledLocations_500Units_BurstingShots_TickUnderCeiling` | both 10 | 3.846 / 7.064 / 8.339 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
 | `WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling` | both 10 | 5.842 / 9.746 / 14.329 | 2026-12-28, 7169807a | full suite |
-| `WalledLocations_500Units_Mages_TickUnderCeiling` | both 10 | 6.101 / 8.809 / 10.487; 12565 spikes, 5798 areas, 2761 hits of burning | 2026-12-28, 6c5923cf | alone |
+| `WalledLocations_500Units_Mages_TickUnderCeiling` | both 10 | 5.211 / 7.218 / 8.178; 11516 spikes, 3246 areas, 2885 hits of burning | 2026-12-29, 1e026a78 | 576 tests |
 | `MageCrowd_BySystem_Printed` | printed | 5.712 / 8.381 / 25.033; `EffectLaunchSystem` 0.222 | 2026-12-28, 7169807a | full suite |
 | `WalledLocations_500Units_DamageOverTime_TickUnderCeiling` | both 10 | 4.314 / 8.320 / 12.308; ticks with hits 4.993, others 4.239 | 2026-12-28, 7169807a | full suite; up to 1308 hits in one, 182 effects refused and 182 renewed a tick; a source stays 80 ticks |
 | `HeldBackCrowds_BySystem_Printed` | printed | basic attack used, then held back: area skills 6.170 / 9.803 / 13.603 and 5.859 / 8.968 / 11.663; bursting shots 9.827 / 15.618 / 18.453 and 8.788 / 17.007 / 20.851 | 2026-12-23, 25f6a2e2 | 720 units, 20 tanks a location |
@@ -327,8 +327,8 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 4756 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 50 % full (rectangles with padding); limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 in the harness, main thread 7.15 on both built, the same draw calls (be817575) | 2026-12-28, - | StandaloneWindows64, padding 2 |
-| `HitsAtlas.spriteatlasv2` (throwaway script) | no effect split (`HitArtImportTests.SpellSheets_EachOnOnePage`) | 1090 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 51 % full | 2026-12-28, - | |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 5387 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 57 % full (rectangles with padding); limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 in the harness, main thread 7.15 on both built, the same draw calls (be817575) | 2026-12-29, - | StandaloneWindows64, padding 2 |
+| `HitsAtlas.spriteatlasv2` (throwaway script) | no effect split (`HitArtImportTests.SpellSheets_EachOnOnePage`) | 1189 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 54 % full | 2026-12-29, - | |
 
 ## Balance report memory (`BalanceReport`)
 

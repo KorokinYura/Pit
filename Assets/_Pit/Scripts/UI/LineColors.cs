@@ -20,6 +20,7 @@ namespace Pit.UI
         public Color Use;
         [Tooltip("What it costs or drains, and at how much mana a sleeping toggle wakes.")]
         public Color Mana;
+        [Tooltip("How long it is cast, and its cooldown.")]
         public Color Cooldown;
     }
 }

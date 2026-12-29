@@ -38,6 +38,26 @@ MonoBehaviour:
   - {fileID: 931882515, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
   - {fileID: -12023085, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
   - {fileID: -299995103, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -1126065314, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 166296743, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -182517547, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -458070412, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -2106529943, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 685492792, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -1412178837, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 845378348, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 1057309548, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 2058045171, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -306006962, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 460067726, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 972005991, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -2068460837, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -709241681, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 606063059, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -1787168365, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -111760425, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: 2072922540, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
+  - {fileID: -2049699321, guid: a2fd81440cdd61349be1b8d8d20116d9, type: 3}
   CastCircle: []
   FallClip:
     Frames: []
@@ -46,11 +66,11 @@ MonoBehaviour:
   Range: 6
   MinRange: 0
   CooldownTicks: 60
-  ManaCost: 25
+  ManaCost: 50
   DamagePercent: 0
-  MagicDamagePercent: 400
+  MagicDamagePercent: 800
   Kind: 10
-  ImpactTicks: 20
+  ImpactTicks: 40
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 9
@@ -162,10 +182,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 60
-    ManaCost: 25
+    ManaCost: 50
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 460
+    MagicDamagePercent: 920
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
@@ -178,10 +198,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 60
-    ManaCost: 25
+    ManaCost: 50
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 520
+    MagicDamagePercent: 1040
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
