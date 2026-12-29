@@ -231,7 +231,7 @@ namespace Pit.Tests.Effects
 
             var hits = HitsWithin(sim, target, 70);
 
-            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { 8, 8 }));
+            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { PointReads.Hundredths(8), PointReads.Hundredths(8) }));
             Assert.That(hits[1].Tick - hits[0].Tick, Is.EqualTo(30));
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0), "it ran out");
         }
@@ -296,7 +296,7 @@ namespace Pit.Tests.Effects
 
             var hits = HitsWithin(sim, target, 70);
 
-            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { attack / 2, attack / 2 }));
+            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { PointReads.Hundredths(attack) / 2, PointReads.Hundredths(attack) / 2 }));
         }
 
         /// <summary>
@@ -639,15 +639,15 @@ namespace Pit.Tests.Effects
             return content;
         }
 
-        /// <summary>Runs this many ticks; each drop of the target's health with how many of them had run.</summary>
+        /// <summary>Runs this many ticks; each drop of the target's health, in hundredths of a point, with how many of them had run.</summary>
         private List<(int Tick, int Damage)> HitsWithin(SimTestWorld sim, Entity target, int ticks)
         {
             var hits = new List<(int Tick, int Damage)>();
-            int health = sim.EntityManager.HealthOf(target);
+            int health = sim.EntityManager.HealthInHundredths(target);
             for (int tick = 1; tick <= ticks; tick++)
             {
                 sim.Tick();
-                int left = sim.EntityManager.HealthOf(target);
+                int left = sim.EntityManager.HealthInHundredths(target);
                 if (left != health)
                 {
                     hits.Add((tick, health - left));
