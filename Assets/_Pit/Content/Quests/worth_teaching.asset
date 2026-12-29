@@ -44,5 +44,7 @@ MonoBehaviour:
   IsTraining: 1
   RewardGold: 0
   RewardActiveCharacterSlots: 0
-  RewardItems: []
+  RewardItems:
+  - Item: {fileID: 11400000, guid: e4ac18cad1844b688cac5e2833393563, type: 2}
+    Count: 5
   OpensLocations: []

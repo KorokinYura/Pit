@@ -58,6 +58,16 @@ namespace Pit.Tests.Content
             Assert.That(Training().Take(8).SelectMany(quest => quest.OpensLocations), Is.Empty);
         }
 
+        /// <summary>
+        /// A mage has no auto-attack and mana comes back slowly, so it can't hunt the rats of step 5 or the vipers of step 6 without
+        /// mana potions, and nothing sells them there.
+        /// </summary>
+        [Test]
+        public void Rewards_ManaPotionsBeforeTheHunts([Values(3, 4)] int step)
+        {
+            Assert.That(Quest(step).RewardItems.Where(reward => reward.Item == "mana_potion").Sum(reward => reward.Count), Is.GreaterThanOrEqualTo(5));
+        }
+
         /// <summary>The kills asked for, without one more: level 5 before the king. [Yura]</summary>
         [Test]
         public void Kills_ReachLevelFive()

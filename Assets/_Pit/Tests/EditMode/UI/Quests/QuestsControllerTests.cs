@@ -447,11 +447,11 @@ namespace Pit.Tests.UI.Quests
         {
             using var stage = new InventoryStage(content: new ShippedContent().Create());
             stage.Tick();
-            Begin("worth_teaching");
+            Begin("straw_man");
             stage.Panel.Windows.Open(WindowId.Quests);
             stage.Refresh();
             var view = stage.Panel.Ui.Canvas.GetComponentsInChildren<QuestsView>().Single();
-            Assert.That((view.QuestName.text, view.Abandon.gameObject.activeSelf), Is.EqualTo(("Worth teaching", false)));
+            Assert.That((view.QuestName.text, view.Abandon.gameObject.activeSelf), Is.EqualTo(("Straw man", false)));
             Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((false, "")));
 
             Begin("the_rat_king");
