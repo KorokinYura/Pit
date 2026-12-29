@@ -643,8 +643,8 @@ TextureImporter:
       name: body_female_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 928
-        y: 313
+        x: 204
+        y: 312
         width: 31
         height: 51
       alignment: 9
@@ -665,8 +665,8 @@ TextureImporter:
       name: body_female_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 961
-        y: 313
+        x: 237
+        y: 312
         width: 31
         height: 51
       alignment: 9
@@ -687,7 +687,7 @@ TextureImporter:
       name: body_female_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 655
+        x: 445
         y: 155
         width: 31
         height: 50
@@ -709,7 +709,7 @@ TextureImporter:
       name: body_female_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 315
+        x: 105
         y: 155
         width: 32
         height: 50
@@ -731,7 +731,7 @@ TextureImporter:
       name: body_female_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 349
+        x: 139
         y: 155
         width: 32
         height: 50
@@ -753,7 +753,7 @@ TextureImporter:
       name: body_female_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 677
+        x: 573
         y: 52
         width: 32
         height: 49
@@ -775,7 +775,7 @@ TextureImporter:
       name: body_female_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 383
+        x: 173
         y: 155
         width: 32
         height: 50
@@ -797,7 +797,7 @@ TextureImporter:
       name: body_female_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 779
+        x: 565
         y: 207
         width: 33
         height: 50
@@ -820,7 +820,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 36
-        y: 312
+        y: 365
         width: 33
         height: 52
       alignment: 9
@@ -841,8 +841,8 @@ TextureImporter:
       name: body_female_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 724
-        y: 313
+        x: 942
+        y: 366
         width: 32
         height: 51
       alignment: 9
@@ -863,7 +863,7 @@ TextureImporter:
       name: body_female_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 877
+        x: 773
         y: 52
         width: 29
         height: 49
@@ -885,8 +885,8 @@ TextureImporter:
       name: body_female_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 64
-        y: 103
+        x: 870
+        y: 155
         width: 29
         height: 50
       alignment: 9
@@ -907,7 +907,7 @@ TextureImporter:
       name: body_female_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 408
+        x: 325
         y: 1
         width: 30
         height: 48
@@ -929,7 +929,7 @@ TextureImporter:
       name: body_female_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 778
+        x: 695
         y: 5
         width: 43
         height: 44
@@ -951,7 +951,7 @@ TextureImporter:
       name: body_female_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 823
+        x: 740
         y: 18
         width: 51
         height: 31
@@ -973,7 +973,7 @@ TextureImporter:
       name: body_female_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 876
+        x: 793
         y: 18
         width: 51
         height: 31
@@ -995,7 +995,7 @@ TextureImporter:
       name: body_female_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 814
+        x: 600
         y: 207
         width: 33
         height: 50
@@ -1017,7 +1017,7 @@ TextureImporter:
       name: body_female_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 417
+        x: 207
         y: 155
         width: 32
         height: 50
@@ -1039,7 +1039,7 @@ TextureImporter:
       name: body_female_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 884
+        x: 639
         y: 260
         width: 41
         height: 50
@@ -1061,8 +1061,8 @@ TextureImporter:
       name: body_female_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 212
-        y: 207
+        x: 980
+        y: 260
         width: 39
         height: 50
       alignment: 9
@@ -1083,7 +1083,7 @@ TextureImporter:
       name: body_female_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 849
+        x: 635
         y: 207
         width: 33
         height: 50
@@ -1105,7 +1105,7 @@ TextureImporter:
       name: body_female_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 969
+        x: 865
         y: 52
         width: 27
         height: 49
@@ -1127,12 +1127,12 @@ TextureImporter:
       name: body_female_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 688
-        y: 155
-        width: 31
+        x: 186
+        y: 103
+        width: 28
         height: 50
       alignment: 9
-      pivot: {x: 0.38709676, y: 0.06}
+      pivot: {x: 0.39285713, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1149,12 +1149,12 @@ TextureImporter:
       name: body_female_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 198
-        y: 259
-        width: 30
-        height: 51
+        x: 901
+        y: 155
+        width: 29
+        height: 50
       alignment: 9
-      pivot: {x: 0.4, y: 0.05882353}
+      pivot: {x: 0.41379312, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1171,12 +1171,12 @@ TextureImporter:
       name: body_female_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 259
-        width: 31
+        x: 468
+        y: 312
+        width: 30
         height: 51
       alignment: 9
-      pivot: {x: 0.41935483, y: 0.05882353}
+      pivot: {x: 0.4, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1193,12 +1193,12 @@ TextureImporter:
       name: body_female_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 86
-        y: 207
-        width: 40
-        height: 50
+        x: 500
+        y: 312
+        width: 30
+        height: 51
       alignment: 9
-      pivot: {x: 0.3, y: 0.06}
+      pivot: {x: 0.4, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1215,12 +1215,12 @@ TextureImporter:
       name: body_female_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 884
-        y: 207
-        width: 33
-        height: 50
+        x: 241
+        y: 365
+        width: 30
+        height: 52
       alignment: 9
-      pivot: {x: 0.36363637, y: 0.06}
+      pivot: {x: 0.4, y: 0.057692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1237,8 +1237,8 @@ TextureImporter:
       name: body_female_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 95
-        y: 103
+        x: 932
+        y: 155
         width: 29
         height: 50
       alignment: 9
@@ -1259,7 +1259,7 @@ TextureImporter:
       name: body_female_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 985
+        x: 742
         y: 155
         width: 30
         height: 50
@@ -1281,8 +1281,8 @@ TextureImporter:
       name: body_female_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 230
-        y: 259
+        x: 628
+        y: 312
         width: 30
         height: 51
       alignment: 9
@@ -1303,8 +1303,8 @@ TextureImporter:
       name: body_female_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 126
-        y: 103
+        x: 963
+        y: 155
         width: 29
         height: 50
       alignment: 9
@@ -1325,7 +1325,7 @@ TextureImporter:
       name: body_female_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 599
+        x: 385
         y: 207
         width: 34
         height: 50
@@ -1347,7 +1347,7 @@ TextureImporter:
       name: body_female_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 927
+        x: 682
         y: 260
         width: 41
         height: 50
@@ -1369,7 +1369,7 @@ TextureImporter:
       name: body_female_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 795
+        x: 550
         y: 260
         width: 43
         height: 50
@@ -1391,7 +1391,7 @@ TextureImporter:
       name: body_female_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 451
+        x: 241
         y: 155
         width: 32
         height: 50
@@ -1413,7 +1413,7 @@ TextureImporter:
       name: body_female_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 228
+        x: 145
         y: 1
         width: 36
         height: 48
@@ -1435,8 +1435,8 @@ TextureImporter:
       name: body_female_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 157
-        y: 103
+        x: 994
+        y: 155
         width: 29
         height: 50
       alignment: 9
@@ -1457,8 +1457,8 @@ TextureImporter:
       name: body_female_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 103
+        x: 774
+        y: 155
         width: 30
         height: 50
       alignment: 9
@@ -1479,7 +1479,7 @@ TextureImporter:
       name: body_female_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 411
+        x: 197
         y: 207
         width: 36
         height: 50
@@ -1501,7 +1501,7 @@ TextureImporter:
       name: body_female_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 615
+        x: 370
         y: 259
         width: 24
         height: 51
@@ -1523,7 +1523,7 @@ TextureImporter:
       name: body_female_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 372
+        x: 268
         y: 52
         width: 38
         height: 49
@@ -1545,8 +1545,8 @@ TextureImporter:
       name: body_female_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 348
-        y: 313
+        x: 531
+        y: 366
         width: 40
         height: 51
       alignment: 9
@@ -1567,7 +1567,7 @@ TextureImporter:
       name: body_female_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 607
+        x: 503
         y: 52
         width: 33
         height: 49
@@ -1589,8 +1589,8 @@ TextureImporter:
       name: body_female_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 33
-        y: 259
+        x: 303
+        y: 312
         width: 31
         height: 51
       alignment: 9
@@ -1611,8 +1611,8 @@ TextureImporter:
       name: body_female_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 175
-        y: 312
+        x: 208
+        y: 365
         width: 31
         height: 52
       alignment: 9
@@ -1633,7 +1633,7 @@ TextureImporter:
       name: body_female_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 202
+        x: 98
         y: 52
         width: 42
         height: 49
@@ -1655,7 +1655,7 @@ TextureImporter:
       name: body_female_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 530
+        x: 447
         y: 2
         width: 42
         height: 47
@@ -1677,7 +1677,7 @@ TextureImporter:
       name: body_female_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 919
+        x: 705
         y: 207
         width: 33
         height: 50
@@ -1699,7 +1699,7 @@ TextureImporter:
       name: body_female_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 188
+        x: 0
         y: 103
         width: 29
         height: 50
@@ -1721,7 +1721,7 @@ TextureImporter:
       name: body_female_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 840
+        x: 595
         y: 260
         width: 42
         height: 50
@@ -1743,7 +1743,7 @@ TextureImporter:
       name: body_female_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 333
+        x: 119
         y: 207
         width: 37
         height: 50
@@ -1765,7 +1765,7 @@ TextureImporter:
       name: body_female_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 485
+        x: 275
         y: 155
         width: 32
         height: 50
@@ -1787,7 +1787,7 @@ TextureImporter:
       name: body_female_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 711
+        x: 607
         y: 52
         width: 32
         height: 49
@@ -1809,7 +1809,7 @@ TextureImporter:
       name: body_female_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 954
+        x: 740
         y: 207
         width: 33
         height: 50
@@ -1831,8 +1831,8 @@ TextureImporter:
       name: body_female_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 584
-        y: 313
+        x: 802
+        y: 366
         width: 33
         height: 51
       alignment: 9
@@ -1854,7 +1854,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 71
-        y: 312
+        y: 365
         width: 33
         height: 52
       alignment: 9
@@ -1875,7 +1875,7 @@ TextureImporter:
       name: body_female_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 635
+        x: 421
         y: 207
         width: 34
         height: 50
@@ -1897,8 +1897,8 @@ TextureImporter:
       name: body_female_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 758
-        y: 313
+        x: 34
+        y: 312
         width: 32
         height: 51
       alignment: 9
@@ -1919,8 +1919,8 @@ TextureImporter:
       name: body_female_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 792
-        y: 313
+        x: 68
+        y: 312
         width: 32
         height: 51
       alignment: 9
@@ -1941,7 +1941,7 @@ TextureImporter:
       name: body_female_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 519
+        x: 309
         y: 155
         width: 32
         height: 50
@@ -1963,7 +1963,7 @@ TextureImporter:
       name: body_female_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 721
+        x: 478
         y: 155
         width: 31
         height: 50
@@ -1985,7 +1985,7 @@ TextureImporter:
       name: body_female_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 754
+        x: 511
         y: 155
         width: 31
         height: 50
@@ -2007,7 +2007,7 @@ TextureImporter:
       name: body_female_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 779
+        x: 675
         y: 52
         width: 31
         height: 49
@@ -2029,7 +2029,7 @@ TextureImporter:
       name: body_female_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 787
+        x: 544
         y: 155
         width: 31
         height: 50
@@ -2051,7 +2051,7 @@ TextureImporter:
       name: body_female_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 989
+        x: 775
         y: 207
         width: 33
         height: 50
@@ -2074,7 +2074,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 106
-        y: 312
+        y: 365
         width: 33
         height: 52
       alignment: 9
@@ -2095,8 +2095,8 @@ TextureImporter:
       name: body_female_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 66
-        y: 259
+        x: 336
+        y: 312
         width: 31
         height: 51
       alignment: 9
@@ -2117,7 +2117,7 @@ TextureImporter:
       name: body_female_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 908
+        x: 804
         y: 52
         width: 29
         height: 49
@@ -2139,7 +2139,7 @@ TextureImporter:
       name: body_female_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 219
+        x: 31
         y: 103
         width: 29
         height: 50
@@ -2161,7 +2161,7 @@ TextureImporter:
       name: body_female_dual_die_0
       rect:
         serializedVersion: 2
-        x: 341
+        x: 258
         y: 1
         width: 32
         height: 48
@@ -2183,8 +2183,8 @@ TextureImporter:
       name: body_female_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 155
+        x: 810
+        y: 207
         width: 33
         height: 50
       alignment: 9
@@ -2205,7 +2205,7 @@ TextureImporter:
       name: body_female_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 970
+        x: 725
         y: 260
         width: 41
         height: 50
@@ -2227,8 +2227,8 @@ TextureImporter:
       name: body_female_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 128
-        y: 207
+        x: 896
+        y: 260
         width: 40
         height: 50
       alignment: 9
@@ -2249,8 +2249,8 @@ TextureImporter:
       name: body_female_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 826
-        y: 313
+        x: 102
+        y: 312
         width: 32
         height: 51
       alignment: 9
@@ -2271,8 +2271,8 @@ TextureImporter:
       name: body_female_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 619
-        y: 313
+        x: 837
+        y: 366
         width: 33
         height: 51
       alignment: 9
@@ -2293,8 +2293,8 @@ TextureImporter:
       name: body_female_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 99
-        y: 259
+        x: 369
+        y: 312
         width: 31
         height: 51
       alignment: 9
@@ -2315,8 +2315,8 @@ TextureImporter:
       name: body_female_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 357
-        y: 259
+        x: 848
+        y: 312
         width: 28
         height: 51
       alignment: 9
@@ -2337,7 +2337,7 @@ TextureImporter:
       name: body_female_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 304
+        x: 221
         y: 1
         width: 35
         height: 48
@@ -2359,8 +2359,8 @@ TextureImporter:
       name: body_female_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 262
-        y: 259
+        x: 660
+        y: 312
         width: 30
         height: 51
       alignment: 9
@@ -2381,7 +2381,7 @@ TextureImporter:
       name: body_female_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 250
+        x: 62
         y: 103
         width: 29
         height: 50
@@ -2403,7 +2403,7 @@ TextureImporter:
       name: body_female_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 671
+        x: 457
         y: 207
         width: 34
         height: 50
@@ -2425,7 +2425,7 @@ TextureImporter:
       name: body_female_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 641
+        x: 396
         y: 259
         width: 24
         height: 51
@@ -2447,7 +2447,7 @@ TextureImporter:
       name: body_female_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 452
+        x: 348
         y: 52
         width: 37
         height: 49
@@ -2469,8 +2469,8 @@ TextureImporter:
       name: body_female_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 390
-        y: 313
+        x: 573
+        y: 366
         width: 39
         height: 51
       alignment: 9
@@ -2491,7 +2491,7 @@ TextureImporter:
       name: body_female_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 491
+        x: 387
         y: 52
         width: 37
         height: 49
@@ -2513,8 +2513,8 @@ TextureImporter:
       name: body_female_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 510
-        y: 313
+        x: 693
+        y: 366
         width: 35
         height: 51
       alignment: 9
@@ -2535,8 +2535,8 @@ TextureImporter:
       name: body_female_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 472
-        y: 313
+        x: 655
+        y: 366
         width: 36
         height: 51
       alignment: 9
@@ -2557,8 +2557,8 @@ TextureImporter:
       name: body_female_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 170
-        y: 207
+        x: 938
+        y: 260
         width: 40
         height: 50
       alignment: 9
@@ -2579,7 +2579,7 @@ TextureImporter:
       name: body_female_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 331
+        x: 227
         y: 52
         width: 39
         height: 49
@@ -2601,7 +2601,7 @@ TextureImporter:
       name: body_female_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 281
+        x: 93
         y: 103
         width: 29
         height: 50
@@ -2623,7 +2623,7 @@ TextureImporter:
       name: body_female_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 812
+        x: 708
         y: 52
         width: 31
         height: 49
@@ -2645,8 +2645,8 @@ TextureImporter:
       name: body_female_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 35
-        y: 155
+        x: 845
+        y: 207
         width: 33
         height: 50
       alignment: 9
@@ -2667,8 +2667,8 @@ TextureImporter:
       name: body_female_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 654
-        y: 313
+        x: 872
+        y: 366
         width: 33
         height: 51
       alignment: 9
@@ -2690,7 +2690,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 141
-        y: 312
+        y: 365
         width: 32
         height: 52
       alignment: 9
@@ -2711,8 +2711,8 @@ TextureImporter:
       name: body_female_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 70
-        y: 155
+        x: 880
+        y: 207
         width: 33
         height: 50
       alignment: 9
@@ -2733,7 +2733,7 @@ TextureImporter:
       name: body_female_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 667
+        x: 422
         y: 259
         width: 24
         height: 51
@@ -2755,7 +2755,7 @@ TextureImporter:
       name: body_female_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 693
+        x: 448
         y: 259
         width: 24
         height: 51
@@ -2777,7 +2777,7 @@ TextureImporter:
       name: body_female_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 914
+        x: 813
         y: 103
         width: 24
         height: 50
@@ -2799,7 +2799,7 @@ TextureImporter:
       name: body_female_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 154
+        x: 50
         y: 51
         width: 22
         height: 50
@@ -2821,7 +2821,7 @@ TextureImporter:
       name: body_female_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 178
+        x: 74
         y: 51
         width: 22
         height: 50
@@ -2843,7 +2843,7 @@ TextureImporter:
       name: body_female_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 134
+        x: 51
         y: 0
         width: 22
         height: 49
@@ -2865,7 +2865,7 @@ TextureImporter:
       name: body_female_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 940
+        x: 839
         y: 103
         width: 24
         height: 50
@@ -2887,7 +2887,7 @@ TextureImporter:
       name: body_female_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 966
+        x: 865
         y: 103
         width: 24
         height: 50
@@ -2909,8 +2909,8 @@ TextureImporter:
       name: body_female_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 322
-        y: 312
+        x: 505
+        y: 365
         width: 24
         height: 52
       alignment: 9
@@ -2931,7 +2931,7 @@ TextureImporter:
       name: body_female_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 719
+        x: 474
         y: 259
         width: 24
         height: 51
@@ -2953,7 +2953,7 @@ TextureImporter:
       name: body_female_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 83
+        x: 0
         y: 0
         width: 24
         height: 49
@@ -2975,7 +2975,7 @@ TextureImporter:
       name: body_female_two_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 992
+        x: 891
         y: 103
         width: 24
         height: 50
@@ -2997,7 +2997,7 @@ TextureImporter:
       name: body_female_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 472
+        x: 389
         y: 1
         width: 27
         height: 48
@@ -3019,7 +3019,7 @@ TextureImporter:
       name: body_female_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 343
+        x: 155
         y: 103
         width: 29
         height: 50
@@ -3041,7 +3041,7 @@ TextureImporter:
       name: body_female_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 553
+        x: 343
         y: 155
         width: 32
         height: 50
@@ -3063,7 +3063,7 @@ TextureImporter:
       name: body_female_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 449
+        x: 235
         y: 207
         width: 36
         height: 50
@@ -3085,7 +3085,7 @@ TextureImporter:
       name: body_female_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 707
+        x: 493
         y: 207
         width: 34
         height: 50
@@ -3107,7 +3107,7 @@ TextureImporter:
       name: body_female_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 666
+        x: 537
         y: 103
         width: 26
         height: 50
@@ -3129,7 +3129,7 @@ TextureImporter:
       name: body_female_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 998
+        x: 894
         y: 52
         width: 26
         height: 49
@@ -3151,12 +3151,12 @@ TextureImporter:
       name: body_female_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 504
-        y: 259
+        x: 565
+        y: 103
         width: 26
-        height: 51
+        height: 50
       alignment: 9
-      pivot: {x: 0.46153846, y: 0.05882353}
+      pivot: {x: 0.42307693, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3173,12 +3173,12 @@ TextureImporter:
       name: body_female_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 532
-        y: 259
-        width: 26
-        height: 51
+        x: 276
+        y: 103
+        width: 27
+        height: 50
       alignment: 9
-      pivot: {x: 0.46153846, y: 0.05882353}
+      pivot: {x: 0.44444445, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3195,12 +3195,12 @@ TextureImporter:
       name: body_female_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 417
+        x: 175
         y: 259
-        width: 27
+        width: 26
         height: 51
       alignment: 9
-      pivot: {x: 0.4814815, y: 0.05882353}
+      pivot: {x: 0.46153846, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3217,12 +3217,12 @@ TextureImporter:
       name: body_female_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 487
-        y: 207
-        width: 36
-        height: 50
+        x: 203
+        y: 259
+        width: 26
+        height: 51
       alignment: 9
-      pivot: {x: 0.3611111, y: 0.06}
+      pivot: {x: 0.46153846, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3239,12 +3239,12 @@ TextureImporter:
       name: body_female_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 743
-        y: 207
-        width: 34
-        height: 50
+        x: 423
+        y: 365
+        width: 26
+        height: 52
       alignment: 9
-      pivot: {x: 0.3529412, y: 0.06}
+      pivot: {x: 0.46153846, y: 0.057692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3261,12 +3261,12 @@ TextureImporter:
       name: body_female_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 694
-        y: 103
-        width: 26
-        height: 50
+        x: 365
+        y: 365
+        width: 27
+        height: 52
       alignment: 9
-      pivot: {x: 0.3846154, y: 0.06}
+      pivot: {x: 0.44444445, y: 0.057692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3283,8 +3283,8 @@ TextureImporter:
       name: body_female_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 51
+        x: 917
+        y: 103
         width: 24
         height: 50
       alignment: 9
@@ -3305,7 +3305,7 @@ TextureImporter:
       name: body_female_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 104
+        x: 0
         y: 51
         width: 23
         height: 50
@@ -3327,8 +3327,8 @@ TextureImporter:
       name: body_female_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 26
-        y: 51
+        x: 943
+        y: 103
         width: 24
         height: 50
       alignment: 9
@@ -3349,7 +3349,7 @@ TextureImporter:
       name: body_female_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 434
+        x: 305
         y: 103
         width: 27
         height: 50
@@ -3371,7 +3371,7 @@ TextureImporter:
       name: body_female_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 587
+        x: 377
         y: 155
         width: 32
         height: 50
@@ -3393,7 +3393,7 @@ TextureImporter:
       name: body_female_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 372
+        x: 158
         y: 207
         width: 37
         height: 50
@@ -3415,8 +3415,8 @@ TextureImporter:
       name: body_female_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 547
-        y: 313
+        x: 730
+        y: 366
         width: 35
         height: 51
       alignment: 9
@@ -3437,8 +3437,8 @@ TextureImporter:
       name: body_female_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 52
-        y: 51
+        x: 969
+        y: 103
         width: 24
         height: 50
       alignment: 9
@@ -3459,7 +3459,7 @@ TextureImporter:
       name: body_female_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 501
+        x: 418
         y: 1
         width: 27
         height: 48
@@ -3481,8 +3481,8 @@ TextureImporter:
       name: body_female_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 32
-        y: 103
+        x: 838
+        y: 155
         width: 30
         height: 50
       alignment: 9
@@ -3503,7 +3503,7 @@ TextureImporter:
       name: body_female_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 806
+        x: 705
         y: 103
         width: 25
         height: 50
@@ -3525,8 +3525,8 @@ TextureImporter:
       name: body_female_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 105
-        y: 155
+        x: 915
+        y: 207
         width: 33
         height: 50
       alignment: 9
@@ -3547,7 +3547,7 @@ TextureImporter:
       name: body_female_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 771
+        x: 526
         y: 259
         width: 22
         height: 51
@@ -3569,7 +3569,7 @@ TextureImporter:
       name: body_female_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 845
+        x: 741
         y: 52
         width: 30
         height: 49
@@ -3591,8 +3591,8 @@ TextureImporter:
       name: body_female_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 689
-        y: 313
+        x: 907
+        y: 366
         width: 33
         height: 51
       alignment: 9
@@ -3613,7 +3613,7 @@ TextureImporter:
       name: body_female_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 109
+        x: 26
         y: 0
         width: 23
         height: 49
@@ -3635,7 +3635,7 @@ TextureImporter:
       name: body_female_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 745
+        x: 500
         y: 259
         width: 24
         height: 51
@@ -3657,8 +3657,8 @@ TextureImporter:
       name: body_female_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 268
-        y: 312
+        x: 451
+        y: 365
         width: 25
         height: 52
       alignment: 9
@@ -3679,7 +3679,7 @@ TextureImporter:
       name: body_female_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 412
+        x: 308
         y: 52
         width: 38
         height: 49
@@ -3701,7 +3701,7 @@ TextureImporter:
       name: body_female_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 616
+        x: 533
         y: 2
         width: 39
         height: 47
@@ -3723,7 +3723,7 @@ TextureImporter:
       name: body_female_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 698
+        x: 615
         y: 2
         width: 38
         height: 47
@@ -3745,7 +3745,7 @@ TextureImporter:
       name: body_female_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 722
+        x: 621
         y: 103
         width: 26
         height: 50
@@ -3767,7 +3767,7 @@ TextureImporter:
       name: body_female_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 374
+        x: 216
         y: 103
         width: 28
         height: 50
@@ -3789,7 +3789,7 @@ TextureImporter:
       name: body_female_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 560
+        x: 315
         y: 259
         width: 26
         height: 51
@@ -3811,7 +3811,7 @@ TextureImporter:
       name: body_female_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 820
+        x: 577
         y: 155
         width: 31
         height: 50
@@ -3833,7 +3833,7 @@ TextureImporter:
       name: body_female_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 569
+        x: 465
         y: 52
         width: 36
         height: 49
@@ -3855,7 +3855,7 @@ TextureImporter:
       name: body_female_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 266
+        x: 183
         y: 1
         width: 36
         height: 48
@@ -3877,7 +3877,7 @@ TextureImporter:
       name: body_female_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 939
+        x: 835
         y: 52
         width: 28
         height: 49
@@ -3899,8 +3899,8 @@ TextureImporter:
       name: body_female_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 78
-        y: 51
+        x: 995
+        y: 103
         width: 24
         height: 50
       alignment: 9
@@ -3921,7 +3921,7 @@ TextureImporter:
       name: body_female_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 463
+        x: 334
         y: 103
         width: 27
         height: 50
@@ -3943,7 +3943,7 @@ TextureImporter:
       name: body_female_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 492
+        x: 363
         y: 103
         width: 27
         height: 50
@@ -3965,7 +3965,7 @@ TextureImporter:
       name: body_female_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 853
+        x: 610
         y: 155
         width: 31
         height: 50
@@ -3987,7 +3987,7 @@ TextureImporter:
       name: body_female_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 246
+        x: 142
         y: 52
         width: 41
         height: 49
@@ -4009,7 +4009,7 @@ TextureImporter:
       name: body_female_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 289
+        x: 185
         y: 52
         width: 40
         height: 49
@@ -4031,7 +4031,7 @@ TextureImporter:
       name: body_female_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 886
+        x: 643
         y: 155
         width: 31
         height: 50
@@ -4053,7 +4053,7 @@ TextureImporter:
       name: body_female_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 129
+        x: 25
         y: 51
         width: 23
         height: 50
@@ -4075,7 +4075,7 @@ TextureImporter:
       name: body_female_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 158
+        x: 75
         y: 0
         width: 22
         height: 49
@@ -4097,7 +4097,7 @@ TextureImporter:
       name: body_female_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 521
+        x: 392
         y: 103
         width: 27
         height: 50
@@ -4119,7 +4119,7 @@ TextureImporter:
       name: body_female_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 446
+        x: 117
         y: 259
         width: 27
         height: 51
@@ -4141,8 +4141,8 @@ TextureImporter:
       name: body_female_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 208
-        y: 312
+        x: 305
+        y: 365
         width: 28
         height: 52
       alignment: 9
@@ -4163,7 +4163,7 @@ TextureImporter:
       name: body_female_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 550
+        x: 421
         y: 103
         width: 27
         height: 50
@@ -4185,8 +4185,8 @@ TextureImporter:
       name: body_female_bow_idle_0
       rect:
         serializedVersion: 2
-        x: 132
-        y: 259
+        x: 402
+        y: 312
         width: 31
         height: 51
       alignment: 9
@@ -4207,8 +4207,8 @@ TextureImporter:
       name: body_female_bow_idle_1
       rect:
         serializedVersion: 2
-        x: 165
-        y: 259
+        x: 435
+        y: 312
         width: 31
         height: 51
       alignment: 9
@@ -4229,7 +4229,7 @@ TextureImporter:
       name: body_female_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 919
+        x: 676
         y: 155
         width: 31
         height: 50
@@ -4251,7 +4251,7 @@ TextureImporter:
       name: body_female_bow_die_0
       rect:
         serializedVersion: 2
-        x: 440
+        x: 357
         y: 1
         width: 30
         height: 48
@@ -4273,7 +4273,7 @@ TextureImporter:
       name: body_female_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 210
+        x: 0
         y: 155
         width: 33
         height: 50
@@ -4295,7 +4295,7 @@ TextureImporter:
       name: body_female_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 253
+        x: 0
         y: 207
         width: 38
         height: 50
@@ -4317,8 +4317,8 @@ TextureImporter:
       name: body_female_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 43
-        y: 207
+        x: 811
+        y: 260
         width: 41
         height: 50
       alignment: 9
@@ -4339,7 +4339,7 @@ TextureImporter:
       name: body_female_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 293
+        x: 40
         y: 207
         width: 38
         height: 50
@@ -4361,7 +4361,7 @@ TextureImporter:
       name: body_female_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 245
+        x: 35
         y: 155
         width: 33
         height: 50
@@ -4383,7 +4383,7 @@ TextureImporter:
       name: body_female_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 745
+        x: 641
         y: 52
         width: 32
         height: 49
@@ -4405,7 +4405,7 @@ TextureImporter:
       name: body_female_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 738
+        x: 655
         y: 2
         width: 38
         height: 47
@@ -4427,7 +4427,7 @@ TextureImporter:
       name: body_female_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 657
+        x: 574
         y: 2
         width: 39
         height: 47
@@ -4449,7 +4449,7 @@ TextureImporter:
       name: body_female_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 574
+        x: 491
         y: 2
         width: 40
         height: 47
@@ -4471,7 +4471,7 @@ TextureImporter:
       name: body_female_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 182
+        x: 99
         y: 1
         width: 44
         height: 48
@@ -4493,7 +4493,7 @@ TextureImporter:
       name: body_female_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 530
+        x: 426
         y: 52
         width: 37
         height: 49
@@ -4515,7 +4515,7 @@ TextureImporter:
       name: body_female_dual_double_0
       rect:
         serializedVersion: 2
-        x: 312
+        x: 124
         y: 103
         width: 29
         height: 50
@@ -4537,7 +4537,7 @@ TextureImporter:
       name: body_female_dual_double_1
       rect:
         serializedVersion: 2
-        x: 525
+        x: 311
         y: 207
         width: 35
         height: 50
@@ -4559,8 +4559,8 @@ TextureImporter:
       name: body_female_dual_double_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 207
+        x: 768
+        y: 260
         width: 41
         height: 50
       alignment: 9
@@ -4581,8 +4581,8 @@ TextureImporter:
       name: body_female_dual_double_3
       rect:
         serializedVersion: 2
-        x: 431
-        y: 313
+        x: 614
+        y: 366
         width: 39
         height: 51
       alignment: 9
@@ -4603,8 +4603,8 @@ TextureImporter:
       name: body_female_dual_double_4
       rect:
         serializedVersion: 2
-        x: 326
-        y: 259
+        x: 817
+        y: 312
         width: 29
         height: 51
       alignment: 9
@@ -4626,7 +4626,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 312
+        y: 365
         width: 34
         height: 52
       alignment: 9
@@ -4647,8 +4647,8 @@ TextureImporter:
       name: body_female_dual_double_6
       rect:
         serializedVersion: 2
-        x: 294
-        y: 259
+        x: 692
+        y: 312
         width: 30
         height: 51
       alignment: 9
@@ -4669,8 +4669,8 @@ TextureImporter:
       name: body_female_dual_double_7
       rect:
         serializedVersion: 2
-        x: 387
-        y: 259
+        x: 878
+        y: 312
         width: 28
         height: 51
       alignment: 9
@@ -4691,8 +4691,8 @@ TextureImporter:
       name: body_female_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 140
-        y: 155
+        x: 950
+        y: 207
         width: 33
         height: 50
       alignment: 9
@@ -4713,8 +4713,8 @@ TextureImporter:
       name: body_female_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 175
-        y: 155
+        x: 985
+        y: 207
         width: 33
         height: 50
       alignment: 9
@@ -4735,7 +4735,7 @@ TextureImporter:
       name: body_female_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 642
+        x: 538
         y: 52
         width: 33
         height: 49
@@ -4757,8 +4757,8 @@ TextureImporter:
       name: body_female_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 860
-        y: 313
+        x: 136
+        y: 312
         width: 32
         height: 51
       alignment: 9
@@ -4779,8 +4779,8 @@ TextureImporter:
       name: body_female_staff_idle_1
       rect:
         serializedVersion: 2
-        x: 894
-        y: 313
+        x: 170
+        y: 312
         width: 32
         height: 51
       alignment: 9
@@ -4801,7 +4801,7 @@ TextureImporter:
       name: body_female_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 621
+        x: 411
         y: 155
         width: 32
         height: 50
@@ -4823,7 +4823,7 @@ TextureImporter:
       name: body_female_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 750
+        x: 649
         y: 103
         width: 26
         height: 50
@@ -4845,7 +4845,7 @@ TextureImporter:
       name: body_female_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 778
+        x: 677
         y: 103
         width: 26
         height: 50
@@ -4867,8 +4867,8 @@ TextureImporter:
       name: body_female_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 922
+        y: 52
         width: 26
         height: 49
       alignment: 9
@@ -4889,7 +4889,7 @@ TextureImporter:
       name: body_female_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 833
+        x: 732
         y: 103
         width: 25
         height: 50
@@ -4911,7 +4911,7 @@ TextureImporter:
       name: body_female_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 860
+        x: 759
         y: 103
         width: 25
         height: 50
@@ -4933,8 +4933,8 @@ TextureImporter:
       name: body_female_staff_walk_2
       rect:
         serializedVersion: 2
-        x: 295
-        y: 312
+        x: 478
+        y: 365
         width: 25
         height: 52
       alignment: 9
@@ -4955,7 +4955,7 @@ TextureImporter:
       name: body_female_staff_walk_3
       rect:
         serializedVersion: 2
-        x: 588
+        x: 343
         y: 259
         width: 25
         height: 51
@@ -4977,8 +4977,8 @@ TextureImporter:
       name: body_female_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 56
-        y: 0
+        x: 978
+        y: 52
         width: 25
         height: 49
       alignment: 9
@@ -4999,7 +4999,7 @@ TextureImporter:
       name: body_female_staff_walk_5
       rect:
         serializedVersion: 2
-        x: 887
+        x: 786
         y: 103
         width: 25
         height: 50
@@ -5021,7 +5021,7 @@ TextureImporter:
       name: body_female_staff_die_0
       rect:
         serializedVersion: 2
-        x: 375
+        x: 292
         y: 1
         width: 31
         height: 48
@@ -5043,7 +5043,7 @@ TextureImporter:
       name: body_female_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 404
+        x: 246
         y: 103
         width: 28
         height: 50
@@ -5065,7 +5065,7 @@ TextureImporter:
       name: body_female_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 952
+        x: 709
         y: 155
         width: 31
         height: 50
@@ -5087,7 +5087,7 @@ TextureImporter:
       name: body_female_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 562
+        x: 348
         y: 207
         width: 35
         height: 50
@@ -5109,7 +5109,7 @@ TextureImporter:
       name: body_female_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 280
+        x: 70
         y: 155
         width: 33
         height: 50
@@ -5131,7 +5131,7 @@ TextureImporter:
       name: body_female_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 579
+        x: 450
         y: 103
         width: 27
         height: 50
@@ -5153,8 +5153,8 @@ TextureImporter:
       name: body_female_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 28
-        y: 0
+        x: 950
+        y: 52
         width: 26
         height: 49
       alignment: 9
@@ -5175,7 +5175,7 @@ TextureImporter:
       name: body_female_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 608
+        x: 479
         y: 103
         width: 27
         height: 50
@@ -5197,7 +5197,7 @@ TextureImporter:
       name: body_female_staff_shout_2
       rect:
         serializedVersion: 2
-        x: 475
+        x: 146
         y: 259
         width: 27
         height: 51
@@ -5219,8 +5219,8 @@ TextureImporter:
       name: body_female_staff_shout_3
       rect:
         serializedVersion: 2
-        x: 238
-        y: 312
+        x: 335
+        y: 365
         width: 28
         height: 52
       alignment: 9
@@ -5241,7 +5241,7 @@ TextureImporter:
       name: body_female_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 637
+        x: 508
         y: 103
         width: 27
         height: 50
@@ -5255,6 +5255,666 @@ TextureImporter:
       bones: []
       spriteID: 825a4a5130e50c541919c9d0d11d4352
       internalID: 376154395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 365
+        width: 31
+        height: 52
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac1faf732a516b741a337632e3ade5a7
+      internalID: 1612714611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 366
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1acdba86dfb1254098c4faf5bd83143
+      internalID: 388116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 312
+        width: 32
+        height: 51
+      alignment: 9
+      pivot: {x: 0.375, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f574ad622494ce64d8d4c1a614403d4b
+      internalID: -1025540399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 312
+        width: 31
+        height: 51
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dda539d36a39fb04689ea11f33e0f4fa
+      internalID: -1294648542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 312
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1b7fa743d8673a48ae4fb274e4b8bb4
+      internalID: -1858795199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 312
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fdbc29808e751c41a9f995a4c3eb7e6
+      internalID: 2054559199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 312
+        width: 29
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce1232d9dc040ec47977a7497f2b3392
+      internalID: -1641843563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 312
+        width: 29
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0bd0512e62bb0a41ae6d173bc054fe9
+      internalID: -1492220722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 365
+        width: 30
+        height: 52
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b0c076cce7fa9c44a45cd97bdbdda4a
+      internalID: 1291107844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 312
+        width: 29
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b176583ecaf1a643a09582f0f428990
+      internalID: -892198548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 312
+        width: 30
+        height: 51
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65b0505ad21b4dd4c85731e776ea96a0
+      internalID: 2123837432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 366
+        width: 33
+        height: 51
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbc719930524e9f44a7e1f9e2d42cd02
+      internalID: -1491283142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 260
+        width: 40
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78dcfc45852adb842ba80932a83eedbe
+      internalID: -2124825317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 207
+        width: 37
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86672b7d22f371147b7857ef79f69c26
+      internalID: 2079940294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 207
+        width: 33
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d33973061b072b429816c172a502a1f
+      internalID: -2069589296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 908
+        y: 312
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb0318c7c2c5aca4f9511891b1d5232c
+      internalID: -669414649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 312
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 709fdbc47598e3a4ebb539a08df94a46
+      internalID: -2089223966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 259
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: beb9557c97496bb4f9d07a6dbc171884
+      internalID: -775188026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 259
+        width: 26
+        height: 51
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b01293f60468a634bb10bc6bb5115071
+      internalID: -1392075645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 259
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07f5abaec71fcac4a8807f1053764aba
+      internalID: -1229033493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 259
+        width: 26
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 007c6a54b9f3b4e44b0ca81cca59c7af
+      internalID: -1184320061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 259
+        width: 26
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9375e1a62ff6a5e4cadc0f21ff11358d
+      internalID: 192827812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 365
+        width: 27
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cc86100e1624e0429ef43d33dd5dd6d
+      internalID: -1035465885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 259
+        width: 27
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0be3b5d690667444a8d1417fd586ef04
+      internalID: 1535425086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 312
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 100b230a99ae7b94abb10affc69e1055
+      internalID: 1720692426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 259
+        width: 28
+        height: 51
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0952a5a51ab05e4e8d43e7bed189fa7
+      internalID: -1765927711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 207
+        width: 36
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dd67a318928b47479b9c688be181801
+      internalID: 1245420696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 207
+        width: 34
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb4b9bd39bd0e5d4ab0b8685b3a921a8
+      internalID: 876327348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 155
+        width: 30
+        height: 50
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a8d52571ccd749469f7b08729a5ad59
+      internalID: 225507184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_female_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 103
+        width: 26
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e226dc8f167fefd4b988993aadc8591e
+      internalID: 1379577162
       vertices: []
       indices: 
       edges: []
@@ -5344,10 +6004,25 @@ TextureImporter:
       body_female_one_handed_attack_4: -199919235
       body_female_one_handed_cast_0: 1463535535
       body_female_one_handed_cast_1: -831593963
+      body_female_one_handed_cast_10: -1858795199
+      body_female_one_handed_cast_11: 2054559199
+      body_female_one_handed_cast_12: -1641843563
+      body_female_one_handed_cast_13: -1492220722
+      body_female_one_handed_cast_14: 1291107844
+      body_female_one_handed_cast_15: -892198548
+      body_female_one_handed_cast_16: 2123837432
+      body_female_one_handed_cast_17: -1491283142
+      body_female_one_handed_cast_18: -2124825317
+      body_female_one_handed_cast_19: 2079940294
       body_female_one_handed_cast_2: 1824227616
+      body_female_one_handed_cast_20: -2069589296
       body_female_one_handed_cast_3: 34209895
       body_female_one_handed_cast_4: -1441542965
       body_female_one_handed_cast_5: -940630310
+      body_female_one_handed_cast_6: 1612714611
+      body_female_one_handed_cast_7: 388116
+      body_female_one_handed_cast_8: -1025540399
+      body_female_one_handed_cast_9: -1294648542
       body_female_one_handed_die_0: -1855581294
       body_female_one_handed_die_1: -2005564424
       body_female_one_handed_die_2: 471272760
@@ -5424,11 +6099,26 @@ TextureImporter:
       body_female_two_handed_attack_4: -1072512329
       body_female_two_handed_cast_0: 1814705200
       body_female_two_handed_cast_1: 1328427233
+      body_female_two_handed_cast_10: -1392075645
+      body_female_two_handed_cast_11: -1229033493
+      body_female_two_handed_cast_12: -1184320061
+      body_female_two_handed_cast_13: 192827812
+      body_female_two_handed_cast_14: -1035465885
+      body_female_two_handed_cast_15: 1535425086
+      body_female_two_handed_cast_16: 1720692426
+      body_female_two_handed_cast_17: -1765927711
+      body_female_two_handed_cast_18: 1245420696
+      body_female_two_handed_cast_19: 876327348
       body_female_two_handed_cast_2: -1631632518
+      body_female_two_handed_cast_20: 225507184
+      body_female_two_handed_cast_21: 1379577162
       body_female_two_handed_cast_3: -2081476658
       body_female_two_handed_cast_4: -304012518
       body_female_two_handed_cast_5: 1568239858
       body_female_two_handed_cast_6: -1765048947
+      body_female_two_handed_cast_7: -669414649
+      body_female_two_handed_cast_8: -2089223966
+      body_female_two_handed_cast_9: -775188026
       body_female_two_handed_die_0: -1054929298
       body_female_two_handed_double_0: -2087501064
       body_female_two_handed_double_1: 2049971091

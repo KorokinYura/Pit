@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Units;
 
@@ -137,6 +138,69 @@ namespace Pit.Tests.Presentation
             Assert.That((Next(0f), Next(0.11f), Next(0.19f), Next(0.21f), Next(0.3f)), Is.EqualTo((5, 3, 3, 4, 5)));
 
             int Next(float elapsed) => _player.NextHitFrame(8, 5, 10f, elapsed, 0.3f, 0.1f, firstFrame: 3);
+        }
+
+        /// <summary>A long wind-up: frames 0 and 1, then 2 to 4 round and round, 5 and 6 in the last 0.2 s, the hit on 7.</summary>
+        [TestCase(-1f, 0)]
+        [TestCase(0.05f, 0)]
+        [TestCase(0.15f, 1)]
+        [TestCase(0.25f, 2)]
+        [TestCase(0.35f, 3)]
+        [TestCase(0.45f, 4)]
+        [TestCase(0.55f, 2)]
+        [TestCase(1.25f, 3)]
+        [TestCase(1.29f, 3)]
+        [TestCase(1.31f, 5)]
+        [TestCase(1.39f, 5)]
+        [TestCase(1.41f, 6)]
+        [TestCase(1.49f, 6)]
+        [TestCase(1.5f, 7)]
+        [TestCase(1.65f, 8)]
+        [TestCase(1.75f, 9)]
+        [TestCase(1.85f, -1)]
+        public void HeldAttackFrame_LongWindUp_GoesRound_HitFrameAtImpact(float elapsed, int frame)
+        {
+            Assert.That(_player.HeldAttackFrame(10, 7, 10f, elapsed, 1.5f, 2, 3), Is.EqualTo(frame));
+        }
+
+        /// <summary>No time to hold it: the four frames beside the held part share the 0.2 s.</summary>
+        [TestCase(-1f, 0)]
+        [TestCase(0.02f, 0)]
+        [TestCase(0.07f, 1)]
+        [TestCase(0.12f, 5)]
+        [TestCase(0.19f, 6)]
+        [TestCase(0.2f, 7)]
+        [TestCase(0.35f, 8)]
+        public void HeldAttackFrame_ShortWindUp_SkipsTheHeldPart(float elapsed, int frame)
+        {
+            Assert.That(_player.HeldAttackFrame(10, 7, 10f, elapsed, 0.2f, 2, 3), Is.EqualTo(frame));
+        }
+
+        /// <summary>The held part shows from the first moment there is time beyond the four other frames.</summary>
+        [TestCase(0.4f, new[] { 0, 1, 5, 6, 7 })]
+        [TestCase(0.5f, new[] { 0, 1, 2, 5, 6, 7 })]
+        [TestCase(0.6f, new[] { 0, 1, 2, 3, 5, 6, 7 })]
+        public void HeldAttackFrame_TimeJustEnough_HeldFromThere(float secondsToImpact, int[] frames)
+        {
+            var shown = frames.Select((_, i) => _player.HeldAttackFrame(10, 7, 10f, i * 0.1f + 0.05f, secondsToImpact, 2, 3));
+
+            Assert.That(shown, Is.EqualTo(frames));
+        }
+
+        [TestCase(0.2f)]
+        [TestCase(1.5f)]
+        public void HeldAttackFrame_NothingHeld_AsAttackFrame(float secondsToImpact)
+        {
+            for (float elapsed = -0.1f; elapsed < secondsToImpact + 0.5f; elapsed += 0.013f)
+            {
+                Assert.That(_player.HeldAttackFrame(10, 7, 10f, elapsed, secondsToImpact, 0, 0), Is.EqualTo(_player.AttackFrame(10, 7, 10f, elapsed, secondsToImpact)), $"{elapsed} s");
+            }
+        }
+
+        [Test]
+        public void HeldAttackFrame_NoTimeToImpact_StartsAtTheHitFrame()
+        {
+            Assert.That(_player.HeldAttackFrame(10, 7, 10f, 0f, 0f, 2, 3), Is.EqualTo(7));
         }
 
         [Test]

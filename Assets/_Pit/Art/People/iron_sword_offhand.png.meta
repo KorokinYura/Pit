@@ -590,7 +590,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 489
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -612,7 +612,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 509
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -634,7 +634,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 529
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -656,7 +656,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 549
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -678,7 +678,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 209
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -700,7 +700,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 569
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -722,7 +722,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 229
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -744,7 +744,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 249
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -766,7 +766,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 269
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -788,7 +788,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 289
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -809,8 +809,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 849
-        y: 29
+        x: 869
+        y: 43
         width: 17
         height: 21
       alignment: 9
@@ -832,7 +832,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 26
-        y: 24
+        y: 38
         width: 12
         height: 26
       alignment: 9
@@ -853,8 +853,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 284
-        y: 3
+        x: 567
+        y: 17
         width: 22
         height: 18
       alignment: 9
@@ -875,8 +875,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 470
-        y: 5
+        x: 753
+        y: 19
         width: 23
         height: 16
       alignment: 9
@@ -898,7 +898,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 589
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -920,7 +920,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 609
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -941,8 +941,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 868
-        y: 29
+        x: 888
+        y: 43
         width: 17
         height: 21
       alignment: 9
@@ -963,8 +963,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 887
-        y: 29
+        x: 907
+        y: 43
         width: 17
         height: 21
       alignment: 9
@@ -986,7 +986,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 629
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1008,7 +1008,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 649
-        y: 29
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1029,12 +1029,12 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 906
-        y: 29
+        x: 137
+        y: 15
         width: 17
-        height: 21
+        height: 20
       alignment: 9
-      pivot: {x: 0.4117647, y: -0.47619048}
+      pivot: {x: 0.4117647, y: -0.4}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1051,12 +1051,12 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 80
-        y: 1
-        width: 16
+        x: 156
+        y: 15
+        width: 17
         height: 20
       alignment: 9
-      pivot: {x: 0.375, y: -0.6}
+      pivot: {x: 0.4117647, y: -0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1073,12 +1073,12 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 98
-        y: 1
-        width: 16
+        x: 175
+        y: 15
+        width: 17
         height: 20
       alignment: 9
-      pivot: {x: 0.375, y: -0.65}
+      pivot: {x: 0.4117647, y: -0.55}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1095,12 +1095,12 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 669
-        y: 29
-        width: 18
-        height: 21
+        x: 327
+        y: 15
+        width: 16
+        height: 20
       alignment: 9
-      pivot: {x: 1.0555556, y: -0.52380955}
+      pivot: {x: 0.375, y: -0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1117,12 +1117,12 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 689
-        y: 29
-        width: 18
-        height: 21
+        x: 194
+        y: 15
+        width: 17
+        height: 20
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.33333334}
+      pivot: {x: 0.4117647, y: -0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1140,7 +1140,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 309
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1162,7 +1162,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 329
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1183,8 +1183,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 709
-        y: 29
+        x: 729
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1206,7 +1206,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 349
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1227,8 +1227,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 925
-        y: 29
+        x: 983
+        y: 43
         width: 17
         height: 21
       alignment: 9
@@ -1249,8 +1249,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 729
-        y: 29
+        x: 749
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1271,8 +1271,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 749
-        y: 29
+        x: 769
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1293,8 +1293,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 944
-        y: 29
+        x: 1002
+        y: 43
         width: 17
         height: 21
       alignment: 9
@@ -1316,7 +1316,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 113
-        y: 26
+        y: 40
         width: 17
         height: 24
       alignment: 9
@@ -1337,8 +1337,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 270
-        y: 2
+        x: 553
+        y: 16
         width: 12
         height: 19
       alignment: 9
@@ -1359,8 +1359,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 253
-        y: 2
+        x: 536
+        y: 16
         width: 15
         height: 19
       alignment: 9
@@ -1381,8 +1381,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 845
-        y: 9
+        x: 130
+        y: 0
         width: 8
         height: 12
       alignment: 9
@@ -1404,7 +1404,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 53
-        y: 24
+        y: 38
         width: 10
         height: 26
       alignment: 9
@@ -1426,7 +1426,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 369
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1448,7 +1448,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 389
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1470,7 +1470,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 409
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1491,8 +1491,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 769
-        y: 29
+        x: 789
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1514,7 +1514,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 429
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1535,8 +1535,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 963
-        y: 29
+        x: 0
+        y: 14
         width: 17
         height: 21
       alignment: 9
@@ -1557,8 +1557,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 789
-        y: 29
+        x: 809
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1579,8 +1579,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 809
-        y: 29
+        x: 829
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1601,8 +1601,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 982
-        y: 29
+        x: 19
+        y: 14
         width: 17
         height: 21
       alignment: 9
@@ -1623,8 +1623,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 829
-        y: 29
+        x: 849
+        y: 43
         width: 18
         height: 21
       alignment: 9
@@ -1645,8 +1645,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 1001
-        y: 29
+        x: 38
+        y: 14
         width: 17
         height: 21
       alignment: 9
@@ -1668,7 +1668,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 449
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1689,8 +1689,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 57
+        y: 14
         width: 17
         height: 21
       alignment: 9
@@ -1711,8 +1711,8 @@ TextureImporter:
       name: iron_sword_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 19
-        y: 0
+        x: 76
+        y: 14
         width: 17
         height: 21
       alignment: 9
@@ -1734,7 +1734,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 469
-        y: 28
+        y: 42
         width: 18
         height: 22
       alignment: 9
@@ -1755,8 +1755,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 495
-        y: 6
+        x: 778
+        y: 20
         width: 25
         height: 15
       alignment: 9
@@ -1777,8 +1777,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 522
-        y: 6
+        x: 805
+        y: 20
         width: 25
         height: 15
       alignment: 9
@@ -1799,8 +1799,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 549
-        y: 6
+        x: 832
+        y: 20
         width: 25
         height: 15
       alignment: 9
@@ -1821,8 +1821,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 332
-        y: 3
+        x: 615
+        y: 17
         width: 21
         height: 18
       alignment: 9
@@ -1843,8 +1843,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 116
-        y: 2
+        x: 399
+        y: 16
         width: 21
         height: 19
       alignment: 9
@@ -1865,8 +1865,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 355
-        y: 3
+        x: 638
+        y: 17
         width: 21
         height: 18
       alignment: 9
@@ -1887,8 +1887,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 139
-        y: 2
+        x: 422
+        y: 16
         width: 21
         height: 19
       alignment: 9
@@ -1909,8 +1909,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 162
-        y: 2
+        x: 445
+        y: 16
         width: 21
         height: 19
       alignment: 9
@@ -1931,8 +1931,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 185
-        y: 2
+        x: 468
+        y: 16
         width: 21
         height: 19
       alignment: 9
@@ -1953,8 +1953,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 576
-        y: 6
+        x: 859
+        y: 20
         width: 25
         height: 15
       alignment: 9
@@ -1975,8 +1975,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 308
-        y: 3
+        x: 591
+        y: 17
         width: 22
         height: 18
       alignment: 9
@@ -1997,8 +1997,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 38
-        y: 1
+        x: 95
+        y: 15
         width: 19
         height: 20
       alignment: 9
@@ -2020,7 +2020,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 132
-        y: 26
+        y: 40
         width: 14
         height: 24
       alignment: 9
@@ -2042,7 +2042,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 23
+        y: 37
         width: 12
         height: 27
       alignment: 9
@@ -2063,8 +2063,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 855
-        y: 10
+        x: 140
+        y: 1
         width: 28
         height: 11
       alignment: 9
@@ -2085,8 +2085,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 603
-        y: 6
+        x: 886
+        y: 20
         width: 24
         height: 15
       alignment: 9
@@ -2108,7 +2108,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 181
-        y: 27
+        y: 41
         width: 12
         height: 23
       alignment: 9
@@ -2129,8 +2129,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 655
-        y: 7
+        x: 938
+        y: 21
         width: 23
         height: 14
       alignment: 9
@@ -2151,8 +2151,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 801
-        y: 9
+        x: 86
+        y: 0
         width: 20
         height: 12
       alignment: 9
@@ -2173,8 +2173,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 885
-        y: 20
+        x: 170
+        y: 11
         width: 1
         height: 1
       alignment: 9
@@ -2195,8 +2195,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 823
-        y: 9
+        x: 108
+        y: 0
         width: 20
         height: 12
       alignment: 9
@@ -2217,8 +2217,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 680
-        y: 7
+        x: 963
+        y: 21
         width: 5
         height: 14
       alignment: 9
@@ -2239,8 +2239,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 773
-        y: 9
+        x: 58
+        y: 0
         width: 26
         height: 12
       alignment: 9
@@ -2261,8 +2261,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 715
-        y: 9
+        x: 0
+        y: 0
         width: 27
         height: 12
       alignment: 9
@@ -2284,7 +2284,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 99
-        y: 25
+        y: 39
         width: 12
         height: 25
       alignment: 9
@@ -2306,7 +2306,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 40
-        y: 24
+        y: 38
         width: 11
         height: 26
       alignment: 9
@@ -2328,7 +2328,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 14
-        y: 23
+        y: 37
         width: 10
         height: 27
       alignment: 9
@@ -2349,8 +2349,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 744
-        y: 9
+        x: 29
+        y: 0
         width: 27
         height: 12
       alignment: 9
@@ -2371,8 +2371,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 444
-        y: 4
+        x: 727
+        y: 18
         width: 24
         height: 17
       alignment: 9
@@ -2394,7 +2394,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 148
-        y: 26
+        y: 40
         width: 13
         height: 24
       alignment: 9
@@ -2415,8 +2415,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 208
-        y: 2
+        x: 491
+        y: 16
         width: 21
         height: 19
       alignment: 9
@@ -2437,8 +2437,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 378
-        y: 3
+        x: 661
+        y: 17
         width: 20
         height: 18
       alignment: 9
@@ -2459,8 +2459,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 400
-        y: 3
+        x: 683
+        y: 17
         width: 20
         height: 18
       alignment: 9
@@ -2481,8 +2481,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 422
-        y: 3
+        x: 705
+        y: 17
         width: 20
         height: 18
       alignment: 9
@@ -2504,7 +2504,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 163
-        y: 27
+        y: 41
         width: 16
         height: 23
       alignment: 9
@@ -2525,8 +2525,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_double_1
       rect:
         serializedVersion: 2
-        x: 59
-        y: 1
+        x: 116
+        y: 15
         width: 19
         height: 20
       alignment: 9
@@ -2547,8 +2547,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 629
-        y: 7
+        x: 912
+        y: 21
         width: 24
         height: 14
       alignment: 9
@@ -2570,7 +2570,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 65
-        y: 25
+        y: 39
         width: 16
         height: 25
       alignment: 9
@@ -2591,8 +2591,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 231
-        y: 2
+        x: 514
+        y: 16
         width: 20
         height: 19
       alignment: 9
@@ -2613,8 +2613,8 @@ TextureImporter:
       name: iron_sword_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 687
-        y: 8
+        x: 970
+        y: 22
         width: 26
         height: 13
       alignment: 9
@@ -2636,7 +2636,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 83
-        y: 25
+        y: 39
         width: 14
         height: 25
       alignment: 9
@@ -2658,7 +2658,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 195
-        y: 27
+        y: 41
         width: 12
         height: 23
       alignment: 9
@@ -2671,6 +2671,336 @@ TextureImporter:
       bones: []
       spriteID: fe0db5f66c328ab439ef5503c65291ad
       internalID: -1705394714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 15
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e95770a70a19012469cc9d15d9c87e20
+      internalID: 243846149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 43
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72d5e378d9af7434da1ccef8a3026200
+      internalID: -1137536355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 43
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93c4bca44987cf54d82fa3074474d618
+      internalID: -79276492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 15
+        width: 16
+        height: 20
+      alignment: 9
+      pivot: {x: 0.375, y: -0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba3e4af3cb0452447b1e2d1a2a113401
+      internalID: -354329374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 15
+        width: 16
+        height: 20
+      alignment: 9
+      pivot: {x: 0.375, y: -0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83c988345e4965147be5f9889efc4d15
+      internalID: 225939135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 15
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3529412, y: -0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8532dcd063e744441b99183c07a8d013
+      internalID: 513433707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 15
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3529412, y: -0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d769b3b7fb59f64f9f277d5a49aecdd
+      internalID: 1302479462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 15
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3529412, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3170792a7da3c1f449b9630dd6148bd9
+      internalID: 1886260553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 15
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3529412, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 112f0e1bd12103544aac6653b71d5c46
+      internalID: -984923665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 15
+        width: 16
+        height: 20
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d01342aaa0fe9b14c8c893b7fdd81a7d
+      internalID: -335608048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 15
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 0.47058824, y: -0.65}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a13f2eac15941584b86e764b10f84e26
+      internalID: 472389437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 43
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.7777778, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c001c9cc852070642aadbeb93b58d8c9
+      internalID: -977153043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 43
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29e9053ed64c6a94483b99ebd25cbef9
+      internalID: -1005764226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 43
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.117647, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67dcfc03b710e6a4182c0628d5b7b6bc
+      internalID: 1863335069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 43
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c246a955708068498b746a5b84287a4
+      internalID: -760545729
       vertices: []
       indices: 
       edges: []
@@ -2738,10 +3068,25 @@ TextureImporter:
       iron_sword_offhand_one_handed_attack_4: 1582106768
       iron_sword_offhand_one_handed_cast_0: 426703241
       iron_sword_offhand_one_handed_cast_1: -288142702
+      iron_sword_offhand_one_handed_cast_10: 225939135
+      iron_sword_offhand_one_handed_cast_11: 513433707
+      iron_sword_offhand_one_handed_cast_12: 1302479462
+      iron_sword_offhand_one_handed_cast_13: 1886260553
+      iron_sword_offhand_one_handed_cast_14: -984923665
+      iron_sword_offhand_one_handed_cast_15: -335608048
+      iron_sword_offhand_one_handed_cast_16: 472389437
+      iron_sword_offhand_one_handed_cast_17: -977153043
+      iron_sword_offhand_one_handed_cast_18: -1005764226
+      iron_sword_offhand_one_handed_cast_19: 1863335069
       iron_sword_offhand_one_handed_cast_2: 1691162278
+      iron_sword_offhand_one_handed_cast_20: -760545729
       iron_sword_offhand_one_handed_cast_3: -1962851739
       iron_sword_offhand_one_handed_cast_4: 253967609
       iron_sword_offhand_one_handed_cast_5: 1985238414
+      iron_sword_offhand_one_handed_cast_6: 243846149
+      iron_sword_offhand_one_handed_cast_7: -1137536355
+      iron_sword_offhand_one_handed_cast_8: -79276492
+      iron_sword_offhand_one_handed_cast_9: -354329374
       iron_sword_offhand_one_handed_die_0: 1759557014
       iron_sword_offhand_one_handed_die_1: -35612385
       iron_sword_offhand_one_handed_die_2: 381976885

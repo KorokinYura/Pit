@@ -250,7 +250,7 @@ namespace Pit.Presentation.Units
             switch (view.Clip)
             {
                 case UnitClip.Swing:
-                    return SwingFrame(view, clip, view.SwingClip!.HitFrames, elapsed);
+                    return SwingFrame(view, clip, view.SwingClip!, elapsed);
                 case UnitClip.Die:
                     int fallen = _player.OnceFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
                     if (view.StandsAt is not { } standsAt)
@@ -268,21 +268,33 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// The frame of a swing's clip now; -1 once it is over. Each hit of a use is the clip's next blow, played from the one
-        /// before it; hits past the last blow wind up to it again from the frame after the blow before it. A blow with others
-        /// behind it is followed by the clip's last frame, so a blow the use has no hit for is never shown; the next hit is
-        /// struck also when the one before killed the target, into the air.
+        /// before it; hits past the last blow wind up to it again from the frame after the blow before it. The first hit alone may
+        /// hold a part of its wind-up. A blow with others behind it is followed by the clip's last frame, so a blow the use has no
+        /// hit for is never shown; the next hit is struck also when the one before killed the target, into the air.
         /// </summary>
-        private int SwingFrame(UnitView view, SpriteClip clip, int[] hitFrames, float elapsed)
+        private int SwingFrame(UnitView view, SpriteClip clip, SwingClip swing, float elapsed)
         {
+            int[] hitFrames = swing.HitFrames;
             int last = hitFrames.Length - 1;
             int blow = Mathf.Min(view.HitIndex, last);
             int hitFrame = hitFrames[blow];
             int before = blow > 0 ? hitFrames[blow - 1] : -1;
             bool isCut = blow < last;
             int frameCount = isCut ? hitFrame + 2 : clip.Frames.Length;
-            int frame = view.HitIndex > last
-                ? _player.NextHitFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds, before + 1)
-                : _player.AttackFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, Mathf.Max(before, 0));
+            int frame;
+            if (view.HitIndex == 0)
+            {
+                frame = _player.HeldAttackFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, swing.HeldFrom, swing.HeldCount);
+            }
+            else if (view.HitIndex > last)
+            {
+                frame = _player.NextHitFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds, before + 1);
+            }
+            else
+            {
+                frame = _player.AttackFrame(frameCount, hitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, before);
+            }
+
             return isCut && frame > hitFrame ? clip.Frames.Length - 1 : frame;
         }
 

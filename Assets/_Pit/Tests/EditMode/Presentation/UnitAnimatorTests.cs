@@ -374,9 +374,9 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Body.sprite, Is.SameAs(Cast(look).Clip.Frames[CastHitFrame]));
         }
 
-        /// <summary>However long the cast, the last frame before the hit holds until the spell flies.</summary>
+        /// <summary>A clip without a held part: however long the cast, the last frame before the hit holds until the spell flies.</summary>
         [Test]
-        public void LongCast_HoldsRaisedStaff()
+        public void LongCast_NothingHeld_HoldsRaisedStaff()
         {
             const float castSeconds = 2f;
             var look = _rig.CreateCastingLook();
@@ -391,6 +391,66 @@ namespace Pit.Tests.Presentation
             }
 
             Assert.That(FrameAt(view, castSeconds + 0.01f), Is.EqualTo(CastHitFrame));
+        }
+
+        /// <summary>The shipped cast in every set that has one: a long one goes round its held part, a short one skips it, both land on the hit frame.</summary>
+        [Test]
+        public void ShippedCast_HeldPart_OnlyInALongCast([Values(WeaponSet.OneHanded, WeaponSet.Dual, WeaponSet.TwoHanded, WeaponSet.Staff)] WeaponSet set, [Values(0.3f, 5f)] float castSeconds)
+        {
+            var look = ShippedBody(set);
+            var cast = Cast(look);
+            var view = CreateView(look);
+            Swing(view, "fireball", castSeconds);
+
+            var shown = new List<int>();
+            for (float seconds = 0.005f; seconds < castSeconds; seconds += 0.01f)
+            {
+                shown.Add(FrameAt(view, seconds));
+            }
+
+            var held = Enumerable.Range(cast.HeldFrom, cast.HeldCount).ToList();
+            Assert.That(held, Is.Not.Empty, "precondition");
+            Assert.That(shown.Intersect(held), Is.EquivalentTo(castSeconds > 1f ? held : new List<int>()));
+            Assert.That(shown.Distinct(), Is.SupersetOf(Enumerable.Range(0, cast.HitFrames[0]).Except(held)), "raised and swung down");
+            Assert.That(FrameAt(view, castSeconds + 0.001f), Is.EqualTo(cast.HitFrames[0]));
+        }
+
+        /// <summary>The next hit of a use winds up evenly over all its frames, a held part or not: to the clip's next blow, or to its only one again.</summary>
+        [Test]
+        public void SecondCastOfOneUse_NoHeldPart([Values] bool hasTwoBlows)
+        {
+            var (look, plainLook) = (_rig.CreateCastingLook(), _rig.CreateCastingLook());
+            if (hasTwoBlows)
+            {
+                look.Swings[1] = _rig.CreateSwing(SwingMotion.Cast, 9, 4, 7);
+                plainLook.Swings[1] = _rig.CreateSwing(SwingMotion.Cast, 9, 4, 7);
+            }
+
+            var plain = CreateView(plainLook);
+            (Cast(look).HeldFrom, Cast(look).HeldCount) = (1, 2);
+            var view = CreateView(look);
+            SwingAgain(plain, "fireball", 2f, hitIndex: 1);
+            SwingAgain(view, "fireball", 2f, hitIndex: 1);
+
+            for (float seconds = 0f; seconds < 2.1f; seconds += 0.05f)
+            {
+                Assert.That(FrameAt(view, seconds), Is.EqualTo(FrameAt(plain, seconds)), $"{seconds} s");
+            }
+        }
+
+        /// <summary>The held part lies before the first blow with a frame before it; a clip that says otherwise is not played.</summary>
+        [TestCase(0, 0, true)]
+        [TestCase(1, 3, true)]
+        [TestCase(1, 4, false)]
+        [TestCase(0, 2, false)]
+        [TestCase(-1, 2, false)]
+        [TestCase(2, -1, false)]
+        public void HeldPart_BeforeTheBlow_OrIncomplete(int from, int count, bool isComplete)
+        {
+            var swing = _rig.CreateSwing(SwingMotion.Cast, 6, 4);
+            (swing.HeldFrom, swing.HeldCount) = (from, count);
+
+            Assert.That(swing.IsComplete, Is.EqualTo(isComplete));
         }
 
         /// <summary>The next hit of the same use holds the blow's frame first, a cast's as a strike's.</summary>
@@ -578,6 +638,7 @@ namespace Pit.Tests.Presentation
         public void Cast_AllocatesNothing()
         {
             var look = _rig.CreateCastingLook();
+            (Cast(look).HeldFrom, Cast(look).HeldCount) = (1, 2);
             var view = CreateView(look);
             var gear = new WornGear[view.Renderers.Length];
             gear[(int)UnitLayer.Armor] = new WornGear(_rig.CreateGearFor(look), Color.white);

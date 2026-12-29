@@ -628,8 +628,8 @@ TextureImporter:
       name: wooden_staff_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 264
-        y: 19
+        x: 482
+        y: 24
         width: 28
         height: 19
       alignment: 9
@@ -650,8 +650,8 @@ TextureImporter:
       name: wooden_staff_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 294
-        y: 19
+        x: 512
+        y: 24
         width: 28
         height: 19
       alignment: 9
@@ -672,8 +672,8 @@ TextureImporter:
       name: wooden_staff_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 172
-        y: 18
+        x: 390
+        y: 23
         width: 28
         height: 20
       alignment: 9
@@ -694,8 +694,8 @@ TextureImporter:
       name: wooden_staff_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 313
-        y: 47
+        x: 508
+        y: 52
         width: 22
         height: 29
       alignment: 9
@@ -716,8 +716,8 @@ TextureImporter:
       name: wooden_staff_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 384
-        y: 48
+        x: 579
+        y: 53
         width: 22
         height: 28
       alignment: 9
@@ -738,8 +738,8 @@ TextureImporter:
       name: wooden_staff_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 408
-        y: 48
+        x: 603
+        y: 53
         width: 22
         height: 28
       alignment: 9
@@ -760,8 +760,8 @@ TextureImporter:
       name: wooden_staff_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 432
-        y: 48
+        x: 627
+        y: 53
         width: 22
         height: 28
       alignment: 9
@@ -782,8 +782,8 @@ TextureImporter:
       name: wooden_staff_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 355
-        y: 48
+        x: 550
+        y: 53
         width: 27
         height: 28
       alignment: 9
@@ -804,8 +804,8 @@ TextureImporter:
       name: wooden_staff_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 456
-        y: 48
+        x: 651
+        y: 53
         width: 22
         height: 28
       alignment: 9
@@ -826,8 +826,8 @@ TextureImporter:
       name: wooden_staff_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 480
-        y: 48
+        x: 675
+        y: 53
         width: 20
         height: 28
       alignment: 9
@@ -848,8 +848,8 @@ TextureImporter:
       name: wooden_staff_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 502
-        y: 48
+        x: 697
+        y: 53
         width: 20
         height: 28
       alignment: 9
@@ -870,8 +870,8 @@ TextureImporter:
       name: wooden_staff_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 324
-        y: 19
+        x: 542
+        y: 24
         width: 28
         height: 19
       alignment: 9
@@ -892,8 +892,8 @@ TextureImporter:
       name: wooden_staff_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 749
-        y: 23
+        x: 967
+        y: 28
         width: 35
         height: 15
       alignment: 9
@@ -914,8 +914,8 @@ TextureImporter:
       name: wooden_staff_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 713
-        y: 21
+        x: 931
+        y: 26
         width: 34
         height: 17
       alignment: 9
@@ -936,8 +936,8 @@ TextureImporter:
       name: wooden_staff_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 456
-        y: 20
+        x: 674
+        y: 25
         width: 34
         height: 18
       alignment: 9
@@ -958,8 +958,8 @@ TextureImporter:
       name: wooden_staff_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 213
-        y: 42
+        x: 325
+        y: 47
         width: 12
         height: 34
       alignment: 9
@@ -980,8 +980,8 @@ TextureImporter:
       name: wooden_staff_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 46
-        y: 41
+        x: 57
+        y: 46
         width: 16
         height: 35
       alignment: 9
@@ -1002,8 +1002,8 @@ TextureImporter:
       name: wooden_staff_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 421
-        y: 4
+        x: 652
+        y: 6
         width: 37
         height: 9
       alignment: 9
@@ -1024,8 +1024,8 @@ TextureImporter:
       name: wooden_staff_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 966
-        y: 53
+        x: 150
+        y: 20
         width: 32
         height: 23
       alignment: 9
@@ -1046,8 +1046,8 @@ TextureImporter:
       name: wooden_staff_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 528
-        y: 20
+        x: 746
+        y: 25
         width: 31
         height: 18
       alignment: 9
@@ -1068,8 +1068,8 @@ TextureImporter:
       name: wooden_staff_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 227
-        y: 43
+        x: 422
+        y: 48
         width: 12
         height: 33
       alignment: 9
@@ -1090,12 +1090,12 @@ TextureImporter:
       name: wooden_staff_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 126
-        y: 41
+        x: 353
+        y: 47
         width: 10
-        height: 35
+        height: 34
       alignment: 9
-      pivot: {x: -1, y: -0.4857143}
+      pivot: {x: -1, y: -0.23529412}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1112,12 +1112,12 @@ TextureImporter:
       name: wooden_staff_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 138
-        y: 41
+        x: 365
+        y: 47
         width: 10
-        height: 35
+        height: 34
       alignment: 9
-      pivot: {x: -0.8, y: -0.62857145}
+      pivot: {x: -0.9, y: -0.4117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1134,12 +1134,12 @@ TextureImporter:
       name: wooden_staff_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 40
-        width: 11
-        height: 36
+        x: 200
+        y: 46
+        width: 10
+        height: 35
       alignment: 9
-      pivot: {x: -0.6363636, y: -0.6111111}
+      pivot: {x: -0.8, y: -0.51428574}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1156,12 +1156,12 @@ TextureImporter:
       name: wooden_staff_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 382
-        y: 20
-        width: 35
-        height: 18
+        x: 212
+        y: 46
+        width: 10
+        height: 35
       alignment: 9
-      pivot: {x: -0.31428573, y: -0.8888889}
+      pivot: {x: -0.8, y: -0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1178,12 +1178,12 @@ TextureImporter:
       name: wooden_staff_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 655
-        y: 50
-        width: 27
-        height: 26
+        x: 377
+        y: 47
+        width: 10
+        height: 34
       alignment: 9
-      pivot: {x: -0.2962963, y: -0.30769232}
+      pivot: {x: -0.8, y: -0.6764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1200,8 +1200,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 88
-        y: 1
+        x: 319
+        y: 3
         width: 31
         height: 12
       alignment: 9
@@ -1222,8 +1222,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 941
-        y: 25
+        x: 155
+        y: 2
         width: 36
         height: 13
       alignment: 9
@@ -1244,8 +1244,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 121
-        y: 2
+        x: 352
+        y: 4
         width: 36
         height: 11
       alignment: 9
@@ -1266,8 +1266,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 837
-        y: 51
+        x: 21
+        y: 18
         width: 27
         height: 25
       alignment: 9
@@ -1288,8 +1288,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 15
+        x: 184
+        y: 20
         width: 27
         height: 23
       alignment: 9
@@ -1310,8 +1310,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 15
-        y: 1
+        x: 246
+        y: 3
         width: 35
         height: 12
       alignment: 9
@@ -1332,8 +1332,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 854
-        y: 24
+        x: 68
+        y: 1
         width: 36
         height: 14
       alignment: 9
@@ -1354,8 +1354,8 @@ TextureImporter:
       name: wooden_staff_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 29
-        y: 15
+        x: 213
+        y: 20
         width: 27
         height: 23
       alignment: 9
@@ -1376,8 +1376,8 @@ TextureImporter:
       name: wooden_staff_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 321
-        y: 3
+        x: 552
+        y: 5
         width: 31
         height: 10
       alignment: 9
@@ -1398,8 +1398,8 @@ TextureImporter:
       name: wooden_staff_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 823
-        y: 23
+        x: 37
+        y: 0
         width: 29
         height: 15
       alignment: 9
@@ -1420,8 +1420,8 @@ TextureImporter:
       name: wooden_staff_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 194
-        y: 2
+        x: 425
+        y: 4
         width: 12
         height: 11
       alignment: 9
@@ -1442,8 +1442,8 @@ TextureImporter:
       name: wooden_staff_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 387
-        y: 3
+        x: 618
+        y: 5
         width: 19
         height: 10
       alignment: 9
@@ -1464,8 +1464,8 @@ TextureImporter:
       name: wooden_staff_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 929
-        y: 24
+        x: 143
+        y: 1
         width: 10
         height: 14
       alignment: 9
@@ -1486,8 +1486,8 @@ TextureImporter:
       name: wooden_staff_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 284
-        y: 3
+        x: 515
+        y: 5
         width: 35
         height: 10
       alignment: 9
@@ -1508,8 +1508,8 @@ TextureImporter:
       name: wooden_staff_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 208
-        y: 3
+        x: 439
+        y: 5
         width: 36
         height: 10
       alignment: 9
@@ -1530,8 +1530,8 @@ TextureImporter:
       name: wooden_staff_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 182
-        y: 42
+        x: 279
+        y: 47
         width: 14
         height: 34
       alignment: 9
@@ -1552,8 +1552,8 @@ TextureImporter:
       name: wooden_staff_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 162
-        y: 42
+        x: 259
+        y: 47
         width: 18
         height: 34
       alignment: 9
@@ -1574,8 +1574,8 @@ TextureImporter:
       name: wooden_staff_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 524
-        y: 49
+        x: 719
+        y: 54
         width: 29
         height: 27
       alignment: 9
@@ -1596,8 +1596,8 @@ TextureImporter:
       name: wooden_staff_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 460
-        y: 4
+        x: 691
+        y: 6
         width: 36
         height: 9
       alignment: 9
@@ -1618,8 +1618,8 @@ TextureImporter:
       name: wooden_staff_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 492
-        y: 20
+        x: 710
+        y: 25
         width: 34
         height: 18
       alignment: 9
@@ -1640,8 +1640,8 @@ TextureImporter:
       name: wooden_staff_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 202
-        y: 19
+        x: 420
+        y: 24
         width: 29
         height: 19
       alignment: 9
@@ -1662,8 +1662,8 @@ TextureImporter:
       name: wooden_staff_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 264
-        y: 45
+        x: 459
+        y: 50
         width: 19
         height: 31
       alignment: 9
@@ -1684,8 +1684,8 @@ TextureImporter:
       name: wooden_staff_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 786
-        y: 23
+        x: 0
+        y: 0
         width: 35
         height: 15
       alignment: 9
@@ -1706,8 +1706,8 @@ TextureImporter:
       name: wooden_staff_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 241
-        y: 44
+        x: 436
+        y: 49
         width: 21
         height: 32
       alignment: 9
@@ -1728,8 +1728,8 @@ TextureImporter:
       name: wooden_staff_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 939
-        y: 52
+        x: 123
+        y: 19
         width: 25
         height: 24
       alignment: 9
@@ -1750,8 +1750,8 @@ TextureImporter:
       name: wooden_staff_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 555
-        y: 49
+        x: 750
+        y: 54
         width: 22
         height: 27
       alignment: 9
@@ -1772,8 +1772,8 @@ TextureImporter:
       name: wooden_staff_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 198
-        y: 42
+        x: 310
+        y: 47
         width: 13
         height: 34
       alignment: 9
@@ -1794,8 +1794,8 @@ TextureImporter:
       name: wooden_staff_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 150
-        y: 41
+        x: 236
+        y: 46
         width: 10
         height: 35
       alignment: 9
@@ -1816,8 +1816,8 @@ TextureImporter:
       name: wooden_staff_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 13
-        y: 40
+        x: 24
+        y: 45
         width: 10
         height: 36
       alignment: 9
@@ -1838,8 +1838,8 @@ TextureImporter:
       name: wooden_staff_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 96
-        y: 41
+        x: 156
+        y: 46
         width: 13
         height: 35
       alignment: 9
@@ -1860,8 +1860,8 @@ TextureImporter:
       name: wooden_staff_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 561
-        y: 20
+        x: 779
+        y: 25
         width: 29
         height: 18
       alignment: 9
@@ -1882,8 +1882,8 @@ TextureImporter:
       name: wooden_staff_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 592
-        y: 20
+        x: 810
+        y: 25
         width: 29
         height: 18
       alignment: 9
@@ -1904,8 +1904,8 @@ TextureImporter:
       name: wooden_staff_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 233
-        y: 19
+        x: 451
+        y: 24
         width: 29
         height: 19
       alignment: 9
@@ -1926,8 +1926,8 @@ TextureImporter:
       name: wooden_staff_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 738
-        y: 50
+        x: 933
+        y: 55
         width: 24
         height: 26
       alignment: 9
@@ -1948,8 +1948,8 @@ TextureImporter:
       name: wooden_staff_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 764
-        y: 50
+        x: 959
+        y: 55
         width: 24
         height: 26
       alignment: 9
@@ -1970,8 +1970,8 @@ TextureImporter:
       name: wooden_staff_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 684
-        y: 50
+        x: 879
+        y: 55
         width: 25
         height: 26
       alignment: 9
@@ -1992,8 +1992,8 @@ TextureImporter:
       name: wooden_staff_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 711
-        y: 50
+        x: 906
+        y: 55
         width: 25
         height: 26
       alignment: 9
@@ -2014,8 +2014,8 @@ TextureImporter:
       name: wooden_staff_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 595
-        y: 50
+        x: 790
+        y: 55
         width: 28
         height: 26
       alignment: 9
@@ -2036,8 +2036,8 @@ TextureImporter:
       name: wooden_staff_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 625
-        y: 50
+        x: 820
+        y: 55
         width: 28
         height: 26
       alignment: 9
@@ -2058,8 +2058,8 @@ TextureImporter:
       name: wooden_staff_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 790
-        y: 50
+        x: 985
+        y: 55
         width: 24
         height: 26
       alignment: 9
@@ -2080,8 +2080,8 @@ TextureImporter:
       name: wooden_staff_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 893
-        y: 51
+        x: 77
+        y: 18
         width: 21
         height: 25
       alignment: 9
@@ -2102,8 +2102,8 @@ TextureImporter:
       name: wooden_staff_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 916
-        y: 51
+        x: 100
+        y: 18
         width: 21
         height: 25
       alignment: 9
@@ -2124,8 +2124,8 @@ TextureImporter:
       name: wooden_staff_dual_die_0
       rect:
         serializedVersion: 2
-        x: 623
-        y: 20
+        x: 841
+        y: 25
         width: 29
         height: 18
       alignment: 9
@@ -2146,8 +2146,8 @@ TextureImporter:
       name: wooden_staff_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 111
-        y: 41
+        x: 171
+        y: 46
         width: 13
         height: 35
       alignment: 9
@@ -2168,8 +2168,8 @@ TextureImporter:
       name: wooden_staff_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 246
-        y: 3
+        x: 477
+        y: 5
         width: 36
         height: 10
       alignment: 9
@@ -2190,8 +2190,8 @@ TextureImporter:
       name: wooden_staff_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 109
-        y: 17
+        x: 327
+        y: 22
         width: 33
         height: 21
       alignment: 9
@@ -2212,8 +2212,8 @@ TextureImporter:
       name: wooden_staff_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 654
-        y: 20
+        x: 872
+        y: 25
         width: 29
         height: 18
       alignment: 9
@@ -2234,8 +2234,8 @@ TextureImporter:
       name: wooden_staff_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 685
-        y: 20
+        x: 903
+        y: 25
         width: 26
         height: 18
       alignment: 9
@@ -2256,8 +2256,8 @@ TextureImporter:
       name: wooden_staff_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 16
+        x: 302
+        y: 21
         width: 23
         height: 22
       alignment: 9
@@ -2278,8 +2278,8 @@ TextureImporter:
       name: wooden_staff_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 58
-        y: 15
+        x: 242
+        y: 20
         width: 24
         height: 23
       alignment: 9
@@ -2300,8 +2300,8 @@ TextureImporter:
       name: wooden_staff_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 354
-        y: 3
+        x: 585
+        y: 5
         width: 31
         height: 10
       alignment: 9
@@ -2322,8 +2322,8 @@ TextureImporter:
       name: wooden_staff_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 354
-        y: 19
+        x: 572
+        y: 24
         width: 26
         height: 19
       alignment: 9
@@ -2344,8 +2344,8 @@ TextureImporter:
       name: wooden_staff_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 231
+        y: 2
         width: 13
         height: 13
       alignment: 9
@@ -2366,8 +2366,8 @@ TextureImporter:
       name: wooden_staff_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 159
-        y: 2
+        x: 390
+        y: 4
         width: 33
         height: 11
       alignment: 9
@@ -2388,8 +2388,8 @@ TextureImporter:
       name: wooden_staff_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 408
-        y: 3
+        x: 639
+        y: 5
         width: 11
         height: 10
       alignment: 9
@@ -2410,8 +2410,8 @@ TextureImporter:
       name: wooden_staff_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 52
-        y: 1
+        x: 283
+        y: 3
         width: 34
         height: 12
       alignment: 9
@@ -2432,8 +2432,8 @@ TextureImporter:
       name: wooden_staff_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 979
-        y: 25
+        x: 193
+        y: 2
         width: 36
         height: 13
       alignment: 9
@@ -2454,8 +2454,8 @@ TextureImporter:
       name: wooden_staff_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 64
-        y: 41
+        x: 109
+        y: 46
         width: 14
         height: 35
       alignment: 9
@@ -2476,8 +2476,8 @@ TextureImporter:
       name: wooden_staff_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 80
-        y: 41
+        x: 125
+        y: 46
         width: 14
         height: 35
       alignment: 9
@@ -2498,8 +2498,8 @@ TextureImporter:
       name: wooden_staff_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 25
-        y: 41
+        x: 36
+        y: 46
         width: 19
         height: 35
       alignment: 9
@@ -2520,8 +2520,8 @@ TextureImporter:
       name: wooden_staff_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 892
-        y: 24
+        x: 106
+        y: 1
         width: 35
         height: 14
       alignment: 9
@@ -2542,8 +2542,8 @@ TextureImporter:
       name: wooden_staff_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 419
-        y: 20
+        x: 637
+        y: 25
         width: 35
         height: 18
       alignment: 9
@@ -2564,8 +2564,8 @@ TextureImporter:
       name: wooden_staff_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 144
-        y: 17
+        x: 362
+        y: 22
         width: 26
         height: 21
       alignment: 9
@@ -2586,8 +2586,8 @@ TextureImporter:
       name: wooden_staff_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 866
-        y: 51
+        x: 50
+        y: 18
         width: 25
         height: 25
       alignment: 9
@@ -2608,8 +2608,8 @@ TextureImporter:
       name: wooden_staff_dual_double_3
       rect:
         serializedVersion: 2
-        x: 285
-        y: 46
+        x: 480
+        y: 51
         width: 26
         height: 30
       alignment: 9
@@ -2630,8 +2630,8 @@ TextureImporter:
       name: wooden_staff_dual_double_4
       rect:
         serializedVersion: 2
-        x: 579
-        y: 49
+        x: 774
+        y: 54
         width: 14
         height: 27
       alignment: 9
@@ -2652,8 +2652,8 @@ TextureImporter:
       name: wooden_staff_dual_double_5
       rect:
         serializedVersion: 2
-        x: 337
-        y: 47
+        x: 532
+        y: 52
         width: 16
         height: 29
       alignment: 9
@@ -2674,8 +2674,8 @@ TextureImporter:
       name: wooden_staff_dual_double_6
       rect:
         serializedVersion: 2
-        x: 816
-        y: 50
+        x: 0
+        y: 17
         width: 19
         height: 26
       alignment: 9
@@ -2688,6 +2688,336 @@ TextureImporter:
       bones: []
       spriteID: eabfbd40ece488046aa49d451026176d
       internalID: 783680519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 47
+        width: 10
+        height: 34
+      alignment: 9
+      pivot: {x: -1, y: -0.6764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 380a0bac9ad3cdc4fa295dcb749f8048
+      internalID: -1248392190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 46
+        width: 9
+        height: 35
+      alignment: 9
+      pivot: {x: -1.3333334, y: -0.62857145}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: accf9f09456ae374fb0b3ddec44daa2b
+      internalID: -1048565023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 46
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -1.2, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e653f6c93e4d46498bd05afeaf89cc5
+      internalID: 867609610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 45
+        width: 10
+        height: 36
+      alignment: 9
+      pivot: {x: -1, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19e728a377393fb49b4626981e8de452
+      internalID: 2140532030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 45
+        width: 10
+        height: 36
+      alignment: 9
+      pivot: {x: -0.8, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34e64a224af94fd49b29e4cc8f84b694
+      internalID: 634789950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 46
+        width: 12
+        height: 35
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d20cd69ad33fe4f4f816a4224bfe3756
+      internalID: 798252763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 46
+        width: 13
+        height: 35
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b18ebdaf617cbdd408d1701b1bd4b066
+      internalID: -18786432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 47
+        width: 13
+        height: 34
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.64705884}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 242bdc32c028b6349844fb5c83a57653
+      internalID: -1810004397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 47
+        width: 12
+        height: 34
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.6764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ace7627020e1fa949a5d04f0ced9ddba
+      internalID: 668194745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 46
+        width: 14
+        height: 35
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.62857145}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bbaed8ca8b33184385c19888cccfb25
+      internalID: 937970692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 46
+        width: 16
+        height: 35
+      alignment: 9
+      pivot: {x: -0.125, y: -0.6571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52315d7136c6cb54093774978b5cabe3
+      internalID: -1638053958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 48
+        width: 19
+        height: 33
+      alignment: 9
+      pivot: {x: -0.57894737, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b58413d0380dee4c88108c526d20dc5
+      internalID: 1827090576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 25
+        width: 35
+        height: 18
+      alignment: 9
+      pivot: {x: -0.31428573, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecb15ba03c2c6354c8b623f8efaa9c31
+      internalID: -335352985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 21
+        width: 32
+        height: 22
+      alignment: 9
+      pivot: {x: -0.28125, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2455e50265fe99b43a67682f178077f1
+      internalID: 213362114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_staff_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 55
+        width: 27
+        height: 26
+      alignment: 9
+      pivot: {x: -0.2962963, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a05ecce88f6ba4b43a868e0ca5c18707
+      internalID: -1265763449
       vertices: []
       indices: 
       edges: []
@@ -2751,10 +3081,25 @@ TextureImporter:
       wooden_staff_one_handed_attack_4: -1506210045
       wooden_staff_one_handed_cast_0: 239591616
       wooden_staff_one_handed_cast_1: 1191767962
+      wooden_staff_one_handed_cast_10: 634789950
+      wooden_staff_one_handed_cast_11: 798252763
+      wooden_staff_one_handed_cast_12: -18786432
+      wooden_staff_one_handed_cast_13: -1810004397
+      wooden_staff_one_handed_cast_14: 668194745
+      wooden_staff_one_handed_cast_15: 937970692
+      wooden_staff_one_handed_cast_16: -1638053958
+      wooden_staff_one_handed_cast_17: 1827090576
+      wooden_staff_one_handed_cast_18: -335352985
+      wooden_staff_one_handed_cast_19: 213362114
       wooden_staff_one_handed_cast_2: -583599091
+      wooden_staff_one_handed_cast_20: -1265763449
       wooden_staff_one_handed_cast_3: -1774721957
       wooden_staff_one_handed_cast_4: 1385874201
       wooden_staff_one_handed_cast_5: 485415059
+      wooden_staff_one_handed_cast_6: -1248392190
+      wooden_staff_one_handed_cast_7: -1048565023
+      wooden_staff_one_handed_cast_8: 867609610
+      wooden_staff_one_handed_cast_9: 2140532030
       wooden_staff_one_handed_die_0: 2127925217
       wooden_staff_one_handed_die_1: 1891432060
       wooden_staff_one_handed_die_2: 451442372

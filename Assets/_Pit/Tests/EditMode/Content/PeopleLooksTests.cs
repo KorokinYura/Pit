@@ -229,6 +229,8 @@ namespace Pit.Tests.Content
             {
                 string clip = _motions.Single(motion => motion.Value == swing.Motion).Key;
                 Assert.That(swing.HitFrames, Is.EqualTo(_manifest["hitFrames"]![set]![clip]!.Select(frame => (int)frame)), $"{sheet} {set} {clip}");
+                var held = _manifest["holds"]![set]![clip]?.Select(frame => (int)frame).ToArray() ?? new[] { 0, 0 };
+                Assert.That(new[] { swing.HeldFrom, swing.HeldCount }, Is.EqualTo(held), $"{sheet} {set} {clip}: the held part");
                 Assert.That(swing.IsComplete, Is.True, $"{sheet} {set} {clip}: rising, inside the clip");
             }
 
@@ -250,6 +252,7 @@ namespace Pit.Tests.Content
                 var clips = entry.Clips;
                 AssertClips(sheet, _sets.Single(set => set.Value == entry.Set).Key, clips.Idle, clips.Ready, clips.Walk, clips.Die, clips.Swings);
                 Assert.That(clips.Swings.SelectMany(swing => swing.HitFrames), Is.Empty, $"{sheet}: the body's say when it lands");
+                Assert.That(clips.Swings.All(swing => swing.HeldFrom == 0 && swing.HeldCount == 0), Is.True, $"{sheet}: and what is held");
             }
         }
 

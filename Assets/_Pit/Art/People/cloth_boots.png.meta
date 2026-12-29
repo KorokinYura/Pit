@@ -931,8 +931,8 @@ TextureImporter:
       name: cloth_boots_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 320
-        y: 0
+        x: 504
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -953,8 +953,8 @@ TextureImporter:
       name: cloth_boots_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 340
-        y: 0
+        x: 524
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -975,8 +975,8 @@ TextureImporter:
       name: cloth_boots_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 360
-        y: 0
+        x: 544
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -997,8 +997,8 @@ TextureImporter:
       name: cloth_boots_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 724
-        y: 13
+        x: 902
+        y: 25
         width: 21
         height: 11
       alignment: 9
@@ -1019,8 +1019,8 @@ TextureImporter:
       name: cloth_boots_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 747
-        y: 13
+        x: 925
+        y: 25
         width: 21
         height: 11
       alignment: 9
@@ -1041,8 +1041,8 @@ TextureImporter:
       name: cloth_boots_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 380
-        y: 0
+        x: 564
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -1063,8 +1063,8 @@ TextureImporter:
       name: cloth_boots_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 914
-        y: 2
+        x: 81
+        y: 1
         width: 13
         height: 9
       alignment: 9
@@ -1085,8 +1085,8 @@ TextureImporter:
       name: cloth_boots_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 540
-        y: 0
+        x: 724
+        y: 12
         width: 13
         height: 11
       alignment: 9
@@ -1107,8 +1107,8 @@ TextureImporter:
       name: cloth_boots_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 713
-        y: 1
+        x: 897
+        y: 13
         width: 18
         height: 10
       alignment: 9
@@ -1129,8 +1129,8 @@ TextureImporter:
       name: cloth_boots_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 570
-        y: 1
+        x: 754
+        y: 13
         width: 22
         height: 10
       alignment: 9
@@ -1152,7 +1152,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 407
-        y: 26
+        y: 38
         width: 22
         height: 12
       alignment: 9
@@ -1173,8 +1173,8 @@ TextureImporter:
       name: cloth_boots_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 868
-        y: 2
+        x: 35
+        y: 1
         width: 21
         height: 9
       alignment: 9
@@ -1196,7 +1196,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 26
-        y: 42
+        y: 54
         width: 19
         height: 19
       alignment: 9
@@ -1218,7 +1218,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 40
+        y: 52
         width: 12
         height: 21
       alignment: 9
@@ -1240,7 +1240,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 14
-        y: 40
+        y: 52
         width: 10
         height: 21
       alignment: 9
@@ -1261,8 +1261,8 @@ TextureImporter:
       name: cloth_boots_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 412
-        y: 13
+        x: 518
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -1283,8 +1283,8 @@ TextureImporter:
       name: cloth_boots_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 436
-        y: 13
+        x: 542
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -1306,7 +1306,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 87
-        y: 26
+        y: 38
         width: 26
         height: 12
       alignment: 9
@@ -1328,7 +1328,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 115
-        y: 26
+        y: 38
         width: 26
         height: 12
       alignment: 9
@@ -1349,8 +1349,8 @@ TextureImporter:
       name: cloth_boots_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 950
-        y: 27
+        x: 54
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -1371,8 +1371,8 @@ TextureImporter:
       name: cloth_boots_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 460
-        y: 13
+        x: 566
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -1393,8 +1393,8 @@ TextureImporter:
       name: cloth_boots_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 484
-        y: 13
+        x: 590
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -1412,55 +1412,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloth_boots_one_handed_cast_4
-      rect:
-        serializedVersion: 2
-        x: 905
-        y: 49
-        width: 27
-        height: 12
-      alignment: 9
-      pivot: {x: 0.44444445, y: 0.25}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 726257be393bbd54eb1c499b8923fc3f
-      internalID: -251818650
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloth_boots_one_handed_cast_5
-      rect:
-        serializedVersion: 2
-        x: 976
-        y: 27
-        width: 24
-        height: 11
-      alignment: 9
-      pivot: {x: 0.45833334, y: 0.27272728}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e02b999588f4069438c80102d75863c4
-      internalID: 359812764
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: cloth_boots_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 770
-        y: 13
+        x: 948
+        y: 25
         width: 21
         height: 11
       alignment: 9
@@ -1481,8 +1437,8 @@ TextureImporter:
       name: cloth_boots_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 793
-        y: 13
+        x: 971
+        y: 25
         width: 21
         height: 11
       alignment: 9
@@ -1504,7 +1460,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 478
-        y: 26
+        y: 38
         width: 20
         height: 12
       alignment: 9
@@ -1526,7 +1482,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 280
-        y: 26
+        y: 38
         width: 24
         height: 12
       alignment: 9
@@ -1548,7 +1504,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 143
-        y: 26
+        y: 38
         width: 26
         height: 12
       alignment: 9
@@ -1570,7 +1526,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 665
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -1592,7 +1548,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 695
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -1613,8 +1569,8 @@ TextureImporter:
       name: cloth_boots_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 0
-        y: 13
+        x: 106
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -1636,7 +1592,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 934
-        y: 49
+        y: 61
         width: 27
         height: 12
       alignment: 9
@@ -1658,7 +1614,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 500
-        y: 26
+        y: 38
         width: 18
         height: 12
       alignment: 9
@@ -1680,7 +1636,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 157
-        y: 48
+        y: 60
         width: 25
         height: 13
       alignment: 9
@@ -1702,7 +1658,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 73
-        y: 47
+        y: 59
         width: 23
         height: 14
       alignment: 9
@@ -1724,7 +1680,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 209
-        y: 48
+        y: 60
         width: 22
         height: 13
       alignment: 9
@@ -1746,7 +1702,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 665
-        y: 27
+        y: 39
         width: 27
         height: 11
       alignment: 9
@@ -1768,7 +1724,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 963
-        y: 49
+        y: 61
         width: 27
         height: 12
       alignment: 9
@@ -1789,8 +1745,8 @@ TextureImporter:
       name: cloth_boots_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 508
-        y: 13
+        x: 686
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -1811,8 +1767,8 @@ TextureImporter:
       name: cloth_boots_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 816
-        y: 13
+        x: 994
+        y: 25
         width: 21
         height: 11
       alignment: 9
@@ -1834,7 +1790,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 448
-        y: 49
+        y: 61
         width: 29
         height: 12
       alignment: 9
@@ -1856,7 +1812,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 416
-        y: 49
+        y: 61
         width: 30
         height: 12
       alignment: 9
@@ -1877,8 +1833,8 @@ TextureImporter:
       name: cloth_boots_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 26
-        y: 13
+        x: 132
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -1900,7 +1856,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 199
-        y: 26
+        y: 38
         width: 25
         height: 12
       alignment: 9
@@ -1922,7 +1878,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 725
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -1943,8 +1899,8 @@ TextureImporter:
       name: cloth_boots_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 839
-        y: 27
+        x: 867
+        y: 39
         width: 26
         height: 11
       alignment: 9
@@ -1965,8 +1921,8 @@ TextureImporter:
       name: cloth_boots_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 52
-        y: 13
+        x: 158
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -1987,8 +1943,8 @@ TextureImporter:
       name: cloth_boots_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 839
-        y: 13
+        x: 0
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2009,8 +1965,8 @@ TextureImporter:
       name: cloth_boots_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 862
-        y: 13
+        x: 23
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2031,8 +1987,8 @@ TextureImporter:
       name: cloth_boots_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 885
-        y: 13
+        x: 46
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2053,8 +2009,8 @@ TextureImporter:
       name: cloth_boots_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 400
-        y: 0
+        x: 584
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -2075,8 +2031,8 @@ TextureImporter:
       name: cloth_boots_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 420
-        y: 0
+        x: 604
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -2097,8 +2053,8 @@ TextureImporter:
       name: cloth_boots_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 440
-        y: 0
+        x: 624
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -2119,8 +2075,8 @@ TextureImporter:
       name: cloth_boots_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 908
-        y: 13
+        x: 69
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2141,8 +2097,8 @@ TextureImporter:
       name: cloth_boots_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 931
-        y: 13
+        x: 92
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2163,8 +2119,8 @@ TextureImporter:
       name: cloth_boots_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 954
-        y: 13
+        x: 115
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2185,8 +2141,8 @@ TextureImporter:
       name: cloth_boots_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 460
-        y: 0
+        x: 644
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -2207,8 +2163,8 @@ TextureImporter:
       name: cloth_boots_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 929
-        y: 2
+        x: 96
+        y: 1
         width: 13
         height: 9
       alignment: 9
@@ -2229,8 +2185,8 @@ TextureImporter:
       name: cloth_boots_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 555
-        y: 0
+        x: 739
+        y: 12
         width: 13
         height: 11
       alignment: 9
@@ -2251,8 +2207,8 @@ TextureImporter:
       name: cloth_boots_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 733
-        y: 1
+        x: 917
+        y: 13
         width: 18
         height: 10
       alignment: 9
@@ -2273,8 +2229,8 @@ TextureImporter:
       name: cloth_boots_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 594
-        y: 1
+        x: 778
+        y: 13
         width: 22
         height: 10
       alignment: 9
@@ -2295,8 +2251,8 @@ TextureImporter:
       name: cloth_boots_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 532
-        y: 13
+        x: 710
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -2317,8 +2273,8 @@ TextureImporter:
       name: cloth_boots_dual_die_0
       rect:
         serializedVersion: 2
-        x: 690
-        y: 1
+        x: 874
+        y: 13
         width: 21
         height: 10
       alignment: 9
@@ -2339,8 +2295,8 @@ TextureImporter:
       name: cloth_boots_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 556
-        y: 13
+        x: 734
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -2362,7 +2318,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 171
-        y: 26
+        y: 38
         width: 26
         height: 12
       alignment: 9
@@ -2383,8 +2339,8 @@ TextureImporter:
       name: cloth_boots_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 867
-        y: 27
+        x: 895
+        y: 39
         width: 26
         height: 11
       alignment: 9
@@ -2406,7 +2362,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 226
-        y: 26
+        y: 38
         width: 25
         height: 12
       alignment: 9
@@ -2428,7 +2384,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 455
-        y: 26
+        y: 38
         width: 21
         height: 12
       alignment: 9
@@ -2450,7 +2406,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 332
-        y: 26
+        y: 38
         width: 23
         height: 12
       alignment: 9
@@ -2472,7 +2428,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 479
-        y: 49
+        y: 61
         width: 29
         height: 12
       alignment: 9
@@ -2494,7 +2450,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 329
-        y: 48
+        y: 60
         width: 19
         height: 13
       alignment: 9
@@ -2516,7 +2472,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 98
-        y: 48
+        y: 60
         width: 28
         height: 13
       alignment: 9
@@ -2538,7 +2494,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 47
-        y: 46
+        y: 58
         width: 24
         height: 15
       alignment: 9
@@ -2560,7 +2516,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 184
-        y: 48
+        y: 60
         width: 23
         height: 13
       alignment: 9
@@ -2582,7 +2538,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 510
-        y: 49
+        y: 61
         width: 29
         height: 12
       alignment: 9
@@ -2604,7 +2560,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 541
-        y: 49
+        y: 61
         width: 29
         height: 12
       alignment: 9
@@ -2625,8 +2581,8 @@ TextureImporter:
       name: cloth_boots_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 580
-        y: 13
+        x: 758
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -2647,8 +2603,8 @@ TextureImporter:
       name: cloth_boots_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 977
-        y: 13
+        x: 138
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2670,7 +2626,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 992
-        y: 49
+        y: 61
         width: 27
         height: 12
       alignment: 9
@@ -2692,7 +2648,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 755
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -2713,8 +2669,8 @@ TextureImporter:
       name: cloth_boots_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 78
-        y: 13
+        x: 184
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -2735,8 +2691,8 @@ TextureImporter:
       name: cloth_boots_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 1000
-        y: 13
+        x: 161
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2757,8 +2713,8 @@ TextureImporter:
       name: cloth_boots_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 184
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2779,8 +2735,8 @@ TextureImporter:
       name: cloth_boots_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 23
-        y: 0
+        x: 207
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2801,8 +2757,8 @@ TextureImporter:
       name: cloth_boots_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 46
-        y: 0
+        x: 230
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2823,8 +2779,8 @@ TextureImporter:
       name: cloth_boots_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 753
-        y: 1
+        x: 937
+        y: 13
         width: 18
         height: 10
       alignment: 9
@@ -2845,8 +2801,8 @@ TextureImporter:
       name: cloth_boots_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 773
-        y: 1
+        x: 957
+        y: 13
         width: 18
         height: 10
       alignment: 9
@@ -2867,8 +2823,8 @@ TextureImporter:
       name: cloth_boots_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 793
-        y: 1
+        x: 977
+        y: 13
         width: 18
         height: 10
       alignment: 9
@@ -2889,8 +2845,8 @@ TextureImporter:
       name: cloth_boots_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 69
-        y: 0
+        x: 253
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2911,8 +2867,8 @@ TextureImporter:
       name: cloth_boots_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 92
-        y: 0
+        x: 276
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2933,8 +2889,8 @@ TextureImporter:
       name: cloth_boots_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 115
-        y: 0
+        x: 299
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -2955,8 +2911,8 @@ TextureImporter:
       name: cloth_boots_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 480
-        y: 0
+        x: 664
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -2977,8 +2933,8 @@ TextureImporter:
       name: cloth_boots_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 944
-        y: 3
+        x: 111
+        y: 2
         width: 13
         height: 8
       alignment: 9
@@ -2999,8 +2955,8 @@ TextureImporter:
       name: cloth_boots_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 853
-        y: 1
+        x: 20
+        y: 0
         width: 13
         height: 10
       alignment: 9
@@ -3021,8 +2977,8 @@ TextureImporter:
       name: cloth_boots_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 813
-        y: 1
+        x: 997
+        y: 13
         width: 18
         height: 10
       alignment: 9
@@ -3043,8 +2999,8 @@ TextureImporter:
       name: cloth_boots_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 618
-        y: 1
+        x: 802
+        y: 13
         width: 22
         height: 10
       alignment: 9
@@ -3066,7 +3022,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 257
-        y: 48
+        y: 60
         width: 22
         height: 13
       alignment: 9
@@ -3087,8 +3043,8 @@ TextureImporter:
       name: cloth_boots_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 604
-        y: 13
+        x: 782
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -3109,8 +3065,8 @@ TextureImporter:
       name: cloth_boots_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 642
-        y: 1
+        x: 826
+        y: 13
         width: 22
         height: 10
       alignment: 9
@@ -3132,7 +3088,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 694
-        y: 27
+        y: 39
         width: 27
         height: 11
       alignment: 9
@@ -3154,7 +3110,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 635
-        y: 27
+        y: 39
         width: 28
         height: 11
       alignment: 9
@@ -3175,8 +3131,8 @@ TextureImporter:
       name: cloth_boots_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 104
-        y: 13
+        x: 210
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -3197,8 +3153,8 @@ TextureImporter:
       name: cloth_boots_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 628
-        y: 13
+        x: 806
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -3216,77 +3172,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloth_boots_two_handed_cast_4
-      rect:
-        serializedVersion: 2
-        x: 573
-        y: 27
-        width: 29
-        height: 11
-      alignment: 9
-      pivot: {x: 0.44827586, y: 0.27272728}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4916474b89170ab499b8f8740769f861
-      internalID: -1600506239
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloth_boots_two_handed_cast_5
-      rect:
-        serializedVersion: 2
-        x: 723
-        y: 27
-        width: 27
-        height: 11
-      alignment: 9
-      pivot: {x: 0.44444445, y: 0.27272728}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0cc4f377287f9d44bae79c18d38b213f
-      internalID: 2072597376
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloth_boots_two_handed_cast_6
-      rect:
-        serializedVersion: 2
-        x: 337
-        y: 13
-        width: 23
-        height: 11
-      alignment: 9
-      pivot: {x: 0.4347826, y: 0.27272728}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4b5bdd8b26a93ec40abd76dd7705e6f7
-      internalID: 523821089
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: cloth_boots_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 138
-        y: 0
+        x: 322
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -3307,8 +3197,8 @@ TextureImporter:
       name: cloth_boots_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 276
-        y: 0
+        x: 460
+        y: 12
         width: 20
         height: 11
       alignment: 9
@@ -3329,8 +3219,8 @@ TextureImporter:
       name: cloth_boots_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 298
-        y: 0
+        x: 482
+        y: 12
         width: 20
         height: 11
       alignment: 9
@@ -3352,7 +3242,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 253
-        y: 26
+        y: 38
         width: 25
         height: 12
       alignment: 9
@@ -3374,7 +3264,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 815
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -3396,7 +3286,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 604
-        y: 27
+        y: 39
         width: 29
         height: 11
       alignment: 9
@@ -3418,7 +3308,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 29
-        y: 26
+        y: 38
         width: 27
         height: 12
       alignment: 9
@@ -3439,8 +3329,8 @@ TextureImporter:
       name: cloth_boots_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 130
-        y: 13
+        x: 236
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -3462,7 +3352,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 520
-        y: 26
+        y: 38
         width: 18
         height: 12
       alignment: 9
@@ -3484,7 +3374,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 281
-        y: 48
+        y: 60
         width: 22
         height: 13
       alignment: 9
@@ -3506,7 +3396,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 58
-        y: 26
+        y: 38
         width: 27
         height: 12
       alignment: 9
@@ -3527,8 +3417,8 @@ TextureImporter:
       name: cloth_boots_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 652
-        y: 13
+        x: 830
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -3549,8 +3439,8 @@ TextureImporter:
       name: cloth_boots_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 161
-        y: 0
+        x: 345
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -3572,7 +3462,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 572
-        y: 49
+        y: 61
         width: 29
         height: 12
       alignment: 9
@@ -3594,7 +3484,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 350
-        y: 49
+        y: 61
         width: 31
         height: 12
       alignment: 9
@@ -3616,7 +3506,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 383
-        y: 49
+        y: 61
         width: 31
         height: 12
       alignment: 9
@@ -3637,8 +3527,8 @@ TextureImporter:
       name: cloth_boots_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 156
-        y: 13
+        x: 262
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -3659,8 +3549,8 @@ TextureImporter:
       name: cloth_boots_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 184
-        y: 0
+        x: 368
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -3681,8 +3571,8 @@ TextureImporter:
       name: cloth_boots_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 923
-        y: 27
+        x: 27
+        y: 25
         width: 25
         height: 11
       alignment: 9
@@ -3704,7 +3594,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 845
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -3726,7 +3616,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 752
-        y: 27
+        y: 39
         width: 27
         height: 11
       alignment: 9
@@ -3748,7 +3638,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 306
-        y: 26
+        y: 38
         width: 24
         height: 12
       alignment: 9
@@ -3769,8 +3659,8 @@ TextureImporter:
       name: cloth_boots_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 362
-        y: 13
+        x: 468
+        y: 25
         width: 23
         height: 11
       alignment: 9
@@ -3792,7 +3682,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 382
-        y: 26
+        y: 38
         width: 23
         height: 12
       alignment: 9
@@ -3814,7 +3704,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 128
-        y: 48
+        y: 60
         width: 27
         height: 13
       alignment: 9
@@ -3836,7 +3726,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 540
-        y: 27
+        y: 39
         width: 31
         height: 11
       alignment: 9
@@ -3858,7 +3748,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 781
-        y: 27
+        y: 39
         width: 27
         height: 11
       alignment: 9
@@ -3879,8 +3769,8 @@ TextureImporter:
       name: cloth_boots_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 387
-        y: 13
+        x: 493
+        y: 25
         width: 23
         height: 11
       alignment: 9
@@ -3901,8 +3791,8 @@ TextureImporter:
       name: cloth_boots_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 207
-        y: 0
+        x: 391
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -3923,8 +3813,8 @@ TextureImporter:
       name: cloth_boots_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 230
-        y: 0
+        x: 414
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -3945,8 +3835,8 @@ TextureImporter:
       name: cloth_boots_bow_idle_0
       rect:
         serializedVersion: 2
-        x: 500
-        y: 0
+        x: 684
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -3967,8 +3857,8 @@ TextureImporter:
       name: cloth_boots_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 520
-        y: 0
+        x: 704
+        y: 12
         width: 18
         height: 11
       alignment: 9
@@ -3989,8 +3879,8 @@ TextureImporter:
       name: cloth_boots_bow_die_0
       rect:
         serializedVersion: 2
-        x: 891
-        y: 2
+        x: 58
+        y: 1
         width: 21
         height: 9
       alignment: 9
@@ -4011,8 +3901,8 @@ TextureImporter:
       name: cloth_boots_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 182
-        y: 13
+        x: 288
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -4033,8 +3923,8 @@ TextureImporter:
       name: cloth_boots_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 895
-        y: 27
+        x: 923
+        y: 39
         width: 26
         height: 11
       alignment: 9
@@ -4055,8 +3945,8 @@ TextureImporter:
       name: cloth_boots_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 208
-        y: 13
+        x: 314
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -4077,8 +3967,8 @@ TextureImporter:
       name: cloth_boots_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 700
-        y: 13
+        x: 878
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -4099,8 +3989,8 @@ TextureImporter:
       name: cloth_boots_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 234
-        y: 13
+        x: 340
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -4122,7 +4012,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 603
-        y: 49
+        y: 61
         width: 29
         height: 12
       alignment: 9
@@ -4144,7 +4034,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 634
-        y: 49
+        y: 61
         width: 29
         height: 12
       alignment: 9
@@ -4166,7 +4056,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 875
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -4187,8 +4077,8 @@ TextureImporter:
       name: cloth_boots_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 260
-        y: 13
+        x: 366
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -4210,7 +4100,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 785
-        y: 49
+        y: 61
         width: 28
         height: 12
       alignment: 9
@@ -4232,7 +4122,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 26
+        y: 38
         width: 27
         height: 12
       alignment: 9
@@ -4253,8 +4143,8 @@ TextureImporter:
       name: cloth_boots_dual_double_4
       rect:
         serializedVersion: 2
-        x: 312
-        y: 13
+        x: 418
+        y: 25
         width: 23
         height: 11
       alignment: 9
@@ -4276,7 +4166,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 233
-        y: 48
+        y: 60
         width: 22
         height: 13
       alignment: 9
@@ -4298,7 +4188,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 431
-        y: 26
+        y: 38
         width: 22
         height: 12
       alignment: 9
@@ -4320,7 +4210,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 357
-        y: 26
+        y: 38
         width: 23
         height: 12
       alignment: 9
@@ -4341,8 +4231,8 @@ TextureImporter:
       name: cloth_boots_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 676
-        y: 13
+        x: 854
+        y: 25
         width: 22
         height: 11
       alignment: 9
@@ -4363,8 +4253,8 @@ TextureImporter:
       name: cloth_boots_staff_walk_3
       rect:
         serializedVersion: 2
-        x: 833
-        y: 1
+        x: 0
+        y: 0
         width: 18
         height: 10
       alignment: 9
@@ -4385,8 +4275,8 @@ TextureImporter:
       name: cloth_boots_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 666
-        y: 1
+        x: 850
+        y: 13
         width: 22
         height: 10
       alignment: 9
@@ -4408,7 +4298,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 305
-        y: 48
+        y: 60
         width: 22
         height: 13
       alignment: 9
@@ -4430,7 +4320,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 810
-        y: 27
+        y: 39
         width: 27
         height: 11
       alignment: 9
@@ -4451,8 +4341,8 @@ TextureImporter:
       name: cloth_boots_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 286
-        y: 13
+        x: 392
+        y: 25
         width: 24
         height: 11
       alignment: 9
@@ -4473,8 +4363,8 @@ TextureImporter:
       name: cloth_boots_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 253
-        y: 0
+        x: 437
+        y: 12
         width: 21
         height: 11
       alignment: 9
@@ -4487,6 +4377,270 @@ TextureImporter:
       bones: []
       spriteID: 8f0dadf2092324e41b5b192d09ad9bca
       internalID: -1955496683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 25
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1ab6dd2b2113404b95ec94c5e57ec5b
+      internalID: -1629963774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 25
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcaef16a687231340b04c5ce99a1d7b3
+      internalID: -1327651624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 25
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 419956bb5392202468d0edcdbf94fd66
+      internalID: -1185420732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 39
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bd6d0a03d7b6d44e893ed2dd97b5ef7
+      internalID: -609178643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 61
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 917016b63522d3a4ba733145adce685f
+      internalID: -1051564309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 39
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8a38468dabd7fd40abf0cff30803b6f
+      internalID: 1960555888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 25
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71876dbd8851e3d44b06b82f8f0726e8
+      internalID: 1425474607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 39
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7928bbafb0ea85a40a78ab6cfff31aaf
+      internalID: -700580865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 39
+        width: 29
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ec6027c75ddcf84280ba4442cbba8c5
+      internalID: -342072966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 39
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c18522f60625de34b8152f314c9a2f81
+      internalID: 384139375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 25
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 404b8cebcd1bbac46a2e1d08d5807ba9
+      internalID: 2134603467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_boots_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 25
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88a530ed5c62be345addb9b8412982da
+      internalID: -1866427544
       vertices: []
       indices: 
       edges: []
@@ -4566,8 +4720,13 @@ TextureImporter:
       cloth_boots_one_handed_attack_4: 1440753629
       cloth_boots_one_handed_cast_0: -867997350
       cloth_boots_one_handed_cast_1: -1486948863
-      cloth_boots_one_handed_cast_4: -251818650
-      cloth_boots_one_handed_cast_5: 359812764
+      cloth_boots_one_handed_cast_15: -1327651624
+      cloth_boots_one_handed_cast_16: -1185420732
+      cloth_boots_one_handed_cast_17: -609178643
+      cloth_boots_one_handed_cast_18: -1051564309
+      cloth_boots_one_handed_cast_19: 1960555888
+      cloth_boots_one_handed_cast_2: -1629963774
+      cloth_boots_one_handed_cast_20: 1425474607
       cloth_boots_one_handed_die_0: 1623342948
       cloth_boots_one_handed_die_1: 149601110
       cloth_boots_one_handed_die_2: -141173826
@@ -4622,9 +4781,11 @@ TextureImporter:
       cloth_boots_two_handed_attack_3: -2119189081
       cloth_boots_two_handed_attack_4: -713232203
       cloth_boots_two_handed_cast_0: -1057376933
-      cloth_boots_two_handed_cast_4: -1600506239
-      cloth_boots_two_handed_cast_5: 2072597376
-      cloth_boots_two_handed_cast_6: 523821089
+      cloth_boots_two_handed_cast_17: -700580865
+      cloth_boots_two_handed_cast_18: -342072966
+      cloth_boots_two_handed_cast_19: 384139375
+      cloth_boots_two_handed_cast_20: 2134603467
+      cloth_boots_two_handed_cast_21: -1866427544
       cloth_boots_two_handed_double_1: 968976488
       cloth_boots_two_handed_double_10: -1182426987
       cloth_boots_two_handed_double_12: -2040914514

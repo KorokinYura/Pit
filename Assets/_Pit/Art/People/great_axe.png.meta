@@ -469,8 +469,8 @@ TextureImporter:
       name: great_axe_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 310
-        y: 49
+        x: 512
+        y: 54
         width: 30
         height: 34
       alignment: 9
@@ -491,8 +491,8 @@ TextureImporter:
       name: great_axe_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 342
-        y: 49
+        x: 544
+        y: 54
         width: 30
         height: 34
       alignment: 9
@@ -513,8 +513,8 @@ TextureImporter:
       name: great_axe_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 374
-        y: 49
+        x: 576
+        y: 54
         width: 30
         height: 34
       alignment: 9
@@ -535,8 +535,8 @@ TextureImporter:
       name: great_axe_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 742
-        y: 58
+        x: 0
+        y: 17
         width: 40
         height: 25
       alignment: 9
@@ -557,8 +557,8 @@ TextureImporter:
       name: great_axe_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 784
-        y: 58
+        x: 42
+        y: 17
         width: 40
         height: 25
       alignment: 9
@@ -579,8 +579,8 @@ TextureImporter:
       name: great_axe_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 826
-        y: 58
+        x: 84
+        y: 17
         width: 40
         height: 25
       alignment: 9
@@ -601,8 +601,8 @@ TextureImporter:
       name: great_axe_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 576
-        y: 50
+        x: 778
+        y: 55
         width: 31
         height: 33
       alignment: 9
@@ -623,8 +623,8 @@ TextureImporter:
       name: great_axe_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 506
-        y: 50
+        x: 708
+        y: 55
         width: 33
         height: 33
       alignment: 9
@@ -645,8 +645,8 @@ TextureImporter:
       name: great_axe_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 541
-        y: 50
+        x: 743
+        y: 55
         width: 33
         height: 33
       alignment: 9
@@ -667,8 +667,8 @@ TextureImporter:
       name: great_axe_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 609
-        y: 50
+        x: 811
+        y: 55
         width: 31
         height: 33
       alignment: 9
@@ -689,8 +689,8 @@ TextureImporter:
       name: great_axe_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 406
-        y: 49
+        x: 608
+        y: 54
         width: 30
         height: 34
       alignment: 9
@@ -711,8 +711,8 @@ TextureImporter:
       name: great_axe_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 438
-        y: 49
+        x: 640
+        y: 54
         width: 29
         height: 34
       alignment: 9
@@ -733,8 +733,8 @@ TextureImporter:
       name: great_axe_two_handed_die_1
       rect:
         serializedVersion: 2
-        x: 86
-        y: 15
+        x: 367
+        y: 20
         width: 39
         height: 22
       alignment: 9
@@ -755,8 +755,8 @@ TextureImporter:
       name: great_axe_two_handed_die_2
       rect:
         serializedVersion: 2
-        x: 509
-        y: 21
+        x: 790
+        y: 26
         width: 44
         height: 16
       alignment: 9
@@ -777,8 +777,8 @@ TextureImporter:
       name: great_axe_two_handed_die_3
       rect:
         serializedVersion: 2
-        x: 259
-        y: 18
+        x: 540
+        y: 23
         width: 43
         height: 19
       alignment: 9
@@ -799,8 +799,8 @@ TextureImporter:
       name: great_axe_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 144
-        y: 43
+        x: 313
+        y: 48
         width: 19
         height: 40
       alignment: 9
@@ -822,7 +822,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 39
+        y: 44
         width: 17
         height: 44
       alignment: 9
@@ -843,8 +843,8 @@ TextureImporter:
       name: great_axe_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 862
-        y: 23
+        x: 138
+        y: 1
         width: 44
         height: 14
       alignment: 9
@@ -865,8 +865,8 @@ TextureImporter:
       name: great_axe_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 172
-        y: 17
+        x: 453
+        y: 22
         width: 39
         height: 20
       alignment: 9
@@ -887,8 +887,8 @@ TextureImporter:
       name: great_axe_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 768
-        y: 23
+        x: 44
+        y: 1
         width: 45
         height: 14
       alignment: 9
@@ -909,8 +909,8 @@ TextureImporter:
       name: great_axe_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 108
-        y: 42
+        x: 262
+        y: 47
         width: 16
         height: 41
       alignment: 9
@@ -931,12 +931,12 @@ TextureImporter:
       name: great_axe_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 296
+        x: 298
         y: 47
-        width: 12
-        height: 36
+        width: 13
+        height: 41
       alignment: 9
-      pivot: {x: -0.6666667, y: -0.5555556}
+      pivot: {x: -0.6923077, y: -0.19512194}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -953,12 +953,12 @@ TextureImporter:
       name: great_axe_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 266
-        y: 47
-        width: 13
-        height: 36
+        x: 498
+        y: 53
+        width: 12
+        height: 35
       alignment: 9
-      pivot: {x: -0.46153846, y: -0.6944444}
+      pivot: {x: -0.6666667, y: -0.54285717}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -975,12 +975,12 @@ TextureImporter:
       name: great_axe_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 281
-        y: 47
+        x: 154
+        y: 46
         width: 13
-        height: 36
+        height: 42
       alignment: 9
-      pivot: {x: -0.3846154, y: -0.7222222}
+      pivot: {x: -0.53846157, y: -0.3809524}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -997,12 +997,12 @@ TextureImporter:
       name: great_axe_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 979
-        y: 60
-        width: 42
-        height: 23
+        x: 109
+        y: 45
+        width: 13
+        height: 43
       alignment: 9
-      pivot: {x: -0.1904762, y: -0.5217391}
+      pivot: {x: -0.46153846, y: -0.41860464}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1019,12 +1019,12 @@ TextureImporter:
       name: great_axe_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 127
-        y: 16
-        width: 43
-        height: 21
+        x: 169
+        y: 46
+        width: 13
+        height: 42
       alignment: 9
-      pivot: {x: -0.1627907, y: -0.5714286}
+      pivot: {x: -0.46153846, y: -0.47619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1041,12 +1041,12 @@ TextureImporter:
       name: great_axe_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 206
+        x: 229
         y: 46
-        width: 25
-        height: 37
+        width: 12
+        height: 42
       alignment: 9
-      pivot: {x: -0.28, y: -0.13513513}
+      pivot: {x: -0.75, y: -0.47619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1063,8 +1063,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 642
-        y: 52
+        x: 906
+        y: 57
         width: 26
         height: 31
       alignment: 9
@@ -1085,8 +1085,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 304
-        y: 18
+        x: 585
+        y: 23
         width: 41
         height: 19
       alignment: 9
@@ -1107,8 +1107,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 600
-        y: 21
+        x: 881
+        y: 26
         width: 42
         height: 16
       alignment: 9
@@ -1129,8 +1129,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 670
-        y: 56
+        x: 934
+        y: 61
         width: 32
         height: 27
       alignment: 9
@@ -1151,8 +1151,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 910
-        y: 58
+        x: 168
+        y: 17
         width: 24
         height: 25
       alignment: 9
@@ -1173,8 +1173,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 953
-        y: 23
+        x: 229
+        y: 1
         width: 35
         height: 14
       alignment: 9
@@ -1195,8 +1195,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 213
-        y: 18
+        x: 494
+        y: 23
         width: 44
         height: 19
       alignment: 9
@@ -1217,8 +1217,8 @@ TextureImporter:
       name: great_axe_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 936
-        y: 59
+        x: 194
+        y: 18
         width: 41
         height: 24
       alignment: 9
@@ -1239,8 +1239,8 @@ TextureImporter:
       name: great_axe_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 303
-        y: 1
+        x: 569
+        y: 3
         width: 40
         height: 12
       alignment: 9
@@ -1261,8 +1261,8 @@ TextureImporter:
       name: great_axe_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 475
-        y: 20
+        x: 756
+        y: 25
         width: 32
         height: 17
       alignment: 9
@@ -1283,8 +1283,8 @@ TextureImporter:
       name: great_axe_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 644
-        y: 21
+        x: 925
+        y: 26
         width: 18
         height: 16
       alignment: 9
@@ -1305,8 +1305,8 @@ TextureImporter:
       name: great_axe_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 181
-        y: 0
+        x: 447
+        y: 2
         width: 28
         height: 13
       alignment: 9
@@ -1327,8 +1327,8 @@ TextureImporter:
       name: great_axe_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 664
-        y: 21
+        x: 945
+        y: 26
         width: 11
         height: 16
       alignment: 9
@@ -1349,8 +1349,8 @@ TextureImporter:
       name: great_axe_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 137
-        y: 0
+        x: 403
+        y: 2
         width: 42
         height: 13
       alignment: 9
@@ -1371,8 +1371,8 @@ TextureImporter:
       name: great_axe_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 908
-        y: 23
+        x: 184
+        y: 1
         width: 43
         height: 14
       alignment: 9
@@ -1393,8 +1393,8 @@ TextureImporter:
       name: great_axe_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 126
-        y: 42
+        x: 280
+        y: 47
         width: 16
         height: 41
       alignment: 9
@@ -1416,7 +1416,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 19
-        y: 39
+        y: 44
         width: 17
         height: 44
       alignment: 9
@@ -1437,8 +1437,8 @@ TextureImporter:
       name: great_axe_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 233
-        y: 47
+        x: 435
+        y: 52
         width: 31
         height: 36
       alignment: 9
@@ -1459,8 +1459,8 @@ TextureImporter:
       name: great_axe_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 724
-        y: 22
+        x: 0
+        y: 0
         width: 42
         height: 15
       alignment: 9
@@ -1481,8 +1481,8 @@ TextureImporter:
       name: great_axe_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 390
-        y: 19
+        x: 671
+        y: 24
         width: 41
         height: 18
       alignment: 9
@@ -1503,8 +1503,8 @@ TextureImporter:
       name: great_axe_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 347
-        y: 18
+        x: 628
+        y: 23
         width: 41
         height: 19
       alignment: 9
@@ -1525,8 +1525,8 @@ TextureImporter:
       name: great_axe_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 815
-        y: 23
+        x: 91
+        y: 1
         width: 45
         height: 14
       alignment: 9
@@ -1547,8 +1547,8 @@ TextureImporter:
       name: great_axe_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 89
-        y: 42
+        x: 243
+        y: 47
         width: 17
         height: 41
       alignment: 9
@@ -1569,8 +1569,8 @@ TextureImporter:
       name: great_axe_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 38
-        y: 40
+        x: 54
+        y: 45
         width: 19
         height: 43
       alignment: 9
@@ -1591,8 +1591,8 @@ TextureImporter:
       name: great_axe_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 469
-        y: 50
+        x: 671
+        y: 55
         width: 35
         height: 33
       alignment: 9
@@ -1613,8 +1613,8 @@ TextureImporter:
       name: great_axe_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 433
-        y: 20
+        x: 714
+        y: 25
         width: 40
         height: 17
       alignment: 9
@@ -1635,8 +1635,8 @@ TextureImporter:
       name: great_axe_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 704
-        y: 57
+        x: 968
+        y: 62
         width: 36
         height: 26
       alignment: 9
@@ -1657,8 +1657,8 @@ TextureImporter:
       name: great_axe_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 44
-        y: 15
+        x: 325
+        y: 20
         width: 40
         height: 22
       alignment: 9
@@ -1679,8 +1679,8 @@ TextureImporter:
       name: great_axe_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 555
-        y: 21
+        x: 836
+        y: 26
         width: 43
         height: 16
       alignment: 9
@@ -1701,8 +1701,8 @@ TextureImporter:
       name: great_axe_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 266
+        y: 2
         width: 44
         height: 13
       alignment: 9
@@ -1723,8 +1723,8 @@ TextureImporter:
       name: great_axe_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 211
-        y: 1
+        x: 477
+        y: 3
         width: 44
         height: 12
       alignment: 9
@@ -1745,8 +1745,8 @@ TextureImporter:
       name: great_axe_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 46
-        y: 0
+        x: 312
+        y: 2
         width: 44
         height: 13
       alignment: 9
@@ -1767,8 +1767,8 @@ TextureImporter:
       name: great_axe_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 92
-        y: 0
+        x: 358
+        y: 2
         width: 43
         height: 13
       alignment: 9
@@ -1789,8 +1789,8 @@ TextureImporter:
       name: great_axe_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 257
-        y: 1
+        x: 523
+        y: 3
         width: 44
         height: 12
       alignment: 9
@@ -1811,8 +1811,8 @@ TextureImporter:
       name: great_axe_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 677
-        y: 22
+        x: 958
+        y: 27
         width: 45
         height: 15
       alignment: 9
@@ -1833,8 +1833,8 @@ TextureImporter:
       name: great_axe_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 0
-        y: 15
+        x: 281
+        y: 20
         width: 42
         height: 22
       alignment: 9
@@ -1855,8 +1855,8 @@ TextureImporter:
       name: great_axe_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 868
-        y: 58
+        x: 126
+        y: 17
         width: 40
         height: 25
       alignment: 9
@@ -1877,8 +1877,8 @@ TextureImporter:
       name: great_axe_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 165
-        y: 43
+        x: 334
+        y: 48
         width: 19
         height: 40
       alignment: 9
@@ -1899,8 +1899,8 @@ TextureImporter:
       name: great_axe_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 74
-        y: 41
+        x: 214
+        y: 46
         width: 13
         height: 42
       alignment: 9
@@ -1921,8 +1921,8 @@ TextureImporter:
       name: great_axe_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 59
-        y: 40
+        x: 139
+        y: 45
         width: 13
         height: 43
       alignment: 9
@@ -1943,8 +1943,8 @@ TextureImporter:
       name: great_axe_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 186
-        y: 43
+        x: 355
+        y: 48
         width: 18
         height: 40
       alignment: 9
@@ -1957,6 +1957,336 @@ TextureImporter:
       bones: []
       spriteID: f4e42281ab98d0843bfbb792e70ed5c9
       internalID: 725140896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 46
+        width: 13
+        height: 42
+      alignment: 9
+      pivot: {x: -0.7692308, y: -0.45238096}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 309f748f30eec4b4cb8b2601b3304627
+      internalID: 901814259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 46
+        width: 13
+        height: 42
+      alignment: 9
+      pivot: {x: -0.7692308, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e566e34c3e70d6540ac85567b3af1f5b
+      internalID: 1008262774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 52
+        width: 12
+        height: 36
+      alignment: 9
+      pivot: {x: -0.75, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e6388b917205a0409f1a32e60fd71e3
+      internalID: 414653298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 45
+        width: 13
+        height: 43
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.39534885}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9f037e9b845f6248ad015accd6a14e4
+      internalID: 115687851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 51
+        width: 14
+        height: 37
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.6486486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1b1c7c1c9d2d5a4fae110d13cddcba0
+      internalID: 1933798992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 50
+        width: 15
+        height: 38
+      alignment: 9
+      pivot: {x: -0.06666667, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3c02d8378426f644a13bc3b51c3e6d4
+      internalID: -2123163879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 45
+        width: 15
+        height: 43
+      alignment: 9
+      pivot: {x: -0.06666667, y: -0.44186047}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c326365c7f8bd9d4783903ba4bd8382c
+      internalID: 969576940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 52
+        width: 14
+        height: 36
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5eabdcf505604f449bbdf370fdf29143
+      internalID: -2041558421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 44
+        width: 14
+        height: 44
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.4318182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b68114b8f14b7054d96df90272619544
+      internalID: -1507817106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 45
+        width: 15
+        height: 43
+      alignment: 9
+      pivot: {x: 0, y: -0.4651163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b5988071c6842d4aac50c4009dfa0db
+      internalID: -1170307809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 56
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.59375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4d263853d647be44868844e400dd987
+      internalID: -451922816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 19
+        width: 42
+        height: 23
+      alignment: 9
+      pivot: {x: -0.1904762, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcc7916adf355cb488530f070b821be6
+      internalID: -1847125334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 21
+        width: 43
+        height: 21
+      alignment: 9
+      pivot: {x: -0.1627907, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acce902938934564f82492e946ce8f00
+      internalID: -1886813762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 56
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: -0.20588236, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4252283999bb6794da0fafa75f0f2756
+      internalID: -697182975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 51
+        width: 25
+        height: 37
+      alignment: 9
+      pivot: {x: -0.28, y: -0.13513513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ebfebdc40642914e835fef171228d34
+      internalID: -1088815264
       vertices: []
       indices: 
       edges: []
@@ -1982,11 +2312,26 @@ TextureImporter:
       great_axe_two_handed_attack_4: 1451243261
       great_axe_two_handed_cast_0: -1578279776
       great_axe_two_handed_cast_1: 1535912559
+      great_axe_two_handed_cast_10: 115687851
+      great_axe_two_handed_cast_11: 1933798992
+      great_axe_two_handed_cast_12: -2123163879
+      great_axe_two_handed_cast_13: 969576940
+      great_axe_two_handed_cast_14: -2041558421
+      great_axe_two_handed_cast_15: -1507817106
+      great_axe_two_handed_cast_16: -1170307809
+      great_axe_two_handed_cast_17: -451922816
+      great_axe_two_handed_cast_18: -1847125334
+      great_axe_two_handed_cast_19: -1886813762
       great_axe_two_handed_cast_2: -1071355948
+      great_axe_two_handed_cast_20: -697182975
+      great_axe_two_handed_cast_21: -1088815264
       great_axe_two_handed_cast_3: -1689393404
       great_axe_two_handed_cast_4: -1139012065
       great_axe_two_handed_cast_5: 526893087
       great_axe_two_handed_cast_6: -635994517
+      great_axe_two_handed_cast_7: 901814259
+      great_axe_two_handed_cast_8: 1008262774
+      great_axe_two_handed_cast_9: 414653298
       great_axe_two_handed_die_0: -848292368
       great_axe_two_handed_die_1: -448665384
       great_axe_two_handed_die_2: -950351563

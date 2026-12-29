@@ -15,6 +15,7 @@ MonoBehaviour:
   DisplayName: Great axe
   Description: A heavy two-handed axe that strikes slowly and hard.
   Icon: {fileID: 21300000, guid: 5ae2271cc44696a4eac124d5c5d8e4dc, type: 3}
+  FormerKeys: []
   Kind: 10
   MaxStack: 1
   Price: 3000
@@ -84,6 +85,8 @@ MonoBehaviour:
               - {fileID: 1451243261, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 10
             HitFrames: 
+            HeldFrom: 0
+            HeldCount: 0
           - Motion: 20
             Clip:
               Frames:
@@ -94,8 +97,25 @@ MonoBehaviour:
               - {fileID: -1139012065, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               - {fileID: 526893087, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               - {fileID: -635994517, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 901814259, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1008262774, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 414653298, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 115687851, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 1933798992, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -2123163879, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: 969576940, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -2041558421, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1507817106, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1170307809, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -451922816, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1847125334, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1886813762, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -697182975, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
+              - {fileID: -1088815264, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 10
             HitFrames: 
+            HeldFrom: 0
+            HeldCount: 0
           - Motion: 30
             Clip:
               Frames:
@@ -109,6 +129,8 @@ MonoBehaviour:
               - {fileID: 1322408152, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 12
             HitFrames: 
+            HeldFrom: 0
+            HeldCount: 0
           - Motion: 40
             Clip:
               Frames:
@@ -121,6 +143,8 @@ MonoBehaviour:
               - {fileID: -416841508, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 14
             HitFrames: 
+            HeldFrom: 0
+            HeldCount: 0
           - Motion: 50
             Clip:
               Frames:
@@ -133,6 +157,8 @@ MonoBehaviour:
               - {fileID: -109751567, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 10
             HitFrames: 
+            HeldFrom: 0
+            HeldCount: 0
           - Motion: 60
             Clip:
               Frames:
@@ -152,6 +178,8 @@ MonoBehaviour:
               - {fileID: -1231341191, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 15
             HitFrames: 
+            HeldFrom: 0
+            HeldCount: 0
           - Motion: 80
             Clip:
               Frames:
@@ -162,6 +190,8 @@ MonoBehaviour:
               - {fileID: 725140896, guid: 4acb1c676594ca349a362bc3dc6e9fbd, type: 3}
               FramesPerSecond: 8
             HitFrames: 
+            HeldFrom: 0
+            HeldCount: 0
     OffHand:
       Sets: []
     Over:
