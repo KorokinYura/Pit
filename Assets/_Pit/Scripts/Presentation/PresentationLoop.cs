@@ -50,6 +50,7 @@ namespace Pit.Presentation
         private readonly PathLines _paths;
         private readonly AimShape _aimShape;
         private readonly RosterReader _roster;
+        private readonly NpcRemarks _remarks;
         private readonly HubWalkers _walkers;
         private readonly Standers _standers;
         private readonly WaterSteps _steps;
@@ -58,7 +59,7 @@ namespace Pit.Presentation
         private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, NpcViews npcs, ProjectileViews projectiles, FallingSpells spells, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, NpcViews npcs, ProjectileViews projectiles, FallingSpells spells, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, NpcRemarks remarks, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -90,6 +91,7 @@ namespace Pit.Presentation
             _paths = paths;
             _aimShape = aimShape;
             _roster = roster;
+            _remarks = remarks;
             _walkers = walkers;
             _standers = standers;
             _steps = steps;
@@ -151,6 +153,8 @@ namespace Pit.Presentation
             _aimShape.Sync();
             // What the UI's windows show, read once for all of them.
             _roster.Read();
+            // By the fights just read, over the NPCs drawn above. Unscaled: a remark is as long to read at any game speed.
+            _remarks.Sync(Time.unscaledTime);
             // The hub view's walkers, from the roster just read.
             _walkers.Sync(now);
             // Who is on its feet, now that all are in their places: read once, for the water here and the grass below.

@@ -43,6 +43,9 @@ namespace Pit.Commands
         /// <summary>The character walks after another member of its group.</summary>
         void OrderFollow(Entity character, Entity ally);
 
+        /// <summary>Walks up to an NPC that gives quests and talks to it there.</summary>
+        void OrderApproach(Entity character, Entity npc);
+
         /// <summary>The character breaks off what it does, a cast too, drops its orders and holds its place.</summary>
         void OrderStop(Entity character);
 

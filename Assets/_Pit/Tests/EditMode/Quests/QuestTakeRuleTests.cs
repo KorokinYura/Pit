@@ -41,6 +41,15 @@ namespace Pit.Tests.Quests
             Assert.That(Check(sim, config, "missing_quest"), Is.EqualTo(QuestTake.Unknown), "Unknown first");
         }
 
+        /// <summary>The place is no business of the rule: the quests window lists what an NPC gives from anywhere (QuestGivers asks the place).</summary>
+        [Test]
+        public void QuestOfAnNpc_AllowedWithoutAskingThePlace()
+        {
+            using var sim = new SimTestWorld(new NpcContent().Create(), ticks: 1);
+
+            Assert.That(Check(sim, sim.GetSingleton<SimConfig>(), NpcContent.Quest), Is.EqualTo(QuestTake.Allowed));
+        }
+
         [Test]
         public void TakeQuestSystem_AsksTheRule_RejectsWithQuestRefusalsWords()
         {

@@ -41,7 +41,7 @@ namespace Pit.Presentation.Input
                 return default;
             }
 
-            var viewPoint = ViewPointAt(screenPosition);
+            var viewPoint = _scene.ViewPointAt(screenPosition);
             if (TryFindUnit(viewPoint, null, out var unit))
             {
                 var kind = unit.Team == TeamKind.Enemies ? PointerHitKind.Enemy : PointerHitKind.OwnCharacter;
@@ -64,7 +64,7 @@ namespace Pit.Presentation.Input
         public bool TryPickUnit(Vector2 screenPosition, TeamKind team, out Entity unit)
         {
             unit = Entity.Null;
-            if (!_watched.IsLocation || !TryFindUnit(ViewPointAt(screenPosition), team, out var found))
+            if (!_watched.IsLocation || !TryFindUnit(_scene.ViewPointAt(screenPosition), team, out var found))
             {
                 return false;
             }
@@ -80,7 +80,7 @@ namespace Pit.Presentation.Input
         public bool TryPickBody(Vector2 screenPosition, out Entity character)
         {
             character = Entity.Null;
-            return _watched.IsLocation && _units.TryPickBody(ViewPointAt(screenPosition), out character);
+            return _watched.IsLocation && _units.TryPickBody(_scene.ViewPointAt(screenPosition), out character);
         }
 
         /// <summary>Whether <see cref="TryPickBody"/> would find this character with the point on its body. False in the hub view.</summary>
@@ -98,17 +98,7 @@ namespace Pit.Presentation.Input
         /// <summary>The ground under a screen point, local to the watched location, whatever stands there; off the map it goes on past the edge.</summary>
         public float2 GroundAt(Vector2 screenPosition)
         {
-            return _projection.ToLocal(ViewPointAt(screenPosition));
-        }
-
-        /// <summary>A screen point in the view root's space, on the views' plane.</summary>
-        private Vector3 ViewPointAt(Vector2 screenPosition)
-        {
-            // Orthographic and looking along +z: the depth doesn't change the point.
-            var worldPoint = _scene.Camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, 0f));
-            var viewPoint = _scene.ViewRoot.InverseTransformPoint(worldPoint);
-            viewPoint.z = 0f;
-            return viewPoint;
+            return _projection.ToLocal(_scene.ViewPointAt(screenPosition));
         }
 
         /// <summary>The front-most enemy or watched-group character whose drawn body holds the point.</summary>

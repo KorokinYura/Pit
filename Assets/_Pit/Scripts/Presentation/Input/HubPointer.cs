@@ -38,9 +38,7 @@ namespace Pit.Presentation.Input
                 return default;
             }
 
-            // Orthographic and looking along +z: the depth doesn't change the point, so it goes onto the views' plane.
-            var worldPoint = _scene.Camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, 0f));
-            var viewPoint = (Vector2)_scene.ViewRoot.InverseTransformPoint(worldPoint);
+            var viewPoint = (Vector2)_scene.ViewPointAt(screenPosition);
             var walker = FindWalkerAt(viewPoint);
             if (walker != null && !_props.IsDrawnInFront(viewPoint, walker.View.Position))
             {

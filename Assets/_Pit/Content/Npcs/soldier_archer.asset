@@ -40,3 +40,7 @@ MonoBehaviour:
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
     Trail: 0
+  Remarks:
+  - Three arrows left. I'm saving one for the cook.
+  - Loud, aren't you? The foxes think so too.
+  AlwaysRemarks: 0

@@ -301,6 +301,8 @@ MonoBehaviour:
     Prefab: {fileID: 6282003479961977289, guid: 8a2a92edac0935f4fbaea82bdab2297f, type: 3}
   - Id: 110
     Prefab: {fileID: 3448169586725457310, guid: 2c7e161e24bab5541a1ec27a6296cc9c, type: 3}
+  - Id: 130
+    Prefab: {fileID: 913363133783370814, guid: 2645e3d44f743d6eb1bc9e91d14be58b, type: 3}
   WindowHandleWidth: 24
   WindowCascade: 16
   TabLift: 1

@@ -5,13 +5,6 @@
 - A quest's text says why, its objectives say what and how many. So a text names no numbers.
 - **NPC** lines are said one after another before the quest is taken, **Met** when a character talks to the NPC while the quest is taken, **Done** when it is claimed at the NPC. A main quest has a short order for a text, signed by Odo.
 
-## The outpost's soldiers
-
-- **At the gate:** New one? Don't learn the name yet. / Stay on the path. The vipers don't. / The rats ate my boots. I was wearing them.
-- **Across the road:** Road's closed. The work is behind you. / Nobody passes. Sergeant's orders.
-- **The archer:** Three arrows left. I'm saving one for the cook. / Loud, aren't you? The foxes think so too.
-- **The knight:** I used to guard a castle. Now I guard a stew. / The dummy has lasted longer than most.
-
 ## The training
 
 ### `report_to_the_sergeant`: Report to the sergeant

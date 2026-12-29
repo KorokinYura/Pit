@@ -12,7 +12,7 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Draws the watched location's NPCs (<see cref="Npc"/>) with the units' views, looks and idle clip: sorted and shadowed as units
-    /// are, but without a health bar and never among the units, so no click finds one and no prop turns see-through for one. An NPC
+    /// are, but without a health bar and never among the units, so no prop turns see-through for one and only <see cref="Input.NpcPointer"/> finds one under a click. An NPC
     /// never moves, so the world is read and the views are placed only when the watched location changed; every other frame only
     /// plays the clips. Views come from a pool of its own. Reads the world only.
     /// </summary>
@@ -105,9 +105,10 @@ namespace Pit.Presentation.Units
             {
                 var view = _pool.Get();
                 _styler.StyleNpc(view, npcs[i].DefinitionId);
-                _factory.PlaceStill(view, transforms[i].Position.xy - _watched.Origin);
+                var place = transforms[i].Position.xy - _watched.Origin;
+                _factory.PlaceStill(view, place);
                 _animator.Begin(view, entities[i].Index, _facing.From(axes.ToView(npcs[i].Faces), Facing.Right, 0f, _config.FacingDeadZone), now);
-                _visible.Add(new VisibleNpc(entities[i], view));
+                _visible.Add(new VisibleNpc(entities[i], npcs[i].DefinitionId, place, view));
             }
         }
     }

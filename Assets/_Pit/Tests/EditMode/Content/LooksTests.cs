@@ -29,6 +29,8 @@ namespace Pit.Tests.Content
         private const string EnemiesManifest = "enemies.manifest.json";
         private const string SoldiersFolder = "Assets/_Pit/Art/Soldiers/";
         private const string SoldiersManifest = "soldiers.manifest.json";
+        /// <summary>Ends the key of a soldier across the road, drawn as the one at the gate.</summary>
+        private const string Road = "_road";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
@@ -436,7 +438,7 @@ namespace Pit.Tests.Content
             Assert.That(look.Frame.yMax, Is.LessThanOrEqualTo(picture.max.y + 0.001f), "to its head");
         }
 
-        /// <summary>Every soldier sheet has its NPC, who stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
+        /// <summary>Every soldier sheet has its NPC, the two across the road (Road) are the gate's once more; each stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
         [Test]
         public void NpcLooks_TheSoldiersIdleClips()
         {
@@ -444,14 +446,15 @@ namespace Pit.Tests.Content
             float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
             var npcs = AssetDatabase.FindAssets("t:NpcAsset").Select(guid => AssetDatabase.LoadAssetAtPath<NpcAsset>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
 
-            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers));
+            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers.Append("soldier" + Road).Append("soldier_shield" + Road)));
             foreach (var npc in npcs)
             {
-                var sheet = manifest["sheets"]![npc.name]!;
+                string sheetName = npc.name.EndsWith(Road) ? npc.name.Substring(0, npc.name.Length - Road.Length) : npc.name;
+                var sheet = manifest["sheets"]![sheetName]!;
                 var idle = npc.Look.Idle;
                 Assert.That(idle.IsComplete, Is.True, npc.name);
                 Assert.That(idle.Frames.Select(frame => frame.name), Is.EqualTo(sheet["clips"]!["idle"]!.Select(number => (string?)sheet["sprites"]![(int)number]!["name"])), npc.name);
-                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(SoldiersFolder + npc.name + ".png"), npc.name);
+                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(SoldiersFolder + sheetName + ".png"), npc.name);
                 Assert.That(idle.FramesPerSecond, Is.EqualTo((float)sheet["frameRates"]!["idle"]!), npc.name);
                 float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
                 Assert.That(npc.Look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), npc.name);

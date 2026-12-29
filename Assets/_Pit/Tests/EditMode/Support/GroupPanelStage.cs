@@ -24,6 +24,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.NewGame;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -77,6 +78,8 @@ namespace Pit.Tests.Support
                 _rosterClock = new WrittenWorldClock(Sim);
                 Roster = new CharacterReads(Sim.World).CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
                 Quests = new QuestsReader(Sim.World, Assets);
+                NpcQuests = new NpcQuests(Quests, Assets);
+                Talk = new NpcTalk(Sim.World, Watched, new TalkReach(Sim.World));
                 _rig = new PresentationRig(Settings);
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
@@ -104,7 +107,7 @@ namespace Pit.Tests.Support
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateSettingsFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateNpcFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateSettingsFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -112,6 +115,7 @@ namespace Pit.Tests.Support
                     Windows = Ui.CreateStack();
                 }
 
+                Talks = new NpcTalks(Talk, NpcQuests, Windows);
                 TopBarController = new TopBarController(TopBar, Roster, Windows, Controls, Keys);
                 Units = units;
                 Statistics = Object.Instantiate(Ui.Config.StatisticsPrefab, Ui.Canvas.transform, false);
@@ -153,6 +157,13 @@ namespace Pit.Tests.Support
 
         /// <summary>The quest log's one read, which the quests window and the panel's mark share.</summary>
         public QuestsReader Quests { get; } = null!;
+
+        public NpcQuests NpcQuests { get; } = null!;
+
+        /// <summary>The newest talk with an NPC, which opens its window (<see cref="Talks"/>).</summary>
+        public NpcTalk Talk { get; } = null!;
+
+        public NpcTalks Talks { get; } = null!;
 
         public TickClock Clock { get; } = null!;
 
@@ -315,6 +326,7 @@ namespace Pit.Tests.Support
             Roster.Read();
             Quests.Read();
             Reorders.Sync();
+            Talks.Sync();
             Windows.Refresh(_now);
             Controller.Refresh();
             TopBarController.Refresh();
@@ -324,7 +336,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController);
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController);
         }
 
         /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>
@@ -400,6 +412,11 @@ namespace Pit.Tests.Support
         private QuestsWindowFactory CreateQuestsFactory()
         {
             return new QuestsWindowFactory(Quests, Clock, QuestOrders, Rejections, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card, Parts.Confirm);
+        }
+
+        private NpcWindowFactory CreateNpcFactory()
+        {
+            return new NpcWindowFactory(Talk, NpcQuests, Clock, QuestOrders, Rejections, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card);
         }
 
         private ForgeWindowFactory CreateForgeFactory()

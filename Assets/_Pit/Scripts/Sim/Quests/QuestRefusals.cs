@@ -24,5 +24,9 @@ namespace Pit.Sim.Quests
         public const string NotFinished = "The quest is not finished.";
         /// <summary>A claim whose reward items don't fit the stash, the slots the brought items free counted as free.</summary>
         public const string StashFull = ItemRefusals.StashFull;
+        /// <summary>A take or a claim of a quest an NPC gives, by nobody alive beside that NPC.</summary>
+        public const string FarFromGiver = "Walk up to who gives the quest first.";
+        /// <summary>A claim at an NPC whose reward items don't all fit the character's bag.</summary>
+        public const string BagFull = "The bag is full. Unload it to the stash first.";
     }
 }

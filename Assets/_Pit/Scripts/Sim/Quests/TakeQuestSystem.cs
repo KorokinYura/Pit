@@ -1,27 +1,32 @@
-using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
+using Pit.Sim.Locations;
+using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Transforms;
 
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// Takes quests into the quest log with zero progress, from anywhere, when QuestTakeRule allows it (the quests window
-    /// asks the same rule); a refusal says QuestRefusals' words. Requests are applied in quest id order.
+    /// Takes quests into the quest log with zero progress when QuestTakeRule allows it (the interface asks the same rule): from
+    /// anywhere, or beside the NPC that gives the quest (QuestGivers). A refusal says QuestRefusals' words. Requests are applied in
+    /// the order of OrderedQuestRequest.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(BuybackItemSystem))]
     public partial struct TakeQuestSystem : ISystem
     {
         private EntityQuery _requests;
+        private EntityQuery _npcs;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<TakeQuestRequest>().Build();
+            _npcs = SystemAPI.QueryBuilder().WithAll<Npc, LocalTransform, LocationId>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SimConfig>();
@@ -37,17 +42,32 @@ namespace Pit.Sim.Quests
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
             // Asked through read-only lookups; the log is indexed read-write only for a quest taken, so a refused take
             // moves no change version.
-            var rule = new QuestTakeRule(SystemAPI.GetBufferLookup<ActiveQuest>(true)[log], SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], SystemAPI.GetSingleton<SimConfig>());
+            var config = SystemAPI.GetSingleton<SimConfig>();
+            var rule = new QuestTakeRule(SystemAPI.GetBufferLookup<ActiveQuest>(true)[log], SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], config);
+            var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
+            var givers = new QuestGivers(new TalkRule(config), living, _npcs, SystemAPI.GetComponentLookup<Npc>(true), SystemAPI.GetComponentLookup<LocalTransform>(true), SystemAPI.GetComponentLookup<BodyRadius>(true));
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
             var requests = _requests.ToComponentDataArray<TakeQuestRequest>(Allocator.Temp);
-            requests.Sort(new QuestIdOrder());
+            var ordered = new NativeArray<OrderedQuestRequest>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                var questId = requests[i].QuestId;
+                ordered[i] = new OrderedQuestRequest(requests[i].QuestId, requests[i].Character, persistentIds);
+            }
+
+            ordered.Sort();
+            for (int i = 0; i < ordered.Length; i++)
+            {
+                var questId = ordered[i].QuestId;
                 var answer = rule.Check(questId, ref content.Value);
+                if (answer == QuestTake.Allowed && givers.IsFarFromGiver(ordered[i].Character, ref content.Value.Quests[content.Value.FindQuest(questId)]))
+                {
+                    answer = QuestTake.FarFromGiver;
+                }
+
                 if (answer != QuestTake.Allowed)
                 {
                     rejections.Reject(ReasonOf(answer));
@@ -58,6 +78,7 @@ namespace Pit.Sim.Quests
             }
 
             requests.Dispose();
+            ordered.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
@@ -84,18 +105,12 @@ namespace Pit.Sim.Quests
                 case QuestTake.LogFull:
                     reason = QuestRefusals.LogFull;
                     break;
+                case QuestTake.FarFromGiver:
+                    reason = QuestRefusals.FarFromGiver;
+                    break;
             }
 
             return reason;
-        }
-
-        /// <summary>Requests in quest id order, never by entity index (guidelines 4.2).</summary>
-        private struct QuestIdOrder : IComparer<TakeQuestRequest>
-        {
-            public int Compare(TakeQuestRequest x, TakeQuestRequest y)
-            {
-                return x.QuestId.Value.CompareTo(y.QuestId.Value);
-            }
         }
     }
 }

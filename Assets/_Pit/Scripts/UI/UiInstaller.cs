@@ -11,6 +11,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.NewGame;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -90,9 +91,10 @@ namespace Pit.UI
             builder.Register<StashWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ShopReader>(Lifetime.Singleton);
             builder.Register<ShopWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // One read for the quests window and the group panel's mark, synced by UiLoop while the window is closed too.
-            builder.Register<QuestsReader>(Lifetime.Singleton);
             builder.Register<QuestsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<NpcTalk>(Lifetime.Singleton);
+            builder.Register<NpcWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<NpcTalks>(Lifetime.Singleton);
             builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<TavernWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             // The game settings window: its lines over the live settings and the defaults; the settings store, the

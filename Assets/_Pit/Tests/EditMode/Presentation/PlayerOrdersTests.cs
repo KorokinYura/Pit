@@ -7,7 +7,9 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
+using Pit.Sim.Content;
 using Pit.Sim.Physics;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -18,6 +20,11 @@ namespace Pit.Tests.Presentation
 {
     public sealed class PlayerOrdersTests
     {
+        /// <summary>She gives the one-time rat hunt; the soldier gives nothing.</summary>
+        private const string Bruna = "sergeant_bruna";
+        private const string Soldier = "soldier";
+        private const string Hunt = "rat_hunt";
+
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
         private RecordingCommandSender _commands = null!;
@@ -31,6 +38,9 @@ namespace Pit.Tests.Presentation
         private CameraRig _camera = null!;
         private WorldPointer _pointer = null!;
         private PlayerOrders _orders = null!;
+        private NpcViews _npcs = null!;
+        private QuestsReader _quests = null!;
+        private NpcQuests _npcQuests = null!;
         private Entity _a;
         private Entity _b;
         private float _now = 100f;
@@ -38,7 +48,13 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld();
+            var content = new TestContent().Create();
+            var field = content.Locations.Find(location => location.Key == "field");
+            field.Npcs.Add(new NpcDefinition { Key = Bruna, Cell = new int2(10, 2), Faces = new float2(-1f, 0f) });
+            field.Npcs.Add(new NpcDefinition { Key = Soldier, Cell = new int2(13, 2), Faces = new float2(-1f, 0f) });
+            var hunt = content.Quests.Find(quest => quest.Key == Hunt);
+            (hunt.Giver, hunt.IsRepeatable) = (Bruna, false);
+            _sim = new SimTestWorld(content);
             _sim.DisableDecisions();
             _rig = new PresentationRig();
             _commands = new RecordingCommandSender();
@@ -47,12 +63,15 @@ namespace Pit.Tests.Presentation
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
+            _npcs = _rig.CreateNpcViews(_sim, _watched, _projection);
+            _quests = new QuestsReader(_sim.World, _rig.Assets);
+            _npcQuests = new NpcQuests(_quests, _rig.Assets);
             _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection, _rig.Assets);
             _pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), _pointer, _rig.Config);
-            _orders = new PlayerOrders(_pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, _pointer, characterOrders));
+            _orders = new PlayerOrders(_pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _rig.CreateNpcPointer(_sim, _watched, _projection, _npcs, _npcQuests), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, _pointer, characterOrders));
 
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");
@@ -73,6 +92,7 @@ namespace Pit.Tests.Presentation
         [TearDown]
         public void DisposeWorld()
         {
+            _npcs.Dispose();
             _bodies.Dispose();
             _rig.Dispose();
             _sim.Dispose();
@@ -233,6 +253,63 @@ namespace Pit.Tests.Presentation
             _orders.Order(BodyCenterOnScreen(_b));
 
             Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Follow, _a, _b) }));
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void RightClickNpc_WithAQuest_WalksUpToIt()
+        {
+            _orders.Order(NpcOnScreen(Bruna));
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Approach, _a, NpcOf(Bruna).Entity) }));
+        }
+
+        /// <summary>Nobody talks to one who gives no quest, or has none left: the click is the ground's.</summary>
+        [Test]
+        public void RightClickNpc_WithoutAQuestAtHand_Walks([Values] bool isQuestDone)
+        {
+            if (isQuestDone)
+            {
+                _sim.EntityManager.GetBuffer<CompletedQuest>(_sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId(Hunt) });
+                _sim.Tick();
+                Draw();
+            }
+
+            _orders.Order(NpcOnScreen(isQuestDone ? Bruna : Soldier));
+
+            Assert.That(_commands.Sent.Select(sent => sent.Kind), Is.EqualTo(new[] { SentCommandKind.Move }));
+        }
+
+        /// <summary>A member who stands there already takes no click meant for the NPC; an enemy does.</summary>
+        [Test]
+        public void RightClickNpc_BeforeAMember_AfterAnEnemy([Values] bool hasEnemy)
+        {
+            var bruna = NpcOf(Bruna);
+            // Lower on the screen, so in front.
+            var place = bruna.LocalPosition - new float2(0.2f, 0.2f);
+            // Seen there only after a tick; nothing may push it away in it.
+            _sim.MakeImmovable(_b);
+            _sim.Teleport(_b, place);
+            _sim.Tick();
+            Draw();
+            var rat = hasEnemy ? _sim.SpawnEnemy("rat", "field", place) : Entity.Null;
+            // No tick: physics would push the bodies away.
+            Draw();
+            var point = BodyCenterOnScreen(hasEnemy ? rat : _b);
+            Assert.That(_pointer.Pick(point).Kind, Is.Not.EqualTo(PointerHitKind.Ground), "precondition");
+            Assert.That(Vector2.Distance(point, NpcOnScreen(Bruna)), Is.LessThan(20f), "precondition: on her figure too");
+
+            _orders.Order(point);
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(new[] { hasEnemy ? (SentCommandKind.Attack, rat) : (SentCommandKind.Approach, bruna.Entity) }));
+        }
+
+        [Test]
+        public void LeftClickNpc_DoesNothing()
+        {
+            _orders.Click(NpcOnScreen(Bruna));
+
+            Assert.That(_commands.Sent, Is.Empty);
             Assert.That(_selection.Selected, Is.EqualTo(_a));
         }
 
@@ -579,7 +656,7 @@ namespace Pit.Tests.Presentation
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units, _watched, _projection, _rig.Assets);
             var aiming = new Aiming(_sim.World, _watched, selection, characterOrders, new Controls(), pointer, _rig.Config);
-            return new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, pointer, characterOrders));
+            return new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _rig.CreateNpcPointer(_sim, _watched, _projection, _npcs, _npcQuests), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, pointer, characterOrders));
         }
 
         private AimedStrike CreateStrike(Aiming aiming, WorldPointer pointer, CharacterOrders characterOrders)
@@ -594,8 +671,10 @@ namespace Pit.Tests.Presentation
             _watched.Refresh();
             _clock.Observe(_now);
             _units.Sync(_now);
+            _npcs.Sync(_now);
             _selection.Sync();
             _camera.Sync();
+            _quests.Read();
         }
 
         private SentCommand[] Sent(SentCommandKind kind)
@@ -606,6 +685,17 @@ namespace Pit.Tests.Presentation
         private Vector2 GroundOnScreen(float2 localPosition)
         {
             return _rig.ToScreen(_projection.ToView(localPosition));
+        }
+
+        private VisibleNpc NpcOf(string key)
+        {
+            return _npcs.Visible.Single(npc => npc.DefinitionId == new ContentId(key));
+        }
+
+        private Vector2 NpcOnScreen(string key)
+        {
+            var npc = NpcOf(key);
+            return _rig.ToScreen(_rig.Looks.PickAreaOf(npc.View, npc.View.Position).center);
         }
 
         private Vector2 BodyCenterOnScreen(Entity unit)

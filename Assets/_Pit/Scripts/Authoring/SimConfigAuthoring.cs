@@ -66,6 +66,9 @@ namespace Pit.Authoring
         [Min(0.001f)]
         [Tooltip("How far apart (edge to edge) two living characters in one location may stand for one to hand the other an item. Above 0.")]
         public float HandOverDistance = 2f;
+        [Min(1.4143f)]
+        [Tooltip("How far a living character's body may stand from an NPC to talk to it, to take its quests and to claim them. At least the square root of 2: from the middle of every cell beside it.")]
+        public float TalkRange = 1.5f;
 
         [Header("Loot")]
         [Min(1)]
@@ -282,12 +285,17 @@ namespace Pit.Authoring
             }
         }
 
-        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
         public SimConfig CreateSimConfig()
         {
             if (!(HandOverDistance > 0f))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs HandOverDistance ({HandOverDistance}) > 0.");
+            }
+
+            if (!(TalkRange >= math.SQRT2) || math.isinf(TalkRange))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs a finite TalkRange ({TalkRange}) >= the square root of 2.");
             }
 
             if (DefaultManaThresholdPercent < 0 || DefaultManaThresholdPercent > 100)
@@ -319,6 +327,7 @@ namespace Pit.Authoring
                 RejoinDelayTicks = RejoinDelayTicks,
                 RiseTicks = RiseTicks,
                 HandOverDistance = HandOverDistance,
+                TalkRange = TalkRange,
             };
         }
 

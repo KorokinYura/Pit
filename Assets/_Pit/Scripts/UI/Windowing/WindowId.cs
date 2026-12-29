@@ -17,5 +17,7 @@ namespace Pit.UI.Windowing
         Settings = 110,
         /// <summary>Registered only by the dev tools (<see cref="WindowStack.Add"/>); UiConfig has no prefab for it.</summary>
         Debug = 120,
+        /// <summary>What an NPC says; a talk opens it (NpcTalks).</summary>
+        Npc = 130,
     }
 }

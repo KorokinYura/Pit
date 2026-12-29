@@ -516,6 +516,17 @@ namespace Pit.Tests.Presentation
             Assert.That(asset.FindProperty("m_UseDepthStencilBuffer").boolValue, Is.True, "Depth/Stencil Buffer");
         }
 
+        /// <summary>The shipped look and times of an NPC's remark over its head.</summary>
+        [Test]
+        public void RemarkLook_FilledIn()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.RemarkOrder, Is.GreaterThan(config.NumberOrder), "over the damage numbers");
+            Assert.That(config.RemarkOffset, Is.GreaterThan(0f).And.LessThan(0.5f));
+            Assert.That(config.RemarkMargin, Is.GreaterThan(0), "clear of the screen's edge");
+            Assert.That(config.RemarkWidth, Is.GreaterThan(0), "a long one is broken");
+        }
+
         /// <summary>The shipped outline of the body a click would raise: yellow and thin, its name just over the body.</summary>
         [Test]
         public void RaiseLook_FilledIn()

@@ -1,6 +1,6 @@
 # The demo's story
 
-**Planned.** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
+**Planned, but the outpost's soldiers.** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
 
 ## What happened
 
@@ -38,7 +38,7 @@
 ## Who gives which quest
 
 - **Main quests** are Odo's orders. **[Yura]** An order is taken and claimed like any quest of the board. The training's quests in the outpost are Bruna's; its last two, in the village, are Odo's.
-- Side quests, repeatable ones and the NPCs' places: [quests.md](quests.md#planned-quest-givers-and-new-rewards-yura-2026-12-07). No enemy's zone or aggro range reaches an NPC's place, so nothing attacks a player who reads.
+- Side quests, repeatable ones and the NPCs' places: [quests.md](quests.md#quests-of-an-npc-yura-2026-12-07). No enemy's zone or aggro range reaches an NPC's place, so nothing attacks a player who reads.
 
 | Location | The NPC's place |
 |---|---|
@@ -53,8 +53,9 @@
 ### The outpost's soldiers
 
 - They are NPCs that only stand there, in their idle motion: nobody can talk to them, hit them or send them. **[Yura]**
-- **Planned.** Now and then one says a remark over its head as a player's character passes. **[Yura]** **[builder]** It is said by chance to a living character of the watched group within a short distance, never twice in a row the same one, seldom by the same soldier, one remark on the screen at a time and none while the group fights. The two across the road always say theirs, so that a player learns why the road is closed.
-- **[builder]** The remarks belong to the NPC, the chance, the distance and the times to the presentation's config; the rules know nothing of them. The texts: [demo-texts.md](demo-texts.md#the-outposts-soldiers).
+- Now and then one says a remark over its head as a player's character passes. **[Yura]** **[builder]** It is said by chance to a living character of the watched group within a short distance, never the same words twice in a row, whoever says them; one soldier speaks seldom, one remark on the screen at a time and none while the group fights.
+- **[builder]** Whoever comes near one while it can't speak hears nothing. The two across the road leave nothing to chance, so that a player learns why the road is closed: both speak, one after the other, when somebody comes near and nobody was. While one can't (its own silence, another remark, a fight, off the screen) it waits and speaks as soon as it can, if somebody is still near.
+- **[builder]** The remarks belong to the NPC, the chance, the distance and the times to the presentation's config; the rules know nothing of them. The texts: `NpcAsset.Remarks`, and `AlwaysRemarks` for the two across the road. The times are real time, and the text stands whole on the screen while its soldier does, a long one in two lines.
 
 ## The quest chain
 

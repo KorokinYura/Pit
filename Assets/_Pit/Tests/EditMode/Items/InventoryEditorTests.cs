@@ -63,6 +63,21 @@ namespace Pit.Tests.Items
             Assert.That(inv.CanAcceptAny(Sword), Is.False);
         }
 
+        /// <summary>What arrives locked locks the stack it tops up; without a stack it takes a slot of its own.</summary>
+        [Test]
+        public void TryAddLocked_LocksTheStackItTopsUp()
+        {
+            var inv = Inventory(3);
+            inv.TryAdd(Tail, 998);
+
+            Assert.That(inv.TryAddLocked(Tail, 5), Is.EqualTo(5));
+            Assert.That(inv.TryAddLocked(Sword, 2), Is.EqualTo(1), "one slot left");
+
+            Assert.That((Slot(0).Count, Slot(0).IsLocked), Is.EqualTo((999, true)));
+            Assert.That((Slot(1).Count, Slot(1).IsLocked), Is.EqualTo((4, true)));
+            Assert.That((Slot(2).ItemId, Slot(2).IsLocked), Is.EqualTo((Sword, true)));
+        }
+
         [Test]
         public void StackOverflow_SpillsToNextSlot()
         {

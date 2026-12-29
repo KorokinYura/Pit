@@ -75,14 +75,14 @@ MonoBehaviour:
     Faces:
       x: 0
       y: -1
-  - Npc: {fileID: 11400000, guid: 343de0a1b9a825d4086a42a279f02f4b, type: 2}
+  - Npc: {fileID: 11400000, guid: 80fe122c5a294b48b38f736c8dfd1430, type: 2}
     Cell:
       x: 3
       y: 17
     Faces:
       x: 1
       y: 0
-  - Npc: {fileID: 11400000, guid: ee428677a188e9d4392194471493c1c7, type: 2}
+  - Npc: {fileID: 11400000, guid: 8b57e308a5534777bc38f3ca7ee9b3b2, type: 2}
     Cell:
       x: 3
       y: 18

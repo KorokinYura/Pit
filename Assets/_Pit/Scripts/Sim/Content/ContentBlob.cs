@@ -54,6 +54,18 @@ namespace Pit.Sim.Content
 
         public int FindQuest(ContentId id) => Find(ref Quests, id);
 
+        /// <summary>Whether any quest names this NPC as its giver.</summary>
+        public bool GivesQuest(ContentId npcId)
+        {
+            bool isGiver = false;
+            for (int i = 0; i < Quests.Length && !isGiver; i++)
+            {
+                isGiver = !Quests[i].GiverId.IsNone && Quests[i].GiverId == npcId;
+            }
+
+            return isGiver;
+        }
+
         public int FindSet(ContentId id) => Find(ref Sets, id);
 
         /// <summary>The item a saved id means now: the one that names it among its former keys, or the id itself.</summary>
@@ -774,6 +786,8 @@ namespace Pit.Sim.Content
         public BlobArray<QuestObjectiveBlob> Objectives;
         /// <summary>None when the quest needs no other quest first.</summary>
         public ContentId RequiredQuestId;
+        /// <summary>The NPC it is taken from and claimed at (QuestGivers); none for a quest of the board.</summary>
+        public ContentId GiverId;
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;

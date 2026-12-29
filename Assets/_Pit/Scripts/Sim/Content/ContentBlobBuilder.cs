@@ -99,6 +99,8 @@ namespace Pit.Sim.Content
                 SkillBooks = new HashSet<ContentId>(definitions.Items.FindAll(item => item.Kind == ItemKind.SkillBook).ConvertAll(item => new ContentId(item.Key))),
             };
             CollectBasicAttacks(definitions, ids.BasicAttacks);
+            // One without a key is refused with its location (LocationContentBuilder), not here.
+            definitions.Locations.ForEach(location => ids.Npcs.UnionWith(location.Npcs.FindAll(npc => !string.IsNullOrEmpty(npc.Key)).ConvertAll(npc => new ContentId(npc.Key))));
             _keys.CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
             _keys.CollectIds(definitions.Shops, shop => shop.Key, "shop");
             _keys.CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");

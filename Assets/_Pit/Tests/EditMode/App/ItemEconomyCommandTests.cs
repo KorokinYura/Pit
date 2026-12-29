@@ -244,6 +244,24 @@ namespace Pit.Tests.App
             Assert.That(Request<TurnInQuestRequest>(entityManager).QuestId, Is.EqualTo(new ContentId("veteran")));
         }
 
+        /// <summary>Who stands beside the NPC goes with a take and a claim there.</summary>
+        [Test]
+        public void QuestSender_AtAnNpc_NamesTheCharacter()
+        {
+            using var world = new World("Quests");
+            var entityManager = world.EntityManager;
+            var sender = new QuestCommandSender(new SimRequestWriter(world));
+            var character = entityManager.CreateEntity();
+
+            sender.Take(new ContentId("rat_hunt"), character);
+            sender.TurnIn(new ContentId("veteran"), character);
+
+            var take = Request<TakeQuestRequest>(entityManager);
+            Assert.That((take.QuestId, take.Character), Is.EqualTo((new ContentId("rat_hunt"), character)));
+            var claim = Request<TurnInQuestRequest>(entityManager);
+            Assert.That((claim.QuestId, claim.Character), Is.EqualTo((new ContentId("veteran"), character)));
+        }
+
         [Test]
         public void NewGameSender_WritesRequest()
         {

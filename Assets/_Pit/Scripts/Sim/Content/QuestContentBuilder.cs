@@ -29,6 +29,7 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.RequiredQuestId = _keys.ResolveOptional(definition.Requires, ids.Quests, "quest", definition.Key);
+                entry.GiverId = _keys.ResolveOptional(definition.Giver, ids.Npcs, "NPC standing in a location", definition.Key);
                 entry.IsRepeatable = definition.IsRepeatable;
                 entry.RewardGold = definition.RewardGold;
                 entry.RewardActiveCharacterSlots = definition.RewardActiveCharacterSlots;

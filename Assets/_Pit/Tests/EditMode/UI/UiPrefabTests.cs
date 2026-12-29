@@ -18,6 +18,7 @@ using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Menu;
 using Pit.UI.NewGame;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -678,6 +679,39 @@ namespace Pit.Tests.UI
             Assert.That(Place(view.RewardTemplate.Mark.rectTransform), Is.EqualTo(new Rect(2f, 2f, 32f, 32f)), "over the slot's back");
             var indent = (float)((JArray)details["column"]!).Single(part => (string)part["part"]! == "objectives")["indent"]!;
             Assert.That(Place((RectTransform)view.LineTemplate.transform).x, Is.EqualTo(indent));
+        }
+
+        /// <summary>An NPC's window (manifest npc): its size, its parts' places, the texts it never cuts or reads as markup.</summary>
+        [Test]
+        public void NpcWindow_IsShipped_PartsSitWhereTheManifestSays()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Npc).Prefab;
+            var view = prefab.GetComponent<NpcView>();
+            var npc = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["npc"]!;
+            var panel = npc["panel"]!;
+            var order = Block(panel["order"]!);
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)npc["w"]!, (float)npc["h"]!)));
+            AssertParts((RectTransform)prefab.transform.Find("Content"), new Dictionary<string, Rect> { ["Panel"] = Block(panel) });
+            AssertParts((RectTransform)prefab.transform.Find("Content/Panel"), new Dictionary<string, Rect>
+            {
+                ["Scroll"] = Block(panel["scroll"]!),
+                ["Scrollbar"] = Block(panel["scroll"]!["scrollBar"]!),
+                ["Message"] = TextLine(panel["message"]!),
+                ["Next"] = Block(panel["next"]!),
+                ["Take"] = order,
+                ["Claim"] = order,
+            });
+            Assert.That(view.LineHeight, Is.EqualTo((float)panel["scroll"]!["step"]!));
+            Assert.That((view.Scroll.Step, view.TextLift), Is.EqualTo((view.LineHeight, 2f)));
+            Assert.That(((RectTransform)view.RewardTemplate.transform).rect.height % view.LineHeight, Is.Zero, "a reward row is whole lines");
+            Assert.That(view.RewardTemplate.gameObject.activeSelf, Is.False);
+            Assert.That((view.Words.textWrappingMode, view.Words.richText), Is.EqualTo((TextWrappingModes.Normal, false)));
+            Assert.That(view.QuestName.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(new[] { view.Next.Label.text, view.Take.Label.text, view.Claim.Label.text }, Is.EqualTo(new[] { "Next", "Take", "Claim" }));
+            Assert.That(view.TakeTip.gameObject, Is.SameAs(view.Take.gameObject));
         }
 
         /// <summary>
@@ -1834,7 +1868,8 @@ namespace Pit.Tests.UI
                 (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null), (WindowId.Quests, Entity.Null), (WindowId.Forge, Entity.Null),
                 (WindowId.Tavern, Entity.Null), (WindowId.Settings, Entity.Null),
             };
-            Assert.That(windows.Select(window => window.Item1), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
+            // The NPC's opens only on a talk: NpcWindowTests.EveryTipHovered_ThrowsNothing.
+            Assert.That(windows.Select(window => window.Item1).Append(WindowId.Npc), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
 
             foreach (var (id, character) in windows)
             {
@@ -2020,6 +2055,12 @@ namespace Pit.Tests.UI
                 // The frame and its title, the list and the details' column (the wheel scrolls them), their scrollbars'
                 // tracks; a row's name, an objective line, which have tooltips.
                 return new[] { "QuestsWindow", "TitleBand", "List", "Scrollbar", "Name", "Scroll", "Scrollbar", "Line" };
+            }
+
+            if (prefab.GetComponent<NpcView>() != null)
+            {
+                // The frame and its title, the column (the wheel scrolls it) and its scrollbar's track.
+                return new[] { "NpcWindow", "TitleBand", "Scroll", "Scrollbar" };
             }
 
             if (prefab.GetComponent<ForgeView>() != null)

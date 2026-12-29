@@ -51,6 +51,18 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_QuestOfAnNpc_KeepsItsGiver()
+        {
+            using var blob = new ContentBlobBuilder().Build(new NpcContent().Create());
+            ref var content = ref blob.Value;
+            Assert.That(content.Quests[content.FindQuest(new ContentId(NpcContent.Quest))].GiverId, Is.EqualTo(new ContentId(NpcContent.Guard)));
+            Assert.That(content.Quests[content.FindQuest(new ContentId("rat_hunt"))].GiverId.IsNone, Is.True, "a quest of the board");
+            Assert.That(content.GivesQuest(new ContentId(NpcContent.Guard)), Is.True);
+            Assert.That(content.GivesQuest(new ContentId("soldier")), Is.False);
+            Assert.That(content.GivesQuest(default), Is.False);
+        }
+
+        [Test]
         public void Build_KeepsKeys()
         {
             using var blob = new ContentBlobBuilder().Build(new TestContent().Create());

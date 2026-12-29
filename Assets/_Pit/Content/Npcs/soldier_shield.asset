@@ -40,3 +40,8 @@ MonoBehaviour:
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
     Trail: 0
+  Remarks:
+  - New one? Don't learn the name yet.
+  - Stay on the path. The vipers don't.
+  - The rats ate my boots. I was wearing them.
+  AlwaysRemarks: 0

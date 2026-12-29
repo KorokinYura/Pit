@@ -109,6 +109,8 @@ namespace Pit.Presentation
             builder.Register<LootViews>(Lifetime.Singleton);
             builder.Register<FieldLabelFactory>(Lifetime.Singleton);
             builder.Register<LootLabels>(Lifetime.Singleton);
+            // Its chances differ at every start.
+            builder.Register<NpcRemarks>(Lifetime.Singleton).WithParameter((uint)Environment.TickCount);
             builder.Register<Selection>(Lifetime.Singleton);
             builder.Register<PathLines>(Lifetime.Singleton);
             builder.Register<AimShape>(Lifetime.Singleton);
@@ -116,6 +118,7 @@ namespace Pit.Presentation
             builder.Register<CharacterMana>(Lifetime.Singleton);
             builder.Register<CharacterPlace>(Lifetime.Singleton);
             builder.Register<HandOverReach>(Lifetime.Singleton);
+            builder.Register<TalkReach>(Lifetime.Singleton);
             builder.Register<RosterReader>(Lifetime.Singleton);
             builder.Register<StashCounts>(Lifetime.Singleton);
             builder.Register<StashReader>(Lifetime.Singleton);
@@ -133,6 +136,10 @@ namespace Pit.Presentation
             builder.Register<GrassPressers>(Lifetime.Singleton);
             builder.Register<GrassPress>(Lifetime.Singleton);
             builder.Register<HubPointer>(Lifetime.Singleton);
+            // One read of the quest log for the quests window, the group panel's mark and the NPCs; UiLoop syncs it.
+            builder.Register<QuestsReader>(Lifetime.Singleton);
+            builder.Register<NpcQuests>(Lifetime.Singleton);
+            builder.Register<NpcPointer>(Lifetime.Singleton);
             // What a click on a building opens; a later UI adds its own opener to it.
             builder.Register<BuildingOpeners>(Lifetime.Singleton);
             builder.Register<HoveredBuilding>(Lifetime.Singleton);

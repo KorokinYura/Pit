@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pit.ContentAssets
@@ -13,5 +14,10 @@ namespace Pit.ContentAssets
         public string DisplayName = "";
         [Tooltip("How it is drawn. It only stands, so Idle, Frame, Tint and ShadowWidth are all it needs.")]
         public BodyLook Look = new BodyLook();
+        [TextArea]
+        [Tooltip("What it says now and then to a character of the watched group who comes near, over its head; empty: nothing.")]
+        public List<string> Remarks = new List<string>();
+        [Tooltip("It speaks to everyone who comes near, not only by chance; its silence between two remarks stays.")]
+        public bool AlwaysRemarks;
     }
 }

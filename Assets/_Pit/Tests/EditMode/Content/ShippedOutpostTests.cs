@@ -7,6 +7,7 @@ using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Pit.Presentation.PixelFont;
 using Pit.Save;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
@@ -173,6 +174,46 @@ namespace Pit.Tests.Content
 
             Assert.That(_asset.Npcs, Has.Count.EqualTo(7));
             Assert.That(inside, Is.EquivalentTo(new[] { "sergeant_bruna", "soldier_knight", "soldier_archer" }));
+        }
+
+        /// <summary>The soldiers talk to who passes by, and the two across the road to everyone; the sergeant gives quests instead.</summary>
+        [Test]
+        public void Npcs_WhoRemarks()
+        {
+            foreach (var place in _asset.Npcs)
+            {
+                var npc = place.Npc!;
+                bool barsTheRoad = _asset.Edges.Roads.Exists(road => math.cmax(math.abs(road.Cell - place.Cell)) < RoadEndLength);
+
+                Assert.That(npc.Remarks.Count > 1, Is.EqualTo(npc.name != "sergeant_bruna"), $"{npc.name}: more than one, so that none is said twice in a row");
+                Assert.That(npc.AlwaysRemarks, Is.EqualTo(barsTheRoad), npc.name);
+            }
+        }
+
+        /// <summary>Two lines at most, neither wider than the config has it: over the head of one who has neighbours.</summary>
+        [Test]
+        public void Npcs_EveryRemark_InTwoLinesAtMost()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            var holder = new GameObject("Remark");
+            try
+            {
+                var text = new PixelTextFactory(config).Create(holder, holder, 0);
+                text.Mesh.richText = false;
+                var remarks = _asset.Npcs.SelectMany(place => place.Npc!.Remarks).Distinct().ToList();
+                Assert.That(remarks, Is.Not.Empty, "precondition");
+                foreach (string remark in remarks)
+                {
+                    text.Write(remark, config.RemarkWidth);
+
+                    Assert.That(text.Mesh.textInfo.lineCount, Is.LessThanOrEqualTo(2), remark);
+                    Assert.That(text.Mesh.textBounds.size.x * config.FieldFont.faceInfo.pointSize, Is.LessThanOrEqualTo(config.RemarkWidth + 0.01f), remark);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(holder);
+            }
         }
 
         /// <summary>

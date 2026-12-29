@@ -116,6 +116,7 @@ namespace Pit.Sim.AI
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<LocationRegistry>();
+            state.RequireForUpdate<LastTalk>();
             state.RequireForUpdate<PhysicsWorldSingleton>();
         }
 
@@ -157,6 +158,7 @@ namespace Pit.Sim.AI
             var fallenReach = new FallenReach(fallen, SystemAPI.GetComponentLookup<FallenBody>(true), transforms, state.EntityManager);
             var enemyTargets = SystemAPI.GetComponentLookup<EnemyTarget>(true);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var config = SystemAPI.GetSingleton<SimConfig>();
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
@@ -164,7 +166,9 @@ namespace Pit.Sim.AI
                 Tick = tick,
                 ReachDistance = movement.WaypointReachDistance,
                 RetargetDistance = movement.RetargetDistance,
-                LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
+                LootSafeRadius = config.LootSafeRadius,
+                Npcs = SystemAPI.GetComponentLookup<Npc>(true),
+                TalkRule = new TalkRule(config),
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = content,
                 Sensor = sensor,
@@ -297,6 +301,11 @@ namespace Pit.Sim.AI
             {
                 context.Refusals.Playback(state.EntityManager);
                 context.Refusals.Dispose();
+            }
+
+            if (!context.Arrivals.IsEmpty)
+            {
+                context.Arrivals.Playback(state.EntityManager, ref SystemAPI.GetSingletonRW<LastTalk>().ValueRW);
             }
         }
 

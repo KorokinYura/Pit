@@ -162,21 +162,28 @@ namespace Pit.Tests.Roster
             Assert.That((order.Kind, order.Target), Is.EqualTo((ManualOrderKind.Follow, second)), "the ally hired later has the larger PersistentId");
         }
 
-        /// <summary>Of several kinds in one tick the attack stays, then the follow order, whatever came first.</summary>
+        /// <summary>Of several kinds in one tick the approach stays, then the attack, then the follow order, whatever came first.</summary>
         [Test]
-        public void ManualOrdersOfSeveralKinds_MoveThenFollowThenAttack([Values] bool hasAttack, [Values] bool reversed)
+        public void ManualOrdersOfSeveralKinds_MoveThenFollowThenAttackThenApproach([Values(ManualOrderKind.Follow, ManualOrderKind.Attack, ManualOrderKind.Approach)] ManualOrderKind lastKind, [Values] bool reversed)
         {
-            using var sim = new SimTestWorld();
+            var npcs = new NpcContent();
+            using var sim = new SimTestWorld(npcs.Create());
             var (hero, ally, _) = OrderedTrio(sim);
+            var guard = npcs.Find(sim);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
             var orders = new List<System.Action>
             {
                 () => sim.Queue(new ManualMoveRequest { Character = hero, Position = sim.ToWorld("arena", new float2(1.5f, 6.5f)) }),
                 () => sim.Queue(new ManualFollowRequest { Character = hero, Ally = ally }),
             };
-            if (hasAttack)
+            if (lastKind != ManualOrderKind.Follow)
             {
                 orders.Add(() => sim.Queue(new ManualAttackRequest { Character = hero, Target = rat }));
+            }
+
+            if (lastKind == ManualOrderKind.Approach)
+            {
+                orders.Add(() => sim.Queue(new ManualApproachRequest { Character = hero, Target = guard }));
             }
 
             if (reversed)
@@ -188,7 +195,12 @@ namespace Pit.Tests.Roster
             sim.Tick();
 
             var last = sim.EntityManager.GetComponentData<ManualOrder>(hero);
-            Assert.That((last.Kind, last.Target, last.IsHoldingPlace), Is.EqualTo(hasAttack ? (ManualOrderKind.Attack, rat, false) : (ManualOrderKind.Follow, ally, true)));
+            Assert.That((last.Kind, last.Target, last.IsHoldingPlace), Is.EqualTo(lastKind switch
+            {
+                ManualOrderKind.Follow => (lastKind, ally, true),
+                ManualOrderKind.Attack => (lastKind, rat, false),
+                _ => (lastKind, guard, true),
+            }));
         }
 
         [Test]

@@ -1,6 +1,7 @@
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Unity.Burst;
@@ -11,8 +12,8 @@ namespace Pit.Sim.Setup
 {
     /// <summary>
     /// Creates the player's shared state once: the shared stash with an empty, growing inventory and its capacity from
-    /// SimConfig (not saved), the empty buyback list, the shop deals' answers (never saved), the empty quest log and the
-    /// active character limit from SimConfig.
+    /// SimConfig (not saved), the empty buyback list, the shop deals' answers and the last talk (never saved), the empty
+    /// quest log and the active character limit from SimConfig.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LocationBootstrapSystem))]
@@ -42,6 +43,7 @@ namespace Pit.Sim.Setup
             commands.AddComponent<BuybackList>(buyback);
             commands.AddBuffer<BuybackEntry>(buyback);
             commands.AddComponent<ShopDealAnswers>(commands.CreateEntity());
+            commands.AddComponent<LastTalk>(commands.CreateEntity());
             var questLog = commands.CreateEntity();
             commands.AddComponent<QuestLog>(questLog);
             commands.AddBuffer<ActiveQuest>(questLog);

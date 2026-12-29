@@ -473,6 +473,8 @@ namespace Pit.Sim.Content
         public List<QuestObjectiveDefinition> Objectives = new List<QuestObjectiveDefinition>();
         /// <summary>A quest that must be completed first; null for none.</summary>
         public string? Requires;
+        /// <summary>The NPC that gives it, who stands in some location; null for a quest of the board.</summary>
+        public string? Giver;
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;

@@ -1,6 +1,6 @@
 namespace Pit.Sim.Quests
 {
-    /// <summary>QuestTakeRule's answer, in the order it checks; each refusal has its words in QuestRefusals.</summary>
+    /// <summary>QuestTakeRule's answer, in the order it checks, then TakeQuestSystem's own; each refusal has its words in QuestRefusals.</summary>
     public enum QuestTake
     {
         Allowed = 0,
@@ -14,5 +14,7 @@ namespace Pit.Sim.Quests
         NeedsQuest = 40,
         /// <summary>SimConfig.MaxActiveQuests are taken.</summary>
         LogFull = 50,
+        /// <summary>Its giver is not beside the character (QuestGivers); QuestTakeRule never says it, so the quests window lists the quest.</summary>
+        FarFromGiver = 60,
     }
 }

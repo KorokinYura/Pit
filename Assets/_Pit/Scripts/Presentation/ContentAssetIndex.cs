@@ -52,6 +52,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, string> _classFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _questFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _enemyFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _npcFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _setFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _hairstyleFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _beardFallbackNames = new Dictionary<ContentId, string>();
@@ -344,6 +345,13 @@ namespace Pit.Presentation
         {
             TryGetEnemy(id, out var enemy);
             return NameOf(id, enemy != null ? enemy.DisplayName : null, enemy, _enemyFallbackNames, "enemy");
+        }
+
+        /// <summary>The NPC's display name; without one its key, for an unknown id the id, with one warning per NPC id.</summary>
+        public string NpcName(ContentId id)
+        {
+            TryGetNpc(id, out var npc);
+            return NameOf(id, npc != null ? npc.DisplayName : null, npc, _npcFallbackNames, "NPC");
         }
 
         /// <summary>The set's display name; without one its key, for an unknown id the id, with one warning per set id.</summary>

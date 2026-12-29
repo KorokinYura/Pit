@@ -355,10 +355,12 @@ namespace Pit.Authoring
 
         private QuestDefinition ToDefinition(QuestAsset asset)
         {
+            CheckLines(asset);
             var definition = new QuestDefinition
             {
                 Key = asset.name,
                 Requires = asset.Requires != null ? asset.Requires.name : null,
+                Giver = asset.Giver != null ? asset.Giver.name : null,
                 IsRepeatable = asset.IsRepeatable,
                 RewardGold = asset.RewardGold,
                 RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
@@ -381,6 +383,30 @@ namespace Pit.Authoring
             }
 
             return definition;
+        }
+
+        /// <summary>What the NPC who gives a quest says: no blank line, none without a giver, and with one something at the claim.</summary>
+        private void CheckLines(QuestAsset asset)
+        {
+            if (HasBlank(asset.OfferLines) || HasBlank(asset.MetLines) || HasBlank(asset.DoneLines))
+            {
+                throw new ArgumentException($"Quest '{asset.name}' has an empty line; write it or remove it.", nameof(asset));
+            }
+
+            if (asset.Giver == null && asset.OfferLines.Count + asset.MetLines.Count + asset.DoneLines.Count > 0)
+            {
+                throw new ArgumentException($"Quest '{asset.name}' has lines but no Giver to say them.", nameof(asset));
+            }
+
+            if (asset.Giver != null && asset.DoneLines.Count == 0)
+            {
+                throw new ArgumentException($"Quest '{asset.name}' has a Giver, so it needs DoneLines.", nameof(asset));
+            }
+        }
+
+        private bool HasBlank(List<string> lines)
+        {
+            return lines.Exists(string.IsNullOrWhiteSpace);
         }
 
         private SetDefinition ToDefinition(SetAsset asset)
@@ -436,7 +462,7 @@ namespace Pit.Authoring
             return definition;
         }
 
-        /// <summary>Every entry names an NPC with a name, a complete standing clip and a shadow, all it is drawn with.</summary>
+        /// <summary>Every entry names an NPC with a name, a complete standing clip and a shadow, all it is drawn with, and no blank remark.</summary>
         private void CheckNpc(LocationAsset location, int index, NpcAsset? npc)
         {
             // Unity's null check: it also catches a reference to a deleted asset.
@@ -448,6 +474,11 @@ namespace Pit.Authoring
             if (string.IsNullOrEmpty(npc.DisplayName) || !npc.Look.Idle.IsComplete || npc.Look.ShadowWidth <= 0f)
             {
                 throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' needs a DisplayName, a Look with a complete Idle clip and a ShadowWidth above 0.", nameof(location));
+            }
+
+            if (HasBlank(npc.Remarks) || (npc.AlwaysRemarks && npc.Remarks.Count == 0))
+            {
+                throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' has an empty remark, or AlwaysRemarks without any Remarks.", nameof(location));
             }
         }
 

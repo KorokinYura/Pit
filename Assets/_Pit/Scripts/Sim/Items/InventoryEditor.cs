@@ -50,6 +50,12 @@ namespace Pit.Sim.Items
             return Add(itemId, count, isLocked);
         }
 
+        /// <summary>Adds up to <paramref name="count"/> locked items: a stack it tops up becomes locked too. Returns how many were added.</summary>
+        public int TryAddLocked(ContentId itemId, int count)
+        {
+            return Add(itemId, count, true, true);
+        }
+
         /// <summary>
         /// Puts a whole stack in, keeping its instance and lock, or changes nothing and returns false. An instanced or
         /// non-stackable stack takes the first empty slot; a stackable one is added like TryAdd, only when all of it fits.
@@ -223,7 +229,7 @@ namespace Pit.Sim.Items
             return filled;
         }
 
-        private int Add(ContentId itemId, int count, bool isLocked)
+        private int Add(ContentId itemId, int count, bool isLocked, bool isLockingStacks = false)
         {
             int maxStack = MaxStackOf(itemId);
             if (maxStack <= 0 || count <= 0)
@@ -242,6 +248,7 @@ namespace Pit.Sim.Items
 
                 int added = math.min(remaining, maxStack - slot.Count);
                 slot.Count += added;
+                slot.IsLocked |= isLockingStacks;
                 _slots[i] = slot;
                 remaining -= added;
             }

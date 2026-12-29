@@ -9,7 +9,7 @@ namespace Pit.Presentation.Roster
         private readonly List<QuestObjective> _objectives;
         private readonly List<QuestReward> _rewardItems;
 
-        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots)
+        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots, ContentId giver = default)
         {
             Id = id;
             IsRepeatable = isRepeatable;
@@ -17,6 +17,7 @@ namespace Pit.Presentation.Roster
             RewardGold = rewardGold;
             _rewardItems = new List<QuestReward>(rewardItems);
             RewardSlots = rewardSlots;
+            Giver = giver;
         }
 
         public ContentId Id { get; }
@@ -33,5 +34,8 @@ namespace Pit.Presentation.Roster
 
         /// <summary>The active character slots it adds.</summary>
         public int RewardSlots { get; }
+
+        /// <summary>The NPC it is taken from and claimed at; none for a quest of the board.</summary>
+        public ContentId Giver { get; }
     }
 }

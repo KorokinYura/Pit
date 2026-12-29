@@ -176,6 +176,7 @@ MonoBehaviour:
   RejoinDelayTicks: 0
   RiseTicks: 10
   HandOverDistance: 2
+  TalkRange: 1.5
   GroundItemDespawnTicks: 600
   LootSafeRadius: 5
   PickupRadius: 0.3

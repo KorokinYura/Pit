@@ -37,6 +37,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.NewGame;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -306,6 +307,16 @@ namespace Pit.Tests.Presentation
         public void QuestsFrame_EveryTab_AndWindowClosedWithAQuestReady_LeavesStateHash()
         {
             Assert.That(RunQuests(withReads: true), Is.EqualTo(RunQuests(withReads: false)));
+        }
+
+        /// <summary>
+        /// The hero stands by an NPC with its window open: the talk, whether it can go on, the lines and the reward read every
+        /// frame, Take never pressed.
+        /// </summary>
+        [Test]
+        public void NpcFrame_LeavesStateHash()
+        {
+            Assert.That(RunNpc(withReads: true), Is.EqualTo(RunNpc(withReads: false)));
         }
 
         /// <summary>
@@ -845,6 +856,69 @@ namespace Pit.Tests.Presentation
             return new SimStateHasher().Hash(sim);
         }
 
+        private ulong RunNpc(bool withReads)
+        {
+            var npcs = new NpcContent();
+            var catalog = Object.Instantiate(new ShippedContent().LoadCatalog());
+            var guard = ScriptableObject.CreateInstance<NpcAsset>();
+            var arena = npcs.CreateArenaAsset(guard);
+            var quest = ScriptableObject.CreateInstance<QuestAsset>();
+            try
+            {
+                guard.name = NpcContent.Guard;
+                quest.name = NpcContent.Quest;
+                quest.Giver = guard;
+                quest.OfferLines.AddRange(new[] { "First.", "Last." });
+                catalog.Assets.AddRange(new ScriptableObject[] { arena, quest });
+                using var sim = new SimTestWorld(npcs.Create(), seed: 3);
+                using var rig = new PresentationRig(catalog: catalog);
+                using var stage = new UiStage();
+                stage.UseShippedWindows();
+                var builder = new GameContainer(sim, rig, stage).Builder;
+                using var container = builder.Build();
+                var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+                var loop = loops.OfType<PresentationLoop>().Single();
+                var uiLoop = loops.OfType<UiLoop>().Single();
+                var windows = container.Resolve<WindowStack>();
+                var hero = npcs.Crew(sim).Single();
+                sim.Teleport(hero, NpcContent.Place - new float2(1f, 0f));
+                for (int tick = 0; tick < Ticks; tick++)
+                {
+                    // Every talk but the first finds the window open and begins anew, on the first line.
+                    if (tick % 100 == 10)
+                    {
+                        sim.OrderManualApproach(hero, npcs.Find(sim));
+                    }
+                    else
+                    {
+                        sim.Tick();
+                    }
+
+                    if (!withReads)
+                    {
+                        continue;
+                    }
+
+                    loop.LateTick();
+                    uiLoop.LateTick();
+                    if (tick % 100 == 50)
+                    {
+                        Assert.That(windows.IsOpen(WindowId.Npc), Is.True, "the talk opened the window");
+                        stage.Canvas.GetComponentInChildren<NpcView>().Next.onClick.Invoke();
+                    }
+                }
+
+                return new SimStateHasher().Hash(sim);
+            }
+            finally
+            {
+                Object.DestroyImmediate(quest);
+                Object.DestroyImmediate(arena);
+                Object.DestroyImmediate(guard);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
         private ulong RunQuests(bool withReads)
         {
             using var sim = new SimTestWorld(seed: 3);
@@ -1332,11 +1406,11 @@ namespace Pit.Tests.Presentation
             return content;
         }
 
-        /// <summary>The test content with a shipped NPC on the field, beside the entry.</summary>
+        /// <summary>The test content with a shipped NPC on the field, beside the entry, who speaks to everyone near.</summary>
         private ContentDefinitions WithSoldier()
         {
             var content = new TestContent().Create();
-            content.Locations.Find(location => location.Key == "field").Npcs.Add(new NpcDefinition { Key = "soldier", Cell = new int2(4, 1), Faces = new float2(-1f, 0f) });
+            content.Locations.Find(location => location.Key == "field").Npcs.Add(new NpcDefinition { Key = "soldier_road", Cell = new int2(4, 1), Faces = new float2(-1f, 0f) });
             return content;
         }
 

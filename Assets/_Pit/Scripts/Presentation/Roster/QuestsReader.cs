@@ -8,7 +8,7 @@ using Unity.Mathematics;
 namespace Pit.Presentation.Roster
 {
     /// <summary>
-    /// Reads the quest log for the quests window and the group panel's mark: read-only, with no allocation once warm. The
+    /// Reads the quest log for the quests window, the group panel's mark and the NPCs who give quests (<see cref="NpcQuests"/>): read-only, with no allocation once warm. The
     /// log is read again only when its taken or completed quests' chunk change version, the content blob or
     /// SimConfig.MaxActiveQuests changed, so a steady frame costs a few version reads. The rows follow the catalog's
     /// order (ContentAssetIndex.QuestIds); the blob gives the rules data; what may be taken is QuestTakeRule's answer, as
@@ -120,7 +120,7 @@ namespace Pit.Presentation.Roster
                 }
 
                 _indices.Add(id, quests.Count);
-                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots));
+                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId));
             }
 
             _isChanged = true;

@@ -669,10 +669,10 @@ namespace Pit.Tests.Support
             }
         }
 
-        /// <summary>Requests taking a quest and runs one tick.</summary>
-        public void TakeQuest(string questKey)
+        /// <summary>Requests taking a quest and runs one tick; <paramref name="character"/> is who stands by its giver.</summary>
+        public void TakeQuest(string questKey, Entity character = default)
         {
-            Request(new TakeQuestRequest { QuestId = new ContentId(questKey) });
+            Request(new TakeQuestRequest { QuestId = new ContentId(questKey), Character = character });
         }
 
         /// <summary>Requests abandoning a quest and runs one tick.</summary>
@@ -681,10 +681,10 @@ namespace Pit.Tests.Support
             Request(new AbandonQuestRequest { QuestId = new ContentId(questKey) });
         }
 
-        /// <summary>Requests claiming a quest and runs one tick.</summary>
-        public void TurnInQuest(string questKey)
+        /// <summary>Requests claiming a quest and runs one tick; <paramref name="character"/> is who stands by its giver.</summary>
+        public void TurnInQuest(string questKey, Entity character = default)
         {
-            Request(new TurnInQuestRequest { QuestId = new ContentId(questKey) });
+            Request(new TurnInQuestRequest { QuestId = new ContentId(questKey), Character = character });
         }
 
         /// <summary>How many characters may be in groups at once; exists after the first tick.</summary>
@@ -1096,6 +1096,11 @@ namespace Pit.Tests.Support
         public void OrderManualFollow(Entity character, Entity ally)
         {
             Request(new ManualFollowRequest { Character = character, Ally = ally });
+        }
+
+        public void OrderManualApproach(Entity character, Entity target)
+        {
+            Request(new ManualApproachRequest { Character = character, Target = target });
         }
 
         public void OrderManualStop(Entity character)

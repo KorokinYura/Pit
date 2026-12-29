@@ -921,6 +921,7 @@ def write(out):
         "settings": kit_m5c.settings_block(),
         "menu": kit_m5c.menu_block(),
         "newGame": kit_m5c.new_game_block(),
+        "npc": kit_m5c.npc_block(),
         "message": kit_m5c.message_block(),
         "debug": kit_m5d.debug_block(),
         "mapSprites": map_files,

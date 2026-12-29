@@ -862,6 +862,28 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.01f), "it stands");
         }
 
+        /// <summary>So does the order to walk up to an NPC: the player wanted the skill more, and nobody talks after it.</summary>
+        [Test]
+        public void Walk_EndsTheApproachBefore()
+        {
+            var npcs = new NpcContent();
+            var content = AimSkills();
+            npcs.Stand(content, NpcContent.Guard, new int2(1, 5));
+            npcs.AddQuest(content, NpcContent.Quest, NpcContent.Guard);
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Bolt);
+            var rat = Rats(sim, At(0f, 4f))[0];
+            sim.OrderManualApproach(hero, npcs.Find(sim));
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Approach), "precondition");
+
+            Press(sim, hero, UnitAim(rat));
+            sim.Tick();
+
+            Assert.That((OrderOf(sim, hero).Kind, OrderOf(sim, hero).Target), Is.EqualTo((ManualOrderKind.None, Entity.Null)));
+            WalkUntilUsedOn(sim, hero, Bolt, rat);
+            Assert.That(sim.GetSingleton<Pit.Sim.Locations.LastTalk>().Number, Is.Zero);
+        }
+
         /// <summary>
         /// The two of one tick have no order of their own: whichever was sent first, the move or attack order counts as the later
         /// one, so it stays and nobody walks for the use.

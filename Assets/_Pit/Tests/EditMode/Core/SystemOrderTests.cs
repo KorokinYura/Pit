@@ -276,6 +276,25 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>
+        /// A talk's event (TalkedEvent, made in the input group) is there for the quests' progress in the same tick; the clock takes
+        /// the last tick's away before.
+        /// </summary>
+        [Test]
+        public void TalkedEvent_MadeBeforeTheRewards()
+        {
+            Assert.That(GroupOf(typeof(CharacterDecisionSystem)), Is.EqualTo(typeof(SimInputGroup)));
+            Assert.That(GroupOf(typeof(Pit.Sim.Quests.QuestProgressSystem)), Is.EqualTo(typeof(SimRewardGroup)));
+            Assert.That(GroupOf(typeof(SimClockSystem)), Is.EqualTo(typeof(SimCommandGroup)));
+            Assert.That(IsDeclaredAfter(typeof(SimRewardGroup), typeof(SimInputGroup)), Is.True);
+            Assert.That(IsDeclaredAfter(typeof(SimInputGroup), typeof(SimCommandGroup)), Is.True);
+        }
+
+        private Type GroupOf(Type system)
+        {
+            return system.GetCustomAttribute<UpdateInGroupAttribute>().GroupType;
+        }
+
         /// <summary>True when a chain of UpdateAfter/UpdateBefore attributes puts <paramref name="later"/> after <paramref name="earlier"/>.</summary>
         private bool IsDeclaredAfter(Type later, Type earlier)
         {

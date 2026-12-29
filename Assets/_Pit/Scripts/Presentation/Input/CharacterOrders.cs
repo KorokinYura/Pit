@@ -51,6 +51,15 @@ namespace Pit.Presentation.Input
             }
         }
 
+        /// <summary>Walks up to an NPC to talk to it.</summary>
+        public void Approach(Entity character, Entity npc)
+        {
+            if (TakesOrders(character))
+            {
+                _commands.OrderApproach(character, npc);
+            }
+        }
+
         /// <summary>Breaks off what it does, a cast too, and stands where it is.</summary>
         public void Stop(Entity character)
         {

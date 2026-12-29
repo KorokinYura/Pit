@@ -265,6 +265,32 @@ def new_game_block():
             "begin": {"x": 603, "y": 443, "w": 96, "h": 20, "label": "Begin"}}}
 
 
+def npc_block():
+    """What an NPC says about a quest: the quests window's details, alone in a window."""
+    return {
+        "w": 274,
+        "h": 256,
+        "coords": "x and y in the content rect (window.content), the parts of the panel in the panel's; w and h of the whole window; opens where quests.firstPlace says",
+        "title": "the NPC's name",
+        "panel": {
+            "x": 0,
+            "y": 0,
+            "w": 260,
+            "h": 224,
+            "sprite": "panel",
+            "scroll": {
+                "x": 6,
+                "y": 6,
+                "w": 234,
+                "h": 168,
+                "step": 12,
+                "scrollBar": {"x": 242, "y": 6, "w": 12, "h": 168},
+                "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"},
+            "message": {"x": 6, "y": 184, "w": 248, "h": 12, "color": "warning", "claimed": "success"},
+            "next": {"x": 104, "y": 200, "w": 72, "h": 18, "label": "Next"},
+            "order": {"x": 182, "y": 200, "w": 72, "h": 18, "labels": ["Take", "Claim"], "note": "one of them, on the last line; beside Next, so a double click on Next orders nothing"}}}
+
+
 def message_block():
     return {
         "title": "Saved game", "w": 340,

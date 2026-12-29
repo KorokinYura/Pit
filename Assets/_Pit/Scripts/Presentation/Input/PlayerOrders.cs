@@ -16,6 +16,7 @@ namespace Pit.Presentation.Input
     {
         private readonly WorldPointer _pointer;
         private readonly HubPointer _hub;
+        private readonly NpcPointer _npcs;
         private readonly IPointerOverUi _ui;
         private readonly Selection _selection;
         private readonly CharacterOrders _orders;
@@ -26,10 +27,11 @@ namespace Pit.Presentation.Input
         private readonly AimedStrike _strike;
         private bool _isPanning;
 
-        public PlayerOrders(WorldPointer pointer, HubPointer hub, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, BuildingOpeners openers, HoveredBuilding hovered, Aiming aiming, AimedStrike strike)
+        public PlayerOrders(WorldPointer pointer, HubPointer hub, NpcPointer npcs, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, BuildingOpeners openers, HoveredBuilding hovered, Aiming aiming, AimedStrike strike)
         {
             _pointer = pointer;
             _hub = hub;
+            _npcs = npcs;
             _ui = ui;
             _selection = selection;
             _orders = orders;
@@ -97,7 +99,7 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// A right click ends the aiming and orders the selected character: it attacks the enemy there, whoever is drawn in front
-        /// of it, follows the other character of the watched group there or walks to the ground there, unless it takes no orders
+        /// of it, walks up to the NPC there that has a quest at hand (<see cref="NpcPointer"/>), follows the other character of the watched group there or walks to the ground there, unless it takes no orders
         /// (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
         /// On the selected character itself, off the map, in the hub view or with nothing selected it orders nothing; over the
         /// UI it is the UI's (a skill-bar slot ends the aiming too).
@@ -120,6 +122,12 @@ namespace Pit.Presentation.Input
             if (_pointer.TryPickUnit(screenPosition, TeamKind.Enemies, out var enemy))
             {
                 _orders.Attack(character, enemy);
+                return;
+            }
+
+            if (_npcs.TryPick(screenPosition, out var npc))
+            {
+                _orders.Approach(character, npc);
                 return;
             }
 

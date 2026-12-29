@@ -72,12 +72,13 @@ namespace Pit.Tests.Support
         private readonly List<Object> _created = new List<Object>();
 
         /// <param name="settings">What the looks and the unit views read; a new player's when null.</param>
-        public PresentationRig(GameSettings? settings = null)
+        /// <param name="catalog">The content's assets; the shipped catalog when null. The caller destroys its own.</param>
+        public PresentationRig(GameSettings? settings = null, ContentCatalog? catalog = null)
         {
             Settings = settings ?? TestSettings.Make();
             // First, before any object is created: the index throws on a bad catalog, and a throwing constructor
             // never reaches Dispose. The shipped catalog is an asset, so not destroyed with the rig.
-            Catalog = new ShippedContent().LoadCatalog();
+            Catalog = catalog != null ? catalog : new ShippedContent().LoadCatalog();
             Assets = new ContentAssetIndex(Catalog);
 
             var grid = CreateObject("Grid").AddComponent<Grid>();
@@ -247,6 +248,16 @@ namespace Pit.Tests.Support
             Config.TargetOutlineWidth = 1f;
             Config.RaiseNameOffset = 0.1f;
             Config.RaiseNameOrder = 4;
+            Config.RemarkDistance = 3f;
+            Config.RemarkChance = 1f / 3f;
+            Config.RemarkSeconds = 4f;
+            Config.RemarkSilenceSeconds = 60f;
+            Config.RemarkOffset = 0.08f;
+            Config.RemarkSize = 0.25f;
+            Config.RemarkColor = new Color(0.9f, 0.85f, 0.7f);
+            Config.RemarkMargin = 4;
+            Config.RemarkWidth = 125;
+            Config.RemarkOrder = 7;
             Config.InCombatSeconds = 2f;
             Config.DefaultZoom = 6f;
             Config.MinZoom = 3f;
@@ -477,6 +488,12 @@ namespace Pit.Tests.Support
             assets ??= Assets;
             var factory = CreateUnitViewFactory(projection);
             return new NpcViews(sim.World, watched, projection, factory, new UnitStyler(assets, factory, looks, Layers, new HeldSet(assets)), Animator, Config, Destroyer);
+        }
+
+        /// <summary>Finds an NPC with a quest under the pointer; by default the NPCs are never synced, so it finds none.</summary>
+        public NpcPointer CreateNpcPointer(SimTestWorld sim, WatchedLocation watched, IsoProjection projection, NpcViews? npcs = null, NpcQuests? quests = null)
+        {
+            return new NpcPointer(Scene, npcs ?? CreateNpcViews(sim, watched, projection), Looks, quests ?? new NpcQuests(new QuestsReader(sim.World, Assets), Assets));
         }
 
         /// <summary>Who is on its feet among these units, NPCs and walkers; the caller syncs it once they are drawn.</summary>

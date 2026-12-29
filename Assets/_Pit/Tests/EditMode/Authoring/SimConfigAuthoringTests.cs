@@ -69,6 +69,15 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("HandOverDistance"));
         }
 
+        /// <summary>From the middle of a cell beside an NPC, a diagonal one too, a character can always talk to it.</summary>
+        [Test]
+        public void CreateSimConfig_TalkRangeShortOfADiagonalCell_Throws([Values(1.4f, -1.5f, float.NaN, float.PositiveInfinity)] float range)
+        {
+            _authoring.TalkRange = range;
+
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("TalkRange"));
+        }
+
         [Test]
         public void CreateSimConfig_RiseTicksBelowOne_Throws()
         {
