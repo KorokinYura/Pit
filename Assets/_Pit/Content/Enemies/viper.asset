@@ -16,7 +16,7 @@ MonoBehaviour:
   Kind: 10
   Stats:
     MaxHp: 40
-    Attack: 3
+    Attack: 4
     Defense: 60
     DebuffResist: 0
     AttackSpeed: 100
